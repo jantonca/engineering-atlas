@@ -20,8 +20,8 @@ const TASKS: Task[] = [
     x: 0.72,
     tested: 0.9,
     y: 0.18,
-    why: 'The type checker finds every place the agent missed, and the diff is easy to read. A mistake is one revert away.',
-    whyTested: 'Types and tests both run on every place it changed. This is the kind of work to hand over.',
+    why: 'The type checker flags old names at typed call sites. You can scan the diff for the rest. A mistake is one revert away.',
+    whyTested: 'Types catch missed renames at typed call sites. Tests show whether the covered components still behave as expected.',
   },
   {
     id: 'tests',
@@ -37,7 +37,7 @@ const TASKS: Task[] = [
     x: 0.3,
     tested: 0.74,
     y: 0.7,
-    why: 'Without tests, the only check is to click through the app. Let the agent list the breaking changes and where they apply, then do the risky parts yourself.',
+    why: 'With little test coverage, you may need to check affected features by hand. Let the agent list the breaking changes and where they apply, then do the risky parts yourself.',
     whyTested: 'Good tests make the result checkable, so the same task moves right. Hand it over, then review the diff closely: an upgrade can break things your tests do not cover.',
   },
   {

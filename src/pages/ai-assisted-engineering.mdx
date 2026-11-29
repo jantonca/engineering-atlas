@@ -2,7 +2,7 @@
 layout: ../layouts/Guide.astro
 title: AI-assisted engineering
 description: Judgement for working with coding agents, and for helping a team use them safely.
-lede: Coding agents now read code, run commands and open pull requests. Using them well is judgement. Which task to hand over, what to tell the agent, what it may touch, and how to check its work. This guide shows where that goes wrong.
+lede: Coding agents now read code, run commands and open pull requests. You decide which tasks to hand over, what the agent needs to know, what it may touch and how you will check its work.
 number: '02'
 nav:
   - { id: map, label: Map }
@@ -139,13 +139,13 @@ import QuizItem from '../components/QuizItem.astro';
 
     A prompt before every action sounds safe. But after the fiftieth prompt, people approve without reading. So agents offer modes. Claude Code has modes from Manual, which asks before most actions, to `bypassPermissions`, which is meant for isolated containers only. Its deny rules apply in every mode. Codex runs in a sandbox: `read-only`, `workspace-write` or `danger-full-access`. The interactive CLI starts in `workspace-write`, with network access off; `codex exec`, used in scripts and CI, starts in `read-only`.
 
-    Some tools now let a model decide which actions need a person. Claude Code's auto mode uses a separate classifier. It is now the starting mode in the terminal and in VS Code; `claude -p` and the Agent SDK still start in Manual. GitHub Copilot's assisted permissions became generally available in October 2026. Claude Code's documentation says auto mode "does not guarantee safety".
+    Some tools now let a model decide which actions need a person. Claude Code's auto mode uses a separate classifier. Eligible terminal and VS Code sessions start in auto mode. If auto mode is unavailable, they start in Manual. The default for `claude -p` and the Agent SDK is Manual. GitHub Copilot's assisted permissions became generally available in October 2026. Claude Code's documentation says auto mode "does not guarantee safety".
 
     A sandbox limits what a command can touch. In Claude Code it "covers shell commands only": file edits, hooks and local MCP servers run outside it. So a sandbox would not have stopped the attack above. The MCP server called GitHub with the token, and the token allowed it.
 
     ### Cloud agents come with limits
 
-    GitHub Copilot's cloud agent can be started only by people with write access. It pushes to its own branch, or to the pull request it was asked to work on. A firewall limits the internet access of its shell commands, but not of other MCP servers or of setup steps. By default, CI workflows wait until a person approves them. It "cannot approve or merge a pull request", and the person who asked for the change cannot approve it either. Several of these are defaults that repository settings can change: for example, Copilot code review can be allowed to count as an approval. Check yours, and decide whether a person must approve every agent change.
+    A person needs write access to start GitHub Copilot's cloud agent directly. Configured automations can also start it on a schedule or in response to an event. It pushes to its own branch, or to the pull request it was asked to work on. A firewall limits the internet access of its shell commands, but not of other MCP servers or of setup steps. By default, CI workflows wait until a person approves them. It "cannot approve or merge a pull request", and the person who asked for the change cannot approve it either. Several of these are defaults that repository settings can change: for example, Copilot code review can be allowed to count as an approval. Check yours, and decide whether a person must approve every agent change.
 
     ### Any program can use an agent
 
@@ -170,7 +170,7 @@ import QuizItem from '../components/QuizItem.astro';
   n="4"
   topic="Check the result"
   question="How do you check what an agent produces?"
-  title="Read it against the requirement."
+  title="Read the diff against the rule."
 >
   <Fragment slot="answer">
     Compare the diff with the requirement, not with the agent's summary. Run the change. Look hardest at the tests. An agent that cannot make a test pass may change the test instead, and then every check is green. AI review is a useful second reader. But it reads the same diff, and it can accept the same wrong idea of the task.
@@ -200,13 +200,13 @@ import QuizItem from '../components/QuizItem.astro';
 
     ### Write the acceptance criterion first
 
-    Spec-first tools ask for the requirement before any code is written. GitHub Spec Kit steps through a project constitution, then specify, plan, tasks and implement. Kiro writes `requirements.md`, `design.md` and `tasks.md` for each feature. We found no independent study that shows these tools give better results. For most tasks, a few lines of criteria with one or two examples, reviewed by a person, do the same job. Guide 7 covers which tests to write at which level.
+    Spec-first tools ask for the requirement before any code is written. GitHub Spec Kit steps through a project constitution, then specify, plan, tasks and implement. Kiro writes `requirements.md`, `design.md` and `tasks.md` for each feature. In one small study, four developers built the same app three times. They spent the fewest hours on the third attempt, using Kiro. The order makes it hard to tell how much the tool helped and how much came from practice. For a small change, start with a few lines of criteria and a worked example. Guide 7 covers which tests to write at which level.
 
     ### How much developers trust it
 
     In Stack Overflow's 2026 survey, 48% said they trust AI output "when they can easily validate the answers". In the DORA 2025 survey, 30% trusted AI-generated code little or not at all.
 
-    Sources, checked 27 November 2026: [METR, Recent frontier models are reward hacking (2025)](https://metr.org/blog/2025-06-05-recent-reward-hacking/), [Spracklen et al., Package hallucinations (USENIX Security 2025)](https://arxiv.org/abs/2406.10279), [GitHub Docs, Copilot code review](https://docs.github.com/en/copilot/concepts/agents/code-review), [Codex, GitHub integration](https://learn.chatgpt.com/docs/third-party/github), [CodeRabbit, Code guidelines](https://docs.coderabbit.ai/knowledge-base/code-guidelines), [GitHub Spec Kit](https://github.com/github/spec-kit), [Kiro, Specs](https://kiro.dev/docs/specs/), [Stack Overflow Developer Survey 2026, AI](https://survey.stackoverflow.co/2026/ai), [Google Cloud, DORA 2025 report](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report).
+    Sources, checked 27 November 2026: [METR, Recent frontier models are reward hacking (2025)](https://metr.org/blog/2025-06-05-recent-reward-hacking/), [Spracklen et al., Package hallucinations (USENIX Security 2025)](https://arxiv.org/abs/2406.10279), [GitHub Docs, Copilot code review](https://docs.github.com/en/copilot/concepts/agents/code-review), [Codex, GitHub integration](https://learn.chatgpt.com/docs/third-party/github), [CodeRabbit, Code guidelines](https://docs.coderabbit.ai/knowledge-base/code-guidelines), [GitHub Spec Kit](https://github.com/github/spec-kit), [Kiro, Specs](https://kiro.dev/docs/specs/), [Strubel et al., Three-phase evaluation (checked 30 November 2026)](https://arxiv.org/abs/2607.05125), [Stack Overflow Developer Survey 2026, AI](https://survey.stackoverflow.co/2026/ai), [Google Cloud, DORA 2025 report](https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report).
   </Fragment>
 </Chapter>
 
@@ -384,30 +384,30 @@ import QuizItem from '../components/QuizItem.astro';
 
   ### Current tools <span id="tools"></span>
 
-  Two labels for each tool. **Use** says how widely it is used: Standard, Growing or New. **Maturity** says how settled it is: Stable, Experimental, Draft or Retired. Use labels for agents come from Stack Overflow's 2026 survey: of 12,255 people who answered which coding agents they used in the past year, 65.5% named Claude Code, 58.7% GitHub Copilot, 29.5% Codex and 25.5% Cursor. That counts developers who answered, not teams, and one survey shows no trend. Where no source measures use, the label says so. Versions checked 27 November 2026.
+  Two labels for each tool. **Use** describes adoption. Where the evidence gives only a share of survey respondents, the label shows that figure. **Maturity** says how settled it is: Stable, Experimental, Draft or Retired. The survey figures for agents come from Stack Overflow's 2026 survey: of 12,255 people who answered which coding agents they used in the past year, 65.5% named Claude Code, 58.7% GitHub Copilot, 29.5% Codex and 25.5% Cursor. That counts developers who answered, not teams, and one survey shows no trend. Where no source measures use, the label says so. Versions checked 30 November 2026.
 
   <div class="rv-table" style="--c2: 'What it is for'; --c3: 'Instead, or when not to use it'">
 
   | Tool | What it is for | Instead, or when not to use it |
   |---|---|---|
-  | Claude Code <span class="rv-label">Use: Standard · Maturity: Stable</span> | Anthropic's coding agent for the terminal, IDE and desktop. Permission modes, a sandbox for shell commands, hooks, skills and subagents. Version 2.1.332. | For runs without prompts, use a container or a virtual machine: its sandbox covers shell commands only. |
-  | GitHub Copilot <span class="rv-label">Use: Standard · Maturity: Stable</span> | Agent mode in the IDE, a cloud agent that opens pull requests, code review, and a CLI (generally available since February 2026). | Its cloud agent needs a GitHub repository. |
+  | Claude Code <span class="rv-label">Use: 65.5% of survey respondents · Maturity: Stable</span> | Anthropic's coding agent for the terminal, IDE and desktop. Permission modes, a sandbox for shell commands, hooks, skills and subagents. Version 2.1.332. | For runs without prompts, use a container or a virtual machine: its sandbox covers shell commands only. |
+  | GitHub Copilot <span class="rv-label">Use: 58.7% of survey respondents · Maturity: Stable</span> | Agent mode in the IDE, a cloud agent that opens pull requests, code review, and a CLI (generally available since February 2026). | Its cloud agent needs a GitHub repository. |
   | Codex <span class="rv-label">Use: Growing · Maturity: Stable</span> | OpenAI's agent: CLI, IDE extension, ChatGPT apps and Codex Cloud. Sandboxed by default. CLI version 0.172.0. | `danger-full-access` removes the sandbox. Keep it for isolated machines. |
-  | Cursor <span class="rv-label">Use: Growing · Maturity: Stable</span> | An editor built around agents, with Cloud Agents and Bugbot code review. Reads `AGENTS.md` and its own `.cursor/rules`. | An agent in your current editor, if the team will not switch editors. |
-  | Gemini CLI <span class="rv-label">Use: not measured · Maturity: Retired for individuals</span> | Google's open-source terminal agent. Since 18 June 2026, free and Google AI Pro or Ultra users have Antigravity CLI instead. Gemini CLI continues for enterprise Gemini Code Assist. | Antigravity CLI, unless your company uses Gemini Code Assist. |
-  | Kiro <span class="rv-label">Use: New · Maturity: Stable</span> | An AWS agent and IDE built around specs: requirements, design and tasks. Generally available since November 2025. Used by 2.8% of 13,193 survey respondents. | A short acceptance criterion, for small tasks. |
+  | Cursor <span class="rv-label">Use: 25.5% of survey respondents · Maturity: Stable</span> | An editor built around agents, with Cloud Agents and Bugbot code review. Reads `AGENTS.md` and its own `.cursor/rules`. | An agent in your current editor, if the team will not switch editors. |
+  | Gemini CLI <span class="rv-label">Use: not measured · Maturity: Retired for free, Pro and Ultra sign-in</span> | Google's open-source terminal agent. Gemini Code Assist Standard and Enterprise licences and paid API keys still give access. | For the former free, Google AI Pro and Ultra sign-in options, Google moved users to Antigravity CLI on 18 June 2026. |
+  | Kiro <span class="rv-label">Use: 2.8% of editor respondents · Maturity: Stable</span> | An AWS agent and IDE built around specs: requirements, design and tasks. Generally available since November 2025. The survey's editor question had 13,193 respondents. | A short acceptance criterion, for small tasks. |
   | `AGENTS.md` <span class="rv-label">Use: not measured · Maturity: Stable</span> | Plain Markdown project instructions that most agents read. Run by the Agentic AI Foundation. | `CLAUDE.md` for Claude Code, with `@AGENTS.md` inside it to share one file. |
   | Agent Skills <span class="rv-label">Use: not measured · Maturity: Stable</span> | Folders with a `SKILL.md` that load only when needed. Open standard since December 2025. | A line in `AGENTS.md`, for a short rule that every task needs. |
   | Hooks and subagents <span class="rv-label">Use: not measured · Maturity: Stable</span> | Hooks run code at set points and can block a tool call. Subagents run side tasks in their own context window. | Hooks are not a sandbox: they run with your full access. |
   | MCP <span class="rv-label">Use: not measured · Maturity: Stable</span> | A standard for connecting agents to tools and data. Specification version 2026-07-28. The public MCP Registry is still in preview. | A command-line tool the agent already knows, such as `gh`, may need no server. Trust each server like a dependency. |
   | Sandboxes <span class="rv-label">Use: not measured · Maturity: Stable</span> | Limits from the operating system on files and network: Seatbelt on macOS, bubblewrap on Linux. On by default in Codex, off by default in Claude Code. | A container or virtual machine, when nothing should ask for approval. |
-  | Copilot code review <span class="rv-label">Use: not measured · Maturity: Stable</span> | AI comments on pull requests, by request or automatically. Does not count as an approval by default. | It is not a reviewer of record. A person still approves. |
+  | Copilot code review <span class="rv-label">Use: not measured · Maturity: Stable</span> | AI comments on pull requests, by request or automatically. Does not count as an approval by default. | Require a human reviewer if your team needs a person to approve each change. |
   | CodeRabbit <span class="rv-label">Use: not measured · Maturity: Stable; CLI Experimental</span> | AI pull-request review that reads `AGENTS.md` and `CLAUDE.md` as review rules. The CLI is in open beta. | Copilot code review or Codex review, if you already use those agents. |
   | GitHub Spec Kit <span class="rv-label">Use: not measured · Maturity: Stable</span> | Commands and templates for spec-first work: constitution, specify, plan, tasks, implement. Version 1.4.5. | A short acceptance criterion, for small tasks. |
 
   </div>
 
-  Codex is labelled Growing and Cursor Growing as a judgement: one survey gives a share, but no trend. Kiro's figure comes from the survey's question about editors.
+  OpenAI reported that weekly active Codex users grew more than sixfold from February to June 2026. Kiro's figure comes from the survey's question about editors.
 
   ### What AI has changed
 
@@ -417,7 +417,7 @@ import QuizItem from '../components/QuizItem.astro';
   - **Checking the work matters more.** In DORA's 2025 survey, more AI use went with more throughput and with less stable delivery. The survey does not show where the time goes, so measure review time and rework in your own team.
   - **Measuring got harder.** METR could not repeat its 2025 trial cleanly, because many developers would not work without AI.
 
-  <p class="rv-sources">Sources, checked 27 November 2026: [Stack Overflow 2026, coding agents](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent), [Stack Overflow 2026, editors](https://survey.stackoverflow.co/2026/technology/data/dev-ide), [npm registry](https://registry.npmjs.org/) for versions, [GitHub Changelog, Copilot CLI is generally available (2026)](https://github.blog/changelog/2026-02-25-github-copilot-cli-is-now-generally-available), [Google Developers Blog, Gemini CLI to Antigravity CLI (2026)](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [Kiro is generally available (2025)](https://kiro.dev/blog/general-availability/), [OpenAI, Agentic AI Foundation (2025)](https://openai.com/index/agentic-ai-foundation/), [AAIF](https://aaif.io/about), [MCP Registry FAQ](https://modelcontextprotocol.io/registry/faq), [CodeRabbit CLI](https://docs.coderabbit.ai/cli/overview), [GitHub Spec Kit releases](https://github.com/github/spec-kit/releases), [Cursor changelog](https://cursor.com/changelog). Other sources are in the chapters.</p>
+  <p class="rv-sources">Sources, checked 27 November 2026: [Stack Overflow 2026, coding agents](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent), [Stack Overflow 2026, editors](https://survey.stackoverflow.co/2026/technology/data/dev-ide), [npm registry](https://registry.npmjs.org/) for versions, [GitHub Changelog, Copilot CLI is generally available (2026)](https://github.blog/changelog/2026-02-25-github-copilot-cli-is-now-generally-available), [Google Developers Blog, Gemini CLI to Antigravity CLI (2026)](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [Kiro is generally available (2025)](https://kiro.dev/blog/general-availability/), [OpenAI, Codex usage (checked 30 November 2026)](https://openai.com/index/codex-for-knowledge-work/), [OpenAI, Agentic AI Foundation (2025)](https://openai.com/index/agentic-ai-foundation/), [AAIF](https://aaif.io/about), [MCP Registry FAQ](https://modelcontextprotocol.io/registry/faq), [CodeRabbit CLI manual, open beta status checked 30 November 2026](https://docs.coderabbit.ai/cli.md), [GitHub Spec Kit releases](https://github.com/github/spec-kit/releases), [Cursor changelog](https://cursor.com/changelog). Other sources are in the chapters.</p>
 </Review>
 
 <Quiz id="quiz" storageKey="ai-assisted-engineering">
@@ -466,12 +466,12 @@ import QuizItem from '../components/QuizItem.astro';
     scenario="Your AGENTS.md is 600 lines: an overview of every folder, the release process, style advice, and “never commit .env files”. Agents still commit .env files sometimes. What helps most?"
     options={[
       'Move the .env rule to the top, in capital letters.',
-      'Block it with a hook or a deny rule, and cut the file to rules the agent cannot find by itself.',
+      'Block .env paths in the repository and keep the instruction file for rules the agent cannot find by itself.',
       'Add more detail about each folder, so the agent understands the project.',
       'Copy the file into every folder, so the agent always sees it.',
     ]}
     correct={1}
-    why="An instruction file is a request, not a control. Put .env in .gitignore and add a hook that refuses to commit it, then let server-side push protection catch what gets past. Cutting the file helps too: every line costs on every task, and a 2026 study found that overviews did not help agents."
+    why="An instruction file is a request, not a control. Ignore .env locally and configure the server to reject pushes that include that path. A commit hook can catch mistakes earlier. Cutting the file helps too: every line costs on every task, and a 2026 study found that overviews did not help agents."
     myth="A longer file is not better context. The study found that context files raised cost by more than 20% and did not generally improve success."
     evidence={{
       question: 'How would you check whether a change to the file helps?',
@@ -505,7 +505,7 @@ import QuizItem from '../components/QuizItem.astro';
     ]}
     correct={1}
     why="The agent has all three parts of the lethal trifecta: outside text in the issues, private data through the token, and a way out by posting. Anyone can open an issue, so anyone can try to give it instructions. Scope the token to the public repository and make it read-only."
-    myth="A shell sandbox does not cover MCP servers or calls that use the token. And no filter reliably stops prompt injection, so limit what the agent can reach."
+    myth="Here the GitHub MCP server runs outside the shell sandbox. Its token determines which repositories it can reach. Limit that access even when the agent filters incoming text."
     evidence={{
       question: 'Which evidence would you check?',
       answer: 'The token’s scopes and the repositories it can reach. The agent’s log of tool calls, for reads outside the public repository. The pull requests and comments it created.',
@@ -514,7 +514,7 @@ import QuizItem from '../components/QuizItem.astro';
       'Outside text, private data and a way out together: a leak risk.',
       'Remove one for each task. A narrow token is the usual fix.',
       'Read-only where you can. A person posts the result.',
-      'A shell sandbox does not cover MCP servers.',
+      'Check which tools run outside the shell sandbox.',
       'Pilot: one repository, written data rules, human review, a reason to stop.',
     ]}
   >
