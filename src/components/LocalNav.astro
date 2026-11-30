@@ -8,12 +8,13 @@ interface Item {
 interface Props {
   title: string;
   items: Item[];
+  excludeFromSearch?: boolean;
 }
 
-const { title, items } = Astro.props;
+const { title, items, excludeFromSearch } = Astro.props;
 ---
 
-<nav class="localnav is-compact" aria-label="In this guide" data-localnav>
+<nav class="localnav is-compact" aria-label="In this guide" data-pagefind-ignore={excludeFromSearch || undefined} data-localnav>
   <div class="ln-inner">
     <a class="ln-title" href="#top">{title}</a>
     <ul class="ln-list">
@@ -37,7 +38,7 @@ const { title, items } = Astro.props;
   </div>
 </nav>
 
-<div id="ln-sheet" class="ln-sheet" popover>
+<div id="ln-sheet" class="ln-sheet" data-pagefind-ignore={excludeFromSearch || undefined} popover>
   <ul>
     {
       items.map((it) => (

@@ -1,0 +1,213 @@
+/* Loaded by the illustrated system design guide. The diagrams keep their own colour meanings. */
+.fieldbook .localnav {
+  background: var(--paper);
+  border-block: 1px solid var(--line, var(--ink-3));
+  box-shadow: none;
+}
+
+.fieldbook .localnav .ln-title {
+  font-family: var(--font-editorial, Georgia, serif);
+  font-size: 1.1rem;
+  font-style: italic;
+  font-weight: 500;
+}
+
+.fieldbook .localnav .ln-list { gap: clamp(.75rem, 1.6vw, 1.7rem); }
+
+.fieldbook .localnav .ln-list a {
+  font-size: .84rem;
+  min-height: 44px;
+  align-items: center;
+}
+
+.fieldbook .ln-inner .ln-n,
+.fieldbook .ln-sheet .ln-n {
+  color: var(--blue, var(--net));
+  font: 500 .8em/1 var(--font-code);
+}
+
+.fieldbook .ln-inner a[aria-current] {
+  color: var(--blue, var(--net));
+  box-shadow: inset 0 -2px currentColor;
+}
+
+.fieldbook .ln-sheet {
+  inset: auto 0 0 auto;
+  width: min(100%, 27rem);
+  max-height: calc(100dvh - 1rem);
+  padding: .7rem var(--gutter) max(1rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  border: 1px solid var(--line, var(--ink-3));
+}
+
+.fieldbook .guide-body .map-section {
+  padding-block: clamp(3rem, 6vw, 5.5rem);
+}
+
+.fieldbook .guide-body .map-section > h2,
+.fieldbook .guide-body .ch-title,
+.fieldbook .guide-body .rv-title,
+.fieldbook .guide-body .qz-title,
+.fieldbook + .guide-end .end-next {
+  color: var(--ink);
+  font-weight: 720;
+  font-variation-settings: 'wdth' 103;
+  letter-spacing: -.055em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.fieldbook .guide-body .map-section > h2 {
+  max-width: 21ch;
+  font-size: clamp(2.45rem, 4.7vw, 4rem);
+}
+
+.fieldbook .guide-body .map-section > h2 ~ h2 {
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
+
+.fieldbook .guide-body .map-section > p {
+  max-width: 53ch;
+  margin: 1rem 0 2rem;
+  line-height: 1.55;
+}
+
+.fieldbook .guide-body .chapter,
+.fieldbook .guide-body .review,
+.fieldbook .guide-body .quiz,
+.fieldbook + .guide-end {
+  border-top: 1px solid var(--line, var(--ink-3));
+}
+
+.fieldbook .chapter .ch-head {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .85fr);
+  grid-template-areas: 'kicker question' 'title answer';
+  column-gap: clamp(2.5rem, 6vw, 6rem);
+  row-gap: .85rem;
+  align-items: start;
+  justify-items: start;
+  text-align: start;
+  margin-bottom: clamp(2rem, 4vw, 3.4rem);
+}
+
+.fieldbook .guide-body .ch-kicker,
+.fieldbook .guide-body .rv-kicker,
+.fieldbook .guide-body .qz-kicker,
+.fieldbook + .guide-end .end-label {
+  color: var(--blue, var(--net));
+  font: 600 .77rem/1.35 var(--font-code);
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.fieldbook .chapter .ch-kicker { grid-area: kicker; align-items: center; gap: .7rem; }
+
+.fieldbook .chapter .ch-n {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  min-height: 1.6rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--blue, var(--net));
+  font: 600 .76rem/1 var(--font-code);
+  transform: rotate(-6deg);
+}
+
+.fieldbook .chapter .ch-question {
+  grid-area: question;
+  max-width: 36ch;
+  font: italic 500 clamp(1.1rem,1.7vw,1.42rem)/1.25 var(--font-editorial, Georgia, serif);
+}
+
+.fieldbook .guide-body .ch-title {
+  grid-area: title;
+  max-width: 18ch;
+  font-size: clamp(2.6rem, 4.9vw, 4.5rem);
+}
+
+.fieldbook .chapter .ch-answer { grid-area: answer; font-size: var(--text); }
+
+.fieldbook .chapter .ch-after {
+  max-width: 40rem;
+  border-left: 2px solid var(--line, var(--faint));
+  padding: .2rem 0 .2rem clamp(1rem, 3vw, 2rem);
+  font-size: 1rem;
+  line-height: 1.63;
+}
+
+.fieldbook .chapter .ch-after h3 {
+  color: var(--ink);
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  font-weight: 680;
+  line-height: 1.16;
+  letter-spacing: -.033em;
+}
+
+.fieldbook .review .rv-head,
+.fieldbook .quiz .qz-head {
+  align-content: start;
+  justify-items: start;
+  text-align: start;
+  gap: .85rem;
+  margin-bottom: clamp(2rem, 4vw, 3.2rem);
+}
+
+.fieldbook .guide-body .rv-title,
+.fieldbook .guide-body .qz-title {
+  max-width: 24ch;
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+}
+
+.fieldbook .review .rv-body .rv-summary {
+  gap: 0;
+  max-width: 52rem;
+  border-top: 1px solid var(--line, var(--ink-3));
+}
+
+.fieldbook .review .rv-body .rv-summary li {
+  grid-template-columns: 2.4rem minmax(0, 1fr);
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line, var(--ink-3));
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.fieldbook .review .rv-body .rv-summary li::before {
+  content: counter(rv, decimal-leading-zero);
+  color: var(--blue, var(--net));
+  font: italic 1.5rem/1.15 var(--font-editorial, Georgia, serif);
+}
+
+.fieldbook .review .rv-body .rv-terms { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); }
+
+.fieldbook + .guide-end .end-next { max-width: 22ch; font-size: clamp(2rem, 4vw, 3rem); }
+.fieldbook + .guide-end .end-n { color: var(--blue, var(--net)); }
+.fieldbook + .guide-end a:hover { text-decoration: underline; }
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fieldbook .localnav::after {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      inset: auto 0 -1px;
+      height: 3px;
+      background: var(--blue, var(--net));
+      transform-origin: left;
+      animation: fieldbook-position linear both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes fieldbook-position {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+  }
+}
+
+@media (max-width: 47rem) {
+  .fieldbook .chapter .ch-head { grid-template-columns: 1fr; grid-template-areas: 'kicker' 'question' 'title' 'answer'; }
+  .fieldbook .chapter .ch-question { margin-top: .35rem; }
+  .fieldbook .guide-body .ch-title { margin: .4rem 0; }
+}

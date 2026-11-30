@@ -1,0 +1,218 @@
+---
+import LampPlate from './LampPlate.astro';
+
+interface Props {
+  number: string;
+  title: string;
+  lede: string;
+}
+
+const { number, title, lede } = Astro.props;
+const words = title.split(' ');
+const finalWord = words.pop();
+---
+
+<header class="cover" id="top">
+  <div class="spread">
+    <div class="cover-copy">
+      <p class="guide-ident"><span class="bookmark" aria-hidden="true"></span> Field guide <strong>{number}</strong></p>
+      <h1>{words.join(' ')} <em>{finalWord}<svg viewBox="0 0 208 18" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M4 10Q93 -1 202 5M19 14Q123 4 188 9" pathLength="1" />
+      </svg></em></h1>
+      <p class="cover-lede">{lede}</p>
+      <div class="cover-links">
+        <a class="begin" href="#brief">Open the brief <span aria-hidden="true">↓</span></a>
+        <a class="review-link" href="#review">Quick review</a>
+      </div>
+    </div>
+    <figure class="specimen">
+      <div class="graph"><LampPlate /></div>
+      <figcaption><span>Fig. 01</span> Two buyers, one lamp.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<style>
+  .cover {
+    --rule: var(--line, color-mix(in srgb, var(--ink) 25%, transparent));
+    position: relative;
+    isolation: isolate;
+  }
+
+  .spread {
+    display: grid;
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(1.8rem, 5vw, 5rem);
+    margin-inline: auto;
+    max-width: var(--page-max);
+    padding: clamp(3.5rem, 7.4vw, 7rem) var(--gutter) clamp(3rem, 5vw, 5.5rem);
+  }
+
+  .guide-ident {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    color: var(--ink-2);
+    font: 600 .72rem/1 var(--font-code);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+
+  .guide-ident strong {
+    border-left: 1px solid var(--rule);
+    padding-left: .55rem;
+    color: var(--ink);
+    letter-spacing: .03em;
+  }
+
+  .bookmark {
+    width: .72rem;
+    height: 1.02rem;
+    background: var(--blue, var(--net));
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 71%, 0 100%);
+  }
+
+  h1 {
+    max-width: 10ch;
+    margin: clamp(1rem, 2vw, 2rem) 0 clamp(1.6rem, 3vw, 2.7rem);
+    font-size: clamp(3.45rem, 6.8vw, 6.25rem);
+    font-weight: 780;
+    font-variation-settings: 'wdth' 106;
+    line-height: .96;
+    letter-spacing: -.066em;
+    text-wrap: balance;
+  }
+
+  h1 em {
+    display: inline-block;
+    position: relative;
+    color: var(--blue, var(--net));
+    font: italic 500 1.07em/.91 var(--font-editorial, Georgia, serif);
+    letter-spacing: -.067em;
+  }
+
+  h1 svg {
+    position: absolute;
+    inset: auto -3% -.15em;
+    width: 107%;
+    height: .18em;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .cover-lede {
+    max-width: 31ch;
+    color: var(--ink-2);
+    font-size: clamp(1.125rem, 1.75vw, 1.45rem);
+    line-height: 1.48;
+    text-wrap: pretty;
+  }
+
+  .cover-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1.45rem;
+    margin-top: 1.8rem;
+  }
+
+  .cover-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    font-size: .95rem;
+    font-weight: 670;
+  }
+
+  .begin {
+    gap: 1.3rem;
+    padding: .65rem 1.05rem;
+    border: 1px solid #192739;
+    border-radius: 5px;
+    background: #243fac;
+    color: #fffdf6;
+    box-shadow: 3px 3px 0 var(--ink);
+    text-decoration: none;
+    transition: transform .15s, box-shadow .15s;
+  }
+
+  .begin:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .begin span {
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+
+  .specimen {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    padding: .55rem;
+    border: 1px solid #a3a194;
+    background: #faf7ee;
+    color: #233348;
+    box-shadow: 2px 3px 0 #29344827, 0 12px 22px -18px #17233590;
+    transform: rotate(1.15deg);
+  }
+
+  .specimen::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: -.65rem auto auto 37%;
+    width: 25%;
+    height: 1.55rem;
+    background: repeating-linear-gradient(110deg, transparent 0 2px, #b09b4524 3px 4px), #e4cc83c4;
+    clip-path: polygon(1% 2%,100% 0,98% 18%,100% 35%,98% 58%,100% 80%,98% 100%,0 94%,2% 73%,0 52%,2% 31%);
+    transform: rotate(-4deg);
+    pointer-events: none;
+  }
+
+  .graph {
+    background-color: #f8f4e8;
+    background-image: linear-gradient(#506b8b13 1px, transparent 1px), linear-gradient(90deg, #506b8b13 1px, transparent 1px);
+    background-size: 19px 19px;
+    border: 1px solid #69768b35;
+  }
+
+  .graph :global(svg) { display: block; width: 100%; height: auto; }
+
+  figcaption {
+    display: flex;
+    gap: .7rem;
+    align-items: baseline;
+    padding: .65rem .4rem .25rem;
+    font: italic 1.05rem/1.15 var(--font-editorial, Georgia, serif);
+  }
+
+  figcaption span {
+    color: #4f5962;
+    font: 600 .67rem/1 var(--font-code);
+    text-transform: uppercase;
+    letter-spacing: .065em;
+  }
+
+  @media (max-width: 47rem) {
+    .spread { grid-template-columns: 1fr; gap: 2.5rem; padding-block: 2.5rem; }
+    h1 { max-width: 12ch; font-size: clamp(3.2rem, 10vw, 4.7rem); }
+    .specimen { width: min(96%, 32rem); justify-self: center; }
+    .cover-links { margin-top: 1.25rem; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    h1 path { stroke-dasharray: 1; animation: underline .65s .12s ease-out backwards; }
+    @keyframes underline { from { stroke-dashoffset: 1; } }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .begin { transition: none; }
+    .begin:hover { transform: none; }
+  }
+</style>

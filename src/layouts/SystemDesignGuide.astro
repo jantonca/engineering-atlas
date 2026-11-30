@@ -1,0 +1,12 @@
+---
+import Guide from './Guide.astro';
+import SystemDesignCover from '../components/system-design/SystemDesignCover.astro';
+import '../styles/fieldbook-reading.css';
+
+const { frontmatter } = Astro.props;
+---
+
+<Guide frontmatter={frontmatter}>
+  <SystemDesignCover slot="cover" number={frontmatter.number} title={frontmatter.title} lede={frontmatter.lede} />
+  <slot />
+</Guide>

@@ -4,19 +4,27 @@ import LocalNav from '../components/LocalNav.astro';
 import { nextGuide, stateLabel } from '../data/guides';
 
 const { frontmatter } = Astro.props;
+const hasCover = Astro.slots.has('cover');
 const next = nextGuide(frontmatter.number);
 type NavItem = { id: string; label: string; n?: string };
 const nav: NavItem[] = frontmatter.nav ?? [];
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description}>
-  <LocalNav title={frontmatter.title} items={nav} />
-  <main data-pagefind-body>
-    <header class="guide-head" id="top">
-      <p class="guide-number" aria-hidden="true">{frontmatter.number}</p>
-      <h1 class="guide-title">{frontmatter.title}</h1>
-      <p class="guide-lede">{frontmatter.lede ?? frontmatter.description}</p>
-    </header>
+  {!hasCover && <LocalNav title={frontmatter.title} items={nav} />}
+  <main data-pagefind-body class:list={[{ fieldbook: hasCover }]}>
+    {hasCover ? (
+      <>
+        <slot name="cover" />
+        <LocalNav title={frontmatter.title} items={nav} excludeFromSearch />
+      </>
+    ) : (
+      <header class="guide-head" id="top">
+        <p class="guide-number" aria-hidden="true">{frontmatter.number}</p>
+        <h1 class="guide-title">{frontmatter.title}</h1>
+        <p class="guide-lede">{frontmatter.lede ?? frontmatter.description}</p>
+      </header>
+    )}
     <div class="guide-body">
       <slot />
     </div>
