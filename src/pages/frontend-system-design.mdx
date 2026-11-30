@@ -16,6 +16,7 @@ nav:
 
 import '../styles/design-cases.css';
 import Chapter from '../components/Chapter.astro';
+import LastLamp from '../components/system-design/LastLamp.astro';
 import ProductCutaway from '../components/system-design/ProductCutaway.astro';
 import RequestTrace from '../components/system-design/RequestTrace.astro';
 import LocaleProof from '../components/system-design/LocaleProof.astro';
@@ -26,9 +27,13 @@ import QuizItem from '../components/QuizItem.astro';
 
 <section class="map-section" id="brief" aria-labelledby="brief-title">
   <h2 id="brief-title">Can you sell the last lamp?</h2>
-  <p>Switch off stock. Can the shopper still see the lamp? Can they buy it?</p>
+  <p>Mira and Leo both click buy. Follow the two requests, then change how the server reserves the lamp.</p>
+  <LastLamp />
+
+  <h2>What if stock goes offline?</h2>
+  <p>Disconnect the stock service below. What can the shopper still do?</p>
   <ProductCutaway />
-  <p>Suppose the sale gets 10,000 page views and 100 checkout attempts a minute. Thousands of people can share one saved product description. Only one person can reserve the last lamp.</p>
+  <p>Suppose the sale gets 10,000 page views and 100 checkout attempts a minute. Thousands of people can share one saved product description. Checkout needs a fresh stock check for each purchase.</p>
 </section>
 
 <Chapter id="request" n="2" topic="The request" question="What should appear while the price or stock service is slow?" title="Let the catalog arrive first.">
@@ -53,9 +58,9 @@ import QuizItem from '../components/QuizItem.astro';
 
     If the shopper picks a different lamp, ignore replies for the old selection. Limit retries while a service is down. Count failed offers separately from pages that never opened.
 
-    ### Who gets the last lamp?
+    ### What if the order changes?
 
-    Both shoppers can see “in stock”. At checkout, the server checks the buyer, variant and price. It checks and reserves the last unit in one step. One buyer gets a confirmation. The other keeps their selection and sees that the lamp just sold out. If the price changes, ask the buyer to accept the new total.
+    At checkout, check the buyer, variant and price before accepting the order. If the price changed, show the new total and ask the buyer to accept it.
 
     **What if the confirmation gets lost?** Look up the original order. Use the same attempt ID if the shopper retries, so the server can recognise the order it already took.
 
