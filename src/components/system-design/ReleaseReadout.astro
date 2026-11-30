@@ -43,16 +43,16 @@ const versions = [
 </figure>
 
 <style>
-  .release { padding: clamp(1rem, 4vw, 3rem); border: 1px solid var(--line); border-radius: 8px; background: var(--sheet); }
-  h3 { font: bold clamp(1.5rem, 3vw, 2.25rem)/1.1 var(--font-editorial); }
+  .release { padding: clamp(.85rem, 2vw, 1.5rem); border: var(--pen-edge); border-radius: var(--drawn-corners); background: var(--sheet); }
+  h3 { font: 700 clamp(1.35rem, 2.5vw, 1.9rem)/1.15 var(--marker); }
   .total { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: center; margin-block: var(--space-4); }
-  .cohorts { display: flex; gap: 1rem; align-items: center; padding: 1rem; background: var(--amber); border-radius: 4px; }
+  .cohorts { display: flex; gap: 1rem; align-items: center; padding: .8rem; background: var(--note-yellow); border: 1.5px solid var(--ink); border-radius: var(--drawn-corners); }
   .cohorts svg { flex: none; width: clamp(4.5rem, 9vw, 7.5rem); color: var(--ink-2); }
-  .cohorts p { max-width: 15ch; font: italic clamp(1rem, 2vw, 1.4rem)/1.3 var(--font-editorial); }
+  .cohorts p { max-width: 15ch; font: 400 clamp(1.04rem, 2vw, 1.4rem)/1.18 var(--hand); }
   @media (max-width: 46rem) { .total { grid-template-columns: 1fr; } .cohorts p { max-width: 27ch; } }
-  .total strong { font-size: clamp(3rem, 7vw, 6rem); letter-spacing: -.045em; }
+  .total strong { font: 700 clamp(2.5rem, 5.2vw, 4.35rem)/1 var(--marker); letter-spacing: -.04em; }
   details { border-block: 1px solid var(--ink-3); margin-bottom: var(--space-3); }
-  summary { cursor: pointer; font-weight: 700; padding-block: .85rem; }
+  summary { cursor: pointer; font: 700 1.18rem/1.2 var(--marker); padding-block: .85rem; }
   .scale { margin-bottom: var(--space-3); }
   .row { display: grid; grid-template-columns: minmax(9rem, 1fr) 6rem minmax(8rem, 2fr) minmax(9rem, 1fr); align-items: center; gap: var(--space-3); border-top: 1px solid var(--ink-3); padding-block: var(--space-3); }
   .group { font-weight: 700; }

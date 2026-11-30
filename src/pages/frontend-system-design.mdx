@@ -21,6 +21,7 @@ import RequestNotes from '../components/system-design/RequestNotes.astro';
 import RequestTrace from '../components/system-design/RequestTrace.astro';
 import LocaleProof from '../components/system-design/LocaleProof.astro';
 import OfflineSketch from '../components/system-design/OfflineSketch.astro';
+import NoteDoodle from '../components/system-design/NoteDoodle.astro';
 import ReleaseReadout from '../components/system-design/ReleaseReadout.astro';
 import Review from '../components/Review.astro';
 import Quiz from '../components/Quiz.astro';
@@ -47,7 +48,7 @@ import QuizItem from '../components/QuizItem.astro';
 
     In this shop, a description can be ten minutes old. Price and stock can change in seconds. Ask the shop how quickly it must remove a recalled product or change an offer.
 
-    Cache the public page at the CDN, the network that serves copies near shoppers. Keep a separate copy for each product, market and language. The browser asks for price and stock separately from the page.
+    Cache the **public page** at the CDN, the network that serves copies near shoppers. Keep a separate copy for each product, market and language. The browser asks for price and stock separately from the page.
 
     The chart shows another option. The server sends the description first, then streams the offer. If the offer includes a member discount, keep the full response out of the shared cache. Other shoppers can still share the public description. [How HTTP caching works](/web-platform-foundations/#http-caching).
 
@@ -69,7 +70,7 @@ import QuizItem from '../components/QuizItem.astro';
 
     At checkout, check the buyer, variant and price before accepting the order. If the price changed, show the new total and ask the buyer to accept it.
 
-    **What if the confirmation gets lost?** Look up the original order. Use the same attempt ID if the shopper retries, so the server can recognise the order it already took.
+    **What if the confirmation gets lost?** Look up the original order. Use the **same attempt ID** if the shopper retries, so the server can recognise the order it already took.
 
     Sources checked 30 November 2026. [HTTP caching, RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html), [HTTP idempotent methods, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2), [Stripe’s example of an idempotency key](https://docs.stripe.com/api/idempotent_requests).
     </section>
@@ -84,17 +85,35 @@ import QuizItem from '../components/QuizItem.astro';
   <LocaleProof />
 
   <Fragment slot="after">
-    ### Keep the market when the language changes
+    <div class="study-panels">
+      <section>
+        <NoteDoodle kind="market" />
 
-    An Arabic-speaking shopper in Chicago still gets the US offer. Keep market and language distinct in the URL or cache key when they affect public HTML. Offer a language switch that keeps the selected product. Use the language preference as a starting point and honour an explicit choice on the next visit.
+        <h3 id="keep-the-market-when-the-language-changes">Keep the US offer</h3>
 
-    ### Give the translator the whole sentence
+        An Arabic-speaking shopper in Chicago still gets the **US offer**. Keep market and language distinct in the URL or cache key when they affect public HTML. Offer a language switch that keeps the selected product. Use the language preference as a starting point and honour an explicit choice on the next visit.
 
-    Store “two lamps” as one message with a quantity. Arabic has a distinct form for two. Joining a number to a translated singular noun can produce the wrong phrase. Format the supplied USD amount using the chosen locale. Changing the symbols or decimal separators does not convert currencies.
+      </section>
+      <section>
+        <NoteDoodle kind="translation" />
 
-    Set the document language and base direction. Use logical spacing such as inline start, and isolate a mixed-direction identifier so surrounding punctuation stays in place. Keep the DOM in meaningful reading order. Try the checkout using only a keyboard, with longer translated labels, and with a screen reader that can pronounce the selected language. Have a fluent reviewer check the buying and error messages.
+        <h3 id="give-the-translator-the-whole-sentence">Translate the whole sentence</h3>
 
-    Sources checked 30 November 2026. [W3C guidance on right-to-left documents](https://www.w3.org/International/questions/qa-html-dir), [ECMAScript internationalisation API](https://tc39.es/ecma402/), [ICU guidance on translating messages](https://unicode-org.github.io/icu/userguide/format_parse/messages/).
+        Store “two lamps” as one message with a quantity. Arabic has a distinct form for two. Joining a number to a translated singular noun can produce the wrong phrase. Format the supplied USD amount using the chosen **locale**. Changing the symbols or decimal separators does not convert currencies.
+
+      </section>
+    </div>
+
+    <div class="practice-note">
+
+    ### Check the reading order
+
+    1. **Set direction.** Set the document language and base direction. Use logical spacing such as inline start. Isolate mixed-direction identifiers so surrounding punctuation stays in place.
+    2. **Follow the order.** Keep the DOM in meaningful reading order. Try the checkout with a keyboard, longer labels and a screen reader that can pronounce the selected language.
+    3. **Read the messages.** Have a fluent reviewer check the buying and error messages.
+    </div>
+
+    <p class="note-sources">Sources checked 30 November 2026. [W3C guidance on right-to-left documents](https://www.w3.org/International/questions/qa-html-dir), [ECMAScript internationalisation API](https://tc39.es/ecma402/), [ICU guidance on translating messages](https://unicode-org.github.io/icu/userguide/format_parse/messages/).</p>
   </Fragment>
 </Chapter>
 
@@ -106,17 +125,28 @@ import QuizItem from '../components/QuizItem.astro';
   <ReleaseReadout />
 
   <Fragment slot="after">
-    ### Decide what stops the release
+    <div class="study-panels">
+      <section>
+        <NoteDoodle kind="stop" />
 
-    For this example, pause if the new version fails more than twice as often after 1,000 attempts on each version. The new checkout fails six times as often. Pause and check where those failures happened. Did both groups use similar devices and payment methods? If only a few shoppers have tried the new version, gather more evidence before expanding.
+        ### Decide what stops the release
 
-    Track both “order created” and “confirmation shown” by version and market. Match them by attempt ID. If the order exists but the screen went blank, the shopper still needs help. Keep payment details out of the logs.
+        For this example, pause if the new version fails more than twice as often after 1,000 attempts on each version. The new checkout fails six times as often. Pause and check where those failures happened. Did both groups use similar devices and payment methods? If only a few shoppers have tried the new version, gather more evidence before expanding.
 
-    ### Practise the way back
+        Track both **“order created”** and **“confirmation shown”** by version and market. Match them by attempt ID. If the order exists but the screen went blank, the shopper still needs help. Keep payment details out of the logs.
 
-    Keep the old route and its API contract working while old tabs are open. Introduce new response fields before clients require them. Keep versioned assets available long enough for those tabs. When a release fails, route new attempts back to the old checkout, reconcile in-flight attempts, and check that confirmations recover. Rolling back the frontend cannot undo an accepted order. Guide 12 covers release flags and rollback in depth.
+      </section>
+      <section>
+        <NoteDoodle kind="rollback" />
 
-    Source checked 30 November 2026. [Google SRE, Canarying releases](https://sre.google/workbook/canarying-releases/).
+        ### Practise the way back
+
+        Keep the old route and its API contract working while old tabs are open. Introduce new response fields before clients require them. Keep versioned assets available long enough for those tabs. When a release fails, route new attempts back to the old checkout, reconcile in-flight attempts, and check that confirmations recover. Rolling back the frontend cannot undo an accepted order. Guide 12 covers release flags and rollback in depth.
+
+      </section>
+    </div>
+
+    <p class="note-sources">Source checked 30 November 2026. [Google SRE, Canarying releases](https://sre.google/workbook/canarying-releases/).</p>
   </Fragment>
 </Chapter>
 
@@ -149,11 +179,17 @@ import QuizItem from '../components/QuizItem.astro';
   </div>
 
   <Fragment slot="after">
+    <div class="practice-note">
+
     ### Try a complete interview answer
 
-    Take the dashboard brief. Ask who uses it and how late a reading can be before someone acts on bad information. State an assumption, sketch the first load and the next update, then walk through a minute offline. Close with a release check that catches a stale screen. Repeat for the editor with two people typing at once. A different transport alone cannot resolve concurrent edits.
+    1. **Set a limit.** Who uses the dashboard? How late can a reading be before someone acts on bad information?
+    2. **Trace one minute.** State an assumption. Sketch the first load and the next update, then walk through a minute offline. Close with a release check that catches a stale screen.
+    3. **Change the brief.** Repeat for the editor with two people typing at once. A different transport alone cannot resolve concurrent edits.
 
-    Sources checked 30 November 2026. [WHATWG, Server-sent events and reconnection](https://html.spec.whatwg.org/multipage/server-sent-events.html), [Automerge, local copies and synchronisation](https://automerge.org/docs/hello/).
+    </div>
+
+    <p class="note-sources">Sources checked 30 November 2026. [WHATWG, Server-sent events and reconnection](https://html.spec.whatwg.org/multipage/server-sent-events.html), [Automerge, local copies and synchronisation](https://automerge.org/docs/hello/).</p>
   </Fragment>
 </Chapter>
 

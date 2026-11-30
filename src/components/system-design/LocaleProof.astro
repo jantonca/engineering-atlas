@@ -68,12 +68,13 @@ const editions = [
 
 <style>
   .lp {
-    max-inline-size: 57rem;
+    max-inline-size: none;
     margin-inline: auto;
   }
 
   .lp legend {
     margin-block-end: var(--space-2);
+    font: 700 1.18rem/1.2 var(--marker);
   }
 
   .lp label {
@@ -84,9 +85,9 @@ const editions = [
     margin-inline-end: var(--space-1);
     padding: .4em 1em;
     border: 1px solid var(--ink-3);
-    border-radius: 4px;
+    border-radius: 7px 3px 6px 4px;
     background: var(--sheet);
-    font-weight: 650;
+    font: 400 1.16rem/1.2 var(--hand);
     cursor: pointer;
   }
 
@@ -110,8 +111,8 @@ const editions = [
     display: grid;
     grid-template-columns: minmax(12rem, .65fr) minmax(0, 1.35fr);
     margin-block: var(--space-4) var(--space-3);
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: var(--pen-edge);
+    border-radius: var(--drawn-corners);
     background: var(--sheet);
     overflow: hidden;
   }
@@ -127,6 +128,9 @@ const editions = [
     font-size: var(--text-small);
     font-weight: 650;
   }
+
+  .lp-order h3 { font: 700 1.38rem/1.2 var(--marker); }
+  .lp-order dt { font-family: var(--hand); }
 
   .lp-order dl {
     display: grid;
@@ -147,7 +151,7 @@ const editions = [
   .lp-desk {
     display: grid;
     align-items: center;
-    padding: clamp(1rem, 4vw, 3rem);
+    padding: clamp(1rem, 3vw, 2rem);
     background: radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) .8px, transparent 1px) 0 0 / 10px 10px, var(--lavender);
     border-inline-start: 1px solid var(--line);
   }
@@ -165,7 +169,7 @@ const editions = [
 
   .lp-item {
     margin-block-start: var(--space-3);
-    font-size: clamp(1.75rem, 4vw, 3rem);
+    font-size: clamp(1.65rem, 3vw, 2.2rem);
     font-weight: 800;
     line-height: 1.2;
   }
@@ -213,7 +217,10 @@ const editions = [
 
   @media (max-width: 42rem) {
     .lp-stage { grid-template-columns: minmax(0, 1fr); }
-    .lp-order dl { grid-template-columns: 1fr 1fr; }
+    .lp-order h3 { font: 700 1.38rem/1.2 var(--marker); }
+  .lp-order dt { font-family: var(--hand); }
+
+  .lp-order dl { grid-template-columns: 1fr 1fr; }
     .lp-desk { border-inline-start: 0; border-block-start: 1px solid var(--line); }
   }
 </style>
