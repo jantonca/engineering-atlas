@@ -36,21 +36,28 @@ const runs = [
     <label for="reserve-split">{runs[0].label}</label>
     <input id="reserve-atomic" name="reserve-mode" class="visually-hidden" type="radio" />
     <label for="reserve-atomic">{runs[1].label}</label>
+    <div class="scrubber" hidden>
+      <label for="race-time">Events shown</label>
+      <input id="race-time" type="range" min="1" max={runs[0].steps.length} value={runs[0].steps.length} />
+      <output for="race-time"></output>
+    </div>
     {runs.map(run => (
       <div class="run" data-run={run.id}>
         <ol aria-label="Events in time order">
           {run.steps.map(([name, action, result]) => (
-            <li>
-              <strong>{name}</strong>
+            <li data-accepted={result === 'Order accepted'}>
+              <strong class:list={['buyer', { leo: name === 'Leo' }]}>{name}</strong>
               <span>{action}</span>
               <b>{result}</b>
             </li>
           ))}
         </ol>
         <div class="tally">
-          <span>Orders accepted</span>
-          <strong>{run.orders}</strong>
-          <span>for one lamp</span>
+          <div class="slip">
+            <span>Orders accepted</span>
+            <strong>{run.orders}</strong>
+            <span>for one lamp</span>
+          </div>
         </div>
         <p class="outcome">{run.outcome}</p>
       </div>
@@ -59,65 +66,134 @@ const runs = [
   <figcaption>Both shoppers saw “1 left” on the page. In this example Mira’s request reaches the server first.</figcaption>
 </figure>
 
+<script>
+  const scene = document.querySelector<HTMLElement>('#last-lamp')!;
+  const time = scene.querySelector<HTMLInputElement>('#race-time')!;
+  const scrubber = scene.querySelector<HTMLElement>('.scrubber')!;
+  const output = scrubber.querySelector('output')!;
+
+  function showEvents() {
+    const count = time.valueAsNumber;
+    output.value = count + ' / ' + time.max;
+    time.setAttribute('aria-valuetext', count + ' of ' + time.max + ' events');
+    for (const run of scene.querySelectorAll('.run')) {
+      let accepted = 0;
+      run.querySelectorAll('li').forEach((row, index) => {
+        row.classList.toggle('pending', index >= count);
+        if (index < count && row.dataset.accepted === 'true') accepted++;
+      });
+      run.querySelector('.tally strong')!.textContent = String(accepted);
+      run.querySelector('.outcome')!.classList.toggle('pending', count < Number(time.max));
+    }
+  }
+  time.addEventListener('input', showEvents);
+  showEvents();
+  scrubber.hidden = false;
+</script>
+
 <style>
-  .race { margin-bottom: var(--space-6); }
-  .race legend { font-size: var(--text); font-weight: 700; margin-bottom: .6rem; }
-  label {
+  .race {
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--sheet);
+    box-shadow: 3px 4px 0 var(--faint);
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+  legend { font: bold clamp(1.25rem, 2.6vw, 1.85rem)/1.2 var(--font-editorial); margin-bottom: 1rem; }
+  input[type='radio'] + label {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    margin: 0 .25rem .5rem 0;
-    padding: .45rem .9rem;
+    margin: 0 .2rem .4rem 0;
+    padding: .48rem .95rem;
     border: 1px solid var(--ink-3);
-    border-radius: 2rem;
-    font-weight: 650;
+    border-radius: 4px;
+    background: var(--paper);
     font-size: var(--text-small);
+    font-weight: 650;
     cursor: pointer;
   }
-  input:checked + label { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-  input:focus-visible + label { outline: 3px solid var(--net); outline-offset: 3px; }
+  input[type='radio']:checked + label { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+  input[type='radio']:focus-visible + label { outline: 3px solid var(--net); outline-offset: 3px; }
   #reserve-split:checked ~ [data-run='atomic'], #reserve-atomic:checked ~ [data-run='split'] { display: none; }
+  .scrubber {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .4rem .9rem;
+    margin: .5rem 0;
+    font: .85rem/1.3 var(--font-code);
+    color: var(--ink-2);
+  }
+  .scrubber input { width: min(9rem, 32%); height: 36px; margin: 0; accent-color: var(--blue); cursor: pointer; }
   .run {
     --tone: var(--bad);
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr);
-    margin-top: var(--space-2);
-    border-block: 2px solid var(--ink);
+    grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
+    margin-top: .75rem;
+    border-block: 1px solid var(--line);
   }
   [data-run='atomic'] { --tone: var(--good); }
-  ol { padding: var(--space-3) 0; margin: 0; list-style: none; counter-reset: event; }
+  ol { margin: 0; padding: .35rem 1rem .35rem 0; list-style: none; counter-reset: event; }
   li {
     display: grid;
-    grid-template-columns: 1.25rem 3rem minmax(0, 1fr) minmax(7.6rem, auto);
-    align-items: baseline;
-    gap: .5rem;
-    padding: .7rem var(--space-3) .7rem 0;
-    border-bottom: 1px solid var(--faint);
+    grid-template-columns: 1.5rem 3.6rem minmax(0, 1fr) minmax(6.8rem, auto);
+    align-items: center;
+    gap: .65rem;
+    padding: .9rem 0;
+    border-block-end: 1px dashed var(--line);
     counter-increment: event;
   }
   li:last-child { border: 0; }
-  li::before { content: counter(event); font: .85rem var(--font-code); color: var(--ink-2); }
+  li::before { content: counter(event, decimal-leading-zero); font: .78rem var(--font-code); color: var(--ink-3); }
+  li.pending > *, .outcome.pending { visibility: hidden; }
+  .buyer { padding: .15rem .4rem; text-align: center; border-radius: 3px; background: var(--lavender); font-size: .9rem; }
+  .buyer.leo { background: var(--mint); }
   li b { font-size: var(--text-small); }
   .tally {
     display: grid;
-    align-content: center;
-    justify-items: center;
-    padding: var(--space-3);
-    background: color-mix(in srgb, var(--tone) 8%, var(--paper));
-    border-inline-start: 2px dashed var(--ink-3);
-    font-weight: 650;
+    place-items: center;
+    padding: 1.4rem;
+    background: repeating-linear-gradient(-45deg, var(--faint) 0 1px, transparent 1px 7px) var(--paper);
+    border-inline-start: 1px solid var(--line);
   }
-  .tally strong { color: var(--tone); font-size: clamp(4rem, 8vw, 7rem); line-height: 1; }
-  .outcome { grid-column: 1 / -1; padding: .8rem 0; border-top: 1px solid var(--ink-3); font-weight: 650; }
-  figcaption { margin-top: .65rem; font-size: var(--text-small); color: var(--ink-2); }
-  @media (max-width: 46rem) {
+  .slip {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    width: min(100%, 13rem);
+    padding: 1rem .5rem 1.35rem;
+    background: var(--sheet);
+    border-top: 3px solid var(--ink);
+    box-shadow: 2px 3px 0 var(--line);
+    transform: rotate(2deg);
+    font: .78rem/1.5 var(--font-code);
+  }
+  .slip::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -4px;
+    height: 5px;
+    background: linear-gradient(135deg,var(--sheet) 33%,transparent 34%) 0 0 / 8px 8px repeat-x,
+                linear-gradient(225deg,var(--sheet) 33%,transparent 34%) 0 0 / 8px 8px repeat-x;
+  }
+  .tally strong { color: var(--tone); font: italic clamp(3.5rem, 7vw, 5.5rem)/1 var(--font-editorial); }
+  .outcome { grid-column: 1 / -1; padding: .9rem 0; border-top: 1px solid var(--line); font-weight: 650; }
+  figcaption { margin-top: .8rem; font-size: var(--text-small); color: var(--ink-2); }
+  @media (max-width: 50rem) {
     .run { grid-template-columns: 1fr; }
-    li { grid-template-columns: 1.25rem minmax(0, 1fr) auto; padding-inline-end: 0; }
-    li strong { grid-column: 2; grid-row: 1; }
-    li span { grid-column: 2; grid-row: 2; }
-    li b { grid-column: 3; grid-row: 1 / 3; align-self: center; max-width: 6.8rem; }
-    .tally { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; justify-content: center; border: 0; }
+    ol { padding-inline-end: 0; }
+    .tally { border: 0; border-block-start: 1px solid var(--line); }
+    .slip { width: auto; grid-auto-flow: column; align-items: center; gap: .7rem; padding: .5rem .8rem; }
     .tally strong { font-size: 2.5rem; }
+  }
+  @media (max-width: 35rem) {
+    li { grid-template-columns: 1.3rem minmax(0, 1fr) minmax(0, .85fr); gap: .3rem .65rem; }
+    li strong { grid-column: 2; justify-self: start; }
+    li span { grid-column: 2; grid-row: 2; }
+    li b { grid-column: 3; grid-row: 1 / 3; }
+    .tally { padding: .65rem; }
   }
   @media (forced-colors: active) { input:checked + label { outline: 2px solid Highlight; outline-offset: -3px; } }
 </style>

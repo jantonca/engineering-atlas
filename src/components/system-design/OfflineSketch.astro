@@ -1,0 +1,75 @@
+---
+interface Props { kind: 'dashboard' | 'editor' }
+const { kind } = Astro.props;
+const isDashboard = kind === 'dashboard';
+---
+
+<div class:list={['sketch', kind]} aria-hidden="true">
+  <div class="window">
+    <div class="bar"><i></i><i></i><i></i></div>
+    {isDashboard ? (
+      <div class="reading">
+        <span>Last reading</span>
+        <strong>12 <small>jobs waiting</small></strong>
+      </div>
+    ) : (
+      <div class="draft">
+        <i></i><i></i><i></i>
+        <span class="pencil">✎</span>
+      </div>
+    )}
+  </div>
+  <div class="note">
+    <svg viewBox="0 0 61 29" aria-hidden="true">
+      <path d="M58 4C48 25 23 28 4 15m1 12-2-13 14 1" />
+    </svg>
+    {isDashboard ? 'Connection lost' : 'Local edits'}
+  </div>
+</div>
+
+<style>
+  .sketch {
+    position: relative;
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(7rem, 13rem) minmax(4rem, 1fr);
+    justify-items: center;
+    gap: .6rem;
+    min-height: 12rem;
+    padding: 1.5rem clamp(.8rem, 3vw, 2rem);
+    color: #28313b;
+    background: radial-gradient(#71668b50 .8px, transparent 1px) 0 0 / 9px 9px, #dfd7ef;
+  }
+  .editor { background-color: #bcd9cb; }
+  .window {
+    width: 100%;
+    border: 2px solid;
+    border-radius: 7px;
+    background: #fff9e9;
+    box-shadow: 4px 5px 0 #394256;
+    transform: rotate(-3deg);
+  }
+  .editor .window { transform: rotate(2deg); }
+  .bar {
+    display: flex;
+    gap: 4px;
+    padding: 5px 8px;
+    border-bottom: 2px solid;
+    background: #aaa2d0;
+    border-radius: 5px 5px 0 0;
+  }
+  .editor .bar { background: #85bba9; }
+  .bar i { width: 5px; height: 5px; background: #313849; border-radius: 50%; }
+  .reading { display: grid; padding: .75rem; }
+  .reading span { font: .72rem var(--font-code); }
+  .reading strong { font: bold 2.3rem/1.15 var(--font-editorial); }
+  .reading small { font: .84rem var(--font-body); }
+  .draft { position: relative; display: grid; gap: 7px; padding: 1.3rem .9rem; }
+  .draft i { border-block-start: 2px solid #66747a; width: 72%; }
+  .draft i:nth-child(2) { width: 85%; }
+  .draft i:nth-child(3) { width: 46%; border-color: #765391; }
+  .pencil { position: absolute; left: 52%; top: 23%; font: 2rem Georgia, serif; transform: rotate(-75deg); }
+  .note { display: grid; justify-items: start; font: italic 1rem/1.13 var(--font-editorial); }
+  svg { display: block; width: min(3.5rem, 100%); margin: 0 0 .45rem -.3rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  @media (max-width: 30rem) { .sketch { min-height: 10rem; } }
+</style>

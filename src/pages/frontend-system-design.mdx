@@ -20,6 +20,7 @@ import LastLamp from '../components/system-design/LastLamp.astro';
 import ProductCutaway from '../components/system-design/ProductCutaway.astro';
 import RequestTrace from '../components/system-design/RequestTrace.astro';
 import LocaleProof from '../components/system-design/LocaleProof.astro';
+import OfflineSketch from '../components/system-design/OfflineSketch.astro';
 import ReleaseReadout from '../components/system-design/ReleaseReadout.astro';
 import Review from '../components/Review.astro';
 import Quiz from '../components/Quiz.astro';
@@ -119,6 +120,7 @@ import QuizItem from '../components/QuizItem.astro';
 
   <div class="design-cases">
     <section>
+      <OfflineSketch kind="dashboard" />
       <h3>A live dashboard</h3>
       <p>An operator sees <strong>12 jobs waiting</strong>. The connection drops for a minute. Leaving “Live” on screen would make an old measurement look current.</p>
       <ol>
@@ -128,6 +130,7 @@ import QuizItem from '../components/QuizItem.astro';
       </ol>
     </section>
     <section>
+      <OfflineSketch kind="editor" />
       <h3>A shared document</h3>
       <p>Two writers edit one paragraph on a train. A second copy of the whole document can overwrite the first writer’s words.</p>
       <ol>

@@ -128,7 +128,7 @@ const decisions = [
 
 <style>
   .cutaway {
-    --pc-shade: color-mix(in srgb, var(--net) 14%, var(--paper));
+    --pc-shade: #f4be69;
     display: grid;
     gap: var(--space-3);
     min-width: 0;
@@ -144,7 +144,8 @@ const decisions = [
     min-height: 44px;
     padding-inline: .95rem;
     border: 1px solid var(--ink-3);
-    border-radius: 2rem;
+    border-radius: 4px;
+    background: var(--sheet);
     font-size: var(--text-small);
     font-weight: 650;
   }
@@ -154,16 +155,19 @@ const decisions = [
   .spread {
     display: grid;
     grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr);
-    border-block: 2px solid var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--sheet);
   }
   .catalog {
     position: relative;
     display: grid;
     align-items: center;
     padding: 2.25rem 0 .5rem;
-    color: var(--net);
-    background-color: var(--pc-shade);
-    background-image: radial-gradient(color-mix(in srgb, var(--net) 24%, transparent) 1px, transparent 1px);
+    color: #273943;
+    background-color: #c3dfd1;
+    background-image: radial-gradient(#68988a 0.65px, transparent 1px);
     background-size: 12px 12px;
   }
   .catalog-label {
@@ -171,13 +175,16 @@ const decisions = [
     inset-block-start: var(--space-3);
     inset-inline-start: var(--space-3);
     padding: .15rem .45rem;
-    background: var(--paper);
-    color: var(--ink);
+    border: 1px solid #53635e;
+    border-radius: 2px;
+    background: #fff5d9;
+    color: #26362e;
+    transform: rotate(-2deg);
     font: 600 .85rem/1.4 var(--font-code);
   }
   .catalog svg { display: block; width: 100%; max-height: 23rem; }
 
-  .readout { min-width: 0; padding: var(--space-3) 0 var(--space-3) var(--space-4); }
+  .readout { min-width: 0; padding: var(--space-4); }
   table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
   th, td { vertical-align: middle; text-align: start; overflow-wrap: anywhere; }
   thead th { padding: 0 0 .55rem; color: var(--ink-2); font-size: var(--text-small); font-weight: 650; }
@@ -205,7 +212,7 @@ const decisions = [
     .spread { grid-template-columns: minmax(0, 1fr); }
     .catalog { padding: .4rem 0; }
     .catalog svg { height: 12.5rem; }
-    .readout { padding-inline-start: 0; }
+    .readout { padding: 1rem; }
     .catalog-label { inset-block-start: .65rem; inset-inline-start: .65rem; }
   }
   @media (forced-colors: active) {
