@@ -9,7 +9,7 @@ const { number } = Astro.props;
 <div class="opening" id="top">
   <div class="spread">
     <header class="subject">
-      <p class="folio"><span>Engineering notes</span> · Guide {number}</p>
+      <p class="folio"><span>Engineering notes</span> · Guide <b class="guide-marker">{number}</b></p>
       <h1><span class="front">Frontend</span> <span class="design">system design</span></h1>
       <p class="question"><span>Two shoppers. One lamp left.</span></p>
       <LampPlate />
@@ -37,6 +37,7 @@ const { number } = Astro.props;
   .spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 3.7rem); align-items: start; }
   .subject { position: relative; text-align: center; min-width: 0; }
   .folio { display: flex; gap: .55rem; align-items: center; justify-content: center; color: var(--ink-2); font: 1.12rem/1 var(--hand); transform: rotate(-2deg); }
+  .guide-marker { display: inline-block; padding: .16em .34em; background: var(--mint); border: 1px solid var(--ink-3); border-radius: 4px 2px 3px 2px; view-transition-name: guide-01; }
   .folio span { text-decoration: underline; text-decoration-style: wavy; text-decoration-color: #b194ce; text-underline-offset: .25em; }
   h1 { position: relative; display: grid; justify-items: center; gap: .08em; margin: .4em 0 .33em; font: 700 clamp(3.1rem, 5.75vw, 5.55rem)/1.11 var(--marker); color: #291f33; letter-spacing: -.065em; }
   h1 span, .question span { position: relative; isolation: isolate; }

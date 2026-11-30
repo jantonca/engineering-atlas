@@ -61,9 +61,12 @@ const { title, items, excludeFromSearch } = Astro.props;
   const labels = new Map(links.map((link) => [link.dataset.lnLink!, link.dataset.lnLabel!]));
   const sections = [...labels.keys()].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
 
+  let currentId: string | null | undefined;
   const setActive = (id: string | null) => {
+    if (id === currentId) return;
+    currentId = id;
     for (const l of links) {
-      if (l.dataset.lnLink === id) l.setAttribute('aria-current', 'true');
+      if (l.dataset.lnLink === id) l.setAttribute('aria-current', 'location');
       else l.removeAttribute('aria-current');
     }
     if (current) current.textContent = labels.get(id ?? '') || 'Contents';

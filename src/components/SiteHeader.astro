@@ -28,7 +28,7 @@ const current = Astro.url.pathname;
 
 <div id="guides-menu" class="guides-menu" popover>
   <div class="gm-inner">
-    <p class="gm-title">18 guides, in study order</p>
+    <p class="gm-title">Guide index <span>· {guides.length} topics in study order</span></p>
     <ol class="gm-list">
       {
         guides.map((g) => {
@@ -50,7 +50,7 @@ const current = Astro.url.pathname;
 
 <dialog class="search" data-search aria-label="Search the atlas">
   <div class="search-top">
-    <p class="search-title">Search</p>
+    <p class="search-title">Search the atlas</p>
     <button class="hdr-btn" type="button" data-search-close>Close</button>
   </div>
   <div id="search-ui" class="search-ui"></div>
@@ -109,25 +109,33 @@ const current = Astro.url.pathname;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    max-width: var(--page-max);
+    width: min(94%, var(--page-max));
     height: var(--header-h);
     margin-inline: auto;
-    padding-inline: var(--gutter);
+    padding-inline: .2rem;
   }
 
   .wordmark {
-    font-weight: 800;
-    font-variation-settings: 'wdth' 120;
-    font-size: 1rem;
-    letter-spacing: -0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    font: 700 clamp(1.05rem, 2vw, 1.35rem)/1 var(--marker);
+    letter-spacing: -.035em;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  .wordmark::before {
+    content: '';
+    width: 31px;
+    aspect-ratio: 1;
+    background: url('/favicon.svg') center / contain no-repeat;
   }
 
   .tools {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: .3rem;
   }
 
   .hdr-btn,
@@ -142,9 +150,12 @@ const current = Astro.url.pathname;
     border: 0;
     background: none;
     color: var(--ink);
-    font-size: var(--text-small);
+    font: 600 .9rem/1.2 var(--font-body);
+    border-radius: 4px;
     cursor: pointer;
   }
+
+  .hdr-btn:hover, .tools :global(.theme-toggle:hover) { background: var(--sheet); }
 
   .hdr-btn svg rect {
     fill: currentColor;
@@ -166,6 +177,8 @@ const current = Astro.url.pathname;
   }
 
   @media (max-width: 40rem) {
+    .wordmark::before { width: 24px; }
+    .tools { gap: 0; }
     .hdr-btn,
     .tools :global(.theme-toggle) {
       position: relative;
@@ -208,10 +221,11 @@ const current = Astro.url.pathname;
   }
 
   .gm-title {
-    color: var(--ink-2);
-    font-size: var(--text-small);
+    font: 700 1.6rem/1.2 var(--marker);
     margin-bottom: var(--space-3);
   }
+
+  .gm-title span { color: var(--ink-2); font: .95rem/1.5 var(--font-body); }
 
   .gm-list {
     display: grid;
@@ -227,7 +241,8 @@ const current = Astro.url.pathname;
     grid-template-columns: 2.5rem 1fr;
     grid-template-areas: 'n t' 'n s';
     column-gap: var(--space-2);
-    padding: var(--space-2) 0;
+    padding: .7rem 0;
+    border-top: 1px dashed var(--line);
     color: var(--ink-3);
     text-decoration: none;
   }
@@ -243,9 +258,13 @@ const current = Astro.url.pathname;
 
   .gm-n {
     grid-area: n;
-    font-weight: 850;
-    font-variation-settings: 'wdth' 125;
+    align-self: start;
+    text-align: center;
+    padding-top: .18rem;
+    font: 700 1.25rem/1.25 var(--marker);
   }
+
+  .is-live .gm-n { background: var(--mint); border-radius: 3px 6px 3px 2px; }
 
   .gm-t {
     grid-area: t;
@@ -286,9 +305,7 @@ const current = Astro.url.pathname;
   }
 
   .search-title {
-    font-weight: 800;
-    font-variation-settings: 'wdth' 118;
-    font-size: 1.5rem;
+    font: 700 1.65rem/1.2 var(--marker);
   }
 
   .search-missing {

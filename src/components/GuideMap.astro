@@ -29,8 +29,7 @@ const { bands, art: Art } = Astro.props;
       bands.map((band) => (
         <div class="band">
           <div class="band-head">
-            <span class="node" aria-hidden="true" />
-            <p class="band-name">{band.name}</p>
+            <h3 class="band-name">{band.name}</h3>
             <p class="band-hint">{band.hint}</p>
           </div>
           <ul class="zones">
@@ -38,10 +37,9 @@ const { bands, art: Art } = Astro.props;
               <li>
                 <a class="zone" href={z.href ?? `#qz-${z.n}`}>
                   <span class="art"><Art art={z.art} /></span>
-                  <span class="z-n">{z.n}</span>
                   <span class="z-symptom">{z.symptom}</span>
                   <span class="z-cause">{z.cause}</span>
-                  <span class="z-go">{z.href ? `Chapter ${z.n}` : `No chapter yet. Self-test question ${z.n}`}</span>
+                  <span class="z-go">{z.href ? `Chapter ${z.n}` : `Self-test question ${z.n}`} <span aria-hidden="true">↗</span></span>
                 </a>
               </li>
             ))}
@@ -51,187 +49,79 @@ const { bands, art: Art } = Astro.props;
     }
   </div>
   <figcaption class="map-caption">
-    Each zone shows a symptom first, then where it starts. Numbers match the chapters below.
+    Chapter numbers follow the study order. The headings group symptoms by where they start.
   </figcaption>
 </figure>
 
 <style>
-  .guide-map {
-    --label: var(--diagram-size);
-    margin: 0;
-    font-size: var(--label);
-    line-height: var(--diagram-leading);
-  }
-
   .bands {
-    position: relative;
     display: grid;
     grid-template-columns: repeat(var(--bands), minmax(0, 1fr));
-    gap: var(--space-5);
-  }
-
-  .bands::before {
-    content: '';
-    position: absolute;
-    left: 8px;
-    right: 0;
-    top: 7px;
-    height: 3px;
-    background: var(--ink);
-  }
-
-  .bands::after {
-    content: '';
-    position: absolute;
-    right: -2px;
-    top: 1px;
-    border-left: 12px solid var(--ink);
-    border-top: 7.5px solid transparent;
-    border-bottom: 7.5px solid transparent;
+    gap: clamp(.8rem, 1.7vw, 1.3rem);
+    align-items: start;
   }
 
   .band {
-    position: relative;
+    --tint: var(--mint);
     display: grid;
-    align-content: start;
-    gap: var(--space-5);
+    min-width: 0;
+    gap: .8rem;
   }
-
-  .band-head {
-    position: relative;
-    padding-top: 32px;
-  }
-
-  .node {
+  .band:nth-child(2) { --tint: var(--lavender); }
+  .band:nth-child(3) { --tint: var(--amber); }
+  .band-head { position: relative; }
+  .band-head::before {
+    content: '';
     position: absolute;
-    left: 0;
-    top: 0;
-    width: 17px;
-    height: 17px;
-    border-radius: 50%;
-    background: var(--paper);
-    box-shadow: inset 0 0 0 4px var(--ink);
+    inset: .95rem 0 auto;
+    border-top: 1px dashed var(--ink-3);
   }
-
   .band-name {
-    font-weight: 800;
-    font-size: var(--text);
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    padding: .22rem .55rem .05rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px 2px 6px 2px;
+    background: var(--tint);
+    font: 700 clamp(1.05rem, 1.8vw, 1.38rem)/1.25 var(--marker);
+    transform: rotate(-.7deg);
   }
-
-  .band-hint {
-    color: var(--ink-2);
-  }
-
-  .zones {
-    display: grid;
-    gap: var(--space-5);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
+  .band-hint { margin-top: .48rem; color: var(--ink-2); font-size: .93rem; }
+  .zones { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; }
   .zone {
     display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-areas:
-      'art art'
-      'n symptom'
-      '. cause'
-      '. go';
-    column-gap: var(--space-2);
-    row-gap: 2px;
-    color: inherit;
+    align-content: start;
+    justify-items: start;
+    gap: .4rem;
+    min-width: 0;
+    padding: .75rem clamp(.75rem, 1.25vw, 1rem) .6rem;
+    border: 1.5px solid var(--ink-2);
+    border-radius: 9px 4px 7px 3px / 4px 10px 3px 8px;
+    background: var(--sheet);
+    color: var(--ink);
     text-decoration: none;
   }
-
+  .zone:hover, .zone:focus-visible {
+    border-color: var(--blue);
+    box-shadow: 2px 2px 0 var(--tint);
+  }
   .art {
-    grid-area: art;
-    display: block;
-    margin-bottom: var(--space-3);
-    transition: transform 0.3s cubic-bezier(.3,0,.2,1);
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: .3rem;
+    background: radial-gradient(var(--grid-ink) .8px, transparent 1px) 0 0 / 7px 7px,
+                color-mix(in srgb, var(--tint) 32%, var(--sheet));
   }
-
-  .zone:hover .art,
-  .zone:focus-visible .art {
-    transform: translateY(-4px);
-  }
-
-  .z-n {
-    grid-area: n;
-    font-weight: 850;
-    font-variation-settings: 'wdth' 125;
-  }
-
-  .z-symptom {
-    grid-area: symptom;
-    font-weight: 750;
-  }
-
-  .z-cause {
-    grid-area: cause;
-    color: var(--ink-2);
-  }
-
-  .z-go {
-    grid-area: go;
-    margin-top: var(--space-2);
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  .z-go::after {
-    content: ' ↓';
-  }
-
-  .zone:hover .z-symptom {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
-  }
-
-  .map-caption {
-    margin-top: var(--space-5);
-    color: var(--ink-2);
-  }
+  .art :global(svg) { display: block; width: min(100%, 7.8rem); height: auto; }
+  .z-symptom { font: 700 clamp(1.08rem, 1.55vw, 1.25rem)/1.2 var(--marker); }
+  .z-cause { color: var(--ink-2); font: 400 .96rem/1.4 var(--font-body); }
+  .z-go { color: var(--blue); font: 650 .87rem/1.4 var(--font-body); text-decoration: underline; text-underline-offset: .18em; }
+  .map-caption { margin-top: 1rem; color: var(--ink-2); font-size: var(--text-small); }
 
   @media (max-width: 52rem) {
-    .bands {
-      grid-template-columns: 1fr;
-      gap: var(--space-6);
-    }
-
-    .bands::before {
-      left: 7px;
-      right: auto;
-      top: 8px;
-      bottom: 0;
-      width: 3px;
-      height: auto;
-    }
-
-    .bands::after {
-      right: auto;
-      left: 1px;
-      top: auto;
-      bottom: -2px;
-      border-top: 12px solid var(--ink);
-      border-left: 7.5px solid transparent;
-      border-right: 7.5px solid transparent;
-      border-bottom: 0;
-    }
-
-    .band-head {
-      padding: 0 0 0 32px;
-    }
-
-    .zones {
-      padding-left: 32px;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .art {
-      transition: none;
-    }
+    .bands { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
+    .zones { grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
   }
 </style>

@@ -1,0 +1,199 @@
+---
+// Keytops share a drawing plane with the palm rest.
+const rows = [
+  [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9],
+  [15, 9, 9, 9, 9, 9, 9, 9, 9, 9, 15],
+  [18, 9, 9, 9, 9, 9, 9, 9, 9, 24],
+  [14, 14, 69, 14, 14, 12],
+].map((widths, row) => {
+  let x = 0;
+  return widths.map(width => {
+    const key = { x, y: row * 6.5, width };
+    x += width + 3;
+    return key;
+  });
+});
+---
+
+<svg class="atlas-workbench" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290"
+  role="img" aria-label="A sketch links three guides. A server holds a product listing, a coding agent marks a change, and the browser draws layers on a laptop screen.">
+  <defs>
+    <pattern id="workbench-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(51)">
+      <path d="M.7 0v5" stroke="#443655" stroke-width="1.15" />
+    </pattern>
+  </defs>
+  <g fill="none" stroke="#312c42" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Wobbly pencil shadows keep the parts on one page. -->
+    <g class="ground" stroke-width="1.2">
+      <path d="m82 226 16-4m-5 8 38-7m-24 11 114-10m-86 13 93-9m-48 12 71-7m58-13 32-10m-13 10 21-7m-7-2 11-5M20 208l16-3m-6 6 52-4m-40 9 36-5m311-10 28-4m-21 8 40-8m-24 9 26-5" />
+    </g>
+
+    <!-- A single cable carries product data into the laptop. -->
+    <path class="ink-route" pathLength="1" d="M85 190c14 1 19 9 11 15-14 11-25 8-22 .5 4-10 15-2 16 9 2 15 18 26 37 25 12-.5 17-6 18-13"
+      stroke="#40334d" stroke-width="3.6" />
+    <path d="m84 187 7 2-1 6-7-2Z" fill="#a4cbd4" stroke-width="1.8" />
+
+    <!-- Product and inventory services, stacked beneath the catalog card. -->
+    <g class="paper-node system">
+      <path d="m20 173 17-9 55 8-1 30-16 7-56-9Z" fill="#b39cc8" stroke-width="2.5" />
+      <path d="m22 168 15-9 53 7 2 18-18 8-52-8Z" fill="#bb9edb" stroke-width="2.6" />
+      <path d="m22 168 53 7 15-9-53-7Z" fill="#ead8ed" stroke-width="1.8" />
+      <path d="m77 177 11-6 .5 10-12 7Z" fill="url(#workbench-hatch)" opacity=".48" stroke="none" />
+      <path d="m75 176-1 14m2 1v15m3-29 9-4m-9 7 8-3m-8 17 7-4m-7 8 7-3" stroke-width="1.3" />
+      <path d="m27 178 9 1m-9 14 9 1" stroke="#305a6d" stroke-width="3.7" />
+      <path d="m42 180 12 1.6m-12 13 13 1.8" stroke-width="1.2" />
+      <path d="m63 182 .2 .1m-.5 14 .1 .1" stroke="#ffec88" stroke-width="4.3" />
+      <g transform="rotate(-7 53 146)">
+        <path d="m18 118 57 1 1 43-59-1Z" fill="#88b0a7" stroke="none" />
+        <path d="m14 115 57 1 1 43-59-1Z" fill="#fce5c9" stroke-width="2" />
+        <path d="m14 115 57 1v8l-57-.7Z" fill="#f5a8b0" stroke-width="1.4" />
+        <path d="m19 120 1 .1m4 .1.6 .1m5 .1h.5" stroke-width="1.5" />
+        <path d="m20 127 23 .4v27l-24-.5Z" fill="#b9dbce" stroke="none" />
+        <path d="m22 151 10-.5m-6-.5-3-9 10-9 3 2-9 8 3 8m4-17 4-2 4 8-7 2Z" fill="#ffc744" stroke-width="1.6" />
+        <path d="m47 129 18 .2m-18 5 12 .2m-12 4 9 .4" stroke-width="1.2" />
+        <path d="m46 144 16 .2v5.5l-16-.4Z" fill="#f59bb2" stroke-width="1.1" />
+      </g>
+    </g>
+
+    <!-- Browser planes lift off the opened display like tracing-paper sheets. -->
+    <path d="m151 71 180-15q6-1 7 6l12 112-190 17-13-112q-.8-7 4-8Z" fill="#686888" stroke-width="2.8" />
+    <path d="m146 71 182-15q6-.5 7 6l12 112-191 17-13-112q-.5-6 3-8Z" fill="#b5aed3" stroke-width="2.5" />
+    <path d="m151 79 174-15 11 101-173 16Z" fill="#51486d" stroke-width="1.8" />
+    <path d="m160 84 160-14 10 91-162 15Z" fill="#897fa4" stroke="none" />
+    <path d="m172 168 20-3m118-76 2 19m4 9 2 21" stroke="#c4b1da" stroke-width="1.1" />
+    <path d="m141 187 17-6 189-16 1 9-42 49-212 8-3-8Z" fill="#807e9e" stroke-width="2.7" />
+    <path d="m156 184 191-16-44 48-213 8Z" fill="#c7d1df" stroke-width="2.7" />
+    <path d="m148 196 27-9 159-13-29 30-176 12Z" fill="#e4dfe4" stroke="none" />
+    <path d="m101 220 196-8m9-2 31-33" stroke="#f2e9ef" stroke-width="2" />
+    <g transform="matrix(1.12 -.08 -.81 .65 161 190)" stroke-width=".96">
+      {rows.map(row => row.map(({ x,y,width }) => (
+        <path d={`M${x} ${y}l${width} -.2 -.4 4.8 -${width} .2Z`} fill="#e6e8e2" />
+      )))}
+    </g>
+    <path d="m173 211 40-2.4-7 7-42 2Z" fill="#b7bfcd" stroke-width="1.3" />
+    <path d="m140 226 9-.5" stroke-width="2.6" />
+    <path d="m144 227-.8 3" stroke-width="3.1" />
+
+    <g class="paper-node browser">
+      <path d="m150 76 141-12 6 88-143 13Z" fill="#c4e7c5" stroke-width="2.1" />
+      <path d="m159 148 108-9m-106 13 64-5m51-70 8-.5" stroke="#6a9c7b" stroke-width="2" />
+      <path d="m132 63 144-10 8 91-147 10Z" fill="#ffda7e" stroke-width="2.2" />
+      <path d="m143 143 59-4m8-.5 50-4" stroke="#ce9739" stroke-width="2.3" />
+      <g transform="rotate(-3 197 94)">
+        <path d="M118 45q68-3 148-3l4 91q-82 3-150 2Z" fill="#c995bd" stroke="none" />
+        <path d="M115 40q75-3 147-1l5 91q-81 3-149 .5Z" fill="#fff8df" stroke-width="2.8" />
+        <path d="m116 41 144-1 1 13-145 .3Z" fill="#ed9cba" stroke="none" />
+        <path d="m120 42 94-1.2m15 .2 24-.4" stroke="#f8c2d0" stroke-width="2.5" />
+        <path d="M116 54q59-1 145-.7" stroke-width="1.4" />
+        <path d="m122 47 1 .1m5-.2 1 .1m5-.2 .8 .1" stroke-width="2.6" />
+        <path d="m153 46 92-.5" stroke="#c5789b" stroke-width="2.1" />
+        <path d="m125 62 74-.9 2 56-75-.6Z" fill="#a8d4e9" stroke-width="1.25" />
+        <path d="m130 69 23-1m27 8 14-.3" stroke="#c7e2e6" stroke-width="3" />
+        <path d="M172 79q-.6-8 7-10 9-2.6 11 5.5 2 7-5.5 10.3-10 3-12.5-5.8Z" fill="#ffd54f" stroke-width="1.3" />
+        <path d="m126 106 22-24 19 13 10-8 23 19v11l-74-.8Z" fill="#a498d4" stroke-width="1.4" />
+        <path d="m127 111 26-17 19 10 12-7 16 12v7l-73 .6Z" fill="#7cb6a6" stroke-width="1.1" />
+        <path d="m154 95 19 11 11-7m-48 10 10-8" stroke="#a2c8b7" stroke-width="1.7" />
+        <path d="m130 113 19-11m-14 12 8-4" stroke="#619c90" stroke-width="1.1" />
+        <path d="m210 66 42-.4m-42 5 28-.1" stroke-width="2" />
+        <path d="m210 80 34-.4m-34 5 39-.9m-39 6 25-.4" stroke="#908791" stroke-width="1.4" />
+        <path d="m210 101 39-.6.5 12-39 .3Z" fill="#c6b2e8" stroke-width="1.4" />
+        <path d="m219 106 16-.1m-3-2.5 3 2.5-3 2.5" stroke-width="1.1" />
+        <path d="m121 123 36 .4m18 .2 13-.4" stroke="#c7b7b4" stroke-width="1.3" />
+      </g>
+      <g stroke-width="1.3" stroke-dasharray="2.5 3">
+        <path d="m114 136 29 32m124-35 31 22" />
+      </g>
+    </g>
+
+    <!-- The agent uses a pencil to mark an addition on a small code diff. -->
+    <g class="paper-node agent">
+      <g transform="rotate(6 301 136)">
+        <path d="m270 114 63-1 4 49-63 2Z" fill="#baa7bd" stroke="none" />
+        <path d="m267 111 64-1 2 49-65 2Z" fill="#fff6d9" stroke-width="1.9" />
+        <path d="m276 119 19-.4m6-.1 10-.3" stroke-width="1.4" />
+        <path d="m272 126 54-.9.4 9-54 .6Z" fill="#f4bac0" stroke="none" />
+        <path d="m273 138 53-1 .3 10-53 .2Z" fill="#b3deb0" stroke="none" />
+        <path d="m276 131 5-.2m4-.1 25-.4m-34 11 5-.1m-2.6-2.3 .2 5m6.9-2.8 31-.3" stroke-width="1.1" />
+        <path d="m275 153 22-.3" stroke="#b4a79b" stroke-width="1.1" />
+      </g>
+      <!-- Forearm, hinge and swivel mount. -->
+      <path d="m384 190 23-6 26 6 1 11-29 7-22-6Z" fill="#e9a987" stroke-width="2.3" />
+      <path d="m410 198 20-5v5l-21 5Z" fill="url(#workbench-hatch)" opacity=".55" stroke="none" />
+      <path d="m384 190 21 6 28-6m-28 6v10" stroke-width="1.4" />
+      <path d="m398 190 4-16 19-19-16-25 6-5 21 27-1 6-21 23-2 10Z" fill="#f6b2bf" stroke-width="2.7" />
+      <path d="m407 178 18-22m-16-27 13 20" stroke="#fcd9d7" stroke-width="2" />
+      <path d="m401 140-12 18-17-2-5 5-7-6 5-7 20 3 10-17Z" fill="#83bdb9" stroke-width="2" />
+      <circle cx="425" cy="155" r="6" fill="#fbd17c" stroke-width="2" />
+      <path d="m423 157 4-4m-32 38 8 2m7-1 8-2" stroke-width="1.2" />
+      <g transform="rotate(-7 384 119)">
+        <path d="m383 98-1-11" stroke-width="2.3" />
+        <circle cx="382" cy="84" r="4.1" fill="#ffb644" stroke-width="1.6" />
+        <path d="m363 100 40-1 7 6-1 29-48 2-3-28Z" fill="#77aab0" stroke-width="2.1" />
+        <path d="m355 101 44-1 5 7-1 27q-.4 3-5 4l-40 1q-4-1-4-5l-2-27Z" fill="#a8d6d0" stroke-width="2.4" />
+        <path d="m358 108 39-1 1 20-40 1Z" fill="#39364e" stroke-width="1.4" />
+        <path d="m364 116 1 3m17-4 .8 3" stroke="#ffe4a9" stroke-width="3.8" />
+        <path d="M370 120q3.5 4 7-.4" stroke="#ffe4a9" stroke-width="1.45" />
+        <path d="m365 133 13-.4m14-.6 3-.2" stroke-width="1.1" />
+        <path d="m352 111-4 .8.3 12 5 .2m51-15 6-.4.4 15-6 .7" fill="#eb97ab" stroke-width="1.8" />
+      </g>
+      <path d="m326 142 44 10-2 7-43-11-7-5Z" fill="#ffd361" stroke-width="1.7" />
+      <path d="m326 142-1 6-7-5Zm37 10-1 5m-31-12 24 5.5" stroke-width="1.1" />
+      <path d="m366 148-8 2-2 7 3 4 4-1-1.5-3.5 2-3 6 1 2-4Z" fill="#a4d3ca" stroke-width="1.6" />
+    </g>
+
+    <!-- Labels stay on the notebook paper so they can follow the night ink. -->
+    <g class="notes">
+      <g class="platform-note">
+        <text x="20" y="34" transform="rotate(-5 20 34)">browser</text>
+        <path d="M53 39q10 23 49 20l-7-4m7 4-6 5" />
+      </g>
+      <g class="agent-note">
+        <text x="383" y="51" transform="rotate(5 383 51)">agent</text>
+        <path d="M421 62q-1 15-28 26l4-7m-4 7 8 .4" />
+      </g>
+      <g class="system-note">
+        <text x="14" y="266" transform="rotate(-3 14 266)">system</text>
+        <path d="M46 240q-13-7-9-22l-5 5m5-5 3 6" />
+      </g>
+    </g>
+    <g class="pencil-marks" stroke-width="2">
+      <path d="m102 40-5-4m15-5-3-7m13 7 1-5m219 94-4-4m7-2-1-4" />
+    </g>
+  </g>
+</svg>
+
+<style>
+  .atlas-workbench { display: block; width: 100%; height: auto; }
+  .ink-route { stroke: light-dark(#40334d, #dac6e2); }
+  .ground { stroke: var(--ink-3, #706778); opacity: .65; }
+  .notes { font: 400 26px var(--hand, 'Patrick Hand', 'Marker Felt', cursive); stroke-width: 1.8; }
+  .notes text { stroke: none; fill: currentColor; }
+  .notes path, .pencil-marks { stroke: currentColor; }
+  .platform-note { color: light-dark(#5c4395, #d5c4ff); }
+  .agent-note { color: light-dark(#923c60, #ffbad1); }
+  .system-note { color: light-dark(#256760, #ade5d8); }
+  .pencil-marks { color: var(--ink-2, #63596b); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-atlas-intro]) .ink-route {
+      stroke-dasharray: 1;
+      animation: draw-cable .65s .18s var(--ease-ink) backwards;
+    }
+    :global(html[data-atlas-intro]) .paper-node {
+      animation: place-on-paper var(--motion-scene) var(--delay) var(--ease-ink) backwards;
+    }
+    .system { --delay: .12s; }
+    .browser { --delay: .34s; }
+    .agent { --delay: .62s; }
+  }
+
+  @keyframes draw-cable {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  @keyframes place-on-paper {
+    from { opacity: .2; transform: translate(0,-5px); }
+    to { opacity: 1; transform: translate(0,0); }
+  }
+</style>

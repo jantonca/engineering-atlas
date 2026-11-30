@@ -11,58 +11,6 @@
   font-display: swap;
 }
 
-body:has(.fieldbook) {
-  --hand: 'Patrick Hand', 'Chalkboard SE', cursive;
-  --marker: 'Kalam', 'Chalkboard SE', cursive;
-  --font-editorial: var(--hand);
-  --paper: light-dark(#fffdf5, #262630);
-  --sheet: light-dark(#fffef9, #2c2d37);
-  --ink: light-dark(#272335, #fff7e8);
-  --ink-2: light-dark(#433f51, #e0dbe5);
-  --ink-3: light-dark(#625c6c, #bcb6c5);
-  --faint: light-dark(#eae5e4, #41404c);
-  --line: light-dark(#aaa0a6, #787380);
-  --yellow: #ffe762;
-  --pink: #f6abd5;
-  --aqua: #a5dfe9;
-  --blue: light-dark(#324b95, #bacbff);
-  --mint: light-dark(#b1dfb3, #3f654e);
-  --lavender: light-dark(#d4c3f0, #5b466b);
-  --amber: light-dark(#ffdf92, #685431);
-  --good: light-dark(#265e37, #ace29b);
-  --warn: light-dark(#7e4900, #ffca77);
-  --bad: light-dark(#963056, #ffa7c2);
-  --net: var(--blue);
-  --desk: light-dark(#d9ded7, #131a21);
-  --grid-ink: light-dark(#647c8b21, #bba5c51b);
-  --binding: clamp(1.2rem, 3.4vw, 3rem);
-  --page-max: 80rem;
-  background-color: var(--desk);
-  background-image: linear-gradient(#5b776414 1px, transparent 1px), linear-gradient(90deg,#5b776414 1px, transparent 1px);
-  background-size: 25px 25px;
-}
-body:has(.fieldbook) .site-header {
-  height: var(--header-h);
-  width: min(94%, var(--page-max));
-  padding: 0 .2rem;
-}
-body:has(.fieldbook) .wordmark {
-  display: inline-flex;
-  gap: .5rem;
-  align-items: center;
-  font: 700 clamp(1.05rem, 2vw, 1.35rem)/1 var(--marker);
-  letter-spacing: -.035em;
-}
-body:has(.fieldbook) .wordmark::before {
-  content: '';
-  width: 31px;
-  aspect-ratio: 1;
-  background: url('../assets/fieldbook.svg') center / contain no-repeat;
-}
-body:has(.fieldbook) .tools { gap: .3rem; }
-body:has(.fieldbook) .tools button { font: 400 1.05rem var(--hand); border-radius: 4px; }
-body:has(.fieldbook) .tools button:hover { background: var(--paper); }
-
 .fieldbook {
   position: relative;
   width: min(94%, var(--page-max));
@@ -109,7 +57,7 @@ body:has(.fieldbook) .tools button:hover { background: var(--paper); }
   padding: .45rem .6rem .4rem;
   border: 1px solid color-mix(in srgb, var(--ink) 48%, transparent);
   border-radius: 3px 5px 2px 3px;
-  font: 1rem/1.1 var(--hand);
+  font: 600 .9rem/1.25 var(--font-body);
   background: var(--sheet);
 }
 .fieldbook .ln-list li:nth-child(3n + 1) { --tab: var(--mint); }
@@ -120,13 +68,11 @@ body:has(.fieldbook) .tools button:hover { background: var(--paper); }
 
 .fieldbook .ln-inner a[aria-current] { background: var(--yellow); color: #2c2330; box-shadow: inset 0 -2px #5a4955; }
 .fieldbook .ln-n { font: 700 .85em var(--marker); }
-.fieldbook .ln-toggle, .fieldbook .ln-sheet a { font-family: var(--hand); font-size: 1.1rem; }
+.fieldbook .ln-toggle, .fieldbook .ln-sheet a { font-family: var(--font-body); font-size: 1rem; }
 .fieldbook .ln-sheet { inset: auto 0 0 auto; width: min(100%, 27rem); border: 1px solid var(--line); }
 @media (max-width: 40rem) {
   .fieldbook { width: calc(100% - 1.15rem); margin-top: .25rem; --gutter: clamp(.6rem, 3vw, 1rem); }
   .fieldbook::before { width: calc(var(--binding) + 2px); background-size: 100% 2.5rem; }
-  body:has(.fieldbook) .tools { gap: 0; }
-  body:has(.fieldbook) .wordmark::before { width: 24px; }
 }
 
 .fieldbook .guide-body #stock-service {
@@ -142,7 +88,7 @@ body:has(.fieldbook) .tools button:hover { background: var(--paper); }
 }
 .fieldbook .guide-body #stock-service > p {
   margin: .65rem 0 1.4rem;
-  font: clamp(1.15rem, 1.5vw, 1.4rem)/1.35 var(--hand);
+  font: 400 clamp(1rem, 1.3vw, 1.125rem)/1.6 var(--font-body);
   max-width: 62ch;
 }
 
@@ -161,4 +107,19 @@ body:has(.fieldbook) .tools button:hover { background: var(--paper); }
     }
     @keyframes reading-position { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  /* MPA navigation stays native. Only the chapter marker travels between pages. */
+  ::view-transition-group(*) { animation-duration: var(--motion-scene); animation-timing-function: var(--ease-ink); }
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(root) { opacity: 0; }
+  .fieldbook .ln-list a { transition: transform var(--motion-control) var(--ease-ink), background-color var(--motion-control); }
+  .fieldbook .ln-list a:is(:hover, :focus-visible) { transform: translateY(-2px); }
+  .chapter:target .ch-kicker, .review:target .rv-kicker, .quiz:target .qz-kicker {
+    animation: mark-section var(--motion-scene) var(--ease-ink);
+  }
+  @keyframes mark-section { from { transform: translateY(4px) rotate(-2deg); } }
 }

@@ -2,6 +2,7 @@
 import { Font } from 'astro:assets';
 import SiteHeader from '../components/SiteHeader.astro';
 import '../styles/global.css';
+import '../styles/fieldbook-paper.css';
 
 interface Props {
   title: string;
@@ -26,10 +27,23 @@ const pageTitle = title === 'Engineering Atlas' ? title : `${title} · Engineeri
         if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved;
       } catch {}
     </script>
+    {Astro.url.pathname === '/' && (
+      <script is:inline>
+        try {
+          if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('atlas:opened')) {
+            document.documentElement.setAttribute('data-atlas-intro', '');
+            sessionStorage.setItem('atlas:opened', '1');
+            // A restored document should show the finished cover immediately.
+            addEventListener('pagehide', () => document.documentElement.removeAttribute('data-atlas-intro'), { once: true });
+          }
+        } catch {}
+      </script>
+    )}
     <Font cssVariable="--font-archivo" preload />
     <Font cssVariable="--font-mono" />
   </head>
   <body>
+    <a href="#content" class="skip-link">Skip to content</a>
     <SiteHeader />
     <slot />
   </body>

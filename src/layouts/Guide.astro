@@ -1,30 +1,22 @@
 ---
 import Base from './Base.astro';
 import LocalNav from '../components/LocalNav.astro';
+import StudyCover from '../components/StudyCover.astro';
 import { nextGuide, stateLabel } from '../data/guides';
+import '../styles/fieldbook-reading.css';
 
 const { frontmatter } = Astro.props;
-const hasCover = Astro.slots.has('cover');
 const next = nextGuide(frontmatter.number);
 type NavItem = { id: string; label: string; n?: string };
 const nav: NavItem[] = frontmatter.nav ?? [];
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description}>
-  {!hasCover && <LocalNav title={frontmatter.title} items={nav} />}
-  <main data-pagefind-body class:list={[{ fieldbook: hasCover }]}>
-    {hasCover ? (
-      <>
-        <slot name="cover" />
-        <LocalNav title={frontmatter.title} items={nav} excludeFromSearch />
-      </>
-    ) : (
-      <header class="guide-head" id="top">
-        <p class="guide-number" aria-hidden="true">{frontmatter.number}</p>
-        <h1 class="guide-title">{frontmatter.title}</h1>
-        <p class="guide-lede">{frontmatter.lede ?? frontmatter.description}</p>
-      </header>
-    )}
+  <main id="content" tabindex="-1" class="fieldbook" data-pagefind-body>
+    <slot name="cover">
+      <StudyCover title={frontmatter.title} lede={frontmatter.lede ?? frontmatter.description} number={frontmatter.number} example={frontmatter.cover} />
+    </slot>
+    <LocalNav title={frontmatter.title} items={nav} excludeFromSearch />
     <div class="guide-body">
       <slot />
     </div>
@@ -49,74 +41,29 @@ const nav: NavItem[] = frontmatter.nav ?? [];
 </Base>
 
 <style>
-  .guide-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: 'n title' 'n lede';
-    column-gap: var(--space-5);
-    align-items: end;
-    max-width: var(--page-max);
-    margin-inline: auto;
-    padding: var(--space-6) var(--gutter) var(--space-4);
-  }
-
-  .guide-number {
-    grid-area: n;
-    font-weight: 850;
-    font-variation-settings: 'wdth' 125;
-    font-size: clamp(5rem, 15vw, 12rem);
-    line-height: 0.78;
-    letter-spacing: -0.04em;
-  }
-
-  .guide-title {
-    grid-area: title;
-    font-weight: 850;
-    font-variation-settings: 'wdth' 118;
-    font-size: clamp(2.25rem, 5vw, 4.5rem);
-    line-height: 0.98;
-    letter-spacing: -0.025em;
-  }
-
-  .guide-lede {
-    grid-area: lede;
-    margin-top: var(--space-3);
-    max-width: 40rem;
-    color: var(--ink-2);
-    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-    line-height: 1.4;
-  }
-
-  @media (max-width: 40rem) {
-    .guide-head {
-      grid-template-columns: 1fr;
-      grid-template-areas: 'n' 'title' 'lede';
-    }
-
-    .guide-title {
-      margin-top: var(--space-3);
-    }
-  }
-
   .guide-body :global(.map-section) {
     max-width: var(--page-max);
     margin-inline: auto;
-    padding: var(--space-5) var(--gutter) var(--space-6);
+    padding: clamp(1.8rem, 3vw, 2.8rem) var(--gutter);
   }
 
-  .guide-body :global(.map-section > h2) {
-    font-weight: 850;
-    font-variation-settings: 'wdth' 118;
-    font-size: clamp(2rem, 4.5vw, 3.5rem);
-    line-height: 1;
-    letter-spacing: -0.02em;
+  .guide-body :global(#map > h2) {
+    display: inline;
+    padding: 0 .14em;
+    font: 700 clamp(1.65rem, 3vw, 2.35rem)/1.3 var(--marker);
+    letter-spacing: -.035em;
+    background: linear-gradient(178deg, transparent 35%, var(--lavender) 37% 80%, transparent 82%);
+    box-decoration-break: clone;
   }
 
-  .guide-body :global(.map-section > p) {
-    max-width: var(--measure);
-    margin: var(--space-3) 0 var(--space-5);
+  .guide-body :global(#map > p) {
+    max-width: 70ch;
+    margin: .65rem 0 1.45rem;
     color: var(--ink-2);
+    font: 400 1rem/1.5 var(--font-body);
   }
+
+  .guide-body :global(.ch-after code) { overflow-wrap: anywhere; }
 
   .guide-end {
     max-width: var(--page-max);
@@ -132,11 +79,8 @@ const nav: NavItem[] = frontmatter.nav ?? [];
   .end-next {
     display: block;
     margin-top: var(--space-2);
-    font-weight: 850;
-    font-variation-settings: 'wdth' 118;
-    font-size: clamp(2rem, 5vw, 4rem);
-    line-height: 1;
-    letter-spacing: -0.02em;
+    font: 700 clamp(1.55rem, 3vw, 2.4rem)/1.2 var(--marker);
+    letter-spacing: -.035em;
     text-decoration: none;
   }
 
@@ -144,16 +88,11 @@ const nav: NavItem[] = frontmatter.nav ?? [];
     color: var(--ink-3);
   }
 
-  .end-n {
-    font-variation-settings: 'wdth' 125;
-  }
-
   .end-state {
     display: block;
     margin-top: var(--space-3);
     font-size: var(--text-small);
     font-weight: 500;
-    font-variation-settings: 'wdth' 100;
     letter-spacing: 0;
   }
 </style>

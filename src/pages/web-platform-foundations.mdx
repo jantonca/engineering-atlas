@@ -4,6 +4,15 @@ title: Web platform foundations
 description: How the browser and JavaScript work underneath every framework.
 lede: How the browser and JavaScript work underneath every framework. Most frontend bugs start in a few places. This guide shows where, and why.
 number: '03'
+cover:
+  art: frame
+  question: How does a browser draw its first frame?
+  steps:
+    - { title: Parse the source, note: HTML and CSS become trees the browser can use. }
+    - { title: Place the boxes, note: Styles and layout give each box a size and position. }
+    - { title: Show the pixels, note: Paint draws into layers. Compositing puts them on screen. }
+  link: '#render-pipeline'
+  label: Trace the five rendering steps
 nav:
   - { id: map, label: Map }
   - { id: render-pipeline, n: '1', label: HTML to pixels }

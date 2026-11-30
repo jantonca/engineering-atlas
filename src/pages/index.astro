@@ -1,166 +1,195 @@
 ---
 import Base from '../layouts/Base.astro';
+import AtlasWorkbench from '../components/AtlasWorkbench.astro';
+import GuideDoodle from '../components/GuideDoodle.astro';
 import { guides, stateLabel } from '../data/guides';
+
+const published = guides.filter(guide => guide.href);
+const firstGap = guides.findIndex(guide => !guide.href);
+const split = firstGap < 0 ? guides.length : firstGap;
+const opening = guides.slice(0, split);
+const remaining = guides.slice(split);
+const allPlanned = remaining.every(guide => !guide.href);
+const questions: Record<string, string> = {
+  '01': 'Who gets the last lamp?',
+  '02': 'Which tasks can you hand to an agent?',
+  '03': 'Where do frontend bugs start?',
+};
 ---
 
-<Base title="Engineering Atlas" description="A study path through senior frontend and engineering topics.">
-  <main class="home">
-    <header class="home-head">
-      <h1>Engineering Atlas</h1>
-      <p>18 guides for senior engineering interviews and design reviews. Study them in order.</p>
+<Base title="Engineering Atlas" description="An illustrated study path for senior frontend engineering interviews and design reviews.">
+  <main class="home fieldbook" id="content" tabindex="-1">
+    <header class="cover">
+      <div class="bookplate">
+        <h1><span class="engineering">Engineering</span> <span class="atlas">Atlas</span></h1>
+        <p>A visual notebook for senior frontend interviews and design reviews. Follow the guides in order and try the experiments as you read.</p>
+        {published[0] && (
+          <a class="start" href={published[0].href}>
+            Start with {published[0].title.replace(/^Frontend /, '').toLowerCase()} <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+      <div class="workbench"><AtlasWorkbench /></div>
     </header>
 
-    <ol class="path">
-      {
-        guides.map((g) => (
-          <li class:list={['stop', { 'is-live': g.href }]}>
-            <span class="node" aria-hidden="true" />
-            {g.href ? (
-              <a href={g.href}>
-                <span class="n">{g.number}</span>
-                <span class="t">{g.title}</span>
-              </a>
-            ) : (
-              <span class="row">
-                <span class="n">{g.number}</span>
-                <span class="t">
-                  {g.title}
-                  {g.optional && <span class="opt"> (optional)</span>}
-                </span>
+    <section class="contents" id="contents" aria-labelledby="contents-title">
+      <header class="contents-head">
+        <h2 id="contents-title"><span>Table of contents</span></h2>
+        <p>{published.length} of {guides.length} guides published</p>
+      </header>
+      {opening.length > 0 && <ol class="available" aria-label="Published guides in study order" role="list">
+        {opening.map(guide => (
+          <li value={Number(guide.number)}>
+            <a href={guide.href}>
+              <span class="tab-number" style={`view-transition-name: guide-${guide.number}`}>
+                <span class="visually-hidden">Guide </span>{guide.number}
               </span>
-            )}
-            <span class="s">{stateLabel[g.state]}</span>
+              {questions[guide.number] && <GuideDoodle number={guide.number} />}
+              <strong>{guide.title}</strong>
+              {questions[guide.number] && <span class="prompt">{questions[guide.number]}</span>}
+              <span class="go" aria-hidden="true">↗</span>
+            </a>
           </li>
-        ))
-      }
-    </ol>
+        ))}
+      </ol>}
+
+      {remaining.length > 0 && (
+        <section class="planned" aria-labelledby="planned-title">
+          <h3 id="planned-title">{allPlanned ? 'Planned guides' : 'Next in study order'}</h3>
+          <ol start={Number(remaining[0].number)} aria-labelledby="planned-title" role="list">
+            {remaining.map(guide => (
+              <li value={Number(guide.number)}>
+                <span class="folio" style={guide.href ? `view-transition-name: guide-${guide.number}` : undefined}>{guide.number}</span>
+                <GuideDoodle number={guide.number} />
+                <span>
+                  {guide.href ? <a href={guide.href}>{guide.title}</a> : guide.title}
+                  {guide.optional && <small> (optional)</small>}
+                </span>
+                {(!allPlanned || guide.state !== 'not-written') && <small>{stateLabel[guide.state]}</small>}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </section>
   </main>
 </Base>
 
 <style>
-  .home {
-    max-width: var(--page-max);
-    margin-inline: auto;
-    padding: var(--space-6) var(--gutter) var(--space-7);
-  }
-
-  .home-head h1 {
-    font-weight: 850;
-    font-variation-settings: 'wdth' 125;
-    font-size: clamp(2.25rem, 11vw, 9rem);
-    line-height: 0.9;
-    letter-spacing: -0.035em;
-  }
-
-  .home-head p {
-    max-width: 34rem;
-    margin-top: var(--space-4);
-    color: var(--ink-2);
-    font-size: clamp(1.125rem, 1.8vw, 1.5rem);
-    line-height: 1.4;
-  }
-
-  .path {
-    position: relative;
-    margin: var(--space-6) 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .path::before {
-    content: '';
-    position: absolute;
-    left: 8px;
-    top: 1.4rem;
-    bottom: 1.4rem;
-    width: 3px;
-    background: var(--faint);
-  }
-
-  .stop {
-    position: relative;
+  .home { margin-bottom: max(2rem, 5vw); }
+  .cover {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    gap: var(--space-3);
-    padding: var(--space-3) 0 var(--space-3) 44px;
-    color: var(--ink-3);
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr);
+    align-items: center;
+    gap: clamp(1rem, 3vw, 2.6rem);
+    padding: clamp(2.4rem, 4.8vw, 4rem) clamp(1.15rem, 4.5vw, 4.4rem) clamp(2rem, 3.6vw, 3rem);
   }
-
-  .node {
-    position: absolute;
-    left: 0;
-    top: calc(var(--space-3) + 0.55rem);
-    width: 19px;
-    height: 19px;
-    border-radius: 50%;
-    background: var(--paper);
-    box-shadow: inset 0 0 0 3px var(--ink-3);
+  .bookplate { min-width: 0; }
+  h1 {
+    display: grid;
+    justify-items: start;
+    width: fit-content;
+    color: #2a2439;
+    font: 700 clamp(3rem, 6.45vw, 6.65rem)/1.05 var(--marker);
+    letter-spacing: -.065em;
   }
-
-  .stop.is-live {
-    color: var(--ink);
+  h1 > span { isolation: isolate; display: block; position: relative; padding: 0 .17em; }
+  h1 > span::before, .contents-head h2 span::before {
+    position: absolute; z-index: -1; content: ''; inset: .03em -.07em .06em;
+    background: var(--yellow);
+    mask: url('../assets/marker-stroke.svg') center / 100% 100% no-repeat;
   }
-
-  .stop.is-live .node {
-    background: var(--ink);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--ink) 15%, transparent);
+  .engineering { transform: rotate(-2deg); }
+  .atlas { margin: .02em 0 0 .32em; transform: rotate(-4deg); }
+  h1 > .atlas::before { background: var(--pink); }
+  .atlas::after {
+    content: ''; position: absolute; left: 103%; top: 19%; width: .59em; height: .55em; transform: rotate(5deg);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 47' fill='none' stroke='%23cc6594' stroke-linecap='round' stroke-width='3.8'%3E%3Cpath d='m6 20 9-15m-3 22 22-12m-21 20 28 2'/%3E%3C/svg%3E") center / contain no-repeat;
   }
-
-  .stop a,
-  .row {
-    display: flex;
-    align-items: baseline;
-    gap: var(--space-3);
-    color: inherit;
-    text-decoration: none;
+  .bookplate p {
+    max-width: 37ch;
+    margin: clamp(1rem, 1.8vw, 1.45rem) 0 1.2rem;
+    color: var(--ink-2);
+    font: 450 clamp(1rem, 1.22vw, 1.16rem)/1.5 var(--font-body);
   }
-
-  .n {
-    flex: none;
-    min-width: 2.75rem;
-    font-weight: 850;
-    font-variation-settings: 'wdth' 125;
-    font-variant-numeric: tabular-nums;
+  .start {
+    display: inline-flex; min-height: 44px; gap: .85rem; align-items: center; justify-content: center;
+    border: 1.75px solid #343149; border-radius: 4px 7px 4px 6px;
+    background: #b8dfc2; color: #25283a; box-shadow: 2px 3px 0 #4c4b53;
+    padding: .5rem .9rem; font: 700 1rem/1.25 var(--font-body); text-decoration: none;
   }
-
-  .t {
-    font-weight: 750;
-    font-variation-settings: 'wdth' 110;
-    font-size: clamp(1.25rem, 2.6vw, 2rem);
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+  .start span { font-size: 1.4em; line-height: .9; }
+  .start:hover { background: #c9eccd; }
+  .start:active { box-shadow: 1px 1px 0 #4c4b53; transform: translate(1px, 1px); }
+  .workbench { width: 100%; min-width: 0; }
+  .workbench :global(svg) { width: 100%; height: auto; display: block; }
+  .contents { margin: 0 var(--gutter); padding: 0 clamp(0rem, 1.5vw, 1.4rem) clamp(1.5rem, 4vw, 3rem); }
+  .contents-head {
+    display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: baseline; justify-content: space-between;
+    border-top: 1px dashed var(--line); padding: clamp(1.35rem, 2.8vw, 2.1rem) 0 1.1rem;
   }
-
-  .is-live .t {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.18em;
+  .contents-head h2 { margin: 0; font: 700 clamp(1.7rem, 3.1vw, 2.75rem)/1.15 var(--marker); letter-spacing: -.045em; }
+  .contents-head h2 span { isolation: isolate; position: relative; display: inline-block; padding: 0 .1em; }
+  .contents-head h2 span::before { inset: 55% 0 2%; background: light-dark(var(--aqua), #528093); opacity: .65; }
+  .contents-head p { color: var(--ink-2); font: .92rem/1.4 var(--font-body); }
+  .available, .planned ol { margin: 0; padding: 0; list-style: none; }
+  .available { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.7rem, 1.5vw, 1.4rem); }
+  .available li { --tab: #d5c4ed; --tilt: -3deg; min-width: 0; }
+  .available li:nth-child(3n + 2) { --tab: #b4dfbe; --tilt: 2deg; }
+  .available li:nth-child(3n) { --tab: #ffdc8b; --tilt: -1deg; }
+  .available a {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr;
+    position: relative; height: 100%; align-content: start; gap: .2rem .4rem;
+    border: 1px solid var(--line); border-radius: 4px 9px 3px 5px;
+    padding: .7rem 1rem 1.1rem; background: color-mix(in srgb, var(--paper) 93%, var(--tab));
+    color: var(--ink); text-decoration: none; box-shadow: 2px 3px 0 color-mix(in srgb, var(--ink) 14%, transparent);
   }
-
-  .opt {
-    font-weight: 500;
-    font-size: 0.6em;
+  .tab-number {
+    position: relative; align-self: center; justify-self: start;
+    min-width: 2.6rem; padding: .22em .4em .04em; color: #2b283b; background: var(--tab);
+    border: 1.4px solid #4a4157; border-radius: 4px 6px 3px 2px; transform: rotate(var(--tilt)); text-align: center;
+    font: 700 1.4rem/1.1 var(--marker);
   }
-
-  .s {
-    font-size: var(--text-small);
-    white-space: nowrap;
+  .available :global(.doodle) { grid-area: 1 / 2; width: 3.6rem; justify-self: end; margin-bottom: -.25rem; }
+  .available strong { grid-column: 1 / -1; padding-right: 1.3rem; font: 740 clamp(1.03rem, 1.7vw, 1.37rem)/1.17 var(--font-body); letter-spacing: -.025em; }
+  .prompt { grid-column: 1 / -1; max-width: 32ch; padding-right: 1rem; margin-top: .17rem; color: var(--ink-2); font: .91rem/1.4 var(--font-body); }
+  .go { position: absolute; bottom: .65rem; right: .8rem; font-size: 1.2rem; }
+  .available a:hover, .available a:focus-visible { border-color: var(--ink); }
+  .available a:hover strong, .available a:focus-visible strong { text-decoration: underline; text-underline-offset: .17em; }
+  .planned { margin-top: clamp(1.7rem, 3vw, 2.7rem); }
+  .planned h3 { margin: 0 0 .6rem; font: 700 clamp(1.3rem, 2.2vw, 1.65rem)/1.25 var(--marker); }
+  .planned ol { columns: 2; column-gap: clamp(1.25rem, 4vw, 4rem); border-top: 1px solid var(--line); }
+  .planned :global(.doodle) { flex: none; width: 1.55rem; }
+  .planned li { display: flex; gap: .65rem; align-items: center; break-inside: avoid; padding: .65rem .12rem; border-bottom: 1px dotted var(--line); font: 500 .97rem/1.4 var(--font-body); }
+  .folio { flex: none; min-width: 1.5rem; color: var(--ink-3); font: 1.05rem/1 var(--hand); }
+  .planned small { color: var(--ink-2); font-size: .85em; }
+  @media (max-width: 54rem) {
+    .cover { gap: .65rem; padding-inline: var(--gutter); }
+    .available a { padding-inline: .7rem; }
   }
-
-  .is-live .s {
-    color: var(--good);
-    font-weight: 700;
-  }
-
-  @media (max-width: 40rem) {
-    .stop {
-      grid-template-columns: 1fr;
-      gap: 0;
+  @media (max-width: 43rem) {
+    .cover { grid-template-columns: 1fr; gap: .9rem; padding: clamp(1.6rem, 6vw, 2.5rem) var(--gutter) 1rem; }
+    h1 { font-size: clamp(2.8rem, 10.7vw, 4.5rem); }
+    .bookplate p { max-width: 43ch; margin: .85rem 0 .9rem; }
+    .workbench { max-width: 28rem; justify-self: center; }
+    .available { grid-template-columns: 1fr; gap: 0; border-bottom: 1px solid var(--line); }
+    .available a {
+      grid-template-columns: 2.6rem minmax(0, 1fr) 3.3rem; grid-template-rows: auto auto; gap: 0 .6rem; align-items: center;
+      padding: .85rem .2rem; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none;
     }
-
-    .s {
-      padding-left: calc(2.75rem + var(--space-3));
-    }
+    .available .tab-number { grid-row: span 2; min-width: 2.25rem; font-size: 1.15rem; }
+    .available strong, .prompt { grid-column: 2; padding: 0; }
+    .available :global(.doodle) { grid-area: 1 / 3 / span 2; width: 3.2rem; }
+    .go { display: none; }
+    .planned ol { columns: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html[data-atlas-intro]) h1 > span::before { transform-origin: left; animation: ink-sweep .48s var(--ease-ink) both; }
+    :global(html[data-atlas-intro]) h1 .atlas::before { animation-delay: .16s; }
+    :global(html[data-atlas-intro]) .tab-number { animation: settle-tab var(--motion-scene) var(--ease-ink) .22s both; }
+    :global(html[data-atlas-intro]) .available li:nth-child(2) .tab-number { animation-delay: .3s; }
+    :global(html[data-atlas-intro]) .available li:nth-child(3) .tab-number { animation-delay: .38s; }
+    @keyframes ink-sweep { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -1% 0 0); } }
+    @keyframes settle-tab { from { transform: translateY(-4px) rotate(-7deg); } to { transform: rotate(var(--tilt)); } }
   }
 </style>

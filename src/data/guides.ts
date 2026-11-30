@@ -30,7 +30,7 @@ export const guides: Guide[] = [
 ];
 
 export const stateLabel: Record<Guide['state'], string> = {
-  done: 'Done',
+  done: 'Published',
   'in-progress': 'Being written',
   'not-written': 'Not written yet',
 };
