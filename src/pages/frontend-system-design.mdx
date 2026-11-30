@@ -18,6 +18,7 @@ import '../styles/design-cases.css';
 import Chapter from '../components/Chapter.astro';
 import LastLamp from '../components/system-design/LastLamp.astro';
 import ProductCutaway from '../components/system-design/ProductCutaway.astro';
+import RequestNotes from '../components/system-design/RequestNotes.astro';
 import RequestTrace from '../components/system-design/RequestTrace.astro';
 import LocaleProof from '../components/system-design/LocaleProof.astro';
 import OfflineSketch from '../components/system-design/OfflineSketch.astro';
@@ -44,7 +45,9 @@ import QuizItem from '../components/QuizItem.astro';
 
   <RequestTrace />
 
-  <Fragment slot="after">
+  <RequestNotes slot="after">
+    <section id="shared-catalog">
+
     ### What can shoppers share?
 
     In this shop, a description can be ten minutes old. Price and stock can change in seconds. Ask the shop how quickly it must remove a recalled product or change an offer.
@@ -53,11 +56,19 @@ import QuizItem from '../components/QuizItem.astro';
 
     The chart shows another option. The server sends the description first, then streams the offer. If the offer includes a member discount, keep the full response out of the shared cache. Other shoppers can still share the public description. [How HTTP caching works](/web-platform-foundations/#http-caching).
 
+    </section>
+
+    <section id="live-offer">
+
     ### What if only one reply arrives?
 
     The offer API identifies the variant and market. Price has its own amount, currency and quote ID or expiry. Stock has its own result. **Zero** means “sold out”. **No reply** means “stock unknown”. Keep the price on screen and let the shopper retry the stock check.
 
     If the shopper picks a different lamp, ignore replies for the old selection. Limit retries while a service is down. Count failed offers separately from pages that never opened.
+
+    </section>
+
+    <section id="checkout-check">
 
     ### What if the order changes?
 
@@ -66,7 +77,8 @@ import QuizItem from '../components/QuizItem.astro';
     **What if the confirmation gets lost?** Look up the original order. Use the same attempt ID if the shopper retries, so the server can recognise the order it already took.
 
     Sources checked 30 November 2026. [HTTP caching, RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html), [HTTP idempotent methods, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2), [Stripe’s example of an idempotency key](https://docs.stripe.com/api/idempotent_requests).
-  </Fragment>
+    </section>
+  </RequestNotes>
 </Chapter>
 
 <Chapter id="language" n="3" topic="Languages and markets" question="How would this shop support an Arabic-speaking customer in the US?" title="Same order. Two readings.">

@@ -1,5 +1,5 @@
 /* Loaded by the illustrated system design guide. The diagrams keep their own colour meanings. */
-.fieldbook .localnav {
+.fieldbook nav.localnav {
   background: var(--paper);
   border-block: 1px solid var(--line, var(--ink-3));
   box-shadow: none;
@@ -135,6 +135,8 @@
   font-size: 1rem;
   line-height: 1.63;
 }
+
+.fieldbook #request .ch-after { max-width: 67rem; border: 0; padding: 0; }
 
 .fieldbook .chapter .ch-after h3 {
   color: var(--ink);
