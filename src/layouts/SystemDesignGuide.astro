@@ -8,6 +8,6 @@ const { frontmatter } = Astro.props;
 ---
 
 <Guide frontmatter={frontmatter}>
-  <SystemDesignCover slot="cover" number={frontmatter.number} title={frontmatter.title} lede={frontmatter.lede} />
+  <SystemDesignCover slot="cover" number={frontmatter.number} />
   <slot />
 </Guide>

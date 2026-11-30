@@ -1,59 +1,164 @@
-/* Imported by the first guide. Scope its paper and ink to the whole spread,
-   including the site navigation and the search dialog in the top layer. */
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url('/fonts/fieldbook/patrick-hand.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Kalam';
+  src: url('/fonts/fieldbook/kalam-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
 body:has(.fieldbook) {
-  --paper: light-dark(#fbf8ef, #19222a);
-  --ink: light-dark(#212b35, #f6f1df);
-  --ink-2: light-dark(#454f56, #d0d4ca);
-  --ink-3: light-dark(#5d6568, #acb7b7);
-  --faint: light-dark(#e8e5da, #303d46);
-  --line: light-dark(#c9c7ba, #495761);
-  --sheet: light-dark(#fffdf6, #202b34);
-  --blue: light-dark(#384aa5, #aebcff);
-  --mint: light-dark(#bfdfcd, #355648);
-  --lavender: light-dark(#dfd7f2, #443e5b);
-  --amber: light-dark(#ffdc86, #685230);
-  --good: light-dark(#1a674f, #96e0bb);
-  --warn: light-dark(#875006, #ffca77);
-  --bad: light-dark(#a4382f, #ffac9b);
+  --hand: 'Patrick Hand', 'Chalkboard SE', cursive;
+  --marker: 'Kalam', 'Chalkboard SE', cursive;
+  --font-editorial: var(--hand);
+  --paper: light-dark(#fffdf5, #262630);
+  --sheet: light-dark(#fffef9, #2c2d37);
+  --ink: light-dark(#272335, #fff7e8);
+  --ink-2: light-dark(#433f51, #e0dbe5);
+  --ink-3: light-dark(#625c6c, #bcb6c5);
+  --faint: light-dark(#eae5e4, #41404c);
+  --line: light-dark(#aaa0a6, #787380);
+  --yellow: #ffe762;
+  --pink: #f6abd5;
+  --aqua: #a5dfe9;
+  --blue: light-dark(#324b95, #bacbff);
+  --mint: light-dark(#b1dfb3, #3f654e);
+  --lavender: light-dark(#d4c3f0, #5b466b);
+  --amber: light-dark(#ffdf92, #685431);
+  --good: light-dark(#265e37, #ace29b);
+  --warn: light-dark(#7e4900, #ffca77);
+  --bad: light-dark(#963056, #ffa7c2);
   --net: var(--blue);
-  --font-editorial: Georgia, 'Times New Roman', serif;
+  --desk: light-dark(#d9ded7, #131a21);
+  --grid-ink: light-dark(#647c8b21, #bba5c51b);
+  --binding: clamp(1.2rem, 3.4vw, 3rem);
+  --page-max: 80rem;
+  background-color: var(--desk);
+  background-image: linear-gradient(#5b776414 1px, transparent 1px), linear-gradient(90deg,#5b776414 1px, transparent 1px);
+  background-size: 25px 25px;
 }
 body:has(.fieldbook) .site-header {
-  height: 4.5rem;
-  position: relative;
+  height: var(--header-h);
+  width: min(94%, var(--page-max));
+  padding: 0 .2rem;
 }
 body:has(.fieldbook) .wordmark {
   display: inline-flex;
-  gap: .55rem;
+  gap: .5rem;
   align-items: center;
-  font: bold 1.15rem/1 var(--font-editorial);
-  letter-spacing: -.05em;
+  font: 700 clamp(1.05rem, 2vw, 1.35rem)/1 var(--marker);
+  letter-spacing: -.035em;
 }
 body:has(.fieldbook) .wordmark::before {
   content: '';
-  width: 38px;
+  width: 31px;
   aspect-ratio: 1;
   background: url('../assets/fieldbook.svg') center / contain no-repeat;
 }
-body:has(.fieldbook) .tools {
-  gap: .35rem;
+body:has(.fieldbook) .tools { gap: .3rem; }
+body:has(.fieldbook) .tools button { font: 400 1.05rem var(--hand); border-radius: 4px; }
+body:has(.fieldbook) .tools button:hover { background: var(--paper); }
+
+.fieldbook {
+  position: relative;
+  width: min(94%, var(--page-max));
+  margin: .85rem auto 0;
+  padding-left: var(--binding);
+  border: 1px solid light-dark(#817c80, #514858);
+  border-radius: 5px 13px 9px 6px;
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--grid-ink) .8px, transparent .9px);
+  background-size: 9px 9px;
+  box-shadow: 2px 3px 0 var(--paper), 3px 4px 0 var(--line), 5px 6px 0 var(--paper), 6px 7px 0 var(--line), 10px 13px 16px #26203125;
+  --gutter: clamp(1.2rem, 3vw, 3rem);
 }
-body:has(.fieldbook) .tools button {
-  font-size: .86rem;
-  font-weight: 600;
-  border-radius: 4px;
+.fieldbook::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: .65rem auto .65rem calc(-.4 * var(--binding));
+  width: var(--binding);
+  background: url('../assets/notebook-wire.svg') 0 0 / 100% auto repeat-y;
+  pointer-events: none;
 }
-body:has(.fieldbook) .tools button:hover {
-  background: var(--faint);
+.fieldbook::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 var(--binding);
+  width: 4px;
+  border-inline: 1px solid light-dark(#da818a48, #ff94a439);
+  pointer-events: none;
 }
-body:has(.fieldbook) .guides-menu {
-  top: 4.5rem;
-  max-height: calc(100svh - 4.5rem);
+.fieldbook + .guide-end { width: min(94%, var(--page-max)); padding-block: 3rem; }
+.fieldbook .ln-sheet { max-height: 85svh; overflow-y: auto; }
+.fieldbook nav.localnav {
+  background: var(--paper);
+  border-block: 1px solid var(--line);
+  border-top-style: dashed;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--line) 18%, transparent);
+  backdrop-filter: none;
 }
-@media (max-width: 30rem) {
-  body:has(.fieldbook) .site-header { height: 3.5rem; gap: 0; }
-  body:has(.fieldbook) .guides-menu { top: 3.5rem; max-height: calc(100svh - 3.5rem); }
-  body:has(.fieldbook) .wordmark { gap: .3rem; font-size: 1.02rem; }
-  body:has(.fieldbook) .wordmark::before { width: 30px; }
+.fieldbook .ln-inner { padding-inline: var(--gutter); gap: 1rem; }
+.fieldbook .ln-title { font: 700 1.08rem/1.1 var(--marker); }
+.fieldbook .ln-list { gap: clamp(.35rem, 1.5vw, 1.2rem); }
+.fieldbook .ln-list a {
+  padding: .45rem .6rem .4rem;
+  border: 1px solid color-mix(in srgb, var(--ink) 48%, transparent);
+  border-radius: 3px 5px 2px 3px;
+  font: 1rem/1.1 var(--hand);
+  background: var(--sheet);
+}
+.fieldbook .ln-list li:nth-child(3n + 1) { --tab: var(--mint); }
+.fieldbook .ln-list li:nth-child(3n + 2) { --tab: var(--lavender); }
+.fieldbook .ln-list li:nth-child(3n) { --tab: var(--amber); }
+.fieldbook .ln-list a { border-block-end: 3px solid var(--tab); }
+.fieldbook .ln-list a:hover { background: var(--tab); }
+
+.fieldbook .ln-inner a[aria-current] { background: var(--yellow); color: #2c2330; box-shadow: inset 0 -2px #5a4955; }
+.fieldbook .ln-n { font: 700 .85em var(--marker); }
+.fieldbook .ln-toggle, .fieldbook .ln-sheet a { font-family: var(--hand); font-size: 1.1rem; }
+.fieldbook .ln-sheet { inset: auto 0 0 auto; width: min(100%, 27rem); border: 1px solid var(--line); }
+@media (max-width: 40rem) {
+  .fieldbook { width: calc(100% - 1.15rem); margin-top: .25rem; --gutter: clamp(.6rem, 3vw, 1rem); }
+  .fieldbook::before { width: calc(var(--binding) + 2px); background-size: 100% 2.5rem; }
   body:has(.fieldbook) .tools { gap: 0; }
+  body:has(.fieldbook) .wordmark::before { width: 24px; }
+}
+
+.fieldbook .guide-body #stock-service {
+  padding-block: clamp(1.8rem, 3vw, 3rem);
+}
+.fieldbook .guide-body #stock-title {
+  display: inline;
+  padding-inline: .18em;
+  font: 700 clamp(1.8rem, 3.3vw, 2.85rem)/1.36 var(--marker);
+  letter-spacing: -.04em;
+  background: linear-gradient(178deg, transparent 20%, var(--mint) 22% 78%, transparent 81%);
+  box-decoration-break: clone;
+}
+.fieldbook .guide-body #stock-service > p {
+  margin: .65rem 0 1.4rem;
+  font: clamp(1.15rem, 1.5vw, 1.4rem)/1.35 var(--hand);
+  max-width: 62ch;
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fieldbook .localnav::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 -2px;
+      height: 3px;
+      background: var(--blue);
+      transform-origin: left;
+      animation: reading-position linear both;
+      animation-timeline: scroll(root block);
+      pointer-events: none;
+    }
+    @keyframes reading-position { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
 }

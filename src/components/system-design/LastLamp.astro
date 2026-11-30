@@ -3,197 +3,277 @@ import '../../styles/sim.css';
 
 const runs = [
   {
-    id: 'split',
-    label: 'Check, then reserve',
+    id: 'split', label: 'Check, then reserve', consumedAt: 3,
     steps: [
       ['Mira', 'Checks stock', '1 left'],
       ['Leo', 'Checks stock', '1 left'],
       ['Mira', 'Reserves the lamp', 'Order accepted'],
       ['Leo', 'Uses his earlier check', 'Order accepted'],
     ],
-    orders: 2,
-    outcome: 'One shopper has been promised a lamp the shop cannot send.',
+    outcome: 'Two orders for one lamp. Both shoppers saw the same stock count.',
   },
   {
-    id: 'atomic',
-    label: 'Check and reserve together',
+    id: 'atomic', label: 'Check and reserve together', consumedAt: 1,
     steps: [
       ['Mira', 'Checks and reserves', '1 left → 0'],
       ['Leo', 'Tries to reserve', '0 left'],
       ['Mira', 'Sees her order', 'Order accepted'],
       ['Leo', 'Keeps his selection', 'Sold out'],
     ],
-    orders: 1,
-    outcome: 'The first reservation takes the lamp. The second shopper sees “Sold out”.',
+    outcome: 'One lamp, one order. Mira gets the lamp. Leo sees “Sold out”.',
   },
 ];
 ---
 
-<figure class="race" id="last-lamp">
-  <fieldset class="sx-ctl">
-    <legend>How should the server handle the two requests?</legend>
-    <input id="reserve-split" name="reserve-mode" class="visually-hidden" type="radio" checked />
-    <label for="reserve-split">{runs[0].label}</label>
-    <input id="reserve-atomic" name="reserve-mode" class="visually-hidden" type="radio" />
-    <label for="reserve-atomic">{runs[1].label}</label>
+<figure class="race" id="last-lamp" aria-label="Simulate two requests for the last lamp">
+  <svg class="sketch" viewBox="0 0 420 200" role="img" aria-label="Mira and Leo both see one lamp left. Each sends a Buy request to the same stock service.">
+    <defs>
+      <pattern id="race-hatch" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+        <path d="m-1 1 2-2m-1 5.5L4.5 0m-1 5.5 2-2" fill="none" stroke="#30304a" stroke-width=".85" />
+      </pattern>
+    </defs>
+    <g fill="none" stroke="#262a41" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Mira has a puff of curls, a yellow scarf and a violet browser. -->
+      <g transform="rotate(-3 92 57)">
+        <path d="m18 21 144-2 2 78-143 2z" fill="#b4a2d9" />
+        <path d="M15 17q69-3 144-1l1 78q-69 3-144 1z" fill="#fff6db" />
+        <path d="m16 29 142-1-1-11-142 1z" fill="#b8a3df" />
+        <g fill="#373249" stroke="none"><circle cx="23" cy="23" r="1.8" /><circle cx="30" cy="23" r="1.8" /><circle cx="37" cy="23" r="1.8" /></g>
+        <path d="m126 22 24-.3" stroke-width="1.1" />
+        <path d="M21 93q1-15 12-18l7-2 14 1q13 4 17 19z" fill="#8d89c6" />
+        <path d="m34 76 9-5 12 3 5 5-13 8-13-7z" fill="#f5bd61" />
+        <path d="m38 81 5 10 6-8" stroke-width="1.2" />
+        <path d="M30 59q-9-6-5-13-1-7 6-9 1-8 10-6 5-7 12-2 9-1 11 8 10 5 5 14l-7 7z" fill="#38344a" />
+        <path d="M33 50q3-12 12-11 10-3 17 6l1 12q4-3 6 1 1 5-5 7-4 12-14 12-10-1-15-10-6 2-7-4-1-5 4-5z" fill="#b97c5d" />
+        <path d="M31 55q0-12 5-15 3 4 9-2 1 6 7 2 3 6 8 3l4 9q3-10-3-16-8-9-19-3-11 4-11 22z" fill="#38344a" />
+        <path d="m41 54 4-1m10 0 3 1m-8 3 1 4-2 1m-5 3q6 5 12-1m-25-7q-2 3 1 4" stroke-width="1.3" />
+        <g fill="#262a41" stroke="none"><ellipse cx="43" cy="57" rx="1.3" ry="1.75" /><ellipse cx="56" cy="57" rx="1.3" ry="1.75" /></g>
+        <circle cx="33" cy="67" r="2.4" fill="#ffce65" stroke-width="1.2" />
+        <text class="name" x="106" y="55">Mira</text>
+        <path d="m73 63 76-1 1 23-77 1z" fill="#cbb8ee" stroke-width="1.8" />
+        <text class="buyer-state" x="111" y="80" data-buyer="Mira">Buy</text>
+      </g>
+
+      <!-- Leo wears round glasses and has a small wave of red hair. -->
+      <g transform="rotate(3 329 57)">
+        <path d="m261 21 143-1 2 77-144 2z" fill="#82b4a6" />
+        <path d="M258 17q70-2 143 0l1 78q-68 2-143-1z" fill="#fff6db" />
+        <path d="m258 29 143 1-.5-12-142.5-.5z" fill="#a2d9bb" />
+        <g fill="#373249" stroke="none"><circle cx="266" cy="23" r="1.8" /><circle cx="273" cy="23" r="1.8" /><circle cx="280" cy="23" r="1.8" /></g>
+        <path d="m370 23 23 1" stroke-width="1.1" />
+        <path d="M264 93q1-13 14-18l9-4 12 4q12 3 17 19z" fill="#89c7af" />
+        <path d="m277 76 8 10 5-8 7 7 6-8" fill="#c6e6be" stroke-width="1.6" />
+        <path d="m283 68-1 7 7 4 8-4-1-7" fill="#eca985" stroke-width="1.4" />
+        <path d="m275 50q0-14 15-13 15 0 15 15l-1 7q4-4 6 1 0 6-6 7-4 9-13 9-12-1-16-13-5 2-6-5 1-5 6-2z" fill="#f3b68e" />
+        <path d="M274 56q-6-10-2-16 3-5 9-5l-2-5q7 3 12 2 13-6 16 5 4 2 1 7-6 5-14 0-4 5-13 3l-3 10z" fill="#aa6549" />
+        <path d="m279 38 9-2m6 3 5-.5" stroke-width="1.15" />
+        <g fill="#ffefd0" stroke-width="1.8"><circle cx="282" cy="56" r="5.8" /><circle cx="298" cy="55" r="5.8" /></g>
+        <path d="m288 55 4-.3m-20 .2 4 .8m16 6 1 2-3 .5m-5 4q5 4 11-1" stroke-width="1.25" />
+        <g fill="#262a41" stroke="none"><circle cx="283" cy="56" r="1.4" /><circle cx="298" cy="55" r="1.4" /></g>
+        <text class="name" x="354" y="55">Leo</text>
+        <path d="m317 62 75 1-1 23-75-1z" fill="#b3e2be" stroke-width="1.8" />
+        <text class="buyer-state" x="354" y="80" data-buyer="Leo">Buy</text>
+      </g>
+
+      <!-- Brush marks retrace the two requests as each reaches the stock service. -->
+      <g class="route mira">
+        <path d="M106 102q1 32 25 40 11 4 29 5" />
+        <path class="trail" pathLength="1" d="M106 102q1 32 25 40 11 4 29 5" />
+        <path d="m152 139 10 8-12 5" />
+      </g>
+      <g class="route leo">
+        <path d="M321 102q-3 27-24 37-18 7-37 8" />
+        <path class="trail" pathLength="1" d="M321 102q-3 27-24 37-18 7-37 8" />
+        <path d="m270 138-12 9 12 5" />
+      </g>
+
+      <!-- The bent arm, shade and elliptical base identify the single stock item. -->
+      <path d="M173 135q30-11 71-1l1 42q-29 15-73 1z" fill="#f3c470" />
+      <path d="M173 136q3-9 34-10 32-2 38 8 0 8-33 10-32 0-39-8z" fill="#fff0ad" />
+      <path d="M174 167q30 10 70-1m-64 6 1 5m4-4 1 5m4-4 1 4" stroke-width="1.2" />
+      <path d="M197 130q5-4 16-4 8 1 10 4-10 6-26 0z" fill="#b889bd" />
+      <path d="m204 128-10-17 14-16 3 3-12 13 11 17z" fill="#a0bcb6" />
+      <circle cx="197" cy="111" r="3" fill="#f0c97d" />
+      <path d="M205 98q0-8 9-10l8 6 5 13q-13 1-22-9z" fill="#b59bd0" />
+      <path d="M205 98q9 0 22 9-10 3-22-9z" fill="#fff1b4" stroke-width="1.1" />
+      <path d="m217 85 1-5m7 9 5-4m-1 11 6-1" stroke="#b97638" stroke-width="1.65" />
+      <text class="stock" x="208" y="162" data-stock>1 left</text>
+    </g>
+    <g class="margin-note" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M73 169q21 7 32-15m-8 4 9-6 1 9" fill="none" stroke-width="1.4" />
+      <text x="40" y="184" transform="rotate(-5 40 184)">arrives first</text>
+      <text x="210" y="195" text-anchor="middle">Stock service</text>
+    </g>
+  </svg>
+
+  <fieldset class="mode sx-ctl">
+    <legend>How does the server reserve stock?</legend>
+    {runs.map((run, i) => (
+      <label>
+        <input type="radio" id={`reserve-${run.id}`} name="reserve-mode" value={run.id} checked={i === 0} />
+        <span>{run.label}</span>
+      </label>
+    ))}
+  </fieldset>
+
+  <div class="send-row" hidden>
+    <button type="button" data-send>
+      <svg viewBox="0 0 24 22" width="25" height="23" aria-hidden="true"><path d="m2 10 19-8-6 18-4-7-6 3 2-5z" fill="#fff5c8" stroke="#282a40" stroke-width="1.65" stroke-linejoin="round"/><path d="m8 11 9-6-6 8" fill="none" stroke="#282a40" stroke-width="1.35"/></svg>
+      <span>Send both requests</span>
+    </button>
+  </div>
+
+  <p class="comment" data-comment aria-live="polite" aria-atomic="true">Mira’s request arrives first. Will both orders be accepted?</p>
+
+  <details class="events">
+    <summary>Follow the four events</summary>
     <div class="scrubber" hidden>
-      <label for="race-time">Events shown</label>
-      <input id="race-time" type="range" min="1" max={runs[0].steps.length} value={runs[0].steps.length} />
-      <output for="race-time"></output>
+      <label for="race-time">Inspect event</label>
+      <input id="race-time" type="range" min="0" max={runs[0].steps.length} value="0" />
+      <output for="race-time" aria-live="off">0 / 4</output>
     </div>
     {runs.map(run => (
-      <div class="run" data-run={run.id}>
+      <div class="run" data-run={run.id} data-consumed-at={run.consumedAt}>
         <ol aria-label="Events in time order">
-          {run.steps.map(([name, action, result]) => (
+          {run.steps.map(([buyer, action, result]) => (
             <li data-accepted={result === 'Order accepted'}>
-              <strong class:list={['buyer', { leo: name === 'Leo' }]}>{name}</strong>
-              <span>{action}</span>
+              <span class:list={['buyer', { 'is-leo': buyer === 'Leo' }]}>{buyer}</span>
+              <span class="action">{action}</span>
               <b>{result}</b>
             </li>
           ))}
         </ol>
-        <div class="tally">
-          <div class="slip">
-            <span>Confirmations shown</span>
-            <strong>{run.orders}</strong>
-            <span>for one lamp</span>
-          </div>
-        </div>
         <p class="outcome">{run.outcome}</p>
       </div>
     ))}
-  </fieldset>
-  <figcaption>Both shoppers saw “1 left” on the page. In this example Mira’s request reaches the server first.</figcaption>
+  </details>
 </figure>
 
 <script>
-  const scene = document.querySelector<HTMLElement>('#last-lamp')!;
-  const time = scene.querySelector<HTMLInputElement>('#race-time')!;
-  const scrubber = scene.querySelector<HTMLElement>('.scrubber')!;
-  const output = scrubber.querySelector('output')!;
+  import { play, reducedMotion } from '../../scripts/sim';
 
-  function showEvents() {
-    const count = time.valueAsNumber;
-    output.value = count + ' / ' + time.max;
-    time.setAttribute('aria-valuetext', count + ' of ' + time.max + ' events');
-    for (const run of scene.querySelectorAll('.run')) {
-      let accepted = 0;
-      run.querySelectorAll('li').forEach((row, index) => {
-        row.classList.toggle('pending', index >= count);
-        if (index < count && row.dataset.accepted === 'true') accepted++;
-      });
-      run.querySelector('.tally strong')!.textContent = String(accepted);
-      run.querySelector('.outcome')!.classList.toggle('pending', count < Number(time.max));
+  const race = document.querySelector<HTMLElement>('#last-lamp')!;
+  const time = race.querySelector<HTMLInputElement>('#race-time')!;
+  const clock = race.querySelector<HTMLOutputElement>('output')!;
+  const comment = race.querySelector<HTMLElement>('[data-comment]')!;
+  const readyNote = comment.textContent!;
+  const send = race.querySelector<HTMLButtonElement>('[data-send]')!;
+  const sendLabel = send.querySelector('span')!;
+  const stock = race.querySelector<SVGTextElement>('[data-stock]')!;
+  const buyers = race.querySelectorAll<SVGTextElement>('[data-buyer]');
+  const maximum = Number(time.max);
+  let step = 0;
+  let stop: (() => void) | undefined;
+
+  function show(count: number) {
+    const selected = race.querySelector<HTMLInputElement>('input[type="radio"]:checked')!.value;
+    const run = race.querySelector<HTMLElement>(`[data-run="${selected}"]`)!;
+    const events = [...run.querySelectorAll('li')];
+    const current = events[count - 1];
+    const shopper = current?.querySelector('.buyer')?.textContent;
+    step = count;
+    time.value = String(count);
+    time.setAttribute('aria-valuetext', count ? `Event ${count} of ${maximum}` : 'Before the requests');
+    clock.value = `${count} / ${maximum}`;
+    stock.textContent = count >= Number(run.dataset.consumedAt) ? '0 left' : '1 left';
+    for (const buyer of buyers) {
+      const reply = events.slice(0, count).find(row => row.querySelector('.buyer')!.textContent === buyer.dataset.buyer &&
+        (row.dataset.accepted === 'true' || row.querySelector('b')!.textContent === 'Sold out'));
+      buyer.textContent = reply ? (reply.dataset.accepted === 'true' ? 'Accepted' : 'Sold out') : count ? 'Sent' : 'Buy';
     }
+    events.forEach((event, index) => event.classList.toggle('is-current', index === count - 1));
+    race.dataset.request = count === 1 || count === 2 ? shopper?.toLowerCase() : '';
+    if (count === maximum) comment.textContent = run.querySelector('.outcome')!.textContent;
+    else if (current) comment.textContent = `${count}. ${shopper} · ${current.querySelector('.action')!.textContent} · ${current.querySelector('b')!.textContent}`;
+    else comment.textContent = readyNote;
   }
-  time.addEventListener('input', showEvents);
-  showEvents();
-  scrubber.hidden = false;
+
+  function cancel() {
+    stop?.();
+    stop = undefined;
+    race.removeAttribute('data-playing');
+    sendLabel.textContent = 'Send both requests';
+  }
+
+  send.addEventListener('click', () => {
+    if (race.hasAttribute('data-playing') || reducedMotion()) {
+      cancel();
+      show(maximum);
+      return;
+    }
+    show(0);
+    race.setAttribute('data-playing', '');
+    sendLabel.textContent = 'Show result now';
+    comment.textContent = 'Both Buy requests leave the browsers.';
+    for (const buyer of buyers) buyer.textContent = 'Sent';
+    const frame = 760;
+    stop = play(frame * maximum, 1, elapsed => {
+      const count = Math.floor(elapsed / frame);
+      if (count !== step) show(count);
+    }, cancel);
+  });
+  time.addEventListener('input', () => { cancel(); show(time.valueAsNumber); });
+  race.querySelector('.mode')!.addEventListener('change', () => { cancel(); show(0); });
+  window.addEventListener('pagehide', () => { cancel(); show(0); });
+  time.closest<HTMLElement>('.scrubber')!.hidden = false;
+  send.parentElement!.hidden = false;
+  show(0);
 </script>
 
 <style>
-  .race {
-    margin-bottom: var(--space-6);
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    background: var(--sheet);
-    box-shadow: 3px 4px 0 var(--faint);
-    padding: clamp(1rem, 3vw, 2rem);
+  .race { width: 100%; min-width: 0; margin: 0; color: var(--ink); }
+  .sketch { display: block; width: 100%; height: auto; margin: 0 auto .35rem; overflow: visible; }
+  .name, .buyer-state, .stock { text-anchor: middle; fill: #23273d; stroke: none; }
+  .name, .stock { font: 700 23px var(--marker, "Comic Sans MS", cursive); }
+  .buyer-state { font: 700 17px var(--hand, "Comic Sans MS", cursive); }
+  .margin-note { fill: var(--ink-2); color: var(--ink-2); }
+  .margin-note text { font: 16.5px var(--hand, "Comic Sans MS", cursive); stroke: none; }
+  .route { stroke: var(--ink); }
+  .trail { stroke: #9471d1; stroke-width: 4; opacity: 0; }
+  .leo .trail { stroke: #459d85; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-playing][data-request="mira"] .mira .trail, [data-playing][data-request="leo"] .leo .trail {
+      animation: trace-request 600ms ease-out both;
+    }
+    @keyframes trace-request {
+      from { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
+      75% { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 0; }
+      to { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 0; }
+    }
   }
-  legend { font: bold clamp(1.25rem, 2.6vw, 1.85rem)/1.2 var(--font-editorial); margin-bottom: 1rem; }
-  input[type='radio'] + label {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin: 0 .2rem .4rem 0;
-    padding: .48rem .95rem;
-    border: 1px solid var(--ink-3);
-    border-radius: 4px;
-    background: var(--paper);
-    font-size: var(--text-small);
-    font-weight: 650;
-    cursor: pointer;
+  .mode { margin: .4rem 0 .55rem; }
+  .mode legend { padding: 0; margin: 0 0 .15rem; font: 700 clamp(1.1rem, 2vw, 1.4rem)/1.2 var(--marker, cursive); }
+  .mode label { display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; margin-right: .5rem; font: 1.06rem/1.15 var(--hand, cursive); cursor: pointer; }
+  .mode input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--ink); }
+  .mode input:checked + span {
+    background: linear-gradient(174deg, transparent 14%, #f4ce65 15% 82%, transparent 84%);
+    color: #24273b;
   }
-  input[type='radio']:checked + label { color: var(--paper); background: var(--ink); border-color: var(--ink); }
-  input[type='radio']:focus-visible + label { outline: 3px solid var(--net); outline-offset: 3px; }
-  #reserve-split:checked ~ [data-run='atomic'], #reserve-atomic:checked ~ [data-run='split'] { display: none; }
-  .scrubber {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .4rem .9rem;
-    margin: .5rem 0;
-    font: .85rem/1.3 var(--font-code);
-    color: var(--ink-2);
+  .mode input:focus-visible + span { outline: 2px solid var(--net); outline-offset: 3px; }
+  .send-row { text-align: center; margin: .15rem 0 .6rem; }
+  .send-row button {
+    display: inline-flex; align-items: center; justify-content: center; gap: .65rem;
+    min-height: 44px; padding: .37rem 1.15rem .28rem; color: #20273c; background: #ffd463;
+    border: 2px solid #262a3d; border-radius: 7px 13px 8px 5px / 9px 6px 11px 6px;
+    box-shadow: 3px 3px 0 #333146; font: 700 1.2rem/1.15 var(--marker, cursive);
+    transform: rotate(-1deg); cursor: pointer;
   }
-  .scrubber input { width: min(9rem, 32%); height: 36px; margin: 0; accent-color: var(--blue); cursor: pointer; }
-  .run {
-    --tone: var(--bad);
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(12rem, 1fr);
-    margin-top: .75rem;
-    border-block: 1px solid var(--line);
+  .send-row button:active { transform: translate(2px, 2px) rotate(-1deg); box-shadow: 1px 1px 0 #333146; }
+  .comment { min-height: 2.5em; max-width: 37ch; margin: .45rem auto .35rem; text-align: center; text-wrap: pretty; font: 1.1rem/1.25 var(--hand, cursive); }
+  .events { border-top: 1px dashed color-mix(in srgb, var(--ink) 45%, transparent); }
+  .events summary { width: fit-content; min-height: 42px; align-content: center; padding: .5rem 0; cursor: pointer; font: 1.06rem/1.25 var(--hand, cursive); }
+  .scrubber { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; font: 1rem/1.2 var(--hand, cursive); }
+  .scrubber input { width: min(10rem, 38%); height: 30px; accent-color: var(--ink); }
+  .run ol { margin: .45rem 0; padding-inline-start: 1.6rem; }
+  .run li { padding: .25rem .2rem; font: 1.04rem/1.3 var(--hand, cursive); }
+  .buyer { display: inline-block; padding: 0 .3em; color: #272a40; background: #d6c6ed; }
+  .buyer.is-leo { background: #b8dec5; }
+  .run li b::before { content: '→ '; }
+  .run li.is-current { outline: 1px dashed var(--ink-2); }
+  .outcome { margin: .5rem 0; font: 1rem/1.4 var(--hand, cursive); }
+  .race:has(#reserve-split:checked) [data-run="atomic"], .race:has(#reserve-atomic:checked) [data-run="split"] { display: none; }
+  @media (forced-colors: active) {
+    .name, .buyer-state, .stock { fill: black; }
+    .send-row button:focus-visible { outline: 3px solid Highlight; }
   }
-  [data-run='atomic'] { --tone: var(--good); }
-  ol { margin: 0; padding: .35rem 1rem .35rem 0; list-style: none; counter-reset: event; }
-  li {
-    display: grid;
-    grid-template-columns: 1.5rem 3.6rem minmax(0, 1fr) minmax(6.8rem, auto);
-    align-items: center;
-    gap: .65rem;
-    padding: .9rem 0;
-    border-block-end: 1px dashed var(--line);
-    counter-increment: event;
-  }
-  li:last-child { border: 0; }
-  li::before { content: counter(event, decimal-leading-zero); font: .78rem var(--font-code); color: var(--ink-3); }
-  li.pending > *, .outcome.pending { visibility: hidden; }
-  .buyer { padding: .15rem .4rem; text-align: center; border-radius: 3px; background: var(--lavender); font-size: .9rem; }
-  .buyer.leo { background: var(--mint); }
-  li b { font-size: var(--text-small); }
-  .tally {
-    display: grid;
-    place-items: center;
-    padding: 1.4rem;
-    background: repeating-linear-gradient(-45deg, var(--faint) 0 1px, transparent 1px 7px) var(--paper);
-    border-inline-start: 1px solid var(--line);
-  }
-  .slip {
-    position: relative;
-    display: grid;
-    justify-items: center;
-    width: min(100%, 13rem);
-    padding: 1rem .5rem 1.35rem;
-    background: var(--sheet);
-    border-top: 3px solid var(--ink);
-    box-shadow: 2px 3px 0 var(--line);
-    transform: rotate(2deg);
-    font: .78rem/1.5 var(--font-code);
-  }
-  .slip::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 -4px;
-    height: 5px;
-    background: linear-gradient(135deg,var(--sheet) 33%,transparent 34%) 0 0 / 8px 8px repeat-x,
-                linear-gradient(225deg,var(--sheet) 33%,transparent 34%) 0 0 / 8px 8px repeat-x;
-  }
-  .tally strong { color: var(--tone); font: italic clamp(3.5rem, 7vw, 5.5rem)/1 var(--font-editorial); }
-  .outcome { grid-column: 1 / -1; padding: .9rem 0; border-top: 1px solid var(--line); font-weight: 650; }
-  figcaption { margin-top: .8rem; font-size: var(--text-small); color: var(--ink-2); }
-  @media (max-width: 50rem) {
-    .run { grid-template-columns: 1fr; }
-    ol { padding-inline-end: 0; }
-    .tally { border: 0; border-block-start: 1px solid var(--line); }
-    .slip { width: auto; grid-auto-flow: column; align-items: center; gap: .7rem; padding: .5rem .8rem; }
-    .tally strong { font-size: 2.5rem; }
-  }
-  @media (max-width: 35rem) {
-    li { grid-template-columns: 1.3rem minmax(0, 1fr) minmax(0, .85fr); gap: .3rem .65rem; }
-    li strong { grid-column: 2; justify-self: start; }
-    li span { grid-column: 2; grid-row: 2; }
-    li b { grid-column: 3; grid-row: 1 / 3; }
-    .tally { padding: .65rem; }
-  }
-  @media (forced-colors: active) { input:checked + label { outline: 2px solid Highlight; outline-offset: -3px; } }
 </style>

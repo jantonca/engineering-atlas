@@ -16,7 +16,6 @@ nav:
 
 import '../styles/design-cases.css';
 import Chapter from '../components/Chapter.astro';
-import LastLamp from '../components/system-design/LastLamp.astro';
 import ProductCutaway from '../components/system-design/ProductCutaway.astro';
 import RequestNotes from '../components/system-design/RequestNotes.astro';
 import RequestTrace from '../components/system-design/RequestTrace.astro';
@@ -27,12 +26,8 @@ import Review from '../components/Review.astro';
 import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
 
-<section class="map-section" id="brief" aria-labelledby="brief-title">
-  <h2 id="brief-title">Can you sell the last lamp?</h2>
-  <p>Mira and Leo both click buy. Follow the two requests, then change how the server reserves the lamp.</p>
-  <LastLamp />
-
-  <h2>What if stock goes offline?</h2>
+<section class="map-section" id="stock-service" aria-labelledby="stock-title">
+  <h2 id="stock-title">What if stock goes offline?</h2>
   <p>Disconnect the stock service below. What can the shopper still do?</p>
   <ProductCutaway />
   <p>Suppose the sale gets 10,000 page views and 100 checkout attempts a minute. Thousands of people can share one saved product description. Checkout needs a fresh stock check for each purchase.</p>
