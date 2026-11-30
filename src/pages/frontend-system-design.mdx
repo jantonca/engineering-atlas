@@ -2,7 +2,7 @@
 layout: ../layouts/Guide.astro
 title: Frontend system design
 description: Design a product page from the first request to a confirmed order. Trace what can load early, what can fail alone and who can accept the sale.
-lede: A shopper can read about a lamp while the price loads. Can they buy the last one? Follow that question from the first page view to checkout, then try the same reasoning on a live dashboard and a shared editor.
+lede: Two shoppers see one lamp left. Both click buy. What should each person see?
 number: '01'
 nav:
   - { id: brief, n: '1', label: The brief }
@@ -26,38 +26,38 @@ import QuizItem from '../components/QuizItem.astro';
 
 <section class="map-section" id="brief" aria-labelledby="brief-title">
   <h2 id="brief-title">Can you sell the last lamp?</h2>
-  <p>Design a public product page for a shop running a sale. Most visitors browse. Some choose to buy. Try each service condition below. Which parts of the page can still tell the truth?</p>
+  <p>Switch off stock. Can the shopper still see the lamp? Can they buy it?</p>
   <ProductCutaway />
-  <p>Before drawing the system, ask who sees the same price, how old an offer may be, and what peak traffic looks like. Suppose a sale brings 10,000 page views a minute and 100 people a minute start checkout. Reusing public catalog HTML can save thousands of reads. The smaller checkout path still needs the strongest guarantee. Two buyers may see the last lamp, but only one can reserve it.</p>
+  <p>Suppose the sale gets 10,000 page views and 100 checkout attempts a minute. Thousands of people can share one saved product description. Only one person can reserve the last lamp.</p>
 </section>
 
 <Chapter id="request" n="2" topic="The request" question="What should appear while the price or stock service is slow?" title="Let the catalog arrive first.">
   <Fragment slot="answer">
-    Give each part of the page a separate promise. A shopper can read the description as soon as it arrives. A current price takes a quote for this item and market. Starting checkout also requires a recent stock check. A confirmed order takes one more decision on the server.
+    The description is ready in 150 ms. The price takes 900 ms. Compare the two designs below. Which one lets the shopper start reading sooner?
   </Fragment>
 
   <RequestTrace />
 
   <Fragment slot="after">
-    ### Sketch the contract before choosing the stack
+    ### What can shoppers share?
 
-    In this example, everyone in the same market and language sees the same product description. Its owner accepts up to ten minutes of staleness. Price and stock can change within seconds. Those are decisions to agree with the shop. Ask about member discounts, legal copy and recalled products before reusing that policy elsewhere.
+    In this shop, a description can be ten minutes old. Price and stock can change in seconds. Ask the shop how quickly it must remove a recalled product or change an offer.
 
-    For this shop, cache only the public catalog HTML at the CDN. Use the product, market and language to identify the right copy. If the cache has no copy, the origin renders the title, description and image from the catalog. The browser requests the offer separately. One slow price lookup leaves the rest of the page usable.
+    Cache the public page at the CDN, the network that serves copies near shoppers. Keep a separate copy for each product, market and language. The browser asks for price and stock separately from the page.
 
-The trace shows an alternative. The origin starts all three reads together and can stream catalog HTML before the offer arrives. Keep that assembled response out of shared caches if the offer is personal. The origin can still reuse public catalog data. A CDN that caches the entire stream would also cache the price in it.
+    The chart shows another option. The server sends the description first, then streams the offer. If the offer includes a member discount, keep the full response out of the shared cache. Other shoppers can still share the public description. [How HTTP caching works](/web-platform-foundations/#http-caching).
 
-    ### Give the offer an identity
+    ### What if only one reply arrives?
 
-    Ask the offer API for one variant in one market. Return the variant ID and separate results for price and stock. A successful price includes the amount, currency and a quote ID or expiry. If the stock lookup fails, the API can still return that price with availability marked unknown. Distinguish **zero stock** from **stock unknown**. Only the first justifies “sold out”. Keep personal offers out of shared caches. Two people can visit the same URL with different prices. Guide 03 shows [how HTTP caches choose a response](/web-platform-foundations/#http-caching).
+    The offer API identifies the variant and market. Price has its own amount, currency and quote ID or expiry. Stock has its own result. **Zero** means “sold out”. **No reply** means “stock unknown”. Keep the price on screen and let the shopper retry the stock check.
 
-    If the shopper changes variants while a request is running, match each reply to the current selection before showing it. If a read times out, keep the description and show a retry for the missing field. Bound automatic retries so a struggling service can recover. A working page with an unavailable offer is a different outcome from a page that never opens. Measure both.
+    If the shopper picks a different lamp, ignore replies for the old selection. Limit retries while a service is down. Count failed offers separately from pages that never opened.
 
     ### Who gets the last lamp?
 
-    Two tabs can each see one lamp left. The display reserves nothing. At checkout the server authenticates the buyer where required, validates the chosen variant and quote, and tries to reserve inventory atomically. Only one buyer can get the last unit. If the price changed, show the new total and ask the shopper to accept it. If the reservation fails, keep their selection and explain why.
+    Both shoppers can see “in stock”. At checkout, the server checks the buyer, variant and price. It checks and reserves the last unit in one step. One buyer gets a confirmation. The other keeps their selection and sees that the lamp just sold out. If the price changes, ask the buyer to accept the new total.
 
-    A lost **write** response is harder than a slow read. The order might already exist. Give one purchase attempt a stable ID, let the server recognise repeated submissions, and look up its result after a disconnect. For a new purchase use a new ID. Disabling a button in one tab cannot enforce this across reconnects or other tabs.
+    **What if the confirmation gets lost?** Look up the original order. Use the same attempt ID if the shopper retries, so the server can recognise the order it already took.
 
     Sources checked 30 November 2026. [HTTP caching, RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html), [HTTP idempotent methods, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2), [Stripe’s example of an idempotency key](https://docs.stripe.com/api/idempotent_requests).
   </Fragment>
@@ -65,7 +65,7 @@ The trace shows an alternative. The origin starts all three reads together and c
 
 <Chapter id="language" n="3" topic="Languages and markets" question="How would this shop support an Arabic-speaking customer in the US?" title="Same order. Two readings.">
   <Fragment slot="answer">
-    The market sets the offer. The reader chooses a language. Pass the amount and currency as data, translate whole messages, and let the document follow the reading direction. Change the receipt language below and track what happens to the quantity, currency and product code.
+    Switch the receipt to Arabic. Find the item code, then the subtotal. Which changed place? Did the shop charge a different amount?
   </Fragment>
 
   <LocaleProof />
@@ -87,7 +87,7 @@ The trace shows an alternative. The origin starts all three reads together and c
 
 <Chapter id="release" n="4" topic="Release" question="How do you release a new checkout to millions of shoppers?" title="Watch the small group.">
   <Fragment slot="answer">
-    Start with staff, then expose a small, representative group to the new checkout. Keep each shopper on one version throughout an attempt. Compare failures per checkout attempt with the original version over the same period. Before you look at the chart, decide which group should determine whether you expand.
+    Start with staff, then try a small group of shoppers. Keep each shopper on one version until they finish. Look at the overall failure rate below. Would you let more people use the new checkout?
   </Fragment>
 
   <ReleaseReadout />
@@ -95,9 +95,9 @@ The trace shows an alternative. The origin starts all three reads together and c
   <Fragment slot="after">
     ### Decide what stops the release
 
-    Suppose the team agreed to pause if the new checkout fails more than twice as often as the original after at least 1,000 attempts on each version. That is a teaching example. Here the new group reaches the sample minimum and fails six times as often. Pause the rollout. The combined rate hides the problem. A real team also checks whether the groups serve comparable devices, regions and payment methods. With sparse traffic, collect more evidence before expanding.
+    For this example, pause if the new version fails more than twice as often after 1,000 attempts on each version. The new checkout fails six times as often. Pause and check where those failures happened. Did both groups use similar devices and payment methods? If only a few shoppers have tried the new version, gather more evidence before expanding.
 
-    Record the release version, market, stage and outcome. Watch a shopper-visible result, such as confirmation shown, alongside a server result, such as order created. A low server error rate can coexist with a broken confirmation screen. Reconcile by attempt ID without logging payment details.
+    Track both “order created” and “confirmation shown” by version and market. Match them by attempt ID. If the order exists but the screen went blank, the shopper still needs help. Keep payment details out of the logs.
 
     ### Practise the way back
 
@@ -107,9 +107,9 @@ The trace shows an alternative. The origin starts all three reads together and c
   </Fragment>
 </Chapter>
 
-<Chapter id="transfer" n="5" topic="Other design briefs" question="What changes for a dashboard or a shared document?" title="Find the promise that changes.">
+<Chapter id="transfer" n="5" topic="Other design briefs" question="What changes for a dashboard or a shared document?" title="What survives a minute offline?">
   <Fragment slot="answer">
-    A shop can keep selling other products while one offer is unavailable. A dashboard can show an older reading if it says how old it is. An editor may need to preserve words typed while offline. Start each design with the action, the harm of stale data, and what must survive a disconnect.
+    A dashboard loses its connection just as a writer goes offline in a shared document. When the connection returns, which screen can you safely replace with a fresh copy?
   </Fragment>
 
   <div class="design-cases">

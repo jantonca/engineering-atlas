@@ -1,15 +1,20 @@
 ---
-const cohorts = [
+const versions = [
   { label: 'Original checkout', rate: '1%', counts: '990 failed / 99,000 attempts', width: 10 },
   { label: 'New checkout', rate: '6%', counts: '60 failed / 1,000 attempts', width: 60 },
-  { label: 'Both together', rate: '1.05%', counts: '1,050 failed / 100,000 attempts', width: 10.5 },
 ];
 ---
 
 <figure class="release">
   <h3>Checkout failures during the rollout</h3>
-  <div class="rates">
-    {cohorts.map((c) => (
+  <div class="total">
+    <strong>1.05%</strong>
+    <p>of all checkout attempts failed</p>
+    <span class="count">1,050 failed / 100,000 attempts</span>
+  </div>
+  <details>
+    <summary>Compare the two versions</summary>
+    {versions.map((c) => (
       <div class="row">
         <span class="group">{c.label}</span>
         <strong>{c.rate}</strong>
@@ -17,21 +22,26 @@ const cohorts = [
         <span class="count">{c.counts}</span>
       </div>
     ))}
-  </div>
-  <figcaption>Sample counts over the same window. The bars use one scale, from 0% to 10% failed. The new version served only one in every hundred checkout attempts, so its failures barely moved the overall rate.</figcaption>
+    <p class="scale">Both bars run from 0% to 10% failed.</p>
+  </details>
+  <figcaption>In this example, only 1 in 100 attempts used the new checkout. How much can you tell from the overall rate?</figcaption>
 </figure>
 
 <style>
   .release { padding: clamp(1rem, 4vw, 3rem); border: 2px solid var(--ink); }
   h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.1; }
-  .rates { margin: var(--space-5) 0 var(--space-4); }
+  .total { margin-block: var(--space-4); }
+  .total strong { font-size: clamp(3rem, 7vw, 6rem); letter-spacing: -.045em; }
+  details { border-block: 1px solid var(--ink-3); margin-bottom: var(--space-3); }
+  summary { cursor: pointer; font-weight: 700; padding-block: .85rem; }
+  .scale { margin-bottom: var(--space-3); }
   .row { display: grid; grid-template-columns: minmax(9rem, 1fr) 6rem minmax(8rem, 2fr) minmax(9rem, 1fr); align-items: center; gap: var(--space-3); border-top: 1px solid var(--ink-3); padding-block: var(--space-3); }
   .group { font-weight: 700; }
   strong { font-variant-numeric: tabular-nums; font-size: 1.75rem; line-height: 1; }
   .track { display: block; height: .9rem; background: var(--faint); }
   i { display: block; height: 100%; background: var(--ink-2); }
-  .row:nth-child(2) i { background: var(--bad); }
-  .count, figcaption { font-size: var(--text-small); color: var(--ink-2); }
+  .row:last-of-type i { background: var(--bad); }
+  .count, .scale, figcaption { font-size: var(--text-small); color: var(--ink-2); }
   figcaption { max-width: 52rem; }
   @media (max-width: 48rem) {
     .row { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; }
