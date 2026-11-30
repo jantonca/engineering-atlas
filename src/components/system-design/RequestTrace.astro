@@ -1,63 +1,354 @@
 ---
-
-const traces = [
-  {
-    label: 'Wait for every service',
-    summary: 'The server holds the HTML until the slowest reply arrives.',
-    ready: 900,
-  },
-  {
-    label: 'Send the catalog first',
-    summary: 'The server sends the catalog as soon as it is ready. The offer follows.',
-    ready: 150,
-  },
-];
 const reads = [
   { name: 'Catalog', end: 150 },
   { name: 'Stock', end: 300 },
   { name: 'Price', end: 900 },
 ];
+
+const span = Math.max(...reads.map(({ end }) => end));
+const traces = [
+  { name: 'Wait for every service', short: 'Wait for all', ready: span, summary: 'Hold the HTML until the slowest service replies.' },
+  { name: 'Send the catalog first', short: 'Catalog first', ready: reads[0].end, summary: 'Send the description first. Stream the offer when it is ready.' },
+];
+
+const rows = [
+  { label: 'Service reads', lanes: reads },
+  { label: 'First HTML', lanes: traces.map(({ short, ready }) => ({ name: short, end: ready })) },
+];
 ---
 
-<figure class="trace">
-  <div class="panels">
-    {traces.map((trace) => (
-      <div class="panel">
-        <h3>{trace.label}</h3>
-        <p class="result">{trace.ready} <small>ms</small></p>
-        <p>until the product can be shown</p>
-        <dl>
-          {reads.map(({ name, end }) => (
-            <div class="lane">
-              <dt>{name}</dt>
-              <dd><span class="bar" style={`width: ${end / 9}%`}></span><span>{end} ms</span></dd>
-            </div>
-          ))}
-          <div class="lane delivery">
-            <dt>First HTML</dt>
-            <dd><span class="bar" style={`width: ${trace.ready / 9}%`}></span><span>{trace.ready} ms</span></dd>
+<figure class="trace" data-request-trace data-span={span}>
+  <header class="trace-head">
+    <h3>Request waterfall</h3>
+    <button type="button" class="trace-play" data-play hidden>
+      <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
+        <path class="play-symbol" d="m5 3 9 6-9 6z" fill="currentColor" />
+        <path class="pause-symbol" d="M5 3v12m8-12v12" fill="none" stroke="currentColor" stroke-width="3" />
+      </svg>
+      <span>Replay trace</span>
+    </button>
+  </header>
+
+  <div class="spread">
+    <div class="instrument">
+      <div class="plot">
+        <div class="axis" aria-hidden="true">
+          <span>0</span><span>300</span><span>600</span><span>900 ms</span>
+        </div>
+        {rows.map(({ label, lanes }) => (
+          <div class="group">
+            <h4>{label}</h4>
+            <dl>
+              {lanes.map(({ name, end }) => (
+                <div class="lane">
+                  <dt>{name}</dt>
+                  <dd>
+                    <span class="track" aria-hidden="true">
+                      <span class="bar" data-end={end} style={`width: ${end / span * 100}%`}>
+                        <span class="fill"></span>
+                      </span>
+                    </span>
+                    <span class="read-time">{end} ms</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        </dl>
-        <p>{trace.summary}</p>
+        ))}
+        <div class="cursor-track" aria-hidden="true"><span class="cursor"></span></div>
       </div>
-    ))}
+
+      <div class="scrub" hidden>
+        <label for="trace-time">Inspect time</label>
+        <output for="trace-time" aria-live="off">{span} ms</output>
+        <input id="trace-time" type="range" min="0" max={span} step="10" value={span} aria-valuetext={`${span} milliseconds`} />
+      </div>
+    </div>
+
+    <div class="previews">
+      {traces.map(({ name, ready, summary }) => (
+        <section class="preview" data-ready={ready} data-stage="offer">
+          <div class="sample" aria-hidden="true">
+            <div class="window">
+              <span class="chrome"><i></i><i></i><i></i></span>
+              <span class="screen">
+                <span class="pending"><i></i><i></i><i></i></span>
+                <svg class="product" viewBox="0 0 50 36" fill="none" stroke="#233042" stroke-width="1.6" stroke-linejoin="round">
+                  <path d="m13 29 11 2 11-3-10-2z" fill="#c0afa4" />
+                  <path d="m24 28 1-11m-3 11 1-12" />
+                  <path d="m12 17 7-12 11 1 7 12q-14 5-25-1z" fill="#f0bd6b" />
+                  <path d="m16 14 4-7m12 10-2-5" stroke-width="1" />
+                  <path d="m34 19-1 4" /><circle cx="33" cy="24" r="1" fill="#233042" />
+                </svg>
+                <span class="offer-line"></span>
+              </span>
+            </div>
+          </div>
+          <div class="preview-body">
+            <h4>{name}</h4>
+            <p class="milestone"><b>{ready} ms</b> to first HTML</p>
+            <p class="summary">{summary}</p>
+            <p class="stage" data-stage-label>Offer ready</p>
+          </div>
+        </section>
+      ))}
+    </div>
   </div>
-  <figcaption>Illustrative trace when the origin has to read the catalog. Both designs start the same three reads together. Each bar begins at zero. We leave out transfer and paint time so you can see the cost of waiting. Both offers become usable at 900 ms.</figcaption>
+  <figcaption>Both designs start the same three reads together. The origin needs to read the catalog. This example leaves out transfer and paint time. Both offers become usable at {span} ms.</figcaption>
+  <p class="visually-hidden" aria-live="polite" data-announcement></p>
 </figure>
 
+<script>
+  import { play } from '../../scripts/sim';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-request-trace]')) {
+    const span = Number(root.dataset.span);
+    const slider = root.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const clock = root.querySelector<HTMLOutputElement>('output')!;
+    const button = root.querySelector<HTMLButtonElement>('[data-play]')!;
+    const announcement = root.querySelector<HTMLElement>('[data-announcement]')!;
+    const bars = Array.from(root.querySelectorAll<HTMLElement>('[data-end]'), bar => ({
+      fill: bar.querySelector<HTMLElement>('.fill')!,
+      end: Number(bar.dataset.end),
+    }));
+    const previews = Array.from(root.querySelectorAll<HTMLElement>('[data-ready]'), preview => ({
+      preview,
+      ready: Number(preview.dataset.ready),
+      label: preview.querySelector<HTMLElement>('[data-stage-label]')!,
+    }));
+    let elapsed = span;
+    let cancel: (() => void) | undefined;
+
+    function render(time: number) {
+      // Snap the playback clock to the same ticks a reader can choose with the keyboard.
+      elapsed = Math.floor(time / 10) * 10;
+      slider.value = String(elapsed);
+      slider.setAttribute('aria-valuetext', `${elapsed} milliseconds`);
+      clock.value = `${elapsed} ms`;
+      root.style.setProperty('--elapsed', `${elapsed / span * 100}%`);
+      for (const { fill, end } of bars) fill.style.transform = `scaleX(${Math.min(elapsed / end, 1)})`;
+      for (const { preview, ready, label } of previews) {
+        const stage = elapsed >= span ? 'offer' : elapsed >= ready ? 'catalog' : 'waiting';
+        if (preview.dataset.stage === stage) continue;
+        preview.dataset.stage = stage;
+        label.textContent = stage === 'offer' ? 'Offer ready' : stage === 'catalog' ? 'Catalog visible' : 'Waiting for HTML';
+      }
+    }
+
+    function playbackState(running: boolean) {
+      button.classList.toggle('is-playing', running);
+      button.querySelector('span')!.textContent = running ? 'Pause trace' : elapsed === span ? 'Replay trace' : 'Play trace';
+    }
+
+    function pause() {
+      cancel?.();
+      cancel = undefined;
+      playbackState(false);
+    }
+
+    function announce() {
+      announcement.textContent = `${elapsed} milliseconds. ${previews.map(({ preview, label }) =>
+        `${preview.querySelector('h4')!.textContent}: ${label.textContent}.`).join(' ')}`;
+    }
+
+    button.addEventListener('click', () => {
+      if (button.classList.contains('is-playing')) {
+        pause();
+        announce();
+        return;
+      }
+      const start = elapsed === span ? 0 : elapsed;
+      render(start);
+      playbackState(true);
+      cancel = play(span - start, 3, time => render(start + time), () => {
+        playbackState(false);
+        announce();
+      });
+    });
+    slider.addEventListener('input', () => {
+      render(Number(slider.value));
+      pause();
+    });
+    slider.addEventListener('change', announce);
+    window.addEventListener('pagehide', pause);
+    root.querySelector<HTMLElement>('.scrub')!.hidden = false;
+    button.hidden = false;
+  }
+</script>
+
 <style>
-  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
-  .panel { padding-block: var(--space-4); border-block-start: 3px solid var(--ink); }
-  h3 { font-size: clamp(1.25rem, 3vw, 2rem); line-height: 1.12; }
-  .result { margin-top: var(--space-4); font-size: clamp(3.25rem, 7vw, 6rem); font-weight: 850; line-height: 1; letter-spacing: -.05em; }
-  small { font-size: .4em; }
-  p:not(.result), figcaption { color: var(--ink-2); }
-  dl { display: grid; margin: var(--space-4) 0; }
-  .lane { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .5rem; align-items: center; border-bottom: 1px solid var(--faint); padding: .35rem 0; font-size: var(--text-small); }
-  dd { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 4rem; align-items: center; gap: .5rem; text-align: end; font-variant-numeric: tabular-nums; }
-  .bar { display: block; height: .65rem; background: var(--ink-3); }
-  .delivery { color: var(--net); font-weight: 750; }
-  .delivery .bar { background: var(--net); }
-  figcaption { max-width: 50rem; font-size: var(--text-small); }
-  @media (max-width: 44rem) { .panels { grid-template-columns: 1fr; gap: 0; } }
+  .trace {
+    --rule: color-mix(in srgb, var(--ink) 35%, var(--paper));
+    --stock: #a6debd;
+    --catalog: #bbadeb;
+    --price: #edbc71;
+    --frame: #233447;
+    --cream: #fff4d5;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--paper);
+    box-shadow: 3px 4px 0 color-mix(in srgb, var(--ink) 15%, transparent);
+    overflow: clip;
+  }
+  .trace-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem clamp(.8rem, 2vw, 1.5rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  h3 { font: 600 clamp(1.45rem, 3vw, 2.15rem)/1.1 var(--font-editorial, Georgia, serif); }
+  .trace-play {
+    display: inline-flex;
+    gap: .4rem;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 .85em;
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    font: 600 .85rem/1.2 var(--font-body);
+    white-space: nowrap;
+  }
+  .trace-play:hover { border-color: var(--ink); }
+  .trace-play:not(.is-playing) .pause-symbol, .is-playing .play-symbol { display: none; }
+  .spread { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(17rem, 1fr); }
+  .instrument {
+    display: grid;
+    align-content: center;
+    gap: .8rem;
+    color: #f2f5f4;
+    background-color: var(--frame);
+    background-image: radial-gradient(circle, #596674 0.6px, transparent 0.8px);
+    background-size: 8px 8px;
+    padding: 1.3rem clamp(.8rem, 2vw, 1.6rem) 1rem;
+  }
+  .plot {
+    --row-label: 6rem;
+    --time-label: 4.3rem;
+    --row-gap: .65rem;
+    position: relative;
+  }
+  .axis, .read-time, .group h4, .scrub, .stage { font-family: var(--font-code); }
+  .axis {
+    position: relative;
+    height: 1.5rem;
+    margin: 0 calc(var(--time-label) + var(--row-gap)) 0 calc(var(--row-label) + var(--row-gap));
+    color: #d3e0e7;
+    font-size: .68rem;
+  }
+  .axis span { position: absolute; bottom: .2rem; white-space: nowrap; }
+  .axis span:nth-child(2) { left: 33.333%; transform: translateX(-50%); }
+  .axis span:nth-child(3) { left: 66.667%; transform: translateX(-50%); }
+  .axis span:last-child { right: 0; transform: translateX(50%); }
+  .group h4 {
+    margin: 0;
+    padding: .65rem 0 .15rem;
+    border-top: 1px solid #6e7e8a;
+    color: var(--cream);
+    font-size: .75rem;
+    letter-spacing: .05em;
+  }
+  dl { display: grid; margin: 0 0 .55rem; }
+  dl, dd { padding: 0; }
+  .lane, dd {
+    display: grid;
+    align-items: center;
+    column-gap: var(--row-gap);
+    min-width: 0;
+    margin: 0;
+  }
+  .lane { grid-template-columns: var(--row-label) minmax(0, 1fr); min-height: 1.7rem; }
+  dd { grid-template-columns: minmax(0, 1fr) var(--time-label); align-self: stretch; }
+  dt { font-size: .86rem; line-height: 1.15; }
+  .read-time { font-size: .77rem; text-align: end; white-space: nowrap; }
+  .track {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    background: repeating-linear-gradient(to right, #6a7b88 0 1px, transparent 1px 33.3333%);
+    border-right: 1px solid #6a7b88;
+  }
+  .bar {
+    --bar-ink: var(--catalog);
+    height: .65rem;
+    border: 1px solid var(--bar-ink);
+    background: repeating-linear-gradient(-45deg, transparent 0 3px, #657582 3px 4px);
+  }
+  .lane:nth-child(2) .bar { --bar-ink: var(--stock); }
+  .lane:nth-child(3) .bar { --bar-ink: var(--price); }
+  .group + .group .bar { --bar-ink: var(--cream); }
+  .fill { display: block; height: 100%; width: 100%; background: var(--bar-ink); transform-origin: left; }
+  .cursor-track {
+    position: absolute;
+    pointer-events: none;
+    top: 1.5rem;
+    bottom: .55rem;
+    left: calc(var(--row-label) + var(--row-gap));
+    right: calc(var(--time-label) + var(--row-gap));
+  }
+  .cursor {
+    position: absolute;
+    inset-block: 0;
+    left: var(--elapsed, 100%);
+    border-left: 1px dashed #fff5d9;
+  }
+  .cursor::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -4px;
+    width: 7px;
+    height: 6px;
+    background: #fff5d9;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  .scrub { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .1rem; font-size: .8rem; }
+  .scrub output { font-weight: 700; color: var(--cream); }
+  .scrub input { width: 100%; min-width: 0; height: 30px; grid-column: 1 / -1; margin: 0; accent-color: var(--price); cursor: pointer; }
+  .scrub input:focus-visible { outline: 2px solid var(--cream); }
+  .previews { display: grid; }
+  .preview { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-content: center; gap: 1rem; padding: 1.2rem; }
+  .preview + .preview { border-top: 1px dashed var(--rule); }
+  .preview h4 { margin: 0; font-size: clamp(1rem, 1.4vw, 1.25rem); line-height: 1.15; }
+  .milestone { margin: .35rem 0; font-size: .8rem; }
+  .milestone b { font-family: var(--font-code); font-size: 1rem; }
+  .summary { color: var(--ink-2); font-size: .88rem; line-height: 1.4; }
+  .stage { margin-top: .5rem; display: flex; align-items: baseline; gap: .45em; font-size: .75rem; }
+  .stage::before { align-self: center; content: ''; width: .55em; height: .55em; background: var(--stock); border: 1px solid currentColor; border-radius: 50%; }
+  [data-stage="waiting"] .stage::before { background: transparent; }
+  [data-stage="catalog"] .stage::before { background: var(--catalog); }
+  .sample { align-self: start; padding: .15rem 0 .35rem; }
+  .window { display: block; transform: rotate(-4deg); border: 1.5px solid var(--frame); border-radius: 3px; background: #faf2db; box-shadow: 2px 3px 0 #a89bac; overflow: hidden; }
+  .preview + .preview .window { transform: rotate(3deg); box-shadow: 2px 3px 0 #9cae9b; }
+  .chrome { display: flex; align-items: center; gap: 2px; height: .55rem; padding: 0 3px; border-bottom: 1px solid var(--frame); background: var(--catalog); }
+  .preview + .preview .chrome { background: var(--stock); }
+  .chrome i { width: 2px; height: 2px; border-radius: 50%; background: var(--frame); }
+  .screen { position: relative; display: block; min-height: 3rem; padding: 2px 5px 5px; }
+  .product { display: block; width: 85%; margin: auto; }
+  .offer-line { display: block; width: 48%; height: 4px; margin: auto; border-radius: 1px; background: #749987; }
+  .pending { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; gap: 3px; }
+  .pending i { width: 3px; height: 3px; border-radius: 50%; background: #66717b; }
+  [data-stage="waiting"] .product, .preview:not([data-stage="offer"]) .offer-line { visibility: hidden; }
+  [data-stage="waiting"] .pending { display: flex; }
+  figcaption { border-top: 1px solid var(--rule); padding: .85rem clamp(.8rem, 2vw, 1.5rem); color: var(--ink-2); font-size: var(--text-small); line-height: 1.45; }
+  @media (max-width: 54rem) {
+    .spread { grid-template-columns: 1fr; }
+    .previews { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .preview { grid-template-columns: 3.5rem minmax(0, 1fr); gap: .7rem; padding: 1rem; }
+    .preview + .preview { border-top: 0; border-left: 1px dashed var(--rule); }
+  }
+  @media (max-width: 37rem) {
+    .plot { --row-label: 4.7rem; --time-label: 3.3rem; --row-gap: .35rem; }
+    .axis { font-size: .63rem; }
+    .read-time { font-size: .7rem; }
+    dt { font-size: .76rem; }
+    .previews { grid-template-columns: 1fr; }
+    .preview { grid-template-columns: 4rem minmax(0, 1fr); }
+    .preview + .preview { border-left: 0; border-top: 1px dashed var(--rule); }
+  }
 </style>
