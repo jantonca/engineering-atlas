@@ -9,7 +9,7 @@ interface Guide {
 }
 
 export const guides: Guide[] = [
-  { number: '01', title: 'Frontend system design', state: 'not-written' },
+  { number: '01', title: 'Frontend system design', href: '/frontend-system-design/', state: 'done' },
   { number: '02', title: 'AI-assisted engineering', href: '/ai-assisted-engineering/', state: 'done' },
   { number: '03', title: 'Web platform foundations', href: '/web-platform-foundations/', state: 'done' },
   { number: '04', title: 'Rendering and app architecture', state: 'not-written' },

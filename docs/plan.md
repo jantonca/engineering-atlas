@@ -30,7 +30,7 @@ The numbers show the study order.
 
 | # | Guide | Status |
 |---|---|---|
-| 1 | Frontend System Design | Not started |
+| 1 | Frontend System Design | Done |
 | 2 | AI-Assisted Engineering | Done |
 | 3 | Web Platform Foundations | Done |
 | 4 | Rendering and App Architecture | Not started |

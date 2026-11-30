@@ -1,0 +1,40 @@
+---
+const cohorts = [
+  { label: 'Original checkout', rate: '1%', counts: '990 failed / 99,000 attempts', width: 10 },
+  { label: 'New checkout', rate: '6%', counts: '60 failed / 1,000 attempts', width: 60 },
+  { label: 'Both together', rate: '1.05%', counts: '1,050 failed / 100,000 attempts', width: 10.5 },
+];
+---
+
+<figure class="release">
+  <h3>Checkout failures during the rollout</h3>
+  <div class="rates">
+    {cohorts.map((c) => (
+      <div class="row">
+        <span class="group">{c.label}</span>
+        <strong>{c.rate}</strong>
+        <span class="track" aria-hidden="true"><i style={`width: ${c.width}%`}></i></span>
+        <span class="count">{c.counts}</span>
+      </div>
+    ))}
+  </div>
+  <figcaption>Sample counts over the same window. The bars use one scale, from 0% to 10% failed. The new version served only one in every hundred checkout attempts, so its failures barely moved the overall rate.</figcaption>
+</figure>
+
+<style>
+  .release { padding: clamp(1rem, 4vw, 3rem); border: 2px solid var(--ink); }
+  h3 { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.1; }
+  .rates { margin: var(--space-5) 0 var(--space-4); }
+  .row { display: grid; grid-template-columns: minmax(9rem, 1fr) 6rem minmax(8rem, 2fr) minmax(9rem, 1fr); align-items: center; gap: var(--space-3); border-top: 1px solid var(--ink-3); padding-block: var(--space-3); }
+  .group { font-weight: 700; }
+  strong { font-variant-numeric: tabular-nums; font-size: 1.75rem; line-height: 1; }
+  .track { display: block; height: .9rem; background: var(--faint); }
+  i { display: block; height: 100%; background: var(--ink-2); }
+  .row:nth-child(2) i { background: var(--bad); }
+  .count, figcaption { font-size: var(--text-small); color: var(--ink-2); }
+  figcaption { max-width: 52rem; }
+  @media (max-width: 48rem) {
+    .row { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; }
+    .track, .count { grid-column: 1 / -1; }
+  }
+</style>

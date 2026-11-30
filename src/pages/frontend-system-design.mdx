@@ -1,0 +1,269 @@
+---
+layout: ../layouts/Guide.astro
+title: Frontend system design
+description: Design a product page from the first request to a confirmed order. Trace what can load early, what can fail alone and who can accept the sale.
+lede: A shopper can read about a lamp while the price loads. Can they buy the last one? Follow that question from the first page view to checkout, then try the same reasoning on a live dashboard and a shared editor.
+number: '01'
+nav:
+  - { id: brief, n: '1', label: The brief }
+  - { id: request, n: '2', label: The request }
+  - { id: language, n: '3', label: Languages }
+  - { id: release, n: '4', label: Release }
+  - { id: transfer, n: '5', label: Other designs }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import '../styles/design-cases.css';
+import Chapter from '../components/Chapter.astro';
+import ProductCutaway from '../components/system-design/ProductCutaway.astro';
+import RequestTrace from '../components/system-design/RequestTrace.astro';
+import LocaleProof from '../components/system-design/LocaleProof.astro';
+import ReleaseReadout from '../components/system-design/ReleaseReadout.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+
+<section class="map-section" id="brief" aria-labelledby="brief-title">
+  <h2 id="brief-title">Can you sell the last lamp?</h2>
+  <p>Design a public product page for a shop running a sale. Most visitors browse. Some choose to buy. Try each service condition below. Which parts of the page can still tell the truth?</p>
+  <ProductCutaway />
+  <p>Before drawing the system, ask who sees the same price, how old an offer may be, and what peak traffic looks like. Suppose a sale brings 10,000 page views a minute and 100 people a minute start checkout. Reusing public catalog HTML can save thousands of reads. The smaller checkout path still needs the strongest guarantee. Two buyers may see the last lamp, but only one can reserve it.</p>
+</section>
+
+<Chapter id="request" n="2" topic="The request" question="What should appear while the price or stock service is slow?" title="Let the catalog arrive first.">
+  <Fragment slot="answer">
+    Give each part of the page a separate promise. A shopper can read the description as soon as it arrives. A current price takes a quote for this item and market. Starting checkout also requires a recent stock check. A confirmed order takes one more decision on the server.
+  </Fragment>
+
+  <RequestTrace />
+
+  <Fragment slot="after">
+    ### Sketch the contract before choosing the stack
+
+    In this example, everyone in the same market and language sees the same product description. Its owner accepts up to ten minutes of staleness. Price and stock can change within seconds. Those are decisions to agree with the shop. Ask about member discounts, legal copy and recalled products before reusing that policy elsewhere.
+
+    For this shop, cache only the public catalog HTML at the CDN. Use the product, market and language to identify the right copy. If the cache has no copy, the origin renders the title, description and image from the catalog. The browser requests the offer separately. One slow price lookup leaves the rest of the page usable.
+
+The trace shows an alternative. The origin starts all three reads together and can stream catalog HTML before the offer arrives. Keep that assembled response out of shared caches if the offer is personal. The origin can still reuse public catalog data. A CDN that caches the entire stream would also cache the price in it.
+
+    ### Give the offer an identity
+
+    Ask the offer API for one variant in one market. Return the variant ID and separate results for price and stock. A successful price includes the amount, currency and a quote ID or expiry. If the stock lookup fails, the API can still return that price with availability marked unknown. Distinguish **zero stock** from **stock unknown**. Only the first justifies “sold out”. Keep personal offers out of shared caches. Two people can visit the same URL with different prices. Guide 03 shows [how HTTP caches choose a response](/web-platform-foundations/#http-caching).
+
+    If the shopper changes variants while a request is running, match each reply to the current selection before showing it. If a read times out, keep the description and show a retry for the missing field. Bound automatic retries so a struggling service can recover. A working page with an unavailable offer is a different outcome from a page that never opens. Measure both.
+
+    ### Who gets the last lamp?
+
+    Two tabs can each see one lamp left. The display reserves nothing. At checkout the server authenticates the buyer where required, validates the chosen variant and quote, and tries to reserve inventory atomically. Only one buyer can get the last unit. If the price changed, show the new total and ask the shopper to accept it. If the reservation fails, keep their selection and explain why.
+
+    A lost **write** response is harder than a slow read. The order might already exist. Give one purchase attempt a stable ID, let the server recognise repeated submissions, and look up its result after a disconnect. For a new purchase use a new ID. Disabling a button in one tab cannot enforce this across reconnects or other tabs.
+
+    Sources checked 30 November 2026. [HTTP caching, RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html), [HTTP idempotent methods, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2), [Stripe’s example of an idempotency key](https://docs.stripe.com/api/idempotent_requests).
+  </Fragment>
+</Chapter>
+
+<Chapter id="language" n="3" topic="Languages and markets" question="How would this shop support an Arabic-speaking customer in the US?" title="Same order. Two readings.">
+  <Fragment slot="answer">
+    The market sets the offer. The reader chooses a language. Pass the amount and currency as data, translate whole messages, and let the document follow the reading direction. Change the receipt language below and track what happens to the quantity, currency and product code.
+  </Fragment>
+
+  <LocaleProof />
+
+  <Fragment slot="after">
+    ### Keep the market when the language changes
+
+    An Arabic-speaking shopper in Chicago still gets the US offer. Keep market and language distinct in the URL or cache key when they affect public HTML. Offer a language switch that keeps the selected product. Use the language preference as a starting point and honour an explicit choice on the next visit.
+
+    ### Give the translator the whole sentence
+
+    Store “two lamps” as one message with a quantity. Arabic has a distinct form for two. Joining a number to a translated singular noun can produce the wrong phrase. Format the supplied USD amount using the chosen locale. Changing the symbols or decimal separators does not convert currencies.
+
+    Set the document language and base direction. Use logical spacing such as inline start, and isolate a mixed-direction identifier so surrounding punctuation stays in place. Keep the DOM in meaningful reading order. Try the checkout using only a keyboard, with longer translated labels, and with a screen reader that can pronounce the selected language. Have a fluent reviewer check the buying and error messages.
+
+    Sources checked 30 November 2026. [W3C guidance on right-to-left documents](https://www.w3.org/International/questions/qa-html-dir), [ECMAScript internationalisation API](https://tc39.es/ecma402/), [ICU guidance on translating messages](https://unicode-org.github.io/icu/userguide/format_parse/messages/).
+  </Fragment>
+</Chapter>
+
+<Chapter id="release" n="4" topic="Release" question="How do you release a new checkout to millions of shoppers?" title="Watch the small group.">
+  <Fragment slot="answer">
+    Start with staff, then expose a small, representative group to the new checkout. Keep each shopper on one version throughout an attempt. Compare failures per checkout attempt with the original version over the same period. Before you look at the chart, decide which group should determine whether you expand.
+  </Fragment>
+
+  <ReleaseReadout />
+
+  <Fragment slot="after">
+    ### Decide what stops the release
+
+    Suppose the team agreed to pause if the new checkout fails more than twice as often as the original after at least 1,000 attempts on each version. That is a teaching example. Here the new group reaches the sample minimum and fails six times as often. Pause the rollout. The combined rate hides the problem. A real team also checks whether the groups serve comparable devices, regions and payment methods. With sparse traffic, collect more evidence before expanding.
+
+    Record the release version, market, stage and outcome. Watch a shopper-visible result, such as confirmation shown, alongside a server result, such as order created. A low server error rate can coexist with a broken confirmation screen. Reconcile by attempt ID without logging payment details.
+
+    ### Practise the way back
+
+    Keep the old route and its API contract working while old tabs are open. Introduce new response fields before clients require them. Keep versioned assets available long enough for those tabs. When a release fails, route new attempts back to the old checkout, reconcile in-flight attempts, and check that confirmations recover. Rolling back the frontend cannot undo an accepted order. Guide 12 covers release flags and rollback in depth.
+
+    Source checked 30 November 2026. [Google SRE, Canarying releases](https://sre.google/workbook/canarying-releases/).
+  </Fragment>
+</Chapter>
+
+<Chapter id="transfer" n="5" topic="Other design briefs" question="What changes for a dashboard or a shared document?" title="Find the promise that changes.">
+  <Fragment slot="answer">
+    A shop can keep selling other products while one offer is unavailable. A dashboard can show an older reading if it says how old it is. An editor may need to preserve words typed while offline. Start each design with the action, the harm of stale data, and what must survive a disconnect.
+  </Fragment>
+
+  <div class="design-cases">
+    <section>
+      <h3>A live dashboard</h3>
+      <p>An operator sees <strong>12 jobs waiting</strong>. The connection drops for a minute. Leaving “Live” on screen would make an old measurement look current.</p>
+      <ol>
+        <li><strong>Open.</strong> Fetch an authorised snapshot with its timestamp and sequence number.</li>
+        <li><strong>Update.</strong> Poll if a minute of delay is acceptable. For one-way updates within seconds, consider server-sent events. Apply each newer event once.</li>
+        <li><strong>Reconnect.</strong> Show the last update time. Resume from the last sequence if the server retains the missing events. Otherwise fetch a new snapshot.</li>
+      </ol>
+    </section>
+    <section>
+      <h3>A shared document</h3>
+      <p>Two writers edit one paragraph on a train. A second copy of the whole document can overwrite the first writer’s words.</p>
+      <ol>
+        <li><strong>Open.</strong> Check access and fetch the document plus its revision. Keep a durable record of local edits if offline writing is a requirement.</li>
+        <li><strong>Edit.</strong> For occasional conflicts, submit against that revision and offer a merge on conflict. For live co-editing, choose an operation-based collaboration model with defined merge rules.</li>
+        <li><strong>Reconnect.</strong> Recheck permissions, sync pending edits and mark the document synced only after acknowledgement. If access was revoked, explain which edits remain local.</li>
+      </ol>
+    </section>
+  </div>
+
+  <Fragment slot="after">
+    ### Try a complete interview answer
+
+    Take the dashboard brief. Ask who uses it and how late a reading can be before someone acts on bad information. State an assumption, sketch the first load and the next update, then walk through a minute offline. Close with a release check that catches a stale screen. Repeat for the editor with two people typing at once. A different transport alone cannot resolve concurrent edits.
+
+    Sources checked 30 November 2026. [WHATWG, Server-sent events and reconnection](https://html.spec.whatwg.org/multipage/server-sent-events.html), [Automerge, local copies and synchronisation](https://automerge.org/docs/hello/).
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Design the whole journey.">
+  <Fragment slot="intro">
+    In an interview, follow one person from their first read to their last action. Change one assumption and explain which part of the design moves.
+  </Fragment>
+
+  ### Summary
+
+  <ol class="rv-summary">
+    <li><span>State who uses the page, what they came to do and which promise costs the most to break. [The brief](#brief)</span></li>
+    <li><span>Trace the first useful read, the freshest required value and the server that accepts the write. Include a timeout after submission. [The request](#request)</span></li>
+    <li><span>Set language, market, currency and direction deliberately. Test a real order in both directions. [Languages](#language)</span></li>
+    <li><span>Compare the new version with the old one. Name a stop condition and a way to recover accepted work. [Release](#release)</span></li>
+    <li><span>For a dashboard, show how old a reading is. For an editor, say how edits survive and converge. [Other designs](#transfer)</span></li>
+  </ol>
+
+  ### Key terms
+
+  - **Source of truth.** The system allowed to decide a value. The stock service can reserve the last lamp. A cached page can only report what it last saw.
+  - **Critical path.** The chain of work that must finish before a particular result. The price is on the checkout path. It need not hold up the catalog.
+  - **Cache key.** The request details a cache uses to choose a stored response. Include the market and language when either changes the content.
+  - **Idempotency key.** An identifier the server uses to recognise a retry of the same operation.
+  - **Locale.** A language and formatting preference, sometimes with a region. The shop supplies the currency separately.
+  - **Canary.** A small group exposed to a new version while others still use the original. Compare the same outcome in both groups.
+
+  ### Trade-offs
+
+  <div class="rv-table" style="--c2: 'Choose it when'; --c3: 'Cost to check'">
+
+  | Design choice | Choose it when | Cost to check |
+  |---|---|---|
+  | Cache public HTML | Many visitors see identical content and a bounded delay is acceptable. | Can the key mix languages, markets or people? Can you remove urgent content? |
+  | Wait for the offer on the server | The first useful screen requires the quote, and the service is reliably fast. | One slow dependency can delay the whole response. |
+  | Load the offer separately | People can browse while one field loads. | Reserve its space, show partial errors and handle late replies from an older selection. |
+  | Start with polling | Readers tolerate the interval and the server can handle repeated reads. | A quiet dashboard still makes requests. Streaming needs connection capacity and a recovery plan. |
+  | Save against a revision | Conflicting edits are rare and people can resolve them. | Frequent concurrent editing may justify the complexity of a shared merge model. |
+
+  </div>
+
+  ### Current tools
+
+  Choose a stack after you know what is public, what is personal, when each value must arrive and who can change it. For the example shop, a cached catalog plus a small offer component is enough. If most of the page becomes personal, request-time rendering becomes more attractive.
+
+  **Use** describes the available adoption evidence. **Maturity** describes the core feature discussed here. The framework percentages come from 10,281 answers to Stack Overflow’s 2026 web-framework question. Its cloud-platform question had 10,889 answers. Those figures describe respondents, not a share of all teams or of a provider’s individual services. Sources and labels checked 30 November 2026.
+
+  <div class="rv-table" style="--c2: 'Design role'; --c3: 'When to choose another option'">
+
+  | Tool | Design role | When to choose another option |
+  |---|---|---|
+  | [Next.js](https://nextjs.org/docs) <span class="rv-label">Use: 20.6% of framework respondents · Maturity: Stable core</span> | Render public and personalised parts of a React application on the server and add client interactions where needed. | A static catalog with one interactive offer may need less client code and fewer caching decisions with Astro. |
+  | [React Router](https://reactrouter.com/home) <span class="rv-label">Use: team share unverified · Maturity: Stable core</span> | Framework mode ties reads and form submissions to routes. Data mode fits an app that already owns its build. | Choose simpler declarative routing if another layer already handles data. |
+  | [TanStack Start](https://tanstack.com/blog/tanstack-start-1-0) <span class="rv-label">Use: 235 survey write-ins · Maturity: Stable core</span> | Type-safe routes and server functions connect a typed app to its server. Version 1.0 reached stable in October 2026. | Keep an existing React Router stack if a migration would buy little beyond a different API. |
+  | [Astro](https://docs.astro.build/en/concepts/islands/) <span class="rv-label">Use: 6.2% of framework respondents · Maturity: Stable core</span> | Ship catalog HTML and hydrate only the parts that need interaction. | An editor whose whole screen shares live state may fit an application framework better. |
+  | [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) <span class="rv-label">Use: Cloudflare platform 24.6% · Maturity: Stable core</span> | Serve cached assets and run a Worker where a request needs logic. | An existing CDN is enough if you only serve files. |
+  | [Vercel CDN](https://vercel.com/docs/cdn) <span class="rv-label">Use: Vercel platform 10.7% · Maturity: Stable core</span> | Serve assets and framework routes using the build output and cache policy. | Keeping the origin and CDN you already operate can simplify ownership. |
+  | [Amazon CloudFront](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/controlling-the-cache-key.html) <span class="rv-label">Use: team share unverified · Maturity: Stable core</span> | Put a distribution in front of an origin. Choose which headers, cookies and query strings identify a cached variant. | A managed framework host can own more of this configuration. |
+  | [Browser Intl](https://tc39.es/ecma402/) <span class="rv-label">Use: team share unverified · Maturity: Stable number and date formatting</span> | Format the provided currency, amount or date for a locale. | For translated sentences, add a message catalog. |
+  | [ICU MessageFormat](https://unicode-org.github.io/icu/userguide/format_parse/messages/) <span class="rv-label">Use: team share unverified · Maturity: Stable classic syntax</span> | Let a translator arrange placeholders and choose the plural forms in a whole message. | Plain translated text works for a fixed heading. |
+  | [i18next](https://www.i18next.com/principles/fallback) <span class="rv-label">Use: team share unverified · Maturity: Stable core</span> | Look up messages by key and define what happens if a translation is missing. | Use Intl alone when only a number or date needs formatting. |
+  | [FormatJS](https://formatjs.github.io/docs/intl-messageformat/) <span class="rv-label">Use: team share unverified · Maturity: Stable core</span> | Format ICU messages with values supplied by the application. | A few fixed labels may need only a small dictionary. |
+
+  </div>
+
+  <p class="rv-sources">Adoption sources, checked 30 November 2026. TanStack Start was a write-in option in [State of JS 2025](https://2025.stateofjs.com/en-US/libraries/meta-frameworks/#meta_frameworks_others). [Stack Overflow framework responses](https://survey.stackoverflow.co/2026/technology/data/web-framework), [cloud platform responses](https://survey.stackoverflow.co/2026/technology/data/cloud-plat).</p>
+
+  ### What AI has changed
+
+  A design review can now start with a working prototype. For example, v0 can generate a UI with server endpoints and connect it to a database. Give a prototype two fixtures for the lamp, one with stock available and one with the stock service unavailable. Ask a reviewer to buy the lamp in each case. This makes a missing failure state visible before the team builds the integration.
+
+  A prototype can also conceal a bad contract. Try two shoppers buying the last unit at once. A convincing confirmation on both screens proves little until the order service records exactly one successful reservation. Guide 02 covers [how to review generated work](/ai-assisted-engineering/#check). Source checked 30 November 2026. [v0, building full-stack apps](https://v0.app/docs/full-stack-apps).
+</Review>
+
+<Quiz id="quiz" storageKey="frontend-system-design">
+  <Fragment slot="title">Defend five decisions.</Fragment>
+  <Fragment slot="intro">Start with the assumption your answer depends on. Then try the case and see whether your design still works.</Fragment>
+
+  <QuizItem n="1" href="#brief" question="Where do you start when someone asks you to design a product page?"
+    scenario="The brief says “fast product page for a sale”. The team wants to pick a framework today. Which question changes the architecture most?"
+    options={['What colour should the buy button be?', 'Which data can visitors share, and what must be current before someone can buy?', 'How many components should the page use?']} correct={1}
+    points={['Identify the shopper and the action.', 'Agree on scale, freshness and the cost of a wrong answer.', 'Separate browsing from checkout.']}
+    why="The answer determines what the CDN can share and what checkout must verify. A public description and a personal price need different handling."
+    myth="Traffic volume alone cannot tell you whether a response is safe to share."
+    evidence={{question:'What if the lamp is recalled?',answer:'Even the public catalog needs an urgent removal path. Ask how quickly cached HTML can be purged and block the item at checkout.'}}>
+    Start with who is buying, whether prices vary by buyer, and how quickly stock can change. Estimate peak reads and writes separately. Sketch a public read and a checked purchase before picking a framework.
+  </QuizItem>
+
+  <QuizItem n="2" href="#request" question="What does a timeout tell the shopper?"
+    scenario="A buyer submits the order. The connection drops before confirmation arrives. What should happen when they reconnect?"
+    options={['Create a new order immediately.', 'Assume the item sold out.', 'Look up the original attempt and reuse its key if the same operation must be retried.']} correct={2}
+    points={['A missing reply leaves the write outcome unknown.', 'Give each purchase attempt a stable identity.', 'Confirm the outcome with the order service.']}
+    why="The server could have accepted the first submission. A stable attempt ID lets the service reconcile a retry without taking a second order."
+    myth="A disabled button only helps inside the current page. It cannot resolve a lost confirmation."
+    evidence={{question:'Would you handle a lost catalog read the same way?',answer:'A bounded retry of a read is usually fine. While waiting, keep the parts that already arrived and identify the missing information.'}}>
+    Preserve the original attempt and show that its status is being checked. Once the order service reports an accepted or rejected order, the page can give the buyer a definite answer.
+  </QuizItem>
+
+  <QuizItem n="3" href="#language" question="What should change when a US shopper chooses Arabic?"
+    scenario="A prototype switches the receipt to Arabic and automatically changes USD to Egyptian pounds. What should the designer change?"
+    options={['Keep the US offer and format its USD amount for the Arabic locale.', 'Keep the converted price and make all text right-aligned.', 'Reverse the characters in the SKU too.']} correct={0}
+    points={['Separate market from language.', 'Translate the complete quantity message.', 'Set direction and isolate mixed-direction identifiers.']}
+    why="Language controls how the shopper reads the offer. A different commercial offer needs an explicit market and pricing decision."
+    myth="Aligning text to the right does not set its base reading direction."
+    evidence={{question:'What else would you test besides the default quantity?',answer:'Try zero, one, two and a larger quantity. Check translated plural forms, the identifier, focus order and whether longer messages fit.'}}>
+    Keep the item, quantity, currency and price intact. Change the message catalog, formatting locale and document direction. Keep the identifier legible inside the translated sentence.
+  </QuizItem>
+
+  <QuizItem n="4" href="#release" question="What evidence would make you stop a rollout?"
+    scenario="Failures rose from 1.00% to 1.05% overall. The original checkout still fails 1% of attempts. The new one fails 6% across 1,000 attempts. What now?"
+    options={['Expand because the overall rate barely moved.', 'Pause expansion, compare the groups and trace failed attempts.', 'Reload every open tab immediately.']} correct={1}
+    points={['Measure a shopper-visible outcome.', 'Compare version-specific rates over the same window.', 'Plan how to stop new exposure and handle in-flight orders.']}
+    why="The new group breaches the example stop rule. Its small share of traffic hides the failure in the combined rate."
+    myth="Reverting a frontend bundle cannot reverse orders that already succeeded."
+    evidence={{question:'What if only two people have used the new checkout?',answer:'You have little evidence about its failure rate. Check serious individual failures immediately and collect a suitable sample before widening exposure.'}}>
+    Pause the new version and check whether device or market differences explain the signal. Route new attempts back to the old version if necessary. Verify that real shoppers can complete checkout again.
+  </QuizItem>
+
+  <QuizItem n="5" href="#transfer" question="How does reconnecting differ between a dashboard and an editor?"
+    scenario="A dashboard and a shared editor both reconnect after a minute offline. A teammate proposes replacing both local screens with the newest server snapshot."
+    options={['Accept it for both screens.', 'Replay every event ever seen.', 'Refresh the dashboard snapshot if needed. Preserve and reconcile pending edits in the editor.']} correct={2}
+    points={['State what can go stale.', 'Track the last applied update.', 'Protect local work and recheck write access.']}
+    why="A fresh snapshot can replace a read-only view. Replacing an editor’s local state could erase words the writer still expects to save."
+    myth="A live connection delivers messages. It does not decide what concurrent edits mean."
+    evidence={{question:'What should the editor say while the train is offline?',answer:'Distinguish saved on this device from synced to the shared document. Claim local durability only after the local write succeeds.'}}>
+    Recover the dashboard from a known snapshot or a gap-free stream. For the editor, persist edits if offline writing is promised. Check access on reconnect, merge or surface conflicts, and acknowledge the shared save.
+  </QuizItem>
+</Quiz>

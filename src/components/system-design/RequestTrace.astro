@@ -1,0 +1,63 @@
+---
+
+const traces = [
+  {
+    label: 'Wait for every service',
+    summary: 'The server holds the HTML until the slowest reply arrives.',
+    ready: 900,
+  },
+  {
+    label: 'Send the catalog first',
+    summary: 'The server sends the catalog as soon as it is ready. The offer follows.',
+    ready: 150,
+  },
+];
+const reads = [
+  { name: 'Catalog', end: 150 },
+  { name: 'Stock', end: 300 },
+  { name: 'Price', end: 900 },
+];
+---
+
+<figure class="trace">
+  <div class="panels">
+    {traces.map((trace) => (
+      <div class="panel">
+        <h3>{trace.label}</h3>
+        <p class="result">{trace.ready} <small>ms</small></p>
+        <p>until the product can be shown</p>
+        <dl>
+          {reads.map(({ name, end }) => (
+            <div class="lane">
+              <dt>{name}</dt>
+              <dd><span class="bar" style={`width: ${end / 9}%`}></span><span>{end} ms</span></dd>
+            </div>
+          ))}
+          <div class="lane delivery">
+            <dt>First HTML</dt>
+            <dd><span class="bar" style={`width: ${trace.ready / 9}%`}></span><span>{trace.ready} ms</span></dd>
+          </div>
+        </dl>
+        <p>{trace.summary}</p>
+      </div>
+    ))}
+  </div>
+  <figcaption>Illustrative trace when the origin has to read the catalog. Both designs start the same three reads together. Each bar begins at zero. We leave out transfer and paint time so you can see the cost of waiting. Both offers become usable at 900 ms.</figcaption>
+</figure>
+
+<style>
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); }
+  .panel { padding-block: var(--space-4); border-block-start: 3px solid var(--ink); }
+  h3 { font-size: clamp(1.25rem, 3vw, 2rem); line-height: 1.12; }
+  .result { margin-top: var(--space-4); font-size: clamp(3.25rem, 7vw, 6rem); font-weight: 850; line-height: 1; letter-spacing: -.05em; }
+  small { font-size: .4em; }
+  p:not(.result), figcaption { color: var(--ink-2); }
+  dl { display: grid; margin: var(--space-4) 0; }
+  .lane { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: .5rem; align-items: center; border-bottom: 1px solid var(--faint); padding: .35rem 0; font-size: var(--text-small); }
+  dd { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 4rem; align-items: center; gap: .5rem; text-align: end; font-variant-numeric: tabular-nums; }
+  .bar { display: block; height: .65rem; background: var(--ink-3); }
+  .delivery { color: var(--net); font-weight: 750; }
+  .delivery .bar { background: var(--net); }
+  figcaption { max-width: 50rem; font-size: var(--text-small); }
+  @media (max-width: 44rem) { .panels { grid-template-columns: 1fr; gap: 0; } }
+</style>
