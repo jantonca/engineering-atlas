@@ -1,0 +1,214 @@
+---
+import '../../styles/sim.css';
+
+const order = { sku: 'FL-084', currency: 'USD', unitPrice: 84, quantity: 2 };
+const editions = [
+  {
+    locale: 'en-US',
+    dir: 'ltr' as const,
+    heading: 'Order summary',
+    item: 'Fold lamp',
+    code: 'Item code',
+    quantity: '2 lamps',
+    unit: 'Price per lamp',
+    subtotal: 'Subtotal',
+  },
+  {
+    locale: 'ar-EG',
+    dir: 'rtl' as const,
+    heading: 'ملخص الطلب',
+    item: 'مصباح فولد',
+    code: 'رمز المنتج',
+    quantity: 'مصباحان',
+    unit: 'سعر المصباح الواحد',
+    subtotal: 'المجموع الفرعي',
+  },
+];
+---
+
+<figure class="lp">
+  <fieldset class="sx-ctl">
+    <legend class="sx-label">Receipt language</legend>
+    <input class="visually-hidden" type="radio" name="receipt-language" id="receipt-en" checked />
+    <label for="receipt-en">English</label>
+    <input class="visually-hidden" type="radio" name="receipt-language" id="receipt-ar" />
+    <label for="receipt-ar">Arabic <span lang="ar" dir="rtl">العربية</span></label>
+    <div class="lp-stage">
+      <div class="lp-order">
+        <h3>The order</h3>
+        <dl>
+          <div><dt>Market</dt><dd>United States</dd></div>
+          <div><dt>Unit price</dt><dd>{order.unitPrice} {order.currency}</dd></div>
+          <div><dt>Quantity</dt><dd>{order.quantity}</dd></div>
+          <div><dt>Item code</dt><dd><code>{order.sku}</code></dd></div>
+        </dl>
+      </div>
+      <div class="lp-desk">
+        {editions.map((edition) => {
+          const money = new Intl.NumberFormat(edition.locale, { style: 'currency', currency: order.currency });
+          return (
+            <div class="lp-paper" lang={edition.locale} dir={edition.dir}>
+              <h3>{edition.heading}</h3>
+              <p class="lp-item">{edition.item}</p>
+              <p class="lp-code">{edition.code} · <bdi dir="ltr">{order.sku}</bdi></p>
+              <p class="lp-quantity">{edition.quantity}</p>
+              <div class="lp-line"><span>{edition.unit}</span><bdi>{money.format(order.unitPrice)}</bdi></div>
+              <div class="lp-line lp-subtotal"><strong>{edition.subtotal}</strong><bdi>{money.format(order.unitPrice * order.quantity)}</bdi></div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </fieldset>
+  <figcaption>
+    Both receipts charge in US dollars. In Arabic, the labels start on the right and the item
+    code reads left to right. The single word <bdi lang="ar" dir="rtl">مصباحان</bdi> means “two lamps”.
+  </figcaption>
+</figure>
+
+<style>
+  .lp {
+    max-inline-size: 57rem;
+    margin-inline: auto;
+  }
+
+  .lp legend {
+    margin-block-end: var(--space-2);
+  }
+
+  .lp label {
+    display: inline-flex;
+    gap: .5em;
+    align-items: center;
+    min-block-size: 44px;
+    margin-inline-end: var(--space-1);
+    padding: .4em 1em;
+    border: 1px solid var(--ink-3);
+    border-radius: 2rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .lp input:checked + label {
+    color: var(--paper);
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .lp input:focus-visible + label {
+    outline: 3px solid var(--net);
+    outline-offset: 3px;
+  }
+
+  #receipt-en:checked ~ .lp-stage [lang='ar-EG'],
+  #receipt-ar:checked ~ .lp-stage [lang='en-US'] {
+    display: none;
+  }
+
+  .lp-stage {
+    display: grid;
+    grid-template-columns: minmax(12rem, .65fr) minmax(0, 1.35fr);
+    margin-block: var(--space-4) var(--space-3);
+    border: 2px solid var(--ink);
+  }
+
+  .lp-order {
+    padding: clamp(1rem, 3vw, 2.5rem);
+    align-self: center;
+  }
+
+  .lp-order h3,
+  .lp-paper h3 {
+    color: var(--ink-2);
+    font-size: var(--text-small);
+    font-weight: 650;
+  }
+
+  .lp-order dl {
+    display: grid;
+    gap: var(--space-2);
+    margin-block: var(--space-3) 0;
+  }
+
+  .lp-order dt {
+    color: var(--ink-2);
+    font-size: var(--text-small);
+  }
+
+  .lp-order dd {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .lp-desk {
+    display: grid;
+    align-items: center;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: repeating-linear-gradient(135deg, transparent 0 9px, var(--faint) 9px 11px);
+    border-inline-start: 2px solid var(--ink);
+  }
+
+  .lp-paper {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--ink-3);
+    border-block-start: 5px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 4px 5px var(--faint);
+    text-align: start;
+  }
+
+  .lp-item {
+    margin-block-start: var(--space-3);
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  .lp-code,
+  .lp-quantity,
+  .lp-line {
+    font-size: var(--text-small);
+  }
+
+  .lp-code { color: var(--ink-2); }
+
+  .lp-code bdi,
+  .lp-line bdi {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .lp-quantity {
+    margin-block-start: var(--space-4);
+    font-weight: 700;
+  }
+
+  .lp-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 var(--space-2);
+  }
+
+  .lp-subtotal {
+    margin-block-start: var(--space-3);
+    padding-block-start: var(--space-2);
+    border-block-start: 2px dashed var(--ink-3);
+  }
+
+  .lp-subtotal bdi { font-size: 1.375rem; font-weight: 750; }
+
+  .lp figcaption {
+    max-width: 56ch;
+    color: var(--ink-2);
+    font-size: var(--text-small);
+  }
+
+  @media (max-width: 42rem) {
+    .lp-stage { grid-template-columns: minmax(0, 1fr); }
+    .lp-order dl { grid-template-columns: 1fr 1fr; }
+    .lp-desk { border-inline-start: 0; border-block-start: 2px solid var(--ink); }
+  }
+</style>
