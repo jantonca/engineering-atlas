@@ -77,12 +77,12 @@ const runs = [
 
       <!-- Brush marks retrace the two requests as each reaches the stock service. -->
       <g class="route mira">
-        <path d="M106 102q1 32 25 40 11 4 29 5" />
+        <path class="connection" pathLength="1" d="M106 102q1 32 25 40 11 4 29 5" />
         <path class="trail" pathLength="1" d="M106 102q1 32 25 40 11 4 29 5" />
         <path d="m152 139 10 8-12 5" />
       </g>
       <g class="route leo">
-        <path d="M321 102q-3 27-24 37-18 7-37 8" />
+        <path class="connection" pathLength="1" d="M321 102q-3 27-24 37-18 7-37 8" />
         <path class="trail" pathLength="1" d="M321 102q-3 27-24 37-18 7-37 8" />
         <path d="m270 138-12 9 12 5" />
       </g>
@@ -182,7 +182,6 @@ const runs = [
       buyer.textContent = reply ? (reply.dataset.accepted === 'true' ? 'Accepted' : 'Sold out') : count ? 'Sent' : 'Buy';
     }
     events.forEach((event, index) => event.classList.toggle('is-current', index === count - 1));
-    race.dataset.request = count === 1 || count === 2 ? shopper?.toLowerCase() : '';
     if (count === maximum) comment.textContent = run.querySelector('.outcome')!.textContent;
     else if (current) comment.textContent = `${count}. ${shopper} · ${current.querySelector('.action')!.textContent} · ${current.querySelector('b')!.textContent}`;
     else comment.textContent = readyNote;
@@ -207,6 +206,7 @@ const runs = [
     comment.textContent = 'Both Buy requests leave the browsers.';
     for (const buyer of buyers) buyer.textContent = 'Sent';
     const frame = 760;
+    race.style.setProperty('--event', frame + 'ms');
     stop = play(frame * maximum, 1, elapsed => {
       const count = Math.floor(elapsed / frame);
       if (count !== step) show(count);
@@ -232,13 +232,23 @@ const runs = [
   .trail { stroke: #9471d1; stroke-width: 4; opacity: 0; }
   .leo .trail { stroke: #459d85; }
   @media (prefers-reduced-motion: no-preference) {
-    [data-playing][data-request="mira"] .mira .trail, [data-playing][data-request="leo"] .leo .trail {
-      animation: trace-request 600ms ease-out both;
+    /* The strokes reach the service at events one and two, then return with each outcome. */
+    [data-playing] .trail {
+      stroke-linecap: round;
+      --travel: var(--event);
+      --reply-at: calc(var(--event) * 2.35);
+      animation: request-in var(--travel) ease-in-out, reply-out calc(var(--event) * .65) var(--reply-at) ease-in-out;
     }
-    @keyframes trace-request {
-      from { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 1; }
-      75% { opacity: 1; stroke-dasharray: 1; stroke-dashoffset: 0; }
-      to { opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 0; }
+    [data-playing] .leo .trail { --travel: calc(var(--event) * 2); --reply-at: calc(var(--event) * 3.35); }
+    @keyframes request-in {
+      0% { stroke-dasharray: .22 1; stroke-dashoffset: .22; opacity: 0; }
+      14%, 85% { opacity: 1; }
+      100% { stroke-dasharray: .22 1; stroke-dashoffset: -1; opacity: 0; }
+    }
+    @keyframes reply-out {
+      0% { stroke-dasharray: .16 1; stroke-dashoffset: -1; opacity: 0; }
+      14%, 85% { opacity: 1; }
+      100% { stroke-dasharray: .16 1; stroke-dashoffset: .16; opacity: 0; }
     }
   }
   .mode { margin: .4rem 0 .55rem; }

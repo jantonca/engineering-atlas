@@ -5,14 +5,14 @@ import StudyCover from '../components/StudyCover.astro';
 import { nextGuide, stateLabel } from '../data/guides';
 import '../styles/fieldbook-reading.css';
 
-const { frontmatter } = Astro.props;
+const { frontmatter, fullWidth = false } = Astro.props;
 const next = nextGuide(frontmatter.number);
 type NavItem = { id: string; label: string; n?: string };
 const nav: NavItem[] = frontmatter.nav ?? [];
 ---
 
 <Base title={frontmatter.title} description={frontmatter.description}>
-  <main id="content" tabindex="-1" class="fieldbook" data-pagefind-body>
+  <main id="content" tabindex="-1" class:list={['fieldbook', { 'full-width-guide': fullWidth }]} data-pagefind-body>
     <slot name="cover">
       <StudyCover title={frontmatter.title} lede={frontmatter.lede ?? frontmatter.description} number={frontmatter.number} example={frontmatter.cover} />
     </slot>

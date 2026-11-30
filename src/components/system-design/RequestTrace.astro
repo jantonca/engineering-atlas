@@ -101,6 +101,10 @@ const rows = [
 
 <script>
   import { play } from '../../scripts/sim';
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-request-trace]')) {
     const span = Number(root.dataset.span);
@@ -152,7 +156,33 @@ const rows = [
         `${preview.querySelector('h4')!.textContent}: ${label.textContent}.`).join(' ')}`;
     }
 
+    // Hand the clock to the reader permanently after they play or scrub it.
+    let manual = false;
+    const media = gsap.matchMedia();
+    function followScroll() {
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        if (manual) return;
+        ScrollTrigger.create({
+          trigger: root,
+          start: 'top 88%',
+          end: 'top 25%',
+          onUpdate: ({ progress }) => {
+            if (manual) return;
+            render(progress * span);
+            playbackState(false);
+          },
+        });
+        return () => {
+          if (!manual) { render(span); playbackState(false); }
+        };
+      });
+    }
+    followScroll();
+    window.addEventListener('pagehide', () => { pause(); media.revert(); });
+    window.addEventListener('pageshow', e => { if (e.persisted) followScroll(); });
+
     button.addEventListener('click', () => {
+      manual = true;
       if (button.classList.contains('is-playing')) {
         pause();
         announce();
@@ -167,11 +197,11 @@ const rows = [
       });
     });
     slider.addEventListener('input', () => {
+      manual = true;
       render(Number(slider.value));
       pause();
     });
     slider.addEventListener('change', announce);
-    window.addEventListener('pagehide', pause);
     root.querySelector<HTMLElement>('.scrub')!.hidden = false;
     button.hidden = false;
   }

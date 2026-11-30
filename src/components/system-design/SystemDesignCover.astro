@@ -45,6 +45,7 @@ const { number } = Astro.props;
   h1 span::before, .question span::before {
     content: ''; position: absolute; z-index: -1; inset: -.01em -.03em .11em;
     background: var(--yellow);
+    clip-path: inset(0 var(--ink-gap, 0%) 0 0);
     mask: url('../../assets/marker-stroke.svg') center / 100% 100% no-repeat;
   }
   .front { transform: rotate(-3deg); }

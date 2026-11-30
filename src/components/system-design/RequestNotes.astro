@@ -18,13 +18,13 @@ const layers = [
           <path d="m40 139 90-38 95 39-91 40z" fill="#f6c875"/>
           <path d="m40 139 94 41 91-40v8l-91 40-94-41z" fill="#d69858"/>
           <path d="m66 140 62-27 67 28-61 26z" fill="#ffe6a7"/>
-          <path d="m112 143 12 5 27-13" fill="none" stroke-width="3"/>
+          <path class="detail-ink" pathLength="1" d="m112 143 12 5 27-13" fill="none" stroke-width="3"/>
         </g>
         <g data-layer="live-offer">
           <path d="m40 96 90-38 95 39-91 40z" fill="#a8dbbd"/>
           <path d="m40 96 94 41 91-40v7l-91 40-94-41z" fill="#76aa95"/>
           <path d="m63 96 44-18 28 12-44 18z m37 16 44-19 29 12-45 19z" fill="#def0cb"/>
-          <path d="m80 97 25-11m15 25 28-12" fill="none" stroke="#507674" stroke-width="2"/>
+          <path class="detail-ink" pathLength="1" d="m80 97 25-11m15 25 28-12" fill="none" stroke="#507674" stroke-width="2"/>
         </g>
         <g data-layer="shared-catalog">
           <path d="m40 51 90-38 95 39-91 40z" fill="#d6c8f1"/>
@@ -34,8 +34,12 @@ const layers = [
             <path d="M0 13h81" fill="none"/>
             <path d="M6 7h4m4 0h4m4 0h4" stroke-width="2"/>
             <path d="M7 22h30v43H7z" fill="#f8cf76"/>
-            <path d="M46 25h26m-26 9h20m-20 9h25m-25 16h18" fill="none"/>
+            <path class="detail-ink" pathLength="1" d="M46 25h26m-26 9h20m-20 9h25m-25 16h18" fill="none"/>
           </g>
+        </g>
+        <g data-margin-trace fill="none" stroke-linejoin="round" stroke-linecap="round" visibility="hidden">
+          <path data-margin-ink pathLength="1" d="M40 52H28q-7 0-7 8v28q0 8 8 8h11l-12 5q-7 3-7 10v20q0 8 8 8h11" stroke="#a05364" stroke-width="2.2" />
+          <circle data-margin-tip r="3.7" cx="40" cy="52" fill="#ffe976" stroke="#383042" stroke-width="1.5" />
         </g>
       </svg>
       <ol>
@@ -95,8 +99,15 @@ const layers = [
   a span { color: #364738; font: 400 1.09rem/1.15 var(--hand); }
   .notes-copy :global(section + section) { margin-top: .85rem; }
   @media (min-width: 48rem) and (min-height: 37rem) and (prefers-reduced-motion: no-preference) {
-    [data-layer] { transition: transform .4s ease-out; }
-    .lift { transform: translateY(-7px); }
+    [data-layer] { transition: translate .4s ease-out; }
+    .lift { translate: 0 -7px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lift .detail-ink { animation: trace-layer 500ms ease-out; }
+    @keyframes trace-layer {
+      from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+      to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+    }
   }
   @media (max-height: 37rem) { figure { position: static; } }
   @media (max-width: 47rem) {
