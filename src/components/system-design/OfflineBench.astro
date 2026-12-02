@@ -1,0 +1,211 @@
+---
+import { clock, edits, inspectOffline, outage, samples } from '../../lessons/frontend-system-design/offline-sample';
+import '../../styles/system-design-instruments.css';
+
+const start = 47;
+const frame = inspectOffline(start);
+const x = (t:number) => t * 760 / outage.duration;
+const jobsY = (jobs:number) => 143 - 4.3 * jobs;
+const queueY = (n:number) => 282 - 13 * n;
+let pending = 0;
+const changes = edits.flatMap(edit => [{at:edit.at, delta:1}, {at:edit.ack, delta:-1}])
+  .sort((a,b) => a.at-b.at)
+  .map(({at,delta}) => ({ at, pending: pending += delta }));
+const journalPath = `M0 ${queueY(0)} ${changes.map(c => `H${x(c.at)}V${queueY(c.pending)}`).join(' ')}H760`;
+const [first, last, fresh] = samples;
+const samplePath = `M0 ${jobsY(first.jobs)}H${x(last.at)}V${jobsY(last.jobs)}H${x(outage.start)} M${x(fresh.at)} ${jobsY(fresh.jobs)}H760`;
+---
+<figure class="offline-bench instrument-sheet" data-offline-bench>
+  <div class="glass">
+    <header class="bezel">
+      <h3>Outage recorder</h3>
+      <p class="link-state"><span data-link>{frame.link}</span></p>
+      <time class="clock" data-clock>{frame.time}</time>
+    </header>
+    <div class="scope">
+      <svg viewBox="0 0 760 310" preserveAspectRatio="none" role="img" aria-label="The dotted dashboard trace holds the last sample until a fresh snapshot arrives. The editor trace rises with each local edit and falls with each server acknowledgement.">
+        <defs>
+          <pattern id="offline-grid" width="50" height="26" patternUnits="userSpaceOnUse">
+            <path d="M50 0H0v26" fill="none" stroke="#779592" stroke-opacity=".26" stroke-width=".8"/>
+            <path d="M23 13h4m-2-2v4" stroke="#819793" stroke-opacity=".4" stroke-width=".75"/>
+          </pattern>
+          <linearGradient id="offline-band"><stop stop-color="#d5b683" stop-opacity=".055"/><stop offset=".55" stop-color="#d5b683" stop-opacity=".015"/><stop offset="1" stop-color="#d5b683" stop-opacity=".055"/></linearGradient>
+          <clipPath id="offline-window"><rect data-window width={x(start)} height="310"/></clipPath>
+        </defs>
+        <rect width="760" height="310" fill="url(#offline-grid)" />
+        <rect x={x(outage.start)} width={x(outage.end-outage.start)} height="310" fill="url(#offline-band)"/>
+        <g fill="none" stroke="#c4a486" opacity=".58">
+          <path d={`M${x(outage.start)} 0v310 M${x(outage.end)} 0v310`} stroke-dasharray="2 6"/>
+        </g>
+        <g stroke="#aec5bd" opacity=".4" fill="none" stroke-width=".8">
+          <path d="M0 151h760 M0 305h760"/>
+          {Array.from({length:77},(_,i) => <path d={`M${i*10} 151v${i%5===0 ? -6 : -2.5} M${i*10} 305v${i%5===0 ? -6 : -2.5}`}/>)}
+        </g>
+        <g clip-path="url(#offline-window)" fill="none">
+          <path d={`M${x(outage.start)} ${jobsY(last.jobs)}H${x(fresh.at)}`} class="held"/>
+          <path d={samplePath} class="sample-signal"/>
+          {samples.map(s => <circle cx={x(s.at)} cy={jobsY(s.jobs)} r="3" fill="var(--phosphor)"/>)}
+          <path d={journalPath} class="journal-signal"/>
+          {changes.map(c => <rect x={x(c.at)-2.5} y={queueY(c.pending)-2.5} width="5" height="5" fill="var(--amber-ink)"/>)}
+        </g>
+        <g data-head transform={`translate(${x(start)} 0)`}>
+          <path d="M0 0v305" stroke="#f5f6df" stroke-width="1.35"/>
+          <path d="M-6 0H6L0 8ZM-4 305h8l-4-5z" fill="#eff3df"/>
+        </g>
+      </svg>
+      <div class="lane-label first-lane">
+        <h4>Dashboard</h4>
+        <p class="metric"><b data-jobs>{frame.sample.jobs}</b> jobs waiting</p>
+      </div>
+      <span class="condition first-lane" data-freshness>{frame.freshness}</span>
+      <div class="lane-label second-lane">
+        <h4>Document editor</h4>
+        <p class="metric"><b data-pending>{frame.pending}</b> <span data-edit-label>edits pending</span></p>
+      </div>
+      <span class="condition second-lane" data-journal>{frame.journal}</span>
+    </div>
+    <div class="axis" aria-hidden="true">
+      {[0,20,40,60,76].map(t=><span style={`--at:${t/outage.duration*100}%`}>{t} s</span>)}
+    </div>
+    <div class="transport" hidden>
+      <button data-play type="button">Play trace</button>
+      <label for="offline-clock">Inspect time</label>
+      <input type="range" id="offline-clock" min="0" max={outage.duration} step="1" value={start}/>
+    </div>
+  </div>
+  <dl class="stamps">
+    <div><dt>Last sample</dt><dd><time data-sample>{clock(frame.sample.at)}</time> · <span data-sequence>#{frame.sample.sequence}</span> · <span data-age>{frame.age} s</span> old</dd></div>
+    <div><dt>Last edit</dt><dd data-local>{edits[1].id} at {clock(edits[1].at)}</dd></div>
+    <div><dt>Last ACK</dt><dd data-ack>{frame.acknowledgement}</dd></div>
+  </dl>
+  <figcaption>The link drops at {clock(outage.start)} and returns at {clock(outage.end)}. The dashed line holds the last dashboard reading. The editor saves changes locally, checks write access on reconnect and clears each edit after acknowledgement.</figcaption>
+  <span class="visually-hidden" role="status" data-status></span>
+</figure>
+<script>
+  import { play, reducedMotion } from '../../scripts/sim';
+  import { clock, edits, inspectOffline, outage } from '../../lessons/frontend-system-design/offline-sample';
+
+  for (const bench of document.querySelectorAll<HTMLElement>('[data-offline-bench]')) {
+    const range = bench.querySelector<HTMLInputElement>('input[type=range]')!;
+    const button = bench.querySelector<HTMLButtonElement>('[data-play]')!;
+    const head = bench.querySelector('[data-head]')!;
+    const windowRect = bench.querySelector('[data-window]')!;
+    const values = Object.fromEntries(['link','jobs','freshness','sample','sequence','age','pending','edit-label','journal','local','ack','clock','status'].map(
+      key => [key, bench.querySelector<HTMLElement>(`[data-${key}]`)!],
+    ));
+    let cancel: (()=>void) | undefined;
+    let running = false;
+    const setText = (key:string,text:string) => { if (values[key].textContent !== text) values[key].textContent=text; };
+    const show = (t:number) => {
+      const state = inspectOffline(t);
+      const local = edits.filter(e => e.at <= t).at(-1);
+      range.value=String(t);
+      range.setAttribute('aria-valuetext', `${state.time}. ${state.link}. ${state.freshness}. ${state.pending} edits pending.`);
+      setText('link',state.link); setText('jobs',String(state.sample.jobs)); setText('freshness',state.freshness);
+      setText('sample',clock(state.sample.at)); setText('sequence','#'+state.sample.sequence); setText('age',state.age+' s');
+      setText('pending',String(state.pending)); setText('edit-label',state.pending === 1 ? 'edit pending' : 'edits pending');
+      setText('journal',state.journal); setText('local',local ? local.id+' at '+clock(local.at) : 'None in this trace');
+      setText('ack',state.acknowledgement); setText('clock',state.time);
+      const x=760*t/outage.duration;
+      head.setAttribute('transform',`translate(${x} 0)`); windowRect.setAttribute('width',String(x));
+    };
+    const stop = () => {
+      cancel?.(); cancel=undefined; running=false; button.removeAttribute('data-playing');
+      button.textContent=range.valueAsNumber===outage.duration ? 'Replay trace' : 'Play trace';
+    };
+    button.addEventListener('click',() => {
+      if (running) { stop(); return; }
+      const from=range.valueAsNumber===outage.duration ? 0 : range.valueAsNumber;
+      show(from);
+      running=true; button.setAttribute('data-playing',''); button.textContent='Pause trace';
+      if (reducedMotion()) { show(outage.duration); stop(); setText('status',range.getAttribute('aria-valuetext')!); return; }
+      cancel=play((outage.duration-from)*140,1,elapsed => {
+        const t=Math.min(outage.duration, from+Math.floor(elapsed/140));
+        if (t!==range.valueAsNumber) show(t);
+      },() => { stop(); setText('status',range.getAttribute('aria-valuetext')!); });
+    });
+    range.addEventListener('input',() => { stop(); show(range.valueAsNumber); });
+    const plot = bench.querySelector<SVGSVGElement>('.scope svg')!;
+    const seek = (event:PointerEvent) => {
+      const box = plot.getBoundingClientRect();
+      const fraction = Math.min(1,Math.max(0,(event.clientX-box.left)/box.width));
+      show(Math.round(fraction*outage.duration));
+      stop();
+    };
+    plot.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      plot.setPointerCapture(event.pointerId); seek(event);
+    });
+    plot.addEventListener('pointermove', event => {
+      if (plot.hasPointerCapture(event.pointerId)) seek(event);
+    });
+    window.addEventListener('pagehide',stop);
+    show(range.valueAsNumber);
+    bench.querySelector<HTMLElement>('.transport')!.hidden=false;
+  }
+</script>
+<style>
+  .offline-bench {
+    --phosphor:#a4f3d1; --amber-ink:#f3c195; --glass-ink:#e2eee7;
+    margin:2rem 0; min-width:0; color:var(--ink);
+  }
+  .glass {
+    position:relative; padding:0 clamp(.85rem,2.6vw,2.4rem) 1rem; color:var(--glass-ink);
+    border:1px solid #556760; border-radius:.32rem;
+    background:radial-gradient(ellipse at 30% 43%,#1c332d 0,transparent 62%),
+               linear-gradient(118deg,#12231f,#101b1b 46%,#091514 93%);
+    box-shadow:inset 0 1px #adbfad28,inset 0 0 2rem #0004;
+  }
+  .bezel { display:flex; align-items:baseline; gap:1rem; padding:clamp(1rem,2vw,1.7rem) 0 .95rem; }
+  .bezel h3 { margin:0; color:var(--glass-ink); font:500 clamp(1.35rem,2.5vw,2.25rem)/1.1 var(--font-body); letter-spacing:-.045em; }
+  .link-state { margin:0; color:#c7d5bb; font:.75rem/1.3 var(--font-code); }
+  .clock { margin-inline-start:auto; color:#def1db; font:400 clamp(1rem,2.2vw,1.7rem)/1 var(--font-code); letter-spacing:-.055em; }
+  .scope { position:relative; height:clamp(17rem,33vw,26rem); border-block-start:1px solid #688275; }
+  .scope svg { display:block; width:100%; height:100%; overflow:visible; touch-action:pan-y pinch-zoom; cursor:ew-resize; }
+  .scope path { vector-effect:non-scaling-stroke; }
+  .sample-signal,.held { stroke:var(--phosphor); }
+  .sample-signal,.journal-signal { stroke-width:2; filter:drop-shadow(0 0 2px #afdec34d); }
+  .held { stroke-width:1.2; stroke-dasharray:3 5; opacity:.9; }
+  .journal-signal { stroke:var(--amber-ink); }
+  .lane-label,.condition { position:absolute; z-index:1; }
+  .first-lane { top:4%; }
+  .second-lane { top:54%; }
+  .lane-label { left:.5rem; padding-right:.6rem; background:linear-gradient(90deg,#142822 60%,transparent); }
+  .lane-label h4 { margin:0; padding-left:1rem; position:relative; color:#d7e7dd; font:500 .72rem/1.45 var(--font-code); text-transform:uppercase; letter-spacing:.09em; }
+  .lane-label h4::before { position:absolute; content:''; inset:.28em auto auto 0; width:.5rem; height:.5rem; border-radius:50%; background:var(--phosphor); }
+  .second-lane h4::before { border-radius:0; background:var(--amber-ink); }
+  .metric { margin:.2rem 0 0; color:#d7e7dd; font:400 clamp(.85rem,1.25vw,1.04rem)/1.2 var(--font-body); }
+  .metric b { margin-right:.22rem; color:var(--phosphor); font:400 clamp(2.1rem,4.3vw,3.95rem)/1 var(--font-code); letter-spacing:-.085em; }
+  .second-lane .metric b { color:var(--amber-ink); }
+  .condition { right:.5rem; max-width:42%; text-align:end; color:var(--phosphor); background:#10201dde; font:.75rem/1.45 var(--font-code); }
+  .condition.second-lane { color:var(--amber-ink); }
+  .axis { height:1.35rem; position:relative; color:#bccdc1; font:.72rem/1 var(--font-code); }
+  .axis span { position:absolute; white-space:nowrap; left:var(--at); transform:translateX(-50%); }
+  .axis span:first-child { transform:none; } .axis span:last-child { transform:translateX(-100%); }
+  .transport { display:grid; grid-template-columns:auto auto minmax(0,1fr); gap:.8rem; align-items:center; border-block-start:1px solid #577267; margin-top:.35rem; padding-top:.55rem; }
+  .transport button { cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:44px; min-width:7rem; border:1px solid #8ba497; border-radius:2px; background:transparent; color:var(--glass-ink); font:500 .84rem var(--font-body); }
+  .transport button::before { content:'▸'; color:var(--phosphor); }
+  .transport button[data-playing]::before { content:'Ⅱ'; }
+  .transport :focus-visible { outline:2px solid #d9eee3; outline-offset:3px; }
+  .transport label { font:.78rem var(--font-code); color:#c8d8ce; }
+  .transport input { width:100%; min-width:0; height:44px; margin:0; accent-color:var(--phosphor); cursor:ew-resize; }
+  .stamps { display:flex; flex-wrap:wrap; gap:.6rem 1.8rem; margin:0; padding:.85rem 0; border-bottom:1px solid var(--edge); }
+  .stamps div { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 .55rem; }
+  .stamps dt,.stamps dd { margin:0; font:.76rem/1.6 var(--font-code); }
+  .stamps dt { color:var(--ink-2); }
+  .stamps dd { color:var(--ink); }
+  figcaption { margin:.65rem 0 0; max-width:85ch; }
+  @media(max-width:40rem) {
+    .bezel { display:grid; grid-template-columns:auto minmax(0,1fr); gap:.25rem .6rem; }
+    .clock { grid-column:2; grid-row:1/3; align-self:center; }
+    .link-state { font-size:.7rem; }
+    .lane-label { left:.25rem; }
+    .condition { right:.15rem; font-size:.7rem; max-width:38%; }
+    .glass { padding-bottom:.7rem; }
+    .transport { grid-template-columns:auto minmax(0,1fr); gap:.4rem .8rem; }
+    .transport button { grid-row:1/3; }
+    .transport input { grid-column:2; height:30px; }
+    .stamps { display:grid; gap:.12rem; }
+    .stamps dt { min-width:6.2rem; }
+  }
+</style>

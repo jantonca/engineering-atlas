@@ -1,30 +1,59 @@
 ---
-const versions = [
-  { label: 'Original checkout', rate: '1%', counts: '990 failed / 99,000 attempts', width: 10 },
-  { label: 'New checkout', rate: '6%', counts: '60 failed / 1,000 attempts', width: 60 },
-];
+import '../../styles/system-design-instruments.css';
+import { versions } from '../../lessons/frontend-system-design/experiments';
+
+const total = versions.reduce((sum, v) => sum + v.attempts, 0);
+const failures = versions.reduce((sum, v) => sum + v.failed, 0);
+const integer = new Intl.NumberFormat('en-US');
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 2 });
+const cohort = versions[1].attempts / total;
+const marks = Math.round(100 * cohort);
+const axis = Math.max(.1, ...versions.map(v => v.failed / v.attempts));
+
 ---
 
-<figure class="release">
+<figure class="release instrument-sheet">
   <h3>Checkout failures during the rollout</h3>
   <div class="total">
     <div class="headline">
-      <strong>1.05%</strong>
+      <strong>{percent.format(failures / total)}</strong>
       <p>of all checkout attempts failed</p>
-      <span class="count">1,050 failed / 100,000 attempts</span>
+      <span class="count">{integer.format(failures)} failed / {integer.format(total)} attempts</span>
     </div>
     <div class="cohorts">
-      <svg viewBox="0 0 100 100" aria-hidden="true">
+      <svg class="sample-field" viewBox="0 0 200 134" role="img" aria-label={`One cohort out of 100 uses the new checkout. Zooming in shows ${versions[1].failed} failures in its ${integer.format(versions[1].attempts)} attempts.`}>
         <defs>
           <pattern id="original-attempts" width="10" height="10" patternUnits="userSpaceOnUse">
-            <circle cx="5" cy="5" r="3" fill="currentColor" />
+            <circle cx="5" cy="5" r="2.5" fill="currentColor" />
+          </pattern>
+          <pattern id="checkout-attempts" width="4" height="4" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.2" fill="#a2bbb5"/>
+          </pattern>
+          <pattern id="failed-attempts" width="4" height="4" patternUnits="userSpaceOnUse">
+            <path d="m2 .35 1.65 1.65L2 3.65.35 2Z" fill="#ffb386"/>
           </pattern>
         </defs>
-        <rect width="100" height="100" fill="url(#original-attempts)" />
-        <rect x="90" y="90" width="10" height="10" fill="var(--amber)" />
-        <path d="m95 90 5 5-5 5-5-5z" fill="var(--bad)" />
+        <g class="population">
+          <g transform="translate(50 16)">
+            <rect width="100" height="100" fill="url(#original-attempts)" />
+            {Array.from({ length: marks }, (_, i) => <g transform={`translate(${90 - i % 10 * 10} ${90 - Math.floor(i / 10) * 10})`}>
+              <rect width="10" height="10" fill="var(--paper)" />
+              <path d="m5 0 5 5-5 5-5-5z" fill="var(--datum)" />
+            </g>)}
+            <path d="M83 91v-8h8m8 0h8v8m0 8v8h-8m-8 0h-8v-8" fill="none" stroke="#ffb386"/>
+          </g>
+        </g>
+        <g class="sample-detail" transform="translate(20 16)">
+          <rect width="160" height="100" fill="url(#checkout-attempts)"/>
+          {Array.from({length:Math.ceil(versions[1].failed/40)},(_,row)=> {
+            const width = Math.min(40,versions[1].failed-row*40)*4;
+            return <g><rect y={row*4} width={width} height="4" fill="var(--paper)"/>
+              <rect y={row*4} width={width} height="4" fill="url(#failed-attempts)"/></g>;
+          })}
+        </g>
       </svg>
-      <p>Only <b>1 in 100</b> attempts used the new checkout.</p>
+      <p class="overview-caption"><b>{percent.format(cohort)}</b> of attempts used the new checkout.</p>
+      <p class="detail-caption"><b>{integer.format(versions[1].failed)} of {integer.format(versions[1].attempts)}</b> new checkout attempts failed. Each diamond is a failure.</p>
     </div>
   </div>
   <details>
@@ -32,34 +61,34 @@ const versions = [
     {versions.map((c) => (
       <div class="row">
         <span class="group">{c.label}</span>
-        <strong>{c.rate}</strong>
-        <span class="track" aria-hidden="true"><i style={`width: ${c.width}%`}></i></span>
-        <span class="count">{c.counts}</span>
+        <strong>{percent.format(c.failed / c.attempts)}</strong>
+        <span class="track" aria-hidden="true"><i style={`width: ${100 * c.failed / c.attempts / axis}%`}></i></span>
+        <span class="count">{integer.format(c.failed)} failed / {integer.format(c.attempts)} attempts</span>
       </div>
     ))}
-    <p class="scale">Both bars run from 0% to 10% failed.</p>
+    <p class="scale">Both bars run from 0% to {percent.format(axis)} failed.</p>
   </details>
-  <figcaption>Each mark represents 1,000 checkout attempts. The diamond marks the new checkout. How much can you tell from the overall rate?</figcaption>
+  <figcaption>The overview groups {integer.format(total / 100)} attempts per mark. Compare versions to inspect the individual attempts in the new cohort.</figcaption>
 </figure>
 
 <style>
-  .release { padding: clamp(.85rem, 2vw, 1.5rem); border: var(--pen-edge); border-radius: var(--drawn-corners); background: var(--sheet); }
-  h3 { font: 700 clamp(1.35rem, 2.5vw, 1.9rem)/1.15 var(--marker); }
+  .release { padding: clamp(.85rem, 2vw, 1.5rem); border:1px solid var(--edge); background:var(--plate); }
+  h3 { font: 700 clamp(1.35rem, 2.5vw, 1.9rem)/1.15 var(--font-body); letter-spacing:-.035em; }
   .total { display: grid; grid-template-columns: 1.2fr 1fr; gap: 1.5rem; align-items: center; margin-block: var(--space-4); }
-  .cohorts { display: flex; gap: 1rem; align-items: center; padding: .8rem; background: var(--note-yellow); border: 1.5px solid var(--ink); border-radius: var(--drawn-corners); }
+  .cohorts { display: flex; gap: 1rem; align-items: center; padding: .8rem; background:var(--sheet); border-block:1px solid var(--edge); }
   .cohorts svg { flex: none; width: clamp(4.5rem, 9vw, 7.5rem); color: var(--ink-2); }
-  .cohorts p { max-width: 15ch; font: 400 clamp(1.04rem, 2vw, 1.4rem)/1.18 var(--hand); }
+  .cohorts p { max-width: 15ch; font:400 1rem/1.45 var(--font-body); }
   @media (max-width: 46rem) { .total { grid-template-columns: 1fr; } .cohorts p { max-width: 27ch; } }
-  .total strong { font: 700 clamp(2.5rem, 5.2vw, 4.35rem)/1 var(--marker); letter-spacing: -.04em; }
+  .total strong { font:500 clamp(2.8rem,5.2vw,4.35rem)/1 var(--font-code); letter-spacing: -.05em; }
   details { border-block: 1px solid var(--ink-3); margin-bottom: var(--space-3); }
-  summary { cursor: pointer; font: 700 1.18rem/1.2 var(--marker); padding-block: .85rem; }
+  summary { cursor: pointer; font:600 .95rem/1.4 var(--font-body); padding-block: .85rem; }
   .scale { margin-bottom: var(--space-3); }
   .row { display: grid; grid-template-columns: minmax(9rem, 1fr) 6rem minmax(8rem, 2fr) minmax(9rem, 1fr); align-items: center; gap: var(--space-3); border-top: 1px solid var(--ink-3); padding-block: var(--space-3); }
   .group { font-weight: 700; }
   strong { font-variant-numeric: tabular-nums; font-size: 1.75rem; line-height: 1; }
   .track { display: block; height: 1rem; background: repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%) var(--faint); }
   i { display: block; height: 100%; background: var(--ink-2); }
-  .row:last-of-type i { background: var(--bad); }
+  .row:last-of-type i { background: var(--datum); }
   @media (prefers-reduced-motion: no-preference) {
     details[open] .track i { transform-origin: left; animation: chart-fill .45s ease-out; }
     @keyframes chart-fill { from { transform: scaleX(0); } }
@@ -69,5 +98,19 @@ const versions = [
   @media (max-width: 48rem) {
     .row { grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .75rem; }
     .track, .count { grid-column: 1 / -1; }
+  }
+  .cohorts {background:none;border:0;justify-content:center;}
+  .cohorts .sample-field {width:min(55%,16rem);height:auto;overflow:hidden;}
+  .population {transform-origin:145px 111px;}
+  .sample-detail {opacity:0;}
+  .detail-caption {display:none;}
+  .release:has(details[open]) .population {transform:translate(-45px,-44px) scale(8);opacity:0;}
+  .release:has(details[open]) .sample-detail {opacity:1;}
+  .release:has(details[open]) .overview-caption {display:none;}
+  .release:has(details[open]) .detail-caption {display:block;}
+  @media(prefers-reduced-motion:no-preference) {
+    .population {transition:transform .85s cubic-bezier(.65,0,.2,1),opacity .5s ease;}
+    .sample-detail {transition:opacity .4s;}
+    .release:has(details[open]) .sample-detail {transition-delay:.32s;}
   }
 </style>

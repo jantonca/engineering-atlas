@@ -103,8 +103,6 @@ Every guide covers these eight parts. The page can show them in any order and in
 
 The two tool labels are separate because a tool can be popular and still not mature. For example, OpenTelemetry is a widely used monitoring standard, but its browser support is still experimental.
 
-Guides are MDX pages on the Engineering Atlas website.
-
 **Keep tools current.**
 Check tools and versions online when writing or reviewing a guide, and record the date. Tools change fast, especially in AI. The tool lists below are a starting point, not a final list.
 

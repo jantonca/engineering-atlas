@@ -2,8 +2,10 @@
 import RefundSketch from './ai-assisted/RefundSketch.astro';
 import FrameSketch from './web-platform/FrameSketch.astro';
 
+import StorefrontSketch from './system-design/StorefrontSketch.astro';
+
 interface Example {
-  art: 'refund' | 'frame';
+  art: 'refund' | 'frame' | 'storefront';
   question: string;
   steps: { title: string; note: string }[];
   link: string;
@@ -20,7 +22,7 @@ interface Props {
 const { title, number, lede, example } = Astro.props;
 const words = title.split(' ');
 const subject = words.pop();
-const Sketch = example?.art === 'refund' ? RefundSketch : FrameSketch;
+const Sketch = ({ refund: RefundSketch, frame: FrameSketch, storefront: StorefrontSketch })[example?.art ?? 'frame'];
 ---
 
 <header class:list={['study-cover', { 'browser-cover': example?.art === 'frame' }]} id="top">

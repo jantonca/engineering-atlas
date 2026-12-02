@@ -1,49 +1,18 @@
 ---
+import { stock } from '../../lessons/frontend-system-design/lesson.json';
+import { conditions, fields, decisions } from '../../lessons/frontend-system-design/experiments';
 import '../../styles/sim.css';
+import '../../styles/system-design-instruments.css';
 
-const conditions = [
-  { id: 'healthy', label: 'Healthy' },
-  { id: 'price', label: 'Price pending' },
-  { id: 'stock', label: 'Stock offline' },
-];
-
-const fields = [
-  {
-    name: 'Product',
-    source: 'Catalog cache',
-    responses: [{ modes: 'healthy price stock', shown: 'Fold lamp', reason: 'Saved title and image', tone: 'good' }],
-  },
-  {
-    name: 'Price',
-    source: 'Pricing service',
-    responses: [
-      { modes: 'healthy stock', shown: '$84 USD', reason: 'Current offer received', tone: 'good' },
-      { modes: 'price', shown: 'Checking price…', reason: 'Still waiting for the offer', tone: 'warn' },
-    ],
-  },
-  {
-    name: 'Availability',
-    source: 'Stock service',
-    responses: [
-      { modes: 'healthy price', shown: 'In stock', reason: 'Availability confirmed', tone: 'good' },
-      { modes: 'stock', shown: 'Stock unknown', reason: 'No answer from inventory', tone: 'bad' },
-    ],
-  },
-];
-const decisions = [
-  { mode: 'healthy', title: 'Ready for checkout', text: 'The shopper can continue. Checkout checks the offer and stock again before accepting the order.' },
-  { mode: 'price', title: 'Wait for a price', text: 'The shopper can browse. Hold checkout until the pricing service confirms the amount.' },
-  { mode: 'stock', title: 'Hold checkout', text: 'The shopper can browse at the quoted price. Resume checkout when stock can be confirmed.' },
-];
 ---
 
-<figure class="cutaway" data-cutaway>
+<figure class="cutaway instrument-sheet" data-cutaway>
   <fieldset class="sx-ctl conditions" hidden>
     <legend class="sx-label">Choose a service condition</legend>
     <div class="options">
       {conditions.map(({ id, label }) => (
-        <label>
-          <input type="radio" name="cutaway-condition" value={id} checked={id === 'healthy'} />
+        <label class="switch-label">
+          <input class="visually-hidden" type="radio" name="cutaway-condition" value={id} checked={id === 'healthy'} />
           <span>{label}</span>
         </label>
       ))}
@@ -51,28 +20,6 @@ const decisions = [
   </fieldset>
 
   <div class="spread">
-    <div class="catalog">
-      <div class="catalog-label">Cached product image</div>
-      <svg viewBox="0 0 360 290" aria-hidden="true" focusable="false">
-        <!-- The base, two arms and shade share their pivots so the silhouette reads at phone size. -->
-        <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
-          <path pathLength="1" d="M110 256h137" stroke-width="2" />
-          <path pathLength="1" d="M143 252l10-9h51l10 9z" fill="currentColor" />
-          <path pathLength="1" d="M175 244l-52-102 7-4 56 104z" fill="currentColor" stroke-width="2" />
-          <path pathLength="1" d="M126 141l94-78 6 6-95 77z" fill="currentColor" stroke-width="2" />
-          <path pathLength="1" d="M151 239l-42-89q-4-9 4-16l96-80" stroke-width="2.5" />
-          <path pathLength="1" d="M216 64l8-13 13 7-8 15z" fill="currentColor" />
-          <path class="shade" pathLength="1" d="M225 62q20-7 34 13l18 26-63 27-4-32q-2-24 15-34z" fill="var(--pc-shade)" stroke-width="4" />
-          <path class="shade" pathLength="1" d="M213 126q30-8 64-27l3 6q-32 19-66 27z" fill="currentColor" stroke-width="2" />
-          <path class="shade" pathLength="1" d="M233 71q10-2 18 8l9 12" stroke-width="2" />
-          <circle pathLength="1" cx="128" cy="141" r="9" fill="var(--pc-shade)" stroke-width="4" />
-          <circle pathLength="1" cx="128" cy="141" r="2" fill="currentColor" />
-          <circle pathLength="1" cx="181" cy="241" r="5" fill="var(--pc-shade)" stroke-width="2.5" />
-          <path pathLength="1" d="M159 258q-14 1-26 8t-41 3" stroke-width="2" />
-        </g>
-      </svg>
-    </div>
-
     <div class="readout">
       <table>
         <thead>
@@ -108,7 +55,7 @@ const decisions = [
       </div>
     </div>
   </div>
-  <figcaption>Three snapshots of the same fictional product. The catalog copy is shared. Price and stock come from separate services.</figcaption>
+  <figcaption>{stock.caption}</figcaption>
 </figure>
 
 <script>
@@ -128,7 +75,6 @@ const decisions = [
 
 <style>
   .cutaway {
-    --pc-shade: #f4be69;
     display: grid;
     gap: var(--space-3);
     min-width: 0;
@@ -136,54 +82,8 @@ const decisions = [
 
   .conditions { display: flex; flex-wrap: wrap; }
   .options { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .4rem; }
-  .options label { position: relative; cursor: pointer; }
-  .options input { position: absolute; opacity: 0; margin: 0; }
-  .options span {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    padding-inline: .95rem;
-    border: 1px solid var(--ink-3);
-    border-radius: 7px 4px 8px 3px;
-    background: var(--sheet);
-    font: 400 1.16rem/1.2 var(--hand);
-  }
-  .options input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-  .options input:focus-visible + span { outline: 3px solid var(--net); outline-offset: 3px; }
-
-  .spread {
-    display: grid;
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr);
-    border: var(--pen-edge);
-    border-radius: var(--drawn-corners);
-    overflow: hidden;
-    background: var(--sheet);
-  }
-  .catalog {
-    position: relative;
-    display: grid;
-    align-items: center;
-    padding: 2.25rem 0 .5rem;
-    color: #273943;
-    background-color: #c3dfd1;
-    background-image: radial-gradient(#68988a 0.65px, transparent 1px);
-    background-size: 12px 12px;
-  }
-  .catalog-label {
-    position: absolute;
-    inset-block-start: var(--space-3);
-    inset-inline-start: var(--space-3);
-    padding: .15rem .45rem;
-    border: 1px solid #53635e;
-    border-radius: 2px;
-    background: #fff5d9;
-    color: #26362e;
-    transform: rotate(-2deg);
-    font: 700 1rem/1.3 var(--marker);
-  }
-  .catalog svg { display: block; width: 100%; max-height: 23rem; }
-
-  .readout { min-width: 0; padding: var(--space-4); }
+  .spread { border-block:1px solid var(--edge); }
+  .readout { min-width:0; padding-block:.7rem; }
   table { width: 100%; table-layout: fixed; border-collapse: collapse; text-align: start; }
   th, td { vertical-align: middle; text-align: start; overflow-wrap: anywhere; }
   thead th { padding: 0 0 .55rem; color: var(--ink-2); font-size: var(--text-small); font-weight: 650; }
@@ -199,21 +99,14 @@ const decisions = [
 
   .decision {
     margin-top: .35rem;
-    border-inline-start: 4px solid var(--ink);
+    border-inline-start: 2px solid var(--datum);
     padding: .85rem 1rem;
-    background: var(--faint);
+    background: var(--plate);
   }
   .decision strong { font-weight: 800; font-size: 1.15rem; }
   .decision p { margin: .2rem 0 0; font-size: var(--text-small); line-height: 1.45; }
   figcaption { max-width: 65ch; color: var(--ink-2); font-size: var(--text-small); }
 
-  @media (max-width: 46rem) {
-    .spread { grid-template-columns: minmax(0, 1fr); }
-    .catalog { padding: .4rem 0; }
-    .catalog svg { height: 12.5rem; }
-    .readout { padding: 1rem; }
-    .catalog-label { inset-block-start: .65rem; inset-inline-start: .65rem; }
-  }
   @media (forced-colors: active) {
     .options input:checked + span { border: 3px solid Highlight; }
   }

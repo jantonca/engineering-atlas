@@ -1,0 +1,13 @@
+---
+interface Props { step?: number; art?: string }
+const { step = 0, art } = Astro.props;
+const subject = art ?? ['catalog', 'offer', 'checkout'][step];
+---
+<svg viewBox="0 0 110 70" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  {subject === 'catalog' && <g><path fill="var(--mint)" d="m17 12 75-2 2 48-77 2z"/><path d="m18 21 73-2M30 49l8-17 10 15zM55 31h24m-23 9h18"/></g>}
+  {subject === 'offer' && <g><path fill="var(--amber)" d="m19 36 26-22 44 2-1 37-44 1z"/><circle cx="34" cy="35" r="3"/><path d="m50 30 5-4v18m8-12 5 4 10-12"/></g>}
+  {subject === 'checkout' && <g><path fill="var(--lavender)" d="m30 11 53 2-1 46-9-4-7 4-8-4-8 4-9-4-9 4z"/><path d="m41 32 7 8 17-18m-22 26h25"/></g>}
+  {subject === 'language' && <g><path fill="var(--lavender)" d="M14 12h61v31H38L25 54V43H14z"/><path d="M25 22h34m-8 10H26m52 8 10 9-10 9m-13-9h22"/></g>}
+  {subject === 'release' && <g><path fill="var(--amber)" d="M22 14h68v42H22z"/><path d="M31 46h50M37 45V33m13 12V26m14 19V20"/></g>}
+  {subject === 'transfer' && <g><path fill="var(--mint)" d="M14 18h40v31H14zm50 4h31v34H64z"/><path d="M25 27h17m-17 9h11m37-4h14m-14 9h10"/></g>}
+</svg>

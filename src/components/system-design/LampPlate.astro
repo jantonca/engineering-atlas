@@ -1,122 +1,64 @@
 ---
+import { order, displayPrice, tracingNotes } from '../../lessons/frontend-system-design/experiments';
+import FoldLampDrawing from './FoldLampDrawing.astro';
+import '../../styles/system-design-instruments.css';
 import ProductTracingPaper from './ProductTracingPaper.astro';
 ---
-<figure class="product-inspector">
-<svg class="lamp-plate" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 234"
-  role="img" aria-label="A shop page sells a yellow Fold lamp for $84. Its title can be cached. Just one lamp is left, and that stock can change.">
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-    <!-- Offset marker washes show through the gaps in the ink outline. -->
-    <g transform="rotate(-2 172 117)">
-      <path d="M16 27Q139 21 330 26L329 199Q283 205 16 202Z" fill="#dea3dd" />
-      <path d="M12 24Q121 19 322 21L324 195Q163 202 12 196Z" fill="#fff9e7" stroke="#343147" stroke-width="3" />
-      <path d="M14 26Q169 22 321 23L322 49Q211 51 12 49Z" fill="#be9ae9" />
-      <path d="M17 29Q125 24 192 27m50-3 69 1" stroke="#d4b1f4" stroke-width="5" />
-      <path d="M13 49Q174 52 322 47m-308 9 1 121m309-145 2 61m-307 104q139 5 276-1"
-        stroke="#383040" stroke-width="1.3" />
-      <g stroke="#302839" stroke-width="1.5">
-        <path d="M22 36q.5-4 4.6-3.6 4 .2 3.6 4.5-.3 3.8-4.6 3.5-3.9-.2-3.6-4.4Z" fill="#ff8ab0" />
-        <path d="M37 35q.4-3.8 4.2-3.5 4 .2 4 4.2-.3 4-4.1 3.8-4.1-.2-4.1-4.5Z" fill="#ffd14b" />
-        <path d="M52 35q.3-3.8 4.1-3.6 4 .4 4 4.2-.3 4.1-4.2 3.8-3.8-.1-3.9-4.4Z" fill="#87d4bf" />
-        <path d="M80 34q63-2 211-1" stroke="#826aac" stroke-width="3" />
-      </g>
-
-      <!-- Brass folding lamp. The shade directs a yellow beam onto the counter. -->
-      <path d="M21 61q20-4 72-3t81 1l-1 127-72 2-79-4Z" fill="#b6dfdc" />
-      <path d="M23 67q52-9 116-5m-111 16q18-6 34-6m51 103 51-4" stroke="#9dd0d0" stroke-width="5" />
-      <path class="light-beam" d="M129 114q-1 36-1 59l42 2-22-65Z" fill="#ffdf68" />
-      <path class="light-beam" d="m139 119 6 44m-11-37-1 33m13-39 14 45" stroke="#ffefad" stroke-width="2.6" />
-      <path d="m27 178 74-1m-58 4 77-1m10-4 33 .5" stroke="#4c7a83" stroke-width="1.4" />
-      <path d="M37 174q4-10 29-11 24-2 32 8l2 5q-14 5-61 3Z" fill="#ffc83d" stroke="#292a40" stroke-width="2.8" />
-      <path d="M40 175q33 1 57-2" stroke="#a46930" stroke-width="1.7" />
-      <path d="m64 166-22-42q-1-3 2-5l44-36 5 6-41 34 20 41Z" fill="#ffcf46" stroke="#28283c" stroke-width="2.7" />
-      <path d="m75 164-18-38 37-31-2-5m-42 37 11 21m-3-31 15-12" stroke="#313043" stroke-width="1.7" />
-      <path d="m85 83 11-7 15 8-3 8-15-8-4 4Z" fill="#eaa934" stroke="#2f2c3e" stroke-width="2.1" />
-      <circle cx="47" cy="123" r="6" fill="#f4a935" stroke="#302a41" stroke-width="2.4" />
-      <circle cx="89" cy="85" r="5.5" fill="#f4a935" stroke="#302a41" stroke-width="2" />
-      <path d="m45 124 4-3m38-35 3-2" stroke="#302a41" stroke-width="1.4" />
-      <path d="M98 94q-2-8 6-12 6-3 11 1 7-4 14 1 12 7 20 23l-34 13q-6-7-8-18Z" fill="#ffcd38" stroke="#2d293b" stroke-width="2.8" />
-      <path d="M102 88q4-4 9-3m0 7q7-8 15-4m-8 8 4-4m2 7 5-6" stroke="#ffed96" stroke-width="2.5" />
-      <path d="M114 120q1-5 18-11 13-5 18-3l1 3q-16 9-37 14Z" fill="#fff39d" stroke="#302b40" stroke-width="2" />
-      <path d="m146 84 6-8m-2 17 9-4m-23-9 2-8" stroke="#cd791d" stroke-width="2.3" />
-      <path d="m26 152 13-8m-12 14 13-8m-11 13 9-6m119-87 9-6m-6 10 7-5" stroke="#689a9c" stroke-width="1.1" />
-
-      <!-- The saved product title and live inventory occupy distinct fields. -->
-      <path d="m183 79 102-1-2 10-102 3Z" fill="#efd79c" />
-      <text class="store-title" x="182" y="87" fill="#292335">Fold lamp</text>
-      <path d="M184 98q43-1 69-2m-68 8 47-.8" stroke="#a29a97" stroke-width="2" />
-      <text class="price" x="184" y="137" fill="#292335">$84</text>
-      <g transform="rotate(6 269 127)">
-        <path d="m236 114 59-3 10 12-6 15-64 3Z" fill="#f292b3" />
-        <path d="m238 111 58-2 11 14-8 13-63 4Z" stroke="#352937" stroke-width="1.8" />
-        <text class="stock" x="243" y="132" fill="#352337">1 left</text>
-      </g>
-      <path d="M187 151q55-2 106-1l-1 29q-46 3-104 2Z" fill="#538f8a" />
-      <path d="M184 148q32-2 105-2l1 29q-45 1-106 2Z" fill="#9adcc2" stroke="#2b303d" stroke-width="2" />
-      <text class="buy" x="202" y="169" fill="#282735">Buy</text>
-      <path d="m254 159 17-1m-6-5 6 5-6 5" stroke="#292b3b" stroke-width="2" />
-      <g class="lamp-pointer">
-        <path d="m278 171 7 23 5-8 7 7 4-4-8-8 9-3Z" fill="#40344d" />
-        <path d="m275 167 7 23 5-8 8 7 4-4-9-8 9-3Z" fill="#fffaf0" stroke="#302939" stroke-width="2" />
-      </g>
-      <path d="m278 157-1-5m9 8 3-5" stroke="#b45d82" stroke-width="1.8" />
-    </g>
-
-    <ProductTracingPaper />
-    <g class="catalog-note" stroke="var(--blue)" stroke-width="1.8">
-      <path class="annotation-ink" pathLength="1" d="M375 55q-8 22-57 21l-25-.5m8-5-9 5 8 5" />
-      <text class="note" x="335" y="52" fill="var(--blue)" stroke="none" transform="rotate(-4 335 52)">cached</text>
-    </g>
-    <g class="offer-note" stroke="var(--bad)" stroke-width="1.9">
-      <path class="annotation-ink stock-ink" pathLength="1" d="M377 150q-16 8-29-8t-35-17m7-4-10 3 6 7" />
-      <text class="note" x="344" y="168" fill="var(--bad)" stroke="none" transform="rotate(4 344 168)">can</text>
-      <text class="note" x="344" y="190" fill="var(--bad)" stroke="none" transform="rotate(3 344 190)">change</text>
-      <path d="M348 198q28 2 53-1" stroke-width="1.2" />
-    </g>
-    <g class="commit-note" stroke="var(--blue)" stroke-width="1.8">
-      <path d="M377 146q-20-36-85-44m8-5-10 5 7 6" />
-      <text class="note" x="340" y="168" fill="var(--blue)" stroke="none">server</text>
-      <text class="note" x="340" y="189" fill="var(--blue)" stroke="none">decides</text>
-    </g>
-    <path d="m9 8 5 7m7-10 0 6m7 208 19-3m-12 7 32-5" stroke="#9177aa" stroke-width="2" />
+<figure class="product-inspector instrument-sheet">
+<svg class="lamp-plate" viewBox="0 0 336 211" role="img" aria-label={`Inspect the ${order.product} storefront and its catalog, live offer and checkout.`}>
+  <defs>
+    <pattern id="inspection-grid" patternUnits="userSpaceOnUse" width="9" height="9"><path d="M9 0H0v9" fill="none" stroke="var(--engraving)" stroke-width=".6"/></pattern>
+  </defs>
+  <rect x=".5" y=".5" width="335" height="210" class="housing"/>
+  <path d="M0 38h336" class="rule"/>
+  <text x="18" y="24" class="series">{order.series} / {order.sku}</text>
+  <g class="registration"><path d="M9 54v-8h8m301 0h8v8m0 137v8h-8m-301 0H9v-8"/></g>
+  <g>
+    <rect x="18" y="53" width="132" height="137" fill="url(#inspection-grid)" class="rule"/>
+    <g transform="translate(-23 30) scale(.57)" style="--pc-shade:var(--plate);color:var(--etched)"><FoldLampDrawing/></g>
+    <text x="164" y="78" class="store-title">{order.product}</text>
+    <path class="rule" d="M165 89h141"/>
+    <text x="164" y="117" class="price">{displayPrice}</text>
+    <text x="164" y="139" class="stock">1 left</text>
+    <rect x="165" y="151" width="141" height="29" fill="var(--ink)"/>
+    <text x="177" y="170" class="buy">Buy</text>
+    <path class="lamp-pointer" d="M279 166h14m-5-4 5 4-5 4" fill="none" stroke="var(--paper)"/>
+  </g>
+  <ProductTracingPaper/>
+  <g data-carriage aria-hidden="true">
+    <path d="M18 47v149" stroke="var(--datum)" stroke-width="1.5" />
+    <path d="m14 44 4 7 4-7zm0 154 4-7 4 7z" fill="var(--datum)"/>
   </g>
 </svg>
   <div class="inspector-control" data-inspector-control hidden>
-    <label for="paper-position">Slide to see what powers the page</label>
+    <label for="paper-position">Reveal the service layer</label>
     <input id="paper-position" type="range" min="0" max="100" value="0" aria-describedby="paper-note" />
-    <p id="paper-note">The storefront shows what the shopper sees.</p>
+    <p id="paper-note">{tracingNotes[0]}</p>
   </div>
 </figure>
 
 <script>
+  import { tracingNotes } from '../../lessons/frontend-system-design/experiments';
   const figure = document.querySelector<HTMLElement>('.product-inspector')!;
   const drawing = figure.querySelector<SVGSVGElement>('.lamp-plate')!;
   const sheet = drawing.querySelector<SVGGElement>('[data-tracing-paper]')!;
   const cut = sheet.querySelector<SVGRectElement>('[data-paper-cut]')!;
-  const edge = sheet.querySelector<SVGGElement>('[data-paper-edge]')!;
+  const carriage = drawing.querySelector<SVGGElement>('[data-carriage]')!;
   const range = figure.querySelector<HTMLInputElement>('#paper-position')!;
   const note = figure.querySelector<HTMLElement>('#paper-note')!;
-  const notes = [
-    'The storefront shows what the shopper sees.',
-    'The catalog can serve the same saved description to many shoppers.',
-    'Price and stock can change while the description stays the same.',
-    'Checkout checks the current offer and reserves the unit.',
-  ];
+
   function reveal() {
     const value = range.valueAsNumber;
     const width = 300 * value / 100;
     cut.setAttribute('width', String(width));
-    edge.setAttribute('transform', 'translate(' + width + ' 0)');
+    carriage.setAttribute('transform', 'translate(' + width + ' 0)');
     sheet.setAttribute('visibility', value ? 'visible' : 'hidden');
-    drawing.style.setProperty('--catalog-note', String(Math.max(0, Math.min(1, (65 - value) / 8))));
-    drawing.style.setProperty('--offer-note', String(Math.max(0, Math.min(1, (85 - value) / 8))));
-    drawing.style.setProperty('--commit-note', String(Math.max(0, (value - 88) / 12)));
-    range.style.setProperty('--wipe', value + '%');
-    const caption = notes[value === 0 ? 0 : value < 47 ? 1 : value < 80 ? 2 : 3];
+    const caption = tracingNotes[value === 0 ? 0 : value < 47 ? 1 : value < 80 ? 2 : 3];
     if (note.textContent !== caption) note.textContent = caption;
     range.setAttribute('aria-valuetext', value + '% revealed. ' + caption);
   }
   range.addEventListener('input', reveal);
-  // Work in the tilted drawing's coordinates so dragging stays under the pointer at any zoom.
+  // Work in drawing coordinates so dragging stays under the pointer at any zoom.
   const locate = (event: PointerEvent) => {
     const matrix = sheet.getScreenCTM();
     return matrix && new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
@@ -139,43 +81,20 @@ import ProductTracingPaper from './ProductTracingPaper.astro';
 </script>
 
 <style>
-  .product-inspector { margin: 0; }
-  .inspector-control { display:grid; grid-template-columns:auto minmax(4.5rem,1fr); gap:0 .85rem; align-items:center; text-align:start; max-width:36rem; margin:.15rem auto 0; }
+  .product-inspector { margin:0; min-width:0; }
+  .lamp-plate { display:block; width:100%; height:auto; touch-action:pan-y pinch-zoom; }
+  .housing { fill:var(--plate); stroke:var(--edge); }
+  .rule, .registration { stroke:var(--etched); stroke-width:.65; }
+  .rule:not(rect), .registration { fill:none; }
+  text { fill:var(--ink); }
+  .series { font:10px var(--font-code); text-transform:uppercase; letter-spacing:.055em; }
+  .store-title { font:600 21px var(--font-body); letter-spacing:-.04em; }
+  .price { font:22px var(--font-code); }
+  .stock { font:12px var(--font-code); fill:var(--datum); }
+  .buy { font:600 13px var(--font-body); fill:var(--paper); }
+  .inspector-control { display:grid; grid-template-columns:auto minmax(5rem,1fr); align-items:center; gap:0 .8rem; padding:.6rem 0; }
   .inspector-control[hidden] { display:none; }
-  label { font: 1.15rem/1.2 var(--hand); }
-  input {
-    appearance: none; width: 100%; min-width: 0; height: 44px; margin: 0; cursor: ew-resize;
-    background: linear-gradient(to right, var(--blue) var(--wipe,0%), var(--line) var(--wipe,0%)) center / 100% 3px no-repeat;
-  }
-  input::-webkit-slider-thumb {
-    appearance: none; width: 26px; height: 15px; border: 2px solid #352b40; border-radius: 3px 5px 3px 2px;
-    background: linear-gradient(100deg,#ffde63 0 70%,#fff3b8 70% 80%,#f4a9b9 80%);
-    transform: rotate(-9deg); box-shadow: 1px 2px 0 #352b40;
-  }
-  input::-moz-range-thumb {
-    width: 23px; height: 12px; border: 2px solid #352b40; border-radius: 3px 5px 3px 2px;
-    background: linear-gradient(100deg,#ffde63 0 70%,#fff3b8 70% 80%,#f4a9b9 80%);
-    transform: rotate(-9deg); box-shadow: 1px 2px 0 #352b40;
-  }
-  input:focus-visible { outline: 2px dashed var(--blue); outline-offset: 1px; }
-  @media (forced-colors:active) { input { appearance: auto; } }
-  #paper-note { grid-column:1 / -1; margin:0; min-height:2.7em; color:var(--ink-2); font: .94rem/1.4 var(--font-body); }
-  .lamp-plate { touch-action:pan-y pinch-zoom; }
-  @media (max-width:32rem) { label { max-width:15ch; } }
-
-  .lamp-plate {
-    display: block;
-    width: 100%;
-    height: auto;
-    font-family: var(--hand, 'Marker Felt', 'Comic Sans MS', cursive);
-  }
-
-  .store-title { font-size: 27px; font-weight: 700; }
-  .price, .buy { font-size: 23px; font-weight: 700; }
-  .stock { font-size: 20px; font-weight: 700; }
-  .catalog-note { opacity: var(--catalog-note,1); }
-  .offer-note, .lamp-pointer { opacity: var(--offer-note,1); }
-  .commit-note { opacity: var(--commit-note,0); }
-  .note { font-size: 25px; }
-
+  label { font:600 .85rem/1.4 var(--font-body); }
+  input { width:100%; min-width:0; height:44px; margin:0; accent-color:var(--datum); cursor:ew-resize; }
+  #paper-note { grid-column:1 / -1; margin:0; min-height:2.8em; color:var(--ink-2); font:.9rem/1.4 var(--font-body); }
 </style>

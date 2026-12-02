@@ -1,0 +1,122 @@
+[
+  {
+    "n": "1",
+    "href": "#brief",
+    "question": "Where do you start when someone asks you to design a product page?",
+    "scenario": "The brief says “fast product page for a sale”. The team wants to pick a framework today. Which question changes the architecture most?",
+    "why": "The answer determines what the CDN can share and what checkout must verify. A public description and a personal price need different handling.",
+    "myth": "Traffic volume alone cannot tell you whether a response is safe to share.",
+    "options": [
+      "What colour should the buy button be?",
+      "Which data can visitors share, and what must be current before someone can buy?",
+      "How many components should the page use?"
+    ],
+    "points": [
+      "Identify the shopper and the action.",
+      "Agree on scale, freshness and the cost of a wrong answer.",
+      "Separate browsing from checkout."
+    ],
+    "correct": 1,
+    "evidence": {
+      "question": "What if the lamp is recalled?",
+      "answer": "Even the public catalog needs an urgent removal path. Ask how quickly cached HTML can be purged and block the item at checkout."
+    },
+    "answer": "Start with who is buying, whether prices vary by buyer, and how quickly stock can change. Estimate peak reads and writes separately. Sketch a public read and a checked purchase before picking a framework."
+  },
+  {
+    "n": "2",
+    "href": "#request",
+    "question": "What does a timeout tell the shopper?",
+    "scenario": "A buyer submits the order. The connection drops before confirmation arrives. What should happen when they reconnect?",
+    "why": "The server could have accepted the first submission. A stable attempt ID lets the service reconcile a retry without taking a second order.",
+    "myth": "A disabled button only helps inside the current page. It cannot resolve a lost confirmation.",
+    "options": [
+      "Create a new order immediately.",
+      "Assume the item sold out.",
+      "Look up the original attempt and reuse its key if the same operation must be retried."
+    ],
+    "points": [
+      "A missing reply leaves the write outcome unknown.",
+      "Give each purchase attempt a stable identity.",
+      "Confirm the outcome with the order service."
+    ],
+    "correct": 2,
+    "evidence": {
+      "question": "Would you handle a lost catalog read the same way?",
+      "answer": "A bounded retry of a read is usually fine. While waiting, keep the parts that already arrived and identify the missing information."
+    },
+    "answer": "Preserve the original attempt and show that its status is being checked. Once the order service reports an accepted or rejected order, the page can give the buyer a definite answer."
+  },
+  {
+    "n": "3",
+    "href": "#language",
+    "question": "What should change when a US shopper chooses Arabic?",
+    "scenario": "A prototype switches the receipt to Arabic and automatically changes USD to Egyptian pounds. What should the designer change?",
+    "why": "Language controls how the shopper reads the offer. A different commercial offer needs an explicit market and pricing decision.",
+    "myth": "Aligning text to the right does not set its base reading direction.",
+    "options": [
+      "Keep the US offer and format its USD amount for the Arabic locale.",
+      "Keep the converted price and make all text right-aligned.",
+      "Reverse the characters in the SKU too."
+    ],
+    "points": [
+      "Separate market from language.",
+      "Translate the complete quantity message.",
+      "Set direction and isolate mixed-direction identifiers."
+    ],
+    "correct": 0,
+    "evidence": {
+      "question": "What else would you test besides the default quantity?",
+      "answer": "Try zero, one, two and a larger quantity. Check translated plural forms, the identifier, focus order and whether longer messages fit."
+    },
+    "answer": "Keep the item, quantity, currency and price intact. Change the message catalog, formatting locale and document direction. Keep the identifier legible inside the translated sentence."
+  },
+  {
+    "n": "4",
+    "href": "#release",
+    "question": "What evidence would make you stop a rollout?",
+    "scenario": "Failures rose from 1.00% to 1.05% overall. The original checkout still fails 1% of attempts. The new one fails 6% across 1,000 attempts. What now?",
+    "why": "The new group breaches the example stop rule. Its small share of traffic hides the failure in the combined rate.",
+    "myth": "Reverting a frontend bundle cannot reverse orders that already succeeded.",
+    "options": [
+      "Expand because the overall rate barely moved.",
+      "Pause expansion, compare the groups and trace failed attempts.",
+      "Reload every open tab immediately."
+    ],
+    "points": [
+      "Measure a shopper-visible outcome.",
+      "Compare version-specific rates over the same window.",
+      "Plan how to stop new exposure and handle in-flight orders."
+    ],
+    "correct": 1,
+    "evidence": {
+      "question": "What if only two people have used the new checkout?",
+      "answer": "You have little evidence about its failure rate. Check serious individual failures immediately and collect a suitable sample before widening exposure."
+    },
+    "answer": "Pause the new version and check whether device or market differences explain the signal. Route new attempts back to the old version if necessary. Verify that real shoppers can complete checkout again."
+  },
+  {
+    "n": "5",
+    "href": "#transfer",
+    "question": "How does reconnecting differ between a dashboard and an editor?",
+    "scenario": "A dashboard and a shared editor both reconnect after a minute offline. A teammate proposes replacing both local screens with the newest server snapshot.",
+    "why": "A fresh snapshot can replace a read-only view. Replacing an editor’s local state could erase words the writer still expects to save.",
+    "myth": "A live connection delivers messages. It does not decide what concurrent edits mean.",
+    "options": [
+      "Accept it for both screens.",
+      "Replay every event ever seen.",
+      "Refresh the dashboard snapshot if needed. Preserve and reconcile pending edits in the editor."
+    ],
+    "points": [
+      "State what can go stale.",
+      "Track the last applied update.",
+      "Protect local work and recheck write access."
+    ],
+    "correct": 2,
+    "evidence": {
+      "question": "What should the editor say while the train is offline?",
+      "answer": "Distinguish saved on this device from synced to the shared document. Claim local durability only after the local write succeeds."
+    },
+    "answer": "Recover the dashboard from a known snapshot or a gap-free stream. For the editor, persist edits if offline writing is promised. Check access on reconnect, merge or surface conflicts, and acknowledge the shared save."
+  }
+]

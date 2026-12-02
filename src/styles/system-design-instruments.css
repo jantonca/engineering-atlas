@@ -1,0 +1,38 @@
+/* Instruments use the same paper, pen and registration rules across the lesson. */
+.instrument-sheet {
+  --plate: light-dark(#f4f5f0, #15232b);
+  --etched: light-dark(#59707b, #a0b4bb);
+  --datum: light-dark(#964d2e, #ecab82);
+  --edge: color-mix(in srgb, var(--etched) 44%, transparent);
+  --engraving: color-mix(in srgb, var(--etched) 12%, transparent);
+  color: var(--ink);
+}
+.instrument-sheet figcaption {
+  font: .86rem/1.5 var(--font-body);
+  color: var(--ink-2);
+}
+.instrument-sheet :is(.control-label, .sx-label) {
+  font: 600 .75rem/1.5 var(--font-code);
+  letter-spacing: .04em;
+}
+.instrument-sheet .switch-label {
+  position: relative;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: .4rem;
+  padding: .5rem .8rem;
+  border: 1px solid var(--edge);
+  font: 500 .86rem/1.3 var(--font-body);
+  cursor: pointer;
+}
+.instrument-sheet .switch-label:is(:has(input:checked),input:checked + label) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.instrument-sheet .switch-label:is(:has(input:focus-visible),input:focus-visible + label) {
+  outline: 2px solid var(--net);
+  outline-offset: 3px;
+}
+.instrument-sheet [hidden] { display: none; }

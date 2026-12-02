@@ -1,40 +1,21 @@
-<!-- The tracing paper sits inside the same tilted browser window as the product. -->
-<g transform="rotate(-2 172 117)" data-tracing-paper visibility="hidden" aria-hidden="true">
-  <defs>
-    <clipPath id="product-paper-cut"><rect x="18" y="53" width="0" height="137" data-paper-cut /></clipPath>
-    <pattern id="product-paper-grid" width="10" height="10" patternUnits="userSpaceOnUse">
-      <path d="M10 0H0v10" stroke="#547481" opacity=".21" stroke-width=".6" fill="none" />
-    </pattern>
-  </defs>
-  <g clip-path="url(#product-paper-cut)" stroke="#322b41" stroke-linecap="round" stroke-linejoin="round">
-    <path d="m18 53 298-1 2 135-301 3z" fill="#e7f3eb" stroke="none" />
-    <path d="m18 53 298-1 2 135-301 3z" fill="url(#product-paper-grid)" stroke="none" />
-    <g fill="none" stroke-width="1.8">
-      <!-- A stack of catalog pages, a current quote, and a reservation ledger. -->
-      <path d="m32 100 30-12 30 11-29 13z m1 6 30 12 28-13m-58 7 30 12 28-13" fill="#cfc0ed" />
-      <path d="m50 100 9-4 13 5-9 4z" fill="#fff8e6" />
-      <path d="m134 90 29 2 17 17-18 18-29-29z" fill="#f8be91" /><circle cx="141" cy="96" r="2.4" fill="#fff9e8" />
-      <path d="m149 113 13-5m-10 10 13-5" />
-      <path d="M232 95q25-13 54 0v21q-27 16-54 0z" fill="#a8d9c4" />
-      <ellipse cx="259" cy="95" rx="27" ry="8" fill="#cae7c9" />
-      <path d="m250 110 6 4 10-8" stroke-width="2.6"/>
-      <path d="m94 105 26-1-7-4m7 4-7 5m72-4 34 1-7-5m7 5-8 4"/>
+<g data-tracing-paper visibility="hidden" aria-hidden="true">
+  <defs><clipPath id="product-paper-cut"><rect x="18" y="53" width="0" height="137" data-paper-cut/></clipPath></defs>
+  <g clip-path="url(#product-paper-cut)">
+    <rect x="18" y="53" width="300" height="137" fill="#213440"/>
+    <g class="bus" fill="none">
+      <path d="M61 90h202m-202-7v15m100-15v15m102-15v15"/>
+      <path class="annotation-ink" pathLength="1" d="M61 98v12m100-12v12m102-12v12"/>
+      <g stroke="#d0e2e6"><circle cx="61" cy="90" r="4"/><circle cx="161" cy="90" r="4"/><circle cx="263" cy="90" r="4"/></g>
     </g>
-    <g class="stage-name" fill="#292335" stroke="none" text-anchor="middle">
-      <text x="62" y="150">Catalog</text><text x="158" y="150">Offer</text><text x="260" y="150">Checkout</text>
+    <g text-anchor="middle">
+      <text class="stage-name" x="61" y="132">Catalog</text><text class="stage-name" x="161" y="132">Offer</text><text class="stage-name" x="263" y="132">Checkout</text>
+      <text class="stage-note" x="61" y="156">Cached</text><text class="stage-note" x="161" y="156">Live read</text><text class="stage-note" x="263" y="156">Reserve</text>
     </g>
-    <path d="m37 156 49-1m47 0 44 1m51-1 64-1" fill="none" stroke="#d9a553" stroke-width="3"/>
-    <g class="stage-note" fill="#334c54" stroke="none" text-anchor="middle">
-      <text x="62" y="175">shared copy</text><text x="158" y="175">live quote</text><text x="260" y="175">reserve</text>
-    </g>
-  </g>
-  <g data-paper-edge>
-    <path d="m18 53-1 35 2 32-1 35v34" stroke="#70552c" stroke-width="2" fill="none"/>
-    <path d="m16 53-1 35 2 32-1 35v34" stroke="#ffe366" stroke-width="3" fill="none"/>
   </g>
 </g>
-
 <style>
-  .stage-name { font: 700 21px var(--marker); letter-spacing: -.035em; }
-  .stage-note { font: 19px var(--hand); }
+  .bus { stroke:#adc5cc; }
+  .bus circle { fill:#213440; }
+  .stage-name { fill:#f4f6f2; font:600 16px var(--font-body); }
+  .stage-note { fill:#d5bca5; font:12px var(--font-code); }
 </style>

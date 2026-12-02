@@ -1,0 +1,79 @@
+---
+import Guide from '../layouts/Guide.astro';
+import Chapter from '../components/Chapter.astro';
+import GuideMap from '../components/GuideMap.astro';
+import StorefrontSketch from '../components/system-design/StorefrontSketch.astro';
+import LastLamp from '../components/system-design/LastLamp.astro';
+import LampPlate from '../components/system-design/LampPlate.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import ServiceProjection from '../components/system-design/ServiceProjection.astro';
+import ProductCutaway from '../components/system-design/ProductCutaway.astro';
+import RequestTrace from '../components/system-design/RequestTrace.astro';
+import RequestNotes from '../components/system-design/RequestNotes.astro';
+import LocaleProof from '../components/system-design/LocaleProof.astro';
+import ReleaseReadout from '../components/system-design/ReleaseReadout.astro';
+import OfflineBench from '../components/system-design/OfflineBench.astro';
+import lesson from '../lessons/frontend-system-design/lesson.json';
+import questions from '../lessons/frontend-system-design/quiz.json';
+import { Content as Catalog } from '../lessons/frontend-system-design/shared-catalog.md';
+import { Content as Offer } from '../lessons/frontend-system-design/live-offer.md';
+import { Content as Checkout } from '../lessons/frontend-system-design/checkout-check.md';
+import { Content as Language } from '../lessons/frontend-system-design/language.md';
+import { Content as Release } from '../lessons/frontend-system-design/release.md';
+import { Content as Dashboard } from '../lessons/frontend-system-design/dashboard.md';
+import { Content as Editor } from '../lessons/frontend-system-design/editor.md';
+import { Content as Interview } from '../lessons/frontend-system-design/transfer.md';
+import { Content as StudyNotes } from '../lessons/frontend-system-design/review.md';
+const { scenes } = lesson;
+---
+<Guide frontmatter={lesson}>
+  <section id="map" class="map-section" aria-labelledby="map-title">
+    <h2 id="map-title">{lesson.map.title}</h2>
+    <p>{lesson.map.intro}</p>
+    <GuideMap bands={lesson.map.bands} art={StorefrontSketch} />
+  </section>
+  <Chapter id="brief" n={scenes.brief.number} {...scenes.brief}>
+    <p slot="answer">{scenes.brief.intro}</p>
+    <LastLamp />
+    <div slot="after"><p>{lesson.brief.takeaway}</p><details id="tracing-lab"><summary>Inspect the product page</summary><LampPlate /></details></div>
+  </Chapter>
+  <Chapter id="request" n={scenes.request.number} {...scenes.request}>
+    <p slot="answer">{scenes.request.intro}</p>
+    <ServiceProjection />
+    <RequestTrace />
+    <div slot="after">
+      <section id="stock-service"><h3>{lesson.stock.title}</h3><p>{lesson.stock.intro}</p><ProductCutaway /><p>{lesson.stock.note}</p></section>
+      <RequestNotes>
+        <section id="shared-catalog"><Catalog /></section>
+        <section id="live-offer"><Offer /></section>
+        <section id="checkout-check"><Checkout /></section>
+      </RequestNotes>
+    </div>
+  </Chapter>
+  <Chapter id="language" n={scenes.language.number} {...scenes.language}>
+    <p slot="answer">{scenes.language.intro}</p>
+    <LocaleProof />
+    <div slot="after"><Language /></div>
+  </Chapter>
+  <Chapter id="release" n={scenes.release.number} {...scenes.release}>
+    <p slot="answer">{scenes.release.intro}</p>
+    <ReleaseReadout />
+    <div slot="after"><Release /></div>
+  </Chapter>
+  <Chapter id="transfer" n={scenes.transfer.number} {...scenes.transfer}>
+    <p slot="answer">{scenes.transfer.intro}</p>
+    <OfflineBench />
+    <div slot="after"><Dashboard /><Editor /><Interview /></div>
+  </Chapter>
+  <Review id="review" title={lesson.review.title}>
+    <p slot="intro">{lesson.review.intro}</p>
+    <StudyNotes />
+  </Review>
+  <Quiz id="quiz" storageKey="frontend-system-design">
+    <Fragment slot="title">{lesson.quiz.title}</Fragment>
+    <p slot="intro">{lesson.quiz.intro}</p>
+    {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  </Quiz>
+</Guide>

@@ -1,53 +1,26 @@
 ---
+import { order, editions, receiptNote } from '../../lessons/frontend-system-design/experiments';
 import '../../styles/sim.css';
+import '../../styles/system-design-instruments.css';
 
-const order = { sku: 'FL-084', currency: 'USD', unitPrice: 84, quantity: 2 };
-const editions = [
-  {
-    locale: 'en-US',
-    dir: 'ltr' as const,
-    heading: 'Order summary',
-    item: 'Fold lamp',
-    code: 'Item code',
-    quantity: '2 lamps',
-    unit: 'Price per lamp',
-    subtotal: 'Subtotal',
-  },
-  {
-    locale: 'ar-EG',
-    dir: 'rtl' as const,
-    heading: 'ملخص الطلب',
-    item: 'مصباح فولد',
-    code: 'رمز المنتج',
-    quantity: 'مصباحان',
-    unit: 'سعر المصباح الواحد',
-    subtotal: 'المجموع الفرعي',
-  },
-];
 ---
 
-<figure class="lp">
+<figure class="lp instrument-sheet">
   <fieldset class="sx-ctl">
     <legend class="sx-label">Receipt language</legend>
     <input class="visually-hidden" type="radio" name="receipt-language" id="receipt-en" checked />
-    <label for="receipt-en">English</label>
+    <label class="switch-label" for="receipt-en">English</label>
     <input class="visually-hidden" type="radio" name="receipt-language" id="receipt-ar" />
-    <label for="receipt-ar">Arabic <span lang="ar" dir="rtl">العربية</span></label>
+    <label class="switch-label" for="receipt-ar">Arabic <span lang="ar" dir="rtl">العربية</span></label>
     <div class="lp-stage">
-      <div class="lp-order">
-        <h3>The order</h3>
-        <dl>
-          <div><dt>Market</dt><dd>United States</dd></div>
-          <div><dt>Unit price</dt><dd>{order.unitPrice} {order.currency}</dd></div>
-          <div><dt>Quantity</dt><dd>{order.quantity}</dd></div>
-          <div><dt>Item code</dt><dd><code>{order.sku}</code></dd></div>
-        </dl>
-      </div>
       <div class="lp-desk">
         {editions.map((edition) => {
           const money = new Intl.NumberFormat(edition.locale, { style: 'currency', currency: order.currency });
           return (
             <div class="lp-paper" lang={edition.locale} dir={edition.dir}>
+              <div class="receipt-rule"><span>{edition.locale}</span><svg class="reading-direction" viewBox="0 0 120 12" aria-hidden="true">
+                <path d="M2 1v5h112m-5-4 6 4-6 4" pathLength="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              </svg></div>
               <h3>{edition.heading}</h3>
               <p class="lp-item">{edition.item}</p>
               <p class="lp-code">{edition.code} · <bdi dir="ltr">{order.sku}</bdi></p>
@@ -58,11 +31,19 @@ const editions = [
           );
         })}
       </div>
+      <div class="lp-order">
+        <h3>Order data</h3>
+        <dl>
+          <div><dt>Market</dt><dd>{order.market}</dd></div>
+          <div><dt>Unit price</dt><dd>{order.unitPrice} {order.currency}</dd></div>
+          <div><dt>Quantity</dt><dd>{order.quantity}</dd></div>
+          <div><dt>Item code</dt><dd><code>{order.sku}</code></dd></div>
+        </dl>
+      </div>
     </div>
   </fieldset>
   <figcaption>
-    Both receipts charge in US dollars. In Arabic, the labels start on the right and the item
-    code reads left to right. The single word <bdi lang="ar" dir="rtl">مصباحان</bdi> means “two lamps”.
+    {receiptNote.before} <bdi lang="ar" dir="rtl">{receiptNote.term}</bdi> {receiptNote.after}
   </figcaption>
 </figure>
 
@@ -72,52 +53,24 @@ const editions = [
     margin-inline: auto;
   }
 
-  .lp legend {
-    margin-block-end: var(--space-2);
-    font: 700 1.18rem/1.2 var(--marker);
-  }
-
-  .lp label {
-    display: inline-flex;
-    gap: .5em;
-    align-items: center;
-    min-block-size: 44px;
-    margin-inline-end: var(--space-1);
-    padding: .4em 1em;
-    border: 1px solid var(--ink-3);
-    border-radius: 7px 3px 6px 4px;
-    background: var(--sheet);
-    font: 400 1.16rem/1.2 var(--hand);
-    cursor: pointer;
-  }
-
-  .lp input:checked + label {
-    color: var(--paper);
-    background: var(--ink);
-    border-color: var(--ink);
-  }
-
-  .lp input:focus-visible + label {
-    outline: 3px solid var(--net);
-    outline-offset: 3px;
-  }
-
+  .lp legend { margin-bottom:.35rem; }
   #receipt-en:checked ~ .lp-stage [lang='ar-EG'],
   #receipt-ar:checked ~ .lp-stage [lang='en-US'] {
-    display: none;
+    visibility: hidden;
   }
 
   .lp-stage {
     display: grid;
     grid-template-columns: minmax(12rem, .65fr) minmax(0, 1.35fr);
+    grid-template-areas: "order receipt";
     margin-block: var(--space-4) var(--space-3);
-    border: var(--pen-edge);
-    border-radius: var(--drawn-corners);
-    background: var(--sheet);
+    border: 1px solid var(--edge);
+    background: var(--plate);
     overflow: hidden;
   }
 
   .lp-order {
+    grid-area: order;
     padding: clamp(1rem, 3vw, 2.5rem);
     align-self: center;
   }
@@ -129,7 +82,7 @@ const editions = [
     font-weight: 650;
   }
 
-  .lp-order h3 { font: 700 1.38rem/1.2 var(--marker); }
+  .lp-order h3 { font: 600 1.1rem/1.2 var(--font-body); }
   .lp-order dt { font-family: var(--hand); }
 
   .lp-order dl {
@@ -149,27 +102,30 @@ const editions = [
   }
 
   .lp-desk {
+    grid-area: receipt;
     display: grid;
     align-items: center;
     padding: clamp(1rem, 3vw, 2rem);
-    background: radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) .8px, transparent 1px) 0 0 / 10px 10px, var(--lavender);
+    background: repeating-linear-gradient(90deg,transparent 0 19px,var(--engraving) 19px 20px),var(--plate);
     border-inline-start: 1px solid var(--line);
   }
 
+  .reading-direction { display:block; color:var(--blue); width:min(100%,15rem); height:1.15rem; margin-block-end:.6rem; }
+  [dir="rtl"] .reading-direction { transform:scaleX(-1); }
   .lp-paper {
+    grid-area:1 / 1;
     min-width: 0;
     padding: clamp(1rem, 3vw, 2rem);
-    border: 1px solid var(--ink-3);
-    border-block-start: 5px solid var(--ink);
+    border: 1px solid var(--edge);
+    border-block-start:2px solid var(--etched);
     background: var(--paper);
-    box-shadow: 4px 5px color-mix(in srgb, var(--ink) 19%, transparent);
-    transform: rotate(-1deg);
+    box-shadow:0 5px 18px rgb(15 35 44 / .12);
     text-align: start;
   }
 
   .lp-item {
     margin-block-start: var(--space-3);
-    font-size: clamp(1.65rem, 3vw, 2.2rem);
+    font-size:clamp(1.45rem,2.5vw,1.95rem);
     font-weight: 800;
     line-height: 1.2;
   }
@@ -215,12 +171,17 @@ const editions = [
     font-size: var(--text-small);
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    #receipt-en:checked ~ .lp-stage [lang='en-US'],
+    #receipt-ar:checked ~ .lp-stage [lang='ar-EG'] { animation: register-receipt .48s cubic-bezier(.2,.7,.15,1); }
+    @keyframes register-receipt {
+      from { opacity:.45; translate: 0 .4rem; }
+      to { opacity:1; translate: 0 0; }
+    }
+  }
   @media (max-width: 42rem) {
-    .lp-stage { grid-template-columns: minmax(0, 1fr); }
-    .lp-order h3 { font: 700 1.38rem/1.2 var(--marker); }
-  .lp-order dt { font-family: var(--hand); }
-
-  .lp-order dl { grid-template-columns: 1fr 1fr; }
+    .lp-stage { grid-template-columns: minmax(0, 1fr); grid-template-areas:"receipt" "order"; }
+    .lp-order dl { grid-template-columns: 1fr 1fr; }
     .lp-desk { border-inline-start: 0; border-block-start: 1px solid var(--line); }
   }
 </style>
