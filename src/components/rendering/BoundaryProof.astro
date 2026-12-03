@@ -1,13 +1,41 @@
 ---
+import '../../styles/sim.css';
+
 const modules = [
-  { name: 'Show page', job: 'Arrange the page' },
-  { name: 'Show notes', job: 'Format the programme' },
-  { name: 'Seat picker', job: 'Remember the selected seat' },
+  {
+    id: 'page',
+    name: 'Show page',
+    job: 'Imports notes and picker',
+    ink: '#ecd293',
+    path: 'M3 5h34v28H3z M3 11h34 M8 8h1m3 0h1 M8 16h10v11H8z M23 16h9m-9 5h9m-9 5h6',
+  },
+  {
+    id: 'notes',
+    name: 'Show notes',
+    job: 'Imports formatter',
+    ink: '#c6d7c0',
+    path: 'M3 7q9-3 17 2 8-5 17-2v23q-9-3-17 2-8-5-17-2z M20 9v23 M7 13q5-1 9 1m-9 4q5-1 9 1m8-6q5-2 9-1m-9 6q5-2 9-1',
+  },
+  {
+    id: 'format',
+    name: 'Formatter',
+    job: 'Sets programme type',
+    ink: '#e1b8ac',
+    path: 'M4 4h32v30H4z M9 12V9h15v3 M16 9v16m-4 0h8 M23 19q8-5 8 1v6m0-6q-10 0-7 5 4 3 7-4',
+  },
+  {
+    id: 'picker',
+    name: 'Seat picker',
+    job: 'Handles seat taps',
+    ink: '#bfcbe2',
+    path: 'M9 22V11q0-4 4-4h14q4 0 4 4v11 M9 20h22v7H9z M5 17h4v10H5zm26 0h4v10h-4z M12 27v5m16-5v5 M15 14l3 3 7-7',
+  },
 ];
 ---
+
 <figure class="boundary">
-  <fieldset>
-    <legend>Which module gets <code>'use client'</code>?</legend>
+  <fieldset class="sx-ctl">
+    <legend>Where will you put <code>'use client'</code>?</legend>
     <div class="choices">
       <label class="sx-choice">
         <input type="radio" name="client-root" value="leaf" checked />
@@ -19,163 +47,215 @@ const modules = [
       </label>
     </div>
   </fieldset>
-  <div class="spread">
-    <div class="tree">
-      {modules.map(({ name, job }, i) => (
-        <div class="module">
-          <span class="file">{name}</span>
-          <span>{job}</span>
-          <b>
-            {i === 2 ? (
-              'Client'
-            ) : (
-              <>
-                <span class="leaf">Server</span>
-                <span class="root">Client</span>
-              </>
-            )}
-          </b>
-        </div>
-      ))}
-    </div>
-    <div class="manifest">
-      <h3>Browser delivery slip</h3>
-      <dl>
-        <dt>Component code</dt>
-        <dd class="leaf">Seat picker</dd>
-        <dd class="root">Show page + show notes + seat picker</dd>
-        <dt>First visit</dt>
-        <dd>
-          HTML to display the page. React data to reconstruct the tree. JavaScript for the client
-          modules.
-        </dd>
-      </dl>
+
+  <div class="packing-table" aria-hidden="true">
+    <div class="cases">
+      <div class="case server"></div>
+      <div class="case browser"></div>
+      <div class="case-head">
+        <h3>Server only</h3>
+        <span class="leaf">3 modules</span><span class="root">0 modules</span>
+      </div>
+      <div class="case-head browser-head">
+        <h3>Browser JS</h3>
+        <span class="leaf">1 module</span><span class="root">4 modules</span>
+      </div>
+
+      <div class="rack">
+        {modules.map((module, index) => (
+          <div class="shelf">
+            <div class="module" data-module={module.id} style={`--tag: ${module.ink}; --order: ${index}`}>
+              <svg viewBox="0 0 40 38" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+                <path d={module.path} />
+              </svg>
+              <div><b>{module.name}</b><small>{module.job}</small></div>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
-  <figcaption>
-    The page directly imports both children. Moving the boundary up pulls both imports into the client
-    bundle.
+
+  <figcaption class="manifest">
+    <p aria-live="polite" aria-atomic="true">
+      <span class="leaf"><strong>Only the seat picker ships as component code.</strong> The server runs the show page, notes and formatter.</span>
+      <span class="root"><strong>All four modules ship in browser JavaScript.</strong> The show page imports the notes and picker. The notes pull the formatter in with them.</span>
+    </p>
+    <p>Both versions can send the same HTML for the first visit, along with React data describing the tree. The cases count the four modules shown here.</p>
   </figcaption>
 </figure>
+
 <style>
   .boundary {
-    padding: clamp(1rem, 2.3vw, 1.8rem);
-    background: var(--sheet);
+    margin: 0;
+    overflow: hidden;
     border: 2px solid var(--ink);
     border-radius: var(--drawn-corners);
+    background: var(--sheet);
   }
-  fieldset {
-    border: 0;
-    margin: 0 0 1.2rem;
-    padding: 0;
+  .boundary fieldset {
+    padding: 1rem clamp(.8rem, 2vw, 1.6rem);
   }
   legend {
-    font-weight: 700;
+    float: left;
+    width: 100%;
+    margin-bottom: .45rem;
+    font-weight: 750;
   }
   .choices {
     display: flex;
-    gap: 1rem;
-    margin-top: 0.4rem;
+    clear: both;
+    flex-wrap: wrap;
+    gap: .9rem;
   }
   .sx-choice {
+    padding: .4rem .7rem .65rem;
     font-weight: 650;
-    padding: 0.4rem 0.6rem 0.6rem;
   }
-  .spread {
+  .packing-table {
+    --aisle: clamp(.65rem, 4vw, 4rem);
+    --inset: clamp(.35rem, 1.3vw, 1.1rem);
+    --case-ink: #302f3c;
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    padding: 2.4rem clamp(.5rem, 2.5vw, 2.1rem) 1.5rem;
+    background-color: #dacead;
+    background-image:
+      radial-gradient(ellipse at 50% 105%, #9d815b55, transparent 65%),
+      repeating-linear-gradient(93deg, transparent 0 6px, #715c4b18 7px, transparent 8px 12px);
+    border-block: 1.5px solid var(--ink);
+    color: var(--case-ink);
+  }
+  .cases {
     display: grid;
-    grid-template-columns: 1.2fr 1fr;
-    gap: clamp(1.3rem, 3vw, 3rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: var(--aisle);
+    position: relative;
+  }
+  .case {
+    position: relative;
+    grid-row: 1 / 3;
+    border: 2px solid var(--case-ink);
+    border-radius: 7px;
+    background: repeating-linear-gradient(135deg, #4a6765 0 4px, #44605f 4px 8px);
+    box-shadow: inset 0 0 0 3px #c0c7b6, inset 0 0 0 5px #494e4e, 2px 5px 0 #57483b55;
+  }
+  .server { grid-column: 1; }
+  .browser {
+    grid-column: 2;
+    background: repeating-linear-gradient(45deg, #444458 0 4px, #3f4052 4px 8px);
+  }
+  .case::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    left: calc(50% - 1.9rem);
+    width: 3.8rem;
+    height: .85rem;
+    border: 4px solid var(--case-ink);
+    border-bottom: 0;
+    border-radius: 7px 7px 0 0;
+    box-sizing: border-box;
+  }
+  .case::after {
+    content: '';
+    position: absolute;
+    inset: .4rem;
+    background: radial-gradient(circle, #d6d1b9 0 1.4px, #31303b 1.5px 2px, transparent 2.2px) 0 0 / 100% .5rem;
+    border-top: 1px solid #d3cbb673;
+    border-bottom: 1px solid #d3cbb673;
+    height: .4rem;
+    pointer-events: none;
+  }
+  .case-head {
+    grid-area: 1 / 1;
+    z-index: 1;
+    align-self: start;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: .3rem;
+    flex-wrap: wrap;
+    margin: 1.2rem var(--inset) .5rem;
+    padding: .5rem clamp(.35rem, 1vw, .8rem);
+    background: #eee2c6;
+    border: 1.5px solid;
+    border-radius: 2px;
+    box-shadow: 1px 2px 0 #25223078;
   }
-  .tree {
-    display: grid;
-    gap: 0.7rem;
+  .browser-head { grid-column: 2; }
+  .case-head h3 {
+    font: 700 clamp(1.1rem, 2.4vw, 1.8rem)/1.17 var(--marker);
+    margin: 0;
   }
-  .module {
+  .case-head span { font: 700 .78rem/1.2 var(--font-code); }
+  .rack {
+    grid-area: 2 / 1 / 3 / -1;
     position: relative;
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0 0.3rem;
-    align-items: center;
-    padding: 0.55rem 0.75rem;
-    border: 1.5px solid;
-    border-radius: 3px;
-    background: var(--mint);
+    gap: .45rem;
+    padding-bottom: 1.15rem;
   }
-  .module + .module {
-    margin-left: 2.3rem;
+  .shelf {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    padding-inline: var(--inset);
+    --slot-gap: calc(var(--aisle) + 2 * var(--inset));
   }
-  .module + .module::before {
-    position: absolute;
+  .shelf::before, .shelf::after {
     content: '';
-    width: 1.2rem;
-    height: calc(50% + 0.85rem);
-    bottom: 50%;
-    right: 100%;
-    border: solid var(--ink);
-    border-width: 0 0 2px 2px;
+    position: absolute;
+    inset-block: .15rem;
+    width: calc((100% - var(--aisle)) / 2 - 2 * var(--inset));
+    border: 1px dashed #dad7bf77;
+    border-radius: 2px;
+    background: #23243132;
   }
-  .module:last-child::before {
-    height: calc(150% + 1.8rem);
+  .shelf::before { left: var(--inset); }
+  .shelf::after { right: var(--inset); }
+  .module {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: clamp(.35rem, 1.2vw, 1rem);
+    min-width: 0;
+    width: calc((100% - var(--slot-gap)) / 2);
+    padding: .45rem clamp(.4rem, 1.2vw, 1rem);
+    border: 1.5px solid var(--case-ink);
+    border-radius: 3px 2px 2px 3px;
+    background: var(--tag);
+    color: #282936;
+    box-shadow: 2px 3px 0 #20212e99;
   }
-  .file {
-    grid-column: 1;
-    font: 700 1.25rem var(--marker);
-  }
-  .module > span:nth-child(2) {
-    font-size: 0.92rem;
-  }
-  .module b {
-    grid-column: 2;
-    grid-row: 1/3;
-    font: 600 0.78rem var(--font-code);
-    border: 1px solid;
-    border-radius: 3px;
-    padding: 0.2rem 0.4rem;
-  }
-  .module:last-child,
+  .module svg { flex: 0 0 auto; width: clamp(1.55rem, 4vw, 3rem); height: auto; }
+  .module b { display: block; font: 700 clamp(1.03rem, 2vw, 1.45rem)/1.15 var(--marker); }
+  .module small { display: block; margin-top: .1rem; font-size: .85rem; line-height: 1.23; }
+  .module[data-module='picker'],
   .boundary:has([value='root']:checked) .module {
-    background: var(--amber);
+    transform: translateX(calc(100% + var(--slot-gap)));
   }
-  .root,
-  .boundary:has([value='root']:checked) .leaf {
-    display: none;
-  }
-  .boundary:has([value='root']:checked) .root {
-    display: block;
-  }
-  .manifest {
-    padding: 1rem;
-    background: #f3e2c7;
-    color: #2b2839;
-    box-shadow: 3px 4px 0 var(--line);
-    border: 1px solid;
-    transform: rotate(1deg);
-    border-bottom: 4px double;
-  }
-  .manifest h3 {
-    font: 700 clamp(1.3rem, 2vw, 1.7rem) var(--marker);
-    border-bottom: 1px dashed;
-    margin-bottom: 0.5rem;
-  }
-  dt {
-    font: 700 0.83rem var(--font-code);
-    margin: 0.7rem 0 0.2rem;
-  }
-  dd {
-    margin: 0;
-    line-height: 1.4;
-  }
+  .root, .boundary:has([value='root']:checked) .leaf { display: none; }
+  .boundary:has([value='root']:checked) .root { display: inline; }
   figcaption {
-    margin-top: 1.25rem;
-    color: var(--ink-2);
+    padding: .85rem clamp(.8rem, 2vw, 1.6rem);
+    line-height: 1.5;
   }
-  @media (max-width: 43rem) {
-    .spread {
-      grid-template-columns: 1fr;
+  figcaption p + p { margin-top: .3rem; color: var(--ink-2); font-size: .94rem; }
+  @container (max-width: 28rem) {
+    .case-head { align-content: start; flex-direction: column; align-items: flex-start; }
+    .module { flex-direction: column; align-items: flex-start; gap: .12rem; }
+    .module svg { width: 1.55rem; }
+    .module small { font-size: .8rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .module {
+      transition: transform .68s cubic-bezier(.45,0,.18,1);
+      transition-delay: calc((2 - var(--order)) * 50ms);
     }
-    .module + .module {
-      margin-left: 1.5rem;
-    }
+    .boundary:has([value='root']:checked) .module { transition-delay: calc(var(--order) * 75ms); }
   }
 </style>
