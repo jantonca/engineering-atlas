@@ -1,129 +1,232 @@
 ---
-const choices = [
-  {
-    name: 'One application',
-    kind: 'One release',
-    parts: [{ label: 'Show listing', release: 12 }, { label: 'Seat picker', release: 12 }],
-    notes: 'The modules can have different owners. Both ship in the same tested release.',
-  },
-  {
-    name: 'Independent frontends',
-    kind: 'Two releases',
-    parts: [{ label: 'Listings team', release: 12 }, { label: 'Booking team', release: 8 }],
-    notes:
-      'The listing can stay on its current release as booking moves ahead. Their shared contract must still work.',
-  },
+import MoonPrint from './MoonPrint.astro';
+import '../../styles/sim.css';
+
+const scenarios = [
+  { id: 'together', label: 'Release together', result: 'One deployment',
+    detail: 'The listing and seat picker share release 12. A change to the seat picker sends both modules through the same release.' },
+  { id: 'apart', label: 'Ship the picker alone', result: 'Two deployments',
+    detail: 'The listing stays on release 12. It loads booking release 13 at runtime. Both teams must keep the shared show ID and booking inputs compatible.' },
+  { id: 'offline', label: 'Interrupt the remote', result: 'One missing module',
+    detail: 'On a fresh visit, the booking script fails to load. The listing can still show the poster and its own box office message because it handles that failure.' },
 ];
 ---
 <figure class="tickets">
-  {choices.map((choice, i) => (
-    <div class="edition">
-      <h3>{choice.name}</h3>
-      <div class:list={['roll', { split: i === 1 }]}>
-        {choice.parts.map((part) => (
-          <div class="ticket">
-            <span>Release {part.release}</span>
-            <b>{part.label}</b>
-            <i aria-hidden="true"></i>
-          </div>
-        ))}
-      </div>
-      <p>
-        <strong>{choice.kind}.</strong> {choice.notes}
-      </p>
+  <fieldset class="sx-ctl">
+    <legend>What happens to the listing when booking changes?</legend>
+    <div class="choices">
+      {scenarios.map(({ id, label }, index) => (
+        <label class="sx-choice">
+          <input type="radio" name="booking-release" value={id} checked={index === 0} />
+          <span>{label}</span>
+        </label>
+      ))}
     </div>
-  ))}
-  <figcaption>
-    The tear line marks a deployment boundary. Both designs can have separate code modules.
+  </fieldset>
+
+  <div class="worktop">
+    <div class="stock">
+      <div class="listing ticket">
+        <div class="ticket-head"><span>Show listing</span><b>R12</b></div>
+        <div class="print"><MoonPrint /></div>
+        <div class="show-title">Moon Tide</div>
+        <p>Harbour Theatre · Friday evening</p>
+      </div>
+      <div class="booking ticket">
+        <div class="ticket-head">
+          <span>Booking</span><b><span class="original">R12</span><span class="next">R13</span></b>
+        </div>
+        <div class="panel">
+          <div class="house">
+            <div class="stage">Stage</div>
+            <div class="rows" aria-hidden="true">
+              {[5, 7, 9].map(count => <div class="seat-row">{Array.from({ length: count }, () => <i></i>)}</div>)}
+            </div>
+            <strong>Seat picker</strong>
+          </div>
+          <div class="fallback">
+            <div class="shutter" aria-hidden="true"><i></i></div>
+            <strong>Seat map unavailable</strong>
+            <p>Please call the box office.</p>
+          </div>
+        </div>
+        <div class="imprint">
+          <span class="original">Part of listing release</span>
+          <span class="remote">Loaded from remote</span>
+          <span class="failed">Fallback from listing</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <figcaption aria-live="polite" aria-atomic="true">
+    {scenarios.map(({ id, result, detail }) => (
+      <div class="result" data-case={id}><strong>{result}</strong><p>{detail}</p></div>
+    ))}
   </figcaption>
 </figure>
+
 <style>
   .tickets {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(1rem, 2.4vw, 2rem);
-    background: var(--sheet);
+    margin: 0;
+    overflow: hidden;
     border: 2px solid var(--ink);
     border-radius: var(--drawn-corners);
-    padding: clamp(0.9rem, 2.3vw, 1.8rem);
+    background: var(--sheet);
+    color: var(--ink);
   }
-  h3 {
-    font: 700 1.55rem/1.2 var(--marker);
+  fieldset { padding: 1rem clamp(.8rem, 2vw, 1.5rem); }
+  legend { float: left; width: 100%; margin-bottom: .55rem; font-weight: 700; }
+  .choices { clear: both; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+  .sx-choice { display: block; padding: .35rem .3rem .6rem; font-weight: 650; }
+  .worktop {
+    padding: clamp(1.1rem, 4vw, 3.4rem) clamp(.85rem, 6vw, 5rem);
+    background: repeating-linear-gradient(135deg, transparent 0 5px, #ddd2ee0b 5px 6px), #302f3b;
+    border-block: 1px solid var(--ink);
+    container-type: inline-size;
   }
-  .roll {
-    display: flex;
-    margin: 1rem 0.1rem;
-    transform: rotate(-1.4deg);
-    filter: drop-shadow(2px 3px 0 #30293f44);
+  .stock {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: stretch;
+    max-width: 46rem;
+    margin: auto;
+    transform: rotate(-1deg);
+    filter: drop-shadow(1px 5px 2px #13121a85);
   }
   .ticket {
     position: relative;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(.7rem, 2.7cqw, 1.45rem);
+    color: #2a2938;
+    background-color: #f4e2b8;
+    background-image: repeating-linear-gradient(0deg, transparent 0 3px, #302a4110 3px 4px);
+    border-block: .34rem double #49434b;
+  }
+  .listing {
+    mask: radial-gradient(circle at left center, transparent 0 .44rem, #000 .48rem);
+    padding-left: clamp(1.1rem, 3.5cqw, 2rem);
+  }
+  .ticket-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .3rem;
+    padding-bottom: .55rem;
+    font: 700 clamp(.76rem, 2.2cqw, .95rem)/1.2 var(--font-code);
+  }
+  .ticket-head b { border: 1px solid currentColor; border-radius: 2px; padding: .12em .34em; }
+  .print {
+    flex: 1;
+    min-height: 5rem;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #302b40;
+    outline: 1px solid #625846;
+    outline-offset: 2px;
+  }
+  .print :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .show-title {
+    margin: .5rem 0 .1rem;
+    font: 700 clamp(1.7rem, 6.5cqw, 4.3rem)/.98 Georgia, serif;
+    letter-spacing: -.065em;
+    text-transform: uppercase;
+  }
+  .listing p, .imprint { font: 650 clamp(.76rem, 1.85cqw, .91rem)/1.35 var(--font-code); }
+  .booking {
+    border-left: 2px dashed #403d4e88;
+    transform-origin: 100% 18%;
+    mask: radial-gradient(circle at right center, transparent 0 .44rem, #000 .48rem);
+  }
+  .panel { display: grid; flex: 1; }
+  .house, .fallback {
     display: grid;
     align-content: center;
-    gap: 0.4rem;
-    width: 50%;
-    min-height: 7rem;
-    padding: 0.6rem clamp(0.5rem, 1.4vw, 1rem);
-    background: #d6c4e5;
-    color: #2c293b;
-    border-block: 4px double;
-    mask:
-      radial-gradient(circle at 0 50%, transparent 5px, #000 5.6px),
-      radial-gradient(circle at 100% 50%, transparent 5px, #000 5.6px);
-    mask-composite: intersect;
+    justify-items: center;
+    gap: .65rem;
+    padding: clamp(.65rem, 2cqw, 1.3rem) .2rem;
+    border: 1px solid #524a42;
   }
-  .ticket:first-child {
-    border-left: 2px solid;
+  .stage {
+    width: 74%;
+    text-align: center;
+    border-top: 3px double;
+    border-radius: 50%;
+    padding-top: .15em;
+    font: 650 .73rem/1.2 var(--font-code);
+    text-transform: uppercase;
+    letter-spacing: .12em;
   }
-  .ticket:last-child {
-    border-right: 2px solid;
+  .rows, .seat-row { display: flex; gap: clamp(2px, .65cqw, 5px); }
+  .rows { flex-direction: column; align-items: center; width: 92%; }
+  .seat-row { justify-content: center; }
+  .seat-row i {
+    width: clamp(.38rem, 1.7cqw, .94rem);
+    aspect-ratio: 1.15;
+    border: 1px solid #403e4a;
+    border-bottom-width: 3px;
+    border-radius: 40% 40% 18% 18%;
+    background: #aabeb1;
   }
-  .ticket span {
-    font: 600 0.8rem var(--font-code);
+  .panel strong { font: 700 clamp(1rem, 3.2cqw, 1.65rem)/1.08 Georgia, serif; text-align: center; }
+  .imprint { margin-top: .6rem; padding-top: .4rem; border-top: 1px solid; }
+  .fallback { background: #f5e9d4; text-align: center; }
+  .fallback p { font-size: clamp(.82rem, 1.9cqw, 1rem); line-height: 1.3; }
+  .shutter {
+    width: 72%;
+    height: 3.45rem;
+    display: grid;
+    align-items: end;
+    padding: 0 .5rem;
+    border: 3px double #514653;
+    border-bottom-width: .4rem;
+    background: repeating-linear-gradient(#d4b3a3 0 4px, #715b62 5px 6px);
   }
-  .ticket b {
-    font:
-      700 clamp(1.05rem, 1.9vw, 1.5rem)/1.1 Georgia,
-      serif;
+  .shutter i { justify-self: center; width: 32%; height: .4rem; background: #514653; }
+  .fallback, .next, .remote, .failed, .result { display: none; }
+
+  .tickets:has([value='together']:checked) [data-case='together'],
+  .tickets:has([value='apart']:checked) [data-case='apart'],
+  .tickets:has([value='offline']:checked) [data-case='offline'] { display: block; }
+
+  .tickets:has(:is([value='apart'], [value='offline']):checked) .booking {
+    transform: translateX(clamp(.55rem, 2.6cqw, 1.5rem)) rotate(2.2deg);
+    background-color: #eac29f;
   }
-  .ticket i {
-    width: 60%;
-    height: 0.6rem;
-    background: repeating-linear-gradient(
-      90deg,
-      #282539 0 2px,
-      transparent 2px 3px,
-      #282539 3px 4px,
-      transparent 4px 7px
-    );
-  }
-  .roll:not(.split) .ticket {
-    mask: none;
-  }
-  .split {
-    gap: 0.6rem;
-  }
-  .split .ticket {
-    background: #c1deca;
-    border-inline: 1px dashed;
-  }
-  .split .ticket:last-child {
-    transform: rotate(4deg);
-    background: #f1c299;
-  }
-  p,
-  figcaption {
-    line-height: 1.5;
-  }
-  figcaption {
-    grid-column: 1/-1;
-    border-top: 1px dashed var(--line);
-    padding-top: 0.7rem;
-    color: var(--ink-2);
-  }
-  @media (max-width: 48rem) {
-    .tickets {
-      grid-template-columns: 1fr;
+  .tickets:has(:is([value='apart'], [value='offline']):checked) .original,
+  .tickets:has([value='offline']:checked) .house { display: none; }
+  .tickets:has(:is([value='apart'], [value='offline']):checked) .next,
+  .tickets:has([value='apart']:checked) .remote,
+  .tickets:has([value='offline']:checked) .failed { display: inline; }
+  .tickets:has([value='offline']:checked) .fallback { display: grid; }
+
+  figcaption { padding: .85rem clamp(.8rem, 2vw, 1.5rem) 1rem; }
+  .result strong { font: 700 1.4rem/1.2 var(--marker); }
+  .result p { max-width: 76ch; margin-top: .2rem; }
+
+  @container (max-width: 22rem) {
+    .stock { grid-template-columns: 1fr; width: 90%; transform: rotate(-1deg); }
+    .listing { min-height: 12rem; }
+    .booking {
+      border-left: 0;
+      border-top: 2px dashed #403d4e88;
+      padding: .6rem .85rem;
+      transform-origin: 15% 0;
     }
+    .panel strong { font-size: 1.05rem; }
+    .house, .fallback { gap: .4rem; padding-block: .55rem; }
+    .tickets:has(:is([value='apart'], [value='offline']):checked) .booking {
+      transform: translateY(.5rem) rotate(1.5deg);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .booking { transition: transform .52s var(--ease-ink), background-color .44s ease; }
+    .next { transform-origin: center; }
+    .tickets:has([value='apart']:checked) .next { display: inline-block; animation: ink-stamp .5s ease-out; }
+    .fallback .shutter { transform-origin: top; animation: lower-shutter .35s ease-out; }
+    @keyframes ink-stamp { 0%, 28% { opacity: .15; transform: scale(1.4); } }
+    @keyframes lower-shutter { from { transform: scaleY(.22); } }
   }
 </style>
