@@ -1,0 +1,365 @@
+---
+import MoonPrint from './MoonPrint.astro';
+import '../../styles/sim.css';
+const routes = [
+  {
+    id: 'build',
+    label: 'Build time',
+    name: 'Static HTML',
+    steps: [
+      ['B', 'Server · before the visit', 'Build and save HTML'],
+      ['1', 'Network', 'CDN sends saved HTML'],
+      ['2', 'Browser', 'Paint the show'],
+    ],
+    first: 'The show is visible. The CDN served the last published copy.',
+    ready: 'The poster stays the same. Updating the show requires a new copy.',
+  },
+  {
+    id: 'request',
+    label: 'Request time',
+    name: 'Server rendering',
+    steps: [
+      ['1', 'Server', 'Read show and render'],
+      ['2', 'Network', 'Origin sends fresh HTML'],
+      ['3', 'Browser', 'Paint the show'],
+    ],
+    first: 'The show is visible. The visitor waited for the server to read the listing.',
+    ready: 'The poster stays the same. A later visit can receive a newer listing.',
+  },
+  {
+    id: 'client',
+    label: 'In the browser',
+    name: 'Client rendering',
+    steps: [
+      ['1', 'Server', 'Serve an app shell'],
+      ['2', 'Network', 'Shell → JS → show data'],
+      ['3', 'Browser', 'Run app and draw show'],
+    ],
+    first: 'Only the theatre shell is visible. The show still needs code and data.',
+    ready: 'The show appears once the app has loaded, fetched its data and updated the page.',
+  },
+];
+---
+<figure class="dispatch">
+  <fieldset class="route">
+    <legend>Where is the show rendered?</legend>
+    <div class="choices">
+      {routes.map((route, i) => (
+        <label class="sx-choice">
+          <input type="radio" name="render-place" value={route.id} checked={i === 0} />
+          <span>{route.label}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="bench">
+    <div class="trace">
+      <p class="slug">
+        Request trace <span>/shows/moon-tide</span>
+      </p>
+      {routes.map((route) => (
+        <div class="path" data-route={route.id}>
+          <h3>{route.name}</h3>
+          <ol>
+            {route.steps.map(([marker, lane, action]) => (
+              <li>
+                <span class="node" aria-hidden="true">
+                  {marker}
+                </span>
+                <span class="lane">{lane}</span>
+                <b>{action}</b>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
+    </div>
+    <div class="screen-side">
+      <fieldset class="phase">
+        <legend>Inspect the browser</legend>
+        <div class="switch">
+          <label>
+            <input type="radio" name="response-phase" value="html" checked />
+            <span>First HTML</span>
+          </label>
+          <label>
+            <input type="radio" name="response-phase" value="js" />
+            <span>After JS</span>
+          </label>
+        </div>
+      </fieldset>
+      <div class="screen">
+        <div class="chrome">Harbour Theatre</div>
+        <div class="visible-poster">
+          <MoonPrint />
+          <strong>Moon Tide</strong>
+        </div>
+        <div class="empty">
+          <i></i>
+          <b>Loading show…</b>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    {routes.map((route) => (
+      <span data-route={route.id}>
+        <span class="first">{route.first}</span>
+        <span class="ready">{route.ready}</span>
+      </span>
+    ))}
+  </figcaption>
+</figure>
+<style>
+  .dispatch {
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--sheet);
+    margin: 0;
+  }
+  fieldset {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+    margin: 0;
+  }
+  .route {
+    padding: 0.9rem clamp(0.8rem, 2vw, 1.5rem);
+  }
+  legend,
+  .slug,
+  .lane,
+  .chrome {
+    font: 650 0.8rem/1.4 var(--font-code);
+  }
+  .route legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.35rem;
+  }
+  .choices,
+  .switch {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    clear: both;
+  }
+  .sx-choice {
+    display: block;
+    padding: 0.3rem 0.6rem 0.55rem;
+    font-weight: 700;
+  }
+  .bench {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    background: #25283d;
+    color: #fff0d7;
+    background-image:
+      linear-gradient(#aaa5b012 1px, transparent 1px),
+      linear-gradient(90deg, #aaa5b012 1px, transparent 1px);
+    background-size: 17px 17px;
+  }
+  .trace,
+  .screen-side {
+    padding: clamp(1rem, 2.5vw, 2rem);
+    min-width: 0;
+  }
+  .slug {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.3rem;
+    flex-wrap: wrap;
+    color: #d8cbb6;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px dashed #a9a2aa;
+  }
+  .slug span {
+    color: #c0d7cd;
+  }
+  h3 {
+    font: 700 clamp(1.7rem, 3vw, 2.65rem)/1.2 var(--marker);
+    margin: 0.75rem 0;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    gap: 0 0.65rem;
+    position: relative;
+    padding-bottom: 1rem;
+  }
+  li:last-child {
+    padding: 0;
+  }
+  li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 1.5rem;
+    bottom: 0;
+    left: 0.86rem;
+    border-left: 2px dashed #a0bdb3;
+  }
+  .node {
+    grid-row: span 2;
+    border: 1px solid #b2c9bf;
+    background: #cde5cf;
+    color: #25283d;
+    width: 1.8rem;
+    height: 1.8rem;
+    border-radius: 50%;
+    text-align: center;
+    font: 700 1.15rem/1.8rem var(--marker);
+  }
+  .lane {
+    color: #d0c8b8;
+  }
+  li b {
+    font-size: clamp(1rem, 1.5vw, 1.2rem);
+  }
+  .screen-side {
+    border-left: 1px dashed #c2b2a9;
+    display: grid;
+    align-content: center;
+    gap: 0.85rem;
+  }
+  .switch {
+    margin-top: 0.35rem;
+    gap: 0;
+  }
+  .switch label {
+    position: relative;
+    border: 1px solid #d7d0bb;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  .switch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+  .switch label:has(:checked) {
+    background: #f1d493;
+    color: #28273c;
+  }
+  .switch label:has(:focus-visible) {
+    outline: 3px solid #a8deea;
+    outline-offset: 2px;
+    z-index: 1;
+  }
+  .screen {
+    background: #fff2d6;
+    color: #2c2a3d;
+    border: 2px solid #191624;
+    box-shadow: 4px 4px #121323;
+    overflow: hidden;
+    border-radius: 5px;
+    max-width: 23rem;
+    width: 100%;
+  }
+  .chrome {
+    background: #d5c5c4;
+    padding: 0.4rem 0.6rem;
+    border-bottom: 1px solid #383448;
+  }
+  .visible-poster,
+  .empty {
+    height: 8.7rem;
+  }
+  .visible-poster {
+    position: relative;
+  }
+  .visible-poster :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .visible-poster strong {
+    position: absolute;
+    bottom: 0.4rem;
+    left: 0.65rem;
+    font:
+      700 1.5rem Georgia,
+      serif;
+    background: #f7e9c4;
+    padding: 0 0.25em;
+  }
+  .empty {
+    display: none;
+    padding: 1rem;
+    align-content: center;
+    gap: 0.55rem;
+  }
+  .empty i {
+    width: 65%;
+    height: 0.85rem;
+    background: #c6b9a7;
+  }
+  figcaption {
+    padding: 0.8rem 1rem;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  [data-route],
+  .ready {
+    display: none;
+  }
+  .dispatch:has([value='build']:checked) [data-route='build'],
+  .dispatch:has([value='request']:checked) [data-route='request'],
+  .dispatch:has([value='client']:checked) [data-route='client'],
+  .dispatch:has([value='js']:checked) .ready {
+    display: block;
+  }
+  .dispatch:has([value='js']:checked) .first,
+  .dispatch:has([value='client']:checked):has([value='html']:checked)
+    .visible-poster {
+    display: none;
+  }
+  .dispatch:has([value='client']:checked):has([value='html']:checked) .empty {
+    display: grid;
+  }
+  @media (max-width: 45rem) {
+    .bench {
+      grid-template-columns: 1fr;
+    }
+    .screen-side {
+      border: 0;
+      border-top: 1px dashed #c2b2a9;
+    }
+    .screen {
+      max-width: none;
+    }
+    .sx-choice {
+      font-size: 0.94rem;
+    }
+  }
+
+  .switch label:has(:checked) span {
+    font-weight: 750;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .visible-poster {
+      animation: slide-print 0.3s ease-out;
+    }
+    @keyframes slide-print {
+      from {
+        transform: translateY(8%);
+        opacity: 0.55;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+  }
+</style>

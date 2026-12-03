@@ -14,6 +14,7 @@ const questions: Record<string, string> = {
   '01': 'Who gets the last lamp?',
   '02': 'Which tasks can you hand to an agent?',
   '03': 'Where do frontend bugs start?',
+  '04': 'When does the booking page take shape?',
 };
 ---
 
@@ -133,7 +134,7 @@ const questions: Record<string, string> = {
   .contents-head h2 span::before { inset: 55% 0 2%; background: light-dark(var(--aqua), #528093); opacity: .65; }
   .contents-head p { color: var(--ink-2); font: .92rem/1.4 var(--font-body); }
   .available, .planned ol { margin: 0; padding: 0; list-style: none; }
-  .available { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.7rem, 1.5vw, 1.4rem); }
+  .available { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.7rem, 1.5vw, 1.4rem); }
   .available li { --tab: #d5c4ed; --tilt: -3deg; min-width: 0; }
   .available li:nth-child(3n + 2) { --tab: #b4dfbe; --tilt: 2deg; }
   .available li:nth-child(3n) { --tab: #ffdc8b; --tilt: -1deg; }
@@ -165,6 +166,7 @@ const questions: Record<string, string> = {
   .planned small { color: var(--ink-2); font-size: .85em; }
   @media (max-width: 54rem) {
     .cover { gap: .65rem; padding-inline: var(--gutter); }
+    .available { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .available a { padding-inline: .7rem; }
   }
   @media (max-width: 43rem) {

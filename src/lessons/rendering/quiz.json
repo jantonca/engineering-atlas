@@ -1,0 +1,38 @@
+[
+  {
+    "n":"1", "href":"#first-response",
+    "question":"Which parts of a booking page could two strangers safely share?",
+    "points":["Separate public show information from the member’s booking.","Choose a refresh rule for the public copy.","Name the work that still happens for every member."],
+    "scenario":"A static show page is fast. Members now need to see their own seat when they visit. What would you change first?",
+    "options":["Rebuild the public page after each booking.","Keep the poster static and load the booking through an authenticated private request.","Include every seat assignment in the page so the browser can select one."],
+    "correct":1, "why":"The poster remains reusable. Only the private lookup depends on the visitor.","myth":"Hiding fields in the browser still sends those fields to the reader.",
+    "answer":"Resolve the member from the session on the server. Return only that member’s booking and keep it out of shared caches. Show a recoverable booking error if the lookup fails."
+  },
+  {
+    "n":"2", "href":"#component-boundary",
+    "question":"How could a new click handler make a show page send much more JavaScript?",
+    "points":["Trace direct and transitive client imports.","Keep the handler and state in the smallest suitable component.","Distinguish initial HTML from the client bundle."],
+    "scenario":"After adding a seat selector, the show-notes formatter appears in the browser bundle. The page imports the notes and picker. Where do you look?",
+    "options":["The cache lifetime on the show listing.","The Open Graph image dimensions.","The client directive on the parent page and its imports."],
+    "correct":2, "why":"A client entry point pulls its dependencies into the browser module graph.","myth":"Seeing content in the initial HTML does not tell you whether its code also ships.",
+    "answer":"Keep the page and formatter on the server if they need no client APIs. Move the interactive state into the picker, pass the display data it needs, then inspect the built bundle again."
+  },
+  {
+    "n":"3", "href":"#link-preview",
+    "question":"How would you diagnose a link that shares the wrong show?",
+    "points":["Fetch the public URL without a session.","Inspect the initial HTML, including its Open Graph tags.","Check the image URL and whether the preview service has a saved copy."],
+    "scenario":"Two shows have distinct URLs. Both open correctly but share as ‘Harbour Theatre’. What evidence do you collect first?",
+    "options":["The fetched HTML for each URL and the public image response.","A screenshot after the app finishes loading.","The number of URLs in the sitemap."],
+    "correct":0, "why":"A preview service may only read the fetched document. Compare what each URL actually returns.","myth":"A browser screenshot cannot show when the metadata arrived.",
+    "answer":"Give each public document the right show title, type, image and canonical share URL. If the fetched responses are already correct, investigate the preview service’s cache and access to the image."
+  },
+  {
+    "n":"4", "href":"#release-boundary",
+    "question":"What evidence would justify a separate deployment for booking?",
+    "points":["Identify the team and the changes it can release alone.","Define the contract with existing listings.","Explain what the visitor sees if the new release fails."],
+    "scenario":"Listings and booking have separate teams. Every price change still requires both teams to release on the same day. What should they examine first?",
+    "options":["Whether to load both frontends from the same CDN.","Whether the pricing contract can support independent changes.","Whether each team uses a different UI framework."],
+    "correct":1, "why":"A split buys independence only if either side can change while the other keeps working.","myth":"Separate build pipelines alone cannot remove a shared release dependency.",
+    "answer":"Find who owns the price rule, agree on a compatible response and test an older listing against a newer booking service. If the work still moves together, two modules in one deployment may be cheaper."
+  }
+]

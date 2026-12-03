@@ -4,7 +4,6 @@ const { number } = Astro.props;
 
 // At index size each planned topic uses a silhouette and one ink detail.
 const symbols: Record<string, [string, string, string]> = {
-  '04': ['M3 10 16 4l13 6-13 6z M3 16l13 6 13-6 M3 22l13 6 13-6', 'm8 10 8-3 6 3', '#cbb8ec'],
   '05': ['M5 8h17l-4-4m9 20H10l4 4 M4 17h7v7H4z M22 9h7v7h-7z', 'm24 22 3 2-3 3', '#a4dcd1'],
   '06': ['M23 10a11 11 0 1 1-14-1q7-5 14 1z M13 3h7v3h-7z', 'm16 19 6-6m-16 7h2m16 0h2', '#f7d57c'],
   '07': ['m8 3 13 1-1 4-2 1-1 15q-2 8-8 3-2-1-1-7l3-12-3-1z', 'm10 17 8 1m4 4 3 3 5-7', '#a5d6b6'],
@@ -68,6 +67,21 @@ const symbol = symbols[number];
       <circle cx="46" cy="37" r="10.2" fill="#d0e8df" stroke-width="1.4" />
       <path d="m37 41 5-1v-5h5v-4h4v5h4v6l-4 4-10 1z" fill="#a68dc4" stroke-width="1" />
       <path d="m57 17 3-4m2 9 6-2" stroke-width="1.4" />
+    </>
+  )}
+  {number === '04' && (
+    <>
+      <g transform="rotate(-9 32 32)">
+        <path d="M9 6h37v48H9z" fill="#f4deb1" />
+        <path d="M13 11h29v27H13z" fill="#343c54" />
+        <circle cx="32" cy="20" r="6" fill="#f4c97c" stroke-width="1" />
+        <path d="M13 32q7-1 10-8 6 6-2 10 10-2 13-5 2 3 8 3v6H13z" fill="#96cbb5" />
+        <path d="M16 43h24m-19 5h14" />
+      </g>
+      <g transform="rotate(9 51 40)">
+        <path d="M33 30h35v7q-6 3 0 6v7H33v-7q6-3 0-6z" fill="#edb08c"/>
+        <path d="M55 32v16" stroke-dasharray="2 3"/><path d="M39 36h11m-11 5h8m12-6v10m3-10v10" stroke-width="1.5"/>
+      </g>
     </>
   )}
 </svg>

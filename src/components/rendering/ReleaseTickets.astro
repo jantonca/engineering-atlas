@@ -1,0 +1,129 @@
+---
+const choices = [
+  {
+    name: 'One application',
+    kind: 'One release',
+    parts: [{ label: 'Show listing', release: 12 }, { label: 'Seat picker', release: 12 }],
+    notes: 'The modules can have different owners. Both ship in the same tested release.',
+  },
+  {
+    name: 'Independent frontends',
+    kind: 'Two releases',
+    parts: [{ label: 'Listings team', release: 12 }, { label: 'Booking team', release: 8 }],
+    notes:
+      'The listing can stay on its current release as booking moves ahead. Their shared contract must still work.',
+  },
+];
+---
+<figure class="tickets">
+  {choices.map((choice, i) => (
+    <div class="edition">
+      <h3>{choice.name}</h3>
+      <div class:list={['roll', { split: i === 1 }]}>
+        {choice.parts.map((part) => (
+          <div class="ticket">
+            <span>Release {part.release}</span>
+            <b>{part.label}</b>
+            <i aria-hidden="true"></i>
+          </div>
+        ))}
+      </div>
+      <p>
+        <strong>{choice.kind}.</strong> {choice.notes}
+      </p>
+    </div>
+  ))}
+  <figcaption>
+    The tear line marks a deployment boundary. Both designs can have separate code modules.
+  </figcaption>
+</figure>
+<style>
+  .tickets {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1rem, 2.4vw, 2rem);
+    background: var(--sheet);
+    border: 2px solid var(--ink);
+    border-radius: var(--drawn-corners);
+    padding: clamp(0.9rem, 2.3vw, 1.8rem);
+  }
+  h3 {
+    font: 700 1.55rem/1.2 var(--marker);
+  }
+  .roll {
+    display: flex;
+    margin: 1rem 0.1rem;
+    transform: rotate(-1.4deg);
+    filter: drop-shadow(2px 3px 0 #30293f44);
+  }
+  .ticket {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.4rem;
+    width: 50%;
+    min-height: 7rem;
+    padding: 0.6rem clamp(0.5rem, 1.4vw, 1rem);
+    background: #d6c4e5;
+    color: #2c293b;
+    border-block: 4px double;
+    mask:
+      radial-gradient(circle at 0 50%, transparent 5px, #000 5.6px),
+      radial-gradient(circle at 100% 50%, transparent 5px, #000 5.6px);
+    mask-composite: intersect;
+  }
+  .ticket:first-child {
+    border-left: 2px solid;
+  }
+  .ticket:last-child {
+    border-right: 2px solid;
+  }
+  .ticket span {
+    font: 600 0.8rem var(--font-code);
+  }
+  .ticket b {
+    font:
+      700 clamp(1.05rem, 1.9vw, 1.5rem)/1.1 Georgia,
+      serif;
+  }
+  .ticket i {
+    width: 60%;
+    height: 0.6rem;
+    background: repeating-linear-gradient(
+      90deg,
+      #282539 0 2px,
+      transparent 2px 3px,
+      #282539 3px 4px,
+      transparent 4px 7px
+    );
+  }
+  .roll:not(.split) .ticket {
+    mask: none;
+  }
+  .split {
+    gap: 0.6rem;
+  }
+  .split .ticket {
+    background: #c1deca;
+    border-inline: 1px dashed;
+  }
+  .split .ticket:last-child {
+    transform: rotate(4deg);
+    background: #f1c299;
+  }
+  p,
+  figcaption {
+    line-height: 1.5;
+  }
+  figcaption {
+    grid-column: 1/-1;
+    border-top: 1px dashed var(--line);
+    padding-top: 0.7rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 48rem) {
+    .tickets {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

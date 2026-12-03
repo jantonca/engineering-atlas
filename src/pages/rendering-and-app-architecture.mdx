@@ -1,0 +1,132 @@
+---
+layout: ../layouts/Guide.astro
+title: Rendering and app architecture
+description: Follow a theatre booking page from the first HTML response to a seat selection. Choose where each part runs and who can share it.
+lede: A show poster can reach every visitor from one saved copy. A booking belongs to one person. A seat picker needs to respond to every tap. Where should each part of the page come to life?
+number: '04'
+cover: { art: theatre }
+nav:
+  - { id: map, label: Map }
+  - { id: first-response, n: '1', label: First response }
+  - { id: component-boundary, n: '2', label: Components }
+  - { id: link-preview, n: '3', label: Link previews }
+  - { id: release-boundary, n: '4', label: Team boundaries }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import { Content as ReviewNotes } from '../lessons/rendering/review.md';
+import questions from '../lessons/rendering/quiz.json';
+import SceneIndex from '../components/rendering/SceneIndex.astro';
+import Chapter from '../components/Chapter.astro';
+import FirstResponse from '../components/rendering/FirstResponse.astro';
+import BoundaryProof from '../components/rendering/BoundaryProof.astro';
+import LinkProof from '../components/rendering/LinkProof.astro';
+import ReleaseTickets from '../components/rendering/ReleaseTickets.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+
+<section class="map-section" id="map" aria-labelledby="map-title">
+  <h2 id="map-title">Follow a booking from poster to seat</h2>
+  <p>Start with the first visit. Then follow the code that handles a tap, the link someone shares, and the teams that release the page.</p>
+  <SceneIndex />
+</section>
+
+<Chapter id="first-response" n="1" topic="The first response" question="When would you build HTML on the server instead of drawing the page in the browser?" title="Stop the visit at the first HTML.">
+  <Fragment slot="answer">
+    Imagine opening the show link on a train. If the title is in the HTML, you can read it as soon as the browser draws it. If the response is an empty shell, a slow script can keep the title off screen. Choose when to build that HTML by asking how long the answer stays true.
+  </Fragment>
+
+  <FirstResponse />
+
+  <Fragment slot="after">
+    ### Friday’s poster can be printed on Thursday
+
+    **Static generation** builds HTML ahead of a visit. A content delivery network (CDN) can serve the same file near many readers. If the theatre cancels the show, the old listing survives until you replace or invalidate every copy that matters. Publish the correction and check the public URL.
+
+    ### A member’s booking needs a lookup
+
+    **Server-side rendering (SSR)** builds HTML for a request. It can use the visitor’s session and the latest booking record. Reading that record adds server work and a possible wait. **Streaming** lets the public heading arrive while the booking panel waits. Keep a response containing private booking details out of shared caches. A static poster plus a separate private request is another workable design.
+
+    **Edge rendering** describes where that server runs. A nearby machine can answer quickly from local data. If it calls a distant booking database three times in sequence, those trips can erase the gain. Compare the whole path with rendering near the database. [Worker placement](https://developers.cloudflare.com/workers/configuration/placement/)
+
+    ### The box office has different needs
+
+    **Client-side rendering (CSR)** suits a signed-in clerk who spends hours moving between seat plans. Loading the app once can make later navigation cheap. The first visit still pays for the script and data. The trace assumes a cold visit, a warm CDN copy for static HTML, and a client app that fetches the show after startup. Preloading, streaming and cache hits change the sequence. [Rendering on the web](https://web.dev/articles/rendering-on-the-web) · [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
+  </Fragment>
+</Chapter>
+
+<Chapter id="component-boundary" n="2" topic="Component boundaries" question="What do React Server Components buy us, and what can go wrong?" title="Send the seat picker across.">
+  <Fragment slot="answer">
+    The show notes need a formatter. The seat picker needs click handlers and local state. A React Server Component can run the formatter on the server and send its rendered result. Only the picker and its client dependencies need to ship as component code.
+  </Fragment>
+
+  <BoundaryProof />
+
+  <Fragment slot="after">
+    ### Two outputs from one visit
+
+    A Server Component can run at build time or during a request. Its output describes a React tree, including references to Client Components and the props they need. A framework can also generate HTML from that tree for the first visit. On a later navigation, the framework can send updated React data to the running app.
+
+    **Hydration** connects client logic to existing HTML. A Client Component can contribute HTML on the server before its event handlers work in the browser. The initial client render must agree with the HTML. A seat chosen independently at random on each side can cause a mismatch.
+
+    ### What crosses the line
+
+    Place `'use client'` at the interactive entry point. The boundary follows imports. Server-rendered content can still be passed to a client wrapper as children. Props crossing the boundary must be serializable by React. Send the seat label and price the reader may see. Keep database access and private fields on the server. [React Server Components](https://react.dev/reference/rsc/server-components) · [Client module boundaries](https://react.dev/reference/rsc/use-client)
+
+    A tap can highlight B6 immediately. Confirming B6 requires the booking service to check availability again. A React **Action** can track the pending submission and surface failure. A **Server Function** is callable across the network. Check the session and seat on the server each time. If another buyer won the seat, show the rejection and refresh availability. [React 19 Actions](https://react.dev/blog/2024/12/05/react-19)
+
+    ### Another way to divide the page
+
+    In Astro, the poster can stay plain HTML while a **client island** hydrates the picker. Pick a hydration trigger that makes the picker ready when the visitor needs it. A **server island** can show a fallback for the booking panel while the browser fetches its separately rendered HTML. That choice needs a server adapter and another request. [Astro islands](https://docs.astro.build/en/concepts/islands/) · [Server islands](https://docs.astro.build/en/guides/server-islands/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="link-preview" n="3" topic="Search and previews" question="Why does the show look right in a browser but arrive as a generic link in a message?" title="Read the page before its scripts run.">
+  <Fragment slot="answer">
+    A browser can wait for code to fill in a title and poster. A preview service may read only the HTML it fetches. Put the public show’s identifying details in the first response so both readers can find them.
+  </Fragment>
+
+  <LinkProof />
+
+  <Fragment slot="after">
+    ### A search result has a different reader
+
+    Google can render JavaScript, but rendering is queued. Give the show a distinct URL, a descriptive title, a useful meta description and crawlable links. Return a real 404 for a missing show. The search engine decides what title and snippet to display. [Google’s JavaScript search guide](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
+
+    **Structured data** describes the public event in a machine-readable form. Keep its dates, venue and availability consistent with what people see. Valid markup makes a page eligible for supported rich results. A **sitemap** helps a crawler discover show URLs. Neither guarantees indexing or a particular result. For a broken share card, inspect the fetched HTML and the public image URL first. [Search structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) · [Sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) · [Open Graph](https://ogp.me/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="release-boundary" n="4" topic="Team boundaries" question="Would you split listings and booking into micro-frontends?" title="Find the change that needs its own release.">
+  <Fragment slot="answer">
+    Start with separate modules in one application. A micro-frontend earns its cost when a team needs to release a whole user journey independently. Ask for a recent change that waited on another team. Then ask whether independent deployment would actually have removed that wait.
+  </Fragment>
+
+  <ReleaseTickets />
+
+  <Fragment slot="after">
+    ### The booking team ships while a visitor is reading
+
+    A route boundary is often enough. The listing links to a separately deployed booking route with a stable show ID. The browser loads that route on navigation. Agree on sign-in, return URLs and who handles an expired booking.
+
+    If the picker must appear inside the listing, **Module Federation** can load a module from a separately built app at runtime. Now an older listing may meet a newer picker. Agree on compatible inputs, shared library versions, keyboard focus and failure behaviour. If the remote fails, keep the poster readable and offer a working booking route when one exists. Test those versions together before release. [webpack Module Federation](https://webpack.js.org/concepts/module-federation/)
+
+    ### When the split costs more than it saves
+
+    If a price change always needs edits to both halves, a runtime boundary adds coordination to every release. Keep the shared price rule with the booking service. Reconsider the split when teams can own and operate their parts independently. [Guide 01 on release decisions](/frontend-system-design/#release)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Explain one booking from start to finish.">
+  <Fragment slot="intro">For each part, name who builds it, who may see it, and what happens if the next request fails.</Fragment>
+  <ReviewNotes />
+</Review>
+
+<Quiz id="quiz" storageKey="rendering-and-app-architecture">
+  <Fragment slot="title">Make the call for the box office.</Fragment>
+  <Fragment slot="intro">Answer each question out loud. Then try the case and compare your reasoning.</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">The chapter references and tool notes were checked on 3 December 2026.</Fragment>
+</Quiz>

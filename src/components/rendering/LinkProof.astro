@@ -1,0 +1,148 @@
+---
+import MoonPrint from './MoonPrint.astro';
+---
+<figure class="proof">
+  <fieldset>
+    <legend>When are the show’s preview tags added?</legend>
+    <div class="switch">
+      <label class="sx-choice">
+        <input type="radio" name="preview-time" value="early" checked />
+        In the HTML
+      </label>
+      <label class="sx-choice">
+        <input type="radio" name="preview-time" value="late" />
+        After JavaScript
+      </label>
+    </div>
+  </fieldset>
+  <div class="proofs">
+    <div class="source">
+      <h3>Fetched document</h3>
+      <code>&lt;title&gt;Harbour Theatre&lt;/title&gt;</code>
+      <div class="early">
+        <code>og:title = "Moon Tide"</code>
+        <code>og:type = "website"</code>
+        <code>og:image = …/moon-tide.jpg</code>
+        <code>og:url = …/shows/moon-tide</code>
+      </div>
+      <p class="late">The app will insert the show tags when it runs.</p>
+    </div>
+    <div class="result">
+      <h3>Shared in a message</h3>
+      <div class="unfurl">
+        <div class="early">
+          <MoonPrint />
+          <b>Moon Tide</b>
+        </div>
+        <b class="late">Harbour Theatre</b>
+        <small>theatre.example/shows/moon-tide</small>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    This example reader uses Open Graph tags from the fetched HTML. If they are missing, it falls back
+    to the document title. Preview services differ and may cache the result.
+  </figcaption>
+</figure>
+<style>
+  .proof {
+    background: var(--sheet);
+    border: 2px solid var(--ink);
+    border-radius: var(--drawn-corners);
+    padding: clamp(0.9rem, 2.3vw, 1.8rem);
+  }
+  fieldset {
+    margin: 0 0 1.1rem;
+    padding: 0;
+    border: 0;
+  }
+  legend {
+    font-weight: 700;
+  }
+  .switch {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.4rem;
+  }
+  .sx-choice {
+    padding: 0.4rem 0.6rem 0.6rem;
+    font-weight: 650;
+  }
+  .proofs {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 1rem;
+  }
+  .source,
+  .result {
+    min-width: 0;
+    border-radius: 5px;
+    padding: 1rem;
+  }
+  .source {
+    background: #26283d;
+    color: #e2ecd4;
+  }
+  .result {
+    background: var(--lavender);
+  }
+  h3 {
+    margin-bottom: 0.8rem;
+    font: 700 1.35rem/1.2 var(--marker);
+  }
+  code {
+    display: block;
+    font: 500 clamp(0.83rem, 1.4vw, 1rem)/1.7 var(--font-code);
+    overflow-wrap: anywhere;
+  }
+  .source .early,
+  .source p {
+    border-top: 1px dashed #b0b8ae;
+    margin-top: 0.5em;
+    padding-top: 0.5em;
+  }
+  .unfurl {
+    max-width: 22rem;
+    background: var(--sheet);
+    border: 1.5px solid;
+    border-left: 5px solid;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .unfurl :global(svg) {
+    display: block;
+    width: 100%;
+    height: 5.4rem;
+  }
+  .unfurl b,
+  .unfurl small {
+    display: block;
+    margin: 0.4rem 0.65rem;
+  }
+  .unfurl b {
+    font:
+      700 1.35rem/1.2 Georgia,
+      serif;
+  }
+  .unfurl small {
+    font-size: 0.82rem;
+    overflow-wrap: anywhere;
+  }
+  .late,
+  .unfurl b.late,
+  .proof:has([value='late']:checked) .early {
+    display: none;
+  }
+  .proof:has([value='late']:checked) .late {
+    display: block;
+  }
+  figcaption {
+    margin-top: 1rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 43rem) {
+    .proofs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

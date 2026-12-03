@@ -1,0 +1,181 @@
+---
+const modules = [
+  { name: 'Show page', job: 'Arrange the page' },
+  { name: 'Show notes', job: 'Format the programme' },
+  { name: 'Seat picker', job: 'Remember the selected seat' },
+];
+---
+<figure class="boundary">
+  <fieldset>
+    <legend>Which module gets <code>'use client'</code>?</legend>
+    <div class="choices">
+      <label class="sx-choice">
+        <input type="radio" name="client-root" value="leaf" checked />
+        Seat picker
+      </label>
+      <label class="sx-choice">
+        <input type="radio" name="client-root" value="root" />
+        Show page
+      </label>
+    </div>
+  </fieldset>
+  <div class="spread">
+    <div class="tree">
+      {modules.map(({ name, job }, i) => (
+        <div class="module">
+          <span class="file">{name}</span>
+          <span>{job}</span>
+          <b>
+            {i === 2 ? (
+              'Client'
+            ) : (
+              <>
+                <span class="leaf">Server</span>
+                <span class="root">Client</span>
+              </>
+            )}
+          </b>
+        </div>
+      ))}
+    </div>
+    <div class="manifest">
+      <h3>Browser delivery slip</h3>
+      <dl>
+        <dt>Component code</dt>
+        <dd class="leaf">Seat picker</dd>
+        <dd class="root">Show page + show notes + seat picker</dd>
+        <dt>First visit</dt>
+        <dd>
+          HTML to display the page. React data to reconstruct the tree. JavaScript for the client
+          modules.
+        </dd>
+      </dl>
+    </div>
+  </div>
+  <figcaption>
+    The page directly imports both children. Moving the boundary up pulls both imports into the client
+    bundle.
+  </figcaption>
+</figure>
+<style>
+  .boundary {
+    padding: clamp(1rem, 2.3vw, 1.8rem);
+    background: var(--sheet);
+    border: 2px solid var(--ink);
+    border-radius: var(--drawn-corners);
+  }
+  fieldset {
+    border: 0;
+    margin: 0 0 1.2rem;
+    padding: 0;
+  }
+  legend {
+    font-weight: 700;
+  }
+  .choices {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.4rem;
+  }
+  .sx-choice {
+    font-weight: 650;
+    padding: 0.4rem 0.6rem 0.6rem;
+  }
+  .spread {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: clamp(1.3rem, 3vw, 3rem);
+    align-items: center;
+  }
+  .tree {
+    display: grid;
+    gap: 0.7rem;
+  }
+  .module {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 0.3rem;
+    align-items: center;
+    padding: 0.55rem 0.75rem;
+    border: 1.5px solid;
+    border-radius: 3px;
+    background: var(--mint);
+  }
+  .module + .module {
+    margin-left: 2.3rem;
+  }
+  .module + .module::before {
+    position: absolute;
+    content: '';
+    width: 1.2rem;
+    height: calc(50% + 0.85rem);
+    bottom: 50%;
+    right: 100%;
+    border: solid var(--ink);
+    border-width: 0 0 2px 2px;
+  }
+  .module:last-child::before {
+    height: calc(150% + 1.8rem);
+  }
+  .file {
+    grid-column: 1;
+    font: 700 1.25rem var(--marker);
+  }
+  .module > span:nth-child(2) {
+    font-size: 0.92rem;
+  }
+  .module b {
+    grid-column: 2;
+    grid-row: 1/3;
+    font: 600 0.78rem var(--font-code);
+    border: 1px solid;
+    border-radius: 3px;
+    padding: 0.2rem 0.4rem;
+  }
+  .module:last-child,
+  .boundary:has([value='root']:checked) .module {
+    background: var(--amber);
+  }
+  .root,
+  .boundary:has([value='root']:checked) .leaf {
+    display: none;
+  }
+  .boundary:has([value='root']:checked) .root {
+    display: block;
+  }
+  .manifest {
+    padding: 1rem;
+    background: #f3e2c7;
+    color: #2b2839;
+    box-shadow: 3px 4px 0 var(--line);
+    border: 1px solid;
+    transform: rotate(1deg);
+    border-bottom: 4px double;
+  }
+  .manifest h3 {
+    font: 700 clamp(1.3rem, 2vw, 1.7rem) var(--marker);
+    border-bottom: 1px dashed;
+    margin-bottom: 0.5rem;
+  }
+  dt {
+    font: 700 0.83rem var(--font-code);
+    margin: 0.7rem 0 0.2rem;
+  }
+  dd {
+    margin: 0;
+    line-height: 1.4;
+  }
+  figcaption {
+    margin-top: 1.25rem;
+    color: var(--ink-2);
+  }
+  @media (max-width: 43rem) {
+    .spread {
+      grid-template-columns: 1fr;
+    }
+    .module + .module {
+      margin-left: 1.5rem;
+    }
+  }
+</style>

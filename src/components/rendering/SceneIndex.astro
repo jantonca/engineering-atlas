@@ -1,0 +1,88 @@
+---
+const stops = [
+  ['first-response', 'First visit', 'When does the show appear?'],
+  ['component-boundary', 'Seat selection', 'Which code handles a tap?'],
+  ['link-preview', 'Shared link', 'What can a preview reader see?'],
+  ['release-boundary', 'Release day', 'Who can ship a change?'],
+];
+---
+<nav aria-label="Booking page chapters">
+  <ol>
+    {stops.map(([id, title, question], i) => (
+      <li>
+        <a href={'#' + id}>
+          <span>Chapter {i + 1} ↘</span>
+          <b>{title}</b>
+          <small>{question}</small>
+        </a>
+      </li>
+    ))}
+  </ol>
+</nav>
+<style>
+  ol {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0;
+    margin: 0;
+    border: 1.5px solid var(--ink);
+    border-radius: 5px;
+    box-shadow: 3px 4px var(--line);
+    background: var(--sheet);
+  }
+  li {
+    min-width: 0;
+  }
+  li + li {
+    border-left: 1px dashed var(--ink-3);
+  }
+  a {
+    display: grid;
+    gap: 0.35rem;
+    height: 100%;
+    padding: clamp(0.75rem, 1.6vw, 1.35rem);
+    text-decoration: none;
+    color: var(--ink);
+  }
+  a:hover b,
+  a:focus-visible b {
+    text-decoration: underline;
+  }
+  span {
+    font: 700 0.82rem var(--font-code);
+    color: var(--blue);
+  }
+  b {
+    font: 700 clamp(1.3rem, 2.1vw, 1.75rem)/1.25 var(--marker);
+  }
+  small {
+    font-size: 0.94rem;
+  }
+  @media (max-width: 52rem) {
+    ol {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    li:nth-child(3) {
+      border-left: 0;
+    }
+    li:nth-child(n + 3) {
+      border-top: 1px dashed var(--ink-3);
+    }
+  }
+  @media (max-width: 26rem) {
+    ol {
+      grid-template-columns: 1fr;
+    }
+    li + li {
+      border-left: 0;
+      border-top: 1px dashed var(--ink-3);
+    }
+    a {
+      gap: 0.2rem;
+    }
+    span {
+      font-size: 0.78rem;
+    }
+  }
+</style>
