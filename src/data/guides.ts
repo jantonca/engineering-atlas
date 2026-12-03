@@ -13,7 +13,7 @@ export const guides: Guide[] = [
   { number: '02', title: 'AI-assisted engineering', href: '/ai-assisted-engineering/', state: 'done' },
   { number: '03', title: 'Web platform foundations', href: '/web-platform-foundations/', state: 'done' },
   { number: '04', title: 'Rendering and app architecture', href: '/rendering-and-app-architecture/', state: 'done' },
-  { number: '05', title: 'State and real-time data', state: 'not-written' },
+  { number: '05', title: 'State and real-time data', href: '/state-and-real-time-data/', state: 'done' },
   { number: '06', title: 'Web performance', state: 'not-written' },
   { number: '07', title: 'Testing and quality', state: 'not-written' },
   { number: '08', title: 'Accessibility', state: 'not-written' },

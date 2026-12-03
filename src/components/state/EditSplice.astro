@@ -1,0 +1,226 @@
+---
+import '../../styles/sim.css';
+
+const producers = [
+  { booth: 'A', cue: 'Add “Final” at the start', track: 'Low Tide' },
+  { booth: 'B', cue: 'Add “at nine” at the end', track: 'Night Ferry' },
+];
+---
+
+<figure class="splice">
+  <div class="desk">
+    <div class="deck">
+      <p class="base"><b>Starting cue</b> “mic check” <span>·</span> <b>Next slot</b> empty</p>
+      <fieldset class="sx-ctl">
+        <legend>Whose changes arrive first?</legend>
+        <div class="reels">
+          {producers.map(({ booth, cue, track }, index) => (
+            <label class="sx-choice reel" data-booth={booth}>
+              <input type="radio" name="splice-order" value={booth} checked={index === 0} aria-label={`Process booth ${booth} first`} />
+              <svg viewBox="0 0 160 160" aria-hidden="true">
+                <circle cx="81" cy="82" r="75" fill="#202f31" />
+                <circle cx="79" cy="78" r="74" fill="#f2e8c9" stroke="#232d32" stroke-width="2.6" />
+                <circle cx="79" cy="78" r="69" fill="#28393a" />
+                {[65, 61, 57, 53, 49].map(r => <circle cx="79" cy="78" r={r} fill="none" stroke="#8b8071" stroke-width="1" />)}
+                <g class="flange" fill="var(--reel)">
+                  <circle cx="79" cy="78" r="71" fill="none" stroke="var(--reel)" stroke-width="3" />
+                  {[0, 120, 240].map(angle => (
+                    <g transform={`rotate(${angle} 79 78)`}>
+                      <path d="M58 66Q73 55 79 28L88 9Q107 9 124 24L116 32Q91 37 95 76Z" stroke="#293133" stroke-width="1.6" />
+                      <path d="M85 28l7-13 11 3" fill="none" stroke="#fff9dd" stroke-width="2" />
+                      <circle cx="87" cy="48" r="2.3" fill="#2c3839" />
+                    </g>
+                  ))}
+                </g>
+                <circle cx="79" cy="78" r="27" fill="var(--reel)" stroke="#263335" stroke-width="2" />
+                <circle cx="79" cy="78" r="21.5" fill="none" stroke="#243638" stroke-dasharray="3.5 3" />
+                <text x="79" y="89" text-anchor="middle">{booth}</text>
+              </svg>
+              <b class="selector"><i aria-hidden="true"></i>Booth {booth} first</b>
+              <span class="edit">{cue}</span>
+              <span class="edit">Claim <em>{track}</em></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+    <div class="readout" aria-live="polite" aria-atomic="true">
+      <div class="cue">
+        <h3>Shared cue</h3>
+        <p class="label">After the first edit</p>
+        <p class="strip intermediate"><span class="leader a-first">Final</span> mic check <span class="tail b-first">at nine</span></p>
+        <p class="label">After both edits</p>
+        <p class="strip"><span class="leader">Final</span> mic check <span class="tail">at nine</span></p>
+      </div>
+      <div class="slot">
+        <h3>Next track</h3>
+        <p class="label">After both claims</p>
+        <p class="stamp"><span class="a-first">Low Tide</span><span class="b-first">Night Ferry</span></p>
+        <p class="receipt"><span class="a-first">A gets the slot. B’s claim is rejected.</span><span class="b-first">B gets the slot. A’s claim is rejected.</span></p>
+      </div>
+    </div>
+  </div>
+  <figcaption>Both producers edit the same original cue. The shared text merges their inserts once both arrive. The server fills the slot only if it is still empty. It checks and writes in one operation.</figcaption>
+</figure>
+
+<style>
+  .splice {
+    --hardware: #d7cdb2;
+    --desk-ink: #263034;
+    --a: #a4dacb;
+    --b: #f1ad82;
+    margin: 0;
+    container-type: inline-size;
+  }
+  .desk {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+    border: 2px solid var(--ink);
+    border-radius: var(--drawn-corners);
+    overflow: hidden;
+    box-shadow: 3px 4px var(--line);
+  }
+  .deck {
+    position: relative;
+    padding: clamp(.85rem, 2.6vw, 2rem);
+    color: var(--desk-ink);
+    background:
+      radial-gradient(circle at center, #eff1d3 1px, #514e46 2px 3px, transparent 4px) 0 0/14px 14px no-repeat,
+      radial-gradient(circle at center, #eff1d3 1px, #514e46 2px 3px, transparent 4px) right top/14px 14px no-repeat,
+      repeating-linear-gradient(2deg, #50463108 0 1px, transparent 1px 4px), var(--hardware);
+    border-right: 2px solid var(--desk-ink);
+    box-shadow: inset 0 -5px 0 #8b826d, inset 0 3px #fcf6d9;
+  }
+  .base {
+    width: fit-content;
+    margin: .15rem auto 1rem;
+    padding: .35rem .65rem;
+    background: #fff0c7;
+    box-shadow: 1px 2px 0 #9a917b;
+    font: 450 .94rem/1.4 var(--font-body);
+    text-align: center;
+    transform: rotate(-1deg);
+  }
+  .base span { padding: 0 .35em; }
+  legend {
+    width: 100%;
+    padding: 0;
+    text-align: center;
+    font: 700 clamp(1.15rem, 2.2vw, 1.85rem)/1.2 var(--marker);
+  }
+  .reels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(.4rem, 2.1vw, 1.7rem);
+    margin: .35rem auto .5rem;
+    max-width: 33rem;
+  }
+  .reel, .reel:has(input:checked) { color: var(--desk-ink); }
+  .reel {
+    --reel: var(--a);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 .25rem;
+    gap: 0;
+    border-radius: 5px;
+  }
+  .reel[data-booth='B'] { --reel: var(--b); }
+  .reel::after { display: none; }
+  .reel:has(:focus-visible) { outline: 3px solid #00508b; outline-offset: 2px; }
+  .reel svg { width: min(100%, 12rem); margin: 0 auto; }
+  .reel text { font: 700 32px var(--marker); fill: var(--desk-ink); }
+  .flange { transform-origin: 79px 78px; transform: rotate(-42deg); }
+  .reel:has(:checked) .flange { transform: rotate(38deg); }
+  .selector {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: .4rem;
+    border: 1.5px solid;
+    padding: .3rem .48rem;
+    margin: .15rem 0 .5rem;
+    background: #f1ead8;
+    box-shadow: 1px 3px #696355;
+    border-radius: 3px;
+    font: 700 clamp(.82rem, 1.25vw, 1.03rem)/1.2 var(--font-body);
+  }
+  .selector i {
+    width: .7em;
+    height: .7em;
+    background: #f4efdc;
+    border: 1px solid;
+    border-radius: 50%;
+  }
+  .reel:has(:checked) .selector { background: var(--reel); box-shadow: inset 0 1.5px #565c5080; }
+  .reel:has(:checked) .selector i { background: var(--desk-ink); }
+  .edit { text-align: center; font: 500 clamp(.84rem, 1.2vw, 1rem)/1.4 var(--font-body); }
+  .edit em { font-style: normal; font-weight: 750; }
+  .readout {
+    display: grid;
+    align-content: center;
+    background: #2e4140;
+    color: #f8efd7;
+    padding: clamp(1rem, 2.3vw, 1.8rem);
+    gap: 1.15rem;
+    box-shadow: inset 0 3px #5b6a61;
+  }
+  .readout h3 { margin: 0; font: 700 clamp(1.25rem, 2vw, 1.75rem)/1.2 var(--marker); }
+  .label {
+    margin: .5rem 0 .3rem;
+    color: #e4e8d8;
+    font: 650 .78rem/1.3 var(--font-code);
+  }
+  .strip {
+    position: relative;
+    width: fit-content;
+    padding: .25rem .5rem;
+    color: var(--desk-ink);
+    background: #fff1ce;
+    box-shadow: 1px 2px #121f23;
+    font: 700 clamp(1.13rem, 2vw, 1.7rem)/1.5 var(--marker);
+    transform: rotate(-.75deg);
+  }
+  .strip.intermediate { font-size: 1.1rem; }
+  .leader, .tail {
+    padding: 0 .25em;
+    color: var(--desk-ink);
+    background: var(--a);
+    border-right: 1px dashed #5c6961;
+    box-decoration-break: clone;
+  }
+  .tail { border-right: 0; border-left: 1px dashed #5c6961; background: var(--b); }
+  .slot { border-top: 1px dashed #adb7a3; padding-top: .9rem; }
+  .stamp {
+    display: table;
+    padding: .12em .45em;
+    margin-bottom: .4rem;
+    color: #203d39;
+    background: var(--a);
+    border: 1px solid var(--desk-ink);
+    outline: 1px dashed var(--desk-ink);
+    outline-offset: -4px;
+    transform: rotate(1deg);
+    font: 700 clamp(1.2rem, 2.1vw, 1.85rem)/1.45 var(--marker);
+  }
+  .receipt { font: 500 .95rem/1.45 var(--font-body); }
+  figcaption { margin: .85rem 0 0; max-width: 78ch; color: var(--ink-2); font: 450 1rem/1.5 var(--font-body); }
+  .b-first, .splice:has([value='B']:checked) .a-first { display: none; }
+  .splice:has([value='B']:checked) .b-first { display: inline; }
+  .splice:has([value='B']:checked) .stamp { background: var(--b); }
+  @container (max-width: 46rem) {
+    .desk { grid-template-columns: minmax(0, 1fr); }
+    .deck { border-right: 0; border-bottom: 2px solid var(--desk-ink); }
+    .readout { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+    .slot { border-top: 0; padding-top: 0; border-left: 1px dashed #adb7a3; padding-left: 1rem; }
+  }
+  @container (max-width: 27rem) {
+    .readout { grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+    .slot { padding: .7rem 0 0; border-left: 0; border-top: 1px dashed #adb7a3; }
+    .base { margin-bottom: .8rem; }
+    .edit { font-size: .9rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .flange { transition: transform .7s cubic-bezier(.2,.7,.2,1); }
+  }
+</style>

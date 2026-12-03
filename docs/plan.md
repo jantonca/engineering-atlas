@@ -34,7 +34,7 @@ The numbers show the study order.
 | 2 | AI-Assisted Engineering | Done |
 | 3 | Web Platform Foundations | Done |
 | 4 | Rendering and App Architecture | Done |
-| 5 | State and Real-Time Data | Not started |
+| 5 | State and Real-Time Data | Done |
 | 6 | Web Performance | Not started |
 | 7 | Testing and Quality | Not started |
 | 8 | Accessibility | Not started |

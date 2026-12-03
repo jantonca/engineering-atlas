@@ -1,0 +1,47 @@
+[
+  {
+    "n": "1", "href": "#ownership", "question": "How would you divide the state of a producer’s desk?",
+    "points": ["Identify what a shared link should restore.", "Separate local controls and drafts from confirmed server data."],
+    "scenario": "A producer shares a link to Friday’s show. The listener should see Friday’s running order and keep their own headphone settings.",
+    "options": ["Serialise the entire desk into the URL.", "Put the show ID in the URL and fetch its order.", "Copy the producer’s store when the listener joins."],
+    "correct": 1, "why": "The URL identifies the shared view. The station supplies its contents. Headphone settings stay with the listener.",
+    "myth": "Sharing a view does not require sharing every control on the desk.",
+    "answer": "Start with who needs each value and how long it should survive. Use the show ID as part of the cache key. Keep private playback controls local to each desk."
+  },
+  {
+    "n": "2", "href": "#freshness", "question": "When can a fresh cache show the wrong track?",
+    "points": ["Freshness is a policy for reusing a copy.", "Order competing responses by a server revision."],
+    "scenario": "The desk receives an event for slot version 19. An earlier request finishes a moment later with version 18.",
+    "options": ["Install the last arrival.", "Empty the producer’s draft.", "Keep the confirmed version 19."],
+    "correct": 2, "why": "These revisions refer to the same slot. Version 18 predates the change already on screen.",
+    "myth": "Using arrival time as the version can put an older slot back on screen.",
+    "answer": "Check the scope and revision before installing the response. A freshness timer says how long the client can reuse a result. It gives no guarantee about other writers."
+  },
+  {
+    "n": "3", "href": "#live", "question": "How should a listener recover a gap in a live feed?",
+    "points": ["Resume after the last applied event if history exists.", "Use a snapshot and matching cursor if that history expired."],
+    "scenario": "The booth last saw event 41. The server now retains only events 60 onward. Each event changes one part of the schedule.",
+    "options": ["Read a current snapshot and resume from its cursor.", "Apply event 60 directly to the old schedule.", "Open a WebSocket and keep the old schedule."],
+    "correct": 0, "why": "A coherent snapshot includes the effects of the missing edits. Its cursor identifies the next changes to apply.",
+    "myth": "Reopening a connection says nothing about the messages missed while it was down.",
+    "answer": "For a mostly one-way feed, SSE with replay can work well. Here the retained history is too short. Replace the stale base and resume at the snapshot boundary."
+  },
+  {
+    "n": "4", "href": "#concurrent", "question": "Why can the shared cue merge while the slot needs a decision?",
+    "points": ["Name the rule that combines the text edits.", "Name the rule that permits just one confirmed claim."],
+    "scenario": "Both booths have an empty slot on screen. Each requests it before receiving the other booth’s update.",
+    "options": ["Prefer the producer whose laptop clock is earlier.", "Check and fill the open slot in one server operation.", "Merge both track names into the slot."],
+    "correct": 1, "why": "The server can accept one eligible claim and reject the other. Both clients then reconcile to the same receipt.",
+    "myth": "Replicas can converge on a result that breaks a product rule.",
+    "answer": "Independent cue inserts can both survive. A single broadcast slot has an exclusivity rule. Enforce it where the write commits and explain the losing claim to its producer."
+  },
+  {
+    "n": "5", "href": "#reconnect", "question": "What should survive a rejected optimistic update?",
+    "points": ["Identify the rejected operation and fetch or use the confirmed slot.", "Preserve unrelated pending edits and recoverable drafts."],
+    "scenario": "Your slot claim fails after reconnect. You also have a newer, unsent spelling correction for a different cue.",
+    "options": ["Restore the entire previous desk snapshot.", "Retry the claim under a new ID until it wins.", "Remove the failed claim and keep the spelling edit pending."],
+    "correct": 2, "why": "Only the claim failed. Show the station’s current slot and keep the independent correction in the outbox.",
+    "myth": "A whole-screen rollback can erase work created after the failed write.",
+    "answer": "Match the response to its operation ID. Update the confirmed base, reapply valid pending changes and tell the producer which claim was rejected. A lost reply requires checking the original operation’s outcome."
+  }
+]

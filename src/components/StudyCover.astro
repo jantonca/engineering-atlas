@@ -1,4 +1,5 @@
 ---
+import StudioCover from './state/StudioCover.astro';
 import TheatrePlate from './rendering/TheatrePlate.astro';
 import RefundSketch from './ai-assisted/RefundSketch.astro';
 import FrameSketch from './web-platform/FrameSketch.astro';
@@ -17,23 +18,22 @@ interface Props {
   title: string;
   number: string;
   lede: string;
-  example?: Example | { art: 'theatre' };
+  example?: Example | { art: 'theatre' } | { art: 'studio'; highlight: string };
 }
 
 const { title, number, lede, example } = Astro.props;
-const words = title.split(' ');
-const subject = words.pop();
-const Sketch = ({ refund: RefundSketch, frame: FrameSketch, storefront: StorefrontSketch })[example && example.art !== 'theatre' ? example.art : 'frame'];
+const subject = example?.art === 'studio' ? example.highlight : title.split(' ').at(-1)!;
+const Sketch = ({ refund: RefundSketch, frame: FrameSketch, storefront: StorefrontSketch })[example && 'steps' in example ? example.art : 'frame'];
 ---
 
-<header class:list={['study-cover', { 'browser-cover': example?.art === 'frame' }]} id="top">
+<header class:list={['study-cover', { 'browser-cover': example?.art === 'frame', 'studio-cover': example?.art === 'studio' }]} id="top">
   <div class="cover-title">
     <p class="folio">Engineering notes <span>·</span> Guide <b style={`view-transition-name: guide-${number}`}>{number}</b></p>
-    <h1>{words.join(' ')} <mark>{subject}</mark></h1>
+    <h1>{title.slice(0, -subject.length).trimEnd()} <mark>{subject}</mark></h1>
     <p class="lede">{lede}</p>
     <div class="jumps"><a href="#map">Chapter map ↓</a><a href="#review">Quick review ↓</a></div>
   </div>
-  {example?.art === 'theatre' ? <TheatrePlate /> : example && (
+  {example?.art === 'studio' ? <StudioCover /> : example?.art === 'theatre' ? <TheatrePlate /> : example && 'steps' in example && (
     <figure class="example">
       <figcaption>{example.question}</figcaption>
       <ol>
@@ -59,6 +59,7 @@ const Sketch = ({ refund: RefundSketch, frame: FrameSketch, storefront: Storefro
     gap: clamp(1.4rem, 3vw, 2.7rem);
     padding: clamp(1.55rem, 3.6vw, 3rem) var(--gutter);
   }
+  .studio-cover { --swash: #a7d5bf; }
   .browser-cover { --swash: #a5dfe9; }
   .folio {
     display: flex;

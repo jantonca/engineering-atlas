@@ -17,7 +17,7 @@ nav:
 
 import { Content as ReviewNotes } from '../lessons/rendering/review.md';
 import questions from '../lessons/rendering/quiz.json';
-import SceneIndex from '../components/rendering/SceneIndex.astro';
+import SceneIndex from '../components/SceneIndex.astro';
 import Chapter from '../components/Chapter.astro';
 import FirstResponse from '../components/rendering/FirstResponse.astro';
 import BoundaryProof from '../components/rendering/BoundaryProof.astro';
@@ -30,7 +30,12 @@ import QuizItem from '../components/QuizItem.astro';
 <section class="map-section" id="map" aria-labelledby="map-title">
   <h2 id="map-title">Follow a booking from poster to seat</h2>
   <p>Start with the first visit. Then follow the code that handles a tap, the link someone shares, and the teams that release the page.</p>
-  <SceneIndex />
+  <SceneIndex label="Booking page chapters" stops={[
+    ['first-response', 'First visit', 'When does the show appear?'],
+    ['component-boundary', 'Seat selection', 'Which code handles a tap?'],
+    ['link-preview', 'Shared link', 'What can a preview reader see?'],
+    ['release-boundary', 'Release day', 'Who can ship a change?'],
+  ]} />
 </section>
 
 <Chapter id="first-response" n="1" topic="The first response" question="When would you build HTML on the server instead of drawing the page in the browser?" title="Watch the first response arrive.">

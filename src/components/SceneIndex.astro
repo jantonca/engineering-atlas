@@ -1,12 +1,8 @@
 ---
-const stops = [
-  ['first-response', 'First visit', 'When does the show appear?'],
-  ['component-boundary', 'Seat selection', 'Which code handles a tap?'],
-  ['link-preview', 'Shared link', 'What can a preview reader see?'],
-  ['release-boundary', 'Release day', 'Who can ship a change?'],
-];
+interface Props { label: string; stops: [id: string, title: string, question: string][] }
+const { label, stops } = Astro.props;
 ---
-<nav aria-label="Booking page chapters">
+<nav aria-label={label}>
   <ol>
     {stops.map(([id, title, question], i) => (
       <li>
@@ -23,7 +19,7 @@ const stops = [
   ol {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
     padding: 0;
     margin: 0;
     border: 1.5px solid var(--ink);
@@ -63,7 +59,7 @@ const stops = [
     ol {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    li:nth-child(3) {
+    li:nth-child(odd) {
       border-left: 0;
     }
     li:nth-child(n + 3) {

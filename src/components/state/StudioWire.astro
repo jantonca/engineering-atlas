@@ -1,0 +1,336 @@
+---
+import '../../styles/sim.css';
+
+const transports = [
+  {
+    id: 'poll', name: 'Polling', arrival: 8.4,
+    route: 'Booth → server → booth',
+    exchange: 'The booth asks every 8 seconds. The next request leaves at 8 s. The reply arrives at 8.4 s.',
+    edit: 'Send edits in a separate HTTP request.',
+  },
+  {
+    id: 'sse', name: 'SSE', arrival: 3.2,
+    route: 'Server → booth',
+    exchange: 'The booth already has an event stream open. The server sends the new title at 3 s. It arrives at 3.2 s.',
+    edit: 'The stream runs one way. Send edits in a separate HTTP request.',
+  },
+  {
+    id: 'socket', name: 'WebSocket', arrival: 3.2,
+    route: 'Server ⇄ booth',
+    exchange: 'The socket is open. The server sends the new title at 3 s. It arrives at 3.2 s.',
+    edit: 'The booth can send edits back over the same socket.',
+  },
+];
+const beforeTrack = 'Low Tide';
+const afterTrack = 'Night Ferry';
+const channels = [
+  { name: 'Studio server', switches: [{ arrival: 3, id: '' }] },
+  { name: 'Booth browser', switches: transports },
+];
+const start = 4;
+---
+
+<studio-wire data-before={beforeTrack} data-after={afterTrack}>
+  <figure class="wire">
+    <div class="face">
+      <header class="face-head">
+        <div>
+          <h3>Signal monitor</h3>
+          <p>Running order <span aria-hidden="true">/</span> next track</p>
+        </div>
+        <fieldset class="sx-ctl">
+          <legend class="visually-hidden">Connection to the booth</legend>
+          {transports.map(({ id, name }, index) => (
+            <label class="sx-choice switch">
+              <input type="radio" name="studio-transport" value={id} checked={index === 0} />
+              {name}
+            </label>
+          ))}
+        </fieldset>
+      </header>
+
+      <div class="glass">
+        <div class="stamp"><span class="lamp" aria-hidden="true"></span> Time at cursor <b data-clock>{start.toFixed(1)} s</b></div>
+        <div class="comparison">
+          {transports.map(({ id, arrival }) => <span data-mode={id} data-initial data-match={arrival <= start || undefined}>{arrival <= start ? 'Copies agree' : 'Booth is behind'}</span>)}
+          <span data-comparison hidden></span>
+        </div>
+        <div class="traces">
+          {channels.map(({ name, switches }, i) => (
+            <section class:list={['channel', { booth: i === 1 }]} aria-label={name}>
+              <div class="readout">
+                <h4>{name}</h4>
+                {switches.map(({ id, arrival }) => (
+                  <span data-mode={id} data-arrival={arrival}>{start >= arrival ? afterTrack : beforeTrack}</span>
+                ))}
+              </div>
+              <div class="trace" aria-hidden="true">
+                {switches.map(({ id, arrival }) => (
+                  <div class="signal" data-mode={id} style={`--change: ${arrival * 10}%`}>
+                    <i class="before"></i><i class="edge"></i><i class="after"></i>
+                    <b class="flag">{arrival} s</b>
+                  </div>
+                ))}
+                <div class="future"></div><div class="cursor"><i></i></div>
+              </div>
+            </section>
+          ))}
+        </div>
+        <div class="axis" aria-hidden="true"><span>0 s</span><span>5 s</span><span>10 s</span></div>
+      </div>
+      <div class="playback" hidden>
+        <button type="button" class="sx-btn replay">Replay the trace</button>
+        <label class="scrub">
+        <span>Move the cursor</span>
+        <input type="range" min="0" max="10" step="0.2" value={start} />
+        </label>
+      </div>
+    </div>
+
+    <figcaption>
+      {transports.map(({ id, route, exchange, edit }) => (
+        <div class="route" data-mode={id}>
+          <strong>{route}</strong>
+          <p>{exchange} {edit}</p>
+        </div>
+      ))}
+      <p class="assumption">Both copies start with <em>Low Tide</em>. The studio switches to <em>Night Ferry</em> at 3 s. Each trip takes 0.2 s in this example.</p>
+    </figcaption>
+  </figure>
+</studio-wire>
+
+<script>
+  import { play } from '../../scripts/sim';
+
+  for (const wire of document.querySelectorAll<HTMLElement>('studio-wire')) {
+    const slider = wire.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const button = wire.querySelector<HTMLButtonElement>('.replay')!;
+    const clock = wire.querySelector<HTMLElement>('[data-clock]')!;
+    const comparison = wire.querySelector<HTMLElement>('[data-comparison]')!;
+    const readings = [...wire.querySelectorAll<HTMLElement>('[data-arrival]')];
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const end = Number(slider.max);
+    let stop: (() => void) | undefined;
+    let resume = false;
+    let cursor = slider.valueAsNumber;
+
+    const mode = () => wire.querySelector<HTMLInputElement>('input[type="radio"]:checked')!.value;
+    function render(time: number) {
+      cursor = time;
+      const transport = mode();
+      wire.style.setProperty('--cursor', `${time / end * 100}%`);
+      const step = Number(slider.step);
+      const tick = Math.floor(time / step + 1e-8) * step;
+      slider.value = String(tick);
+      const stamp = `${tick.toFixed(1)} s`;
+      if (clock.textContent !== stamp) clock.textContent = stamp;
+      const current = [];
+      for (const reading of readings) {
+        const changed = tick + 1e-8 >= Number(reading.dataset.arrival);
+        const track = changed ? wire.dataset.after! : wire.dataset.before!;
+        if (reading.textContent !== track) reading.textContent = track;
+        if (!reading.dataset.mode || reading.dataset.mode === transport) {
+          reading.closest('.channel')!.classList.toggle('changed', changed);
+          current.push(track);
+        }
+      }
+      const sameTrack = current[0] === current[1];
+      const status = sameTrack ? 'Copies agree' : 'Booth is behind';
+      if (comparison.textContent !== status) comparison.textContent = status;
+      comparison.toggleAttribute('data-match', sameTrack);
+      slider.setAttribute('aria-valuetext', `${stamp}. Studio server: ${current[0]}. Booth browser: ${current[1]}.`);
+    }
+
+    function pause(canResume: boolean) {
+      stop?.();
+      stop = undefined;
+      resume = canResume && slider.valueAsNumber < end;
+      button.textContent = motion.matches
+        ? (slider.valueAsNumber === end ? 'Back to start' : 'Next signal change')
+        : (resume ? 'Resume trace' : 'Replay the trace');
+    }
+
+    button.addEventListener('click', () => {
+      if (motion.matches) {
+        const times = readings.filter(r => !r.dataset.mode || r.dataset.mode === mode())
+          .map(r => Number(r.dataset.arrival));
+        render([...times, end].find(t => t > slider.valueAsNumber) ?? 0);
+        pause(false);
+        return;
+      }
+      if (stop) {
+        pause(true);
+        return;
+      }
+      const from = resume ? cursor : 0;
+      render(from);
+      button.textContent = 'Pause trace';
+      stop = play((end - from) * 1000, .65, ms => render(from + ms / 1000), () => pause(false));
+    });
+    slider.addEventListener('input', () => { render(slider.valueAsNumber); pause(true); });
+    wire.querySelector('fieldset')!.addEventListener('input', () => {
+      render(cursor);
+      pause(false);
+    });
+    motion.addEventListener('change', () => pause(false));
+    window.addEventListener('pagehide', () => pause(false));
+    wire.querySelector<HTMLElement>('.playback')!.hidden = false;
+    wire.querySelectorAll('[data-initial]').forEach(label => label.remove());
+    comparison.hidden = false;
+    render(slider.valueAsNumber);
+    pause(false);
+  }
+</script>
+
+<style>
+  studio-wire {
+    display: block;
+    --steel: light-dark(#acc9bb, #738e83);
+    --chassis-ink: #223329;
+    --cursor: 40%;
+  }
+  .wire { margin: 0; }
+  .face {
+    position: relative;
+    padding: clamp(1rem, 2.8vw, 2rem);
+    border: 2px solid #2a3530;
+    border-radius: 15px 12px 18px 11px;
+    color: var(--chassis-ink);
+    background:
+      linear-gradient(135deg, #ffffff30, transparent 45%, #1e30261a),
+      var(--steel);
+    box-shadow: inset 0 2px 0 #ffffff7a, inset 0 -4px 0 #1e30263b, 3px 5px 0 var(--line);
+  }
+  /* The two slotted screws belong to the instrument face. */
+  .face::before, .face::after {
+    content: '';
+    position: absolute;
+    width: .5rem;
+    height: .5rem;
+    border: 1px solid #45584e;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #bdd1c4 40%, #43564b 42% 57%, #bdd1c4 59%);
+  }
+  .face::before { left: .38rem; top: .38rem; }
+  .face::after { right: .4rem; bottom: .5rem; }
+  .face-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .6rem 1.5rem;
+    align-items: center;
+    margin-bottom: .85rem;
+  }
+  h3 { margin: 0; font: 700 clamp(1.6rem, 3.1vw, 2.5rem)/1.1 var(--marker); }
+  .face-head p { font: 650 .8rem/1.35 var(--font-code); }
+  .face-head p span { padding-inline: .2em; }
+  .sx-ctl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .22rem;
+    margin: 0;
+    padding: .28rem;
+    border: 1.5px solid var(--chassis-ink);
+    border-radius: 6px;
+    background: #43574e;
+  }
+  .switch {
+    min-height: 44px;
+    align-items: center;
+    padding: .35rem clamp(.4rem, 1.3vw, 1rem);
+    color: #25362d;
+    background: #e4e7d8;
+    border-radius: 3px;
+    box-shadow: inset 0 -3px 0 #b4b5a8;
+    font: 700 .91rem/1 var(--font-body);
+  }
+  .switch::after { display: none; }
+  .switch:has(input:checked) { color: #312b23; background: #ffbc86; box-shadow: inset 0 2px 0 #aa7548; }
+  .switch:has(input:checked)::before { content: '●'; font-size: .62rem; }
+  .switch { display: flex; gap: .35rem; }
+  .switch:has(input:focus-visible) { outline: 3px solid white; outline-offset: 2px; }
+  .glass {
+    padding: clamp(.7rem, 1.75vw, 1.4rem);
+    color: #f2f2d9;
+    background: linear-gradient(130deg, #263a34, #182820 70%);
+    border: 4px solid #35433c;
+    border-radius: 7px;
+    box-shadow: 0 1px 0 #dfead6, inset 1px 2px 5px #101c18;
+    font-family: var(--font-code);
+  }
+  .stamp { display: flex; align-items: center; gap: .5rem; font-size: .85rem; }
+  .stamp b { margin-left: auto; color: #f6cf87; font-variant-numeric: tabular-nums; }
+  .lamp { width: .55rem; height: .55rem; border-radius: 50%; background: #f1cf83; box-shadow: 0 0 .4rem #ebc2676b; }
+  .comparison { margin-top: .7rem; }
+  .comparison { width: fit-content; }
+  .comparison span { display: inline-block; background: #ffd4a2; color: #332d25; padding: .15rem .5rem; border: 1px dashed; border-radius: 3px; font: 650 .85rem var(--font-code); }
+  .comparison span[data-match] { background: #bfe4c7; border-style: solid; }
+  .traces { margin: .8rem 0 0; }
+  .channel { --phosphor: #aee7b6; }
+  .channel + .channel { margin-top: .75rem; }
+  .booth { --phosphor: #ffbd83; }
+  .readout { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; color: var(--phosphor); }
+  .readout h4 { margin: 0; font: 600 .83rem/1.2 var(--font-code); }
+  .readout span { font: 650 clamp(1rem, 2vw, 1.35rem)/1.3 var(--font-body); }
+  .trace {
+    height: clamp(3.7rem, 6.8vw, 5.1rem);
+    position: relative;
+    margin-top: .28rem;
+    background-image: linear-gradient(90deg, #91c89a36 1px, transparent 1px), linear-gradient(#91c89a26 1px, transparent 1px);
+    background-size: 10% 100%, 100% 25%;
+    border: 1px solid #6993765c;
+  }
+  .signal { color: var(--phosphor); }
+  .trace i { display: block; position: absolute; }
+  .before, .after { border-top: 3px solid; }
+  .before { left: 0; width: var(--change); top: 78%; }
+  .edge { left: var(--change); top: 26%; height: calc(52% + 3px); border-left: 3px solid; }
+  .after { left: var(--change); right: 0; top: 26%; }
+  .flag {
+    position: absolute;
+    right: calc(100% - var(--change) + .4rem);
+    bottom: 33%;
+    white-space: nowrap;
+    font-size: .8rem;
+    line-height: 1;
+    background: #21352b;
+  }
+  .cursor {
+    position: absolute; left: var(--cursor); top: 0; bottom: 0; width: 0;
+    border-left: 2px dashed #fff4c1;
+  }
+  .cursor::before {
+    content: ''; display: block; position: absolute; top: -1px; left: -5px;
+    border: 4px solid transparent; border-top: 6px solid #fff4c1;
+  }
+  .axis { display: flex; justify-content: space-between; margin-top: .28rem; color: #cee0cf; font-size: .77rem; }
+  .scrub { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .7rem; }
+  .playback { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin-top: .75rem; }
+  .playback[hidden] { display: none; }
+  .playback .scrub { flex: 1 1 14rem; margin: 0; }
+  .replay { border: 1px solid #24372e; border-radius: 4px; color: #22362c; background: #ffe4af; min-height: 44px; font: 700 1rem var(--font-body); }
+  .replay:focus-visible { outline: 3px solid #213d76; outline-offset: 2px; }
+  .future { position: absolute; inset: 0 0 0 var(--cursor); background: #13241b4d; pointer-events: none; }
+  .cursor i { width: .55rem; height: .55rem; top: 78%; left: -1px; border-radius: 50%; transform: translate(-50%, -35%); background: var(--phosphor); box-shadow: 0 0 .5rem var(--phosphor); }
+  .changed .cursor i { top: 26%; }
+  .scrub span { font: 650 .9rem var(--font-body); }
+  .scrub input { flex: 1; min-width: 6rem; height: 44px; accent-color: #293c36; }
+  .scrub input:focus-visible { outline: 3px solid #253b67; outline-offset: 2px; }
+  figcaption { padding: 1.25rem clamp(.1rem, 2vw, 1.4rem) .2rem; color: var(--ink-2); }
+  .route { display: grid; grid-template-columns: minmax(10rem, .8fr) minmax(0, 2.2fr); align-items: baseline; gap: .5rem 1.5rem; }
+  .route strong { color: var(--ink); font: 700 clamp(1.2rem, 2vw, 1.6rem)/1.25 var(--marker); }
+  .route p { max-width: 68ch; font-size: 1rem; }
+  .assumption { margin-top: .75rem; font-size: .91rem; color: var(--ink-3); }
+  .wire [data-mode]:not([data-mode='']) { display: none; }
+  .wire:has(input[value='poll']:checked) [data-mode='poll'],
+  .wire:has(input[value='sse']:checked) [data-mode='sse'],
+  .wire:has(input[value='socket']:checked) [data-mode='socket'] { display: block; }
+  .wire:has(input[value='poll']:checked) .route[data-mode='poll'],
+  .wire:has(input[value='sse']:checked) .route[data-mode='sse'],
+  .wire:has(input[value='socket']:checked) .route[data-mode='socket'] { display: grid; }
+  @media (max-width: 40rem) {
+    .route { grid-template-columns: 1fr; }
+    .scrub { display: grid; gap: 0; }
+    .scrub input { width: 100%; }
+  }
+</style>

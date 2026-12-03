@@ -15,6 +15,7 @@ const questions: Record<string, string> = {
   '02': 'Which tasks can you hand to an agent?',
   '03': 'Where do frontend bugs start?',
   '04': 'When does the booking page take shape?',
+  '05': 'Which record goes on air after a reconnect?',
 };
 ---
 
@@ -134,7 +135,7 @@ const questions: Record<string, string> = {
   .contents-head h2 span::before { inset: 55% 0 2%; background: light-dark(var(--aqua), #528093); opacity: .65; }
   .contents-head p { color: var(--ink-2); font: .92rem/1.4 var(--font-body); }
   .available, .planned ol { margin: 0; padding: 0; list-style: none; }
-  .available { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.7rem, 1.5vw, 1.4rem); }
+  .available { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: clamp(.7rem, 1.5vw, 1.4rem); }
   .available li { --tab: #d5c4ed; --tilt: -3deg; min-width: 0; }
   .available li:nth-child(3n + 2) { --tab: #b4dfbe; --tilt: 2deg; }
   .available li:nth-child(3n) { --tab: #ffdc8b; --tilt: -1deg; }
