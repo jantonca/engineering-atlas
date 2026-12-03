@@ -1,0 +1,276 @@
+---
+import MoonPrint from './MoonPrint.astro';
+import PrintStation from './PrintStation.astro';
+interface Props { station: string }
+const { station } = Astro.props;
+---
+<div class="set">
+    <svg class="backdrop" viewBox="0 0 960 280" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="scene-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+          <path d="M0 22V0h22" fill="none" stroke="#cbdaa7" opacity=".11"/>
+        </pattern>
+      </defs>
+      <rect width="960" height="280" fill="url(#scene-grid)"/>
+      <g fill="none" stroke="#d0bc98" opacity=".29">
+        <path d="M0 256Q170 211 325 249T650 244t310-7M0 263q166-38 324-9t330-5 306-4M0 270q166-34 324-8t331-5 305-3"/>
+        <path d="M0 3q85 40 187 7 136 33 288 2 152 31 299-2 92 29 186-6"/>
+      </g>
+      <g fill="#e8cf9c" opacity=".6">
+        {[71, 193, 279, 376, 509, 599, 705, 799, 907].map((x,i) => <path d={`M${x} ${33+(i*19)%40}l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z`}/>)}
+      </g>
+    </svg>
+    <div class="equipment">
+      <div class="station">
+        <div class="machine"><PrintStation /></div>
+        <strong data-station>{station}</strong>
+      </div>
+      <div class="wire" aria-hidden="true">
+        <span class="line"></span>
+        <span class="signal" data-packet hidden><span data-cargo></span></span>
+        <small>Network</small>
+      </div>
+      <div class="station">
+        <div class="machine reader">
+          <div class="monitor">
+            <div class="chrome"><i></i><i></i><i></i></div>
+            <div class="glass">
+              <div class="blank"></div>
+              <div class="shell"><i></i><i></i><span>Loading…</span></div>
+              <div class="poster"><MoonPrint /><b>Moon Tide</b></div>
+            </div>
+          </div>
+          <div class="foot"></div>
+        </div>
+        <strong>Visitor’s browser</strong>
+      </div>
+    </div>
+  </div>
+<style>
+  .set {
+    position: relative;
+    isolation: isolate;
+    container-type: inline-size;
+    background:
+      radial-gradient(ellipse at 27% 82%, #414051, transparent 55%),
+      linear-gradient(145deg, #202638, #283641);
+    border-block: 4px double #c1ab86;
+    color: #fff0cd;
+  }
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+  .equipment {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    max-width: 55rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 5cqw, 3.5rem) clamp(0.7rem, 5cqw, 4rem)
+      clamp(1rem, 3cqw, 2rem);
+  }
+  .station {
+    display: grid;
+    justify-items: center;
+    min-width: 0;
+    gap: 0.45rem;
+  }
+  .machine {
+    width: 100%;
+    max-width: 13rem;
+    aspect-ratio: 200/168;
+    position: relative;
+  }
+  .station strong {
+    font: 700 clamp(1rem, 2.6cqw, 1.7rem)/1.2 var(--marker);
+    text-align: center;
+  }
+  .reader {
+    display: grid;
+    align-content: end;
+    justify-items: center;
+    padding-bottom: 5%;
+  }
+  .monitor {
+    position: relative;
+    z-index: 1;
+    background: #cba780;
+    border: 2px solid #282638;
+    border-radius: 6% 5% 3% 3%;
+    width: 99%;
+    padding: 2% 4% 5%;
+    box-shadow:
+      inset -3px -3px #8e736c,
+      2px 3px #211f31;
+  }
+  .chrome {
+    height: clamp(0.5rem, 1.25cqw, 1rem);
+    display: flex;
+    align-items: center;
+    gap: 3%;
+  }
+  .chrome i {
+    display: block;
+    background: #594b55;
+    width: 3%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .glass {
+    aspect-ratio: 1.55;
+    border: 1.5px solid #312b3d;
+    background: #3a4153;
+    position: relative;
+    overflow: hidden;
+  }
+  :where(.glass) > div {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  :global([data-screen='blank']) .blank,
+  :global([data-screen='poster']) .poster {
+    display: block;
+  }
+  :global([data-screen='shell']) .shell {
+    display: grid;
+  }
+  .poster :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .poster b {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 0 0.12em;
+    background: #f7e8c3;
+    color: #30283d;
+    text-align: center;
+    font:
+      700 clamp(0.8rem, 2.7cqw, 1.6rem)/1.15 Georgia,
+      serif;
+  }
+  .shell {
+    background: #f1e5c9;
+    color: #493e4b;
+    align-content: center;
+    gap: 7%;
+    padding: 9%;
+  }
+  .shell i {
+    width: 80%;
+    height: 0.3em;
+    background: #cbbba7;
+  }
+  .shell i:nth-child(2) {
+    width: 55%;
+  }
+  .shell span {
+    font: 600 clamp(0.67rem, 1.5cqw, 0.95rem) var(--font-code);
+  }
+  .foot {
+    width: 55%;
+    height: clamp(0.5rem, 2cqw, 1.3rem);
+    background: #b99d84;
+    border-bottom: 3px solid #302a3e;
+    clip-path: polygon(
+      38% 0,
+      65% 0,
+      70% 65%,
+      98% 75%,
+      100% 100%,
+      0 100%,
+      2% 77%,
+      32% 65%
+    );
+  }
+  .wire {
+    position: relative;
+    align-self: center;
+    height: 2.8rem;
+    margin: 0 -0.12rem;
+    transform: translateY(-0.5rem);
+    text-align: center;
+    display: grid;
+    align-items: end;
+    justify-items: center;
+  }
+  .line {
+    position: absolute;
+    inset: 30% 0 auto;
+    border-top: 2px dashed #b0c9bd;
+  }
+  .line::after,
+  .line::before {
+    content: '';
+    position: absolute;
+    top: -0.26rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+    background: #d3c195;
+  }
+  .line::before {
+    left: 0;
+  }
+  .line::after {
+    right: 0;
+  }
+  .wire small {
+    position: absolute;
+    top: calc(30% + 1.6rem);
+    font: 500 clamp(0.67rem, 1.6cqw, 0.9rem) var(--font-code);
+    color: #d5d6c7;
+  }
+  .signal {
+    display: grid;
+    place-content: center;
+    min-width: 2.9em;
+    min-height: 2.25em;
+    position: absolute;
+    z-index: 1;
+    top: 30%;
+    left: var(--travel, 50%);
+    transform: translate(-50%, -50%) rotate(-4deg);
+    background: #ffe1a2;
+    color: #30283b;
+    border: 1.5px solid #30283b;
+    border-radius: 2px;
+    padding: 0.16em 0.42em;
+    box-shadow: 2px 2px 0 #12192a;
+    font: 700 clamp(0.7rem, 1.8cqw, 1.05rem) var(--font-code);
+  }
+  .signal::before {
+    content: '';
+    position: absolute;
+    inset: 2px;
+    border: 1px dashed #836e53;
+    pointer-events: none;
+  }
+  @media (max-width: 46rem) {
+    .equipment {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .poster {
+      animation: develop 0.38s ease-out;
+    }
+    @keyframes develop {
+      from {
+        clip-path: inset(0 0 95% 0);
+      }
+      to {
+        clip-path: inset(0);
+      }
+    }
+  }
+  [hidden] {
+    display: none;
+  }
+</style>
