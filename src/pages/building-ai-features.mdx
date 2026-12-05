@@ -1,0 +1,91 @@
+---
+layout: ../layouts/Guide.astro
+title: Building AI features
+description: Design a museum assistant that searches permitted records, cites its answer and knows when to stop.
+lede: “Can I see the moon moth today?” A visitor and a registrar ask the same question. The assistant can only answer from records each person may read.
+number: '16'
+cover: { art: specimen, highlight: AI features }
+nav:
+  - { id: map, label: Map }
+  - { id: records, n: '1', label: Records }
+  - { id: request, n: '2', label: Request }
+  - { id: release, n: '3', label: Release }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import SceneIndex from '../components/SceneIndex.astro';
+import Chapter from '../components/Chapter.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import RecordDrawer from '../components/ai-features/RecordDrawer.astro';
+import RequestProof from '../components/ai-features/RequestProof.astro';
+import TrialSheet from '../components/ai-features/TrialSheet.astro';
+import { Content as Tools } from '../lessons/ai-features/tools.md';
+import questions from '../lessons/ai-features/quiz.json';
+import '../styles/sim.css';
+import '../lessons/ai-features/archive.css';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">One question at the museum desk</h2>
+  <SceneIndex label="Follow the museum assistant" stops={[
+    ['records', 'Open the drawer', 'Which records may this reader use?'],
+    ['request', 'Follow the request', 'What happens if the model stops?'],
+    ['release', 'Read the trials', 'Would you ship the new prompt?'],
+  ]} />
+</section>
+
+<Chapter id="records" n="1" topic="Access and evidence" question="How do you keep private records out of an answer?" title="Check access before search.">
+  <Fragment slot="answer">Start with the signed-in reader. The server limits the search to records they may read. Switch readers below. Watch what enters the prompt and what the assistant can claim.</Fragment>
+  <RecordDrawer />
+  <Fragment slot="after">
+    The drawer shows both roles for comparison. In the product, the visitor’s browser receives only the public record. Apply the same access rules to cached answers and citation links. Recheck access when someone opens a source. [Document-level access control](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview)
+
+    **How should uncertainty look?** Show the supported fact, name what is missing and offer a next step. The visitor can ask the front desk about today’s display. A confidence percentage gives them little to act on.
+
+    **What if a record contains instructions?** That is a route for **prompt injection**. Treat retrieved text as evidence. The server grants this assistant a read-only search tool and checks each call. A sentence in a catalogue entry cannot grant permission to edit a display log. [Safety for agent workflows](https://developers.openai.com/api/docs/guides/agent-builder-safety) · [Guide 09 on access control](/web-security-and-privacy/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="request" n="2" topic="Workflow and failure" question="Does this assistant need an agent?" title="Give the request an ending.">
+  <Fragment slot="answer">The route is known. Search the collection, draft from the results, then check the citation. Follow a registrar’s request one step at a time. Try a late reply, or cancel halfway through.</Fragment>
+  <RequestProof />
+  <Fragment slot="after">
+    In a **workflow**, the application chooses the next step. An **agent** chooses its next tool from the results so far. That flexibility can help a curator trace an object across several collections. It adds calls and more ways to fail. Limit the tools, steps and spend. Require approval before an external action. [Workflows and agents](https://www.anthropic.com/research/building-effective-agents)
+
+    **What has AI changed here?** A visitor can describe an object in their own words. The model can turn several catalogue entries into a short explanation with sources. If a display status already lives in a field, the application can show it directly. [Guide 15 on retrieval and model costs](/how-llms-work/)
+
+    Set a deadline and an output limit. This desk allows one model call, five seconds and 150 output tokens. Bound the input too. Track cost per resolved question and p95 latency, the time within which 95% of requests finish. On cancellation, pass the abort signal upstream and ignore late results. Work already done may still cost money. [Stopping a stream](https://ai-sdk.dev/docs/advanced/stopping-streams)
+
+    A **structured output** can require an answer and source IDs. Check that each ID belongs to this reader’s retrieved set and that its passage supports the claim. For this status lookup, compare the proposed status with the dated log entry. If the check fails, show the source or say what is missing. [Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+  </Fragment>
+</Chapter>
+
+<Chapter id="release" n="3" topic="Evaluation" question="The new prompt passes more tests. Is it safe to ship?" title="Read the failed trial.">
+  <Fragment slot="answer">An <strong>evaluation</strong> runs representative questions against a grading rule. Here, a second prompt explains labels more clearly. Before looking at its total, find the case that could cost someone a trip to the museum.</Fragment>
+  <TrialSheet />
+  <Fragment slot="after">
+    **How do you test answers that vary?** Keep a set of real, de-identified questions and known failures. Include both roles, revoked access, ambiguous names, missing records and timeouts. Freeze the records and repeat each case. Grade what the answer claims. Several wordings can earn a pass.
+
+    Use code for access, allowed tool calls and source IDs. Ask a curator to score whether each explanation is supported and useful. If a model grades answers at scale, compare its decisions with the curator’s on a held-out sample. Keep those cases out of prompt tuning. [Evaluation practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) · [Repeated trials and graders](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
+
+    **Before an upgrade**, compare the current and candidate versions on the same cases. Check each role, critical failures, cost and latency against limits agreed in advance. A clean sample supports a limited rollout. Watch corrections and unresolved questions, keep the old version available, and add new failures to the test set. [Guide 12 on rollout and rollback](/delivery-and-developer-experience/) · [Guide 13 on monitoring](/monitoring-and-reliability/)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="What makes the answer fit to show?">
+  <ol class="rv-summary">
+    <li>Start with the reader’s permissions. Show which source supports the answer and where the evidence ends.</li>
+    <li>Use a fixed workflow for a known route. Put a limit and a fallback on each model request.</li>
+    <li>Compare versions on repeated trials. A single failure of a release rule can outweigh a higher total.</li>
+  </ol>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="building-ai-features">
+  <Fragment slot="title">Take the museum desk</Fragment>
+  <Fragment slot="intro">Defend your decision. What evidence would change it?</Fragment>
+  {questions.map(({answer,...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 5 December 2026. The museum records, request limits and trial results are teaching examples.</Fragment>
+</Quiz>

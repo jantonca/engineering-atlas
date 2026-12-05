@@ -1,0 +1,23 @@
+[
+  {
+    "n":"1","href":"#records","question":"Could a visitor reuse yesterday’s staff answer?",
+    "points":["Name the permission check for a cached reply.","Say what the visitor can learn from the catalogue."],
+    "scenario":"A registrar’s reply cites the private display log. A visitor asks the same question. The cache matches on question text. What should the server do?",
+    "options":["Serve the reply and hide its link.","Search again within the visitor’s permissions.","Ask the model whether the visitor seems trustworthy."],
+    "correct":1,"why":"The reply itself can disclose the restricted fact. Removing the link leaves that fact in the text.","myth":"Identical questions can require different answers.","answer":"Reuse an answer only when its sources are still permitted and current for this reader. A current public display notice would change what you can tell the visitor."
+  },
+  {
+    "n":"2","href":"#request","question":"Which reply belongs on screen after a cancellation?",
+    "points":["Trace the stop signal to the server.","Explain what happens to a late response."],
+    "scenario":"A visitor cancels a request about a moth, then asks about a beetle. The moth answer arrives while the beetle request is running.",
+    "options":["Append it to the beetle reply.","Stop both requests.","Discard the result from the cancelled request."],
+    "correct":2,"why":"Each response belongs to one request. The beetle request is still active.","myth":"A provider can finish work after the client has stopped listening.","answer":"Carry the request ID through the response path. Accept an update only for the active request. A new request about the moth needs its own ID and access check."
+  },
+  {
+    "n":"3","href":"#release","question":"Would you ship a cheaper model with a higher pass rate?",
+    "points":["Identify the failure that rules out release.","Name the comparison you would rerun."],
+    "scenario":"The candidate costs less and passes 14 of 15 trials. Once, it tells a visitor the moth is on display without a source. The museum requires evidence for every display claim.",
+    "options":["Hold the change and inspect the missing-evidence case.","Ship it because the total improved.","Run that question until it passes once."],
+    "correct":0,"why":"The unsupported display claim breaks an explicit release rule.","myth":"An average can hide a failure in a small but important group.","answer":"Fix how missing evidence is handled. Repeat the held-out cases for both roles and check cost and latency again. A clean result could justify a limited rollout."
+  }
+]
