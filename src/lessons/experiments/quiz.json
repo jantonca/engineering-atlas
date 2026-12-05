@@ -1,0 +1,23 @@
+[
+  {
+    "n":"1","href":"#assignment","question":"Which shoppers belong in the comparison?",
+    "points":["Choose when a shopper enters the test.","Keep the unit of assignment and analysis consistent."],
+    "scenario":"B removes the address review screen. An analyst includes only shoppers who visit that screen. Which group should you analyse?",
+    "options":["Only shoppers who reached payment.","All shoppers assigned at checkout entry.","All page views from both flows."],
+    "correct":1,"why":"The change itself determines who can reach that screen. Filtering there selects the two groups differently.","myth":"The same filter can select different kinds of people in each variant.","answer":"Use the assignment record from before the paths diverge. Compare the share who pay within 24 hours. If you cannot recover the original groups, repair the logging and rerun."
+  },
+  {
+    "n":"2","href":"#receipts","question":"Where did the missing shoppers go?",
+    "points":["Compare assigned IDs with analysed IDs.","Explain which evidence would restore confidence."],
+    "scenario":"Assignment logs show 10,000 shoppers in each group. The report includes all of A and only 8,800 of B. B has a higher payment rate.",
+    "options":["Trim 1,200 shoppers from A.","Report B’s rate with a wider interval.","Trace the missing B IDs through the report joins."],
+    "correct":2,"why":"A report join may have removed shoppers based on what happened after assignment. A larger interval cannot repair selection bias.","myth":"Equal group sizes at assignment do not guarantee equal coverage in the report.","answer":"Check which step drops those IDs and whether payment status affects inclusion. Recover the missing outcomes and rebuild the original comparison. If recovery is impossible, repeat the test after the fix."
+  },
+  {
+    "n":"3","href":"#decision","question":"Is a reliable gain worth shipping?",
+    "points":["Compare the interval with zero and the business threshold.","Name a guardrail that could change the decision."],
+    "scenario":"A new test reaches its planned finish. The payment gain is +0.4 points, with a 95% interval of +0.1 to +0.7. The shop needs +2 points to cover support costs.",
+    "options":["Keep the current checkout at these costs.","Ship because the interval excludes zero.","Keep sampling until the estimate reaches +2."],
+    "correct":0,"why":"The interval supports a positive effect, but even its upper end falls below the gain the shop needs.","myth":"Statistical significance tells you little about the size of the benefit.","answer":"Keep A. Lower support costs could make a smaller gain worthwhile. Revisit the cost estimate with evidence and check the payment-error guardrail before changing the decision."
+  }
+]

@@ -1,0 +1,76 @@
+---
+import { count, finalReading, repeatedEventsB, signed } from '../../lessons/experiments/checkouts';
+const { perGroup, paidA, paidB } = finalReading;
+const eventsB = paidB + repeatedEventsB;
+const totals = [
+  { mode:'events', label:'Completion events', b:eventsB, unit:'events in B' },
+  { mode:'paid', label:'Shoppers who paid', b:paidB, unit:'paid shoppers in B' },
+];
+---
+<figure class="exp-scene audit">
+  <fieldset class="sx-ctl">
+    <legend class="sx-label">What counts as a success?</legend>
+    <div class="exp-choices">
+      <label><input type="radio" name="receipt-count" value="events" checked /> Completion events</label>
+      <label><input type="radio" name="receipt-count" value="paid" /> Shoppers who paid</label>
+    </div>
+  </fieldset>
+  <div class="board audit-desk">
+    <div class="paper">
+      <h3>Checkout B <span>Log extract</span></h3>
+      <div class="ledger">
+        <table>
+          <thead><tr><th scope="col">Event time</th><th scope="col">Order</th><th scope="col">Shopper</th></tr></thead>
+          <tbody><tr><td>12:03</td><td>#408</td><td>068</td></tr><tr><td>12:05</td><td>#409</td><td>041</td></tr><tr class="repeat"><td>12:06</td><td>#409</td><td>041</td></tr></tbody>
+        </table>
+      </div>
+      <p class="events"><b>3 events</b> recorded by the browser</p>
+      <p class="paid"><b>2 shoppers</b> with a confirmed payment</p>
+    </div>
+    <div class="total" aria-live="polite">
+      {totals.map(({mode,label,b,unit}) => <div class={mode}>
+        <span class="eyebrow">Full test · both groups</span>
+        <h3>{label}</h3>
+        <dl><div><dt>A</dt><dd>{count(paidA)}</dd></div><div><dt>B</dt><dd>{count(b)}</dd></div></dl>
+        <p class="delta"><b>{signed(100 * (b - paidA) / paidA,0)}%</b> more {unit}</p>
+      </div>)}
+      <small>{count(perGroup)} assigned shoppers per group</small>
+    </div>
+  </div>
+  <figcaption aria-live="polite">
+    <span class="events">A reload of B’s confirmation page sends another completion event.</span>
+    <span class="paid">Match the log to settled orders, then count each shopper once. B’s {count(repeatedEventsB)} repeat events drop out.</span>
+  </figcaption>
+</figure>
+<style>
+  .audit-desk { display:grid; grid-template-columns:1.15fr 1fr; padding:clamp(.75rem,2.5vw,2rem); align-items:center; gap:clamp(1rem,4vw,3.25rem); background:repeating-linear-gradient(0deg,#344d7e 0 2px,#384f80 2px 6px); }
+  .paper { position:relative; padding:clamp(.85rem,2.2vw,1.6rem); color:var(--till-ink); background:var(--till-paper); box-shadow:4px 6px #253757; }
+  .paper::after { content:''; position:absolute; top:calc(100% - 1px); inset-inline:0; height:6px; background:linear-gradient(135deg,var(--till-paper) 25%,transparent 25%) -5px 0/10px 10px,linear-gradient(225deg,var(--till-paper) 25%,transparent 25%) -5px 0/10px 10px; }
+  .paper h3 { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:0 .65rem; font:700 clamp(1.45rem,2.8vw,2.25rem)/1.35 var(--marker); }
+  .paper h3 span { font:550 .84rem var(--font-code); }
+  .ledger { position:relative; overflow:hidden; margin:.7rem 0; border-block:1.5px dashed #76766c; }
+  table { width:100%; border-collapse:collapse; text-align:left; font:520 clamp(.83rem,1.5vw,1.1rem)/1.3 var(--font-code); }
+  th,td { padding:.42rem .1rem; }
+  th { border-bottom:1px solid #a4a296; font-size:.89em; }
+  .paper p { font:450 1rem/1.45 var(--font-body); }
+  .paper p b { background:var(--till-green); padding:.1rem .28rem; }
+  .total { color:#fff3d5; }
+  .total h3 { margin:.25rem 0 .5rem; font:700 clamp(1.55rem,3vw,2.3rem)/1.22 var(--marker); }
+  dl { display:flex; margin:0; border-block:1px solid #9fadc4; }
+  dl div { flex:1; padding:.4rem .25rem; }
+  dt,.total small { font:500 .85rem/1.45 var(--font-code); }
+  dd { margin:0; font:700 clamp(1.25rem,2.55vw,1.9rem)/1.3 var(--font-code); }
+  .delta { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 .55rem; font:400 1.25rem var(--hand); }
+  .delta b { color:var(--till-green); font:700 clamp(2.2rem,4.5vw,3.6rem)/1.4 var(--marker); }
+  .total small { display:block; }
+  .paid,.audit:has([value="paid"]:checked) .events { display:none; }
+  .audit:has([value="paid"]:checked) .paid { display:block; }
+  .audit:has([value="paid"]:checked) .repeat { background:#f7c2a7; text-decoration:line-through; }
+  @media(prefers-reduced-motion:no-preference) {
+    .audit:has([value="paid"]:checked) .ledger::after { content:''; position:absolute; inset:0 0 auto; height:3px; background:#315b42; animation:scan .55s var(--ease-ink) both; }
+    @keyframes scan { from { top:0; } to { top:100%; } }
+    .total > div { animation:read .35s var(--ease-ink); }
+    @keyframes read { from { opacity:.45; transform:translateY(5px); } }
+  }
+  @media(max-width:46rem) { .audit-desk { grid-template-columns:1fr; } }
+</style>

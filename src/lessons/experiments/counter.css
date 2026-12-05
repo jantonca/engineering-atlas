@@ -1,0 +1,23 @@
+/* Till ink and thermal paper stay paired in both notebook themes. */
+.exp-scene {
+  --till-ink:#263148;
+  --till-paper:#fff3d5;
+  --till-green:#dce9ac;
+  --till-salmon:#f4b090;
+  margin:0;
+}
+.exp-choices { display:flex; flex-wrap:wrap; gap:.4rem; margin:.4rem 0 .8rem; }
+.exp-choices label {
+  display:inline-flex; gap:.45rem; align-items:center; min-height:44px;
+  padding:.35rem .8rem; background:var(--sheet); border:1.5px solid var(--ink-3);
+  border-radius:4px; color:var(--ink); font:600 .98rem/1.25 var(--font-body); cursor:pointer;
+}
+.exp-choices label:has(:checked) { color:var(--till-ink); background:var(--till-green); border-color:var(--till-ink); box-shadow:inset 0 -2px var(--till-ink); }
+.exp-choices label:focus-within { outline:3px solid var(--net); outline-offset:2px; }
+.exp-choices input { margin:0; accent-color:#334680; }
+.exp-scene figcaption { margin:.85rem 0 0; padding:.1rem 0 .1rem .8rem; border-inline-start:3px solid var(--ink-3); font:400 clamp(1.18rem,1.8vw,1.48rem)/1.35 var(--hand); }
+.exp-scene .board { overflow:hidden; border:2px solid var(--till-ink); border-radius:6px; box-shadow:3px 4px var(--line); }
+.exp-scene .eyebrow { font:650 .84rem/1.35 var(--font-code); text-transform:uppercase; letter-spacing:.075em; }
+@media(prefers-reduced-motion:no-preference) {
+  .exp-choices label { transition:background-color var(--motion-control),box-shadow var(--motion-control); }
+}

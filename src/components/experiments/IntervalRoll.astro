@@ -1,0 +1,90 @@
+---
+import { count, difference, readings, signed } from '../../lessons/experiments/checkouts';
+const ticks = [-3, 0, 2, 6, 9];
+const position = (points: number) => 100 * (points + 3) / 12;
+const rows = readings.map(reading => ({ ...reading, ...difference(reading) }));
+---
+<figure class="exp-scene roll">
+  <fieldset class="sx-ctl">
+    <legend class="sx-label">Open the cumulative results</legend>
+    <div class="exp-choices">
+      <label><input type="radio" name="result-window" value="early" checked /> Day 2</label>
+      <label><input type="radio" name="result-window" value="finish" /> Planned finish</label>
+    </div>
+  </fieldset>
+  <div class="board instrument">
+    <header><h3>Change in payment rate</h3><p>B minus A · percentage points</p></header>
+    <div class="plot">
+      <div class="scale" aria-hidden="true">
+        {ticks.map(n => <span style={`left:${position(n)}%`}>{signed(n,0)}</span>)}
+      </div>
+      {rows.map(({day,perGroup,points,low,high},i) => <div class:list={['fold', { later:i > 0 }]}>
+        <div class="inner">
+          <div class="reading">
+            <div class="label"><b>Through day {day}</b><span>{count(perGroup)} per group</span></div>
+            <div class="track" aria-hidden="true">
+              <i class="zero"></i><i class="target"></i>
+              <span class="whisker" style={`left:${position(low)}%;width:${position(high)-position(low)}%`}></span>
+              <i class="point" style={`left:${position(points)}%`}></i>
+            </div>
+            <p class="numbers"><b>{signed(points)} points</b><span>95% interval {signed(low)} to {signed(high)}</span></p>
+          </div>
+        </div>
+      </div>)}
+      <div class="key"><span><i></i> No change</span><span><i></i> Worthwhile gain ≥ 2 points</span></div>
+      <p class="window">Each row includes shoppers enrolled through that day, after their 24 hours to pay.</p>
+    </div>
+  </div>
+  <figcaption aria-live="polite">
+    <span class="early-note">Day 2 looks promising. The test was designed for one decision after 14 days of enrolment.</span>
+    <span class="end-note">The final interval crosses zero and ends below +2 points. Keep the current checkout.</span>
+  </figcaption>
+</figure>
+<style>
+  .instrument { background:var(--till-paper); color:var(--till-ink); }
+  header { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.15rem .75rem; background:var(--till-ink); color:var(--till-paper); padding:.8rem clamp(.75rem,2vw,1.5rem); }
+  h3 { font:700 clamp(1.5rem,3vw,2.25rem)/1.25 var(--marker); }
+  header p,.key { font:550 .85rem/1.4 var(--font-code); }
+  .plot { --label-space:clamp(8rem,17vw,14rem); padding:.85rem clamp(.85rem,2.5vw,2rem); }
+  .scale { position:relative; height:1.9rem; border-bottom:2px solid; margin-left:var(--label-space); font:650 .9rem var(--font-code); }
+  .scale span { position:absolute; transform:translateX(-50%); }
+  .scale span:first-child { transform:none; } .scale span:last-child { transform:translateX(-100%); }
+  .scale span::after { content:''; display:block; width:1px; height:.4rem; margin:.1rem auto 0; background:currentColor; }
+  .fold { display:grid; grid-template-rows:1fr; }
+  .inner { min-height:0; overflow:hidden; }
+  .reading { display:grid; grid-template-columns:var(--label-space) minmax(0,1fr); align-items:center; border-bottom:1px dashed #858678; padding:.65rem 0; }
+  .label { grid-row:span 2; display:grid; }
+  .label b { font:700 1.45rem/1.25 var(--marker); }
+  .label span { font:500 .83rem/1.45 var(--font-code); }
+  .track { position:relative; height:2.6rem; background:repeating-linear-gradient(90deg,#62686629 0 1px,transparent 1px calc(100% / 12)); }
+  .zero,.target { position:absolute; inset-block:0; }
+  .zero { left:25%; border-left:2px solid #566071; }
+  .target { left:calc(100% * 5 / 12); right:0; border-left:2px dashed #46664b; background:#c6dba969; }
+  .whisker { position:absolute; top:calc(50% - 2px); height:4px; background:#344c89; }
+  .whisker::before,.whisker::after { content:''; position:absolute; top:-5px; height:14px; border-inline-start:3px solid #344c89; }
+  .whisker::after { right:0; }
+  .point { position:absolute; top:50%; width:1rem; height:1rem; border-radius:50%; transform:translate(-50%,-50%); border:2px solid #253048; background:#ef936b; }
+  .numbers { display:flex; flex-wrap:wrap; gap:.1rem .9rem; align-items:baseline; margin-top:.25rem; font:500 .85rem/1.4 var(--font-code); }
+  .numbers b { font-weight:750; }
+  .key { display:flex; gap:.4rem 1.25rem; flex-wrap:wrap; margin:.8rem 0 .2rem; }
+  .key span { display:inline-flex; align-items:center; gap:.45rem; }
+  .key i { display:inline-block; height:1rem; border-left:2px solid #566071; }
+  .key span + span i { width:1.1rem; border-left:2px dashed #46664b; background:#d3e2b7; }
+  .window { margin-top:.5rem; font-size:.93rem; }
+  .later { grid-template-rows:0fr; visibility:hidden; }
+  .roll:has([value="finish"]:checked) .later { grid-template-rows:1fr; visibility:visible; }
+  .end-note,.roll:has([value="finish"]:checked) .early-note { display:none; }
+  .roll:has([value="finish"]:checked) .end-note { display:block; }
+  @media(prefers-reduced-motion:no-preference) {
+    .later { transition:grid-template-rows .55s var(--ease-ink),visibility 0s .55s; }
+    .roll:has([value="finish"]:checked) .later { transition-delay:0s; }
+    .roll:has([value="finish"]:checked) .later .whisker { animation:widen .6s var(--ease-ink); }
+    @keyframes widen { from { transform:scaleX(.1); } }
+  }
+  @media(max-width:38rem) {
+    .plot { --label-space:0px; }
+    .reading { grid-template-columns:1fr; }
+    .label { display:flex; align-items:baseline; gap:.65rem; margin-bottom:.2rem; }
+    .numbers { gap:.1rem .45rem; }
+  }
+</style>

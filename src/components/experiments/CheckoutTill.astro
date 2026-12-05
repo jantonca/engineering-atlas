@@ -1,0 +1,87 @@
+---
+const keys = Array.from({ length: 12 }, (_, i) => ({ x: (i % 4) * 22, y: Math.floor(i / 4) * 17 }));
+---
+<figure class="till">
+  <div class="counter">
+    <div class="engraving">
+      <svg viewBox="0 0 340 285" role="img" aria-labelledby="till-title till-desc">
+        <title id="till-title">The checkout event counter</title>
+        <desc id="till-desc">A cash register shows a ten percent rise in completion events. Its printed log repeats an order number.</desc>
+        <defs>
+          <pattern id="till-dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#24345c" opacity=".49"/></pattern>
+          <pattern id="till-screen" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0h5v5" stroke="#424e45" fill="none" stroke-width=".45"/></pattern>
+          <linearGradient id="till-enamel" x2=".25" y2="1"><stop stop-color="#fb9263"/><stop offset="1" stop-color="#f07849"/></linearGradient>
+        </defs>
+        <ellipse cx="167" cy="251" rx="146" ry="18" fill="#1e326a" opacity=".72"/>
+        <g stroke="#202941" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="m33 215 206 30 71-35-199-25z" fill="#1c2640"/>
+          <path d="m32 206 209 24v26L33 230Z" fill="#f4be85"/>
+          <path d="m241 230 67-31v26l-67 31z" fill="#bc724f"/>
+          <path d="m34 201 28-68 75-30 142 27 29 69-67 31z" fill="url(#till-enamel)"/>
+          <path d="m241 230-25-70 63-30 29 69z" fill="#c35e41"/>
+          <path d="m241 230-25-70 63-30 29 69z" fill="url(#till-dots)" stroke="none"/>
+          <path d="m65 138 148 21m-170 38 186 24" fill="none" stroke="#ffd4a0" stroke-width="2"/>
+          <path d="m51 217 168 20" fill="none"/>
+          <path d="m111 224 42 5-4 5-35-4z" fill="#273347" stroke-width="1.5"/>
+          <path d="m68 124 3-85 16-9 153 19 11 85-34 16z" fill="#f28c5f"/>
+          <path d="m218 149-6-95 28-5 11 85z" fill="#ba6349"/>
+          <path d="m71 39 140 16 29-6L87 30z" fill="#ffe3a8"/>
+          <g transform="matrix(1 .117 -.016 1 80 52)">
+            <rect width="124" height="66" rx="4" fill="#222e38"/>
+            <rect x="5" y="5" width="114" height="56" rx="2" fill="#d5e6a3" stroke="none"/>
+            <rect x="5" y="5" width="114" height="56" fill="url(#till-screen)" stroke="none"/>
+            <text x="11" y="21" stroke="none" fill="#364337" font-size="10" font-family="monospace" font-weight="bold" letter-spacing="2">EVENTS</text>
+            <text x="10" y="50" stroke="none" fill="#283931" font-size="34" font-family="monospace" font-weight="bold">+10%</text>
+          </g>
+          <g transform="matrix(1 .14 -.43 .83 114 151)">
+            <rect x="-5" y="-4" width="92" height="55" rx="3" fill="#434353" stroke-width="1.5"/>
+            {keys.map(({x,y},i) => <g transform={`translate(${x} ${y})`}><rect x="0" y="2" width="18" height="12" rx="2" fill="#635956" stroke-width="1"/><rect width="18" height="11" rx="2" fill={i % 4 === 3 ? '#9bd2ba':'#ffdbab'} stroke-width="1"/><path d="M6 5h5" stroke-width="1.5"/></g>)}
+          </g>
+          <path d="m56 170 43 7" fill="none" stroke-width="6"/>
+          <g class="tape"><path d="M57 169q7-13 6-30t6-27l3 2 4-2 3 3 4-1 4 3 4-2 5 3 4-1q-7 14-6 31t-5 25z" fill="#fff4cf" stroke-width="1.8"/>
+          <path d="m68 124 23 4m-24 3 18 3m-17 4 21 3m-22 4 15 2m-16 4 20 3" stroke="#707365" stroke-width="1.8"/></g>
+          <path d="m258 172 18-8m-16 13 18-8m-17 13 19-8" stroke-width="2"/>
+        </g>
+      </svg>
+    </div>
+    <div class="slip">
+      <span class="slip-head">Checkout B</span>
+      <strong>Event log</strong>
+      <dl><div><dt>Order</dt><dd>Time</dd></div><div><dt>#408</dt><dd>12:03</dd></div><div><dt>#409</dt><dd>12:05</dd></div><div><dt>#409</dt><dd>12:06</dd></div></dl>
+      <span class="mark">Same order?</span>
+    </div>
+  </div>
+  <figcaption><span>Did more shoppers pay?</span><a href="#receipts">Check the receipts ↓</a></figcaption>
+</figure>
+<style>
+  .till { overflow:hidden; border:2px solid #232e50; border-radius:8px 5px 8px 4px; box-shadow:4px 5px var(--line); }
+  .counter { position:relative; isolation:isolate; display:grid; grid-template-columns:1.55fr 1fr; align-items:center; padding:1rem clamp(.8rem,2vw,1.65rem) .7rem .35rem; background:radial-gradient(#e5daba42 1px,transparent 1.4px) 0 0/7px 7px,#314981; }
+  .counter::before { content:''; position:absolute; z-index:-1; inset:0; background:#455fa2; clip-path:polygon(0 0,79% 0,30% 100%,0 100%); }
+  .engraving svg { display:block; width:100%; overflow:visible; }
+  .slip { position:relative; padding:.9rem clamp(.6rem,1.5vw,1.15rem) 1.15rem; background:#fff2cd; color:#263343; transform:rotate(4deg); filter:drop-shadow(3px 5px 0 #192b5366); }
+  .slip::after { content:''; position:absolute; top:calc(100% - 1px); inset-inline:0; height:7px; background:linear-gradient(135deg,#fff2cd 25%,transparent 25%) -5px 0/10px 10px,linear-gradient(225deg,#fff2cd 25%,transparent 25%) -5px 0/10px 10px; }
+  .slip-head,dl { font:600 clamp(.76rem,1.1vw,.91rem)/1.5 var(--font-code); }
+  .slip-head { text-transform:uppercase; letter-spacing:.08em; }
+  .slip strong { display:block; font:700 clamp(1.5rem,3vw,2.25rem)/1.2 var(--marker); }
+  dl { margin:.35rem 0 0; padding:.4rem 0; border-block:1px dashed #7c776e; }
+  dl div { display:flex; justify-content:space-between; gap:.35rem; }
+  dd { margin:0; }
+  dl div:first-child { margin-bottom:.2rem; color:#5c584e; }
+  dl div:nth-last-child(-n+2) dt { background:linear-gradient(-3deg,transparent 3%,#f5b395 7% 72%,transparent 75%); }
+  .mark { display:block; margin-top:.35rem; color:#913e28; font:700 clamp(1.05rem,1.85vw,1.45rem)/1.3 var(--marker); }
+  figcaption { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0 .65rem; padding:.28rem .9rem; color:#24304b; background:#dce9ac; border-top:2px solid #202941; }
+  figcaption span { font:700 clamp(1.1rem,2vw,1.55rem) var(--marker); }
+  figcaption a { display:inline-flex; align-items:center; min-height:44px; font:650 .9rem var(--font-body); }
+  @media(max-width:29rem) {
+    .counter { grid-template-columns:1.15fr 1fr; padding:.8rem .64rem .95rem 0; }
+    .engraving svg { width:112%; margin-left:-4%; }
+    .slip { padding:.55rem .45rem .65rem; }
+    figcaption { padding:.55rem .7rem .1rem; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .slip { animation:print 780ms var(--ease-ink) both; }
+    .tape { animation:feed 750ms var(--ease-ink) both; transform-origin:75px 170px; }
+    @keyframes print { from { opacity:.15; transform:translateY(-14px) rotate(-3deg); } }
+    @keyframes feed { from { transform:scaleY(.2); } }
+  }
+</style>
