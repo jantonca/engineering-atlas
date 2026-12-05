@@ -1,0 +1,75 @@
+---
+const routes = [
+  {
+    id: 'compute', choice: 'WebGPU device', image: 'points', view: 'Camera view',
+    steps: ['Read scan points', 'Cull offscreen groups in a compute pass', 'Draw the visible groups'],
+    result: 'The box marks the camera view. The compute pass skips groups outside it. The render pass reads the visible list directly from GPU memory.',
+  },
+  {
+    id: 'mesh', choice: 'WebGL 2 only', image: 'coarse', view: 'Mesh viewer',
+    steps: ['Load the prepared mesh', 'Choose detail on the CPU', 'Draw the triangles'],
+    result: 'The viewer loads a mesh of the same shell. The visitor can still turn it and inspect the opening.',
+  },
+  {
+    id: 'poster', choice: 'Neither API', image: 'lit', view: 'Still image',
+    steps: ['Load the exhibit page', 'Show the fossil image', 'Read the specimen description'],
+    result: 'The exhibit keeps the fossil and its description in HTML. This still view also works while the 3D assets load.',
+  },
+];
+---
+<figure class="fossil-study path-study">
+  <fieldset class="sx-ctl">
+    <legend class="sx-label">Choose the capability available to the viewer</legend>
+    <div class="fossil-switch">
+      {routes.map((r, i) => <label><input type="radio" name="render-path" value={r.id} checked={i === 0} />{r.choice}</label>)}
+    </div>
+  </fieldset>
+  <div class="mount route">
+    <div class="steps">
+      {routes.map(r => <ol class={'for-' + r.id}>{r.steps.map((step, i) => <li><span aria-hidden="true">{i+1}</span>{step}</li>)}</ol>)}
+    </div>
+    <div class="viewer">
+      {routes.map(r => <div class={'display display-' + r.id} aria-hidden="true"><img src={'/art/ammonite-' + r.image + '.svg'} alt="" width="278" height="219" loading="lazy" /></div>)}
+      <p>{routes.map(r => <span class={'for-' + r.id}>{r.view}</span>)}</p>
+    </div>
+  </div>
+  <figcaption aria-live="polite">{routes.map(r => <span class={'for-' + r.id}>{r.result}</span>)}</figcaption>
+</figure>
+<style>
+  .route { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); color:var(--deep); }
+  .steps { display:grid; align-items:center; padding:clamp(.9rem,3vw,2rem); background:var(--mint-paper); }
+  ol { list-style:none; padding:0; margin:0; }
+  li { position:relative; display:flex; align-items:center; gap:.7rem; min-height:3.1rem; font:650 clamp(.97rem,1.7vw,1.22rem)/1.25 var(--font-body); }
+  li span { display:grid; place-items:center; flex:0 0 1.7rem; height:1.7rem; border:1px solid #2a4748; border-radius:50%; background:#f4f0d2; font:650 .85rem var(--font-code); }
+  li:not(:last-child)::after { content:''; position:absolute; left:.85rem; top:calc(50% + .85rem); bottom:calc(-50% + .85rem); border-left:1px solid; }
+  .viewer { display:grid; min-height:13.5rem; place-items:center; background:radial-gradient(ellipse,#365350,#18363b 76%); color:var(--cream); }
+  .display,.viewer p { grid-area:1/1; }
+  .display { width:min(80%,14rem); opacity:0; margin-bottom:1.6rem; }
+  .display img { display:block; width:100%; height:auto; }
+  .display-compute { position:relative; overflow:hidden; }
+  .display-compute::after {
+    content:''; position:absolute; inset:17% 24% 15% 8%;
+    border:1px solid #ffdaa0; box-shadow:0 0 0 8rem #132d36b8;
+  }
+  .display-poster { width:min(58%,10rem); border:6px solid #fff5d9; background:#d9cfb3; transform:rotate(-4deg); box-shadow:3px 4px #0c262d; }
+  .viewer p { align-self:end; margin-bottom:.6rem; font:650 .88rem var(--font-code); }
+  .for-mesh,.for-poster,.path-study:has(:is([value=mesh],[value=poster]):checked) .for-compute { display:none; }
+  .path-study:has([value=mesh]:checked) .for-mesh,.path-study:has([value=poster]:checked) .for-poster { display:block; }
+  .path-study:has([value=mesh]:checked) .display-mesh,.path-study:has([value=poster]:checked) .display-poster,.path-study:has([value=compute]:checked) .display-compute { opacity:1; }
+  @media(max-width:36rem) {
+    .route { grid-template-columns:1fr; }
+    .viewer { min-height:11rem; }
+    .display { width:auto; height:8rem; }
+    .display img { width:auto; height:100%; }
+    .display-poster { height:7rem; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .display { transition:opacity .5s ease,translate .55s var(--ease-ink); translate:0 .45rem; }
+    .path-study:has([value=mesh]:checked) .display-mesh,.path-study:has([value=poster]:checked) .display-poster,.path-study:has([value=compute]:checked) .display-compute { translate:0; }
+    .path-study:has([value=compute]:checked) .display-compute::after { animation:crop-view .8s var(--ease-ink) both; }
+    @keyframes crop-view { from { inset:1%; } }
+    li { animation:arrive .32s var(--ease-ink) backwards; }
+    li:nth-child(2) { animation-delay:.07s; } li:nth-child(3) { animation-delay:.14s; }
+    @keyframes arrive { from { opacity:.3; transform:translateX(-6px); } }
+  }
+</style>

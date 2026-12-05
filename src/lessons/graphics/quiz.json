@@ -1,0 +1,26 @@
+[
+  {
+    "n": "1", "href": "#asset", "question": "Which detail should the gallery load first?",
+    "points": ["Compare the meshes at their displayed size.", "Check the closest view needed for inspection."],
+    "scenario": "The curator says the broken lip identifies this specimen. Both meshes look alike in the gallery. Only the fine mesh shows the break up close.",
+    "options": ["Send the fine mesh for every thumbnail.", "Load the coarse view first and fetch the fine mesh for inspection.", "Paint the break onto a smooth outline."],
+    "correct": 1, "why": "The fine mesh earns its cost when a visitor inspects the lip.", "myth": "A texture can suggest a groove. It cannot cut a piece out of the mesh outline by changing its colour.",
+    "answer": "Check the break from several angles. If the coarse view hides it at gallery size too, preserve that part of the rim when simplifying the mesh."
+  },
+  {
+    "n": "2", "href": "#frame", "question": "Which cost would you test next?",
+    "points": ["Compare CPU and GPU time during the same turn.", "Change one source of work and measure again."],
+    "scenario": "Halving the render resolution takes GPU time from 8 ms to 5 ms. CPU submission still takes 24 ms. The gallery draws 300 identical specimen stands separately.",
+    "options": ["Draw the stands as instances and measure submission time.", "Halve the render resolution again.", "Compress the texture download."],
+    "correct": 0, "why": "Instancing can draw repeated geometry in fewer calls. That targets the CPU work that exceeds the 60 Hz budget.", "myth": "A sharper change in GPU time helps little while CPU submission is late.",
+    "answer": "Repeat the same camera move and check submission time and missed frames. If most CPU time is in animation instead, profile that code before changing more draw calls."
+  },
+  {
+    "n": "3", "href": "#device", "question": "What should a visitor see if WebGPU fails?",
+    "points": ["Check the capabilities the scene needs.", "Preserve the exhibit and its description on every path."],
+    "scenario": "The page sees navigator.gpu, but the requested device is unavailable. A WebGL 2 context succeeds. The exhibit has a prepared mesh and a photo.",
+    "options": ["Retry the same request every frame.", "Send the WebGPU compute shader to WebGL 2.", "Draw the prepared mesh and keep the photo available."],
+    "correct": 2, "why": "The mesh path can run on the available context. It has no dependency on the scan’s compute pass.", "myth": "An API entry point alone cannot confirm that the required device or features are available.",
+    "answer": "Use the mesh viewer and test its controls. If the mesh also exceeds this phone’s limits, display the photo and description."
+  }
+]
