@@ -1,0 +1,20 @@
+I opened the pull request for guide 02: https://github.com/jantonca/engineering-atlas/pull/1
+
+The branch was already on GitHub. Something pushed it right after I committed, the same way it happened with guide 03. Guide 03 is not on main yet. So I based the PR on guide-03-web-platform, and it shows only the guide 02 commits. Guide 03 needs its own PR to main, and it must be merged first.
+
+Everything is tidy:
+- The working tree is clean and matches GitHub.
+- There are no stashes.
+- I stopped the dev server on port 4399.
+- I closed the browser tabs I used.
+
+For next session, I added a "Next session" list to docs/guide-02-next.md and pushed it with the branch:
+1. Do a final read-through of guide 02. Then mark it Done and delete the notes file.
+2. Recheck that the CodeRabbit CLI is still in open beta.
+3. Recheck guide 03 at phone width after the shared map change.
+4. A small fix in chapter 4: a diff card shows its focus ring after a mouse click too.
+5. Open a PR for guide 03 to main, so the guide 02 PR can merge after it.
+
+Two site issues from the guide 03 handoff still wait for your decision: the LocalNav popover has no fallback, and the sim.css choices rely on :has().
+
+To start next session, run eval "$(fnm env)" && fnm use. Then open docs/guide-02-next.md.
