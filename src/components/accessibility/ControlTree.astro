@@ -1,0 +1,36 @@
+<figure class="a11y-study inspector" data-control-tree>
+  <div>
+    <h3>Rendered control</h3>
+    <button type="button" aria-pressed="false" hidden>Include archived</button>
+    <p data-count>8 active results</p>
+  </div>
+  <div>
+    <h3>Accessibility tree</h3>
+    <dl><div><dt>Role</dt><dd>button</dd></div><div><dt>Name</dt><dd>Include archived</dd></div><div><dt>Pressed</dt><dd data-pressed>false</dd></div></dl>
+  </div>
+  <figcaption>The button’s name stays stable. Its pressed state and the visible results change together. The tree is a model of the exposed properties.</figcaption>
+</figure>
+<script>
+  for (const root of document.querySelectorAll('[data-control-tree]')) {
+    const button = root.querySelector('button')!;
+    const count = root.querySelector('[data-count]')!;
+    const state = root.querySelector('[data-pressed]')!;
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const include = button.getAttribute('aria-pressed') === 'false';
+      button.setAttribute('aria-pressed', String(include));
+      count.textContent = include ? '11 results, including 3 archived' : '8 active results';
+      state.textContent = String(include);
+    });
+  }
+</script>
+<style>
+  .inspector { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.3rem; }
+  dl { margin: .5rem 0 0; }
+  dl div { display: grid; grid-template-columns: minmax(4rem,.5fr) 1fr; align-items: baseline; gap: .25rem; border-bottom: 1px solid var(--line); padding: .25rem 0; }
+  dt { color: var(--ink-2); } dd { margin: 0; font-family: var(--font-code); }
+  button { margin-block: .65rem .35rem; }
+  button[aria-pressed=true] { box-shadow: inset 0 -3px currentColor; background: var(--mint); }
+  figcaption { grid-column: 1/-1; }
+  @media (max-width: 36rem) { .inspector { grid-template-columns: 1fr; } }
+</style>

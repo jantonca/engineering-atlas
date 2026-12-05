@@ -1,0 +1,5 @@
+.a11y-study { max-width: 50rem; margin: auto; padding: clamp(.85rem,2.4vw,1.55rem); border: 1px solid var(--line); border-top: 3px solid var(--blue); background: var(--sheet); color: var(--ink); font: 400 1rem/1.45 var(--font-body); }
+.a11y-study h3 { font: 680 1.17rem/1.35 var(--font-body); }
+.a11y-study figcaption { margin-top: .8rem; color: var(--ink-2); font-size: .95rem; }
+.a11y-study button { min-height: 44px; padding: .45rem .75rem; border: 1px solid var(--ink-2); border-radius: 4px; color: var(--ink); background: var(--paper); font-weight: 620; cursor: pointer; }
+.a11y-study button:hover { background: var(--faint); }

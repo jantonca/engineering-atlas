@@ -1,0 +1,108 @@
+---
+layout: ../layouts/Guide.astro
+title: Accessibility
+description: Design and verify focus, widget state and announcements across DOM updates. Decide what a passing accessibility scan establishes.
+lede: A dialog passes an automated scan. Confirming the action removes its opener. Where does the next keystroke go?
+number: '08'
+cover: { art: focus }
+nav:
+  - { id: map, label: Map }
+  - { id: controls, n: '1', label: Semantics }
+  - { id: focus, n: '2', label: Focus }
+  - { id: selection, n: '3', label: Selection }
+  - { id: release, n: '4', label: Release }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import '../lessons/accessibility/diagrams.css';
+import Chapter from '../components/Chapter.astro';
+import SceneIndex from '../components/SceneIndex.astro';
+import ControlTree from '../components/accessibility/ControlTree.astro';
+import FocusReturn from '../components/accessibility/FocusReturn.astro';
+import ComboboxTrace from '../components/accessibility/ComboboxTrace.astro';
+import ReleaseProof from '../components/accessibility/ReleaseProof.astro';
+import Review from '../components/Review.astro';
+import { Content as Tools } from '../lessons/accessibility/tools.md';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import questions from '../lessons/accessibility/quiz.json';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">Accessibility design review</h2>
+  <SceneIndex label="Accessibility review topics" stops={[
+    ['controls', 'Exposed state', 'Do the pixels and accessibility tree agree?'],
+    ['focus', 'Modal lifecycle', 'Which element survives the mutation?'],
+    ['selection', 'Selection', 'When does navigation commit a value?'],
+    ['release', 'Release evidence', 'Which interaction did the scan miss?'],
+  ]} />
+</section>
+
+<Chapter id="controls" n="1" topic="Control semantics" question="A filter works by mouse. How would you verify its contract with assistive technology?" title="Check the rendered state and the tree.">
+  <Fragment slot="answer">Activate the filter twice. Compare the accessible name and pressed state with the result set after each change.</Fragment>
+  <ControlTree />
+  <Fragment slot="after">
+    A native button supplies focus and keyboard activation. For a toggle with a stable label, update `aria-pressed` from the same state that controls the results. In a browser test, find the button by role and name, activate it with Space and assert the pressed state and result set. Repeat with Enter. A tree snapshot alone cannot show that the handler works. [W3C button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
+
+    **Which changes need an announcement?** A control exposes its own state. If an asynchronous filter also produces a result count, publish the settled count in a persistent `role="status"` region. Keep focus on the filter and suppress superseded responses. Announcing every intermediate update can make the result harder to follow. [WCAG status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) · [Guide 03 on request order](/web-platform-foundations/#out-of-order)
+  </Fragment>
+</Chapter>
+
+<Chapter id="focus" n="2" topic="Modal lifecycle" question="What happens to focus when the action that opened a modal disappears?" title="Choose a return target for each outcome.">
+  <Fragment slot="answer">Cancel a deletion with Escape. Then confirm one, and finally delete the last view. Watch the focus indicator at each exit.</Fragment>
+  <FocusReturn />
+  <Fragment slot="after">
+    **Opening.** A native `dialog` opened with `showModal()` makes the rest of the document inert. Give it an accessible name. For a destructive decision, initial focus on Cancel reduces the risk of confirming by habit. For a long explanation, focusing a heading can make more sense. [W3C modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+
+    **Closing.** Escape leaves the list intact, so focus can return to the opener. Confirmation removes that row. After the DOM update, focus the next logical action. When the list becomes empty, a heading with `tabindex="-1"` provides context without adding a permanent tab stop. In a framework, coordinate restoration with the render commit so the target exists.
+
+    **Choosing the primitive.** Use a modal when the task must finish before the user continues. A non-modal popover suits supplementary content that can stay open while the page remains interactive. Opening a popover does not supply the keyboard model for a menu or a combobox. [HTML popovers](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-popover-attribute)
+  </Fragment>
+</Chapter>
+
+<Chapter id="selection" n="3" topic="Composite controls" question="Does moving through a dropdown change the saved value?" title="Separate focus, active option and selection.">
+  <Fragment slot="answer">This picker commits on Enter. Read the state after Arrow down, then compare the Escape and Enter paths.</Fragment>
+  <ComboboxTrace />
+  <Fragment slot="after">
+    Use a labelled native `select` when the platform control meets the requirement. A searchable or virtualised picker adds a keyboard contract. Expose the expanded state and the relationship to the popup. If DOM focus stays on the combobox, ensure the element referenced by `aria-activedescendant` remains mounted and scrolls into view. Keep option IDs stable across filtering. [W3C combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
+
+    **What would you test?** Navigate before committing, cancel a pending change and filter away the active option. Check the saved value, focus and announced option for each transition. With virtualisation, cross the rendered window boundary. A valid ID in the first window tells you little about the next one.
+  </Fragment>
+</Chapter>
+
+<Chapter id="release" n="4" topic="Release evidence" question="The rule scan passed. What would still block release?" title="Test the transition between states.">
+  <Fragment slot="answer">Both findings below come from the same build. Decide which user task each one covers.</Fragment>
+  <ReleaseProof />
+  <Fragment slot="after">
+    **At design review**, specify keyboard order, focus targets and status messages for success, cancellation, failure and an empty result. Check contrast and reflow with real content. WCAG AA requires at least 4.5 to 1 for ordinary text and 3 to 1 for large text, subject to its exceptions. Ordinary reading content should reflow at 320 CSS pixels. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+
+    **In CI**, scan the open and closed states. Drive the mutation in a browser and assert the focused element after the update. **Before release**, complete the task with a keyboard and a screen reader used by your audience. User testing can reveal that an announcement is accurate but arrives too late. [Guide 07 on test boundaries](/testing-and-quality/#boundary) · [W3C on involving users](https://www.w3.org/WAI/test-evaluate/involving-users/)
+
+    <span id="captions"></span>
+
+    **AI-generated accessibility work needs task evidence.** Generated labels can duplicate native names. Automatic captions can miss a speaker change, a warning sound or its timing even when the transcript is accurate. Review the rendered control or the synchronised track in context. A transcript supports reading at a separate pace. Important visual information may also need audio description. [W3C caption guidance](https://www.w3.org/WAI/media/av/captions/) · [W3C media accessibility](https://www.w3.org/WAI/media/av/)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Four checks before sign-off">
+  <ol class="rv-summary">
+    <li>Can a user determine the name, role and current state of the control?</li>
+    <li>Which element receives focus after cancel, success, error and removal?</li>
+    <li>Are the active option and committed value distinguishable throughout navigation?</li>
+    <li>Which checks cover static rules, real interactions and assistive technology?</li>
+  </ol>
+  <h3>Terms worth distinguishing</h3>
+  <div class="rv-terms">
+    <div><dl><dt>Accessible name</dt><dd>The label exposed for a control through the accessibility tree.</dd></dl></div>
+    <div><dl><dt>DOM focus</dt><dd>The element receiving keyboard input. A composite widget can keep focus while its active descendant changes.</dd></dl></div>
+    <div><dl><dt>Inert subtree</dt><dd>Content excluded from focus, interaction and the accessibility tree.</dd></dl></div>
+  </div>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="accessibility">
+  <Fragment slot="title">Defend the interaction contract</Fragment>
+  <Fragment slot="intro">Name the state that changes, the evidence you would collect and a failure the evidence would miss.</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources are linked beside the claims. Checked 3 December 2026. The widget traces and release findings are illustrative.</Fragment>
+</Quiz>

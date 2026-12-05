@@ -1,0 +1,15 @@
+<figure class="a11y-study">
+  <h3>Release evidence for a delete dialog</h3>
+  <dl>
+    <div><dt>Rule scan</dt><dd>Pass. Open dialog has a role and an accessible name.</dd></div>
+    <div><dt>Interaction test</dt><dd>Fail. After deletion, <code>document.activeElement</code> is the page body. The next Tab reaches the header.</dd></div>
+    <div><dt>Release decision</dt><dd>Hold the change. Set focus after the list update and retest cancellation, deletion and the empty list.</dd></div>
+  </dl>
+  <figcaption>The scan and interaction test examine different states in the same illustrative build.</figcaption>
+</figure>
+<style>
+  dl { margin: .8rem 0 0; }
+  dl div { display: grid; grid-template-columns: minmax(7rem,.32fr) 1fr; gap: .3rem 1rem; padding: .6rem 0; border-top: 1px solid var(--line); }
+  dt { font-weight: 650; } dd { margin: 0; }
+  @media (max-width: 36rem) { dl div { grid-template-columns: 1fr; } }
+</style>
