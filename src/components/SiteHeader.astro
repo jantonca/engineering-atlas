@@ -37,7 +37,7 @@ const current = Astro.url.pathname;
             <li>
               <Tag class:list={['gm-item', { 'is-live': g.href }]} href={g.href} aria-current={current === g.href ? 'page' : undefined}>
                 <span class="gm-n">{g.number}</span>
-                <span class="gm-t">{g.title}{!g.href && g.optional && ' (optional)'}</span>
+                <span class="gm-t">{g.title}{g.optional && ' (optional)'}</span>
                 <span class="gm-s">{stateLabel[g.state]}</span>
               </Tag>
             </li>
@@ -54,7 +54,7 @@ const current = Astro.url.pathname;
     <button class="hdr-btn" type="button" data-search-close>Close</button>
   </div>
   <div id="search-ui" class="search-ui"></div>
-  <p class="search-missing" data-search-missing hidden>
+  <p class="search-missing" data-search-missing hidden={!import.meta.env.DEV}>
     The search index is created by the production build. Run <code>pnpm build</code>, then <code>pnpm preview</code>.
   </p>
 </dialog>
@@ -66,7 +66,7 @@ const current = Astro.url.pathname;
   let loaded = false;
 
   const loadPagefind = () => {
-    if (loaded) return;
+    if (loaded || import.meta.env.DEV) return;
     loaded = true;
     const css = document.createElement('link');
     css.rel = 'stylesheet';

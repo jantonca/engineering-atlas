@@ -11,11 +11,24 @@ const opening = guides.slice(0, split);
 const remaining = guides.slice(split);
 const allPlanned = remaining.every(guide => !guide.href);
 const questions: Record<string, string> = {
-  '01': 'Who gets the last lamp?',
-  '02': 'Which tasks can you hand to an agent?',
-  '03': 'Where do frontend bugs start?',
-  '04': 'When does the booking page take shape?',
-  '05': 'Which record goes on air after a reconnect?',
+  '01': 'Which service can commit the write?',
+  '02': 'What evidence makes a task safe to delegate?',
+  '03': 'Where did the interaction spend its time?',
+  '04': 'Which response can the CDN share?',
+  '05': 'How should a client reconcile a rejected write?',
+  '06': 'Which phase caused the regression?',
+  '07': 'Which test boundary catches the failure?',
+  '08': 'Where does focus go after a row is removed?',
+  '09': 'Why does a revoked user’s download still work?',
+  '10': 'Who owns the promise on the receipt?',
+  '11': 'Why did the caption switch stop saving?',
+  '12': 'Can one station try the new departure board?',
+  '13': 'The order went through. Where is the ticket?',
+  '14': 'Two payment requests. How many charges?',
+  '15': 'Which pier can the model actually verify?',
+  '16': 'Which museum records may the assistant read?',
+  '17': 'More checkout events. Did more shoppers pay?',
+  '18': 'Why does the fossil stutter when it turns?',
 };
 ---
 
@@ -47,7 +60,7 @@ const questions: Record<string, string> = {
                 <span class="visually-hidden">Guide </span>{guide.number}
               </span>
               {questions[guide.number] && <GuideDoodle number={guide.number} />}
-              <strong>{guide.title}</strong>
+              <strong>{guide.title}{guide.optional && <small> (optional)</small>}</strong>
               {questions[guide.number] && <span class="prompt">{questions[guide.number]}</span>}
               <span class="go" aria-hidden="true">↗</span>
             </a>

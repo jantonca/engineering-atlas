@@ -35,19 +35,19 @@ The numbers show the study order.
 | 3 | Web Platform Foundations | Done |
 | 4 | Rendering and App Architecture | Done |
 | 5 | State and Real-Time Data | Done |
-| 6 | Web Performance | Not started |
-| 7 | Testing and Quality | Not started |
-| 8 | Accessibility | Not started |
-| 9 | Web Security and Privacy | Not started |
-| 10 | Technical Leadership and Strategy | Not started |
-| 11 | Design Systems | Not started |
-| 12 | Delivery and Developer Experience | Not started |
-| 13 | Monitoring and Reliability | Not started |
-| 14 | Backend API and Cloud Basics | Not started |
-| 15 | How LLMs Work | Not started |
-| 16 | Building AI Features | Not started |
-| 17 | Product Experiments | Not started |
-| 18 | Graphics on the Web (optional) | Not started |
+| 6 | Web Performance | Done |
+| 7 | Testing and Quality | Done |
+| 8 | Accessibility | Done |
+| 9 | Web Security and Privacy | Done |
+| 10 | Technical Leadership and Strategy | Done |
+| 11 | Design Systems | Done |
+| 12 | Delivery and Developer Experience | Done |
+| 13 | Monitoring and Reliability | Done |
+| 14 | Backend API and Cloud Basics | Done |
+| 15 | How LLMs Work | Done |
+| 16 | Building AI Features | Done |
+| 17 | Product Experiments | Done |
+| 18 | Graphics on the Web (optional) | Done |
 
 Status values: `Not started`, `In progress`, `Done`.
 
@@ -88,6 +88,8 @@ Some ideas belong to more than one topic. Each idea is explained fully in one gu
 
 ## Guide template
 
+Write for senior frontend engineers refreshing their knowledge and preparing for interviews. Assume familiarity with everyday frontend work. Use plain English and keep the technical depth. Use a real case when its constraints or evidence help explain an engineering decision. When a diagram explains the mechanism directly, let it stand on its own. Keep examples focused on details that affect the reasoning.
+
 Every guide covers these eight parts. The page can show them in any order and in any form, for example as visual scenes:
 
 1. **Summary.** One page for a quick review.
@@ -98,7 +100,7 @@ Every guide covers these eight parts. The page can show them in any order and in
    - **How widely used:** `Standard` (used by most teams), `Growing` (spreading quickly) or `New` (recently released).
    - **How mature:** `Stable`, `Experimental` (may still change), `Draft` (the standard is not final) or `Retired` (shut down or replaced; know what replaced it).
 6. **What AI has changed** in this area.
-7. **Test yourself.** Questions to answer out loud, without notes.
+7. **Test yourself.** Ask the reader to defend a decision out loud. Give a concrete constraint, then ask what evidence would change their answer.
 8. **Sources.** Links, with the date they were checked.
 
 The two tool labels are separate because a tool can be popular and still not mature. For example, OpenTelemetry is a widely used monitoring standard, but its browser support is still experimental.
