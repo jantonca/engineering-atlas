@@ -1,0 +1,58 @@
+---
+const frames = [
+  { id:'submit', time:'0 ms', where:'Buyer’s browser', title:'Buy ticket', record:'Checkout submitted', note:'The browser starts a timer and attaches the attempt ID to the request.' },
+  { id:'commit', time:'180 ms', where:'Order service', title:'Order saved', record:'201 Created', note:'The service commits order 041 and sends the confirmation. The buyer now owns this seat.' },
+  { id:'fault', time:'310 ms', where:'In-app browser', title:'Render failed', record:'TypeError', note:'The response arrived. The ticket view called a browser method this version does not support.' },
+  { id:'deadline', time:'5 s', where:'Confirmation deadline', title:'Ticket missing', record:'No display event', note:'The deadline passes with no display event for order 041. A test on the same browser reproduces the blank screen.' },
+];
+---
+<figure class="bo-sheet film">
+  <fieldset class="sx-ctl">
+    <legend>Inspect order 041</legend>
+    <div class="sx-choices">{frames.map(({id,time}, i) => <label class="sx-choice"><input type="radio" name="order-frame" value={id} checked={i===2}/>{time}</label>)}</div>
+  </fieldset>
+  <div class="bo-display">
+    <div class="viewer" aria-hidden="true">
+      <div class="reel">
+        {frames.map(({id,where,title,record}) => <div class:list={['cell',id]}>
+          <span>{where}</span>
+          <div class="prop">
+            {id==='submit' && <svg viewBox="0 0 70 54"><rect x="3" y="4" width="61" height="40" rx="3"/><path d="M4 14h59M15 27h25m3 1 15 7-7 2-3 7z"/></svg>}
+            {id==='commit' && <svg viewBox="0 0 70 54"><ellipse cx="35" cy="10" rx="24" ry="7"/><path d="M11 10v30c0 10 48 10 48 0V10M11 24c0 10 48 10 48 0"/></svg>}
+            {id==='fault' && <svg viewBox="0 0 70 54"><rect x="4" y="4" width="62" height="45" rx="4"/><path d="M5 15h61m-43 7 6 6-6 6m13-5h10"/></svg>}
+            {id==='deadline' && <svg viewBox="0 0 70 54"><path stroke-dasharray="5 4" d="M4 10h62v12q-9 5 0 10v12H4V32q8-5 0-10z"/><path d="M25 27h20"/></svg>}
+            <b>{title}</b>
+          </div>
+          <code>{record}</code>
+        </div>)}
+      </div>
+    </div>
+    <div class="notes" aria-live="polite" aria-atomic="true">{frames.map(({id,time,title,note,where,record}) => <div class:list={['bo-data',id]}>
+      <span>{time} after submit</span><span class="visually-hidden">{where}. {record}.</span><h3>{title}</h3><p>{note}</p>
+    </div>)}</div>
+  </div>
+  <figcaption>Selected events from one checkout. The attempt ID links the browser error to the saved order.</figcaption>
+</figure>
+<style>
+  .bo-display { background:#322e38; color:#fff3dc; }
+  .viewer { overflow:hidden; position:relative; border:2px solid #17161b; border-radius:6px; background:#19191d; padding-block:1.15rem; box-shadow:3px 4px #19191d; }
+  .viewer::before,.viewer::after { content:''; position:absolute; left:0; right:0; height:.5rem; background:repeating-linear-gradient(to right,transparent 0 9px,#bcb39f 9px 20px,transparent 20px 27px); }
+  .viewer::before { top:.32rem; } .viewer::after { bottom:.32rem; }
+  .reel { display:flex; transform:translateX(var(--advance,-200%)); }
+  .cell { flex:0 0 100%; display:grid; gap:.5rem; align-content:center; min-width:0; padding:1rem clamp(.75rem,2vw,1.35rem); border-inline:.4rem solid #19191d; background:#e0d9bd; color:#2b302b; }
+  .cell.commit { background:#bcd6ba; } .cell.fault { background:#f1b698; } .cell.deadline { background:#d2c3ce; }
+  .cell > span { font:600 .95rem var(--font-code); }
+  .prop { display:flex; flex-wrap:wrap; gap:.3rem .65rem; align-items:center; border-block:1px solid currentColor; padding:.6rem 0; }
+  .prop b { font:700 clamp(1.35rem,2.8vw,2.3rem) var(--marker); }
+  svg { flex:none; width:clamp(2.7rem,6vw,4.5rem); fill:none; stroke:currentColor; stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round; }
+  .cell code { font:650 1rem var(--font-code); }
+  .bo-data span { color:#e7c5aa; font:650 .95rem var(--font-code); }
+  .bo-data h3 { font:700 clamp(1.5rem,3vw,2.3rem)/1.25 var(--marker); margin:.25rem 0; }
+  .film:has([value=submit]:checked) { --advance:0%; } .film:has([value=commit]:checked) { --advance:-100%; } .film:has([value=deadline]:checked) { --advance:-300%; }
+  .film:has([value=submit]:checked) .notes .submit,.film:has([value=commit]:checked) .notes .commit,.film:has([value=fault]:checked) .notes .fault,.film:has([value=deadline]:checked) .notes .deadline { display:block; }
+  @media(max-width:28rem) {
+    .film .sx-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .film .sx-choice { justify-content:center; }
+  }
+  @media(prefers-reduced-motion:no-preference) { .reel { transition:transform .55s cubic-bezier(.35,.03,.16,1); } }
+</style>

@@ -1,0 +1,50 @@
+---
+const orders = 10000;
+const misses = 8;
+const targets = [
+  {id:'wide', percent:99.8}, {id:'base', percent:99.9}, {id:'tight', percent:99.95},
+].map(target => ({...target, allowed:Math.round(orders * (1 - target.percent / 100))}));
+---
+<figure class="bo-sheet budget">
+  <fieldset class="sx-ctl">
+    <legend>Set the 30-day target</legend>
+    <div class="sx-choices">{targets.map(({id,percent}) => <label class="sx-choice"><input type="radio" name="checkout-target" value={id} checked={id==='base'} />{percent}%</label>)}</div>
+  </fieldset>
+  <div class="bo-display">
+    <div class="sheet">
+      <h3>Error budget</h3>
+      <div class="coupons" aria-hidden="true">
+        {Array.from({length:targets[0].allowed}, (_, i) => <span class:list={['coupon',{spent:i<misses, last:i>=targets[1].allowed, excess:i>=targets[2].allowed}]}>{i<misses?'×':i+1}</span>)}
+      </div>
+      <p>One stub = one allowed miss</p>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <header>8 missed tickets in 10,000 orders</header>
+      {targets.map(({id,allowed}) => <div class:list={['bo-data',id]}>
+        <strong>{Math.abs(allowed-misses)} <small>{allowed<misses?'over':'left'}</small></strong>
+        <p>{allowed<misses?`The target allows ${allowed} misses. The last three crosses fall outside the budget.`:`The target allows ${allowed} misses. Eight stubs have been used.`}</p>
+      </div>)}
+    </div>
+  </div>
+  <figcaption>All three targets use the same 30-day record. A tighter promise leaves less room for failure.</figcaption>
+</figure>
+<style>
+  .bo-display { background:#f2e4c9; color:#3d3429; }
+  .sheet { background:#fff6dc; border:1.5px solid #71634d; border-radius:5px; padding:clamp(.65rem,2vw,1.25rem); box-shadow:3px 4px #c7b695; transform:rotate(-.7deg); }
+  h3 { margin:0 0 .6rem; font:700 clamp(1.25rem,2.8vw,1.8rem) var(--marker); }
+  .coupons { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:.35rem .12rem; }
+  .coupon { display:grid; place-items:center; aspect-ratio:.78; color:#3b4a39; background:#bfd3b2; border:1px dashed #5b6553; border-radius:3px; font:650 clamp(.9rem,1.7vw,1.3rem) var(--font-code); }
+  .spent { color:#673528; background:radial-gradient(circle,#fff6dc 36%,transparent 38%),#e9ad92; }
+  .sheet p { margin-top:.7rem; font:500 1.1rem var(--hand); }
+  .bo-data strong small { font:700 .48em var(--marker); letter-spacing:0; }
+  .budget:has([value=base]:checked) .last,.budget:has([value=tight]:checked) .excess { opacity:.22; transform:scale(.86); }
+  .budget:has([value=tight]:checked) .excess.spent { opacity:1; color:#50261e; background:repeating-linear-gradient(-45deg,#ffc6a6 0 4px,#f0a480 4px 8px); border:2px solid #864b36; }
+  .budget:has([value=wide]:checked) .wide,.budget:has([value=base]:checked) .base,.budget:has([value=tight]:checked) .tight { display:block; }
+  @media(max-width:28rem) {
+    .budget .sx-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.25rem; }
+    .budget .sx-choice { justify-content:center; padding-inline:.15rem; }
+    .coupons { grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .coupon { aspect-ratio:1.65; }
+  }
+  @media(prefers-reduced-motion:no-preference) { .coupon { transition:opacity .35s, transform .4s; } }
+</style>

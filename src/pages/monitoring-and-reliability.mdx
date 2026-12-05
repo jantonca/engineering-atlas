@@ -1,0 +1,110 @@
+---
+layout: ../layouts/Guide.astro
+title: Monitoring and reliability
+description: Follow a missing theatre ticket from a browser signal to an incident. Measure who was affected, set a checkout target and verify recovery.
+lede: The box office saved every order. Eight buyers still have a blank screen. How would you find them before they call?
+number: '13'
+cover: { art: boxoffice, highlight: reliability }
+nav:
+  - { id: map, label: Map }
+  - { id: audience, n: '1', label: Audience }
+  - { id: budget, n: '2', label: Budget }
+  - { id: trace, n: '3', label: Trace }
+  - { id: incident, n: '4', label: Incident }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import SceneIndex from '../components/SceneIndex.astro';
+import Chapter from '../components/Chapter.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+
+import Audience from '../components/monitoring/Audience.astro';
+import Budget from '../components/monitoring/Budget.astro';
+import OrderFilm from '../components/monitoring/OrderFilm.astro';
+import questions from '../lessons/monitoring/quiz.json';
+import { Content as Tools } from '../lessons/monitoring/tools.md';
+import '../styles/sim.css';
+import '../lessons/monitoring/scenes.css';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">The missing tickets</h2>
+  <SceneIndex label="Investigate checkout" stops={[
+    ['audience', 'Find the buyers', 'Which browser lost the tickets?'],
+    ['budget', 'Count the misses', 'How much failure can checkout absorb?'],
+    ['trace', 'Follow one order', 'Where did the confirmation stop?'],
+    ['incident', 'Work the incident', 'When can the on-call team stand down?'],
+  ]} />
+</section>
+
+<Chapter id="audience" n="1" topic="Audience" question="How do you know checkout works for real buyers?" title="Count the tickets people see.">
+  <Fragment slot="answer">A test buyer can book a seat. The order service looks healthy. Compare its confirmed orders with tickets displayed on real devices.</Fragment>
+  <Audience />
+  <Fragment slot="after">
+    A **synthetic check** runs a scripted purchase, even when the theatre is quiet. **Real-user monitoring** (RUM) records what happens during actual visits. Split the result by browser and release. A healthy test on a desktop can hide a broken in-app checkout.
+
+    Save the browser group and an opaque attempt ID with the order at submit. After the ticket renders, send the same ID and the elapsed time. Join the two records and count each order once. Keep names, seat-holder details and payment fields out of telemetry. [Guide 09 on collecting less data](/web-security-and-privacy/#sharing)
+
+    **Missing evidence needs a second check.** A blocked beacon, a closed tab or a broken collector can all leave a gap. Compare event volume with server traffic and reproduce the journey on an affected device before calling a missing event a blank screen.
+  </Fragment>
+</Chapter>
+
+<Chapter id="budget" n="2" topic="Budget" question="What reliability target would you set for this checkout?" title="Give the promise a number.">
+  <Fragment slot="answer">For this theatre, aim to show the ticket within five seconds of submit for 99.9% of confirmed orders over a rolling 30 days. Agree on the wait with buyers and support before adopting the target.</Fragment>
+  <Budget />
+  <Fragment slot="after">
+    The **service level indicator (SLI)** is the number of confirmed orders with an on-time display event divided by all confirmed orders. Close each observation after its deadline and allow for delayed telemetry. Missing or late displays count against this target. Track telemetry loss alongside it. A payment decline falls outside this promise. Monitor submit-to-order failures separately so a broken payment path stays visible.
+
+    The **service level objective (SLO)** sets the target and window. Its **error budget** is the allowed share of misses. At 99.9%, that is one per thousand. Here, 9,992 of 10,000 orders met the deadline. The 30-day result is 99.92%.
+
+    **Would you page with budget left?** In the five-minute sale, 8% missed against an allowance of 0.1%. That is an 80× **burn rate**. Check a longer window too. Page for sustained, urgent harm that someone can stop. File a ticket for slow burn. At low volume, inspect counts and run a probe before trusting a percentage. [Setting SLOs](https://sre.google/workbook/implementing-slos/) · [Alerting on burn rate](https://sre.google/workbook/alerting-on-slos/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="trace" n="3" topic="Trace" question="The API returned success. Where did the ticket go?" title="Follow one saved order.">
+  <Fragment slot="answer">The metric shows how many people missed out. Pick one affected attempt. Read the browser events and service trace in time order.</Fragment>
+  <OrderFilm />
+  <Fragment slot="after">
+    A **trace** links timed operations, called **spans**, across a request. A structured error log can name the failing view and release. Join it to the trace with an ID. Here, the error occurred after the server committed. Retrying the purchase could charge the buyer twice. Retrieve the existing order instead. [Trace concepts](https://opentelemetry.io/docs/concepts/signals/traces/) · [Guide 01 on checkout writes](/frontend-system-design/#checkout-check)
+
+    Keep the counts used for the SLO complete. Sample detailed traces to limit cost. A handful of examples can explain a failure, but they cannot tell you how common it is unless you know how they were selected.
+  </Fragment>
+</Chapter>
+
+<Chapter id="incident" n="4" topic="Incident" question="You are on call. What do you do first, and when do you stop?" title="Restore the buyer’s ticket.">
+  <Fragment slot="answer">Confirm the blank screen on an affected browser. Assign one incident lead, one person to restore checkout and one to update support. Keep a shared record as the evidence changes.</Fragment>
+  <figure class="bo-sheet incident-log">
+    <h3>Box office incident log</h3>
+    <ol>
+      <li><time>19:05</time><div><b>Confirm impact</b><p>Eight confirmed orders lack a displayed ticket. Support reproduces the blank view in the app.</p></div></li>
+      <li><time>19:07</time><div><b>Protect buyers</b><p>Tell support how to retrieve a saved ticket. Tell buyers to check their order before paying again. Give a time for the next update.</p></div></li>
+      <li><time>19:11</time><div><b>Restore the view</b><p>Switch back to the compatible ticket view. Open order 041 in the affected browser and read its ticket.</p></div></li>
+      <li><time>19:20</time><div><b>Verify recovery</b><p>The next 12 confirmed in-app orders all display on time. Check that events still arrive. Contact the eight earlier buyers with their tickets.</p></div></li>
+    </ol>
+    <figcaption>Restoring the view helps new buyers. Delivering the eight missing tickets resolves the earlier harm.</figcaption>
+  </figure>
+  <Fragment slot="after">
+    **When can you close the incident?** Confirm recovery in the affected group, reconcile the original orders and update support. Record what delayed detection. Give an owner the follow-up to test checkout in the embedded browser and verify the alert. [Incident response](https://sre.google/workbook/incident-response/) · [Guide 12 on safe rollback](/delivery-and-developer-experience/#recovery)
+
+    **Where can AI help?** It can draft a handover from the timeline. Check each time and count against the records. If the draft blames payments, order 041 is evidence to challenge it. The incident lead approves the update. [AI incident summaries](https://incident.io/changelog/incident-summaries-with-ai)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Before you close the box office">
+  <ol class="rv-summary">
+    <li>Compare the server’s orders with tickets shown on real devices. Check who is missing from the average.</li>
+    <li>Define a good event, an eligible order and a time window. Page when the budget is burning fast enough to need action.</li>
+    <li>Use a trace and a browser error to locate one failure. Use counts to measure its reach.</li>
+    <li>Restore checkout, verify it in the affected group and help the people who already paid.</li>
+  </ol>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="monitoring-and-reliability">
+  <Fragment slot="title">Take the on-call shift</Fragment>
+  <Fragment slot="intro">Defend each decision out loud. What evidence would change your answer?</Fragment>
+  {questions.map(({answer,...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 3 December 2026. The theatre, orders and incident times are teaching examples.</Fragment>
+</Quiz>

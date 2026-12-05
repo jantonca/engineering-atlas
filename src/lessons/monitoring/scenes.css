@@ -1,0 +1,33 @@
+.bo-sheet {
+  margin: 0;
+  overflow: clip;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px 8px 5px 4px;
+  box-shadow: 3px 4px var(--line);
+  background: var(--sheet);
+}
+.bo-sheet .sx-ctl { padding: 1rem clamp(1rem, 3vw, 2rem); }
+.bo-sheet legend { float: left; width: 100%; padding: 0; font: 700 1.3rem/1.25 var(--marker); }
+.bo-sheet .sx-choices { clear: both; display: flex; flex-wrap: wrap; gap: .35rem .65rem; margin: 0; padding-top: .55rem; }
+.bo-sheet .sx-choice { display: flex; align-items: center; min-height: 44px; padding: .4rem .8rem; color: var(--ink); font-weight: 650; border: 1px dashed var(--ink-3); border-radius: 3px; }
+.bo-sheet .sx-choice::after { display: none; }
+.bo-sheet .sx-choice:has(:checked) { border-style: solid; background: var(--ink); color: var(--paper); }
+.bo-sheet figcaption { padding: .75rem clamp(1rem, 3vw, 2rem); border-top: 1px dashed var(--ink-3); font: 450 1rem/1.45 var(--font-body); }
+.bo-display { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; gap: clamp(1rem, 3vw, 2.5rem); padding: clamp(1rem, 3vw, 2rem); }
+.bo-data { display: none; }
+.bo-data strong { display: block; font: 700 clamp(2.8rem, 5.5vw, 5.4rem)/1.15 var(--font-code); letter-spacing: -.07em; }
+.bo-data p { max-width: 36ch; line-height: 1.45; }
+.bo-display header { font: 650 1rem/1.45 var(--font-body); }
+@media(max-width: 43rem) { .bo-display { grid-template-columns: 1fr; } }
+@media(prefers-reduced-motion: no-preference) {
+  .bo-data { animation: bo-read .32s ease-out; }
+  @keyframes bo-read { from { opacity: .45; transform: translateY(4px); } }
+}
+.incident-log { background: light-dark(#f5ebd5, #34312d); }
+.incident-log h3 { padding: 1rem clamp(1rem,3vw,2rem); margin: 0; color: #ffe4b2; background: #263e34; font: 700 clamp(1.5rem,3vw,2.1rem)/1.25 var(--marker); }
+.incident-log ol { list-style: none; margin: 0; padding: .4rem clamp(1rem,3vw,2rem); }
+.incident-log li { display: grid; grid-template-columns: auto minmax(0,1fr); gap: clamp(.85rem,2.5vw,2rem); align-items: baseline; padding: .85rem 0; }
+.incident-log li + li { border-top: 1px dashed var(--ink-3); }
+.incident-log time { font: 650 1rem/1.5 var(--font-code); }
+.incident-log li b { font: 700 1.3rem/1.35 var(--marker); }
+.incident-log li p { max-width: 67ch; margin-top: .2rem; }

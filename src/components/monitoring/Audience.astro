@@ -1,0 +1,59 @@
+---
+const groups = [
+  {id:'all', label:'All buyers', count:'92 / 100', detail:'Eight buyers missed their tickets. The server saved all 100 orders.'},
+  {id:'web', label:'Regular browser', count:'90 / 90', detail:'Every buyer saw a ticket. The test purchase used this browser too.'},
+  {id:'app', label:'In-app browser', count:'2 / 10', detail:'Eight of the ten buyers who opened checkout inside the app saw a blank screen.'},
+];
+const seats = Array.from({length:100}, (_, i) => {
+  const row = Math.floor(i / 10);
+  const col = i % 10;
+  const offset = col - 4.5;
+  return {
+    x: 177 + offset * (23 + row * .46) + Math.sign(offset) * 8,
+    y: 39 + row * 16.8 + 12 * (1 - (offset / 4.5) ** 2),
+    tilt: -offset * 2.8, group: row === 0 ? 'app' : 'web', missed: i < 8,
+  };
+});
+---
+<figure class="bo-sheet audience">
+  <fieldset class="sx-ctl">
+    <legend>Which buyers are in the count?</legend>
+    <div class="sx-choices">{groups.map(({id,label}) => <label class="sx-choice"><input type="radio" name="buyer-group" value={id} checked={id==='all'}/>{label}</label>)}</div>
+  </fieldset>
+  <div class="bo-display">
+    <div class="house">
+      <svg viewBox="0 0 354 228" aria-hidden="true">
+        <defs><g id="bo-chair"><path d="M-7-5q0-3 3-3h8q3 0 3 3v6H-7z"/><path d="M-9-1v5q9 5 18 0v-5" fill="none" stroke="currentColor" stroke-width="2.4"/></g></defs>
+        <path d="M46 13q131 39 262 0" fill="none" stroke="#beac80" stroke-width="2"/>
+        <path d="m33 26-23 168q164 56 334 0L322 26" fill="none" stroke="#70847a" stroke-width="1.5"/>
+        {seats.map(({x,y,tilt,group,missed}) => <g transform={`translate(${x} ${y}) rotate(${tilt})`}>
+          <g class:list={['seat',group==='app'?'in-app':'regular',{missed}]} style={`--lag:${Math.round(y/2)}ms`}>
+            <use href="#bo-chair" fill="currentColor"/>
+            {missed && <path d="m-3.2-5.5 6.4 6.4m0-6.4L-3.2.9" stroke="#382721" stroke-width="2.3"/>}
+          </g>
+        </g>)}
+      </svg>
+      <div class="seat-key"><span><svg viewBox="-11 -10 22 20" aria-hidden="true"><use href="#bo-chair" fill="currentColor"/></svg> Ticket shown</span><span><i>×</i> Missing</span></div>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <header>Tickets shown within 5 seconds</header>
+      {groups.map(({id,count,detail}) => <div class:list={['bo-data',id]}><strong>{count}</strong><p>{detail}</p></div>)}
+    </div>
+  </div>
+  <figcaption>Each seat stands for one confirmed order in the last five minutes. Select a browser to isolate its buyers.</figcaption>
+</figure>
+<style>
+  .bo-display { background:#203d35; color:#fff4db; }
+  svg { width:100%; max-height:19rem; display:block; }
+  .seat { color:#a8d2b7; }
+  .missed { color:#ffb191; }
+  .audience:has([value=app]:checked) .regular,.audience:has([value=web]:checked) .in-app { opacity:.16; transform:scale(.76); }
+  .audience:has([value=all]:checked) .all,.audience:has([value=web]:checked) .web,.audience:has([value=app]:checked) .app { display:block; }
+  .seat-key { display:flex; justify-content:center; flex-wrap:wrap; gap:.35rem 1rem; font:600 .93rem var(--font-body); }
+  .seat-key span { display:inline-flex; gap:.35rem; align-items:center; }
+  .seat-key svg { display:inline-block; width:1.4rem; color:#a8d2b7; }
+  .seat-key i { display:inline-grid; place-items:center; width:1.3em; border-radius:.25em; background:#a8d2b7; color:#17392f; font-style:normal; }
+  .seat-key span + span i { background:#ffb191; }
+  .bo-data strong { color:#ffdeac; }
+  @media(prefers-reduced-motion:no-preference) { .seat { transition:opacity .35s var(--lag), transform .4s var(--lag); } }
+</style>
