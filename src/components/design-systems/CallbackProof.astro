@@ -1,0 +1,65 @@
+---
+const traces = [
+  { id: 'legacy', version: 'v1', player: 'Old player', payload: { checked: true }, readsObject: true },
+  { id: 'mixed', version: 'v2', player: 'Old player', payload: true, readsObject: true },
+  { id: 'updated', version: 'v2', player: 'Updated player', payload: true, readsObject: false },
+];
+---
+<figure class="ds-sheet callback">
+  <fieldset>
+    <legend>Send one change to the player</legend>
+    <div class="ds-options">
+      {traces.map(trace => <label>
+        <input type="radio" name="callback-version" value={trace.id} checked={trace.id === 'mixed'} />
+        <span><b>{trace.version}</b> {trace.player}</span>
+      </label>)}
+    </div>
+  </fieldset>
+  <div class="traces" aria-live="polite" aria-atomic="true">
+    {traces.map(({id,payload,readsObject}) => {
+      let value: unknown = payload;
+      if (readsObject) value = typeof payload === 'object' ? payload.checked : undefined;
+      const saved = typeof value === 'boolean';
+      return <div class:list={['trace',id]}>
+        <ol>
+          <li><small>Switch sends</small><code>{JSON.stringify(payload)}</code></li>
+          <li><small>Player reads</small><code>{readsObject ? 'value.checked' : 'value'}</code></li>
+          <li class:list={['outcome',{rejected: !saved}]}><small>Saved setting</small><strong>{saved ? 'On' : 'Still off'}</strong></li>
+        </ol>
+        <p>{saved ? 'The player reads true and saves the new setting.' : 'Reading .checked on true gives undefined. The player rejects it and keeps the previous setting.'}</p>
+      </div>;
+    })}
+  </div>
+  <figcaption class="ds-note">Each trace starts with captions off. The viewer turns them on. This player accepts a boolean at the point where it saves a preference.</figcaption>
+</figure>
+<style>
+  .ds-options { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ds-options span { align-content: center; justify-content: start; height: 100%; }
+  .ds-options b { font: 700 1.1rem var(--font-code); }
+  .trace { display: none; }
+  .callback:has([value=legacy]:checked) .legacy,.callback:has([value=mixed]:checked) .mixed,.callback:has([value=updated]:checked) .updated { display: block; }
+  ol { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; margin: 1rem 0 .65rem; padding: 1rem .45rem; gap: .45rem; background: #352d42; border-radius: 4px; position: relative; }
+  ol::before,ol::after { content: ''; position: absolute; height: 4px; background: repeating-linear-gradient(90deg,#ccbdc9 0 7px,transparent 7px 19px); inset: 5px .5rem auto; }
+  ol::after { top: auto; bottom: 5px; }
+  li { min-width: 0; padding: clamp(.7rem,2vw,1.3rem); background: #f2e9d8; color: #332c3d; display: grid; align-content: start; gap: .5rem; border-radius: 2px; }
+  small { font-weight: 650; font-size: .94rem; }
+  code { overflow-wrap: anywhere; font-weight: 650; }
+  .outcome { background: #cce5af; } .outcome.rejected { background: #ffcaaf; }
+  .outcome strong { font: 700 1.5rem/1.2 var(--marker); }
+  .trace p { font-weight: 550; }
+  @media(max-width:42rem) {
+    ol { grid-template-columns: 1fr; }
+    li { grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); align-items: baseline; }
+  }
+  @media(max-width: 27rem) {
+    .ds-options { grid-template-columns: 1fr; }
+    .ds-options span { display: flex; align-items: baseline; gap: .65rem; }
+    li { grid-template-columns: 1fr; gap: .18rem; }
+  }
+  @media(prefers-reduced-motion: no-preference) {
+    li { animation: frame-in .3s var(--ease-ink) both; }
+    li:nth-child(2) { animation-delay: .09s; }
+    li:nth-child(3) { animation-delay: .18s; }
+    @keyframes frame-in { from { opacity: .45; transform: translateY(-5px); } }
+  }
+</style>

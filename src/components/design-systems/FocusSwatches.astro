@@ -1,0 +1,55 @@
+<figure class="ds-sheet swatches">
+  <fieldset>
+    <legend>Change the player theme</legend>
+    <div class="ds-options">
+      <label><input type="radio" name="player-palette" value="day" /><span>Daylight</span></label>
+      <label><input type="radio" name="player-palette" value="night" checked /><span>Midnight</span></label>
+    </div>
+  </fieldset>
+  <div class="samples">
+    {['Bound to a token', 'Copied colour'].map((title, i) => <div class:list={['sample', { bound: i === 0 }]}>
+      <h3>{title}</h3>
+      <div class="proof" aria-hidden="true"><i><b></b></i></div>
+      <div class="ticket">
+        <code>{i === 0 ? 'focus.ring' : '#644580'}</code>
+        <div class="measure">
+          <strong class="day">7.3∶1</strong>
+          <strong class="night">{i === 0 ? '8.6∶1' : '1.8∶1'}</strong>
+          <small>ring to surface</small>
+        </div>
+      </div>
+    </div>)}
+  </div>
+  <figcaption class="ds-note" aria-live="polite" aria-atomic="true">
+    <span class="night">Midnight maps <code>focus.ring</code> to pale lilac (#debcff). The copied purple stays dark and its outline becomes hard to see.</span>
+    <span class="day">Daylight maps <code>focus.ring</code> to deep purple (#644580). Both outlines match on the cream surface.</span>
+  </figcaption>
+</figure>
+<style>
+  .swatches { --surface: #fff8e9; --ring: #644580; --face: #574966; --thumb: #ffedcc; }
+  .swatches:has([value=night]:checked) { --surface: #302739; --ring: #debcff; --face: #c6eb92; --thumb: #332d40; }
+  .samples { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(.65rem,2.3vw,1.5rem); margin-top: 1rem; }
+  .sample { min-width: 0; border: 1px solid var(--line); padding: .75rem; border-radius: 4px; }
+  h3 { margin-bottom: .6rem; font-size: 1.05rem; }
+  .proof { display: grid; place-items: center; min-height: 8rem; background: var(--surface); border: 1px solid var(--line); border-radius: 2px; }
+  .proof i { position: relative; width: 4.6rem; height: 2.35rem; border-radius: 2rem; background: var(--face); outline: 3px solid #644580; outline-offset: 5px; }
+  .bound i { outline-color: var(--ring); }
+  .proof b { position: absolute; right: .25rem; top: .25rem; height: 1.85rem; width: 1.85rem; border-radius: 50%; background: var(--thumb); }
+  .ticket { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .25rem .8rem; padding-top: .65rem; }
+  .ticket code { font-weight: bold; }
+  .measure { display: grid; justify-items: start; }
+  strong { font: 700 clamp(1.25rem,2.4vw,1.75rem)/1.2 var(--font-code); }
+  small { color: var(--ink-2); font-size: .85rem; }
+  .night,.swatches:has([value=night]:checked) .day { display: none; }
+  .swatches:has([value=night]:checked) .night { display: inline; }
+  @media(max-width:36rem) {
+    .samples { grid-template-columns: 1fr; }
+    .sample { display: grid; grid-template-columns: minmax(5.9rem,.8fr) minmax(0,1fr); gap: .5rem .8rem; }
+    .proof { grid-column: 1; grid-row: 1 / 3; min-height: 6.8rem; }
+    h3,.ticket { grid-column: 2; margin: 0; }
+    .ticket { align-content: end; padding: 0; }
+  }
+  @media(prefers-reduced-motion: no-preference) {
+    .proof,.proof i,.proof b { transition: background-color .35s ease, outline-color .35s ease; }
+  }
+</style>
