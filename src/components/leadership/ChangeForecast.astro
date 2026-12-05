@@ -1,0 +1,99 @@
+---
+const setup = 12;
+const local = 3;
+const shared = 1;
+const tie = setup / (local - shared);
+// Both axes start at zero. One change spans 20 units, one day spans 4.
+const x = (changes: number) => 42 + changes * 20;
+const y = (days: number) => 175 - days * 4;
+---
+<figure class="forecast" data-forecast data-setup={setup} data-local={local} data-shared={shared}>
+  <div class="plot">
+    <h3>When does the shared rule pay back?</h3>
+    <svg viewBox="0 0 312 222" role="img" aria-label="Estimated engineering days versus policy changes. Local copies start at zero and cost three days per change. A shared rule costs twelve days to build and one day per change. The lines meet at six changes.">
+      <g class="grid">{[0,12,24,36].map(days =>
+        <g><path d={`M42 ${y(days)}h240`}/><text x="32" y={y(days)+4} text-anchor="end">{days}</text></g>
+      )}</g>
+      <text x="9" y="16">Days</text>
+      <path class="copies" d={`M42 ${y(0)}L282 ${y(local*12)}`}/>
+      <path class="service" d={`M42 ${y(setup)}L282 ${y(setup+shared*12)}`}/>
+      <g class="cursor" style={`--start:${x(tie)}px`}>
+        <path d="M0 25v150" stroke="currentColor" stroke-dasharray="2 4"/>
+        <circle class="local-dot" cy={y(tie*local)} r="5"/>
+        <rect class="shared-dot" x="-3" y={y(tie*local)-3} width="6" height="6"/>
+      </g>
+      {[0,3,6,9,12].map(n => <text x={x(n)} y="193" text-anchor="middle">{n}</text>)}
+      <text x="162" y="213" text-anchor="middle">Policy changes</text>
+    </svg>
+    <p class="key"><span>Local copies</span><span>Shared rule</span></p>
+  </div>
+  <div class="estimate">
+    <div class="control" hidden>
+      <label for="changes">Expected changes this year</label>
+      <input type="range" id="changes" min="0" max="12" value={tie} aria-describedby="estimate-result" />
+    </div>
+    <p class="count"><b data-count-changes>{tie}</b> changes</p>
+    <dl>
+      <div><dt>Local copies</dt><dd><b data-days-local>{tie*local}</b> days</dd></div>
+      <div><dt>Shared rule</dt><dd><b data-days-shared>{setup+shared*tie}</b> days</dd></div>
+    </dl>
+    <p id="estimate-result">Both cost the same at six changes.</p>
+  </div>
+  <figcaption>Planning estimate. Three teams each spend one day per change. The shared rule costs 12 days up front and one day per change. Ongoing support is excluded.</figcaption>
+</figure>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-forecast]');
+  if (root) {
+    const range = root.querySelector<HTMLInputElement>('input')!;
+    const { setup, local, shared } = root.dataset;
+    const render = () => {
+      const n = range.valueAsNumber;
+      const copies = n * Number(local);
+      const service = Number(setup) + n * Number(shared);
+      root.querySelector('[data-count-changes]')!.textContent = String(n);
+      root.querySelector('[data-days-local]')!.textContent = String(copies);
+      root.querySelector('[data-days-shared]')!.textContent = String(service);
+      const gap = Math.abs(copies - service);
+      const lower = copies < service ? 'Local copies cost' : 'The shared rule costs';
+      root.querySelector('#estimate-result')!.textContent = gap ? `${lower} ${gap} fewer engineering days.` : 'Both cost the same at six changes.';
+      root.style.setProperty('--position', (42 + n * 20) + 'px');
+      root.querySelector('.local-dot')!.setAttribute('cy', String(175 - copies * 4));
+      root.querySelector('.shared-dot')!.setAttribute('y', String(172 - service * 4));
+      range.setAttribute('aria-valuetext', `${n} changes, ${copies} days for local copies, ${service} days for the shared rule`);
+    };
+    range.addEventListener('input', render);
+    render();
+    root.querySelector<HTMLElement>('.control')!.hidden = false;
+  }
+</script>
+<style>
+  .forecast { display: grid; grid-template-columns: 1.25fr 1fr; color: var(--ink); border: 1.5px solid var(--ink); background: var(--sheet); border-radius: 4px; box-shadow: 3px 4px 0 var(--line); overflow: hidden; }
+  .plot, .estimate { padding: clamp(1rem,2.8vw,2rem); min-width: 0; }
+  .plot { background: #253936; color: #ffefd5; }
+  h3, .count { font: 700 clamp(1.3rem,2.2vw,1.8rem)/1.2 var(--marker); }
+  svg { display: block; width: 100%; max-height: 19rem; margin: .6rem auto; }
+  svg text { fill: currentColor; font: 12px var(--font-code); }
+  .grid path { stroke: #687970; stroke-dasharray: 2 3; }
+  .copies,.service { fill: none; stroke-width: 3; }
+  .copies { stroke: #ffae84; } .service { stroke: #a0dfca; stroke-dasharray: 8 3; }
+  .cursor { transform: translateX(var(--position,var(--start))); }
+  .local-dot { fill: #ffae84; } .shared-dot { fill: #132722; stroke: #a0dfca; stroke-width: 1.5; }
+  .key { display: flex; flex-wrap: wrap; gap: .25rem 1.2rem; font-size: .92rem; }
+  .key span::before { content: ''; display: inline-block; width: 1.5em; border-top: 3px solid #ffae84; vertical-align: middle; margin-right: .35em; }
+  .key span + span::before { border-top: 3px dashed #a0dfca; }
+  .estimate { align-self: center; }
+  label,dt { font-weight: 600; }
+  input { display: block; width: 100%; min-height: 44px; accent-color: var(--blue); cursor: pointer; }
+  .count b { font-size: 1.8em; } .count { margin-bottom: .6rem; }
+  dl { margin: 0; } dl > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 .6rem; border-top: 1px dashed var(--line); padding: .45rem 0; }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  #estimate-result { margin-top: .65rem; color: var(--blue); font-weight: 650; }
+  figcaption { grid-column: 1 / -1; padding: .8rem 1rem; border-top: 1px solid var(--line); color: var(--ink-2); font-size: .95rem; }
+  @media(prefers-reduced-motion: no-preference) {
+    .cursor { transition: transform .15s ease-out; }
+    .local-dot { transition: cy .15s ease-out; }
+    .shared-dot { transition: y .15s ease-out; }
+  }
+  @media(max-width: 32rem) { svg text { font-size: 17px; } }
+  @media(max-width: 44rem) { .forecast { grid-template-columns: 1fr; } }
+</style>

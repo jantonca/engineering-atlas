@@ -1,0 +1,138 @@
+---
+layout: ../layouts/Guide.astro
+title: Technical leadership and strategy
+description: Decide when a shared platform is worth building, how to migrate to it and who supports the teams that use it.
+lede: A shop cuts its return window to 14 days. Two storefronts make the change. The kiosk still prints 30. How would you get three teams to keep one promise?
+number: '10'
+cover: { art: press }
+nav:
+  - { id: map, label: Map }
+  - { id: investment, n: '1', label: Investment }
+  - { id: decision, n: '2', label: Decision }
+  - { id: migration, n: '3', label: Migration }
+  - { id: ownership, n: '4', label: Ownership }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import Chapter from '../components/Chapter.astro';
+import SceneIndex from '../components/SceneIndex.astro';
+import RoutingDesk from '../components/leadership/RoutingDesk.astro';
+import Review from '../components/Review.astro';
+import { Content as Tools } from '../lessons/leadership/tools.md';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import questions from '../lessons/leadership/quiz.json';
+import '../lessons/leadership/records.css';
+import Forecast from '../components/leadership/ChangeForecast.astro';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">The returns policy</h2>
+  <SceneIndex label="Returns policy decisions" stops={[
+    ['investment', 'Fund the work', 'When does a shared rule pay back?'],
+    ['decision', 'Choose a direction', 'What would change the decision?'],
+    ['migration', 'Move one reader', 'Which team can switch first?'],
+    ['ownership', 'Set the terms', 'Who answers when a receipt is wrong?'],
+  ]} />
+</section>
+
+<Chapter id="investment" n="1" topic="Investment" question="Would you delay feature work to remove three copies of a rule?" title="Count the cost of the next change.">
+  <Fragment slot="answer">Honour the 30-day receipts already issued. Correct the deadline on new kiosk sales. Then decide whether to fund a shared policy. The answer depends partly on how often the rule changes.</Fragment>
+  <Forecast />
+  <Fragment slot="after">
+    ### What would you measure first?
+
+    Sample receipts against the policy that applied **on the sale date**. Count wrong deadlines per 1,000 receipts and track disputes at the returns desk. Three copies create a maintenance cost. The rate of broken promises tells you how much that cost matters to customers.
+
+    Ask each team how long the last two changes took. Add hosting, support and the feature you would delay. If the forecast is uncertain, cap the first investment at one storefront. Agree on a review date and a reason to stop before funding the rest.
+  </Fragment>
+</Chapter>
+
+<Chapter id="decision" n="2" topic="Decision" question="Web wants a service. Kiosk wants local rules. Who decides?" title="Find the constraint behind the objection.">
+  <Fragment slot="answer">At a disconnected till, a live lookup can block a sale. Ask the kiosk lead to demonstrate that failure. It changes what the platform must support.</Fragment>
+
+  <figure class="policy-record">
+    <figcaption>ADR 01 · Source of return deadlines <span>Pilot agreed</span></figcaption>
+    <dl>
+      <div><dt>Decision owner</dt><dd>The returns lead, after review with platform, storefront leads and store operations.</dd></div>
+      <div><dt>Choice</dt><dd>Pilot a versioned policy feed on web. Save the promised deadline with each sale.</dd></div>
+      <div><dt>Alternative</dt><dd>A shared package works offline. Each policy change still waits for three app releases.</dd></div>
+      <div><dt>Cost accepted</dt><dd>The platform team must publish rules before they take effect and support readers on older versions.</dd></div>
+      <div><dt>Revisit when</dt><dd>A pilot receipt differs from the approved policy, or a store cannot read a valid policy offline.</dd></div>
+    </dl>
+  </figure>
+
+  <Fragment slot="after">
+    ### How do you settle disagreement?
+
+    Open a short **request for comments (RFC)** while the choice is still open. Ask each affected team for its hardest case. Set a decision date and name who decides. At the deadline, record the choice, the strongest objection and the evidence that would reopen it. An **architecture decision record (ADR)** keeps that reasoning available to the next engineer. [React RFC process](https://github.com/reactjs/rfcs) · [MADR](https://adr.github.io/madr/)
+
+    ### Would you buy the policy system?
+
+    Give the vendor the same test as the internal pilot. Disconnect a till, make a sale, change the rule, then return the item. Can the store recover the original promise? Compare integration, support, fees and the cost to export policy history. Buy if the product passes and costs less over the expected lifetime. Build the small missing part if the offline guarantee is essential and the vendor cannot meet it.
+  </Fragment>
+</Chapter>
+
+<Chapter id="migration" n="3" topic="Migration" question="How do you move three teams while they keep shipping?" title="Switch one reader at a time.">
+  <Fragment slot="answer">Keep the receipt format stable. Give each storefront one place to look up the deadline. Behind that call, the team can compare two rule sources and choose which result to print.</Fragment>
+  <RoutingDesk />
+  <Fragment slot="after">
+    ### When can the old path go?
+
+    Compare both results on the same item, market and sale time. Include the minute a rule takes effect. Investigate every unexplained difference before switching that storefront. Keep the fallback current while it can still receive sales. Remove it once the owner confirms all supported versions have moved and the agreed observation window shows no local reads. Gradual replacement buys smaller failures at the cost of running both paths. [Strangler Fig pattern](https://martinfowler.com/bliki/StranglerFigApplication.html)
+
+    ### Which edits can a machine make?
+
+    Use a **codemod**, a repeatable code rewrite, for calls with the same meaning. Preview the diff and leave ambiguous calls untouched. An AI agent can propose edits for wrappers the codemod skips. Have the storefront owner review a small batch against saved receipts. A green build can still hide a change from purchase date to return date.
+
+    Airbnb migrated nearly 3,500 test files in six weeks using language models and per-file validation. The task had a clear boundary. For the returns migration, keep policy fixtures independent of generated edits so an agent cannot make a wrong deadline pass by changing its expected value. [Airbnb’s migration report](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) · [Guide 02 on delegated work](/ai-assisted-engineering/) · [Guide 07 on release checks](/testing-and-quality/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="ownership" n="4" topic="Ownership" question="Should the kiosk team be allowed to stay local?" title="Give the exception an owner and an end.">
+  <Fragment slot="answer">A store must sell through a network outage. Record what the kiosk team can do differently, which promise still holds and who decides when the exception can close.</Fragment>
+
+  <figure class="policy-exception">
+    <figcaption>Platform exception · Offline kiosks</figcaption>
+    <dl>
+      <div><dt>Kiosk team owns the local rule</dt><dd>Update it before each policy change. Save the deadline at sale time. Handle incorrect receipts and alert the returns lead.</dd></div>
+      <div><dt>Platform team owns the feed</dt><dd>Publish effective dates, keep the previous format readable and page its on-call engineer when updates stop.</dd></div>
+    </dl>
+    <p class="stub">Review after the next policy change. Test a disconnected till with the manual rule disabled. A saved copy of the feed must produce the right deadline on both sides of the change. The returns lead closes the exception when the trial passes, or records what failed and sets the next review.</p>
+  </figure>
+
+  <Fragment slot="after">
+    **If the saved policy expires mid-outage**, a supervisor can authorise a deadline and record it with the sale. Store operations must agree to honour that promise. Exercise this fallback before removing the manual rule.
+
+    ### How do you earn adoption without authority?
+
+    Pair with the first team on a real release. Agree on what support they can expect. Here, platform handles urgent feed failures on call and reviews ordinary schema proposals within two working days. Storefront teams can contribute a new policy case with an example receipt and a compatibility test. Platform owns the final schema decision.
+
+    ### How do you help another engineer grow?
+
+    Let the kiosk engineer lead the offline trial and present its results. Agree together on the decision they own. Review their reasoning in private before the meeting and credit their work in the decision record. At the next review, ask what they would change and which decision they are ready to own next.
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Four questions before you scale">
+  <ol class="rv-summary">
+    <li>Which customer promise is broken, and what does keeping it cost today?</li>
+    <li>Who decides, whose constraint changes the design, and what would reopen the decision?</li>
+    <li>Which reader moves first, and what evidence lets you retire its old path?</li>
+    <li>Who supports the shared path, and when does each exception return for review?</li>
+  </ol>
+  <h3>Terms for a design review</h3>
+  <div class="rv-terms">
+    <div><dl><dt>Decision owner</dt><dd>The person accountable for making the call after hearing the affected teams.</dd></dl></div>
+    <div><dl><dt>Migration seam</dt><dd>A boundary where you can replace one implementation while its callers keep working.</dd></dl></div>
+    <div><dl><dt>Shadow read</dt><dd>Read from the new source for comparison while the old result still serves the customer.</dd></dl></div>
+  </div>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="technical-leadership-and-strategy">
+  <Fragment slot="title">Defend the next decision</Fragment>
+  <Fragment slot="intro">Give your answer out loud. Name one piece of evidence that would change it.</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 3 December 2026. The storefronts, costs and support agreement are illustrative.</Fragment>
+</Quiz>
