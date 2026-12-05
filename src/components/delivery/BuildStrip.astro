@@ -1,0 +1,50 @@
+---
+const jobs = [
+  {name:'Timetable parser', renderer:'Reuse'},
+  {name:'Station board', renderer:'Build'},
+  {name:'Staff console', renderer:'Reuse'},
+];
+---
+<figure class="delivery-sheet build-strip">
+  <fieldset class="sx-ctl">
+    <legend>Change one input</legend>
+    <div class="sx-choices">
+      <label class="sx-choice"><input type="radio" name="edit" value="board" checked />Board layout</label>
+      <label class="sx-choice"><input type="radio" name="edit" value="parser" />Shared parser</label>
+    </div>
+  </fieldset>
+  <div class="tape">
+    <div class="diagram" aria-hidden="true">
+      <div class="node parser">Parser</div><div class="fork"></div>
+      <div class="ends"><span class="node board">Board</span><span class="node console">Console</span></div>
+    </div>
+    <div class="manifest">
+      <h3>Build manifest</h3>
+      <ul>{jobs.map(job => <li><span>{job.name}</span><b class:list={[{hit:job.renderer === 'Reuse'}]}><span class="layout-result">{job.renderer}</span><span class="parser-result">Build</span></b></li>)}</ul>
+    </div>
+  </div>
+  <figcaption aria-live="polite">
+    <span class="layout-result">Only the board’s inputs changed. Restore the parser and console from the last matching build.</span>
+    <span class="parser-result">Both apps import the parser. Rebuild it first, then build both apps in parallel.</span>
+  </figcaption>
+</figure>
+<style>
+  .tape { display: grid; grid-template-columns: 1fr 1fr; background: #243440; color: #fcf1d2; gap: 1.8rem; align-items:center; padding: clamp(1rem,3vw,2rem); }
+  .diagram { display: grid; grid-template-columns: auto minmax(18px,1fr) auto; align-items: center; padding: 1rem .2rem; }
+  .node { position: relative; border: 1.5px dashed #abc0be; padding: .65rem .78rem; border-radius: 3px; text-align:center; color: #e4e4d7; font: 650 1rem var(--font-code); z-index: 1; }
+  .ends { display: grid; gap: 2rem; }
+  .fork { height: 100%; position: relative; }
+  .fork::before { content:''; position:absolute; left:0; top:50%; width:50%; border-top:2px solid #a7c4c9; }
+  .fork::after { content:''; position: absolute; right: 0; width: 50%; top: calc(25% - .5rem); bottom: calc(25% - .5rem); border: 2px solid #a7c4c9; border-right: 0; border-radius: 10px 0 0 10px; }
+  .board,.build-strip:has([value=parser]:checked) .node { background: #f4c475; border: 1.5px solid #f4c475; color: #222b37; }
+  .manifest { padding: 1rem; color: #252b32; background: #f4e5c4; border-top: 4px double #5b5143; box-shadow: 3px 5px #15232b; }
+  h3 { font: 700 1.45rem var(--marker); }
+  ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+  li { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem; padding: .35rem 0; border-top: 1px dashed #9e9582; }
+  li b { color: #78451a; font: 650 .91rem var(--font-code); }
+  .build-strip:not(:has([value=parser]:checked)) .hit { color: #365b53; }
+  .parser-result,.build-strip:has([value=parser]:checked) .layout-result { display:none; }
+  .build-strip:has([value=parser]:checked) .parser-result { display:inline; }
+  @media(max-width:44rem) { .tape { grid-template-columns: 1fr; gap:.3rem; } .diagram { max-width: 25rem; width: 100%; margin: auto; } }
+  @media(prefers-reduced-motion:no-preference) { .node { transition: color .3s, background .3s, border-color .3s; } }
+</style>

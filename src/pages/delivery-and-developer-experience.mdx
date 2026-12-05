@@ -1,0 +1,121 @@
+---
+layout: ../layouts/Guide.astro
+title: Delivery and developer experience
+description: Trace a departure board change from build to rollout. Limit a failure, recover the displays and find where engineers lose time.
+lede: The dispatcher moved the last train to platform 2. One station still shows platform 4. How do you ship a new board without sending a whole line the wrong way?
+number: '12'
+cover: { art: departure, highlight: experience }
+nav:
+  - { id: map, label: Map }
+  - { id: build, n: '1', label: Build }
+  - { id: rollout, n: '2', label: Rollout }
+  - { id: recovery, n: '3', label: Recovery }
+  - { id: feedback, n: '4', label: Feedback }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import Chapter from '../components/Chapter.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import BuildStrip from '../components/delivery/BuildStrip.astro';
+import StationRollout from '../components/delivery/StationRollout.astro';
+import RecoveryDesk from '../components/delivery/RecoveryDesk.astro';
+import questions from '../lessons/delivery/quiz.json';
+import { Content as Tools } from '../lessons/delivery/tools.md';
+import '../styles/sim.css';
+import '../lessons/delivery/scenes.css';
+import SceneIndex from '../components/SceneIndex.astro';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">From commit to concourse</h2>
+  <SceneIndex label="Delivery decisions" stops={[
+    ['build', 'Build the board', 'Which jobs need to run again?'],
+    ['rollout', 'Open one station', 'Who sees the new display?'],
+    ['recovery', 'Restore the sign', 'Which switch fixes the fault?'],
+    ['feedback', 'Find the wait', 'Where did the engineer lose time?'],
+  ]} />
+</section>
+
+<Chapter id="build" n="1" topic="Build" question="How do you keep builds fast as the codebase grows?" title="Follow the changed input.">
+  <Fragment slot="answer">The station board and staff console share a timetable parser. A change to the board’s layout should leave the console alone. A change to the parser can affect both apps.</Fragment>
+  <BuildStrip />
+  <Fragment slot="after">
+    A **workspace** links local packages. A **task graph** records which jobs depend on which outputs. Use it to find the work a change affects. A cache can skip even an affected job if it already has the exact result. [pnpm workspaces](https://pnpm.io/workspaces) · [Nx affected projects](https://nx.dev/docs/features/ci-features/affected)
+
+    A **cache key** must cover every input that can change an output. Include source files, upstream outputs, the lockfile, tool versions and build-time settings. If the station time zone gets baked into a bundle, two zones need different keys. Only cache tasks that produce the same result from the same inputs. [Turborepo caching](https://turborepo.dev/docs/crafting-your-repository/caching)
+
+    Time the slowest chain from commit to usable preview, including the runner queue and cache download. If restoring a tiny job costs more than running it, run it locally. A faster bundler helps only when bundling takes a material share of that time.
+  </Fragment>
+</Chapter>
+
+<Chapter id="rollout" n="2" topic="Rollout" question="How do you release a risky change safely?" title="Give one station the switch.">
+  <Fragment slot="answer">Build B contains both layouts. Deploy it with the new one off. Then release the new layout to a named pilot station. Keep that station in the same group across refreshes.</Fragment>
+  <StationRollout />
+  <Fragment slot="after">
+    First, open a **preview deployment** with a saved timetable. Replay a platform change. Promote the same tested artifact when the target supports it. Keep environment-specific settings explicit. A preview with a static feed cannot prove a live station receives updates. [Preview environments](https://vercel.com/docs/deployments/environments) · [Guide 07 on release checks](/testing-and-quality/)
+
+    **Decide when to stop before enabling the pilot.** Compare what the board displays with the dispatcher’s latest confirmed assignment after the allowed update delay. One confirmed wrong platform stops this rollout. A healthy page and zero JavaScript errors can hide a wrong sign.
+
+    Expand only after the pilot has seen real reassignments, including a reconnect. Target stations by stable ID so every display in a station agrees. Give the flag an owner and remove the old path after the rollout and recovery window close. [Percentage rollouts](https://launchdarkly.com/docs/home/releases/percentage-rollouts)
+  </Fragment>
+</Chapter>
+
+<Chapter id="recovery" n="3" topic="Recovery" question="A release broke the board. How do you restore it?" title="Find what the flag controls.">
+  <Fragment slot="answer">A flag can bypass a faulty layout. It cannot replace a parser both layouts use. Try the same response against each fault and read the platform number.</Fragment>
+  <RecoveryDesk />
+  <Fragment slot="after">
+    **Restore service first.** Freeze expansion and tell station staff which signs need a manual announcement. If disabling the flag restores the assignment, keep it off while fixing the layout. If the shared parser is broken, route stations back to the last compatible artifact. Check a real display after its next update. An offline board or an open tab can still run the bad build.
+
+    ### Can the old build read today’s data?
+
+    Suppose the feed now sends only a platform ID, and build A expects a number. Restoring A would leave the sign blank. Restore a compatible feed or ship a reader that accepts the new format. For the next change, deploy readers that accept both formats before switching the writer. Retire the old format once the rollback window closes. [AWS on rollback safety](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/) · [Artifact rollback](https://vercel.com/docs/instant-rollback)
+  </Fragment>
+</Chapter>
+
+<Chapter id="feedback" n="4" topic="Developer experience" question="Builds got faster. Why are engineers still waiting?" title="Put the wait on the clock.">
+  <Fragment slot="answer">One board fix took an hour from commit to production. The build and checks used four minutes. Ask the engineer what happened during the longest interval.</Fragment>
+  <figure class="delivery-sheet wait-slip">
+    <div class="delivery-inset">
+      <h3>One fix, from commit to production</h3>
+      <div class="wait-bar" aria-hidden="true"><i></i><i></i><i>Awaiting review</i><i></i></div>
+      <ol><li><b>6 min</b> CI queue</li><li><b>4 min</b> Build and checks</li><li><b>45 min</b> Awaiting review</li><li><b>5 min</b> Merge and deploy</li></ol>
+    </div>
+    <figcaption>Halving the build and checks saves two minutes on this change. Check a sample of reviews and ask who could approve the timetable fix.</figcaption>
+  </figure>
+  <Fragment slot="after">
+    ### Is this typical for the board team?
+
+    Follow one service over several weeks. Use DORA’s five measures. **Change lead time** runs from commit to production. **Deployment frequency** counts how often changes reach production. **Failed deployment recovery time** measures how long service takes to recover after a bad deployment. **Change fail rate** is the share of deployments that need immediate intervention. **Deployment rework rate** is the share of deployments made unexpectedly to fix production incidents. [DORA delivery metrics](https://dora.dev/guides/dora-metrics/)
+
+    Look at typical and slow changes. Ask engineers what interrupted them. In SPACE, review wait touches both flow and collaboration. DX Core 4 also asks whether speed improvements preserve quality and make time for valuable work. Pilot a named reviewer for each shift. Check review wait, engineer feedback and escaped faults together. Use team trends to improve the system. Ranking individuals by commits rewards splitting work. [SPACE research](https://www.microsoft.com/en-us/research/publication/the-space-of-developer-productivity-theres-more-to-it-than-you-think/) · [DX Core 4](https://docs.getdx.com/dx-core-4/)
+
+    ### What changes when AI drafts the fix?
+
+    An assistant can draft the parser change and summarise CI failures. Give the reviewer the dispatcher’s input and the expected platform from an independent source. If more changes arrive while review capacity stays fixed, the queue can grow. Track time to a verified deployment and the rework that follows it. [DORA research on AI](https://dora.dev/research/2025/dora-report/) · [Guide 02 on delegated work](/ai-assisted-engineering/)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Before the next departure">
+  <ol class="rv-summary">
+    <li>Trace an edit through the task graph. Which outputs can you safely reuse?</li>
+    <li>Deploy once. Release to a stable group with a named owner and a stop condition.</li>
+    <li>Locate the fault. Disable its path or restore a compatible build. Verify the result on a real display.</li>
+    <li>Measure delivery for one service. Ask the team what caused the longest wait.</li>
+  </ol>
+  <h3>Terms at the control desk</h3>
+  <div class="rv-terms">
+    <div><dl><dt>Artifact</dt><dd>The built files you identify, deploy and can later restore.</dd></dl></div>
+    <div><dl><dt>Canary</dt><dd>A small first group where a release can reveal a fault before wider use.</dd></dl></div>
+    <div><dl><dt>Blast radius</dt><dd>The people or systems a failure can affect. A station flag limits a layout fault to the enabled stations.</dd></dl></div>
+  </div>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="delivery-and-developer-experience">
+  <Fragment slot="title">You own the last train</Fragment>
+  <Fragment slot="intro">Defend each choice out loud. What evidence would change your answer?</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 3 December 2026. The rail network, faults and timings are teaching examples.</Fragment>
+</Quiz>

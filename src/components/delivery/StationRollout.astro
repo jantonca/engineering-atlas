@@ -1,0 +1,64 @@
+---
+const cohorts = [
+  { id:'off', label:'Flag off', count:0, result:'Every station uses the original board and shows platform 2.' },
+  { id:'pilot', label:'One station', count:1, result:'The pilot shows platform 4. The other 19 still show platform 2. Stop here and disable the flag.' },
+  { id:'all', label:'All stations', count:20, result:'Every station now points to platform 4. Widening the flag exposed more passengers without another deployment.' },
+];
+const stations = Array.from({length:20}, (_, i) => {
+  const row = Math.floor(i/5);
+  const col = i%5;
+  return {x: 28 + (row%2 ? 4-col : col)*64, y: 24 + row*42};
+});
+---
+<figure class="delivery-sheet rollout-panel">
+  <fieldset class="sx-ctl">
+    <legend>Enable the new board</legend>
+    <div class="sx-choices">
+      {cohorts.map(({id,label}) => <label class="sx-choice"><input type="radio" name="cohort" value={id} checked={id === 'pilot'}/>{label}</label>)}
+    </div>
+  </fieldset>
+  <div class="network">
+    <div class="rail">
+      <svg viewBox="0 0 312 174" aria-hidden="true">
+        <defs><pattern id="rail-grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#708482"/></pattern></defs>
+        <rect width="312" height="174" fill="url(#rail-grid)"/>
+        <path d="M28 24h255c30 0 30 42 0 42H28c-30 0-30 42 0 42h255c30 0 30 42 0 42H28" fill="none" stroke="#8fade0" stroke-width="6"/>
+        {stations.map(({x,y},i) => <g transform={`translate(${x} ${y})`}>
+          <circle r="8" fill="#c8dcd5" stroke="#24323e" stroke-width="3"/>
+          <g class:list={['enabled',{first:i===0}]} style={`--delay:${i*18}ms`}>
+            <path d="m0-12 12 12-12 12-12-12z" fill="#ffc578" stroke="#192937" stroke-width="2"/>
+            <path d="M0-5v6m0 2v2" stroke="#302e32" stroke-width="2.4"/>
+          </g>
+        </g>)}
+      </svg>
+      <div class="key"><span>● Original</span><span>◆ New board</span></div>
+    </div>
+    <div class="readout" aria-live="polite" aria-atomic="true">
+      <span>Stations showing platform 4</span>
+      {cohorts.map(({id,count,result}) => <div class:list={['reading',id]}>
+        <strong>{count}<small> / 20</small></strong><p>{result}</p>
+      </div>)}
+    </div>
+  </div>
+  <figcaption>All 20 stations have build B. Each receives the same reassignment before departure. Only the flag setting changes.</figcaption>
+</figure>
+<style>
+  .network { display:grid; grid-template-columns: 1.15fr 1fr; background:#273744; color:#fff2d2; align-items:center; gap:clamp(1rem,3vw,2.4rem); padding:clamp(1rem,2.5vw,1.8rem); }
+  svg { display:block; width:100%; }
+  .key { display:flex; flex-wrap:wrap; gap:.3rem 1rem; justify-content:center; margin-top:.6rem; font:600 .95rem var(--font-code); }
+  .key span:first-child { color:#c8dcd5; } .key span:last-child { color:#ffc578; }
+  .readout > span { font-weight:600; }
+  .reading { display:none; }
+  .reading strong { display:block; color:#ffc578; font:750 clamp(3rem,6vw,5.4rem)/1.2 var(--font-code); letter-spacing:-.06em; }
+  .reading small { font-size:.35em; letter-spacing:0; color:#cedbd8; }
+  .reading p { max-width:34ch; }
+  .enabled { opacity:0; transform:scale(.35); }
+  .rollout-panel:has([value=all]:checked) .enabled,.rollout-panel:has([value=pilot]:checked) .first { opacity:1; transform:scale(1); }
+  .rollout-panel:has([value=off]:checked) .off,.rollout-panel:has([value=pilot]:checked) .pilot,.rollout-panel:has([value=all]:checked) .all { display:block; }
+  @media(max-width:40rem) { .network { grid-template-columns:1fr; } .rail { max-width:24rem; width:100%; margin:auto; } .reading p { max-width:none; } }
+  @media(prefers-reduced-motion:no-preference) {
+    .enabled { transition: opacity .26s var(--delay),transform .4s cubic-bezier(.18,.88,.24,1.18) var(--delay); }
+    .reading { animation: board-read .28s ease-out; }
+    @keyframes board-read { from { opacity:.4; transform:translateY(4px); } }
+  }
+</style>

@@ -1,0 +1,34 @@
+[
+  {
+    "n":"1", "href":"#build", "question":"Would you trust the cached station bundle?",
+    "points":["Name an input that can change what the passenger sees.","Explain how you would prove the key covers it."],
+    "scenario":"Only the build-time station ID changed. CI reused yesterday’s bundle. What do you check first?",
+    "options":["Whether the cache is local or remote.","Whether the station ID is included in the cache key.","Whether the job finished faster than a clean build."],
+    "correct":1, "why":"The ID changes the bundle even when the source files match.", "myth":"A cache hit only establishes that the recorded keys matched.",
+    "answer":"Build with two station IDs and compare the embedded values. If the ID is read only at runtime, show that the built files are identical before sharing the cached artifact."
+  },
+  {
+    "n":"2", "href":"#rollout", "question":"Would you expand the pilot after an hour?",
+    "points":["Name the event that exercises the risky path.","Choose a signal that would stop the rollout."],
+    "scenario":"The pilot board has reported no errors. No train has changed platforms. What evidence would justify adding stations?",
+    "options":["A second hour without JavaScript errors.","A successful rebuild of the same source.","A reassignment reaches the pilot and matches the dispatcher’s record within the agreed delay."],
+    "correct":2, "why":"The risky path begins when an assignment changes.", "myth":"Elapsed time says little about a path that no passenger has exercised.",
+    "answer":"Hold the pilot until representative updates arrive. Include a reconnect. One confirmed wrong platform after the update deadline is enough to stop."
+  },
+  {
+    "n":"3", "href":"#recovery", "question":"Can you restore yesterday’s build?",
+    "points":["Check which code actually runs at the station.","Check whether the old reader accepts the current feed."],
+    "scenario":"The flag is off and both layouts still show 4. A dispatcher confirms platform 2. What do you need before restoring build A?",
+    "options":["Evidence that build A reads today’s feed correctly and can reach the affected stations.","A successful preview from yesterday using yesterday’s feed.","A flag dashboard showing zero enabled stations."],
+    "correct":0, "why":"A rollback must restore the correct result on the actual display.", "myth":"A previously healthy artifact can fail against a changed feed.",
+    "answer":"Replay the current feed against A. If it is compatible, restore it and confirm the live platform after reload. If it cannot read the feed, restore compatibility or deploy a corrected reader. Arrange announcements while boards are stale."
+  },
+  {
+    "n":"4", "href":"#feedback", "question":"Would you spend a week replacing the bundler?",
+    "points":["Estimate the part of lead time the change can save.","Ask developers where the delay affects their work."],
+    "scenario":"In one hour-long release, review waited 45 minutes. Building and checks took four. What should you investigate next?",
+    "options":["Rank reviewers by their daily approval count.","Sample more changes and ask the team what delayed review.","Approve a new bundler based on its fastest benchmark."],
+    "correct":1, "why":"One trace suggests a bottleneck. A sample and the team’s experience show whether it repeats.", "myth":"A short CI build can still be expensive if developers repeat it many times locally.",
+    "answer":"Look at review queues and local feedback separately. If engineers repeatedly wait for slow local builds, a bundler trial may pay off even when review dominates release time."
+  }
+]
