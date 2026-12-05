@@ -1,0 +1,71 @@
+<figure class="chart">
+  <svg viewBox="0 0 560 324" role="img" aria-labelledby="harbour-title harbour-desc">
+    <title id="harbour-title">Two possible endings for “The ferry leaves from Pier …”</title>
+    <desc id="harbour-desc">A ferry faces two routes, one to Pier A and one to Pier B. Either name fits the sentence.</desc>
+    <defs>
+      <pattern id="water-lines" width="36" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(-6)">
+        <path d="M2 8q5-3 11 0t11 0" fill="none" stroke="#8cbfbc" opacity=".25"/>
+      </pattern>
+      <pattern id="sun-lines" width="8" height="5" patternUnits="userSpaceOnUse">
+        <path d="M0 4.5h8" stroke="#f37e62" stroke-width="1.4"/>
+      </pattern>
+    </defs>
+    <rect width="560" height="324" fill="#fae6ba"/>
+    <circle cx="117" cy="115" r="82" fill="#ff9c72"/>
+    <circle cx="117" cy="115" r="82" fill="url(#sun-lines)"/>
+    <g fill="#587f80">
+      <path d="m0 134 51-15 22 4 32-12 59 17 77-38 27 1 39-15 49 21 55-6 38 18 61-2 50 10v50H0z"/>
+      <path d="M310 94v-7h9v7zm12 0V76h5v18zm9 0V83h8v11z"/>
+    </g>
+    <path d="m0 135 59-4 46 8 77-2 59-17 63 4 78-12 64 13 68-5 46 1v203H0z" fill="#123d49"/>
+    <path d="m0 145 71-7 36 7 91-4 51-11 64 3 69-12 62 14 69-4 47 1v192H0z" fill="url(#water-lines)"/>
+    <g fill="none" stroke="#cbd8bb" stroke-width="1" opacity=".7">
+      <path d="m9 151 49-7 33 4m-72 10 26-3m142-10 31-3 36-10 33 3m49-2 47-8 33 7m73 8 32-2"/>
+      <path d="M74 260q59-9 95-27m-116 41q63-6 104-27m-68 35 32-8"/>
+    </g>
+    <g stroke="#213742" stroke-linejoin="round" stroke-width="2">
+      <g class="vessel">
+        <path d="m43 214 204-15-31 30-118 13-36-8z" fill="#ef8767"/>
+        <path d="m43 214 204-15-12 12-168 20z" fill="#fbe8c5"/>
+        <path d="m65 210 5-21 135-12 20 19z" fill="#edd9af"/>
+        <path d="m82 187 3-18 92-9 18 19z" fill="#fff3d8"/>
+        <path d="m94 168 3-17 16-1 4 16zm34-3 3-17 16-1 4 16z" fill="#d46850"/>
+        {Array.from({length:7},(_,i)=><path d={`m${79+i*18} ${194-i*1.6} 12-1-1 7-12 1z`} fill="#214756"/>)}
+        {Array.from({length:5},(_,i)=><path d={`m${90+i*17} ${174-i*1.6} 10-1 2 7-12 1z`} fill="#37636a"/>)}
+        <path d="m176 160-3-23m1 2 15 1-14 6" fill="#fbac79"/>
+      </g>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M236 223q30-5 53-15" stroke="#fff1cb" stroke-width="4"/>
+      <path class="route upper" d="M289 208C332 196 339 148 389 146l36-1" stroke="#f3ad87" stroke-width="4" pathLength="1"/>
+      <path class="route lower" d="M289 208c48-19 60 37 109 34l28-2" stroke="#afdfcc" stroke-width="4" pathLength="1"/>
+      <path d="m417 140 9 5-8 6m-1 84 9 5-8 6" stroke="#fff1cb" stroke-width="3"/>
+    </g>
+    <circle cx="289" cy="208" r="6" fill="#fcebc9" stroke="#123d49" stroke-width="2"/>
+    <g text-anchor="middle" class="pier" fill="#173c46">
+      <rect x="436" y="128" width="102" height="38" rx="2" fill="#f3ad87"/>
+      <text x="487" y="154">Pier A</text>
+      <rect x="436" y="221" width="102" height="38" rx="2" fill="#afdfcc"/>
+      <text x="487" y="247">Pier B</text>
+    </g>
+    <text x="25" y="38" class="heading" fill="#193c46">The ferry leaves from …</text>
+    <path d="m15 301 132-8m-91 12 35-2m263-21 98-8m-61 13 30-1" stroke="#86afa8" opacity=".5"/>
+  </svg>
+  <figcaption>Both piers fit the sentence. Which one is on today’s notice?</figcaption>
+</figure>
+<style>
+  .chart { margin:0; overflow:hidden; border:2px solid #183a45; border-radius:4px; box-shadow:4px 5px var(--line); background:#fae6ba; }
+  svg { display:block; width:100%; height:auto; }
+  .heading { font:700 26px var(--marker); }
+  .pier { font:700 21px var(--font-code); }
+  .route { stroke-dasharray:.032 .036; }
+  figcaption { padding:.65rem 1rem; border-top:3px double #28545b; color:#183a45; font:500 clamp(1.12rem,2vw,1.4rem)/1.25 var(--hand); text-align:center; }
+  @media(max-width:32rem) { .heading { font-size:30px; } .pier { font-size:28px; } }
+  @media(prefers-reduced-motion:no-preference) {
+    .vessel { animation:arrive 1.35s cubic-bezier(.15,.7,.23,1) both; }
+    .route { animation:plot 1.1s .3s ease-out both; }
+    .lower { animation-delay:.52s; }
+    @keyframes arrive { from { transform:translate(-34px,6px) rotate(-1deg); } }
+    @keyframes plot { from { opacity:.15; stroke-dashoffset:.34; } }
+  }
+</style>

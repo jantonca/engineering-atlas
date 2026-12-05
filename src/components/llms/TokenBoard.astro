@@ -1,0 +1,123 @@
+---
+const rows = {
+  start: [{ token: 'Pier', percent: 65 }, { token: 'Dock', percent: 35 }],
+  Pier: [{ token: 'A', percent: 80 }, { token: 'B', percent: 20 }],
+  Dock: [{ token: '1', percent: 55 }, { token: '2', percent: 45 }],
+};
+---
+<figure class="harbour-scene">
+  <token-board data-rows={JSON.stringify(rows)}>
+    <div class="harbour-stage">
+      <div class="board-head"><span class="plate-label">Departure board</span><span class="lamp" aria-hidden="true"></span></div>
+      <p class="sentence">The ferry leaves from <span class="picks"></span><span class="cursor" aria-hidden="true">…</span></p>
+      <div class="rail">
+        <h3 class="plate-label">Next token</h3>
+        <div class="choices">
+          {rows.start.map(({token,percent}) => <button disabled type="button" class="option" style={`--mass:${percent}%`}>
+            <b>{token}</b><span>{percent}%</span>
+          </button>)}
+        </div>
+        <p class="board-note">After “Pier”, the choices become A (80%) and B (20%).</p>
+      </div>
+      <button class="reset" type="button" hidden>Start again ↺</button>
+      <span class="visually-hidden" role="status"></span>
+    </div>
+  </token-board>
+  <figcaption>A two-choice model with invented probabilities. Each button adds one token, including its leading space.</figcaption>
+</figure>
+<script>
+  import { reducedMotion } from '../../scripts/sim';
+
+  class TokenBoard extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = 'true';
+      const rows: Record<string, {token:string; percent:number}[]> = JSON.parse(this.dataset.rows!);
+      const picks = this.querySelector<HTMLElement>('.picks')!;
+      const buttons = [...this.querySelectorAll<HTMLButtonElement>('.option')];
+      const choices = this.querySelector<HTMLElement>('.choices')!;
+      const heading = this.querySelector<HTMLElement>('h3')!;
+      const note = this.querySelector<HTMLElement>('.board-note')!;
+      const cursor = this.querySelector<HTMLElement>('.cursor')!;
+      const reset = this.querySelector<HTMLButtonElement>('.reset')!;
+      const status = this.querySelector<HTMLElement>('[role=status]')!;
+      let row = rows.start;
+
+      function showChoices() {
+        buttons.forEach((button, i) => {
+          const {token, percent} = row[i];
+          button.disabled = false;
+          button.querySelector('b')!.textContent = token;
+          button.querySelector('span')!.textContent = percent + '%';
+          button.style.setProperty('--mass', percent + '%');
+        });
+      }
+      showChoices();
+      note.textContent = 'Pick either token to see what can follow it.';
+      buttons.forEach((button, index) => button.addEventListener('click', () => {
+        const origin = button.getBoundingClientRect();
+        const {token} = row[index];
+        const slip = document.createElement('strong');
+        slip.textContent = token;
+        picks.append(document.createTextNode(' '), slip);
+        if (!reducedMotion()) {
+          const target = slip.getBoundingClientRect();
+          slip.animate([
+            { transform: `translate(${origin.x - target.x}px, ${origin.y - target.y}px) scale(.65)`, opacity: .4 },
+            { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+          ], { duration: 380, easing: 'cubic-bezier(.16,.75,.25,1)' });
+        }
+        reset.hidden = false;
+        if (picks.children.length === 1) {
+          row = rows[token];
+          showChoices();
+          heading.textContent = 'Next token after “' + token + '”';
+          note.textContent = 'Pick a second token to finish this example.';
+          status.textContent = token + ' added. Choose ' + row.map(r => r.token + ' at ' + r.percent + '%').join(' or ') + '.';
+        } else {
+          cursor.hidden = true;
+          choices.hidden = true;
+          heading.textContent = 'Two tokens added';
+          note.textContent = 'The sentence reads well. The model still has no dock notice.';
+          status.textContent = 'The ferry leaves from' + picks.textContent + '. ' + note.textContent;
+          reset.focus({preventScroll:true});
+        }
+      }));
+      reset.addEventListener('click', () => {
+        picks.replaceChildren();
+        row = rows.start;
+        showChoices();
+        cursor.hidden = false;
+        choices.hidden = false;
+        reset.hidden = true;
+        heading.textContent = 'Next token';
+        note.textContent = 'Pick either token to see what can follow it.';
+        status.textContent = 'Reset. Choose the first token.';
+        buttons[0].focus({preventScroll:true});
+      });
+    }
+  }
+  customElements.define('token-board', TokenBoard);
+</script>
+<style>
+  token-board { display:block; }
+  .harbour-stage { background: radial-gradient(ellipse at 10% 0%,#24565c,transparent 65%),#153943; }
+  .board-head { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #91aba4; padding-bottom:.65rem; color:var(--foam); }
+  .lamp { width:10px; height:10px; border-radius:50%; background:#ffc18a; box-shadow:0 0 0 3px #415c57; }
+  .sentence { min-height:1.3em; margin:.55em 0 .4em; font:700 clamp(1.7rem,4.4vw,3.9rem)/1.22 var(--marker); letter-spacing:-.025em; }
+  .sentence :global(strong) { display:inline-block; padding:0 .16em; color:#153843; background:var(--foam); box-shadow:inset 0 -3px #80afa3; border-radius:3px; transform-origin:50% 0; }
+  .cursor { color:var(--coral); }
+  .rail { border-top:1px dashed #93b4af; padding-top:1rem; }
+  h3 { margin:0; color:var(--foam); }
+  .choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; margin-top:.55rem; max-width:42rem; }
+  .choices[hidden] { display:none; }
+  .option { position:relative; isolation:isolate; display:flex; justify-content:space-between; align-items:baseline; gap:.25rem; min-height:52px; padding:.55rem .85rem .7rem; background:#f6e7c6; color:#173f4a; border:1px solid #f9e9c8; border-radius:3px; font:650 clamp(.95rem,2vw,1.2rem)/1.4 var(--font-code); box-shadow:0 3px #071f27; cursor:pointer; }
+  .option::after { content:''; position:absolute; inset:auto 0 0; width:var(--mass); height:5px; background:#9b482e; transition:width .38s ease; }
+  .option b { font-size:1.2em; }
+  .option:hover { background:#fff5da; }
+  button:focus-visible { outline:3px solid #fff4cf; outline-offset:4px; }
+  .board-note { margin:.75rem 0 0; color:#f6e7c6; }
+  .reset { margin-top:.65rem; min-height:44px; border:1px solid var(--foam); padding:.4rem .75rem; background:transparent; color:var(--foam); border-radius:3px; font:650 .96rem var(--font-body); cursor:pointer; }
+  @media(max-width:44rem) { .sentence { min-height:2.45em; } }
+  @media(prefers-reduced-motion:reduce) { .option::after { transition:none; } }
+</style>

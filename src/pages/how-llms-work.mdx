@@ -1,0 +1,100 @@
+---
+layout: ../layouts/Guide.astro
+title: How LLMs work
+description: Step through a language model’s next-token predictions, check a ferry answer against a dock notice and price a request.
+lede: A language model can finish “The ferry leaves from Pier …” without knowing where the ferry docks. Step through its answer, then check the dock notice.
+number: '15'
+cover: { art: harbour, highlight: LLMs work }
+nav:
+  - { id: map, label: Map }
+  - { id: predict, n: '1', label: Predict }
+  - { id: ground, n: '2', label: Check the source }
+  - { id: cost, n: '3', label: Cost }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import SceneIndex from '../components/SceneIndex.astro';
+import Chapter from '../components/Chapter.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import TokenBoard from '../components/llms/TokenBoard.astro';
+import DockNotice from '../components/llms/DockNotice.astro';
+import TokenBill from '../components/llms/TokenBill.astro';
+import { Content as Tools } from '../lessons/llms/tools.md';
+import questions from '../lessons/llms/quiz.json';
+import '../styles/sim.css';
+import '../lessons/llms/scenes.css';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">One ferry, two possible piers</h2>
+  <SceneIndex label="Follow the ferry answer" stops={[
+    ['predict', 'Finish the sentence', 'What will the model write next?'],
+    ['ground', 'Read the dock notice', 'Which pier can you defend?'],
+    ['cost', 'Price the reply', 'What does a cache hit save?'],
+  ]} />
+</section>
+
+<Chapter id="predict" n="1" topic="Prediction" question="How would you explain an LLM to a product manager?" title="Write one token. Read it back.">
+  <Fragment slot="answer">A large language model (LLM) learns patterns in text. Given the start of a sentence, it scores possible next pieces of text. Pick one below. Watch how that choice changes the next pair.</Fragment>
+  <TokenBoard />
+  <Fragment slot="after">
+    A **token** can be part of a word, a whole word or punctuation. During training, a model predicts tokens in examples. Its errors guide adjustments to its **weights**, the numbers that store what it learns. Later training can teach it to follow instructions.
+
+    When you ask a question, a transformer uses **attention** to weigh relationships between tokens in context. It produces a distribution over its vocabulary. A decoder picks a token, appends it and repeats until a stop condition or length limit. The weights stay fixed during this process, called **inference**. [Google’s illustrated LLM introduction](https://developers.google.com/machine-learning/crash-course/llm/transformers)
+
+    **Temperature** changes how strongly sampling favours likely tokens. Lowering it can make “Pier A” more repeatable. It tells you nothing about where the crew tied up the ferry.
+  </Fragment>
+</Chapter>
+
+<Chapter id="ground" n="2" topic="Evidence" question="Why would a model invent a departure pier?" title="Give the answer a source.">
+  <Fragment slot="answer">The training text may contain thousands of departures and none from this afternoon. A plausible but false answer is a hallucination. Try the same question with three different sets of evidence.</Fragment>
+  <DockNotice />
+  <Fragment slot="after">
+    <div class="harbour-methods">
+      <section>
+        <h3>Where does it leave today?</h3>
+        <ol class="method-path" aria-label="Retrieval at answer time"><li>Dock notice</li><li>Prompt</li><li>Reply</li></ol>
+        <p><strong>Retrieval-augmented generation (RAG)</strong> finds relevant passages and adds them to the prompt. The model reads the latest pier assignment with its existing weights.</p>
+      </section>
+      <section>
+        <h3>How should an announcement sound?</h3>
+        <ol class="method-path" aria-label="Fine-tuning before use"><li>Examples</li><li>Training</li><li>New weights</li></ol>
+        <p><strong>Fine-tuning</strong> adjusts the weights using examples. Try it when the pier is correct but the model keeps missing the required format. Test on departures outside the training set.</p>
+      </section>
+    </div>
+
+    An **embedding** represents meaning as a list of numbers. It can help “where do I board?” match “departure pier”. Filter by service and date, then check the cited line. If the pier is already a field in a timetable, display it directly. [Semantic search](https://developers.openai.com/api/docs/guides/retrieval) · [Fine-tuning](https://developers.google.com/machine-learning/crash-course/llm/tuning) · [Why models hallucinate](https://openai.com/index/why-language-models-hallucinate/)
+
+    **What has AI changed at the dock?** A model with image input can read a photographed notice and draft a passenger reply. A blurred “B” can look like “8”. Ask for a clearer image if the pier is unreadable. For a PDF, check how the API handles pages, images and extracted text. [File inputs](https://developers.openai.com/api/docs/guides/file-inputs) · [Guide 02 on checking AI work](/ai-assisted-engineering/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="cost" n="3" topic="Cost" question="Why did a one-line answer cost so much?" title="Count both sides of the reply.">
+  <Fragment slot="answer">Each question sends 6,000 tokens of shared instructions and 2,000 new tokens of notices and conversation. Change the cache result or the reply length. Which line on the bill moves?</Fragment>
+  <TokenBill />
+  <Fragment slot="after">
+    The **context window** limits how much the model can use in one request. Allow room for instructions, history, retrieved material and output. On models that use reasoning tokens, those can consume output budget too. A larger window lets you include more material. The current notice is still the most valuable input.
+
+    **Prompt caching** can reuse work on a matching input prefix. Put stable instructions first and the changing question later. Cached tokens still occupy context. The model generates a new answer on each request. Minimum lengths, expiry and write fees depend on the provider. [Prompt caching](https://developers.openai.com/api/docs/guides/prompt-caching)
+
+    A **reasoning model** can spend extra tokens working through a problem before it responds. That may help it reconcile several timetable exceptions. A simple pier lookup rarely needs it. Compare correct answers, time to first useful text and cost per resolved question. Include billed reasoning tokens once in the output total. [Reasoning tokens](https://developers.openai.com/api/docs/guides/reasoning)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Can you trust the pier number?">
+  <ol class="rv-summary">
+    <li>A likely next token tells you what fits the text. Check the pier against the dock notice.</li>
+    <li>Retrieve facts that change. Fine-tune for repeatable behaviour when instructions and examples fall short.</li>
+    <li>Count input, cache hits and generated output separately. Compare models on the same passenger questions.</li>
+  </ol>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="how-llms-work">
+  <Fragment slot="title">Make the boarding call</Fragment>
+  <Fragment slot="intro">Say what you would do, then name the evidence that would change your answer.</Fragment>
+  {questions.map(({answer,...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 5 December 2026. The harbour, probabilities and bill are teaching examples.</Fragment>
+</Quiz>
