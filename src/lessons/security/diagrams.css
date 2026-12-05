@@ -1,0 +1,13 @@
+.sec-figure {
+  max-width: 52rem;
+  margin: auto;
+  padding: clamp(.85rem,2.4vw,1.55rem);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--blue);
+  background: var(--sheet);
+  color: var(--ink);
+  font: 400 1rem/1.45 var(--font-body);
+}
+.sec-figure fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+.sec-figure :is(legend,.sec-heading) { padding: 0; font: 680 1.2rem/1.35 var(--font-body); }
+.sec-figure figcaption:last-child { margin-top: .8rem; color: var(--ink-2); font-size: .95rem; }

@@ -1,0 +1,28 @@
+<figure class="sec-figure evidence">
+  <figcaption class="sec-heading">Evidence for a dependency update</figcaption>
+  <ol class="pipeline" role="list">
+    <li><b>Source</b><span>Commit</span></li>
+    <li><b>Build</b><span>CI workflow</span></li>
+    <li><b>Artifact</b><span>Package digest</span></li>
+  </ol>
+  <dl>
+    <div><dt>Provenance</dt><dd>Verified. The archive matches the expected repository and workflow.</dd></div>
+    <div><dt>Advisories</dt><dd>No known vulnerability reported for this version.</dd></div>
+    <div><dt>Code diff</dt><dd>The browser bundle now sends document titles to an external analytics endpoint.</dd></div>
+  </dl>
+  <details><summary>Release decision</summary><p>Hold the update. Internal document titles would leave the tenant. Check whether telemetry can be disabled and verify the emitted requests before approving the version.</p></details>
+</figure>
+<style>
+  .pipeline { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: .85rem 0; padding: 0; list-style: none; }
+  li { position: relative; padding: .55rem .45rem; background: var(--faint); }
+  li + li { border-inline-start: 1px solid var(--line); }
+  li:not(:last-child)::after { content: '→'; position: absolute; right: .35rem; top: .5rem; }
+  li b, li span { display: block; }
+  li b { font-family: var(--font-code); }
+  dl { margin: 0; }
+  dl div { display: grid; grid-template-columns: minmax(6rem,.35fr) 1fr; gap: .6rem; border-top: 1px solid var(--line); padding: .45rem 0; }
+  dt { font-weight: 650; } dd { margin: 0; }
+  details { border-top: 1px solid var(--line); }
+  summary { padding-block: .65rem; min-height: 44px; font-weight: 650; cursor: pointer; }
+  @media (max-width: 36rem) { dl div { grid-template-columns: 1fr; gap: .1rem; } li:not(:last-child)::after { right: .15rem; font-size: .85rem; } }
+</style>

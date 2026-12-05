@@ -1,0 +1,21 @@
+<figure class="sec-figure">
+  <figcaption class="sec-heading">Rendering stored user input</figcaption>
+  <p class="sample">Stored value <code>&lt;em&gt;Draft&lt;/em&gt;</code></p>
+  <div class="branches">
+    <section><h3>Plain text</h3><ol role="list"><li>React text child</li><li>DOM text node</li><li><samp>&lt;em&gt;Draft&lt;/em&gt;</samp></li></ol></section>
+    <section><h3>Rich text</h3><ol role="list"><li>Sanitize allowed markup</li><li>Parse sanitized HTML</li><li><samp><em>Draft</em></samp></li></ol></section>
+  </div>
+  <p>Both paths start with the same string. Only the rich-text path creates an <code>em</code> element.</p>
+</figure>
+<style>
+  .sample { margin-block: .65rem; padding: .6rem .8rem; background: var(--faint); }
+  .sample code { display: inline-block; padding-left: .4rem; font-weight: 650; }
+  .branches { display: grid; gap: .75rem; grid-template-columns: repeat(2,minmax(0,1fr)); margin-block: .8rem; }
+  section { border-inline-start: 3px solid var(--blue); padding-left: .8rem; }
+  h3 { font: 650 1.1rem var(--font-body); }
+  ol { display: grid; margin: .5rem 0 0; padding: 0; list-style: none; }
+  li + li::before { content: '↓'; display: block; color: var(--ink-2); }
+  samp { font: 600 1rem var(--font-code); overflow-wrap: anywhere; }
+  em { font-family: Georgia,serif; }
+  @media (max-width: 33rem) { .branches { grid-template-columns: 1fr; } }
+</style>

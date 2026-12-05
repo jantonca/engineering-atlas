@@ -1,0 +1,40 @@
+---
+const moments = [
+  { id: 'issued', time: '00:00', event: 'URL issued', api: '200 OK', storage: '200 OK', why: 'The session has access. The signed URL can start new downloads for five minutes.' },
+  { id: 'revoked', time: '02:00', event: 'Access revoked', api: '403 Forbidden', storage: '200 OK', why: 'Membership ended at minute two. The existing URL can start downloads for three more minutes.' },
+  { id: 'expired', time: '05:01', event: 'URL expired', api: '403 Forbidden', storage: '403 Forbidden', why: 'Both services deny new requests. A download that started before expiry can still finish.' },
+];
+---
+<figure class="sec-figure timeline">
+  <fieldset>
+    <legend>Start a new download at</legend>
+    <div class="ticks">{moments.map(m => <label>
+      <input type="radio" name="request-time" value={m.id} checked={m.id === 'revoked'}/>
+      <b>{m.time}</b><span>{m.event}</span>
+    </label>)}</div>
+  </fieldset>
+  <div class="readings" aria-live="polite" aria-atomic="true">
+    {moments.map(m => <div class={m.id}>
+      <dl><div><dt>App API · session</dt><dd>{m.api}</dd></div><div><dt>Storage · signed URL</dt><dd>{m.storage}</dd></div></dl>
+      <p>{m.why}</p>
+    </div>)}
+  </div>
+  <figcaption>Elapsed time in minutes and seconds. Requests reach the origin. The signing credentials and storage policy stay valid throughout.</figcaption>
+</figure>
+<style>
+  .ticks { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: .85rem; position: relative; }
+  .ticks::before { content: ''; position: absolute; inset: .55rem 15% auto; border-top: 2px solid var(--line); }
+  label { position: relative; display: grid; justify-items: center; align-content: start; gap: .25rem; text-align: center; min-height: 44px; padding-inline: .15rem; cursor: pointer; }
+  label input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--blue); }
+  label b { font: 650 1.14rem var(--font-code); }
+  label span { font-size: .95rem; }
+  label:has(:checked) b { text-decoration: underline; text-underline-offset: .18em; }
+  .readings { margin-top: 1rem; }
+  .readings > div { display: none; }
+  .timeline:has([value=issued]:checked) .issued, .timeline:has([value=revoked]:checked) .revoked, .timeline:has([value=expired]:checked) .expired { display: block; }
+  dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: 1px; margin: 0 0 .65rem; background: var(--line); border: 1px solid var(--line); }
+  dl > div { background: var(--sheet); padding: .65rem .85rem; }
+  dt { color: var(--ink-2); font-size: .94rem; }
+  dd { margin: 0; font: 650 clamp(1.12rem,2vw,1.55rem) var(--font-code); }
+  @media (prefers-reduced-motion: no-preference) { .readings > div { animation: read .25s ease-out; } @keyframes read { from { opacity: .3; transform: translateY(3px); } } }
+</style>

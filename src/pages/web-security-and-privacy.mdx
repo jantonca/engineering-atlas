@@ -1,0 +1,120 @@
+---
+layout: ../layouts/Guide.astro
+title: Web security and privacy
+description: Trace how web systems enforce permissions, render untrusted input, verify dependencies and limit data exports.
+lede: You revoked access. Why does the download link still work? Trace which service handles each request and which credential it accepts.
+number: '09'
+cover: { art: sequence }
+nav:
+  - { id: map, label: Map }
+  - { id: access, n: '1', label: Access }
+  - { id: captions, n: '2', label: Rendering }
+  - { id: packages, n: '3', label: Packages }
+  - { id: sharing, n: '4', label: Telemetry }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import '../lessons/security/diagrams.css';
+import Chapter from '../components/Chapter.astro';
+import SceneIndex from '../components/SceneIndex.astro';
+import AccessTimeline from '../components/security/AccessTimeline.astro';
+import RenderPath from '../components/security/RenderPath.astro';
+import PackageEvidence from '../components/security/PackageEvidence.astro';
+import ExportFields from '../components/security/ExportFields.astro';
+import Review from '../components/Review.astro';
+import { Content as Tools } from '../lessons/security/tools.md';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import questions from '../lessons/security/quiz.json';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">Security design review</h2>
+  <SceneIndex label="Security review topics" stops={[
+    ['access', 'Authorization', 'Where does revocation take effect?'],
+    ['captions', 'Untrusted HTML', 'Which renderer interprets the input?'],
+    ['packages', 'Dependencies', 'What does a verified build prove?'],
+    ['sharing', 'Telemetry', 'Which fields reach the collector?'],
+  ]} />
+</section>
+
+<Chapter id="access" n="1" topic="Authorization" question="New downloads must stop within 30 seconds of revocation. Does this design meet the requirement?" title="Trace each path to the file.">
+  <Fragment slot="answer">The API issues a five-minute storage URL after checking tenant membership. At minute two, an admin removes the user. Compare two new requests for the same file.</Fragment>
+  <AccessTimeline />
+  <Fragment slot="after">
+    ### Where would you enforce the deadline?
+
+    The API reads the identity from the session and checks the action, tenant and file on each request. Storage accepts a previously issued **bearer URL**. Possession grants access while the signature, signing credentials and policy remain valid. Revoking app membership stops new grants. Existing URLs can outlive that change. [OWASP authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [S3 presigned URL expiry](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
+
+    **Choose the enforcement point.** Direct downloads keep file traffic off the app. To meet a 30-second deadline with expiry alone, budget for the longest remaining URL lifetime **and** any delay before the issuer sees revoked membership. A gateway can check permission on every new download, at the cost of another check and a service that must stay available. Keep storage private so every supported route obeys the chosen rule.
+
+    **Include the cache-hit path.** A CDN can cache the bytes and still check access before serving each hit. An origin-only check misses a hit served entirely at the edge. Warm the cache, revoke membership and measure the last successful new request on each route. Use the previously issued URL as well as the app endpoint. Already delivered bytes are outside this guarantee. [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html)
+
+    ### Where should the browser keep login tokens?
+
+    For a same-origin app with a backend, keep upstream access and refresh tokens on the server. Give the browser an opaque session cookie with `Secure` and `HttpOnly`, choose `SameSite` for the sign-in flow, and protect state-changing requests against CSRF. Page scripts can read a token in `localStorage`. An HttpOnly cookie prevents that read, but malicious same-origin script can still make authenticated requests. On logout, revoke the server session and clear private client state, including cached queries. [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · [OWASP CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+  </Fragment>
+</Chapter>
+
+<Chapter id="captions" n="2" topic="Browser security" question="A React preview is safe. Does the published document have the same guarantee?" title="Follow the string into the DOM.">
+  <Fragment slot="answer">The preview renders a text child. The published view accepts formatted HTML. The same stored value reaches two different browser APIs.</Fragment>
+  <RenderPath />
+  <Fragment slot="after">
+    ### What contract should the renderer enforce?
+
+    React escapes strings rendered as text children. A raw HTML sink such as `dangerouslySetInnerHTML` invokes the HTML parser. For a fixed set of formatting options, store structured fields and map them to known components. If imported HTML is required, use a maintained sanitizer, allow only the elements, attributes and URL schemes the feature needs, and render its output without later string rewrites. Apply the same rules to previews, server rendering and exports. [React DOM reference](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [OWASP XSS prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+
+    **Where do CSP and Trusted Types fit?** A strict Content Security Policy limits which scripts the browser runs. Nonces must be unpredictable and fresh for each response, which affects HTML caching. Hashes suit static scripts and must change with their content. Use report-only mode to find policy conflicts before enforcement. Trusted Types can restrict values passed to HTML sinks. Review the policy that creates those values, including its sanitizer. [OWASP CSP guidance](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html) · [W3C Trusted Types](https://www.w3.org/TR/trusted-types/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="packages" n="3" topic="Supply chain" question="CI verified provenance and found no advisories. What evidence would block release?" title="Review the code that will actually run.">
+  <Fragment slot="answer">A dependency update adds an outbound request. Read the three findings and make a release decision.</Fragment>
+  <PackageEvidence />
+  <Fragment slot="after">
+    ### Which environment is exposed?
+
+    An install script runs with the build job’s permissions. Code shipped in the browser runs with the page’s privileges. A lockfile pins versions across builds. Review its diff to find new transitive dependencies, then inspect the published artifact and the code paths included in the production bundle. [npm lockfiles](https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/) · [Guide 07 on release evidence](/testing-and-quality/#release)
+
+    **Trusted publishing** gives a named CI workflow short-lived publishing credentials. **Provenance** connects an artifact to its source and build. Both can work correctly when an authorised change introduces unwanted behaviour. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [npm provenance](https://docs.npmjs.com/generating-provenance-statements/)
+
+    During the September 2025 Shai-Hulud incident, GitHub removed more than 500 compromised packages from npm. For an affected version, establish which builds installed it, which assets reached users and what credentials the build could access. That evidence determines what to rebuild, withdraw or rotate. [GitHub’s incident report](https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="sharing" n="4" topic="Privacy" question="The dashboard hides signed URLs. Does the telemetry provider still receive them?" title="Inspect the payload before it leaves.">
+  <Fragment slot="answer">Operations needs a failure rate by route and status code. Move the filter and compare what the collector stores.</Fragment>
+  <ExportFields />
+  <Fragment slot="after">
+    ### Design the event around the question
+
+    A route template such as `/files/:id` and an HTTP status are enough to group failures in this example. Build the event from allowed fields before the SDK sends it. Check automatic network instrumentation and error breadcrumbs separately. A clean custom event tells you little about the SDK’s other exports. Verify a captured outbound payload and a stored raw event. [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+
+    **AI-assisted triage adds a recipient.** If a model summarises failures, send approved fields and check the provider’s retention settings. Free-text reports may contain private data or instructions. Treat them as untrusted input. A summariser needs no permission to change tenant access. [OWASP risks for LLM applications](https://genai.owasp.org/top-10-for-llm-applications-2026/)
+
+    **Retention follows purpose.** Where the GDPR applies, identify a lawful basis for processing, minimise personal data and define when to delete it. Under Australia’s Privacy Act, covered entities must take reasonable steps to protect personal information. APP 11 generally requires destruction or de-identification once no permitted purpose remains, subject to exceptions such as legal retention duties. [GDPR articles 5 and 6](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) · [Australian Privacy Principle 11](https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-11-app-11-security-of-personal-information)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Four questions for a design review">
+  <ol class="rv-summary">
+    <li>Which service can still return private bytes after access changes, and for how long?</li>
+    <li>Where does stored text become HTML, and which policy applies there?</li>
+    <li>Which code changed in the shipped artifact, and what permissions does it inherit?</li>
+    <li>Which fields reach each external service, and when are the copies deleted?</li>
+  </ol>
+  <h3>Terms worth distinguishing</h3>
+  <div class="rv-terms">
+    <div><dl><dt>Session</dt><dd>Associates a request with an authenticated user. The service still checks permission for the resource.</dd></dl></div>
+    <div><dl><dt>Bearer credential</dt><dd>Possession is sufficient to exercise its grant while it remains valid.</dd></dl></div>
+    <div><dl><dt>Provenance</dt><dd>Evidence linking a particular artifact to its source and build.</dd></dl></div>
+  </div>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="web-security-and-privacy">
+  <Fragment slot="title">Defend the design</Fragment>
+  <Fragment slot="intro">State the guarantee first. Then name a failure that would disprove it.</Fragment>
+  {questions.map(({ answer, ...question }) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 3 December 2026. Timings, request traces and package findings are illustrative.</Fragment>
+</Quiz>

@@ -1,0 +1,36 @@
+<figure class="sequence">
+  <figcaption>Two downloads after access is revoked</figcaption>
+  <div class="actors"><b>Browser</b><b>App API</b><b>Storage</b></div>
+  <div class="messages" role="img" aria-label="Browser requests the file from the app API using a session cookie. API returns 403 Forbidden. Browser requests the same file from storage with an earlier signed URL. Storage returns 200 OK.">
+    <div class="message api"><span>Session cookie</span></div>
+    <div class="message api back denied"><span>403 Forbidden</span></div>
+    <div class="message storage"><span>Earlier signed URL</span></div>
+    <div class="message storage back accepted"><span>200 OK · file</span></div>
+  </div>
+  <p>The API checks current membership. Storage checks the signature and expiry of the URL.</p>
+</figure>
+
+<style>
+  .sequence { padding: clamp(.8rem,2vw,1.45rem); border: 1px solid #425761; border-radius: .45rem; background: #182830; color: #f2f3e9; box-shadow: 3px 4px 0 var(--line); }
+  figcaption { font: 680 clamp(1.05rem,1.65vw,1.35rem)/1.3 var(--font-body); }
+  .actors { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); justify-items: center; gap: .15rem; margin-top: 1.1rem; }
+  b { padding: .25rem .4rem; border: 1px solid #829da1; border-radius: 3px; color: #e4f1e7; font: 600 clamp(.85rem,1.2vw,1rem)/1.3 var(--font-code); }
+  .messages { display: grid; gap: .5rem; padding: .6rem 0 1rem; margin-inline: 16.667%; background: linear-gradient(90deg,#708a8d 1px,transparent 1px calc(50% - .5px),#708a8d calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px) calc(100% - 1px),#708a8d calc(100% - 1px)); }
+  .message { position: relative; display: grid; align-items: end; justify-items: center; color: #b9d6e0; }
+  .message::before { content: ''; position: absolute; inset: auto 0 0; border-bottom: 2px solid; transform-origin: left; }
+  .message::after { content: ''; position: absolute; right: 0; bottom: -3px; width: 8px; height: 8px; border-right: 2px solid; border-top: 2px solid; transform: rotate(45deg); }
+  .message.api { width: 50%; }
+  .message.back::before { transform-origin: right; }
+  .message.back::after { right: auto; left: 0; transform: rotate(-135deg); }
+  .message span { margin-bottom: .26rem; padding: .08rem .2rem; background: #182830; font: 520 .9rem/1.25 var(--font-code); text-align: center; }
+  .denied { color: #ffc1a0; }
+  .accepted { color: #b9e9bb; }
+  p { margin-top: .55rem; padding-top: .7rem; border-top: 1px solid #536a70; color: #d4e3de; font: 400 .96rem/1.45 var(--font-body); }
+  @media (prefers-reduced-motion: no-preference) {
+    .message::before { animation: trace .44s var(--ease-ink) backwards; }
+    .message:nth-child(2)::before { animation-delay: .26s; }
+    .message:nth-child(3)::before { animation-delay: .55s; }
+    .message:nth-child(4)::before { animation-delay: .84s; }
+    @keyframes trace { from { transform: scaleX(0); } }
+  }
+</style>
