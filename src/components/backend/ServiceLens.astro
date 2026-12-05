@@ -1,0 +1,63 @@
+---
+const paths = {
+  direct: ['M75 111C130 111 135 49 224 49','M75 111H224','M75 111C130 111 135 173 224 173'],
+  joined: ['M75 111H123','M145 101Q165 49 224 49','M148 111H224','M145 121Q165 173 224 173'],
+};
+---
+<figure class="lab-scene lens">
+  <fieldset class="sx-ctl"><legend>Who combines the order details?</legend><div class="sx-choices">
+    <label class="sx-choice"><input type="radio" name="order-join" value="direct" checked/>Phone</label>
+    <label class="sx-choice"><input type="radio" name="order-join" value="joined"/>Mobile BFF</label>
+  </div></fieldset>
+  <div class="lab-stage light-table">
+    <svg viewBox="0 0 337 218" aria-hidden="true">
+      <defs>
+        <pattern id="lens-mat" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r=".65" fill="#786a72"/></pattern>
+        <marker id="lens-tip" viewBox="0 0 7 7" refX="6" refY="3.5" markerWidth="3.5" markerHeight="3.5" orient="auto"><path d="M0 0l7 3.5L0 7z" fill="#694650"/></marker>
+      </defs>
+      <rect width="337" height="218" fill="url(#lens-mat)"/>
+      <path d="M112 21v176" stroke="#79625d" stroke-dasharray="3 4"/>
+      <g stroke="#694650" stroke-width="3" fill="none" marker-end="url(#lens-tip)">
+        {Object.entries(paths).map(([group,lines]) => <g class:list={['rays',group]}>{lines.map(d=><path d={d}/>)}</g>)}
+      </g>
+      <g fill="#fff1d4" stroke="#43343f" stroke-width="2.5">
+        <rect x="16" y="70" width="55" height="83" rx="8"/>
+        <path d="M22 80h43v59H22z" fill="#94bcb3"/>
+        <path d="m25 128 13-17 9 7 11-12 5 22z" fill="#4b6869" stroke="none"/>
+        <circle cx="36" cy="95" r="7" fill="#ffe1a7" stroke="none"/>
+        <path d="M37 145h14"/>
+      </g>
+      <g class="lens-glass">
+        <path d="M135 58Q112 101 132 160h8q23-51-1-102z" fill="#8bbeb5" stroke="#383440" stroke-width="2.5"/>
+        <path d="M136 66q-11 31-7 58" fill="none" stroke="#fff0ce" stroke-width="3"/>
+        <text x="136" y="186" text-anchor="middle">BFF</text>
+      </g>
+      {['Orders','Prints','Pickup'].map((name,i) => <g transform={`translate(226 ${28+i*62})`}>
+        <rect x="3" y="4" width="102" height="42" rx="3" fill="#b79984"/>
+        <rect width="102" height="42" rx="3" fill="#fff3da" stroke="#4c3940" stroke-width="2"/>
+        <text x="51" y="27" text-anchor="middle">{name}</text>
+      </g>)}
+    </svg>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="lab-result direct"><b>3 calls</b><p>The phone fetches the order, print preview and pickup window. Each service needs a client-facing contract.</p></div>
+      <div class="lab-result joined"><b>1 call</b><p>The phone asks for its order screen. The mobile backend calls the same three services and combines their replies.</p></div>
+    </div>
+  </div>
+  <figcaption>Arrows show outgoing calls. The dashed line separates the phone’s network from the lab’s services.</figcaption>
+</figure>
+<style>
+  .light-table { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr); align-items:center; gap:clamp(1rem,3vw,3rem); color:#43343f; background:#efdac1; }
+  svg { width:100%; max-height:18rem; display:block; }
+  svg text { font:700 18px var(--font-body); fill:#43343f; }
+  b { font:750 clamp(2rem,5vw,3.8rem)/1.1 var(--font-code); letter-spacing:-.07em; }
+  p { margin-top:.5rem; line-height:1.48; max-width:29ch; }
+  .rays,.lens-glass { display:none; }
+  .lens:has([value=joined]:checked) :is(.joined,.lens-glass),.lens:has([value=direct]:checked) .direct { display:block; }
+  @media(max-width:42rem) { .light-table { grid-template-columns:1fr; } p { max-width:50ch; } }
+  @media(prefers-reduced-motion:no-preference) {
+    .rays path { animation:focus-ray .65s ease-out; }
+    .lens-glass { animation:seat-lens .48s cubic-bezier(.15,.82,.23,1); }
+    @keyframes focus-ray { from { stroke-dasharray:190; stroke-dashoffset:190; } to { stroke-dasharray:190; stroke-dashoffset:0; } }
+    @keyframes seat-lens { from { transform:translateY(-32px); opacity:0; } }
+  }
+</style>

@@ -1,0 +1,103 @@
+---
+layout: ../layouts/Guide.astro
+title: Backend, API and cloud basics
+description: Design the API for a photo lab. Compare REST and GraphQL, retry a lost payment response and trace a print order from checkout to the worker.
+lede: A photographer orders a $12 print. The lab takes payment, but the reply never reaches her phone. What should happen when she taps Pay again?
+number: '14'
+cover: { art: darkroom, highlight: cloud basics }
+nav:
+  - { id: map, label: Map }
+  - { id: contract, n: '1', label: Contract }
+  - { id: composition, n: '2', label: BFF }
+  - { id: retry, n: '3', label: Retry }
+  - { id: placement, n: '4', label: Placement }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import SceneIndex from '../components/SceneIndex.astro';
+import Chapter from '../components/Chapter.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import OrderViews from '../components/backend/OrderViews.astro';
+import ServiceLens from '../components/backend/ServiceLens.astro';
+import PaymentProof from '../components/backend/PaymentProof.astro';
+import RegionTrips from '../components/backend/RegionTrips.astro';
+import { Content as Tools } from '../lessons/backend/tools.md';
+import questions from '../lessons/backend/quiz.json';
+import '../styles/sim.css';
+import '../lessons/backend/scenes.css';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">Inside the photo lab</h2>
+  <SceneIndex label="Follow order 028" stops={[
+    ['contract', 'Read an order', 'What does each screen need?'],
+    ['composition', 'Combine three calls', 'Who assembles the mobile view?'],
+    ['retry', 'Repeat a payment', 'Did the first charge go through?'],
+    ['placement', 'Move the function', 'Which calls cross the ocean?'],
+  ]} />
+</section>
+
+<Chapter id="contract" n="1" topic="Contract" question="Would you use REST or GraphQL for the lab?" title="Read one order two ways.">
+  <Fragment slot="answer">Start with REST. The lab has two predictable screens. A receipt needs a total and currency. A technician needs the paper size and finish.</Fragment>
+  <OrderViews />
+  <Fragment slot="after">
+    A **contract** tells a client what it can send, what comes back and how a call can fail. With REST, a URL identifies a resource. Document each HTTP operation in OpenAPI. A private receipt needs an ownership check even if its URL is easy to guess.
+
+    Choose **GraphQL** when several clients need different combinations of related fields and those combinations change often. A schema defines the fields. Server functions called **resolvers** fetch their values. One query can still trigger a database read per print. Batch those reads and limit query cost.
+
+    Adding a field to a selection never grants access to it. The server checks who can read the order and which details they may see. [Guide 09 on resource access](/web-security-and-privacy/#access) · [GraphQL queries](https://graphql.org/learn/queries/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="composition" n="2" topic="Composition" question="When does a backend-for-frontend earn its keep?" title="Assemble the phone’s view.">
+  <Fragment slot="answer">The mobile order screen needs three services. A backend-for-frontend (BFF) can fetch their data and send the phone one small reply. Switch the diagram to see which calls move.</Fragment>
+  <ServiceLens />
+  <Fragment slot="after">
+    Independent calls can run in parallel. Three calls need not mean three waits in a row. Measure bytes transferred, time until the screen is usable and failures on a slow connection before adding a BFF.
+
+    Give the mobile team ownership of the response shape. If the preview times out, show the order with a placeholder. If payment status is unknown, show “Checking payment”. The payment service owns that answer. If both screens already fit one endpoint, keep it. A BFF adds a deployment and another place a request can fail. [Backends for frontends](https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends)
+  </Fragment>
+</Chapter>
+
+<Chapter id="retry" n="3" topic="Payment" question="What happens if the phone sends the payment twice?" title="Lose the reply. Keep the charge.">
+  <Fragment slot="answer">A timeout leaves the phone with an unknown outcome. The processor may already have charged the card. Predict the total before choosing how to retry.</Fragment>
+  <PaymentProof />
+  <Fragment slot="after">
+    **Idempotency** means repeating an operation has the same intended effect. Save one key for the payment attempt before sending it. On the server, check the buyer’s access and claim the key with a unique database constraint. Bind it to the order, amount and currency. Reject changed details under the same key. A second request that arrives while the first is running gets a pending status.
+
+    Use a stable key at the payment provider too. If the lab crashes after the charge but before saving the receipt, reconcile the payment with the provider. Keep checkout pending until you know the result. After a provider’s key expires, look up the payment before trying again. To guard against a fresh key, reserve one active payment per order before calling the provider. If the order is already paid, return its receipt.
+
+    **What changes with AI?** An assistant can now act as an API client. If it retries “buy this print”, the lab still has to recognise the original purchase. Give it a payment-status operation and test its handling of a lost reply. [Stripe’s retry contract](https://docs.stripe.com/api/idempotent_requests) · [Postman’s API survey](https://www.postman.com/state-of-api/2026/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="placement" n="4" topic="Cloud placement" question="Should the order screen run at the edge?" title="Count the long trips.">
+  <Fragment slot="answer">The phone is in Sydney. The order database is in Frankfurt. This screen reads the order, uses its print ID to find the lab, then asks for that lab’s pickup window.</Fragment>
+  <RegionTrips />
+  <Fragment slot="after">
+    An **edge function** can run near the caller. That helps when it can answer locally, such as serving a cached paper catalogue. For this screen, put the function near the database or combine the dependent reads. Check a trace from the buyer’s region before moving it. [Worker placement](https://developers.cloudflare.com/workers/configuration/placement/)
+
+    **When can the phone stop waiting?** Once the lab confirms payment, save the paid order and a print-job record in one database transaction. A relay sends the job to a queue. This **transactional outbox** lets the relay recover if the queue is down. The phone can show “Paid · awaiting print” as soon as the transaction commits.
+
+    The queue may deliver a job twice. Give the print job a stable ID. If the printer accepts the job and the worker crashes, check the printer’s record before resending. A printer with no job lookup or deduplication needs a human to resolve an uncertain print. [Transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) · [Guide 13 on tracing an order](/monitoring-and-reliability/#trace)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Before you ship checkout">
+  <ol class="rv-summary">
+    <li>Write down the fields each screen needs. Two stable views are a good fit for REST.</li>
+    <li>Add a BFF when the phone benefits enough from a tailored reply to justify running another service.</li>
+    <li>Keep one key per payment attempt. Recover the provider’s result before charging again.</li>
+    <li>Place dependent reads near their data. Commit the print job with the order so it survives a queue outage.</li>
+  </ol>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="backend-api-and-cloud-basics">
+  <Fragment slot="title">Run the lab</Fragment>
+  <Fragment slot="intro">Defend each choice out loud. What evidence would change it?</Fragment>
+  {questions.map(({answer,...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 5 December 2026. The lab, prices and network times are teaching examples.</Fragment>
+</Quiz>

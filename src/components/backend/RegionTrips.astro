@@ -1,0 +1,38 @@
+---
+const placements = [
+  { id:'edge', name:'Near the phone', steps:['Read order','Read print','Read pickup'], note:'Each dependent read crosses the ocean. The function waits for each reply.' },
+  { id:'region', name:'Near the database', steps:['Fetch screen'], note:'One request crosses the ocean. All three reads happen beside the database.' },
+];
+const roundTrip = 90;
+---
+<figure class="lab-scene region-trips">
+  <fieldset class="sx-ctl"><legend>Place the read function</legend><div class="sx-choices">
+    {placements.map(({id,name},i)=><label class="sx-choice"><input type="radio" name="function-site" value={id} checked={i===0}/>{name}</label>)}
+  </div></fieldset>
+  <div class="lab-stage exposure" aria-live="polite" aria-atomic="true">
+    {placements.map(({id,steps,note})=><div class:list={['lab-result',id]}>
+      <header><span>Time on the long link</span><b>{steps.length * roundTrip} ms</b></header>
+      <div class="timeline">{steps.map((step,i)=><div class="trip" style={`--delay:${i*.16}s`}><b>{step}</b><span><i aria-hidden="true">↔ </i>{roundTrip} ms</span></div>)}</div>
+      <p>{note}</p>
+    </div>)}
+  </div>
+  <figcaption>Model for an uncached read. Each long round trip costs 90 ms. Local travel and processing time are omitted.</figcaption>
+</figure>
+<style>
+  .exposure { color:#f9ebcc; background:#304b4e; }
+  header { display:flex; align-items:baseline; flex-wrap:wrap; justify-content:space-between; gap:.5rem 1.5rem; }
+  header span { font:700 clamp(1.15rem,2vw,1.6rem) var(--marker); }
+  header b { font:700 clamp(2rem,4.5vw,3.5rem)/1 var(--font-code); letter-spacing:-.07em; }
+  .timeline { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:.7rem 0; margin:1rem 0 .8rem; border-block:3px dotted #adc2ae; background:repeating-linear-gradient(90deg,#52676a 0 1px,transparent 1px 11.111%); }
+  .trip { padding:.65rem clamp(.35rem,1.5vw,.9rem); color:#342e39; background:#eec797; border-left:4px solid #ca846c; }
+  .trip b,.trip span { display:block; overflow-wrap:anywhere; }
+  .trip span { margin-top:.4rem; font:600 .95rem var(--font-code); }
+  .trip i { font-style:normal; }
+  .region .trip { background:#b8d8c3; border-color:#8ab5a8; }
+  .region-trips:has([value=edge]:checked) .edge,.region-trips:has([value=region]:checked) .region { display:block; }
+  @media(max-width:36rem) { .trip { font-size:.9rem; } .trip span { font-size:.88rem; } .trip i { display:none; } }
+  @media(prefers-reduced-motion:no-preference) {
+    .trip { animation:expose .45s var(--delay) both; }
+    @keyframes expose { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+  }
+</style>

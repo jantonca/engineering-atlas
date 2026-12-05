@@ -1,0 +1,24 @@
+.lab-scene {
+  margin: 0;
+  overflow: clip;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background: var(--sheet);
+  box-shadow: 3px 4px var(--line);
+  --lab-plum: #402e3a;
+  --lab-cream: #fff0cf;
+  --lab-sand: #f0d8b4;
+}
+.lab-scene .sx-ctl { padding: .9rem clamp(1rem, 3vw, 2rem); }
+.lab-scene legend { float: left; width: 100%; font: 700 1.35rem/1.2 var(--marker); padding: 0; }
+.lab-scene .sx-choices { clear: both; display: flex; flex-wrap: wrap; gap: .45rem; margin: 0; padding-top: .6rem; }
+.lab-scene .sx-choice { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--ink-3); border-radius: 3px; padding: .35rem .7rem; color: var(--ink); font-weight: 650; }
+.lab-scene .sx-choice::after { display: none; }
+.lab-scene .sx-choice:has(:checked) { background: var(--ink); color: var(--paper); }
+.lab-scene figcaption { padding: .8rem clamp(1rem, 3vw, 2rem); border-top: 1px dashed var(--ink-3); line-height: 1.45; }
+.lab-stage { padding: clamp(1rem, 3vw, 2rem); }
+.lab-scene .lab-result { display: none; }
+@media (prefers-reduced-motion:no-preference) {
+  .lab-result { animation: lab-appear .35s ease-out; }
+  @keyframes lab-appear { from { opacity: .35; transform: translateY(4px); } }
+}

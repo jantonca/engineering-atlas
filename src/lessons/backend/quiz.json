@@ -1,0 +1,30 @@
+[
+  {
+    "n":"1","href":"#contract","question":"Which API would you ship for the first two screens?",
+    "points":["Name the fields each screen needs.","Identify what would make the contract hard to maintain."],
+    "scenario":"The receipt and print spec have stayed the same for a year. One team owns both. Which design would you start with?",
+    "options":["Two documented REST views.","A federated graph with one subgraph per field.","A copy of the whole database row on each screen."],
+    "correct":0,"why":"Both views are known. A small HTTP contract serves them directly.","myth":"A choice of two response shapes alone does not justify federation.","answer":"Start with the two views. Revisit GraphQL if clients repeatedly need different combinations of related fields and endpoint changes delay them."
+  },
+  {
+    "n":"2","href":"#composition","question":"Should a missing preview block the mobile order?",
+    "points":["Separate optional data from the state the buyer relies on.","Name the service that can confirm payment."],
+    "scenario":"The mobile BFF receives a paid order. The preview service misses its deadline. What should the phone show?",
+    "options":["Ask the buyer to pay again.","The confirmed order with a preview placeholder.","An empty screen until all services respond."],
+    "correct":1,"why":"The preview is optional. Its failure leaves the confirmed payment intact.","myth":"Combining three replies does not require treating every field as essential.","answer":"Return the paid status and mark the preview unavailable. Reconsider if the screen is a proof approval step where the buyer must inspect the image before continuing."
+  },
+  {
+    "n":"3","href":"#retry","question":"Can the lab charge again after losing its own receipt?",
+    "points":["Identify what the provider may already have done.","Explain how to recover the original payment."],
+    "scenario":"The processor charged the card yesterday. The lab crashed before saving the receipt. The provider has since expired the key. What now?",
+    "options":["Send the payment with a fresh key.","Assume an expired key means a refund.","Look up the original payment and reconcile the order."],
+    "correct":2,"why":"The charge can outlive the provider’s retry record.","myth":"A missing local receipt does not establish that the provider declined payment.","answer":"Keep the order pending while checking the provider’s payment reference or settlement records. Only initiate another payment once the first outcome is known and another charge is justified."
+  },
+  {
+    "n":"4","href":"#placement","question":"What would make the edge faster for the mobile screen?",
+    "points":["Count dependent trips over the long link.","State which data can be served locally."],
+    "scenario":"The function runs near the phone but makes three serial reads across an ocean. What would justify keeping it at the edge?",
+    "options":["The edge location has more CPU.","A local read model can meet this screen’s freshness promise.","The function returns JSON."],
+    "correct":1,"why":"Serving the right data locally removes the costly crossings.","myth":"A nearby function alone says little about the end-to-end time.","answer":"Try a regional read model for data that can lag. Measure freshness and time to display. Fetch current payment state from its authority when a stale answer could trigger another charge."
+  }
+]
