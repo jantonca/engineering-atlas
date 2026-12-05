@@ -46,9 +46,9 @@ import '../../styles/sim.css';
   <div class="sx-stage">
     <div class="sx-side">
       <div class="sx-screen" data-screen>
-        <p class="sx-screen-name">A shop page</p>
-        <p class="els-product">Desk lamp</p>
-        <button class="els-buy" type="button" data-tap>Add to cart</button>
+        <p class="sx-screen-name">Input during background work</p>
+        <p class="els-product">Main-thread sort</p>
+        <button class="els-buy" type="button" data-tap>Apply filter</button>
         <p class="els-help" data-help>Tap the button while the task runs.</p>
       </div>
       <div class="sx-bar">
@@ -56,7 +56,7 @@ import '../../styles/sim.css';
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 3 17 10 5 17Z" fill="currentColor"></path></svg>
           Run the task
         </button>
-        <p class="sx-note">Slow motion: 6 times slower than real time.</p>
+        <p class="sx-note">Replay runs at one sixth of normal speed.</p>
       </div>
     </div>
 
@@ -271,7 +271,7 @@ import '../../styles/sim.css';
       playhead.style.left = pct;
       stepList.reveal(stepTimes, t);
       const done = t >= sim.paint;
-      tapBtn.textContent = done ? 'Added ✓' : 'Add to cart';
+      tapBtn.textContent = done ? 'Filter applied' : 'Apply filter';
       tapBtn.classList.toggle('is-done', done);
       const frozen = t >= tap && !done;
       screen.classList.toggle('is-bad', frozen && t - tap > 200);

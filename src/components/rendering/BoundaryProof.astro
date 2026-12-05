@@ -4,31 +4,31 @@ import '../../styles/sim.css';
 const modules = [
   {
     id: 'page',
-    name: 'Show page',
-    job: 'Imports notes and picker',
+    name: 'Docs route',
+    job: 'Imports example and console',
     ink: '#ecd293',
     path: 'M3 5h34v28H3z M3 11h34 M8 8h1m3 0h1 M8 16h10v11H8z M23 16h9m-9 5h9m-9 5h6',
   },
   {
     id: 'notes',
-    name: 'Show notes',
-    job: 'Imports formatter',
+    name: 'Code example',
+    job: 'Imports highlighter',
     ink: '#c6d7c0',
     path: 'M3 7q9-3 17 2 8-5 17-2v23q-9-3-17 2-8-5-17-2z M20 9v23 M7 13q5-1 9 1m-9 4q5-1 9 1m8-6q5-2 9-1m-9 6q5-2 9-1',
   },
   {
     id: 'format',
-    name: 'Formatter',
-    job: 'Sets programme type',
+    name: 'Highlighter',
+    job: 'Formats source code',
     ink: '#e1b8ac',
     path: 'M4 4h32v30H4z M9 12V9h15v3 M16 9v16m-4 0h8 M23 19q8-5 8 1v6m0-6q-10 0-7 5 4 3 7-4',
   },
   {
     id: 'picker',
-    name: 'Seat picker',
-    job: 'Handles seat taps',
+    name: 'API console',
+    job: 'Handles requests',
     ink: '#bfcbe2',
-    path: 'M9 22V11q0-4 4-4h14q4 0 4 4v11 M9 20h22v7H9z M5 17h4v10H5zm26 0h4v10h-4z M12 27v5m16-5v5 M15 14l3 3 7-7',
+    path: 'M3 5h34v28H3z M3 12h34 M9 17l4 4-4 4m9 0h8',
   },
 ];
 ---
@@ -39,11 +39,11 @@ const modules = [
     <div class="choices">
       <label class="sx-choice">
         <input type="radio" name="client-root" value="leaf" checked />
-        Seat picker
+        API console
       </label>
       <label class="sx-choice">
         <input type="radio" name="client-root" value="root" />
-        Show page
+        Docs route
       </label>
     </div>
   </fieldset>
@@ -78,10 +78,10 @@ const modules = [
 
   <figcaption class="manifest">
     <p aria-live="polite" aria-atomic="true">
-      <span class="leaf"><strong>Only the seat picker ships as component code.</strong> The server runs the show page, notes and formatter.</span>
-      <span class="root"><strong>All four modules ship in browser JavaScript.</strong> The show page imports the notes and picker. The notes pull the formatter in with them.</span>
+      <span class="leaf"><strong>Only the console needs browser JavaScript.</strong> The server runs the docs route, example and highlighter.</span>
+      <span class="root"><strong>All four modules ship in browser JavaScript.</strong> The route imports the code example and the console. The example imports the highlighter.</span>
     </p>
-    <p>Both versions can send the same HTML for the first visit, along with React data describing the tree. The cases count the four modules shown here.</p>
+    <p>Both versions can send the same HTML for the first visit, along with React data describing the tree. The totals count only the four modules in the diagram.</p>
   </figcaption>
 </figure>
 

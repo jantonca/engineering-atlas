@@ -1,0 +1,29 @@
+<figure>
+  <figcaption>The missing boundary case</figcaption>
+  <p>Refunds above $500 require approval.</p>
+  <table>
+    <thead><tr><th scope="col">Amount</th><th scope="col">Agent’s suite</th><th scope="col">Required result</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">$499</th><td>Pass</td><td>Allow</td></tr>
+      <tr class="boundary"><th scope="row">$500</th><td>Missing</td><td>Allow</td></tr>
+      <tr><th scope="row">$501</th><td>Pass</td><td>Approval</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Both tests pass with <code>&gt;= 500</code>. Only the missing case distinguishes it from <code>&gt; 500</code>.</p>
+</figure>
+<style>
+  figure { margin: 0; padding: clamp(.85rem,2vw,1.45rem); color: #f1f4ed; background: #242a36; border: 1px solid #555e70; border-radius: .45rem; box-shadow: 3px 4px var(--line); }
+  figcaption { font: 680 clamp(1.05rem,1.8vw,1.4rem)/1.3 var(--font-body); }
+  p { margin: .35rem 0 .8rem; color: #d5dbe2; font-size: .95rem; }
+  table { width: 100%; border-collapse: collapse; text-align: start; }
+  th, td { padding: .48rem .3rem; border-bottom: 1px solid #5a6470; text-align: start; }
+  thead th { font: 550 .82rem/1.3 var(--font-body); color: #c0cad3; }
+  tbody { font: 550 .93rem/1.35 var(--font-code); }
+  .boundary { background: #474035; color: #ffda9c; }
+  .note { margin: .8rem 0 0; }
+  code { color: #ffe2b3; }
+  @media (prefers-reduced-motion: no-preference) {
+    .boundary { animation: highlight .8s ease-out .3s backwards; }
+    @keyframes highlight { from { background-color: transparent; } }
+  }
+</style>

@@ -18,12 +18,12 @@ export function inspectOffline(t:number) {
   const lastAck = recorded.filter(edit => edit.ack <= t).at(-1);
   const disconnected = t >= outage.start && t < outage.end;
   const stale = t >= outage.start && sample.at < outage.end;
-  let journal = 'All edits acknowledged';
+  let journal = 'All edits confirmed';
   if (disconnected) journal = pending.length ? 'Saved locally' : 'Ready for offline edits';
   else if (pending.length) {
     if (t < outage.accessChecked) journal = 'Checking write access';
     else if (t < outage.editsSent) journal = 'Write access confirmed';
-    else journal = 'Awaiting acknowledgement';
+    else journal = 'Waiting for the server to confirm';
   }
   return {
     sample, pending:pending.length, time:clock(t),

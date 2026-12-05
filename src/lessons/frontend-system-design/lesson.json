@@ -1,7 +1,11 @@
 {
   "title": "Frontend system design",
   "number": "01",
-  "description": "Design a product page from the first request to a confirmed order. Trace what can load early, what can fail alone and who can accept the sale.",
+  "description": "Choose consistency, caching and recovery guarantees for a product page, live dashboard and shared editor.",
+  "lede": "A product page serves 10,000 reads and 100 checkout attempts a minute. Which responses can be shared, and which operation must make a fresh decision?",
+  "cover": {
+    "art": "system"
+  },
   "nav": [
     {
       "id": "map",
@@ -9,17 +13,17 @@
     },
     {
       "id": "brief",
-      "label": "The brief",
+      "label": "Consistency",
       "n": "1"
     },
     {
       "id": "request",
-      "label": "The request",
+      "label": "Request path",
       "n": "2"
     },
     {
       "id": "language",
-      "label": "Languages",
+      "label": "Localization",
       "n": "3"
     },
     {
@@ -29,7 +33,7 @@
     },
     {
       "id": "transfer",
-      "label": "Other designs",
+      "label": "Recovery",
       "n": "5"
     },
     {
@@ -41,138 +45,58 @@
       "label": "Test yourself"
     }
   ],
-  "cover": {
-    "art": "storefront",
-    "question": "Who gets the last lamp?",
-    "steps": [
-      {
-        "title": "Open the catalog",
-        "note": "Mira and Leo see the same lamp."
-      },
-      {
-        "title": "Read the offer",
-        "note": "Both see one left and tap Buy."
-      },
-      {
-        "title": "Reserve the lamp",
-        "note": "Checkout must decide which order succeeds."
-      }
-    ],
-    "link": "#brief",
-    "label": "Try both orders"
-  },
   "stock": {
-    "title": "What if stock goes offline?",
-    "intro": "Disconnect the stock service below. What can the shopper still do?",
-    "note": "Suppose the sale gets 10,000 page views and 100 checkout attempts a minute. Thousands of people can share one saved product description. Checkout needs a fresh stock check for each purchase.",
-    "caption": "Three snapshots of the same fictional product. The catalog copy is shared. Price and stock come from separate services."
+    "title": "What should the UI do with a partial response?",
+    "intro": "Change one dependency. Check which data survives and which action remains available.",
+    "note": "Treat timeouts separately from valid business outcomes. The inventory service can return zero units. A client timeout only tells you the response missed its deadline.",
+    "caption": "Independent service results for one product and market."
   },
   "scenes": {
+    "brief": {
+      "number": "1",
+      "topic": "Consistency",
+      "question": "Two independent requests both read one unit in stock. Which component prevents overselling?",
+      "title": "Reserve inventory in one operation.",
+      "intro": "A stock read can be correct when it arrives and stale when checkout starts. Compare two server implementations under the same request ordering."
+    },
     "request": {
       "number": "2",
-      "topic": "The request",
-      "question": "What should appear while the price or stock service is slow?",
-      "title": "Let the catalog arrive first.",
-      "intro": "The description is ready in 150 ms. The price takes 900 ms. Compare the two designs below. Which one lets the shopper start reading sooner?"
+      "topic": "Request path",
+      "question": "The catalog takes 150 ms, inventory 300 ms and price 900 ms. Which response sets the first-render deadline?",
+      "title": "Find the slowest required dependency.",
+      "intro": "The server starts three reads in parallel. Compare waiting for all fields with sending public HTML first. Both designs confirm the offer at the same time."
     },
     "language": {
       "number": "3",
-      "topic": "Languages and markets",
-      "question": "How would this shop support an Arabic-speaking customer in the US?",
-      "title": "One order, two locales.",
-      "intro": "Switch the receipt to Arabic. Find the item code, then the subtotal. Which changed place? Did the shop charge a different amount?"
+      "topic": "Localization",
+      "question": "Does switching to Arabic require a new price?",
+      "title": "Separate locale from market.",
+      "intro": "The API returns an amount, currency and product ID for the US market. Switch the presentation locale and inspect which fields change."
     },
     "release": {
       "number": "4",
-      "topic": "Release",
-      "question": "How do you release a new checkout to millions of shoppers?",
-      "title": "Isolate the release cohort.",
-      "intro": "Start with staff, then try a small group of shoppers. Keep each shopper on one version until they finish. Look at the overall failure rate below. Would you let more people use the new checkout?"
+      "topic": "Progressive release",
+      "question": "The overall failure rate rose by 0.05 percentage points. Would you expand the release?",
+      "title": "Compare like attempts by version.",
+      "intro": "A canary handles 1% of attempts. Compare its failure rate with the original version before changing traffic allocation."
     },
     "transfer": {
       "number": "5",
-      "topic": "Other design briefs",
-      "question": "What changes for a dashboard or a shared document?",
-      "title": "What survives a minute offline?",
-      "intro": "A dashboard loses its connection just as a writer goes offline in a shared document. When the connection returns, which screen can you safely replace with a fresh copy?"
-    },
-    "brief": {
-      "number": "1",
-      "topic": "The brief",
-      "question": "Who gets the last lamp?",
-      "title": "Only checkout can promise the last lamp.",
-      "intro": "Mira and Leo both see “1 left” and tap Buy."
+      "topic": "Recovery",
+      "question": "When can a reconnect replace local state with a new snapshot?",
+      "title": "Distinguish a stale read from an unsent write.",
+      "intro": "The dashboard receives server readings. The editor also accepts local writes. Inspect the same outage on both timelines."
     }
   },
   "review": {
-    "title": "Design the whole journey.",
-    "intro": "In an interview, follow one person from their first read to their last action. Change one assumption and explain which part of the design moves."
+    "title": "Defend five design decisions",
+    "intro": "Name the requirement, the component that enforces it and the evidence you would accept."
   },
   "quiz": {
-    "title": "Defend five decisions.",
-    "intro": "Start with the assumption your answer depends on. Then try the case and see whether your design still works."
+    "title": "Frontend design interview",
+    "intro": "State your assumptions. Change one constraint and explain whether the design still holds."
   },
   "brief": {
-    "takeaway": "The catalog can show a saved stock count. Only checkout can reserve the lamp.",
-    "prediction": "Mira’s request arrives first. Will both orders be accepted?"
-  },
-  "map": {
-    "title": "Where a storefront can fail",
-    "intro": "Follow one lamp from the catalog to checkout, then apply the same decisions to a dashboard and a shared editor.",
-    "bands": [
-      {
-        "name": "Product page",
-        "hint": "What can the shopper trust?",
-        "zones": [
-          {
-            "n": "1",
-            "art": "checkout",
-            "href": "#brief",
-            "symptom": "Two buyers, one lamp",
-            "cause": "A stock reading cannot reserve the item."
-          },
-          {
-            "n": "2",
-            "art": "catalog",
-            "href": "#request",
-            "symptom": "A slow price hides the page",
-            "cause": "Independent reads finish at different times."
-          }
-        ]
-      },
-      {
-        "name": "In production",
-        "hint": "What varies across customers?",
-        "zones": [
-          {
-            "n": "3",
-            "art": "language",
-            "href": "#language",
-            "symptom": "A receipt changes direction",
-            "cause": "Language and market are separate choices."
-          },
-          {
-            "n": "4",
-            "art": "release",
-            "href": "#release",
-            "symptom": "A checkout regression hides in the average",
-            "cause": "Only part of the audience sees the release."
-          }
-        ]
-      },
-      {
-        "name": "Other products",
-        "hint": "What must survive a disconnect?",
-        "zones": [
-          {
-            "n": "5",
-            "art": "transfer",
-            "href": "#transfer",
-            "symptom": "Two screens go offline",
-            "cause": "A dashboard can refetch. An editor must preserve local edits."
-          }
-        ]
-      }
-    ]
+    "prediction": "Both requests start while one unit is available. Predict the two responses."
   }
 }

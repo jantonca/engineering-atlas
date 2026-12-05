@@ -1,16 +1,16 @@
 ---
 const rows = [
-  { value: '/studio?show=quiet-hours', home: 'URL', why: 'The other booth can open the same show.' },
-  { value: 'Cue drawer open', home: 'Component', why: 'Only this panel needs the flag. Closing the page can clear it.' },
-  { value: 'Headphone preview · Low Tide', home: 'Shared client state', why: 'The library and mixer follow one local preview. Each booth has its own.' },
-  { value: 'Slot 02 · Night Ferry', home: 'Server data cache', why: 'Both booths read copies. The station owns the confirmed running order.' },
+  { value: '/incidents?status=open', home: 'URL', why: 'Restore the same filter on reload, Back or a shared link.' },
+  { value: 'Detail drawer open', home: 'Component', why: 'Only the drawer needs this value. Closing the tab may clear it.' },
+  { value: 'Selected incident IDs', home: 'Shared client state', why: 'The table and bulk-action toolbar need the same selection in this tab.' },
+  { value: 'Incident 42 · owner B', home: 'Query cache', why: 'This is a copy. The incident service owns the confirmed assignment.' },
 ];
 ---
 <figure class="sheet">
-  <header><b>Quiet Hours</b><span>Producer’s cue sheet</span></header>
+  <header><b>Incident queue</b><span>State ownership</span></header>
   <dl>
     {rows.map(({ value, home, why }, i) => <div class="line">
-      <dt><span class="glyph" aria-hidden="true">{['↗', '▤', '♫', '≡'][i]}</span>{value}</dt>
+      <dt><span class="glyph" aria-hidden="true">{['↗', '▤', '✓', '≡'][i]}</span>{value}</dt>
       <dd><strong>{home}</strong><p>{why}</p></dd>
     </div>)}
   </dl>

@@ -1,37 +1,21 @@
----
-import RecordSleeve from './RecordSleeve.astro';
----
-<figure class="proof">
-  <header><span>Quiet Hours FM</span><b>Next track / Slot 02</b></header>
-  <div class="trays">
-    <div class="tray"><p>Your desk<span class="visually-hidden"> holds Low Tide</span></p><RecordSleeve track="Low Tide" /><b>Queued offline</b></div>
-    <div class="tray"><p>Station log<span class="visually-hidden"> holds Night Ferry</span></p><RecordSleeve track="Night Ferry" /><b>Confirmed</b></div>
+<figure class="replicas">
+  <header><code>incident/42</code><strong>One assignment, two copies</strong></header>
+  <div class="history">
+    <div><span>Browser A · offline</span><b>v18</b><i aria-hidden="true">→</i><em>Claim A</em><small>Local overlay · pending</small></div>
+    <div><span>Server · committed</span><b>v18</b><i aria-hidden="true">→</i><em>v19 · B</em><small>Assigned to team B</small></div>
   </div>
-  <figcaption>Two sleeves. One slot. <a href="#reconnect">Which record goes on air? ↘</a></figcaption>
+  <figcaption>Both clients read v18. The server accepted B first. A still sees its own pending change until it reconnects.</figcaption>
 </figure>
 <style>
-  .proof { margin: 0; color: #253638; border: 2px solid #293b3b; background: #e3ead6; box-shadow: 3px 4px 0 var(--line); border-radius: 5px 8px 3px 6px; transform: rotate(.45deg); overflow: hidden; }
-  header { display: flex; flex-wrap: wrap; gap: .3rem 1rem; justify-content: space-between; align-items: baseline; padding: .65rem 4%; background: #253a3e; color: #f3ebcd; }
-  header span { font: 700 clamp(1rem, 2vw, 1.55rem)/1.1 var(--marker); }
-  header b { font: 600 .78rem/1.3 var(--font-code); text-transform: uppercase; }
-  .trays { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); background: repeating-linear-gradient(0deg, transparent 0 13px,#466c6918 13px 14px); }
-  .tray { padding: 5% 8% 7%; display: grid; justify-items: start; }
-  .tray + .tray { border-left: 1px dashed #526f68; }
-  .tray p { font: 400 clamp(1.1rem,1.8vw,1.48rem)/1.3 var(--hand); transform: rotate(-3deg); }
-  .tray :global(.sleeve) { margin-block: .28rem .6rem; transform: rotate(-4deg); }
-  .tray + .tray :global(.sleeve) { transform: rotate(3deg); }
-  .tray b { font: 700 clamp(.72rem,1.3vw,.97rem)/1.25 var(--font-code); border: 1.5px dashed #6d402a; color: #5c3724; background: #ffe3bd; padding: .13em .4em; }
-  .tray + .tray b { color: #124632; border: 3px double; background: #c5dfbc; }
-  figcaption { padding: .58rem 4%; border-top: 1px solid; font: 400 clamp(1rem,1.7vw,1.32rem)/1.3 var(--hand); background: #fff4d7; }
-  a { color: #234d59; text-underline-offset: .15em; }
-  @media (prefers-reduced-motion: no-preference) {
-    .tray { --tilt: -4deg; --delay: 0ms; }
-    .tray + .tray { --tilt: 3deg; --delay: 140ms; }
-    .tray :global(.sleeve) { animation: lay-sleeve .7s var(--ease-ink) var(--delay) both; }
-    .tray :global(.vinyl) { animation: uncover-disc .9s var(--ease-ink) var(--delay) both; }
-    .tray b { animation: stamp .35s ease-out calc(var(--delay) + 350ms) both; }
-    @keyframes lay-sleeve { from { transform: translateY(.7rem) rotate(calc(var(--tilt) - 5deg)); } to { transform: rotate(var(--tilt)); } }
-    @keyframes uncover-disc { from { transform: translate(-11%, 13%) rotate(-45deg); } }
-    @keyframes stamp { from { opacity: 0; transform: scale(1.13) rotate(-4deg); } }
-  }
+  .replicas { border:2px solid #273735; border-radius:7px; overflow:hidden; background:#e5ecde; color:#233633; box-shadow:3px 4px var(--line); }
+  header { display:flex; flex-wrap:wrap; gap:.35rem 1rem; justify-content:space-between; align-items:center; padding:.7rem 1rem; color:#f6efd1; background:#253d3e; } header code { color:#ffe0a0; }
+  .history { padding:.5rem 1rem; background-image:repeating-linear-gradient(90deg,transparent 0 26px,#617a6812 26px 27px); }
+  .history div { padding:.8rem 0; display:grid; align-items:center; grid-template-columns:1fr auto auto 1fr; column-gap:.55rem; }
+  .history div + div { border-top:1px dashed #59766c; }
+  span { font:650 1rem/1.2 var(--font-body); } b,em { display:block; padding:.34rem .45rem; font:700 1.05rem var(--font-code); border:1.5px solid #47594e; background:#f9f4df; text-align:center; border-radius:4px; }
+  em { background:#f7d699; border-style:dashed; } .history div + div em { background:#b9d8be; border-style:solid; } i { font:700 1.1rem var(--font-code); }
+  small { grid-column:1/-1; margin-top:.36rem; text-align:right; font:500 .875rem var(--font-body); }
+  figcaption { padding:.8rem 1rem; border-top:1px solid #64766c; font-size:.98rem; }
+  @media (max-width:32rem) { .history div { grid-template-columns:1fr auto 1fr; } .history span { grid-column:1/-1; margin-bottom:.4rem; } }
+  @media(prefers-reduced-motion:no-preference) { em { animation:commit .45s var(--ease-ink) backwards; } .history div + div em { animation-delay:.2s; } @keyframes commit { from { opacity:.3; transform:translateX(-.75rem); } } }
 </style>

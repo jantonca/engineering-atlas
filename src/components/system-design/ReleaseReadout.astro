@@ -21,7 +21,7 @@ const axis = Math.max(.1, ...versions.map(v => v.failed / v.attempts));
       <span class="count">{integer.format(failures)} failed / {integer.format(total)} attempts</span>
     </div>
     <div class="cohorts">
-      <svg class="sample-field" viewBox="0 0 200 134" role="img" aria-label={`One cohort out of 100 uses the new checkout. Zooming in shows ${versions[1].failed} failures in its ${integer.format(versions[1].attempts)} attempts.`}>
+      <svg class="sample-field" viewBox="0 0 200 134" role="img" aria-label={`One in every 100 attempts uses the new checkout. The detail view shows ${versions[1].failed} failures in its ${integer.format(versions[1].attempts)} attempts.`}>
         <defs>
           <pattern id="original-attempts" width="10" height="10" patternUnits="userSpaceOnUse">
             <circle cx="5" cy="5" r="2.5" fill="currentColor" />
@@ -68,7 +68,7 @@ const axis = Math.max(.1, ...versions.map(v => v.failed / v.attempts));
     ))}
     <p class="scale">Both bars run from 0% to {percent.format(axis)} failed.</p>
   </details>
-  <figcaption>The overview groups {integer.format(total / 100)} attempts per mark. Compare versions to inspect the individual attempts in the new cohort.</figcaption>
+  <figcaption>Each mark in the overview stands for {integer.format(total / 100)} attempts. Compare the versions to see which attempts failed on the new checkout.</figcaption>
 </figure>
 
 <style>

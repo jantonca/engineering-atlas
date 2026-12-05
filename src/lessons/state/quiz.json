@@ -1,47 +1,97 @@
 [
   {
-    "n": "1", "href": "#ownership", "question": "How would you divide the state of a producer’s desk?",
-    "points": ["Identify what a shared link should restore.", "Separate local controls and drafts from confirmed server data."],
-    "scenario": "A producer shares a link to Friday’s show. The listener should see Friday’s running order and keep their own headphone settings.",
-    "options": ["Serialise the entire desk into the URL.", "Put the show ID in the URL and fetch its order.", "Copy the producer’s store when the listener joins."],
-    "correct": 1, "why": "The URL identifies the shared view. The station supplies its contents. Headphone settings stay with the listener.",
-    "myth": "Sharing a view does not require sharing every control on the desk.",
-    "answer": "Start with who needs each value and how long it should survive. Use the show ID as part of the cache key. Keep private playback controls local to each desk."
+    "n": "1",
+    "href": "#ownership",
+    "question": "Where should incident filters, bulk selection and assignment live?",
+    "points": [
+      "Put shareable view state in the URL.",
+      "Separate tab-local selection from server-owned records."
+    ],
+    "scenario": "A pasted link should restore the open-incident filter. A recipient must begin with an empty bulk selection. Which state travels?",
+    "options": [
+      "Serialize the entire client store.",
+      "Put the filter in the URL and fetch records for the recipient.",
+      "Persist the selected IDs on the queue record."
+    ],
+    "correct": 1,
+    "why": "The URL identifies the view. The service applies permissions. Selection remains local.",
+    "myth": "Sharing the route need not transfer someone else’s transient controls.",
+    "answer": "Include the tenant, filter and other result-changing inputs in the query key. Open the link in a new session and verify that records and selection have the intended scope."
   },
   {
-    "n": "2", "href": "#freshness", "question": "When can a fresh cache show the wrong track?",
-    "points": ["Freshness is a policy for reusing a copy.", "Order competing responses by a server revision."],
-    "scenario": "The desk receives an event for slot version 19. An earlier request finishes a moment later with version 18.",
-    "options": ["Install the last arrival.", "Empty the producer’s draft.", "Keep the confirmed version 19."],
-    "correct": 2, "why": "These revisions refer to the same slot. Version 18 predates the change already on screen.",
-    "myth": "Using arrival time as the version can put an older slot back on screen.",
-    "answer": "Check the scope and revision before installing the response. A freshness timer says how long the client can reuse a result. It gives no guarantee about other writers."
+    "n": "2",
+    "href": "#freshness",
+    "question": "When can an entry marked fresh already be wrong?",
+    "points": [
+      "Freshness controls reuse.",
+      "Compare revisions for the same record."
+    ],
+    "scenario": "An event installs v19. A read started earlier completes with v18. What should the cache do?",
+    "options": [
+      "Accept the last response to finish.",
+      "Install v18 and restart its freshness timer.",
+      "Keep v19 and ignore the older response."
+    ],
+    "correct": 2,
+    "why": "Arrival order can differ from commit order. The two revisions identify which server state is newer.",
+    "myth": "A fresh timer for v18 cannot turn it into the latest value.",
+    "answer": "Use server revisions scoped to the entity and identity before committing results. Exercise this order in the list and detail view to catch duplicate stale copies."
   },
   {
-    "n": "3", "href": "#live", "question": "How should a listener recover a gap in a live feed?",
-    "points": ["Resume after the last applied event if history exists.", "Use a snapshot and matching cursor if that history expired."],
-    "scenario": "The booth last saw event 41. The server now retains only events 60 onward. Each event changes one part of the schedule.",
-    "options": ["Read a current snapshot and resume from its cursor.", "Apply event 60 directly to the old schedule.", "Open a WebSocket and keep the old schedule."],
-    "correct": 0, "why": "A coherent snapshot includes the effects of the missing edits. Its cursor identifies the next changes to apply.",
-    "myth": "Reopening a connection says nothing about the messages missed while it was down.",
-    "answer": "For a mostly one-way feed, SSE with replay can work well. Here the retained history is too short. Replace the stale base and resume at the snapshot boundary."
+    "n": "3",
+    "href": "#live",
+    "question": "How does a client recover when replay history is too short?",
+    "points": [
+      "Resume after the last applied event when history exists.",
+      "Otherwise fetch a snapshot with a matching cursor."
+    ],
+    "scenario": "The client has cursor 41. The service retains events 60 onward. Each event changes one field. How should the client resume?",
+    "options": [
+      "Read a consistent snapshot, then subscribe after its cursor.",
+      "Apply event 60 onward directly to v41.",
+      "Open a new socket and keep the previous state."
+    ],
+    "correct": 0,
+    "why": "A matching snapshot includes the missing changes and identifies the right point to resume.",
+    "myth": "Changing transport cannot restore events the service no longer retains.",
+    "answer": "Avoid the race between snapshot and subscription. If history expires again while loading, repeat the snapshot step. Check recovery with forced disconnects and duplicate event delivery."
   },
   {
-    "n": "4", "href": "#concurrent", "question": "Why can the shared cue merge while the slot needs a decision?",
-    "points": ["Name the rule that combines the text edits.", "Name the rule that permits just one confirmed claim."],
-    "scenario": "Both booths have an empty slot on screen. Each requests it before receiving the other booth’s update.",
-    "options": ["Prefer the producer whose laptop clock is earlier.", "Check and fill the open slot in one server operation.", "Merge both track names into the slot."],
-    "correct": 1, "why": "The server can accept one eligible claim and reject the other. Both clients then reconcile to the same receipt.",
-    "myth": "Replicas can converge on a result that breaks a product rule.",
-    "answer": "Independent cue inserts can both survive. A single broadcast slot has an exclusivity rule. Enforce it where the write commits and explain the losing claim to its producer."
+    "n": "4",
+    "href": "#concurrent",
+    "question": "Which conflict rule protects an exclusive assignment?",
+    "points": [
+      "Distinguish an editable document from a business invariant.",
+      "Check and write atomically on the authority."
+    ],
+    "scenario": "Two clients read “unassigned” at v18. Both request ownership before either sees an update. Where should the winner be decided?",
+    "options": [
+      "In the client with the earlier local timestamp.",
+      "In one conditional server write against v18.",
+      "In a text CRDT that concatenates both owner names."
+    ],
+    "correct": 1,
+    "why": "Only one request can atomically move the unassigned record from v18 to v19.",
+    "myth": "Convergence alone can still produce a record that breaks the one-owner rule.",
+    "answer": "Run both claims concurrently and check the committed record. Both clients must eventually show the same winner. Confirm the losing client receives a conflict it can explain."
   },
   {
-    "n": "5", "href": "#reconnect", "question": "What should survive a rejected optimistic update?",
-    "points": ["Identify the rejected operation and fetch or use the confirmed slot.", "Preserve unrelated pending edits and recoverable drafts."],
-    "scenario": "Your slot claim fails after reconnect. You also have a newer, unsent spelling correction for a different cue.",
-    "options": ["Restore the entire previous desk snapshot.", "Retry the claim under a new ID until it wins.", "Remove the failed claim and keep the spelling edit pending."],
-    "correct": 2, "why": "Only the claim failed. Show the station’s current slot and keep the independent correction in the outbox.",
-    "myth": "A whole-screen rollback can erase work created after the failed write.",
-    "answer": "Match the response to its operation ID. Update the confirmed base, reapply valid pending changes and tell the producer which claim was rejected. A lost reply requires checking the original operation’s outcome."
+    "n": "5",
+    "href": "#reconnect",
+    "question": "What survives a rejected optimistic update?",
+    "points": [
+      "Remove the failed operation.",
+      "Keep unrelated pending work and use the newest confirmed base."
+    ],
+    "scenario": "A’s claim receives 412 after reconnect. A also saved an unrelated draft note. What should the UI do?",
+    "options": [
+      "Restore the entire pre-claim snapshot.",
+      "Retry the claim with a new ID until it succeeds.",
+      "Show the confirmed owner and keep the draft."
+    ],
+    "correct": 2,
+    "why": "The server rejected one operation. The independent draft remains valid.",
+    "myth": "A whole-screen rollback can erase later local edits and another client’s accepted write.",
+    "answer": "Match the rejection to its operation ID, refresh or apply the confirmed revision and reapply valid pending changes. A timeout has a different recovery path because the write might already have committed."
   }
 ]

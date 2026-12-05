@@ -5,11 +5,11 @@ import '../../styles/sim.css';
 
 const initial = visits[0];
 ---
-<figure class="dispatch" data-visit data-mode="build" data-screen="poster">
+<figure class="dispatch" data-visit data-mode="build" data-screen="content">
   <div class="head">
-    <h3>The first visit</h3>
+    <h3>Cold document request</h3>
     <fieldset class="interactive routes">
-      <legend>Where is the show rendered?</legend>
+      <legend>How is the document rendered?</legend>
       <div>{visits.map(route => (
         <label class="sx-choice">
           <input type="radio" name="render-place" value={route.id} checked={route === initial} />

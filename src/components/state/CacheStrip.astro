@@ -1,24 +1,24 @@
 ---
 const frames = [
-  { time: '21:00', event: 'Read the slot', copy: 'Open · v18', server: 'Open · v18', state: 'Fresh', note: 'The desk saves the response and starts a 30-second freshness window.' },
-  { time: '21:00:12', event: 'Booth B writes', copy: 'Open · v18', server: 'Night Ferry · v19', state: 'Fresh by policy', note: 'Booth B changes the slot. Your desk receives no event in this example. Its timer still allows it to reuse v18.' },
-  { time: '21:00:30', event: 'Window ends', copy: 'Open · v18', server: 'Night Ferry · v19', state: 'Stale', note: 'The copy is eligible for a refresh. Expiry alone sends no request in this policy.' },
-  { time: '21:00:42', event: 'Return to desk', copy: 'Night Ferry · v19', server: 'Night Ferry · v19', state: 'Fresh again', note: 'Returning to the tab triggers a read. The desk keeps v18 visible until the response arrives, then installs v19.' },
+  { time: '12:00', event: 'Read incident', copy: 'Unassigned · v18', server: 'Unassigned · v18', state: 'Fresh', note: 'The client saves the response and starts a 30-second freshness window.' },
+  { time: '12:00:12', event: 'B claims incident', copy: 'Unassigned · v18', server: 'Team B · v19', state: 'Fresh by policy', note: 'Team B claims the incident. Browser A receives no event in this example. Its timer still allows it to reuse v18.' },
+  { time: '12:00:30', event: 'Window ends', copy: 'Unassigned · v18', server: 'Team B · v19', state: 'Stale', note: 'The copy is eligible for a refresh. Expiry alone sends no request in this policy.' },
+  { time: '12:00:42', event: 'Refocus tab', copy: 'Team B · v19', server: 'Team B · v19', state: 'Fresh again', note: 'Returning to the tab triggers a read. The browser keeps v18 visible until the response arrives, then installs v19.' },
 ];
 ---
 <figure class="strip">
-  <div class="strip-head"><b>Slot monitor</b><span>Fresh for 30 s</span></div>
+  <div class="strip-head"><b>Incident 42</b><span>Fresh for 30 s</span></div>
   <fieldset>
-    <legend>Inspect a moment on the studio clock</legend>
-    {frames.map((frame, i) => <label><input type="radio" name="studio-cache-clock" value={i} checked={i === 1} /><span><strong>{frame.time}</strong>{frame.event}</span></label>)}
+    <legend>Inspect a moment in the cache lifetime</legend>
+    {frames.map((frame, i) => <label><input type="radio" name="incident-cache-clock" value={i} checked={i === 1} /><span><strong>{frame.time}</strong>{frame.event}</span></label>)}
   </fieldset>
   {frames.map((frame, i) => (
     <div class="snapshot" data-index={i}>
-      <div class="copies"><p><small>Desk cache</small><b>{frame.copy}</b></p><p><small>Station log</small><b>{frame.server}</b></p></div>
+      <div class="copies"><p><small>Browser cache</small><b>{frame.copy}</b></p><p><small>Server record</small><b>{frame.server}</b></p></div>
       <p class="explanation"><strong>{frame.state}</strong> {frame.note}</p>
     </div>
   ))}
-  <figcaption>The clock measures the age of a copy. The station can change during that window.</figcaption>
+  <figcaption>The clock measures the age of a copy. Another writer can change the record during that window.</figcaption>
 </figure>
 
 <style>

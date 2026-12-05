@@ -1,53 +1,49 @@
 ---
+import FossilPlate from './graphics/FossilPlate.astro';
+import CheckoutTill from './experiments/CheckoutTill.astro';
+import SpecimenPlate from './ai-features/SpecimenPlate.astro';
+import HarbourChart from './llms/HarbourChart.astro';
+import ContactSheet from './backend/ContactSheet.astro';
+import BoxOffice from './monitoring/BoxOffice.astro';
+import DepartureBoard from './delivery/DepartureBoard.astro';
+import SwitchCutaway from './design-systems/SwitchCutaway.astro';
+import PolicyPress from './leadership/PolicyPress.astro';
+import DownloadSequence from './security/DownloadSequence.astro';
+import FocusTrace from './accessibility/FocusTrace.astro';
+import InteractionTrace from './web-platform/InteractionTrace.astro';
+import DispatchCover from './testing/DispatchCover.astro';
+import ExpressCover from './performance/ExpressCover.astro';
 import StudioCover from './state/StudioCover.astro';
 import TheatrePlate from './rendering/TheatrePlate.astro';
-import RefundSketch from './ai-assisted/RefundSketch.astro';
-import FrameSketch from './web-platform/FrameSketch.astro';
+import SystemCover from './system-design/SystemCover.astro';
+import DelegationCover from './ai-assisted/DelegationCover.astro';
 
-import StorefrontSketch from './system-design/StorefrontSketch.astro';
-
-interface Example {
-  art: 'refund' | 'frame' | 'storefront';
-  question: string;
-  steps: { title: string; note: string }[];
-  link: string;
-  label: string;
-}
-
+const covers = {
+  fossil: FossilPlate, till: CheckoutTill,
+  specimen: SpecimenPlate, harbour: HarbourChart, darkroom: ContactSheet, boxoffice: BoxOffice,
+  system: SystemCover, delegation: DelegationCover, platform: InteractionTrace,
+  theatre: TheatrePlate, studio: StudioCover, express: ExpressCover,
+  dispatch: DispatchCover, focus: FocusTrace, sequence: DownloadSequence, press: PolicyPress, cutaway: SwitchCutaway, departure: DepartureBoard,
+};
 interface Props {
   title: string;
   number: string;
   lede: string;
-  example?: Example | { art: 'theatre' } | { art: 'studio'; highlight: string };
+  example?: { art: keyof typeof covers; highlight?: string };
 }
-
 const { title, number, lede, example } = Astro.props;
-const subject = example?.art === 'studio' ? example.highlight : title.split(' ').at(-1)!;
-const Sketch = ({ refund: RefundSketch, frame: FrameSketch, storefront: StorefrontSketch })[example && 'steps' in example ? example.art : 'frame'];
+const subject = example?.highlight ?? title.split(' ').at(-1)!;
+const CoverArt = example && covers[example.art];
 ---
 
-<header class:list={['study-cover', { 'browser-cover': example?.art === 'frame', 'studio-cover': example?.art === 'studio' }]} id="top">
+<header class={`study-cover cover-${example?.art ?? 'default'}`} id="top">
   <div class="cover-title">
     <p class="folio">Engineering notes <span>·</span> Guide <b style={`view-transition-name: guide-${number}`}>{number}</b></p>
     <h1>{title.slice(0, -subject.length).trimEnd()} <mark>{subject}</mark></h1>
     <p class="lede">{lede}</p>
     <div class="jumps"><a href="#map">Chapter map ↓</a><a href="#review">Quick review ↓</a></div>
   </div>
-  {example?.art === 'studio' ? <StudioCover /> : example?.art === 'theatre' ? <TheatrePlate /> : example && 'steps' in example && (
-    <figure class="example">
-      <figcaption>{example.question}</figcaption>
-      <ol>
-        {example.steps.map((step, i) => (
-          <li>
-            <div class="sketch"><Sketch step={i} /></div>
-            <strong>{step.title}</strong>
-            <p>{step.note}</p>
-          </li>
-        ))}
-      </ol>
-      <a class="example-link" href={example.link}>{example.label} <span aria-hidden="true">↗</span></a>
-    </figure>
-  )}
+  {CoverArt && <CoverArt />}
 </header>
 
 <style>
@@ -59,8 +55,22 @@ const Sketch = ({ refund: RefundSketch, frame: FrameSketch, storefront: Storefro
     gap: clamp(1.4rem, 3vw, 2.7rem);
     padding: clamp(1.55rem, 3.6vw, 3rem) var(--gutter);
   }
-  .studio-cover { --swash: #a7d5bf; }
-  .browser-cover { --swash: #a5dfe9; }
+  .cover-specimen { --swash: #bada9c; }
+  .cover-fossil { --swash: #efbd87; }
+  .cover-till { --swash: #dce9ac; }
+  .cover-harbour { --swash: #abd8cc; }
+  .cover-darkroom { --swash: #edb3a0; }
+  .cover-darkroom h1 mark { display: inline-block; }
+  .cover-boxoffice { --swash: #e8bd98; }
+  .cover-departure { --swash: #f5c880; }
+  .cover-cutaway { --swash: #c9e59b; }
+  .cover-press { --swash: #f0ae83; }
+  .cover-sequence { --swash: #a8cfd0; }
+  .cover-focus { --swash: #9fd4c9; }
+  .cover-dispatch { --swash: #f3aa86; }
+  .cover-express { --swash: #f2c581; }
+  .cover-studio { --swash: #a7d5bf; }
+  .cover-platform { --swash: #a5dfe9; }
   .folio {
     display: flex;
     align-items: baseline;
@@ -100,52 +110,14 @@ const Sketch = ({ refund: RefundSketch, frame: FrameSketch, storefront: Storefro
   }
   .lede { max-width: 47ch; color: var(--ink-2); font: 400 clamp(1rem, 1.15vw, 1.13rem)/1.46 var(--font-body); }
   .jumps { display: flex; flex-wrap: wrap; gap: .1rem 1.05rem; margin-top: .75rem; }
-  .jumps a, .example-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); font: 600 .96rem/1.25 var(--font-body); }
-  .example {
-    min-width: 0;
-    padding: clamp(.7rem, 1.8vw, 1.4rem);
-    border: 2px solid var(--ink);
-    border-radius: 7px 13px 8px 4px / 9px 6px 12px 5px;
-    background: var(--sheet);
-    box-shadow: 3px 3px 0 var(--line);
-  }
-  figcaption {
-    width: fit-content;
-    padding: .05em .2em;
-    color: var(--ink);
-    background: linear-gradient(179deg, transparent 35%, var(--amber) 36% 83%, transparent 84%);
-    font: 700 clamp(1.3rem, 2.05vw, 1.8rem)/1.22 var(--marker);
-  }
-  ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; padding: 0; margin-top: .45rem; list-style: none; }
-  li { min-width: 0; }
-  .sketch { position: relative; margin-bottom: .12rem; }
-  .sketch :global(svg) { display: block; width: 95%; max-height: 7rem; margin: auto; }
-  li + li .sketch::before {
-    content: '';
-    position: absolute;
-    left: -.95rem;
-    top: 47%;
-    width: 1.1rem;
-    height: .75rem;
-    background: var(--ink);
-    clip-path: polygon(0 34%, 69% 42%, 54% 3%, 100% 49%, 62% 100%, 68% 59%, 0 56%);
-  }
-  li strong { display: block; font: 700 1.08rem/1.22 var(--marker); }
-  li p { margin-top: .15rem; color: var(--ink-2); font: 400 .925rem/1.38 var(--font-body); }
-  .example-link { gap: .4em; margin-top: .25rem; }
+  .jumps a { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); font: 600 .96rem/1.25 var(--font-body); }
   @media (max-width: 59rem) {
     .study-cover { grid-template-columns: 1fr; gap: .8rem; }
     .lede { max-width: 62ch; }
-    .example { max-width: 44rem; width: 100%; }
     h1 { font-size: clamp(2.35rem, 6.2vw, 3.5rem); }
     h1 mark { display: inline-block; }
   }
   @media (max-width: 32rem) {
-    ol { grid-template-columns: 1fr; gap: .5rem; }
-    li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); column-gap: .65rem; align-items: end; }
-    li p { align-self: start; margin: 0; }
-    .sketch { grid-row: span 2; align-self: center; margin: 0; }
-    li + li .sketch::before { width: .45rem; height: .4rem; top: -.45rem; left: 48%; transform: rotate(90deg); }
     .study-cover { padding-block: 1.2rem; }
   }
 </style>

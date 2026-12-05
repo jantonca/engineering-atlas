@@ -1,8 +1,8 @@
 ---
 layout: ../layouts/Guide.astro
 title: State and real-time data
-description: Follow a radio studio’s next track from a local preview to the station log. See how caches age, edits merge and offline claims recover.
-lede: Two producers want the same slot. Each can put a record on their own desk. Only one track can go on air. Follow what the browser knows, what it predicts, and what the station has confirmed.
+description: Trace an incident across the URL, a query cache, a live stream and an optimistic write. Diagnose stale responses and recover after a rejected update.
+lede: Two clients claim the same incident. One goes offline. Explain which state each client can trust, how they detect stale data and what survives a rejected write.
 number: '05'
 cover: { art: studio, highlight: real-time data }
 nav:
@@ -31,106 +31,85 @@ import questions from '../lessons/state/quiz.json';
 import SceneIndex from '../components/SceneIndex.astro';
 
 <section class="map-section" id="map" aria-labelledby="map-title">
-  <h2 id="map-title">Inside the radio studio</h2>
-  <p>Follow the running order through one shift at Quiet Hours FM. Each desk lets you inspect a different part of the same decision.</p>
-  <SceneIndex label="Radio studio chapters" stops={[
-    ['ownership', 'Open the desk', 'Who owns each value?'],
-    ['freshness', 'Read the log', 'How old is this copy?'],
-    ['live', 'Patch the line', 'When does a change arrive?'],
-    ['concurrent', 'Splice the cue', 'Can both edits survive?'],
-    ['reconnect', 'Restore the link', 'What happens to a queued claim?'],
+  <h2 id="map-title">Trace incident 42</h2>
+  <SceneIndex label="State and consistency decisions" stops={[
+    ['ownership', 'State ownership', 'What survives a link or reload?'],
+    ['freshness', 'Cache lifetime', 'Can a fresh result be wrong?'],
+    ['live', 'Delivery latency', 'How long can the browser lag?'],
+    ['concurrent', 'Concurrent writes', 'Which changes can merge?'],
+    ['reconnect', 'Reconnect', 'Which pending operation failed?'],
   ]} />
 </section>
 
-<Chapter id="ownership" n="1" topic="Ownership" question="What belongs in global state, the server cache or the URL?" title="Read the desk one value at a time.">
-  <Fragment slot="answer">
-    Start with a handover. A link should take the next producer to the same show. Your headphones should keep playing your own preview. Both desks should eventually agree on the next track.
-  </Fragment>
+<Chapter id="ownership" n="1" topic="State ownership" question="Where do the queue filter, selection and incident owner belong?" title="Give each value one authority.">
+  <Fragment slot="answer">A shared URL should restore the same filter. A bulk selection belongs to the current tab. The service decides who owns an incident.</Fragment>
   <DeskSheet />
   <Fragment slot="after">
-    ### Draw the boundary at the writer
+    ### Scope, lifetime and identity
 
-    Keep a value close to the people and components that can change it. A shared client store helps when distant controls in one app must agree. Putting the same track title into that store and a query cache gives two things permission to answer “what’s next?” Store the selected track ID and derive the title from its owner.
+    Put shareable view parameters in the URL so Back and reload restore them. Keep private drafts and credentials out of it. Component state suits a drawer. Lift selected incident IDs into shared client state when distant controls need them. Derive titles and counts from the query cache instead of copying them into a second store.
 
-    ### Decide what survives a reload
-
-    A URL gives a view a bookmark and browser history. Keep private drafts and credentials out of it. Memory is enough for the open drawer. A producer who expects to resume an unfinished cue tomorrow needs durable storage, such as IndexedDB, scoped to the right account and show. Saving locally preserves the draft. Publishing it needs a separate write and receipt.
+    Keep an unfinished edit separate from the cached record. A background refresh should update the confirmed data while preserving what the user typed. Use persistent storage such as IndexedDB if the draft must survive reload. Include account and incident identity so switching accounts never opens someone else’s draft.
   </Fragment>
 </Chapter>
 
-<Chapter id="freshness" n="2" topic="Cache lifetime" question="When should a cached slot be refreshed or thrown away?" title="A fresh copy can already be wrong.">
-  <Fragment slot="answer">
-    At 21:00 the slot is open. The desk trusts that answer for 30 seconds. Inspect the two copies twelve seconds later, then advance the studio clock.
-  </Fragment>
+<Chapter id="freshness" n="2" topic="Cache lifetime" question="The cache says fresh. Why does it show the wrong owner?" title="Freshness is permission to reuse a copy.">
+  <Fragment slot="answer">The browser trusts each read for 30 seconds. Inspect the state after another client writes, after expiry and after the next successful refresh.</Fragment>
   <CacheStrip />
   <Fragment slot="after">
-    ### Match the window to the cost of being wrong
+    ### Separate freshness from retention
 
-    An archived playlist can stay fresh for hours. The next track may need an update as soon as someone claims it. Use the show, slot and relevant account scope in the query key. A confirmation can supply the new value and version directly. If it only says “changed”, **invalidate** the affected entry and fetch the current value. Refresh summaries that depend on it too.
+    Include tenant, filters, pagination and any account-dependent input in the query key. A mutation response can supply the new version directly. If an event only says “changed”, invalidate the affected detail and related list queries. Keep the last result visible while refetching and show its age when it affects a decision.
 
-    ### Keep, refresh or remove
-
-    A stale result can stay visible during a read. Show its age if someone might act on it. Evict inactive entries to bound memory. Clear private cached data on sign-out or an account change. Keep accepted versions monotonic for this slot. If a delayed read returns v18 after an event installed v19, discard the older result. A server-side version check still protects the actual claim. [TanStack Query defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) · [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
+    A stale entry can remain useful. Evict inactive entries to bound memory and clear private caches on logout or tenant changes. A late v18 response must never replace a confirmed v19 for the same record. Cancel obsolete reads where possible and check the revision before updating the cache. Verify the list and detail views together. [TanStack Query defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) · [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
   </Fragment>
 </Chapter>
 
-<Chapter id="live" n="3" topic="Live updates" question="Should the booth poll, open an event stream or use a WebSocket?" title="Watch the gap between two signals.">
-  <Fragment slot="answer">
-    At three seconds the station changes the next track. Leave the cursor at four seconds and switch connections. Which booth still shows the old title?
-  </Fragment>
+<Chapter id="live" n="3" topic="Live updates" question="Would you poll, use server-sent events or open a WebSocket?" title="Start with the delay users can tolerate.">
+  <Fragment slot="answer">The service changes the owner at 3 seconds. Compare delivery times, then inspect the interval when the client still shows the old owner.</Fragment>
   <StudioWire />
   <Fragment slot="after">
-    ### Match the connection to the traffic
+    ### Delivery and recovery are separate decisions
 
-    **Polling** suits a schedule that can lag by one interval plus network time. It costs requests during quiet periods and can skip intermediate states. **Server-sent events (SSE)** suit a listener display that mostly receives changes. A producer can still submit edits over HTTP. A **WebSocket** suits frequent messages in both directions, such as cue edits and cursor positions. Budget for connection limits, slow readers and recovery.
+    Poll when a short delay is acceptable. In a steady 8-second interval, an update just after a poll may wait almost 8 seconds plus the request time. Pause or slow background polling and avoid overlapping reads. **Server-sent events (SSE)** suit frequent one-way notifications. A client can still write over HTTP. A **WebSocket** suits frequent messages in both directions, such as shared-editor cursor positions. Budget for open connections and reconnect bursts. [HTML event streams](https://html.spec.whatwg.org/multipage/server-sent-events.html) · [WebSocket standard](https://websockets.spec.whatwg.org/)
 
-    ### Recover the gap
-
-    Give durable changes an ordered cursor within the show. On reconnect, request changes after the last applied cursor. Native EventSource can send the last event ID when it reconnects. The server needs retained history to replay it. If that history expired, fetch a consistent snapshot and resume from its cursor. Ignore duplicates. Fleeting presence updates can simply expire. [HTML event streams](https://html.spec.whatwg.org/multipage/server-sent-events.html) · [WebSockets standard](https://websockets.spec.whatwg.org/)
+    Persist a cursor for the last applied event. The service needs retained history to replay from it. Deduplicate repeated events. When history expires, fetch a fresh snapshot with a matching cursor, then resume after that cursor. Taking an unrelated snapshot and subscribing “from now” can silently lose a change between the two operations.
   </Fragment>
 </Chapter>
 
-<Chapter id="concurrent" n="4" topic="Concurrent edits" question="Two producers edit the same thing. Which changes survive?" title="Splice a sentence. Reserve a slot.">
-  <Fragment slot="answer">
-    Both producers change a shared cue and claim the next slot. Reverse the order their changes arrive. Look for the result that stays the same.
-  </Fragment>
+<Chapter id="concurrent" n="4" topic="Concurrent edits" question="Both clients edited v18. Which writes should survive?" title="Choose a conflict rule for each field.">
+  <Fragment slot="answer">Reverse the arrival order. Compare independent inserts in a shared note with two claims for one incident.</Fragment>
   <EditSplice />
   <Fragment slot="after">
-    ### Choose a rule for the data
+    ### Preserve intent or enforce an invariant
 
-    A **conflict-free replicated data type (CRDT)** gives replicas rules that let them converge once they receive the same changes. A text CRDT can keep both inserts in this cue. Simultaneous replacements can still produce awkward wording. For some scalar fields a deterministic winner is useful. For editorial decisions, retain competing values and ask a person to resolve them. [Yjs updates](https://docs.yjs.dev/api/document-updates) · [Automerge conflicts](https://automerge.org/docs/reference/documents/conflicts/)
+    A text CRDT stores enough identity and ordering information to merge concurrent edits. Replicas converge after receiving the same changes. Two inserts can both survive even if the resulting sentence needs review. Last-write-wins is simpler for a replaceable preference, but it can lose a concurrent change. Presence indicators may expire without changing the document. [Yjs shared types](https://docs.yjs.dev/) · [Automerge conflict rules](https://automerge.org/docs/reference/documents/conflicts/)
 
-    ### Protect the single slot
-
-    Both screens may briefly show “open”. At the station, check permission and commit the claim only while the slot is open at the expected version. Make that check and write atomic. Two separate reads followed by unconditional writes can both report success. A conditional HTTP request with a strong ETag and `If-Match` can carry the version check. A failed precondition normally returns 412. [HTTP conditional requests](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match)
+    An incident can have at most one owner. Atomically check that it is unassigned at the expected version and commit one assignment. With an HTTP strong ETag, a client can send `If-Match` with its write. A failed precondition returns 412. Show the current owner, then let the user decide what to do next. Verify that two simultaneous claims cannot both succeed. [HTTP If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match)
   </Fragment>
 </Chapter>
 
-<Chapter id="reconnect" n="5" topic="Optimistic updates" question="Your offline claim is rejected. How do you repair the screen?" title="Put the station record back on the desk.">
-  <Fragment slot="answer">
-    Your browser keeps the confirmed slot and draws your pending choice over it. Disconnect the desk, queue Low Tide and let booth B claim the slot. Then repeat with the slot still open.
-  </Fragment>
+<Chapter id="reconnect" n="5" topic="Optimistic writes" question="The server rejects a change the browser already displayed. What now?" title="Remove the failed overlay. Keep newer work.">
+  <Fragment slot="answer">Disconnect A and queue its claim. Reconnect once after B wins and once before B writes. Compare the confirmed revision with the pending change.</Fragment>
   <SlotDesk />
   <Fragment slot="after">
-    ### Separate a pending edit from its base
+    ### Track operations as well as values
 
-    In this studio, an **outbox** saves the intended write, a unique operation ID and the version the producer saw. Persist them together if claims must survive a reload. On reconnect, authenticate again and submit the same ID. The station records the result with the write so a retry after a lost reply can return the original outcome. A timeout alone leaves that outcome unknown.
+    Store a confirmed base and a list of pending operations. The UI shows the base with those operations applied. If work must survive reload, persist the operation ID, target, expected revision and change together in an outbox. Recheck identity and permission at delivery.
 
-    ### Remove only the rejected change
-
-    When booth B wins, install the current slot and remove claim A from the outbox and the preview. Reapply other pending edits that still make sense. Keep the producer’s draft and explain why Low Tide needs another slot. Restoring the whole v18 snapshot would erase B’s confirmed work. If the reconnect read fails, keep the last known value labelled and offer a retry. [Optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) · [Guide 01 on an offline editor](/frontend-system-design/#transfer)
+    A timeout leaves the outcome unknown. Retry the same operation ID. The service must atomically record the committed result with the idempotency key so a lost reply cannot cause a second write. A 412 is different. Remove that operation, load the current record and reapply independent pending changes. Preserve any draft needing a decision. Restoring the whole v18 snapshot would erase B’s assignment and later local work. [Optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) · [Guide 01 on an offline editor](/frontend-system-design/#transfer)
   </Fragment>
 </Chapter>
 
-<Review id="review" title="Hand the desk to the next producer.">
-  <Fragment slot="intro">Explain which values the producer can trust when the studio link goes quiet.</Fragment>
+<Review id="review" title="Explain why two clients disagree.">
+  <Fragment slot="intro">Identify the owner, confirmed revision, pending operations and recovery path.</Fragment>
   <ReviewNotes />
   <Tools />
 </Review>
 
 <Quiz id="quiz" storageKey="state-and-real-time-data">
-  <Fragment slot="title">Take the next shift.</Fragment>
-  <Fragment slot="intro">Answer out loud, then try each studio incident.</Fragment>
+  <Fragment slot="title">Diagnose the inconsistent state.</Fragment>
+  <Fragment slot="intro">Predict what should survive each failure. Explain how you would verify it.</Fragment>
   {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources are linked beside each decision and tool. Checked 3 December 2026.</Fragment>
+  <Fragment slot="sources">Sources checked 3 December 2026. The versions and timings are teaching examples.</Fragment>
 </Quiz>

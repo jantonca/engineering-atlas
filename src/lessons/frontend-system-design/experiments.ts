@@ -2,26 +2,26 @@ export const runs = [
   {
     id: 'split', label: 'Check, then reserve', consumedAt: 3,
     steps: [
-      ['Mira', 'Checks stock', '1 left'],
-      ['Leo', 'Checks stock', '1 left'],
-      ['Mira', 'Reserves the lamp', 'Order accepted'],
-      ['Leo', 'Uses his earlier check', 'Order accepted'],
+      ['POST A', 'Checks stock', '1 left'],
+      ['POST B', 'Checks stock', '1 left'],
+      ['POST A', 'Commits using its earlier read', 'Order accepted'],
+      ['POST B', 'Commits using its earlier read', 'Order accepted'],
     ],
-    outcome: 'Two orders for one lamp. Both shoppers saw the same stock count.',
+    outcome: 'Two orders accepted against one unit. Both writes used the same stale read.',
   },
   {
     id: 'atomic', label: 'Check and reserve together', consumedAt: 1,
     steps: [
-      ['Mira', 'Checks and reserves', '1 left → 0'],
-      ['Leo', 'Tries to reserve', '0 left'],
-      ['Mira', 'Sees her order', 'Order accepted'],
-      ['Leo', 'Keeps his selection', 'Sold out'],
+      ['POST A', 'Checks and reserves', '1 left → 0'],
+      ['POST B', 'Tries to reserve', '0 left'],
+      ['POST A', 'Receives confirmation', 'Order accepted'],
+      ['POST B', 'Receives rejection', 'Sold out'],
     ],
-    outcome: 'One lamp, one order. Mira gets the lamp. Leo sees “Sold out”.',
+    outcome: 'One reservation commits. The second request finds zero available and is rejected.',
   },
 ];
 
-export const order = { product: 'Fold lamp', series: 'Fold series', market: 'United States', sku: 'FL-084', currency: 'USD', unitPrice: 84, quantity: 2 };
+export const order = { product: 'Product 084', series: 'Catalog', market: 'United States', sku: 'SKU-084', currency: 'USD', unitPrice: 84, quantity: 2 };
 export const displayPrice = new Intl.NumberFormat('en-US', {
   style: 'currency', currency: order.currency, minimumFractionDigits: 0,
 }).format(order.unitPrice);
@@ -33,18 +33,18 @@ export const editions = [
     heading: 'Order summary',
     item: order.product,
     code: 'Item code',
-    quantity: '2 lamps',
-    unit: 'Price per lamp',
+    quantity: '2 units',
+    unit: 'Unit price',
     subtotal: 'Subtotal',
   },
   {
     locale: 'ar-EG',
     dir: 'rtl' as const,
     heading: 'ملخص الطلب',
-    item: 'مصباح فولد',
+    item: 'المنتج ٠٨٤',
     code: 'رمز المنتج',
-    quantity: 'مصباحان',
-    unit: 'سعر المصباح الواحد',
+    quantity: 'وحدتان',
+    unit: 'سعر الوحدة',
     subtotal: 'المجموع الفرعي',
   },
 ];
@@ -59,7 +59,7 @@ export const fields = [
   {
     read: 'catalog', name: 'Product',
     source: 'Catalog cache',
-    responses: [{ modes: 'healthy price stock', shown: order.product, reason: 'Saved title and image', tone: 'good' }],
+    responses: [{ modes: 'healthy price stock', shown: order.product, reason: 'Cached product metadata', tone: 'good' }],
   },
   {
     read: 'price', name: 'Price',
@@ -80,9 +80,9 @@ export const fields = [
 ];
 
 export const decisions = [
-  { mode: 'healthy', title: 'Ready for checkout', text: 'The shopper can continue. Checkout checks the offer and stock again before accepting the order.' },
-  { mode: 'price', title: 'Wait for a price', text: 'The shopper can browse. Hold checkout until the pricing service confirms the amount.' },
-  { mode: 'stock', title: 'Hold checkout', text: 'The shopper can browse at the quoted price. Resume checkout when stock can be confirmed.' },
+  { mode: 'healthy', title: 'Ready for checkout', text: 'Enable submit. Checkout checks the offer and stock again before accepting the order.' },
+  { mode: 'price', title: 'Wait for a price', text: 'Keep the description visible. Hold checkout until the pricing service confirms the amount.' },
+  { mode: 'stock', title: 'Hold checkout', text: 'Keep the quoted price visible. Resume checkout when stock can be confirmed.' },
 ];
 
 export const layers = [
@@ -103,7 +103,7 @@ export const versions = [
 ];
 
 export const tracingNotes = [
-  'The storefront shows what the shopper sees.',
+  'The shopper sees a description, a price and a stock count.',
   'The catalog can serve the same saved description to many shoppers.',
   'Price and stock can change while the description stays the same.',
   'Checkout checks the current offer and reserves the unit.',
@@ -115,10 +115,10 @@ export const traces = [
   { name: 'Send the catalog first', short: 'Catalog first', ready: reads[0].end, summary: 'Send the description first. Stream the offer when it is ready.' },
 ];
 
-export const traceCaption = `Both designs start the same three reads together. The origin needs to read the catalog. This example leaves out transfer and paint time. Both offers become usable at ${traceDuration} ms.`;
+export const traceCaption = `Both designs ask for the catalog, stock and price at the same time. The server must wait for the catalog. The example leaves out the time to send the response and draw the page. In both designs the offer is ready at ${traceDuration} ms.`;
 
 export const receiptNote = {
   before: 'Both receipts charge in US dollars. In Arabic, the labels start on the right and the item code reads left to right. The single word',
-  term: 'مصباحان',
-  after: 'means “two lamps”.',
+  term: 'وحدتان',
+  after: 'means “two units”.',
 };

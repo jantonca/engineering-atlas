@@ -1,9 +1,9 @@
 ---
-import MoonPrint from './MoonPrint.astro';
+import SchemaPreview from './SchemaPreview.astro';
 ---
 <figure class="proof">
   <fieldset>
-    <legend>When does the page add the show’s tags?</legend>
+    <legend>When does the page add the page-specific tags?</legend>
     <div class="switch">
       <label class="sx-choice">
         <input type="radio" name="preview-time" value="early" checked />
@@ -21,15 +21,15 @@ import MoonPrint from './MoonPrint.astro';
       <div class="sheet">
         <div class="document-head"><code>&lt;head&gt;</code></div>
         <dl class="fields">
-          <div><dt><code data-field="fallback">&lt;title&gt;</code></dt><dd>Harbour Theatre</dd></div>
+          <div><dt><code data-field="fallback">&lt;title&gt;</code></dt><dd>API reference</dd></div>
         </dl>
         <div class="late fold">End of fetched HTML</div>
         <p class="late later-label">Added later in the browser</p>
         <dl class="fields tags">
-          <div><dt><code data-field="title">og:title</code></dt><dd>Moon Tide</dd></div>
-          <div><dt><code data-field="image">og:image</code></dt><dd>…/moon-tide.jpg</dd></div>
+          <div><dt><code data-field="title">og:title</code></dt><dd>Uploads API</dd></div>
+          <div><dt><code data-field="image">og:image</code></dt><dd>…/uploads.png</dd></div>
           <div><dt><code>og:type</code></dt><dd>website</dd></div>
-          <div><dt><code>og:url</code></dt><dd>…/shows/moon-tide</dd></div>
+          <div><dt><code>og:url</code></dt><dd>…/docs/uploads</dd></div>
         </dl>
         <div class="early fold">End of fetched HTML</div>
       </div>
@@ -45,13 +45,13 @@ import MoonPrint from './MoonPrint.astro';
     <div class="result">
       <h3>Shared in a message</h3>
       <div class="message">
-        <p class="shared-url">theatre.example/shows/moon-tide</p>
+        <p class="shared-url">docs.example/docs/uploads</p>
         <div class="unfurl">
-          <div class="art early" data-slot="image"><MoonPrint /></div>
+          <div class="art early" data-slot="image"><SchemaPreview /></div>
           <div class="card-copy">
-            <b class="early" data-slot="title">Moon Tide</b>
-            <b class="late" data-slot="fallback">Harbour Theatre</b>
-            <small>theatre.example</small>
+            <b class="early" data-slot="title">Uploads API</b>
+            <b class="late" data-slot="fallback">API reference</b>
+            <small>docs.example</small>
           </div>
         </div>
       </div>
@@ -59,10 +59,10 @@ import MoonPrint from './MoonPrint.astro';
   </div>
   <figcaption>
     <p aria-live="polite" aria-atomic="true">
-      <span class="early">This HTML-only reader copies the show title and uses its image URL to fetch the poster.</span>
-      <span class="late">This HTML-only reader has already finished. It uses the document title and has no poster URL.</span>
+      <span class="early">This HTML-only reader copies the endpoint title and uses its image URL to fetch the social image.</span>
+      <span class="late">This HTML-only reader has already finished. It uses the document title and has no image URL.</span>
     </p>
-    <button type="button" class="replay" hidden><span aria-hidden="true">↻</span> Replay the read</button>
+    <button type="button" class="replay" hidden><span aria-hidden="true">↻</span> Replay the preview</button>
   </figcaption>
 </figure>
 

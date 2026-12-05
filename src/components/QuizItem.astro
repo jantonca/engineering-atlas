@@ -33,7 +33,7 @@ const letters = 'ABCD';
 
     <div class="qz-recall" data-recall>
       <fieldset class="qz-points">
-        <legend>A good answer covers these points. Tick the ones yours covered.</legend>
+        <legend>Which points did you mention?</legend>
         {
           points.map((p) => (
             <label class="qz-point">
@@ -43,11 +43,11 @@ const letters = 'ABCD';
           ))
         }
       </fieldset>
-      <button type="button" class="qz-btn" data-to-case>Now try a real case</button>
+      <button type="button" class="qz-btn" data-to-case>Try the case</button>
     </div>
 
     <div class="qz-case" data-case>
-      <p class="qz-step-label">A real case</p>
+      <p class="qz-step-label">Case</p>
       <p class="qz-scenario" tabindex="-1">{scenario}</p>
       <div class="qz-options" role="group" aria-label={`Answers for the case in question ${n}`}>
         {
@@ -89,7 +89,7 @@ const letters = 'ABCD';
 
     <label class="qz-flag">
       <input type="checkbox" data-flag />
-      <span>Ask me again later</span>
+      <span>Mark for practice</span>
     </label>
   </div>
 </li>

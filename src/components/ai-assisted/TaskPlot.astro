@@ -20,7 +20,7 @@ const TASKS: Task[] = [
     x: 0.72,
     tested: 0.9,
     y: 0.18,
-    why: 'The type checker flags old names at typed call sites. You can scan the diff for the rest. A mistake is one revert away.',
+    why: 'The type checker flags old names at typed call sites. You can scan the diff for the rest. You can undo the change in one commit.',
     whyTested: 'Types catch missed renames at typed call sites. Tests show whether the covered components still behave as expected.',
   },
   {
@@ -29,7 +29,7 @@ const TASKS: Task[] = [
     x: 0.66,
     tested: 0.66,
     y: 0.28,
-    why: 'You check it by reading each test and asking whether it states a real rule. Existing tests do not help you judge new ones.',
+    why: 'You check it by reading each test and asking whether it states a real rule. An existing test suite can stay green even if a new test checks the wrong date.',
   },
   {
     id: 'upgrade',
@@ -38,7 +38,7 @@ const TASKS: Task[] = [
     tested: 0.74,
     y: 0.7,
     why: 'With little test coverage, you may need to check affected features by hand. Let the agent list the breaking changes and where they apply, then do the risky parts yourself.',
-    whyTested: 'Good tests make the result checkable, so the same task moves right. Hand it over, then review the diff closely: an upgrade can break things your tests do not cover.',
+    whyTested: 'With good tests, you can check more of the upgrade automatically. Review the diff for changes that the tests miss.',
   },
   {
     id: 'auth',
@@ -46,8 +46,8 @@ const TASKS: Task[] = [
     x: 0.2,
     tested: 0.36,
     y: 0.9,
-    why: 'The danger is in cases nobody wrote down, so passing tests prove little. A mistake shows customers each other’s data. Write it yourself; ask the AI to look for cases you missed.',
-    whyTested: 'Tests help a little, but the risk is still in the cases nobody wrote. Write it yourself; ask the AI to look for cases you missed.',
+    why: 'The danger is in cases nobody wrote down, so passing tests prove little. A mistake shows customers each other’s data. Have a person own the policy. Delegate bounded implementation once the access matrix is explicit.',
+    whyTested: 'Tests help a little, but the risk is still in the cases nobody wrote. Have a person own the policy. Delegate bounded implementation once the access matrix is explicit.',
   },
   {
     id: 'prototype',
@@ -55,7 +55,7 @@ const TASKS: Task[] = [
     x: 0.28,
     tested: 0.28,
     y: 0.08,
-    why: 'Nobody can say whether it is “correct”, but nobody ships it either. Let the agent build it fast, and delete it after the review.',
+    why: 'Use the prototype to discuss the design. You can discard it after the review, so a mistake costs little.',
   },
   {
     id: 'flaky',
@@ -63,7 +63,7 @@ const TASKS: Task[] = [
     x: 0.14,
     tested: 0.14,
     y: 0.34,
-    why: 'A passing run proves nothing, because it often passed before. An agent may add a retry or a longer timeout and hide the cause. Let it collect evidence; you choose the fix.',
+    why: 'This test already passes nine times out of ten. A single pass tells you little. An agent may add a retry or a longer timeout and hide the cause. Ask it to record when the test fails before you choose a fix.',
   },
 ];
 

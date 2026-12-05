@@ -1,6 +1,5 @@
-### A shared document
-Two writers edit one paragraph on a train. A second copy of the whole document can overwrite the first writer’s words.
+### Shared editor
 
-1. **Open.** Check access and fetch the document plus its revision. Keep a durable record of local edits if offline writing is a requirement.
-1. **Edit.** For occasional conflicts, submit against that revision and offer a merge on conflict. For live co-editing, choose an operation-based collaboration model with defined merge rules.
-1. **Reconnect.** Recheck permissions, sync pending edits and mark the document synced only after acknowledgement. If access was revoked, explain which edits remain local.
+A fresh snapshot can erase queued edits. Persist each pending change with an operation ID and its base revision. Keep it until the server acknowledges it. On reconnect, authenticate again, fetch missed changes and reconcile the pending operations. Retrying a previously accepted operation must have the same effect as submitting it once.
+
+If conflicts are rare, conditional saves against a revision plus a merge prompt may suffice. Concurrent typing usually needs an operation-based merge model such as OT or a CRDT. Choose one only if its conflict and undo semantics fit the document. Test concurrent inserts, duplicate delivery, a stale base revision and access revoked while offline. Keep unsent work identifiable.

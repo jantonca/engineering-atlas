@@ -35,12 +35,12 @@ const { id, storageKey } = Astro.props;
 
   <div class="qz-summary" data-summary hidden tabindex="-1">
     <p class="qz-score"><span data-score></span><span class="qz-of"> / <span data-total></span></span></p>
-    <p class="qz-score-unit">cases answered right</p>
+    <p class="qz-score-unit">correct case answers</p>
     <p class="qz-score-points" data-points></p>
     <p class="qz-score-note" data-note></p>
     <ol class="qz-review" data-review></ol>
     <div class="qz-summary-actions">
-      <button type="button" class="qz-btn" data-again-flagged>Practise the ones to ask again</button>
+      <button type="button" class="qz-btn" data-again-flagged>Practise marked questions</button>
       <button type="button" class="qz-btn is-quiet" data-restart>Start again</button>
     </div>
   </div>
@@ -127,7 +127,7 @@ const { id, storageKey } = Astro.props;
     const paintPractice = () => {
       practice.hidden = flags.size === 0 || items !== all || !summary.hidden;
       const k = flags.size;
-      $('[data-practice-text]').textContent = `You marked ${k} question${k === 1 ? '' : 's'} to ask again.`;
+      $('[data-practice-text]').textContent = `You marked ${k} question${k === 1 ? '' : 's'} for another try.`;
     };
 
     const showSummary = () => {
@@ -147,7 +147,7 @@ const { id, storageKey } = Astro.props;
         ? `Key points you ticked from memory: ${ticked} of ${boxes.length}.`
         : 'You skipped the key points for every question.';
       $('[data-note]').textContent =
-        answered < items.length ? `You skipped ${items.length - answered}. Skipped questions count as not right.` : '';
+        answered < items.length ? `You skipped ${items.length - answered}. Skipped questions earn no points.` : '';
       $('[data-review]').replaceChildren(
         ...items.map((it) => {
           const n = it.dataset.n!;

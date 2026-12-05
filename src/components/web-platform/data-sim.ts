@@ -30,11 +30,11 @@ export const screen = (d: Data, c: Code) =>
 
 const ARRIVES: Record<Data, string> = {
   ok: 'The page runs. The API sends the order: status "shipped", total 42.95, shipping 5. This matches the type.',
-  string: 'The page runs. The API team has changed total to a string, "42.95", to keep exact cents. Nobody changed the type.',
+  string: 'The page runs. The API team has changed total to a string, "42.95", to keep exact cents. The app still expects a number.',
   status: 'The page runs. The API team has added a new status, "returned". The type still lists three statuses.',
 };
 
-const UNCHECKED = 'The response goes straight to the code. “as Order” was removed by the build. TypeScript gives await res.json() the type any, so nothing compares the data with the type.';
+const UNCHECKED = 'The app uses the response as it is. The compiler removed “as Order” during the build. TypeScript gives await res.json() the type any, so nothing compares the data with the type.';
 const CHECKED: Record<Data, string> = {
   ok: 'Order.parse() checks each field. All three match, so it returns the data, now typed as Order.',
   string: 'Order.parse() checks each field. total fails: “Invalid input: expected number, received string”. parse() throws a ZodError with the path ["total"].',
@@ -43,26 +43,26 @@ const CHECKED: Record<Data, string> = {
 
 const END: Record<Data, string> = {
   ok: 'The code adds 42.95 and 5. The page shows €47.95 and “On its way”.',
-  string: 'JavaScript adds a string and a number by joining them: "42.95" + 5 is "42.955". The page shows €42.955. Nothing throws, so nobody is told.',
+  string: 'JavaScript adds a string and a number by joining them: "42.95" + 5 is "42.955". The page shows €42.955. The wrong total appears without an error.',
   status: 'LABELS has no entry for "returned", so the lookup gives undefined. String() turns it into the text "undefined", and the page shows “Status: undefined”. Nothing throws.',
 };
 const CAUGHT = 'The order code never runs with bad data. The page catches the error, shows a message and sends the error, with the field name, to your error reports.';
 
 export const steps = (d: Data, c: Code) => [
   'Build. TypeScript checks the code against the Order type and finds 0 errors. Then it removes the types. ' +
-    (c === 'schema' ? 'The schema is not a type: it stays in the JavaScript.' : 'The JavaScript that runs has no Order type.'),
+    (c === 'schema' ? 'The schema stays in the JavaScript and can check the response.' : 'The JavaScript that runs has no Order type.'),
   ARRIVES[d],
   c === 'trust' ? UNCHECKED : CHECKED[d],
   c === 'schema' && d !== 'ok' ? CAUGHT : END[d],
 ];
 
-const CAUGHT_TEXT = 'The bad data stopped where it entered the app. The user sees a clear message, not a wrong order. Your error report says which field changed, so the fix is quick: update the schema and the code that uses it.';
+const CAUGHT_TEXT = 'The page shows an error message. The report names the field that failed. Check what the API sent before changing the schema or the order code.';
 
 export const VERDICT: Record<`${Data}-${Code}`, [string, string, string, Tone]> = {
   'ok-trust': ['€47.95', 'correct, but unchecked', 'It works because the API still sends what the type says. Nothing checked that. When the API changes, this code will not notice.', 'good'],
   'ok-schema': ['€47.95', 'correct and checked', 'The schema checked every field, and all matched. The cost is a little code and a little time for each response.', 'good'],
-  'string-trust': ['€42.955', 'shown to the customer, no error', 'The types were correct, and TypeScript was right about your code. The data was wrong, and nothing checked it. The bug appears far from its cause, and no error report tells you.', 'bad'],
-  'string-schema': ['1 error', 'at the edge, naming total', CAUGHT_TEXT, 'warn'],
+  'string-trust': ['€42.955', 'shown to the customer, no error', 'The API sent the price as text. JavaScript joined the shipping cost to that text and the customer saw the wrong total. No exception was thrown.', 'bad'],
+  'string-schema': ['1 error', 'in the total field', CAUGHT_TEXT, 'warn'],
   'status-trust': ['undefined', 'shown as the order status', 'The type said status has three possible values. At run time it had a fourth. Nothing checked it, so the bug reached the screen without an error.', 'bad'],
-  'status-schema': ['1 error', 'at the edge, naming status', CAUGHT_TEXT, 'warn'],
+  'status-schema': ['1 error', 'in the status field', CAUGHT_TEXT, 'warn'],
 };

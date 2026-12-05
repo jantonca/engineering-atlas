@@ -1,59 +1,34 @@
-// Each beat is a point a reader can inspect. Travel is diagram time, not measured latency.
-type BrowserView = 'blank' | 'shell' | 'poster';
+type BrowserView = 'blank' | 'shell' | 'content';
 type Beat = {
-  label: string;
-  note: string;
-  screen: BrowserView;
-  cargo?: string;
-  direction?: 'out' | 'back' | 'roundtrip';
+  label: string; note: string; screen: BrowserView;
+  cargo?: string; direction?: 'out' | 'back' | 'roundtrip';
 };
-interface Route {
-  id: string;
-  label: string;
-  station: string;
-  firstHTML: number;
-  beats: Beat[];
-}
+interface Route { id: string; label: string; station: string; firstHTML: number; beats: Beat[] }
 
-const open: Beat = {
-  label: 'Open link', note: 'The browser asks for /shows/moon-tide.',
-  screen: 'blank', cargo: 'GET', direction: 'back',
-};
-const show: Beat = {
-  label: 'First HTML', note: 'The browser can draw Moon Tide from the response. The show title needs no JavaScript.',
-  screen: 'poster',
-};
+const navigate: Beat = { label: 'Navigate', note: 'The browser requests /docs/uploads.', screen: 'blank', cargo: 'GET', direction: 'back' };
+const content: Beat = { label: 'First HTML', note: 'The response contains the heading and endpoint. Both are readable before client JavaScript runs.', screen: 'content' };
 
 export const visits: Route[] = [
-  {
-    id: 'build', label: 'Build time', station: 'CDN archive', firstHTML: 3,
-    beats: [
-      { label: 'Before visit', note: 'The build already produced the show page. A saved copy is waiting at the CDN.', screen: 'blank' },
-      open,
-      { label: 'Send copy', note: 'The CDN sends the saved show HTML without asking the origin to render it.', screen: 'blank', cargo: 'HTML', direction: 'out' },
-      show,
-    ],
-  },
-  {
-    id: 'request', label: 'Request time', station: 'Origin press', firstHTML: 4,
-    beats: [
-      { label: 'Before visit', note: 'The origin has the show record and a template. This visit has no page yet.', screen: 'blank' },
-      open,
-      { label: 'Render', note: 'The origin reads the current listing and renders HTML while the browser waits.', screen: 'blank' },
-      { label: 'Send page', note: 'The newly rendered show HTML travels back to the visitor.', screen: 'blank', cargo: 'HTML', direction: 'out' },
-      show,
-    ],
-  },
-  {
-    id: 'client', label: 'In the browser', station: 'App server', firstHTML: 3,
-    beats: [
-      { label: 'Before visit', note: 'The app shell and script are ready to serve. The listing is available from the show API.', screen: 'blank' },
-      open,
-      { label: 'Send shell', note: 'The first response contains a loading shell and a reference to the app script.', screen: 'blank', cargo: 'HTML', direction: 'out' },
-      { label: 'First HTML', note: 'The shell is on screen. The show title and poster are still missing.', screen: 'shell' },
-      { label: 'Load app', note: 'The browser requests the script. The server sends the app code.', screen: 'shell', cargo: 'JS', direction: 'roundtrip' },
-      { label: 'Load show', note: 'The running app asks the API for the show. The listing data comes back.', screen: 'shell', cargo: 'DATA', direction: 'roundtrip' },
-      { label: 'Draw show', note: 'The app uses the data to draw Moon Tide. The visitor can finally read the listing.', screen: 'poster' },
-    ],
-  },
+  { id: 'build', label: 'Prerender', station: 'CDN', firstHTML: 3, beats: [
+    { label: 'Build', note: 'The build renders the docs from a versioned API schema. A shared copy is at the CDN.', screen: 'blank' },
+    navigate,
+    { label: 'Cache hit', note: 'The edge serves the existing HTML. The origin does no rendering on this visit.', screen: 'blank', cargo: 'HTML', direction: 'out' },
+    content,
+  ] },
+  { id: 'request', label: 'Request SSR', station: 'Origin', firstHTML: 4, beats: [
+    { label: 'Before request', note: 'The server has a template and access to the current schema. No HTML is cached for this route.', screen: 'blank' },
+    navigate,
+    { label: 'Render', note: 'The origin reads the schema and renders the document. The browser waits.', screen: 'blank' },
+    { label: 'Send HTML', note: 'The origin sends the document containing the rendered endpoint.', screen: 'blank', cargo: 'HTML', direction: 'out' },
+    content,
+  ] },
+  { id: 'client', label: 'Client render', station: 'App server', firstHTML: 3, beats: [
+    { label: 'Before request', note: 'The server has an app shell, a JavaScript bundle and a schema API.', screen: 'blank' },
+    navigate,
+    { label: 'Send shell', note: 'The server sends a loading state and a script reference.', screen: 'blank', cargo: 'HTML', direction: 'out' },
+    { label: 'First HTML', note: 'The browser shows the shell. The heading and endpoint are missing from the response.', screen: 'shell' },
+    { label: 'Load JS', note: 'The browser fetches and runs the app bundle.', screen: 'shell', cargo: 'JS', direction: 'roundtrip' },
+    { label: 'Read API', note: 'The running app requests the schema. The API returns the endpoint data.', screen: 'shell', cargo: 'JSON', direction: 'roundtrip' },
+    { label: 'Render DOM', note: 'The browser renders the heading and endpoint from the API response.', screen: 'content' },
+  ] },
 ];

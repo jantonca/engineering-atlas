@@ -1,7 +1,5 @@
-### What can shoppers share?
+### Which bytes may the edge share?
 
-In this shop, a description can be ten minutes old. Price and stock can change in seconds. Ask the shop how quickly it must remove a recalled product or change an offer.
+Cache public HTML by product, locale and market when those fields affect the response. Bypass shared caching for account prices and entitlements. A cookie in the request does not make an otherwise cacheable response private. Set the response policy explicitly.
 
-Cache the **public page** at the CDN, the network that serves copies near shoppers. Keep a separate copy for each product, market and language. The browser asks for price and stock separately from the page.
-
-The chart shows another option. The server sends the description first, then streams the offer. If the offer includes a member discount, keep the full response out of the shared cache. Other shoppers can still share the public description. [How HTTP caching works](/web-platform-foundations/#http-caching).
+Define a freshness limit and a purge path. An ordinary copy update can wait for expiry. A recall may require immediate withdrawal at checkout as well as invalidation of public pages. Verify a warm cache hit under two accounts and two markets. [HTTP cache reuse](https://www.rfc-editor.org/rfc/rfc9111.html#section-4) · [Guide 04 on rendering](/rendering-and-app-architecture/)

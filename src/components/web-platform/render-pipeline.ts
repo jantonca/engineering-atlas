@@ -49,7 +49,7 @@ export const STEP_TEXT: Record<Change, Record<Stage, string>> = {
     style: 'Style. The script changed the box’s transform, so the browser computes its new style.',
     layout: 'Layout is skipped. A transform moves the box on screen, but not in the layout. The text beside it stays where it was.',
     paint: 'Paint is skipped. The box is already painted in its own layer.',
-    composite: 'Composite. The compositor moves the layer that is already painted, and shows the frame. The box now covers part of the text.',
+    composite: 'Composite. The compositor moves the painted layer and displays the frame. The box now covers part of the text.',
   },
 };
 
@@ -57,7 +57,7 @@ export const VERDICT: Record<Change, [string, string, string, Tone]> = {
   load: ['5 of 5', 'steps on the path to the first frame', 'Every step runs once for this frame. Until Composite ends, the user sees nothing. A slow render-blocking stylesheet can delay the first frame while the browser continues parsing HTML.', 'net'],
   width: ['4 of 5', 'steps run again for a new width', 'A new size can move other boxes, so layout runs for them too. If you animate width, these four steps run on every frame.', 'warn'],
   colour: ['3 of 5', 'steps run again for a new colour', 'No size or position changed, so layout is skipped. The pixels changed, so paint still runs.', 'good'],
-  transform: ['2 of 5', 'steps run again for a transform', 'Layout and paint are skipped, because the box keeps its place in the layout and its pixels. This is why smooth animations use transform and opacity.', 'good'],
+  transform: ['2 of 5', 'steps run again for a transform', 'The box keeps its place in the layout. The compositor can move the painted layer without repeating layout or paint.', 'good'],
 };
 
 export const SCREEN: Record<Change, { before: string; after: Partial<Record<Stage, string>> }> = {

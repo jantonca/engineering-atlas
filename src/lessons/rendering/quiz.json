@@ -1,38 +1,78 @@
 [
   {
-    "n":"1", "href":"#first-response",
-    "question":"Which parts of a booking page could two strangers safely share?",
-    "points":["Separate public show information from the member’s booking.","Choose a refresh rule for the public copy.","Name the work that still happens for every member."],
-    "scenario":"A static show page is fast. Members now need to see their own seat when they visit. What would you change first?",
-    "options":["Rebuild the public page after each booking.","Keep the poster static and load the booking through an authenticated private request.","Include every seat assignment in the page so the browser can select one."],
-    "correct":1, "why":"The poster remains reusable. Only the private lookup depends on the visitor.","myth":"Hiding fields in the browser still sends those fields to the reader.",
-    "answer":"Resolve the member from the session on the server. Return only that member’s booking and keep it out of shared caches. Show a recoverable booking error if the lookup fails."
+    "n": "1",
+    "href": "#first-response",
+    "question": "What may a shared cache reuse on a public docs route?",
+    "points": [
+      "Identify the public document and the private response.",
+      "Define freshness and check the public URL."
+    ],
+    "scenario": "The docs are cached globally. Signed-in readers now need their remaining API quota. What would you change first?",
+    "options": [
+      "Add quota to the cached HTML and hide it until sign-in.",
+      "Keep the public document and fetch quota from an authenticated private route.",
+      "Prerender a new public page whenever any account uses quota."
+    ],
+    "correct": 1,
+    "why": "The document still has one public representation. Only the quota lookup varies by account.",
+    "myth": "A hidden element still puts its contents in the HTTP response.",
+    "answer": "Fetch the document as two accounts and without a cookie. Inspect the raw HTML and React payload. Verify that the quota endpoint authorizes the account and cannot enter a shared cache."
   },
   {
-    "n":"2", "href":"#component-boundary",
-    "question":"How could a new click handler make a show page send much more JavaScript?",
-    "points":["Trace direct and transitive client imports.","Keep the handler and state in the smallest suitable component.","Distinguish initial HTML from the client bundle."],
-    "scenario":"After adding a seat selector, the show-notes formatter appears in the browser bundle. The page imports the notes and picker. Where do you look?",
-    "options":["The cache lifetime on the show listing.","The Open Graph image dimensions.","The client directive on the parent page and its imports."],
-    "correct":2, "why":"A client entry point pulls its dependencies into the browser module graph.","myth":"Seeing content in the initial HTML does not tell you whether its code also ships.",
-    "answer":"Keep the page and formatter on the server if they need no client APIs. Move the interactive state into the picker, pass the display data it needs, then inspect the built bundle again."
+    "n": "2",
+    "href": "#component-boundary",
+    "question": "Why could one new click handler add a highlighter to the browser bundle?",
+    "points": [
+      "Trace imports from the client entry.",
+      "Check the production bundle and initial HTML separately."
+    ],
+    "scenario": "The route imports a formatted example and a console. The highlighter reaches the browser only after the parent route gets a client directive. What do you change?",
+    "options": [
+      "Delay hydration on the entire route.",
+      "Cache the highlighter output for longer.",
+      "Move the directive to the console and inspect its imports."
+    ],
+    "correct": 2,
+    "why": "The highlighter is on an import path from the client entry. Narrowing that entry can keep the formatter on the server.",
+    "myth": "Delaying execution can leave the same dependency in browser JavaScript.",
+    "answer": "Compare production chunks before and after. Check that the serialized props contain only the data the console requires. Smoke-test its first interaction after hydration."
   },
   {
-    "n":"3", "href":"#link-preview",
-    "question":"How would you diagnose a link that shares the wrong show?",
-    "points":["Fetch the public URL without a session.","Inspect the initial HTML, including its Open Graph tags.","Check the image URL and whether the preview service has a saved copy."],
-    "scenario":"Two shows have distinct URLs. Both open correctly but share as ‘Harbour Theatre’. What evidence do you collect first?",
-    "options":["The fetched HTML for each URL and the public image response.","A screenshot after the app finishes loading.","The number of URLs in the sitemap."],
-    "correct":0, "why":"A preview service may only read the fetched document. Compare what each URL actually returns.","myth":"A browser screenshot cannot show when the metadata arrived.",
-    "answer":"Give each public document the right show title, type, image and canonical share URL. If the fetched responses are already correct, investigate the preview service’s cache and access to the image."
+    "n": "3",
+    "href": "#link-preview",
+    "question": "How do you diagnose a preview that has the wrong title?",
+    "points": [
+      "Inspect the fetched document before client code runs.",
+      "Verify the public image response and preview cache."
+    ],
+    "scenario": "Two distinct endpoints render the right headings in a browser. Both appear as “API reference” in chat. Which evidence comes first?",
+    "options": [
+      "The signed-out HTTP response for each URL and its referenced image.",
+      "The final hydrated DOM for each URL.",
+      "The number of docs URLs in the sitemap."
+    ],
+    "correct": 0,
+    "why": "An HTML-only preview reader never sees tags inserted later by client code.",
+    "myth": "A correct browser screenshot cannot identify which tags were present in the initial response.",
+    "answer": "Check status, page-specific Open Graph fields, absolute URLs and image access. If the fetched metadata is correct, inspect the preview service’s cached entry."
   },
   {
-    "n":"4", "href":"#release-boundary",
-    "question":"What evidence would justify a separate deployment for booking?",
-    "points":["Identify the team and the changes it can release alone.","Define the contract with existing listings.","Explain what the visitor sees if the new release fails."],
-    "scenario":"Listings and booking have separate teams. Every price change still requires both teams to release on the same day. What should they examine first?",
-    "options":["Whether to load both frontends from the same CDN.","Whether the pricing contract can support independent changes.","Whether each team uses a different UI framework."],
-    "correct":1, "why":"A split buys independence only if either side can change while the other keeps working.","myth":"Separate build pipelines alone cannot remove a shared release dependency.",
-    "answer":"Find who owns the price rule, agree on a compatible response and test an older listing against a newer booking service. If the work still moves together, two modules in one deployment may be cheaper."
+    "n": "4",
+    "href": "#release-boundary",
+    "question": "What would justify deploying the console separately?",
+    "points": [
+      "Identify changes the team can release alone.",
+      "Test old hosts with new remotes and a remote outage."
+    ],
+    "scenario": "The host stays open during a release. The new remote now requires a different endpoint identifier. What needs to happen before independent rollout?",
+    "options": [
+      "Update the two deployment schedules to the same hour.",
+      "Support the previous input contract or provide a compatible versioned remote.",
+      "Clear the host CDN cache and assume every open tab refreshes."
+    ],
+    "correct": 1,
+    "why": "Already-open hosts can request the new module. The old contract must still resolve.",
+    "myth": "A cache purge cannot replace code already running in a tab.",
+    "answer": "Test the oldest supported host against the new remote. Exercise a failed load and confirm the fallback leaves the public docs usable. If coordinated release is unavoidable, keep the modules in one deployment."
   }
 ]

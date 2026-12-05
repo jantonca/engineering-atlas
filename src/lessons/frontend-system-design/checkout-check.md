@@ -1,7 +1,5 @@
-### What if the order changes?
+### What if the response is lost after commit?
 
-At checkout, check the buyer, variant and price before accepting the order. If the price changed, show the new total and ask the buyer to accept it.
+A client timeout leaves the outcome unknown. Keep the attempt ID across a retry. The server must bind that ID to the caller and payload, persist the resulting order, and coordinate concurrent duplicates. A different payload needs a new attempt. Define how long a key remains valid.
 
-**What if the confirmation gets lost?** Look up the original order. Use the **same attempt ID** if the shopper retries, so the server can recognise the order it already took.
-
-Sources checked 30 November 2026. [HTTP caching, RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html), [HTTP idempotent methods, RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2), [Stripe’s example of an idempotency key](https://docs.stripe.com/api/idempotent_requests).
+Look up the original attempt before inviting another purchase. If the price has changed, show the new total and request acceptance. Verify by dropping the first response after commit, retrying with the same key and counting the resulting orders. [HTTP idempotency](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2) · [Stripe’s idempotency contract](https://docs.stripe.com/api/idempotent_requests)

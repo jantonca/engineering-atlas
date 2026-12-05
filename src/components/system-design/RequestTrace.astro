@@ -1,9 +1,11 @@
 ---
 import '../../styles/system-design-instruments.css';
+import ServiceProjection from './ServiceProjection.astro';
 import { traces, traceDuration as span, traceCaption } from '../../lessons/frontend-system-design/experiments';
 
 ---
 <figure class="trace instrument-sheet" data-request-trace data-span={span} aria-label="Compare when each rendering strategy returns HTML">
+  <ServiceProjection />
   <div class="transport">
     <button type="button" class="trace-play" data-play hidden><span>Replay trace</span></button>
     <div class="scrub" hidden>
@@ -43,9 +45,9 @@ import { traces, traceDuration as span, traceCaption } from '../../lessons/front
     let cancel: (() => void) | undefined;
 
     function render(time: number) {
-      // Draw between ticks. The keyboard, timestamp and announcements use 10 ms steps.
+      // The waterfall draws continuously. Slider values and announcements use 10 ms ticks.
+      root.style.setProperty('--elapsed', `${100 * time / span}%`);
       const tick = Math.floor(time / 10) * 10;
-      root.dispatchEvent(new CustomEvent('trace-clock', {bubbles:true, detail:time}));
       if (tick === elapsed) return;
       elapsed = tick;
       slider.value = String(elapsed);

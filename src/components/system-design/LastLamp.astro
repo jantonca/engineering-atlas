@@ -6,21 +6,21 @@ import '../../styles/system-design-instruments.css';
 
 ---
 
-<figure class="race instrument-sheet" id="last-lamp" aria-label="Simulate two requests for the last lamp">
+<figure class="race instrument-sheet" id="last-lamp" aria-label="Concurrent reservation requests">
   <div class="ledger-figure">
     <div class="ledger-readout">
-      <span class="ledger-label">Inventory ledger</span>
+      <span class="ledger-label">Available inventory</span>
       <output data-stock aria-live="off">1 left</output>
     </div>
-    <svg class="sketch" viewBox="0 0 460 145" role="img" aria-label="Mira and Leo send purchase requests that meet at one stock ledger. Their replies update as you run the experiment.">
+    <svg class="sketch" viewBox="0 0 460 145" role="img" aria-label="Requests A and B reach the same inventory record. Each response reflects the selected reservation strategy.">
       <g class="trace-guides" fill="none">
         <path d="M114 28h321m-321 43h321m-321 43h321" stroke-dasharray="1 6"/>
         <path d="M153 18v112m76-112v112m76-112v112m76-112v112" stroke-dasharray="2 5"/>
       </g>
       {['M91 38h86c32 0 38 33 73 33h150','M91 108h130c36 0 42-37 77-37h102'].map((d, i) =>
-        <g class:list={['route', i ? 'leo' : 'mira']} fill="none"><path class="connection" pathLength="1" d={d}/><path class="trail" pathLength="1" d={d}/></g>)}
+        <g class:list={['route', i ? 'second' : 'first']} fill="none"><path class="connection" pathLength="1" d={d}/><path class="trail" pathLength="1" d={d}/></g>)}
       {runs[0].steps.slice(0,2).map(([buyer],i)=><g transform={`translate(0 ${i ? 103 : 33})`}>
-        <text class="buyer-name">{buyer}</text><text class="buyer-status" y="19" data-buyer={buyer}>Buy</text>
+        <text class="buyer-name">{buyer}</text><text class="buyer-status" y="19" data-buyer={buyer}>Ready</text>
         <circle class="port" cx="88" cy="5" r="3"/>
       </g>)}
       <g transform="translate(411 71)" fill="none"><path class="gate" d="m0-12 12 12-12 12-12-12z"/><path class="gate-check" d="m-5 0 3.5 3.5 6-7"/></g>
@@ -57,7 +57,7 @@ import '../../styles/system-design-instruments.css';
         <ol aria-label="Events in time order">
           {run.steps.map(([buyer, action, result]) => (
             <li data-accepted={result === 'Order accepted'}>
-              <span class:list={['buyer', { 'is-leo': buyer === 'Leo' }]}>{buyer}</span>
+              <span class:list={['buyer', { 'is-second': buyer === 'POST B' }]}>{buyer}</span>
               <span class="action">{action}</span>
               <b>{result}</b>
             </li>
@@ -74,7 +74,7 @@ import '../../styles/system-design-instruments.css';
 
   const race = document.querySelector<HTMLElement>('#last-lamp')!;
   const time = race.querySelector<HTMLInputElement>('#race-time')!;
-  const clock = race.querySelector<HTMLOutputElement>('output')!;
+  const clock = race.querySelector<HTMLOutputElement>('output[for="race-time"]')!;
   const comment = race.querySelector<HTMLElement>('[data-comment]')!;
   const readyNote = comment.textContent!;
   const send = race.querySelector<HTMLButtonElement>('[data-send]')!;
@@ -99,7 +99,7 @@ import '../../styles/system-design-instruments.css';
     for (const buyer of buyers) {
       const reply = events.slice(0, count).find(row => row.querySelector('.buyer')!.textContent === buyer.dataset.buyer &&
         (row.dataset.accepted === 'true' || row.querySelector('b')!.textContent === 'Sold out'));
-      buyer.textContent = reply ? (reply.dataset.accepted === 'true' ? 'Accepted' : 'Sold out') : count ? 'Sent' : 'Buy';
+      buyer.textContent = reply ? (reply.dataset.accepted === 'true' ? 'Accepted' : 'Sold out') : count ? 'Sent' : 'Ready';
     }
     events.forEach((event, index) => event.classList.toggle('is-current', index === count - 1));
     if (count === maximum) comment.textContent = run.querySelector('.outcome')!.textContent;
@@ -123,7 +123,7 @@ import '../../styles/system-design-instruments.css';
     show(0);
     race.setAttribute('data-playing', '');
     sendLabel.textContent = 'Show result now';
-    comment.textContent = 'Both Buy requests leave the browsers.';
+    comment.textContent = 'Both POST requests reach the order service.';
     for (const node of buyers) node.textContent = 'Sent';
     const frame = 760;
     race.style.setProperty('--event', frame + 'ms');
@@ -169,7 +169,7 @@ import '../../styles/system-design-instruments.css';
       --reply-at: calc(var(--event) * 2.35);
       animation: request-in var(--travel) ease-in-out, reply-out calc(var(--event) * .65) var(--reply-at) ease-in-out;
     }
-    [data-playing] .leo .trail { --travel: calc(var(--event) * 2); --reply-at: calc(var(--event) * 3.35); }
+    [data-playing] .second .trail { --travel: calc(var(--event) * 2); --reply-at: calc(var(--event) * 3.35); }
     @keyframes request-in {
       0% { stroke-dasharray: .22 1; stroke-dashoffset: .22; opacity: 0; }
       14%, 85% { opacity: 1; }

@@ -1,8 +1,8 @@
 ### Choose a tool by the state it owns
 
-Adoption and maturity answer different questions. The React survey shows growing use of Zustand and TanStack Query among respondents. **Unknown** means the sources give too little evidence for a label. Sources checked **3 December 2026**. [State management survey](https://2025.stateofreact.com/en-US/libraries/state-management/) · [Data loading survey](https://2025.stateofreact.com/en-US/libraries/data-loading/)
+Adoption describes how widely teams use a tool. Maturity describes how stable it is. More React survey respondents report using Zustand and TanStack Query. **Unknown** means the sources give too little information to judge. Sources checked **3 December 2026**. [State management survey](https://2025.stateofreact.com/en-US/libraries/state-management/) · [Data loading survey](https://2025.stateofreact.com/en-US/libraries/data-loading/)
 
-<details class="state-tools">
+<details class="tool-notes">
 <summary>State inside the browser</summary>
 
 <div class="rv-table" style="--c2: 'Use it for'; --c3: 'Trade-off or alternative'">
@@ -13,14 +13,14 @@ Adoption and maturity answer different questions. The React survey shows growing
 | Zustand <span class="rv-label">Adoption Growing · Maturity Stable</span> | Keep a small shared client store. Each view can subscribe to the fields it uses. | For a menu open in one component, local state is enough. [Zustand](https://zustand.docs.pmnd.rs/) |
 | Jotai <span class="rv-label">Adoption unknown · Maturity Stable</span> | Split client state into atoms. A derived atom can calculate a total from the items the user selected. | A direct calculation in the component is simpler when only one view needs the total. [Jotai](https://jotai.org/) |
 | Redux Toolkit <span class="rv-label">Adoption Standard in Redux apps · Maturity Stable</span> | Describe changes with actions and reducers. Inspect the sequence that led several views to the wrong state. | A small store has less setup. If the app already uses Redux, its optional RTK Query can own the server cache. [Redux Toolkit](https://redux.js.org/toolkit/introduction/getting-started) |
-| XState <span class="rv-label">Adoption unknown · Maturity Stable</span> | Define which events can move a submission from pending to accepted, rejected or ready to retry. | A single open/closed flag needs little machinery. A state machine earns its place when certain transitions must be impossible. [XState](https://stately.ai/docs/xstate/v5) |
-| Preact Signals <span class="rv-label">Adoption unknown · Maturity Stable</span> | Derive a value from signals and update the views that read it. | A query cache can handle remote freshness. Native JavaScript signals are a separate Stage 1 proposal with **Draft** maturity. [Preact Signals](https://preactjs.com/guide/v11/signals/) · [TC39 proposal](https://github.com/tc39/proposal-signals) |
+| XState <span class="rv-label">Adoption unknown · Maturity Stable</span> | Define which events can move a submission from pending to accepted, rejected or ready to retry. | A boolean is enough to track whether a menu is open. A state machine helps when you need to rule out a change, such as retrying a submission that already succeeded. [XState](https://stately.ai/docs/xstate/v5) |
+| Preact Signals <span class="rv-label">Adoption unknown · Maturity Stable</span> | Derive a value from signals and update the views that read it. | Use a query cache to decide when to refresh data from a server. Native JavaScript signals are a separate Stage 1 proposal with **Draft** maturity. [Preact Signals](https://preactjs.com/guide/v11/signals/) · [TC39 proposal](https://github.com/tc39/proposal-signals) |
 
 </div>
 
 </details>
 
-<details class="state-tools">
+<details class="tool-notes">
 <summary>Changes across a connection</summary>
 
 <div class="rv-table" style="--c2: 'Use it for'; --c3: 'Trade-off or alternative'">
@@ -36,7 +36,7 @@ Adoption and maturity answer different questions. The React survey shows growing
 
 </details>
 
-<details class="state-tools">
+<details class="tool-notes">
 <summary>A document with several writers</summary>
 
 <div class="rv-table" style="--c2: 'Use it for'; --c3: 'Trade-off or alternative'">

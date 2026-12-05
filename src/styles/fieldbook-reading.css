@@ -201,18 +201,18 @@
 }
 
 /* Tool comparisons can be long on a phone. Each summary names a decision. */
-.fieldbook .state-tools {
+.fieldbook .tool-notes {
   border-bottom: 1px dashed var(--line);
   padding-bottom: .35rem;
 }
 
-.fieldbook .state-tools summary {
+.fieldbook .tool-notes summary {
   cursor: pointer;
   padding: .6rem .25rem;
   font: 700 clamp(1.12rem, 1.8vw, 1.4rem)/1.35 var(--marker);
 }
 
-.fieldbook .state-tools summary:is(:hover, :focus-visible) {
+.fieldbook .tool-notes summary:is(:hover, :focus-visible) {
   color: var(--blue);
   text-decoration: underline;
   text-underline-offset: .18em;

@@ -1,11 +1,7 @@
-### Decide what stops the release
+### Choose a stop condition before shifting traffic
 
-For this example, pause if the new version fails more than twice as often after 1,000 attempts on each version. The new checkout fails six times as often. Pause and check where those failures happened. Did both groups use similar devices and payment methods? If only a few shoppers have tried the new version, gather more evidence before expanding.
+The original version failed on 990 of 99,000 attempts (1%). The new version failed on 60 of 1,000 (6%). With a pre-agreed limit of twice the original failure rate after 1,000 attempts per group, pause expansion. Compare device, market and payment mix before attributing the difference to the release. Use the same denominator and observation window for both groups.
 
-Track both **“order created”** and **“confirmation shown”** by version and market. Match them by attempt ID. If the order exists but the screen went blank, the shopper still needs help. Keep payment details out of the logs.
+### Roll back without losing accepted orders
 
-### Practise the way back
-
-Keep the old route and its API contract working while old tabs are open. Introduce new response fields before clients require them. Keep versioned assets available long enough for those tabs. When a release fails, route new attempts back to the old checkout, reconcile in-flight attempts, and check that confirmations recover. Rolling back the frontend cannot undo an accepted order. Guide 12 covers release flags and rollback in depth.
-
-Source checked 30 November 2026. [Google SRE, Canarying releases](https://sre.google/workbook/canarying-releases/).
+Track order creation and confirmation display separately by attempt ID and client version. Old tabs still need compatible API responses and script assets after rollback. Route new attempts to the old version. Reconcile in-flight attempts with the order service before enabling another submit. Verify that confirmation delivery recovers as well as the order success rate. [Google SRE on canaries](https://sre.google/workbook/canarying-releases/) · [Guide 07 on release evidence](/testing-and-quality/#release)
