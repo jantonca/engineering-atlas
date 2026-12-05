@@ -1,0 +1,37 @@
+[
+  {
+    "n":"1","href":"#evidence","question":"How would you distinguish a release regression from a change in the traffic mix?",
+    "points":["Compare release cohorts on the same route, device and navigation type.","Check counts and LCP attribution, then reproduce the changed phase."],
+    "scenario":"The new build rolled out to mobile first. Overall p75 rose by 1.1 s, while the desktop lab baseline is flat. Which comparison is most informative?",
+    "options":["All visits on the old build against all visits on the new build.","Concurrent old and new mobile cohorts on the same route, with sample counts and element attribution.","The new mobile p75 against the old desktop median."],
+    "correct":1,"why":"The matched comparison reduces differences in device, page and time while preserving the release change.","myth":"A pooled percentile can change when the mix of visits changes.","answer":"Compare distributions and counts within matched cohorts. Reproduce the affected path on both builds. Verify the suspected phase and observe the canary after changing it."
+  },
+  {
+    "n":"2","href":"#paint","question":"Where would you spend an optimisation budget if the image bytes stayed constant?",
+    "points":["Identify the actual LCP element and when the request starts.","Check when the downloaded resource becomes paintable."],
+    "scenario":"TTFB is 600 ms. Discovery takes 1,800 ms, transfer 800 ms and rendering 200 ms. Which change is most likely to recover a full second?",
+    "options":["Move the responsive image URL into the initial HTML and verify the request starts earlier.","Halve image transfer time while keeping its discovery time.","Eliminate the 200 ms render delay."],
+    "correct":0,"why":"The other two interventions save at most 400 ms and 200 ms respectively in this trace.","myth":"A smaller payload alone cannot recover time spent before the request starts.","answer":"Compare the request initiator, start time and selected source across builds. Confirm the same candidate paints earlier at the affected viewport."
+  },
+  {
+    "n":"3","href":"#response","question":"What can a short handler hide about interaction latency?",
+    "points":["Attribute input delay, processing and presentation separately.","Determine which existing work can yield safely."],
+    "scenario":"A 360 ms filter interaction has 260 ms of input delay and 40 ms of presentation delay. The filter can paint independently of an ongoing sort. Which change can bring it below 200 ms?",
+    "options":["Reduce handler time by 50 ms.","Eliminate the presentation delay.","Break up the sort so the browser can process pending input sooner."],
+    "correct":2,"why":"Only input delay is large enough to provide the required reduction in this trace.","myth":"A faster handler helps only the interval after the handler starts.","answer":"Yield between independent sort tasks and verify the timing from input through the next presented frame. Measure final results separately if feedback paints first."
+  },
+  {
+    "n":"4","href":"#stability","question":"Which element caused the shift when the trace names the results panel?",
+    "points":["Inspect the preceding DOM and layout changes.","Use the moved element’s old and new geometry to explain the score."],
+    "scenario":"A delayed banner moves a full-width, 160 px panel down 80 px in a 400 px square viewport. It is the only moving element. Why is the shift score 0.12?",
+    "options":["The panel moved 20% of the viewport and its former area was 60%.","Its old and new areas together cover 60% of the viewport, counted once, and movement is 20%.","The old and new panel areas each contribute a separate shift score."],
+    "correct":1,"why":"The union covers 240 of 400 vertical pixels. The movement is 80 of 400 pixels. Their fractions multiply to 0.12.","myth":"The element named by attribution can be the one displaced by an earlier insertion.","answer":"Locate the banner insertion. Reserve enough space for supported content sizes, then remeasure the worst shift window on narrow and localised layouts."
+  },
+  {
+    "n":"5","href":"#budgets","question":"Which evidence would stop a rollout after the byte budget passes?",
+    "points":["Check a repeatable interaction against its runtime budget.","Compare matched real-world cohorts once a canary is running."],
+    "scenario":"Changing from 214 to 164 KiB brings initial JavaScript under its 180 KiB limit. A required mobile interaction still takes 360 ms against a 200 ms lab limit. What decision is defensible?",
+    "options":["Approve because transfer cost predicts runtime cost.","Replace the runtime gate with a Lighthouse score from the new build.","Hold this candidate, isolate the slow phase and repeat the interaction on the same profile."],
+    "correct":2,"why":"A smaller payload leaves the observed interaction regression unresolved.","myth":"A lab interaction median is not the field INP p75.","answer":"Keep the byte check and the separate interaction check. When both pass, release to a measured cohort and verify that field outcomes improve."
+  }
+]

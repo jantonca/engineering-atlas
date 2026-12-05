@@ -1,0 +1,91 @@
+---
+import { traces, traceTime, type TraceKind } from '../../lessons/performance/traces';
+import '../../styles/sim.css';
+interface Props { kind: TraceKind }
+const { kind } = Astro.props;
+const trace = traces[kind];
+const initial = trace.choices[0];
+const total = initial.times.reduce((sum, duration) => sum + duration, 0);
+---
+<browser-trace data-kind={kind} class="instrument">
+  <div class="head"><span>{kind === 'paint' ? 'Image LCP' : 'Filter interaction'}</span><small>Simulated trace</small></div>
+  <div class="work-area">
+    <div class="frame">
+      <p class="event-label">Trace cursor</p>
+      <p class="stage-state" data-stage>{trace.end}</p>
+      <p class="stage-detail">{kind === 'paint' ? 'Navigation start → LCP candidate painted' : 'Input timestamp → next presented frame'}</p>
+    </div>
+    <div class="readout">
+      <span>{trace.metric}</span>
+      <strong data-result>{traceTime(kind,total)}</strong>
+      <ol class="durations">{trace.phases.map((label,i)=><li><i style={`--phase:var(--p${i})`}></i>{label}<b data-duration>{traceTime(kind,initial.times[i])}</b></li>)}</ol>
+    </div>
+  </div>
+  <fieldset class="choices sx-ctl" data-controls hidden>
+    <legend class="sx-label">Choose a version</legend>
+    <div>{trace.choices.map((choice,i)=><label><input type="radio" name={`trace-${kind}`} value={i} checked={i===0}/><span>{choice.name}</span></label>)}</div>
+  </fieldset>
+  <div class="timeline">
+    <div class="segments" aria-hidden="true">
+      {initial.times.map((ms,i)=><i data-segment style={`width:${ms/trace.scale*100}%;background:var(--p${i})`}></i>)}
+      <b data-cursor style={`left:${total/trace.scale*100}%`}></b>
+    </div>
+    <div class="ticks"><span>0</span><span>{traceTime(kind,trace.scale/2)}</span><span>{traceTime(kind,trace.scale)}</span></div>
+  </div>
+  <div class="transport" data-controls hidden>
+    <button type="button" data-play>Replay trace</button>
+    <label>Time in the recording <output aria-live="off">{traceTime(kind,total)}</output>
+      <input type="range" min="0" max={total} value={total} step={kind === 'paint' ? 10 : 1} aria-label="Inspect trace time" />
+    </label>
+  </div>
+  <p class="note" data-note aria-live="polite">{initial.note}</p>
+</browser-trace>
+<script>
+  import { mountTrace } from './trace-player';
+  class BrowserTrace extends HTMLElement {
+    cleanup?: () => void;
+    connectedCallback() { this.cleanup = mountTrace(this); }
+    disconnectedCallback() { this.cleanup?.(); }
+  }
+  if (!customElements.get('browser-trace')) customElements.define('browser-trace', BrowserTrace);
+</script>
+<style>
+  .instrument { --p0:#99c7ba; --p1:#ef996f; --p2:#edc777; --p3:#b6b1d5; display:block; overflow:hidden; border:2px solid var(--ink); border-radius:7px 10px 4px 8px; background:var(--sheet); box-shadow:4px 5px var(--line); }
+  .head { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.35rem 1rem; }
+  .head { padding:.6rem 1rem; color:#f8ebca; background:#213c42; }
+  .head span { font:700 1.4rem/1.15 var(--marker); }
+  .head small,.ticks,.readout>span { font:600 .8rem/1.4 var(--font-code); text-transform:uppercase; }
+  .work-area { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(13rem,1fr); border-bottom:1px solid var(--line); }
+  .frame { display:grid; align-content:center; gap:.6rem; background:repeating-linear-gradient(135deg,#334b4f 0 1px,transparent 1px 9px),#2c4346; padding:clamp(.85rem,3.3vw,2.4rem); }
+  .event-label { color:#b7d6cb; font:550 .9rem var(--font-code); }
+  .stage-state { color:#fff5db; font:700 clamp(1.4rem,2.8vw,2.3rem)/1.15 var(--font-body); margin:0; min-height:2.3em; }
+  .stage-detail { color:#d2e7de; font:500 .93rem/1.4 var(--font-code); }
+  .readout { align-self:center; padding:clamp(.85rem,2.4vw,1.8rem); }
+  .readout strong { display:block; font:800 clamp(2rem,4.3vw,4rem)/1.2 var(--font-body); font-variant-numeric:tabular-nums; letter-spacing:-.06em; }
+  ol { display:grid; gap:.4rem; list-style:none; padding:0; margin:.6rem 0 0; }
+  li { display:grid; align-items:center; grid-template-columns:.75rem 1fr auto; gap:.5rem; font-size:.96rem; }
+  li.current { background:var(--amber); outline:3px solid var(--amber); border-radius:2px; }
+  li i { height:.75rem; background:var(--phase); border:1px solid #494a46; }
+  li b,output { font:600 .9rem/1.2 var(--font-code); }
+  .choices,.timeline,.transport,.note { margin:1rem clamp(.85rem,2.3vw,1.65rem); }
+  .choices>div { display:flex; flex-wrap:wrap; gap:.4rem; margin-top:.35rem; }
+  .choices label { display:flex; align-items:center; gap:.4rem; min-height:44px; padding:.35rem .7rem; border:1px solid var(--line); border-radius:3px; font-weight:650; cursor:pointer; }
+  .choices label:has(:checked) { border-color:var(--ink); background:var(--amber); }
+  input { accent-color:var(--blue); }
+  .segments { position:relative; display:flex; height:1.5rem; background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 5%),var(--paper); border-block:1px solid var(--line); }
+  .segments i { box-shadow:inset -1px 0 #423e3b; }
+  .segments b { position:absolute; top:-.3rem; bottom:-.3rem; border-left:2px solid var(--ink); }
+  .segments b::before { content:""; position:absolute; left:-.33rem; border:.27rem solid transparent; border-top-color:var(--ink); }
+  .ticks { display:flex; justify-content:space-between; margin-top:.45rem; color:var(--ink-2); }
+  .transport { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem 1.2rem; }
+  button { min-height:44px; padding:.45rem 1rem; background:var(--ink); color:var(--paper); font-weight:700; border:0; border-radius:4px; cursor:pointer; }
+  .transport label { display:grid; grid-template-columns:1fr auto; gap:0 .6rem; flex:1; min-width:min(100%,10rem); font-size:.9rem; }
+  .transport input { width:100%; grid-column:span 2; height:1.65rem; }
+  .note { line-height:1.5; border-top:1px dashed var(--line); padding-top:.75rem; }
+  [hidden] { display:none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .segments i { transition:width .38s var(--ease-ink); }
+  }
+  @media(max-width:43rem){ .work-area { grid-template-columns:1fr; } .readout { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:.1rem 1rem; } .readout strong { grid-column:1; } .durations { grid-column:2;grid-row:1 / span 2; margin:0; } }
+  @media(max-width:27rem){ .readout { display:block; } .durations { margin-top:.45rem; } }
+</style>

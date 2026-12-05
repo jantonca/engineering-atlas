@@ -1,0 +1,59 @@
+---
+const positions = ['Before insertion', 'After insertion'];
+---
+<figure class="shift-proof">
+  <fieldset>
+    <legend>Compare layout before and after async content</legend>
+    <label class="switch"><input type="checkbox" /> Reserve space for the notice</label>
+    <div class="prints">
+      {positions.map((title, i) => <div class:list={['print', {'after': i === 1}]}>
+        <h3>{title}</h3>
+        <div class="viewport" aria-label={title}>
+          <div class="mast">Results</div>
+          <div class="notice">{i === 0 ? 'Reserved space' : 'Status banner'}</div>
+          <div class="panel">
+            <span>Results panel</span><b>24 results</b>
+            <span class="action">Apply filter</span>
+          </div>
+          <div class="floor"></div>
+        </div>
+      </div>)}
+    </div>
+    <div class="ledger" aria-live="polite">
+      <p class="unreserved"><b>0.12</b><span>Shift score<br/>0.60 affected × 0.20 moved</span></p>
+      <p class="reserved"><b>0.00</b><span>Shift score<br/>The panel stays in place.</span></p>
+    </div>
+  </fieldset>
+  <figcaption>Each square shows a 400 × 400 px screen. The full-width panel is 160 px tall. An 80 px banner arrives without recent input.</figcaption>
+</figure>
+<style>
+  .shift-proof { margin:0; padding:clamp(.9rem,2vw,1.6rem); background:var(--sheet); border:2px solid var(--ink); box-shadow:4px 5px var(--line); border-radius:6px; }
+  fieldset { padding:0; margin:0; border:0; min-width:0; }
+  legend { font:700 clamp(1.4rem,2.6vw,2rem) var(--marker); }
+  .switch { display:flex; align-items:center; gap:.55rem; width:fit-content; min-height:44px; font-weight:650; cursor:pointer; }
+  .switch input { width:1.1rem; height:1.1rem; accent-color:var(--blue); }
+  .prints { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); justify-content:center; gap:clamp(.6rem,3.4vw,2.5rem); max-width:49rem; margin: .55rem auto 0; }
+  .print { min-width:0; }
+  h3 { margin:0 0 .35rem; color:var(--ink-2); font:400 clamp(1rem,1.7vw,1.4rem)/1.2 var(--hand); }
+  .viewport { position:relative; overflow:hidden; aspect-ratio:1; container-type:inline-size; border:2px solid #263e43; background:#dce4d4; color:#284244; box-shadow:2px 3px 0 var(--line); }
+  .mast,.notice,.panel,.floor { position:absolute; inset-inline:0; }
+  .mast { display:flex; align-items:center; top:0; height:20%; background:#243f44; color:#fff0c9; padding-left:6%; font:italic 800 clamp(.94rem,9cqw,2.3rem)/1 var(--font-body); letter-spacing:-.05em; }
+  .notice { top:20%; height:20%; display:grid; place-items:center; background:#f2ba85; color:#563a2e; border-bottom:1px dashed; font:650 clamp(.8rem,4.8cqw,1.1rem) var(--font-body); }
+  .print:not(.after) .notice { background:transparent; opacity:0; }
+  .panel { display:flex; flex-direction:column; align-items:start; justify-content:center; top:20%; height:40%; padding:0 6%; background:#f9e5b9; border-bottom:2px dashed #96775e; }
+  .panel>span:first-child { font:600 clamp(.72rem,3.5cqw,.9rem)/1.1 var(--font-code); }
+  .panel b { margin:.12em 0; font:700 clamp(1rem,7.2cqw,2rem)/1.2 var(--marker); }
+  .action { color:#fff0c9; background:#35484b; padding:.3em .6em; border-radius:3px; font:650 clamp(.75rem,4cqw,1rem)/1.1 var(--font-body); }
+  .after .panel, fieldset:has(input:checked) .panel { transform:translateY(50%); }
+  fieldset:has(input:checked) .notice { opacity:1; }
+  .floor { inset-block:83% 0; background:repeating-linear-gradient(0deg,transparent 0 6px,#415f5d29 6px 7px); }
+  .ledger { margin:1rem 0 .8rem; border-block:1px dashed var(--line); padding:.5rem 0; }
+  .ledger p { display:flex; align-items:center; justify-content:center; gap:.8rem; }
+  .ledger b { font:800 clamp(2rem,4vw,3.2rem)/1 var(--font-body); letter-spacing:-.055em; }
+  .ledger span { font-size:.95rem; line-height:1.4; }
+  .ledger .reserved, fieldset:has(input:checked) .unreserved { display:none; }
+  fieldset:has(input:checked) .reserved { display:flex; }
+  figcaption { font-size:.96rem; line-height:1.45; color:var(--ink-2); }
+  @media (prefers-reduced-motion:no-preference){.panel,.notice { transition:transform .5s var(--ease-ink),opacity .35s ease; }}
+  @media(max-width:31rem){.prints { grid-template-columns:minmax(0,19rem); } }
+</style>
