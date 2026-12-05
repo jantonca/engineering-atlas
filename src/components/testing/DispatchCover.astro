@@ -1,0 +1,23 @@
+<figure class="contract">
+  <figcaption>One consumer, two responses</figcaption>
+  <div class="request"><b>Export client</b><code>POST /exports</code><span>expects a job ID</span></div>
+  <div class="branches">
+    <section><h3>Mock response</h3><code>202 · jobId</code><p>Client starts polling.</p></section>
+    <section><h3>Provider candidate</h3><code>202 · id</code><p>Client cannot build the polling URL.</p></section>
+  </div>
+  <p class="caption">The component suite passes against its fixture. Provider verification exposes the missing field before deployment.</p>
+</figure>
+<style>
+  .contract { margin:0; padding:clamp(.85rem,2vw,1.45rem); color:#edf6ef; background:#203b42; border-radius:.4rem; box-shadow:3px 4px var(--line); }
+  figcaption { font:700 clamp(1.12rem,1.65vw,1.4rem)/1.25 var(--font-body); }
+  .request { display:flex; gap:.35rem .8rem; align-items:baseline; flex-wrap:wrap; padding:.65rem .75rem; margin-top:.85rem; border:1px solid #92ada9; border-radius:3px; }
+  .request span { color:#cfdfdc; font-size:.94rem; }
+  .branches { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+  section { position:relative; margin-top:1rem; padding-top:.5rem; border-top:3px solid #9ac7b5; }
+  section::before { content:'↓'; position:absolute; bottom:100%; left:.5rem; line-height:1; }
+  section+section { border-color:#efa981; }
+  h3 { font:600 .95rem/1.3 var(--font-body); }
+  code { font-size:.97rem; color:#f5ddb1; }
+  p { font-size:.95rem; line-height:1.4; }.caption { margin-top:.75rem; padding-top:.65rem; border-top:1px solid #6a8788; }
+  @media(prefers-reduced-motion:no-preference){ section { animation:appear .4s var(--ease-ink) backwards; } section+section { animation-delay:.2s; } @keyframes appear { from { opacity:.25; transform:translateY(-4px); } } }
+</style>

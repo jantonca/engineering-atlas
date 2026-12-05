@@ -1,0 +1,111 @@
+---
+layout: ../layouts/Guide.astro
+title: Testing and quality
+description: Choose test boundaries, verify provider compatibility, isolate shared fixtures and define a release gate.
+lede: Every component test passes. The deployed client still cannot poll its export job. Which test would have exposed the incompatible response before rollout?
+number: '07'
+cover: { art: dispatch }
+nav:
+  - { id: map, label: Map }
+  - { id: boundary, n: '1', label: Test levels }
+  - { id: proof, n: '2', label: Layout }
+  - { id: isolation, n: '3', label: Flaky tests }
+  - { id: release, n: '4', label: Release }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import Chapter from '../components/Chapter.astro';
+import SceneIndex from '../components/SceneIndex.astro';
+import TestRoute from '../components/testing/TestRoute.astro';
+import LabelProof from '../components/testing/LabelProof.astro';
+import IsolationRun from '../components/testing/IsolationRun.astro';
+import ReleaseManifest from '../components/testing/ReleaseManifest.astro';
+import Review from '../components/Review.astro';
+import { Content as Tools } from '../lessons/testing/tools.md';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import questions from '../lessons/testing/quiz.json';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">Design a test strategy</h2>
+  <SceneIndex label="Testing design review topics" stops={[
+    ['boundary','Test boundaries','Which dependency must be real?'],
+    ['proof','Rendered output','Can a passing DOM check miss a blocked action?'],
+    ['isolation','Test isolation','Which state survives a fresh browser?'],
+    ['release','Release evidence','Which failure justifies a hold?'],
+  ]} />
+</section>
+
+<Chapter id="boundary" n="1" topic="Test levels" question="Which guarantee survives when you replace the provider with a mock?" title="Draw the boundary around the failure.">
+  <Fragment slot="answer">An export starts with a request, returns a job ID and finishes asynchronously. Choose a test level. Inspect which code executes, which response is controlled and what the assertion can prove.</Fragment>
+  <TestRoute />
+  <Fragment slot="after">
+    ### Choose the cheapest test that can detect the fault
+
+    **Unit and component tests** cover state transitions and user actions. Test stale, failed and completed states without waiting for an export. A component test can exercise keyboard activation and the pending state. Its fake callback says little about the request the HTTP client actually sends.
+
+    **Integration and contract tests** answer different questions. A network double lets the real HTTP client handle timeouts and errors on demand. A consumer contract records the method, path and response fields the client uses. Verify it against the candidate provider and the consumer versions still deployed. A contract built solely from the latest clients can miss a rolling-deployment failure. [How Pact verifies an interaction](https://docs.pact.io/getting_started/how_pact_works)
+
+    **End to end**, submit a small export and inspect the final artifact. A valid response schema cannot establish that the service persisted the right data. Keep this workflow narrow. Cover permutations closer to the code, where a failure points to a smaller boundary. If you have no provider verification, inspect a sandbox response and state which production guarantees are still untested.
+  </Fragment>
+</Chapter>
+
+<Chapter id="proof" n="2" topic="Layout and access" question="Both builds expose a button named Retry. Why can mobile users activate only one?" title="Compare semantics, pixels and input.">
+  <Fragment slot="answer">Both builds have the same DOM state. Compare their layout at the bottom of a narrow viewport. Which assertion would detect the regression?</Fragment>
+  <LabelProof />
+  <Fragment slot="after">
+    ### What evidence do you need?
+
+    A role-and-name query establishes that the control exists in the accessibility tree. A screenshot captures the overlap at a chosen viewport. An unforced browser click checks whether the intended control can receive pointer input. Assert the resulting request or state transition too. For keyboard coverage, navigate with Tab, activate the control and inspect the focus destination after recovery. [Playwright actionability](https://playwright.dev/docs/actionability) · [Guide 08 on keyboard focus](/accessibility/#focus)
+
+    Match browser, fonts, viewport, data and animation state before comparing pixels. Inspect the diff before updating a baseline. Add targeted device coverage for failures involving the virtual keyboard or a dynamic viewport. A clean accessibility scan leaves focus order and task completion to a keyboard and assistive-technology check. [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots) · [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing)
+  </Fragment>
+</Chapter>
+
+<Chapter id="isolation" n="3" topic="Flaky tests" question="A test passes in isolation and on retry. Why does it fail in CI?" title="Separate browser state from server state.">
+  <Fragment slot="answer">Two tests start in fresh browser contexts. One cancels a job. The other reads a pending job. Change their order, then give each its own server record.</Fragment>
+  <IsolationRun />
+  <Fragment slot="after">
+    ### Isolate the cause before increasing the timeout
+
+    Capture the first failed trace, worker index, request IDs, order and fixture seed. Check whether the server returned the wrong state or the UI asserted too soon. Replay the failing order. A browser context isolates cookies and local storage. Parallel workers can still mutate the same database row, queue or account.
+
+    Give each test unique resources and bounded cleanup. Wait for the observable completion condition if the service is asynchronous. A fixed sleep adds latency to every passing run and still races under load. Re-run both orders and the parallel suite. If quarantining a flaky test, identify the uncovered risk, assign an owner and keep another release check for that risk. [Playwright test isolation](https://playwright.dev/docs/browser-contexts)
+  </Fragment>
+</Chapter>
+
+<Chapter id="release" n="4" topic="Release evidence" question="The API is compatible and the desktop workflow passes. What would still block the release?" title="Tie each gate to a supported task.">
+  <Fragment slot="answer">Export recovery is required on desktop and mobile. Read the evidence before deciding whether the candidate can roll out.</Fragment>
+  <ReleaseManifest />
+  <Fragment slot="after">
+    ### Decide what would clear the gate
+
+    A failure that prevents a required recovery action on a supported device blocks this release. A reviewed visual change with equivalent behaviour can pass. An unavailable provider sandbox leaves compatibility unknown. Seek equivalent contract evidence or contain the rollout until the affected path is verified.
+
+    An AI-generated test may copy the implementation’s assumptions. Give the test an independent assertion from the requirement. Run it on the known-bad build, then the fixed build. In this case a query for Retry passes on both. A real pointer action followed by an assertion on the new job distinguishes them. [Vitest on AI-written tests](https://vitest.dev/guide/learn/writing-tests-with-ai) · [Guide 02 on reviewing AI changes](/ai-assisted-engineering/)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="What does a passing test establish?">
+  <ol class="rv-summary">
+    <li>Define the failure first. Keep the code that can cause it inside the test boundary.</li>
+    <li>Verify the provider against the consumers still in use. Check side effects in a workflow test.</li>
+    <li>Match rendered evidence to the input mode. A screenshot alone cannot establish keyboard recovery.</li>
+    <li>Preserve the first failure. Separate test-owned server data from browser isolation.</li>
+  </ol>
+  <h3>Terms to distinguish</h3>
+  <div class="rv-terms">
+    <div><dl><dt>Test double</dt><dd>A substitute for a dependency. A stub supplies a response. A mock can also verify calls.</dd></dl></div>
+    <div><dl><dt>Fixture</dt><dd>The starting state a test owns. Shared mutable fixtures can introduce order dependence.</dd></dl></div>
+    <div><dl><dt>Release gate</dt><dd>A required result tied to a failure the team cannot accept in production.</dd></dl></div>
+  </div>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="testing-and-quality">
+  <Fragment slot="title">Would your tests catch it?</Fragment>
+  <Fragment slot="intro">Answer out loud, then choose what you would do in each case.</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Tool documentation and survey results are linked beside the claims. Checked 3 December 2026. The API responses, test runs and release evidence are illustrative.</Fragment>
+</Quiz>

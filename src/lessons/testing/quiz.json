@@ -1,0 +1,30 @@
+[
+  {
+    "n":"1","href":"#boundary","question":"How do you prevent a provider deployment from breaking clients that still run the previous bundle?",
+    "points":["Capture the request and response fields the deployed clients rely on.","Verify consumer contracts against the provider candidate, including overlapping versions."],
+    "scenario":"The new HTTP client reads id. A previously deployed client reads jobId. Both component suites pass against their own fixtures. Which release check would expose an incompatible provider?",
+    "options":["Run the component suite with the new client fixture on every supported browser.","Verify the candidate provider against both consumer contracts before rollout.","Verify only the new consumer once its bundle reaches the CDN."],
+    "correct":1,"why":"During rollout both client contracts are in use. A passing new consumer does not cover the older bundle.","myth":"An up-to-date mock can erase evidence of a breaking response change.","answer":"Keep the provider backward compatible across the deployment window or use versioned endpoints. Verify each required version. Exercise the workflow separately to confirm the file is actually produced."
+  },
+  {
+    "n":"2","href":"#proof","question":"What can the browser prove that a DOM query cannot?",
+    "points":["Inspect geometry at the affected viewport and state.","Exercise the recovery control with the input mode that failed."],
+    "scenario":"The accessibility tree includes Retry, but a fixed footer overlaps its hit target on mobile. Which regression check covers the reported failure?",
+    "options":["At the affected width, activate Retry with a normal pointer action and assert a new job starts.","Call the click handler directly after finding Retry by role.","Take a screenshot of the default success state."],
+    "correct":0,"why":"The browser checks hit-testing and the test observes the real effect in the failed state.","myth":"A control can have a valid accessible name while another element intercepts input.","answer":"Render the failed state, scroll to the bottom and exercise the normal pointer path. Keep a screenshot for the geometry and a keyboard check for focus and activation."
+  },
+  {
+    "n":"3","href":"#isolation","question":"Which kinds of state survive a fresh browser context?",
+    "points":["Distinguish browser storage from the database, queues and external services.","Preserve the failing order and test with unique backend records."],
+    "scenario":"Two workers have isolated browser contexts and use the same pending job. The first cancels it. The second sometimes reads a cancelled job. Which change addresses the cause?",
+    "options":["Reset cookies and storage between workers.","Wait for a stable network before the second read.","Seed separate pending jobs per test and repeat both orders."],
+    "correct":2,"why":"The resource that changes lives on the server. Isolating its identity removes cross-test mutation.","myth":"A passing retry can simply mean the read occurred before the cancellation.","answer":"Use request traces to confirm both workers referenced the same job. Give each test its own job and run the suite in both orders and in parallel."
+  },
+  {
+    "n":"4","href":"#release","question":"What evidence would let you release when a dependency is unavailable in CI?",
+    "points":["Name the missing guarantee and affected consumer versions.","Identify equivalent evidence or a rollout that excludes the affected path."],
+    "scenario":"The provider sandbox is unavailable. A new decoder changes the status field used for polling. Mocks pass. The team has a release gate for compatibility. What next?",
+    "options":["Record the unavailable test as passed because the endpoint returned errors yesterday.","Verify the deployed contract with equivalent evidence or hold the exposed change until compatibility is established.","Increase retries and approve the release if CI times out again."],
+    "correct":1,"why":"An unavailable environment gives no result for the compatibility gate. The decision needs evidence scoped to the changed boundary.","myth":"A green mock proves the decoder can read the fixture the team supplied.","answer":"Check versioned provider verification and the consumer contract for the release in question. If that cannot establish compatibility, isolate the change behind a disabled path or hold the release. Restore full workflow coverage before enabling it."
+  }
+]
