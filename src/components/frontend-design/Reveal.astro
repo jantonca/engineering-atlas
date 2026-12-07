@@ -7,7 +7,7 @@ interface Props {
   length?: string;
 }
 
-const { text, marks = {}, length = '200vh' } = Astro.props;
+const { text, marks = {}, length = '160vh' } = Astro.props;
 const words = text.split(/\s+/).map((word) => ({ word, mark: marks[word.toLowerCase().replace(/[^\p{L}]/gu, '')] }));
 ---
 <div class="track reveal" style={`--length:${length}`} data-reveal>

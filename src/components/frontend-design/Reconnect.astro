@@ -5,7 +5,7 @@ const outage = { start: 5, end: 65 };
 const span = 76;
 const clockAt = (t: number) => `12:${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
 ---
-<figure class="track reconnect" style="--length:420vh" data-reconnect data-span={span} data-start={outage.start} data-end={outage.end} aria-labelledby="reconnect-caption">
+<figure class="track reconnect" style="--length:320vh" data-reconnect data-span={span} data-start={outage.start} data-end={outage.end} aria-labelledby="reconnect-caption">
   <div class="stage">
     <div class="head">
       <p class="clock" aria-hidden="true" data-clock>{clockAt(span)}</p>
