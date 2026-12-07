@@ -10,10 +10,10 @@ const cases = [
 ---
 <section class="failures" data-failures aria-labelledby="failures-title" data-rise>
   <div class="copy">
-    <h3 id="failures-title">Give each slot its own failure.</h3>
-    <p>Break one service. The rest of the page should keep working.</p>
+    <h3 id="failures-title">What still works when one service fails?</h3>
+    <p>Break one service and watch the page.</p>
     <div class="segmented" role="group" aria-label="Service condition">
-      {cases.map((c, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-case={c.id}>{c.label}</button>)}
+      {cases.map((c, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-case={c.id} data-price={c.price} data-stock={c.stock}>{c.label}</button>)}
     </div>
     <div class="decision" aria-live="polite">
       {cases.map((c, i) => <div data-decision={c.id} hidden={i !== 0}><p class="d-title">{c.title}</p><p>{c.text}</p></div>)}
@@ -25,11 +25,6 @@ const cases = [
 </section>
 
 <script>
-  const cases: Record<string, { price: string; stock: string }> = {
-    healthy: { price: 'ready', stock: 'ready' },
-    price: { price: 'slow', stock: 'ready' },
-    stock: { price: 'ready', stock: 'down' },
-  };
   for (const root of document.querySelectorAll<HTMLElement>('[data-failures]')) {
     const mini = root.querySelector<HTMLElement>('[data-mini]')!;
     const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-case]')];
@@ -39,7 +34,8 @@ const cases = [
         const id = button.dataset.case!;
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
         decisions.forEach((d) => (d.hidden = d.dataset.decision !== id));
-        Object.assign(mini.dataset, cases[id]);
+        mini.dataset.price = button.dataset.price!;
+        mini.dataset.stock = button.dataset.stock!;
       });
     }
   }

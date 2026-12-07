@@ -9,7 +9,7 @@ const modes = [
 <section class="lost" id="lost-reply" data-lost aria-labelledby="lost-title" data-rise>
   <header>
     <h3 id="lost-title">A timeout is not a failure.</h3>
-    <p>Ana’s order is saved, but the reply never reaches her phone. What happens when the page tries again?</p>
+    <p>Plenty of lamps are left. Ana’s order is saved, but the reply never reaches her phone. What happens when the page tries again?</p>
     <div class="controls">
       <div class="segmented" role="group" aria-label="Retry behaviour">
         {modes.map((m, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-mode={m.id}>{m.label}</button>)}
@@ -38,7 +38,7 @@ const modes = [
 
   for (const root of document.querySelectorAll<HTMLElement>('[data-lost]')) {
     const seq = root.querySelector<HTMLElement>('[data-seq]')!;
-    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('button[data-mode]')];
     const replay = root.querySelector<HTMLButtonElement>('[data-replay]')!;
     let timer = 0;
 

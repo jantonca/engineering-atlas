@@ -11,7 +11,13 @@ const next = nextGuide(frontmatter.number);
 <Base title={frontmatter.title} description={frontmatter.description} look="studio">
   <script is:inline>
     // Scroll scenes are opt-in: without this class every track is ordinary flow.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    // The class hides content until a scene reveals it, so if the scene code
+    // has not arrived after a few seconds, drop it and show everything.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const root = document.documentElement;
+      root.classList.add('motion');
+      setTimeout(() => { if (!root.dataset.scenes) root.classList.remove('motion'); }, 4000);
+    }
   </script>
   <LocalNav title={frontmatter.title} items={frontmatter.nav ?? []} excludeFromSearch />
   <main id="content" tabindex="-1" class="lesson" data-pagefind-body>

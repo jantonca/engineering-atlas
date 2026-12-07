@@ -3,6 +3,9 @@
 // and renders from that number alone. Scrolling back always shows a consistent
 // state, and a reader who prefers reduced motion gets the finished state.
 
+// Tell the layout's fallback timer that the scene code arrived (see Lesson.astro).
+document.documentElement.dataset.scenes = 'ready';
+
 export const motion = () => document.documentElement.classList.contains('motion');
 
 export const clamp = (v: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));

@@ -21,6 +21,7 @@ import Reveal from '../components/frontend-design/Reveal.astro';
 import Figures from '../components/frontend-design/Figures.astro';
 import Say from '../components/frontend-design/Say.astro';
 import Predict from '../components/frontend-design/Predict.astro';
+import CacheLeak from '../components/frontend-design/CacheLeak.astro';
 import PageLayers from '../components/frontend-design/PageLayers.astro';
 import StreamTrace from '../components/frontend-design/StreamTrace.astro';
 import SlotFailures from '../components/frontend-design/SlotFailures.astro';
@@ -51,7 +52,7 @@ import Drill from '../components/frontend-design/Drill.astro';
   { value: 0, label: 'lamps sold twice. This rule cannot bend.', kind: 'good' },
 ]} />
 
-Reads outnumber writes a hundred to one. That ratio shapes the design more than any framework does. Answer the four questions, then work in this order:
+Answer the four questions, then work in this order:
 
 <ol class="steps" aria-label="Order of an interview answer">
   <li>Requirements</li>
@@ -62,7 +63,7 @@ Reads outnumber writes a hundred to one. That ratio shapes the design more than 
   <li>Release</li>
 </ol>
 
-<Say>“Before I pick a stack, I want to know who reads this page, who writes to it, how stale each part can be, and what the page should do when one service fails.”</Say>
+<Say>“This page is read a hundred times for every order. So I would cache what everyone shares, and let only the server decide each order.”</Say>
 
 {/* ---------- 2 · Caching ---------- */}
 
@@ -72,6 +73,8 @@ Reads outnumber writes a hundred to one. That ratio shapes the design more than 
   { label: 'The Spanish price', why: 'The cache does not know about markets. It returns the copy it stored.' },
   { label: 'The US price', right: true, why: 'The key is only the path, so everyone gets the first stored copy. Put the market in the key.' },
 ]} />
+
+<CacheLeak />
 
 <PageLayers />
 
@@ -94,7 +97,7 @@ A cookie does not make a response private. Set `Cache-Control` on every response
 
 <StreamTrace />
 
-React Suspense with streaming server rendering, Astro server islands and plain HTTP streaming all work this way. [Guide 04](/rendering-and-app-architecture/) compares them. Three details the animation leaves out:
+React Suspense with streaming server rendering and plain HTTP streaming send the late parts in the same response. Astro server islands reach a similar screen with a separate request for each island. [Guide 04](/rendering-and-app-architecture/) compares them. Three details the animation leaves out:
 
 - Give each slot its final size, so nothing jumps when it fills.
 - Drop a late price for a colour the shopper no longer has selected.
@@ -108,14 +111,14 @@ React Suspense with streaming server rendering, Astro server islands and plain H
 
 <SceneHead id="checkout" n="04" topic="Checkout" title="The server decides. The browser remembers." accent="The browser remembers." />
 
-<Predict id="race" question="One lamp left. Ana and Ben tap Buy at the same moment. The server reads the stock, then saves the order. How many orders?" options={[
-  { label: 'One', why: 'Both reads happen before either write, so both see “1 left”.' },
-  { label: 'Two', right: true, why: 'Both read 1, and both save. Checking and reserving must be one step.' },
+<Predict id="race" question="One lamp left. Ana and Ben tap Buy at the same moment. The server reads the stock, then saves the order. What can happen?" options={[
+  { label: 'One order. Someone is always first.', why: 'Being first is not enough. If both reads finish before either save, both see “1 left”.' },
+  { label: 'Two orders for one lamp', right: true, why: 'Both read 1, and both save. Checking and reserving must be one step.' },
 ]} />
 
 <CheckoutRace />
 
-The stock number on the page is only a hint. The server decides, and it must **check and reserve in one step**: a conditional update like the one above, a transaction, or a service that owns the count. If order and stock live in different services, reserve with an expiry, then confirm or release.
+The stock number on the page is only a hint. The server decides, and it must **check and reserve in one step**: a conditional update like the one above, or a lock on the stock row before the read. A transaction alone does not prevent the race at PostgreSQL’s default isolation level. If order and stock live in different services, reserve with an expiry, then confirm or release.
 
 <LostReply />
 
@@ -151,9 +154,9 @@ An **idempotency key** is an ID the server uses to recognise a retry of the same
 
 <SceneHead id="release" n="06" topic="Release" title="Compare versions, not totals." accent="not totals." />
 
-<Predict id="canary" question="Checkout failures rose from 1.00% to 1.05% while a new version ran on 1% of traffic. Release it to everyone?" options={[
-  { label: 'Yes, it barely moved', why: 'The total mixes 99% old traffic with 1% new. It hides how the new version does.' },
-  { label: 'Not yet', right: true, why: 'Compare the two versions on their own first. The new one may fail far more often.' },
+<Predict id="canary" question="The stop rule: after 1,000 attempts, pause if the new version fails more than twice as often as the old one. A new version runs on 1% of traffic, and checkout failures rise from 1.00% to 1.05%. Release it to everyone?" options={[
+  { label: 'Yes. Failures barely moved.', why: 'The total mixes 99% old traffic with 1% new. It cannot tell you the new version’s rate.' },
+  { label: 'Not yet', right: true, why: 'The rule compares versions, so measure the new one on its own. The scene below does.' },
 ]} />
 
 <CanaryZoom />
@@ -180,7 +183,7 @@ A **canary** sends a small share of real traffic to the new version. Compare it 
 
 <Reconnect />
 
-Store each edit with an ID and the version it was based on, so sending it twice has the same effect as sending it once. “Saved on this device” and “Synced” are different promises. Show the one that is true.
+Give each edit an ID and the version it was based on. The server saves the ID in the same write as the change, so a resent edit is applied only once. The version tells the server whether someone changed the text first. “Saved on this device” and “Synced” are different promises. Show the one that is true.
 
 Pick the live channel by direction:
 
@@ -196,7 +199,7 @@ Each needs a way to resume: an event ID or cursor, or a fresh snapshot after a l
 
 <RefSection id="review" kicker="Summary" title="Seven decisions to defend">
 <ol class="decisions">
-  <li><a href="#questions">Requirements</a><p>Count reads and writes separately. The ratio shapes the design more than the framework.</p></li>
+  <li><a href="#questions">Requirements</a><p>Count reads and writes separately. Cache the reads. Let the server decide each write.</p></li>
   <li><a href="#layers">Caching</a><p>Share what is public. Put the market in the cache key. Keep personal data private.</p></li>
   <li><a href="#streaming">Streaming</a><p>Send what is ready. Give every slot its own loading state and its own failure.</p></li>
   <li><a href="#checkout">Checkout</a><p>The server reserves in one step. The browser keeps one key per attempt.</p></li>
@@ -257,7 +260,7 @@ AI tools can generate a working product page in minutes. That page usually cover
 
 Ask for, or write, the two tests from this guide: two orders for the last lamp at the same moment, and a lost reply retried with the same key. Check the database, not only the screen. [Guide 02 on checking AI output](/ai-assisted-engineering/)
 
-AI is also a useful practice partner. Ask it to act as the interviewer for this guide only, and to change one constraint at a time.
+To practise, ask an AI assistant to act as the interviewer for this guide only, and to change one constraint after each answer.
 
 </RefSection>
 
@@ -282,9 +285,9 @@ Stream the page without the price. Give the price slot a loading state, a timeou
 
 <Drill n="03" question="A shopper was charged twice." constraint="The logs show two orders from one device, 11 seconds apart, with different keys.">
 
-The page created a new key for its retry, probably after a timeout or a reload. Keep one key per attempt in session storage, look the attempt up after a timeout, and make the server return the stored result for a repeated key. Refund the duplicate.
+First find out whether the shopper meant to buy once or twice: compare the baskets, the payment records and the client trace. If it was one attempt, the page made a new key for its retry, for example after a reload. Keep one key per attempt in session storage, look the attempt up after a timeout, and make the server return the stored result for a repeated key. Refund the duplicate.
 
-**What would change your answer:** if the two orders have different baskets, they were two real attempts. Then look at the interface, not at retries.
+**What would change your answer:** different baskets mean two real purchases. Then ask why the interface made a second purchase so easy.
 
 </Drill>
 
