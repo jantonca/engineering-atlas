@@ -9,7 +9,7 @@ The canonical files are in `.agents/skills/`. `.claude/skills/` holds relative s
 | Create a lesson | `/visual-lesson Build the first frontend system design lesson.` | `$visual-lesson Build the first frontend system design lesson.` |
 | Review changes | `/atlas-review Review the current changes. Do not edit.` | `$atlas-review Review the current changes. Do not edit.` |
 
-To move a guide to the guide 01 design, follow [lesson-workflow.md](lesson-workflow.md): Codex builds with `visual-lesson`, and Claude Code audits with `atlas-review`.
+To move a guide to the guide 01 design, follow [lesson-workflow.md](lesson-workflow.md): Codex builds, reviews with `atlas-review` and fixes; Claude Code does a short final check.
 
 The review reports evidence, impact and the smallest useful fix. It does not change source files unless explicitly asked. Browser inspection needs browser tools already available to the agent; unavailable checks must be reported.
 

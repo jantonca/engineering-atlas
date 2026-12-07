@@ -1,75 +1,52 @@
 # Lesson workflow
 
-How the remaining guides move to the design of guide 01. One guide at a time, in study order.
+How the remaining guides move to the design of guide 01, one guide at a time and in study order. Codex does the heavy work: building, reviewing and fixing. Claude Code starts the run and does a short final check, so a second model looks at the result before you do.
 
 | Role | Who | Does |
 |---|---|---|
-| Builder | Codex, `gpt-6.2-astra` at `xhigh` | Writes the guide in its own worktree. Cannot commit: Git is read-only in its sandbox. |
-| Auditor | Claude Code | Runs Codex, commits each round, and reviews it with `atlas-review` and a real browser. Reports findings; does not edit the guide. |
+| Builder | Codex, `gpt-6.2-astra` at `xhigh` | Builds the guide in its own worktree, then fixes the review findings in the same session. |
+| Reviewer | Codex, a fresh session each round | Reviews with `atlas-review` and its own browser. Reports findings and saves screenshots. Does not edit. |
+| Final check | Claude Code | Prepares the prompts, runs the loop, and checks the result briefly before it reaches you. |
 | Owner | You | Accepts the page and approves merges. |
 
-The rules for the page are in [lesson-pattern.md](lesson-pattern.md). The prompts are in [prompts/](prompts/).
+The rules for the page are in [lesson-pattern.md](lesson-pattern.md). The prompts are in [prompts/](prompts/). [scripts/codex-lesson.sh](../scripts/codex-lesson.sh) runs the Codex steps with the right settings.
 
-The base branch is the one that holds the accepted guide 01: `atlas/lesson-01-redesign` until PR #4 merges, then `complete-study-guides`.
+The base branch holds the accepted guide 01: `atlas/lesson-01-redesign` until PR #4 merges, then `complete-study-guides`.
 
 ## 1. Set up
 
 ```sh
 git worktree add /private/tmp/atlas-guide-NN -b atlas/guide-NN-studio <base>
-cd /private/tmp/atlas-guide-NN && pnpm install --frozen-lockfile
+(cd /private/tmp/atlas-guide-NN && pnpm install --frozen-lockfile)
+mkdir -p /private/tmp/atlas-guide-NN-run
 ```
 
-Fill the placeholders in [prompts/build-lesson.md](prompts/build-lesson.md) (`{{NN}}`, `{{TITLE}}`, `{{PAGE}}`, `{{SLUG}}`, `{{FOLDER}}`, `{{PORT}}`) and save the result as `prompt.md` outside the repo.
+Fill the placeholders in [build-lesson.md](prompts/build-lesson.md) and [review-lesson.md](prompts/review-lesson.md), and save them as `prompt.md` and `review-prompt.md` in the run folder. The fix prompt is filled by the script.
 
-## 2. Build
-
-Run from the main checkout:
+## 2. Run the Codex loop
 
 ```sh
-codex exec -C /private/tmp/atlas-guide-NN \
-  -s workspace-write \
-  -c sandbox_workspace_write.network_access=true \
-  -c approval_policy=never \
-  -c model_reasoning_effort=xhigh \
-  -c 'mcp_servers.chrome-devtools.args=["-y","chrome-devtools-mcp@latest","--isolated"]' \
-  -c mcp_servers.chrome-devtools.default_tools_approval_mode=approve \
-  -o build-report.md "$(cat prompt.md)" < /dev/null > build.log 2>&1
+scripts/codex-lesson.sh loop NN
 ```
 
-- Network access lets the dev server open its port and lets the browser reach it.
-- `--isolated` gives Codex its own temporary Chrome profile, with no logins, so it does not collide with the auditor's browser. Only these browser tools are approved without asking; `codex exec` cannot show approval requests.
-- The project's `.codex/config.toml` sets reasoning effort to `high`. The flag raises it to `xhigh` for this run.
-- `approval_policy=never` stops Codex asking for other approvals. It stays inside the sandbox.
-- The header of `build.log` shows the `session id`. Keep it for the fixes.
+The loop builds the guide, then reviews and fixes it until the review says **Ready**, with three fix rounds at most. It commits each build and fix round, because Git is read-only inside the Codex sandbox. It stops any dev server Codex leaves running, and it stops with an error if the reviewer changed files. The steps also run one at a time: `build`, `review` and `fix`.
 
-After the run, stop any dev server Codex left running (the sandbox cannot always stop it), then commit the round:
+Settings, all in the script:
 
-```sh
-lsof -ti tcp:<port> -sTCP:LISTEN | xargs kill
-git -C /private/tmp/atlas-guide-NN add -A
-git -C /private/tmp/atlas-guide-NN commit -m "Rebuild guide NN in the guide 01 design"
-```
+- `sandbox_mode=workspace-write` with network access, so the dev server can open its port.
+- `approval_policy=never`, because `codex exec` cannot show approval requests. Only the Chrome tools are approved without asking, and they use a temporary profile with no logins.
+- `model_reasoning_effort=xhigh`. The project's `.codex/config.toml` sets `high`, so the script overrides it.
 
-## 3. Audit
+## 3. Final check
 
-In Claude Code:
+Claude Code reads `review.md` and the build and fix reports, and looks at the screenshots in `shots/`. Then it checks what a second model adds most:
 
-```text
-/atlas-review Review atlas/guide-NN-studio against <base>. Use docs/lesson-pattern.md as the standard. Do not edit.
-```
+- the fairness of each prediction
+- the most important factual claims
+- whether the guide is visual and fun, with its own main picture
 
-The audit also measures the prose between scenes and the page length, and completes every prediction and game in the browser.
+Findings go back through `scripts/codex-lesson.sh fix NN` and `review NN`.
 
-## 4. Fix
+## 4. Accept
 
-Send the findings back to the same Codex session, with the same options as step 2:
-
-```sh
-codex exec resume <session id> "$(cat fix-prompt.md)" < /dev/null >> build.log 2>&1
-```
-
-Use [prompts/fix-lesson.md](prompts/fix-lesson.md) for `fix-prompt.md`. Stop the dev server and commit the round as in step 2. The auditor then checks only the fixes. Repeat until the audit says **Ready**.
-
-## 5. Accept
-
-Open the page and study one decision as a learner would. If it is good, push the branch and open a PR into the base branch. Then remove the worktree and stop any dev servers.
+Open the page and study one decision as a learner would. If it is good, push the branch and open a PR into the base branch. Then remove the worktree.
