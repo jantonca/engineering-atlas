@@ -9,7 +9,7 @@ Use the `atlas-review` skill, with `docs/lesson-pattern.md` as the standard. The
 3. **Browser.** Start the dev server with `pnpm exec astro dev --port {{PORT}} --host 127.0.0.1`. Open `/{{SLUG}}/` at 1440×900 and 390×844, in light and dark themes. Scroll every scene, answer every prediction and play every game. Repeat with reduced motion. Use the keyboard on every control. Check for console errors and horizontal overflow. Stop the server when you finish.
 4. **Limits.** Measure the words of prose between the scenes and the page height in screens at 1440×900.
 5. **Known mistakes.** Go through "Mistakes already found" in `docs/lesson-pattern.md`.
-6. **Design.** Is the guide visual and fun to study, at the level of guide 01? Does it have its own hero and main picture, not a copy of guide 01's?
+6. **Design.** Does it feel like the same course as guide 01? Every decision needs a sticky scroll scene with beats, in the studio style; a static card in its place is a **Must fix**. Is it fun to study? Does it have its own hero and pictures, not copies of guide 01's?
 
 Save JPEG screenshots at 1440×900 in the dark theme: the hero as `{{SHOTS}}/01-hero.jpg`, then each scene at its most telling moment as `02-<topic>.jpg`, `03-<topic>.jpg` and so on. Add a phone screenshot only where something breaks.
 

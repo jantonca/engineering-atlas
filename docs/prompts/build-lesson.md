@@ -14,13 +14,14 @@ The reader is a senior frontend engineer refreshing for an interview. Studying t
 ## Build
 
 1. Choose five to seven decisions that an interviewer would probe for this topic. Start from the plan's common questions.
-2. For each decision, choose the visual that teaches it best: a scroll scene, a timeline, a comparison or a game. Give this guide its own hero and its own main picture. Do not reuse guide 01's lamp shop, its scenes or its layout of two side-by-side panels.
-3. Write each prediction from a real misconception. Give every answer its reason. Do not mark an answer wrong if it can happen.
-4. Build the hero and the first decision first. Check them in the browser at both sizes before you build the rest.
-5. Use the shared parts in `src/components/lesson/`. Put this guide's scenes in `src/components/{{FOLDER}}/`. Change a shared part only when this guide needs it, keep guide 01 working, and explain the change in your report.
-6. Check every tool, version and status claim against a primary source with web search. Write the date checked. Mark anything you could not verify. The current tool list may be out of date.
-7. Remove the guide's old components and files only after checking that nothing else imports them. Shared components such as `Chapter`, `Quiz` and `Review` may still be used by other guides.
-8. Keep the study index and the guide's entry in it working.
+2. Give each decision a sticky scroll scene, like every decision in guide 01: the stage stays on screen while the reader scrolls, and the picture changes step by step with `scrollScene` and `beats`. Open the first decision with `Reveal` and `Figures`, as guide 01 does. Add at least one game where the reader acts; a game follows a scroll scene and never replaces it.
+3. The reader should feel they are in the same course as guide 01: the same motion, the same visual style, a different story. Give this guide its own hero and its own pictures. Do not create a separate visual style, and do not reuse guide 01's lamp shop, its scenes or its layout of two side-by-side panels.
+4. Write each prediction from a real misconception. Give every answer its reason. Do not mark an answer wrong if it can happen.
+5. Build the hero and the first decision first. Compare them with guide 01 in the browser: if they do not feel like the same course, fix that before you go on. Check them in the browser at both sizes before you build the rest.
+6. Use the shared parts in `src/components/lesson/`. Put this guide's scenes in `src/components/{{FOLDER}}/`. Change a shared part only when this guide needs it, keep guide 01 working, and explain the change in your report.
+7. Check every tool, version and status claim against a primary source with web search. Write the date checked. Mark anything you could not verify. The current tool list may be out of date.
+8. Remove the guide's old components and files only after checking that nothing else imports them. Shared components such as `Chapter`, `Quiz` and `Review` may still be used by other guides.
+9. Keep the study index and the guide's entry in it working.
 
 ## Check
 

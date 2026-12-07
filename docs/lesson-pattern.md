@@ -1,16 +1,16 @@
 # Lesson pattern
 
-Guide 01, [Frontend system design](../src/pages/frontend-system-design.mdx), is the reference for every guide. Copy its rhythm and its rules. Do not copy its scenes or its story: each guide needs its own main picture.
+Guide 01, [Frontend system design](../src/pages/frontend-system-design.mdx), is the reference for every guide. Every guide has the same experience: the same scroll scenes, motion and visual style. What changes is the story, the hero and the pictures. Do not copy guide 01's scenes or its lamp shop.
 
 The reader is a senior engineer refreshing for an interview. The guide should be visual and fun to study. Pictures carry the explanation; text adds only what a picture cannot show.
 
 ## Page order
 
-1. **Hero.** One takeaway sentence and one concept visual for the whole guide.
+1. **Hero.** One takeaway sentence and one animated concept visual for the whole guide. The first decision opens with `Reveal` (words that light up) and `Figures` (numbers that count up).
 2. **Five to seven decisions.** Each decision follows the same rhythm:
    - `SceneHead`: number, topic and a title that states the decision.
    - `Predict`: a realistic question asked before the scene. Each answer has its reason. A wrong answer is a common misconception, and no answer is marked wrong if it can happen.
-   - **One scene that answers it.** A scroll scene, or a game the reader controls.
+   - **One scroll scene that answers it.** A sticky stage that changes as the reader scrolls, built with `.track`, `.stage`, `scrollScene` and `beats`, like every decision in guide 01. A game the reader controls can follow it. A game or a static card never replaces the scroll scene.
    - **Notes.** Only what the scene cannot show: a gotcha, a definition, a "Check it" line and links. Short paragraphs or a short list.
    - `Say`: one sentence to say in an interview. It adds a decision or a reason; it does not repeat the scene.
 3. **Reference sections** (`RefSection`): a summary with one line per decision, key terms, a trade-offs table, current tools (`Tools`), what AI has changed, test yourself (`Drill`) and sources.
@@ -21,7 +21,9 @@ This order covers the eight parts of the guide template in [plan.md](plan.md).
 
 - About 1,100 words of prose between the scenes. Reference sections are extra.
 - A scroll scene is at most `--length:320vh`. The page is at most about 35 screens at 1440×900.
+- Every decision has a scroll scene. Static cards alone are not enough.
 - At least one game where the reader acts: chooses, breaks or sends something. Watching is not enough.
+- No separate visual style for a guide. Use the studio tokens and `studio.css`, and keep scene styles inside each scene.
 - One idea, one visual. When prose restates a scene, cut the prose.
 
 ## Shared parts
