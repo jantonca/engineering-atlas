@@ -97,7 +97,7 @@ import SceneIndex from '../components/SceneIndex.astro';
 
     Store a confirmed base and a list of pending operations. The UI shows the base with those operations applied. If work must survive reload, persist the operation ID, target, expected revision and change together in an outbox. Recheck identity and permission at delivery.
 
-    A timeout leaves the outcome unknown. Retry the same operation ID. The service must atomically record the committed result with the idempotency key so a lost reply cannot cause a second write. A 412 is different. Remove that operation, load the current record and reapply independent pending changes. Preserve any draft needing a decision. Restoring the whole v18 snapshot would erase B’s assignment and later local work. [Optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) · [Guide 01 on an offline editor](/frontend-system-design/#transfer)
+    A timeout leaves the outcome unknown. Retry the same operation ID. The service must atomically record the committed result with the idempotency key so a lost reply cannot cause a second write. A 412 is different. Remove that operation, load the current record and reapply independent pending changes. Preserve any draft needing a decision. Restoring the whole v18 snapshot would erase B’s assignment and later local work. [Optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) · [Guide 01 on an offline editor](/frontend-system-design/#reconnect)
   </Fragment>
 </Chapter>
 

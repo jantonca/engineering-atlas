@@ -1,0 +1,146 @@
+---
+// Scene 4b: the order is saved but the reply is lost. The retry either
+// reuses the attempt's key or invents a new one.
+const modes = [
+  { id: 'same', label: 'Retry with the same key' },
+  { id: 'new', label: 'Retry with a new key' },
+];
+---
+<section class="lost" id="lost-reply" data-lost aria-labelledby="lost-title" data-rise>
+  <header>
+    <h3 id="lost-title">A timeout is not a failure.</h3>
+    <p>Plenty of lamps are left. Ana’s order is saved, but the reply never reaches her phone. What happens when the page tries again?</p>
+    <div class="controls">
+      <div class="segmented" role="group" aria-label="Retry behaviour">
+        {modes.map((m, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-mode={m.id}>{m.label}</button>)}
+      </div>
+      <button type="button" class="pill-button" data-replay>Replay</button>
+    </div>
+  </header>
+
+  <div class="seq" data-seq data-mode="same">
+    <div class="ends" aria-hidden="true"><span>Ana’s browser</span><span>Order service</span></div>
+    <ol class="rows">
+      <li class="msg right" data-at="1"><span class="arrow"></span><code>POST /orders · key <b class="key-a">7f3a</b></code></li>
+      <li class="note server" data-at="2">Saves order <b>#1041</b> and charges the card</li>
+      <li class="msg left lost-msg" data-at="3"><span class="arrow"></span><code>201 Created · #1041</code><span class="cut">Connection lost</span></li>
+      <li class="note browser" data-at="4">No reply after 10 s. Shows “Checking your order…”</li>
+      <li class="msg right" data-at="5"><span class="arrow"></span><code>POST /orders · key <b class="if-same key-a">7f3a</b><b class="if-new key-b">c91e</b></code></li>
+      <li class="note server" data-at="6"><span class="if-same">Key seen before. Returns order <b>#1041</b> again</span><span class="if-new">New key, new order. Saves <b>#1042</b> and charges again</span></li>
+      <li class="msg left" data-at="7"><span class="arrow"></span><code>201 Created · <span class="if-same">#1041</span><span class="if-new">#1042</span></code></li>
+      <li class="result" data-at="8"><span class="if-same good">One order, one charge.</span><span class="if-new bad">Two orders, two charges.</span></li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { motion } from '../../scripts/scenes';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-lost]')) {
+    const seq = root.querySelector<HTMLElement>('[data-seq]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('button[data-mode]')];
+    const replay = root.querySelector<HTMLButtonElement>('[data-replay]')!;
+    let timer = 0;
+
+    const rows = [...seq.querySelectorAll<HTMLElement>('[data-at]')];
+    const show = (step: number) => rows.forEach((row) => row.classList.toggle('is-on', Number(row.dataset.at) <= step));
+
+    const play = () => {
+      clearInterval(timer);
+      if (!motion()) return show(9);
+      let step = 0;
+      show(step);
+      timer = window.setInterval(() => {
+        step += 1;
+        show(step);
+        if (step >= 8) clearInterval(timer);
+      }, 650);
+    };
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        seq.dataset.mode = button.dataset.mode!;
+        play();
+      });
+    }
+    replay.addEventListener('click', play);
+
+    // Play once when the diagram first comes into view.
+    show(motion() ? 0 : 9);
+    if (motion()) {
+      const io = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { io.disconnect(); play(); } }, { threshold: 0.5 });
+      io.observe(seq);
+    }
+  }
+</script>
+
+<style>
+  .lost {
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: clamp(4rem, 10vh, 7rem) auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: 2rem;
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--line);
+    scroll-margin-top: calc(var(--localnav-h) + 1rem);
+  }
+
+  h3 { color: var(--ink); font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700; font-variation-settings: 'wdth' 90; letter-spacing: -.035em; line-height: 1.05; }
+  header > p { max-width: 36rem; margin-top: .75rem; color: var(--ink-2); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+
+  .seq { margin-top: clamp(1.5rem, 4vw, 2.5rem); }
+  .ends { display: flex; justify-content: space-between; padding-bottom: .6rem; border-bottom: 1px solid var(--line); color: var(--ink); font: 600 .8125rem/1 var(--font-code); }
+
+  .rows {
+    position: relative;
+    display: grid;
+    gap: .35rem;
+    margin: 0;
+    padding: .9rem 0 0;
+    list-style: none;
+  }
+  /* The two lifelines of a sequence diagram. */
+  .rows::before, .rows::after { content: ''; position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .rows::before { left: .5rem; }
+  .rows::after { right: .5rem; }
+
+  .rows > li { min-height: 2.1rem; display: flex; align-items: center; transition: opacity .35s, translate .35s var(--ease-out); }
+
+  .msg { position: relative; justify-content: center; }
+  .msg code { position: relative; z-index: 1; padding: .2rem .55rem; background: var(--sheet); color: var(--ink); font-size: .78rem; box-shadow: inset 0 0 0 1px var(--line); }
+  .arrow { position: absolute; left: .5rem; right: .5rem; top: 50%; height: 1px; background: var(--ink-2); }
+  .arrow::after { content: ''; position: absolute; top: -4px; width: 0; height: 0; border-block: 4.5px solid transparent; }
+  .right .arrow::after { right: 0; border-left: 8px solid var(--ink-2); }
+  .left .arrow::after { left: 0; border-right: 8px solid var(--ink-2); }
+
+  .lost-msg .arrow { left: 50%; background: repeating-linear-gradient(90deg, var(--bad) 0 6px, transparent 6px 10px); }
+  .lost-msg .arrow::after { display: none; }
+  .lost-msg code { position: absolute; left: 75%; translate: -50% 0; color: var(--ink-3); text-decoration: line-through; white-space: nowrap; }
+  .cut { position: absolute; right: calc(50% + .6rem); top: 50%; translate: 0 -50%; color: var(--bad); font: 600 .75rem/1 var(--font-code); white-space: nowrap; }
+  .cut::before { content: '✕ '; }
+
+  /* Notes stay block layout: flex would drop the spaces around inline <b>. */
+  .rows > .note { display: block; padding: .45rem 1.5rem; color: var(--ink-2); font-size: .875rem; line-height: 1.35; }
+  .note.server { text-align: end; }
+  .note b { color: var(--ink); }
+
+  .result { justify-content: center; padding-top: .6rem; font: 650 1.25rem/1.3 var(--font-display); letter-spacing: -.02em; }
+  .result .good { color: var(--good); }
+  .result .bad { color: var(--bad); }
+  .result .good::before { content: '✓ '; }
+  .result .bad::before { content: '✕ '; }
+
+  .key-a { color: var(--read); font-weight: 700; }
+  .key-b { color: var(--write); font-weight: 700; }
+  [data-mode='same'] .if-new, [data-mode='new'] .if-same { display: none; }
+
+  :global(:root.motion) .rows > li:not(.is-on) { opacity: 0; translate: 0 .35rem; }
+
+  @media (max-width: 40rem) {
+    .msg code { font-size: .68rem; }
+    .lost-msg code { left: auto; right: .25rem; translate: none; }
+    .rows > .note { padding-inline: 1rem; font-size: .8rem; }
+  }
+</style>

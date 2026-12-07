@@ -1,0 +1,50 @@
+---
+// A reference section after the scenes: key terms, trade-offs, tools and so on.
+interface Props { id: string; title: string; kicker?: string }
+const { id, title, kicker } = Astro.props;
+---
+<section class="ref" id={id} aria-labelledby={`${id}-title`}>
+  <div class="ref-head" data-rise>
+    {kicker && <p class="eyebrow">{kicker}</p>}
+    <h2 id={`${id}-title`}>{title}</h2>
+  </div>
+  <div class="ref-body"><slot /></div>
+</section>
+
+<style>
+  .ref {
+    display: grid;
+    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: 0 auto;
+    padding-block: clamp(3rem, 8vh, 5rem);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: var(--localnav-h);
+  }
+
+  .ref-head { align-self: start; position: sticky; top: calc(var(--localnav-h) + 1.5rem); }
+  h2 { margin-top: .75rem; color: var(--ink); font-size: clamp(1.75rem, 2.6vw, 2.4rem); font-weight: 700; font-variation-settings: 'wdth' 90; letter-spacing: -.035em; line-height: 1.05; }
+
+  .ref-body { min-width: 0; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.6; }
+  .ref-body > :global(* + *) { margin-top: 1rem; }
+  .ref-body > :global(h3) { margin-top: 2rem; color: var(--ink); font-size: 1.125rem; font-weight: 650; }
+  .ref-body :global(strong) { color: var(--ink); font-weight: 620; }
+  /* Markdown lists only: component lists such as Tools set their own layout. */
+  .ref-body > :global(ul:not([class])) { padding-inline-start: 1.2rem; }
+  .ref-body > :global(ul:not([class]) > li + li) { margin-top: .4rem; }
+
+  .ref-body :global(table) { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+  .ref-body :global(th) { padding: 0 1rem .6rem 0; border-bottom: 1px solid var(--line); color: var(--ink-3); font: 500 .75rem/1.3 var(--font-code); letter-spacing: .06em; text-align: start; text-transform: uppercase; }
+  .ref-body :global(td) { padding: .85rem 1rem .85rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ref-body :global(td:first-child) { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 56rem) {
+    .ref { grid-template-columns: minmax(0, 1fr); }
+    .ref-head { position: static; }
+    .ref-body :global(table), .ref-body :global(thead), .ref-body :global(tbody), .ref-body :global(tr), .ref-body :global(td) { display: block; }
+    .ref-body :global(thead) { display: none; }
+    .ref-body :global(tr) { padding: .9rem 0; border-bottom: 1px solid var(--line); }
+    .ref-body :global(td) { padding: .15rem 0; border: 0; }
+  }
+</style>

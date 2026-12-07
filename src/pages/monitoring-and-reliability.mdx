@@ -67,7 +67,7 @@ import '../lessons/monitoring/scenes.css';
   <Fragment slot="answer">The metric shows how many people missed out. Pick one affected attempt. Read the browser events and service trace in time order.</Fragment>
   <OrderFilm />
   <Fragment slot="after">
-    A **trace** links timed operations, called **spans**, across a request. A structured error log can name the failing view and release. Join it to the trace with an ID. Here, the error occurred after the server committed. Retrying the purchase could charge the buyer twice. Retrieve the existing order instead. [Trace concepts](https://opentelemetry.io/docs/concepts/signals/traces/) · [Guide 01 on checkout writes](/frontend-system-design/#checkout-check)
+    A **trace** links timed operations, called **spans**, across a request. A structured error log can name the failing view and release. Join it to the trace with an ID. Here, the error occurred after the server committed. Retrying the purchase could charge the buyer twice. Retrieve the existing order instead. [Trace concepts](https://opentelemetry.io/docs/concepts/signals/traces/) · [Guide 01 on checkout retries](/frontend-system-design/#lost-reply)
 
     Keep the counts used for the SLO complete. Sample detailed traces to limit cost. A handful of examples can explain a failure, but they cannot tell you how common it is unless you know how they were selected.
   </Fragment>

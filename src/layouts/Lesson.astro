@@ -1,0 +1,69 @@
+---
+import Base from './Base.astro';
+import LocalNav from '../components/LocalNav.astro';
+import { nextGuide } from '../data/guides';
+import '../styles/studio.css';
+
+const { frontmatter } = Astro.props;
+const next = nextGuide(frontmatter.number);
+---
+
+<Base title={frontmatter.title} description={frontmatter.description} look="studio">
+  <script is:inline>
+    // Scroll scenes are opt-in: without this class every track is ordinary flow.
+    // The class hides content until a scene reveals it, so if the scene code
+    // has not arrived after a few seconds, drop it and show everything.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const root = document.documentElement;
+      root.classList.add('motion');
+      setTimeout(() => { if (!root.dataset.scenes) root.classList.remove('motion'); }, 4000);
+    }
+  </script>
+  <LocalNav title={frontmatter.title} items={frontmatter.nav ?? []} excludeFromSearch />
+  <main id="content" tabindex="-1" class="lesson" data-pagefind-body>
+    <slot />
+  </main>
+  {next?.href && (
+    <footer class="lesson-end">
+      <p class="eyebrow">Next in the study order</p>
+      <a href={next.href}><span>{next.number}</span> {next.title}</a>
+    </footer>
+  )}
+</Base>
+
+<script>
+  import { rise } from '../scripts/scenes';
+  rise();
+</script>
+
+<style>
+  .lesson-end {
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: 0 auto;
+    padding: clamp(4rem, 10vw, 8rem) 0 clamp(3rem, 8vw, 6rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .lesson-end .eyebrow { display: flex; }
+
+  .lesson-end a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .5em;
+    margin-top: 1rem;
+    color: var(--ink);
+    font: 650 clamp(2rem, 5vw, 4rem)/1.02 var(--font-display);
+    font-variation-settings: 'wdth' 92;
+    letter-spacing: -.035em;
+    text-decoration: none;
+  }
+
+  .lesson-end a span {
+    color: var(--ink-3);
+    font-family: var(--font-code);
+    font-size: .45em;
+    letter-spacing: 0;
+  }
+
+  .lesson-end a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
+</style>
