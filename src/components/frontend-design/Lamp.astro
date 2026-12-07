@@ -1,0 +1,38 @@
+---
+// The product in every scene: a ring lamp, drawn so it needs no image file.
+// Callers size a wrapper element; the lamp fills it.
+---
+<div class="lamp" aria-hidden="true">
+  <svg viewBox="0 0 120 120">
+    <circle class="ring" cx="60" cy="50" r="27" />
+    <path class="stem" d="M60 77v26" />
+    <ellipse class="base" cx="60" cy="105" rx="19" ry="3.6" />
+  </svg>
+</div>
+
+<style>
+  .lamp {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    border-radius: inherit;
+    background:
+      radial-gradient(42% 46% at 50% 42%, #ffcf7a66, transparent 70%),
+      linear-gradient(160deg, #2a2420, #15110e);
+  }
+
+  /* Absolute inset gives the SVG a definite box in any wrapper shape; the
+     viewBox then scales the lamp to fit and centres it. */
+  svg { position: absolute; inset: 6% 0; width: 100%; height: 88%; overflow: visible; }
+
+  .ring {
+    fill: none;
+    stroke: #fff1d2;
+    stroke-width: 6.5;
+    filter: drop-shadow(0 0 6px #ffc76a) drop-shadow(0 0 16px #ffb54a99);
+  }
+
+  .stem { stroke: #8d8378; stroke-width: 2.4; stroke-linecap: round; }
+  .base { fill: #6f665d; }
+</style>

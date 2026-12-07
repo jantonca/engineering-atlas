@@ -1,0 +1,193 @@
+---
+// Scene 2: one product page pulled apart into four layers. Each layer has its
+// own audience and therefore its own cache rule.
+import Lamp from './Lamp.astro';
+
+const layers = [
+  { id: 'personal', name: 'Personal', who: 'One shopper', rule: 'Cache-Control: private, no-store', note: 'Loaded by the browser after sign-in. Never stored in a shared cache.' },
+  { id: 'live', name: 'Live', who: 'Changes every second', rule: 'Cache-Control: max-age=5', note: 'Fetched on its own. A few seconds old is fine here; checkout checks again.' },
+  { id: 'market', name: 'Market', who: 'One country', rule: 'Cache key: path + market', note: 'Shared by every shopper in the US. A Spanish shopper gets another copy.' },
+  { id: 'public', name: 'Public', who: 'Everyone', rule: 'Cache-Control: public, s-maxage=300', note: 'One copy at the edge serves thousands. Purge it at once on a recall.' },
+] as const;
+const shapes = { personal: 'private', live: 'live', market: 'write', public: 'read' } as const;
+---
+<figure class="track layers" style="--length:440vh" data-layers aria-labelledby="layers-caption">
+  <div class="stage">
+    <div class="layout">
+      <div class="device" aria-hidden="true">
+        <div class="stack" data-stack>
+          <div class="plane public" style="--i:0">
+            <span class="logo">halo<i>.</i></span>
+            <div class="photo"><Lamp /></div>
+            <p class="name">Halo desk lamp</p>
+            <p class="desc">Warm light. Aluminium body.</p>
+            <span class="buy">Buy</span>
+          </div>
+          <div class="plane market" style="--i:1">
+            <p class="price">$84.00 <small>Ships in the US</small></p>
+          </div>
+          <div class="plane live" style="--i:2">
+            <p class="stock"><i></i>40 left</p>
+          </div>
+          <div class="plane personal" style="--i:3">
+            <p class="me"><i>A</i>Hi, Ana · Bag 1</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="side">
+        <ol class="beats" data-beats>
+          <li>This looks like <b>one page</b>.</li>
+          <li>It is <b>four layers</b>, each with a different audience.</li>
+          <li><b>Public:</b> the same for everyone. The edge can serve one copy to thousands of people.</li>
+          <li><b>Market:</b> the same for one country. The market must be part of the cache key.</li>
+          <li><b>Live:</b> stock changes every second. Load it on its own, with a short lifetime.</li>
+          <li><b>Personal:</b> one shopper. It must never land in a shared cache.</li>
+          <li>Four audiences, <b>four cache rules</b>.</li>
+        </ol>
+        <ul class="legend">
+          {layers.map((l) => (
+            <li data-layer={l.id}>
+              <p class="lg-name"><span class:list={['shape', shapes[l.id]]}></span>{l.name}<span class="lg-who">{l.who}</span></p>
+              <code>{l.rule}</code>
+              <p class="lg-note">{l.note}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <figcaption id="layers-caption" class="visually-hidden">
+      A product page separated into four stacked layers. Public: photo, name and description, cached at the edge for everyone.
+      Market: the US price, shared per country. Live: the stock count, loaded separately for a few seconds.
+      Personal: the shopper's name and bag, never stored in a shared cache.
+    </figcaption>
+  </div>
+</figure>
+
+<script>
+  import { scrollScene, part, easeInOut, beats } from '../../scripts/scenes';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-layers]')) {
+    const stack = root.querySelector<HTMLElement>('[data-stack]')!;
+    const legend = [...root.querySelectorAll<HTMLElement>('[data-layer]')];
+    const beat = beats(root.querySelector('[data-beats]'), [0, 0.14, 0.4, 0.53, 0.66, 0.79, 0.92]);
+    const focusAt: [number, string][] = [[0.4, 'public'], [0.53, 'market'], [0.66, 'live'], [0.79, 'personal'], [0.92, 'all']];
+
+    scrollScene(root, (p) => {
+      stack.style.setProperty('--tilt', String(easeInOut(part(p, 0.12, 0.38))));
+      let focus = p < 0.38 ? 'none' : 'all';
+      for (const [at, id] of focusAt) if (p >= at) focus = id;
+      root.dataset.focus = focus;
+      legend.forEach((item) => item.classList.toggle('is-on', focus === 'all' || item.dataset.layer === focus));
+      beat(p);
+    });
+  }
+</script>
+
+<style>
+  .layers { margin: 0; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(1.5rem, 4vw, 4rem);
+    height: 100%;
+  }
+
+  /* ---- The page and its layers ---- */
+  .device {
+    display: grid;
+    place-items: center;
+    perspective: 2200px;
+    min-height: 30rem;
+  }
+
+  .stack {
+    --tilt: 1;
+    --w: 18.5rem;
+    position: relative;
+    width: var(--w);
+    aspect-ratio: 5 / 7;
+    transform-style: preserve-3d;
+    transform: translateY(calc(var(--tilt) * 4rem)) rotateX(calc(var(--tilt) * 56deg)) rotateZ(calc(var(--tilt) * -34deg));
+  }
+
+  .plane {
+    position: absolute;
+    inset: 0;
+    border-radius: 1.4rem;
+    transform: translateZ(calc(var(--i) * var(--tilt) * 5.5rem));
+    transition: opacity .5s var(--ease-out), box-shadow .5s var(--ease-out);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) calc(var(--tilt) * 70%), transparent);
+    background: color-mix(in srgb, var(--tone) calc(var(--tilt) * 7%), transparent);
+  }
+
+  .plane.public {
+    --tone: var(--read);
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--read) calc(var(--tilt) * 70%), var(--line)), 0 30px 60px -30px #0008;
+  }
+  .plane.market { --tone: var(--write); }
+  .plane.live { --tone: var(--live); }
+  .plane.personal { --tone: var(--private); }
+
+  [data-focus='public'] .plane:not(.public),
+  [data-focus='market'] .plane:not(.market),
+  [data-focus='live'] .plane:not(.live),
+  [data-focus='personal'] .plane:not(.personal) { opacity: .2; }
+
+  .plane > * { position: absolute; margin: 0; }
+
+  .logo { top: 1.1rem; left: 1.2rem; color: var(--ink); font: 700 .95rem/1 var(--font-display); letter-spacing: -.03em; }
+  .logo i { color: var(--write); font-style: normal; }
+  .photo { top: 3.2rem; left: .9rem; right: .9rem; height: 44%; overflow: hidden; border-radius: .9rem; }
+  .name { top: 66%; left: 1.2rem; color: var(--ink); font: 650 1.05rem/1.2 var(--font-display); letter-spacing: -.02em; }
+  .desc { top: calc(66% + 1.6rem); left: 1.2rem; color: var(--ink-3); font-size: .78rem; }
+  .buy {
+    bottom: 1rem; left: 1rem; right: 1rem;
+    padding: .65rem; border-radius: 999px;
+    background: var(--ink); color: var(--paper);
+    font: 600 .85rem/1 var(--font-body); text-align: center;
+  }
+  .price { top: calc(66% + 3.3rem); left: 1.2rem; color: var(--ink); font: 650 1.05rem/1 var(--font-display); }
+  .price small { color: var(--ink-3); font: 400 .7rem var(--font-body); margin-inline-start: .3rem; }
+  .stock { top: calc(66% + 3.3rem); right: 1.2rem; display: flex; align-items: center; gap: .35rem; color: var(--live); font: 600 .75rem/1 var(--font-code); }
+  .stock i { width: .45rem; height: .45rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 25%, transparent); }
+  .me { top: .9rem; right: 1rem; display: flex; align-items: center; gap: .4rem; color: var(--ink-2); font: 500 .72rem/1 var(--font-body); }
+  .me i { display: grid; place-items: center; width: 1.35rem; height: 1.35rem; border-radius: 50%; background: var(--private); color: var(--paper); font: 700 .65rem/1 var(--font-body); font-style: normal; }
+
+  /* ---- Captions and legend ---- */
+  .side { display: grid; gap: 2rem; align-content: center; }
+
+  .beats > li { font-size: clamp(1.15rem, .8vw + .9rem, 1.5rem); }
+
+  .legend { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+  .legend li { padding: .85rem 0; border-bottom: 1px solid var(--line); transition: opacity .4s var(--ease-out); }
+  :global(:root.motion) .legend li:not(.is-on) { opacity: .32; }
+
+  .lg-name { display: flex; align-items: center; gap: .55rem; color: var(--ink); font: 650 1rem/1.3 var(--font-display); }
+  .lg-who { margin-inline-start: auto; color: var(--ink-3); font: 400 .8125rem/1.3 var(--font-body); }
+  .legend code { display: inline-block; margin-top: .35rem; padding: 0; background: none; color: var(--ink-2); font-size: .78rem; }
+  .lg-note { margin-top: .25rem; color: var(--ink-3); font-size: .875rem; line-height: 1.45; }
+
+  @media (max-width: 56rem) {
+    .layout { grid-template-columns: minmax(0, 1fr); align-content: center; gap: .75rem; }
+    .device { min-height: 0; height: 40svh; }
+    .stack { --w: 12.5rem; transform: translateY(calc(var(--tilt) * 2.4rem)) rotateX(calc(var(--tilt) * 56deg)) rotateZ(calc(var(--tilt) * -34deg)); }
+    .plane { transform: translateZ(calc(var(--i) * var(--tilt) * 3.6rem)); }
+    .side { gap: .75rem; }
+    .lg-note { display: none; }
+    .legend li { padding: .45rem 0; }
+    .legend code { font-size: .7rem; margin-top: .15rem; }
+    .photo { top: 2.4rem; }
+    .name { font-size: .85rem; } .desc { font-size: .62rem; top: calc(66% + 1.25rem); }
+    .price, .stock { top: calc(66% + 2.5rem); font-size: .8rem; }
+    .price small { display: none; }
+    .buy { padding: .45rem; font-size: .7rem; bottom: .7rem; }
+    .me { font-size: .6rem; }
+  }
+
+  /* Without motion the finished, exploded state needs no captions to explain each step. */
+  :global(:root:not(.motion)) .layers .device { min-height: 34rem; }
+</style>

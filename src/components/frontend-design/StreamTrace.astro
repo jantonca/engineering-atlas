@@ -1,0 +1,147 @@
+---
+// Scene 3: three parallel reads. One page waits for all of them; the other
+// sends what is ready and streams the rest into reserved slots.
+import MiniPage from './MiniPage.astro';
+
+const reads = [
+  { id: 'catalog', name: 'Catalog', end: 150, kind: 'read' },
+  { id: 'stock', name: 'Stock', end: 300, kind: 'live' },
+  { id: 'price', name: 'Price', end: 900, kind: 'write' },
+];
+const span = 900;
+---
+<figure class="track stream" style="--length:380vh" data-stream data-span={span} aria-labelledby="stream-caption">
+  <div class="stage">
+    <div class="top">
+      <p class="clock" aria-hidden="true"><span data-clock>{span}</span><small>ms</small></p>
+      <ol class="beats" data-beats>
+        <li>At 0 ms the server asks <b>three services at once</b>.</li>
+        <li><b>150 ms:</b> the catalog answers. The streaming page can send the photo and description now.</li>
+        <li><b>300 ms:</b> stock arrives and fills the slot that was waiting for it.</li>
+        <li>The price is still on its way. The streaming page shows a placeholder; the other page shows nothing.</li>
+        <li><b>900 ms:</b> the price arrives. Only now can the waiting page send anything.</li>
+        <li>Both pages finish at 900 ms. The streaming page shows content <b>six times sooner</b>.</li>
+      </ol>
+    </div>
+
+    <div class="waterfall" aria-hidden="true">
+      {reads.map(({ id, name, end, kind }) => (
+        <div class="read" style={`--end:${end / span}`} data-read={id} data-end={end}>
+          <span class="r-name"><span class:list={['shape', kind]}></span>{name}</span>
+          <span class="lane"><span class="fill"></span></span>
+          <span class="r-time">{end} ms</span>
+        </div>
+      ))}
+      <span class="playhead" data-playhead></span>
+    </div>
+
+    <div class="pages">
+      <div class="page">
+        <MiniPage label="Waiting page" />
+        <p class="verdict"><b>Wait for all three</b><span class="slow" data-first="900">First content at 900 ms</span></p>
+      </div>
+      <div class="page">
+        <MiniPage label="Streaming page" />
+        <p class="verdict"><b>Send what is ready</b><span data-first="150">First content at 150 ms</span></p>
+      </div>
+    </div>
+    <figcaption id="stream-caption" class="mono-note">Server time only. Network and drawing time are left out.</figcaption>
+  </div>
+</figure>
+
+<script>
+  import { scrollScene, part, beats } from '../../scripts/scenes';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-stream]')) {
+    const span = Number(root.dataset.span);
+    const clock = root.querySelector<HTMLElement>('[data-clock]')!;
+    const reads = [...root.querySelectorAll<HTMLElement>('[data-read]')];
+    const [waiting, streaming] = [...root.querySelectorAll<HTMLElement>('[data-mini]')];
+    const firsts = [...root.querySelectorAll<HTMLElement>('[data-first]')];
+    const end = (id: string) => Number(reads.find((r) => r.dataset.read === id)!.dataset.end);
+    // Scroll progress at server time t, so each beat appears when the clock reaches its event.
+    const at = (t: number) => 0.04 + (t / span) * 0.84;
+    const beat = beats(root.querySelector('[data-beats]'), [0, at(end('catalog')), at(end('stock')), at(450), at(span), 0.93]);
+
+    scrollScene(root, (p) => {
+      // Map scroll to server time; the first beat holds at 0 ms.
+      const t = Math.round(span * part(p, 0.04, 0.88));
+      clock.textContent = String(t);
+      root.style.setProperty('--t', String(t / span));
+      for (const r of reads) r.classList.toggle('is-done', t >= Number(r.dataset.end));
+
+      const all = t >= span;
+      waiting.dataset.shell = all ? 'on' : 'off';
+      waiting.dataset.price = all ? 'ready' : 'pending';
+      waiting.dataset.stock = all ? 'ready' : 'pending';
+      streaming.dataset.shell = t >= end('catalog') ? 'on' : 'off';
+      streaming.dataset.stock = t >= end('stock') ? 'ready' : 'pending';
+      streaming.dataset.price = t >= end('price') ? 'ready' : 'pending';
+      firsts.forEach((f) => f.classList.toggle('is-on', t >= Number(f.dataset.first)));
+      beat(p);
+    });
+  }
+</script>
+
+<style>
+  .stream { margin: 0; }
+
+  .stage { gap: clamp(1rem, 2.5vh, 1.75rem); }
+
+  .top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(1rem, 4vw, 3rem); }
+
+  .clock {
+    min-width: 4ch;
+    color: var(--ink);
+    font: 700 clamp(3rem, 7vw, 6rem)/1 var(--font-display);
+    font-variation-settings: 'wdth' 78;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.04em;
+  }
+  .clock small { margin-inline-start: .2rem; color: var(--ink-3); font: 500 .9rem var(--font-code); letter-spacing: 0; }
+
+  .waterfall { position: relative; display: grid; gap: .55rem; }
+  .read { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 4.5rem; align-items: center; gap: .9rem; }
+  .r-name { display: flex; align-items: center; gap: .5rem; color: var(--ink); font: 600 .875rem/1 var(--font-body); }
+  .r-time { color: var(--ink-3); font: 500 .8rem/1 var(--font-code); text-align: end; transition: color .3s; }
+  .read.is-done .r-time { color: var(--ink); }
+  .lane { position: relative; height: .5rem; border-radius: 999px; background: var(--faint); }
+  .fill {
+    position: absolute; inset: 0 auto 0 0;
+    width: calc(min(var(--t, 1), var(--end)) * 100%);
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--tone) 45%, transparent);
+  }
+  .read.is-done .fill { background: var(--tone); }
+  [data-read='catalog'] { --tone: var(--read); }
+  [data-read='stock'] { --tone: var(--live); }
+  [data-read='price'] { --tone: var(--write); }
+
+  .playhead {
+    position: absolute; top: -.4rem; bottom: -.4rem;
+    left: calc(6.5rem + .9rem + (100% - 6.5rem - 4.5rem - 1.8rem) * var(--t, 1));
+    width: 1px; background: var(--ink-2);
+  }
+
+  .pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1rem, 3vw, 2.5rem); max-width: 46rem; }
+  .verdict { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .75rem; margin-top: .7rem; font-size: .875rem; }
+  .verdict b { color: var(--ink); font-weight: 600; }
+  .verdict span { color: var(--ink-3); font-family: var(--font-code); font-size: .78rem; transition: color .3s; }
+  .verdict span.is-on { color: var(--good); }
+  /* Arrival is marked on both; only the faster page earns the success colour. */
+  .verdict span.slow.is-on { color: var(--ink); }
+
+  @media (min-width: 64rem) {
+    .stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 4rem; align-content: center; }
+    .top { grid-column: 1; grid-template-columns: 1fr; align-self: end; }
+    .waterfall { grid-column: 1; align-self: start; }
+    .pages { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+    figcaption { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 40rem) {
+    .read { grid-template-columns: 4.75rem minmax(0, 1fr) 3.6rem; gap: .5rem; }
+    .playhead { left: calc(4.75rem + .5rem + (100% - 4.75rem - 3.6rem - 1rem) * var(--t, 1)); }
+    .verdict b { font-size: .8rem; }
+  }
+</style>

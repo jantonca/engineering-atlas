@@ -1,0 +1,166 @@
+---
+// Scene 6: the overall failure rate hides a bad canary. Zoom into the one
+// dot that ran the new version and compare like with like.
+const cols = 25, rows = 40, gap = 8;
+
+// A fixed, repeatable spread of failures so every build draws the same picture.
+function picks(count: number, seed: number) {
+  const chosen = new Set<number>();
+  let s = seed;
+  while (chosen.size < count) {
+    s = (s * 1664525 + 1013904223) % 4294967296;
+    chosen.add(s % (cols * rows));
+  }
+  return [...chosen].map((i) => ({ x: (i % cols) * gap + gap / 2, y: Math.floor(i / cols) * gap + gap / 2 }));
+}
+
+const panels = [
+  { id: 'old', title: 'Old version', note: 'A sample of 1,000 attempts', fails: picks(10, 7), rate: '1.0%' },
+  { id: 'new', title: 'New version', note: 'All 1,000 attempts', fails: picks(60, 42), rate: '6.0%' },
+];
+const canary = 76;
+---
+<figure class="track canary" style="--length:420vh" data-canary data-phase="compare" aria-labelledby="canary-caption">
+  <div class="stage">
+    <div class="layout">
+      <div class="readout">
+        <p class="eyebrow">Checkout failures today</p>
+        <div class="numbers" aria-hidden="true">
+          <p class="n-overall"><span class="big">1.05%</span><span class="sub">1,050 of 100,000 attempts, both versions</span></p>
+          <p class="n-new"><span class="big bad">6.0%</span><span class="sub">60 of 1,000 attempts on the new version</span></p>
+          <p class="n-compare">
+            <span class="pair"><span class="big">1.0%</span><span class="sub">old</span></span>
+            <span class="pair"><span class="big bad">6.0%</span><span class="sub">new</span></span>
+            <span class="pause">Pause</span>
+          </p>
+        </div>
+        <ol class="beats" data-beats>
+          <li>Yesterday 1.00% of checkouts failed. Today it is <b>1.05%</b>. Release to everyone?</li>
+          <li>Each dot is 1,000 attempts. <b>One dot</b> ran the new checkout: 1% of the traffic.</li>
+          <li>Look inside that dot. <b>60 of its 1,000</b> attempts failed.</li>
+          <li>Compare like with like: <b>6.0% against 1.0%</b>. The new version fails six times as often.</li>
+          <li>The stop rule, agreed before the release: pause above <b>twice</b> the old rate after 1,000 attempts. <b>Pause.</b></li>
+        </ol>
+      </div>
+
+      <div class="visual" aria-hidden="true">
+        <div class="overview" style={`--cx:${(canary % 10) * 10 + 5}%; --cy:${Math.floor(canary / 10) * 10 + 5}%`}>
+          {Array.from({ length: 100 }, (_, i) => <i class:list={{ canaryDot: i === canary }}></i>)}
+        </div>
+        <div class="detail">
+          {panels.map((p) => (
+            <div class:list={['panel', p.id]}>
+              <svg viewBox={`0 0 ${cols * gap} ${rows * gap}`}>
+                <defs>
+                  <pattern id={`cz-${p.id}`} width={gap} height={gap} patternUnits="userSpaceOnUse">
+                    <circle class="dot" cx={gap / 2} cy={gap / 2} r="2" />
+                  </pattern>
+                </defs>
+                <rect class="base" width={cols * gap} height={rows * gap} fill={`url(#cz-${p.id})`} />
+                {p.fails.map(({ x, y }) => <circle class="fail" cx={x} cy={y} r="2.7" />)}
+              </svg>
+              <p><b>{p.title}</b> {p.rate}<br /><span>{p.note}</span></p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    <figcaption id="canary-caption" class="visually-hidden">
+      A grid of 100 dots, each standing for 1,000 checkout attempts. One dot ran the new version. Zoomed in, the new version shows 60 failures in 1,000 attempts, 6 percent,
+      next to a sample of the old version with 10 failures in 1,000, 1 percent. Overall the failure rate only moved from 1.00 to 1.05 percent.
+    </figcaption>
+  </div>
+</figure>
+
+<script>
+  import { scrollScene, part, easeInOut, beats } from '../../scripts/scenes';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-canary]')) {
+    const beat = beats(root.querySelector('[data-beats]'), [0, 0.16, 0.36, 0.6, 0.8]);
+    scrollScene(root, (p) => {
+      root.dataset.phase = p < 0.36 ? 'overall' : p < 0.6 ? 'inside' : 'compare';
+      root.dataset.pick = String(p >= 0.16);
+      root.dataset.stop = String(p >= 0.8);
+      root.style.setProperty('--zoom', String(easeInOut(part(p, 0.3, 0.46))));
+      beat(p);
+    });
+  }
+</script>
+
+<style>
+  .canary { margin: 0; --zoom: 1; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 5vw, 5rem); align-items: center; }
+
+  .readout { display: grid; gap: 1.25rem; }
+  .numbers { display: grid; }
+  .numbers > p { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1.25rem; transition: opacity .45s var(--ease-out); }
+  [data-phase='overall'] .numbers > :not(.n-overall),
+  [data-phase='inside'] .numbers > :not(.n-new),
+  [data-phase='compare'] .numbers > :not(.n-compare) { opacity: 0; }
+
+  .big { display: block; color: var(--ink); font: 700 clamp(3.5rem, 8vw, 7rem)/.9 var(--font-display); font-variation-settings: 'wdth' 80; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+  .big.bad { color: var(--bad); }
+  .sub { color: var(--ink-3); font-size: .9375rem; }
+  .numbers > :is(.n-overall, .n-new) { flex-direction: column; align-items: flex-start; }
+  .pair { display: grid; gap: .3rem; }
+  .pause {
+    align-self: center;
+    padding: .45rem .9rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--bad) 16%, transparent);
+    color: var(--bad);
+    font: 700 .875rem/1 var(--font-body);
+    letter-spacing: .02em;
+    transition: opacity .4s, scale .4s var(--ease-out);
+  }
+  .pause::before { content: '❚❚ '; font-size: .7em; }
+  :global(:root.motion) .canary:not([data-stop='true']) .pause { opacity: 0; scale: .9; }
+
+  .visual { position: relative; aspect-ratio: 1; width: min(100%, 30rem, 62svh); justify-self: center; }
+
+  .overview {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    place-items: center;
+    transform-origin: var(--cx) var(--cy);
+    scale: calc(1 + var(--zoom) * 9);
+    opacity: calc(1 - var(--zoom));
+  }
+  .overview i { width: 42%; aspect-ratio: 1; border-radius: 50%; background: var(--ink-3); opacity: .55; transition: opacity .4s; }
+  .overview i.canaryDot { background: var(--write); opacity: 1; }
+  [data-pick='true'] .overview i:not(.canaryDot) { opacity: .25; }
+  [data-pick='true'] .overview i.canaryDot { box-shadow: 0 0 0 5px color-mix(in srgb, var(--write) 30%, transparent); }
+
+  .detail {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8%;
+    align-items: center;
+    opacity: var(--zoom);
+    scale: calc(.8 + var(--zoom) * .2);
+  }
+  .detail svg { display: block; width: 100%; height: auto; }
+  /* Colour the pattern's circle: a CSS fill on the rect would replace the pattern. */
+  .dot { fill: var(--ink-3); opacity: .45; }
+  .fail { fill: var(--bad); }
+  .panel p { margin-top: .75rem; color: var(--ink); font-size: .9375rem; line-height: 1.35; }
+  .panel p span { color: var(--ink-3); font-size: .8125rem; }
+  .panel.new p b { color: var(--write); }
+  .panel.old { transition: opacity .45s; }
+  [data-phase='inside'] .panel.old { opacity: .2; }
+
+  @media (max-width: 52rem) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .visual { width: min(100%, 19rem, 40svh); }
+    .readout { gap: .6rem; }
+    .big { font-size: clamp(2.75rem, 12vw, 4rem); }
+    .beats > li { font-size: 1rem; }
+    .panel p { font-size: .75rem; margin-top: .35rem; }
+    .panel p span { display: none; }
+  }
+</style>

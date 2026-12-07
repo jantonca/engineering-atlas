@@ -1,0 +1,303 @@
+---
+layout: ../layouts/Lesson.astro
+title: Frontend system design
+number: '01'
+description: Design a product page for a sale. Decide what to cache, what to stream, how checkout decides, how to release and how to recover.
+nav:
+  - { id: questions, n: '1', label: Requirements }
+  - { id: layers, n: '2', label: Caching }
+  - { id: streaming, n: '3', label: Streaming }
+  - { id: checkout, n: '4', label: Checkout }
+  - { id: language, n: '5', label: Language }
+  - { id: release, n: '6', label: Release }
+  - { id: reconnect, n: '7', label: Reconnect }
+  - { id: review, label: Review }
+  - { id: quiz, label: Test yourself }
+---
+
+import Hero from '../components/frontend-design/Hero.astro';
+import SceneHead from '../components/frontend-design/SceneHead.astro';
+import Reveal from '../components/frontend-design/Reveal.astro';
+import Figures from '../components/frontend-design/Figures.astro';
+import Say from '../components/frontend-design/Say.astro';
+import PageLayers from '../components/frontend-design/PageLayers.astro';
+import StreamTrace from '../components/frontend-design/StreamTrace.astro';
+import SlotFailures from '../components/frontend-design/SlotFailures.astro';
+import CheckoutRace from '../components/frontend-design/CheckoutRace.astro';
+import LostReply from '../components/frontend-design/LostReply.astro';
+import LocaleFlip from '../components/frontend-design/LocaleFlip.astro';
+import CanaryZoom from '../components/frontend-design/CanaryZoom.astro';
+import Reconnect from '../components/frontend-design/Reconnect.astro';
+import RefSection from '../components/frontend-design/RefSection.astro';
+import Tools from '../components/frontend-design/Tools.astro';
+import Drill from '../components/frontend-design/Drill.astro';
+
+<Hero />
+
+{/* ---------- 1 · Requirements ---------- */}
+
+<SceneHead id="questions" n="01" topic="Requirements" title="Ask before you pick a framework." accent="Ask" />
+
+<Reveal
+  text="Who reads this page? Who writes to it? How fresh must each part be? What happens when one part fails?"
+  marks={{ reads: 'read', writes: 'write', fresh: 'live', fails: 'bad' }}
+/>
+
+<Figures items={[
+  { value: 10000, label: 'page views a minute when the sale starts', kind: 'read' },
+  { value: 100, label: 'checkout attempts a minute', kind: 'write' },
+  { value: 40, label: 'lamps left in stock' },
+  { value: 0, label: 'lamps sold twice. This rule cannot bend.', kind: 'good' },
+]} />
+
+Reads outnumber writes a hundred to one. That ratio shapes the design more than any framework does. Ten thousand people can share one copy of the page. A hundred orders each need a fresh decision, and two of them must never get the same lamp.
+
+So start an interview with these questions, out loud, before you draw anything. Then work through the design in a fixed order: **requirements, data, API, rendering, failure and release**. Each scene below is one of those steps for the lamp sale. The same steps work for a live dashboard or a shared editor, as the last scene shows.
+
+<Say>“Before I pick a stack, I want to know who reads this page, who writes to it, how stale each part can be, and what the page should do when one service fails.”</Say>
+
+{/* ---------- 2 · Caching ---------- */}
+
+<SceneHead id="layers" n="02" topic="Caching" title="Split the page by who can share it." accent="who can share it." />
+
+<PageLayers />
+
+A product page looks like one thing, but each part has a different audience. The photo and the description are the same for everyone, so the edge can serve one copy to thousands of people. The price is the same for one market. The stock count changes every second. The bag belongs to one person.
+
+The **cache key** is the list of request details that selects a stored copy. If the price depends on the country, the market must be part of the key. Otherwise a shopper in Spain can get the US price.
+
+HTTP does not treat a cookie as a reason to keep a response private. Set `Cache-Control` on every response on purpose, and mark personal responses `private` or `no-store`. Plan the purge too: a recalled lamp cannot wait five minutes for its cached page to expire.
+
+### How to check it
+
+Load the page through the cache as two different signed-in shoppers, from two markets. The second shopper must never see the first one’s bag or the wrong price. [RFC 9111 on storing responses](https://www.rfc-editor.org/rfc/rfc9111.html#section-3) · [Guide 04 on rendering](/rendering-and-app-architecture/)
+
+<Say>“Public content is cached at the edge with a short lifetime and a purge path. The market goes into the cache key. Stock is a separate short-lived request, and anything personal is private.”</Say>
+
+{/* ---------- 3 · Streaming ---------- */}
+
+<SceneHead id="streaming" n="03" topic="Rendering" title="Don’t let the slowest answer hold the page." accent="slowest answer" />
+
+<StreamTrace />
+
+The server asks three services at the same time. The catalog answers in 150 ms, stock in 300 ms and the price in 900 ms. If the server waits for all three, the slowest one sets the time for the whole page, and the shopper looks at a blank screen.
+
+Send what is ready instead. The photo and the description go out at 150 ms. Price and stock stream into slots that already have their size, so nothing jumps when they arrive. The total time does not change. The wait for the first useful content is six times shorter.
+
+React Suspense with streaming server rendering, Astro server islands and plain HTTP streaming all work this way. [Guide 04](/rendering-and-app-architecture/) compares them.
+
+Keep each slot honest. If the shopper picks another colour while the old price is still loading, ignore the late reply: compare its product and variant with the current selection before you show it. Count price timeouts apart from page errors, so a slow pricing service shows up under its own name.
+
+<SlotFailures />
+
+<Say>“I’d stream the catalog first and give price and stock their own slots, each with a loading state, a timeout and a retry. Buy waits for the price, but not for the stock count, because checkout checks stock again anyway.”</Say>
+
+{/* ---------- 4 · Checkout ---------- */}
+
+<SceneHead id="checkout" n="04" topic="Checkout" title="The server decides. The browser remembers." accent="The browser remembers." />
+
+<CheckoutRace />
+
+The stock number on the page is a hint. It was true when the server read it, and it can be false a second later. Two people can see “1 left” at the same time, and both can press Buy.
+
+Only the server can decide who gets the last lamp. It must **check and reserve in one step**: a conditional update like the one above, a transaction, or a service that owns the count. If the order and the stock live in different services, reserve first with an expiry, then confirm the order or release the lamp.
+
+<LostReply />
+
+The browser owns a different problem: **the lost reply**. A timeout does not tell you whether the order failed. The order may already exist. If the page simply sends a new request, the shopper can pay twice.
+
+Give every checkout attempt an **idempotency key**: an ID the server uses to recognise a retry of the same operation. The browser creates it when checkout starts and keeps it until it has a final answer, even across a reload. The server stores the key with the result and returns that result for a repeated key. A changed basket is a new attempt with a new key.
+
+Disabling the button after the first tap helps, but only inside one tab. It does nothing for a lost reply, a reload or a second device.
+
+### How to check it
+
+Start with one lamp and send two orders at the same moment: expect one order and one clear “sold out”. Then drop the reply to a successful order, retry with the same key and count the orders in the database. There must be one. [Stripe on idempotent requests](https://docs.stripe.com/api/idempotent_requests) · [PostgreSQL transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html) · [Guide 07 on test boundaries](/testing-and-quality/)
+
+<Say>“The server enforces the stock rule with a conditional update. The client creates one idempotency key per checkout attempt and reuses it on retry. After a timeout it looks the attempt up instead of offering a fresh Buy button.”</Say>
+
+{/* ---------- 5 · Language ---------- */}
+
+<SceneHead id="language" n="05" topic="Localization" title="Change the language. Keep the market." accent="Keep the market." />
+
+<LocaleFlip />
+
+A shopper in the US switches the page to Arabic. The words, the reading direction and the shapes of the digits change. The market, the currency and the amount do not. **Language is a display choice. Market is a business fact**: it decides price, tax and what can ship. Keep them as two separate values.
+
+Format money with the browser’s `Intl` API and the currency the pricing service sent. Changing the language must never convert the price. Check the result inside right-to-left text, too. In Arabic, `Intl` writes the amount as `١٦٨٫٠٠` followed by `US$`, and the bidirectional text rules then display that symbol as “$US”. This page uses the currency code, `USD`, for Arabic to avoid it.
+
+Translate whole sentences, not pieces. English has two plural forms for counting. Arabic has six, including a separate form for exactly two. ICU message format lets a translator write every form.
+
+Set `lang` and `dir` on the page. Use logical CSS properties such as `margin-inline-start`, so the layout mirrors by itself. Wrap values that keep their own direction, like `HL-040`, in `<bdi>`. If the HTML is cached, both language and market belong in the cache key. Finally, ask a fluent reader to check the result. The tools cannot tell you whether a sentence reads well. [W3C on text direction](https://www.w3.org/International/questions/qa-html-dir) · [CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html)
+
+<Say>“I keep locale and market apart. Locale picks messages, formatting and direction. Market picks price and currency. If both change the HTML, both go into the cache key.”</Say>
+
+{/* ---------- 6 · Release ---------- */}
+
+<SceneHead id="release" n="06" topic="Release" title="Compare versions, not totals." accent="not totals." />
+
+<CanaryZoom />
+
+A **canary** sends a small share of real traffic to a new version and compares it with the old one. Here the new checkout gets 1% of attempts. It fails six times as often, yet the overall rate only moves from 1.00% to 1.05%, because 99% of the traffic still runs the old code. An overall number hides a bad canary.
+
+So compare versions, not totals: the same metric, over the same time window, for the same kind of traffic. Check that the two groups are alike in devices, markets and payment methods before you blame the code. With only a handful of attempts, a rate means little; read each serious failure instead. Agree on the stop rule before the release starts, so nobody argues about it under pressure.
+
+Measure what the shopper cares about: an order created and its confirmation shown. A green HTTP status is not enough.
+
+Rolling back the code does not undo orders that already went through. Send new attempts to the old version, then reconcile the attempts that were in flight. Open tabs keep running the old JavaScript for a while, so keep the API compatible in both directions during the rollout. [Google SRE on canarying](https://sre.google/workbook/canarying-releases/) · [Guide 12 on flags and rollback](/delivery-and-developer-experience/) · [Guide 17 on trusting results](/product-experiments/)
+
+<Say>“I’d release to 1% behind a flag, compare checkout completion by version over the same window, and pause automatically if the canary fails more than twice as often as the baseline after 1,000 attempts.”</Say>
+
+{/* ---------- 7 · Reconnect ---------- */}
+
+<SceneHead id="reconnect" n="07" topic="Recovery" title="Replace reads. Replay writes." accent="Replay writes." />
+
+<Reconnect />
+
+A dashboard only reads. When the connection returns, it can throw away its old numbers and load a fresh snapshot. While it is offline, it must say how old its numbers are, so nobody acts on them as if they were live.
+
+An editor also writes. Its unsent edits exist only on the device, and a fresh snapshot would erase them. Store each edit with an ID and the version it was based on. After reconnecting, check that the user may still write, send the edits, and keep each one until the server confirms it. Sending an edit twice must have the same effect as sending it once.
+
+For live updates, start with polling if a short delay is fine. Use server-sent events for one-way updates, and WebSockets when the browser also sends often. Every connection needs a way to resume: an event ID or cursor, so the server can send what was missed, or a fresh snapshot when too much time has passed.
+
+If people rarely edit the same text at once, saving against a version number with a conflict prompt is enough. Frequent concurrent editing needs a merge model such as operational transformation or a CRDT. Libraries like Yjs and Automerge provide one. [Guide 05](/state-and-real-time-data/) explains them. Whatever you choose, “Saved on this device” and “Synced” are different promises. Show the one that is true. [Server-sent event IDs](https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header)
+
+<Say>“On reconnect, the dashboard replaces its state with a new snapshot and resumes from its cursor. The editor replays its pending edits with their IDs and base versions, and shows Synced only after the server confirms them.”</Say>
+
+{/* ---------- Reference ---------- */}
+
+<RefSection id="review" kicker="Summary" title="Seven decisions to defend">
+<ol class="decisions">
+  <li><a href="#questions">Requirements</a><p>Count reads and writes separately. The ratio shapes the design more than the framework.</p></li>
+  <li><a href="#layers">Caching</a><p>Share what is public. Put the market in the cache key. Keep personal data private.</p></li>
+  <li><a href="#streaming">Streaming</a><p>Send what is ready. Give every slot its own loading state and its own failure.</p></li>
+  <li><a href="#checkout">Checkout</a><p>The server reserves in one step. The browser keeps one key per attempt.</p></li>
+  <li><a href="#language">Language</a><p>Change the words and the direction. Keep the market, the currency and the amount.</p></li>
+  <li><a href="#release">Release</a><p>Compare versions over the same window. Agree on the stop rule first.</p></li>
+  <li><a href="#reconnect">Reconnect</a><p>Replace reads with a fresh snapshot. Replay unsent writes and wait for confirmation.</p></li>
+</ol>
+</RefSection>
+
+<RefSection id="key-terms" kicker="Vocabulary" title="Key terms">
+<dl class="terms">
+  <div><dt>Source of truth</dt><dd>The one system allowed to decide a value. The stock service owns the count; a cached page only reports what it last saw.</dd></div>
+  <div><dt>Critical path</dt><dd>The chain of work that must finish before a result. The price is on the checkout path, not on the path to first content.</dd></div>
+  <div><dt>Cache key</dt><dd>The request details a cache uses to pick a stored copy. Add market and language when either changes the response.</dd></div>
+  <div><dt>Idempotency key</dt><dd>An ID that lets the server recognise a retry of the same operation and return the first result.</dd></div>
+  <div><dt>Locale</dt><dd>Language and formatting preferences, such as <code>ar-EG</code>. It never sets the price.</dd></div>
+  <div><dt>Market</dt><dd>Where the shopper buys: it decides price, currency, tax and shipping.</dd></div>
+  <div><dt>Canary</dt><dd>A small share of real traffic on a new version, compared with the old version on the same metric.</dd></div>
+  <div><dt>Snapshot and cursor</dt><dd>A full copy of the state, plus a position in the stream of changes so the client can resume from it.</dd></div>
+  <div><dt>CRDT</dt><dd>A data type that merges concurrent edits from many devices without a central lock.</dd></div>
+</dl>
+</RefSection>
+
+<RefSection id="trade-offs" kicker="When to choose what" title="Trade-offs">
+
+| Choice | Choose it when | Watch out for |
+|---|---|---|
+| Cache public HTML at the edge | Many people see the same content and you can name a freshness limit. | Keys that mix markets or people. A slow purge on a recall. |
+| Wait for every service on the server | Most services answer fast and people need the price to use the page. | One slow service delays the whole page. |
+| Stream slots as they are ready | People can start reading while some data loads. | Reserve space, give each slot a failure state, and ignore late replies for an old selection. |
+| Poll for live data | A delay of a few seconds is fine and traffic is moderate. | Quiet screens still make requests. |
+| Server-sent events or WebSockets | Updates must arrive within a second. | Connection capacity, reconnects and a resume plan. |
+| Save against a version number | Conflicting edits are rare and people can resolve them. | Frequent conflicts may need automatic merging (OT or CRDT). |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Checked 7 December 2026" title="Current tools">
+
+**Use** says how widely the tool is used. **Maturity** says how stable the feature discussed here is. Both labels are judgement calls from the linked sources, not survey numbers.
+
+<Tools items={[
+  { name: 'Next.js', href: 'https://nextjs.org/docs', use: 'Standard', maturity: 'Stable', role: 'A React framework with server rendering, streaming and caching built in.', instead: 'A mostly static catalog with a few interactive parts can ship less JavaScript with Astro.' },
+  { name: 'React Router', href: 'https://reactrouter.com/home', use: 'Standard', maturity: 'Stable', role: 'In framework mode, each route owns its data loading and its form actions.', instead: 'Another layer already handles data; then plain routing is enough.' },
+  { name: 'TanStack Start', href: 'https://tanstack.com/blog/tanstack-start-1-0', use: 'Growing', maturity: 'Stable', role: 'Type-safe routes and server functions. Version 1.0 became stable on 13 October 2026.', instead: 'A working React Router or Next.js app would gain little from a move.' },
+  { name: 'Astro', href: 'https://docs.astro.build/en/guides/server-islands/', use: 'Growing', maturity: 'Stable', role: 'Static or server HTML with small interactive islands. Server islands load personal parts after the shared page.', instead: 'The whole screen is one live, shared state, as in an editor.' },
+  { name: 'Cloudflare, Vercel, CloudFront', href: 'https://developers.cloudflare.com/cache/how-to/cache-keys/', use: 'Standard', maturity: 'Stable', role: 'CDN and edge platforms: cache public pages close to users and run code where a request needs logic.', instead: 'You only serve static files and already have a CDN.' },
+  { name: 'Intl API', href: 'https://tc39.es/ecma402/', use: 'Standard', maturity: 'Stable', role: 'Formats numbers, money, dates and plural categories for a locale, built into every browser.', instead: 'You need whole translated sentences; add a message format.' },
+  { name: 'ICU MessageFormat with FormatJS or i18next', href: 'https://formatjs.github.io/docs/intl-messageformat/', use: 'Standard', maturity: 'Stable', role: 'Whole translated messages with placeholders and every plural form.', instead: 'A few fixed labels only need a simple dictionary.' },
+  { name: 'Intl.MessageFormat', href: 'https://github.com/tc39/proposal-intl-messageformat', use: 'New', maturity: 'Draft', role: 'A proposed built-in formatter for MessageFormat 2. Still at TC39 Stage 1.', instead: 'Today: use a library. Do not plan around a browser version yet.' },
+  { name: 'Idempotency-Key header', href: 'https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/', use: 'Growing', maturity: 'Draft', role: 'A standard header name for the retry key. Payment APIs such as Stripe already use the pattern.', instead: 'Your API already has a key field; the behaviour matters more than the header name.' },
+]} />
+
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="Generated pages pass the happy path">
+
+AI tools can generate a working product page in minutes. That page usually covers one shopper, a fast API and a mock that accepts every order. Review what it assumes about timing and concurrency.
+
+Ask for, or write, the two tests from this guide: two orders for the last lamp at the same moment, and a lost reply retried with the same key. Check the database, not only the screen. [Guide 02 on checking AI output](/ai-assisted-engineering/)
+
+AI is also a useful practice partner. Ask it to act as the interviewer for this guide only, and to change one constraint at a time.
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend the design out loud">
+<div class="drills">
+
+<Drill n="01" question="Design the frontend for the lamp page." constraint="Members get a personal price.">
+
+The member price is now **personal**. Keep the public page cached and load the member price after sign-in as a private request, or render it in a private server island. Checkout validates the member price on the server; the page only displays it.
+
+**What would change your answer:** if most traffic is signed in, an edge-cached page helps less. Measure the share of signed-in views before you design around the cache.
+
+</Drill>
+
+<Drill n="02" question="The pricing service is slow." constraint="During the sale its 95th percentile is 2.5 s.">
+
+Stream the page without the price. Give the price slot a loading state, a timeout and a retry, and hold Buy until a price is shown. If the price rarely changes during a sale, cache it per market for a few seconds and let checkout check it again.
+
+**What would change your answer:** how often checkout rejects a cached price. If it happens often, the cache lifetime is too long.
+
+</Drill>
+
+<Drill n="03" question="A shopper was charged twice." constraint="The logs show two orders from one device, 11 seconds apart, with different keys.">
+
+The page created a new key for its retry, probably after a timeout or a reload. Keep one key per attempt in session storage, look the attempt up after a timeout, and make the server return the stored result for a repeated key. Refund the duplicate.
+
+**What would change your answer:** if the two orders have different baskets, they were two real attempts. Then look at the interface, not at retries.
+
+</Drill>
+
+<Drill n="04" question="The team launches the page in Arabic." constraint="Product wants Arabic readers to pay in Egyptian pounds.">
+
+That is a market decision, not a language one. An Arabic reader in the US still pays in US dollars. If the business opens an Egyptian market, that market gets its own prices, and language stays a separate choice.
+
+**What would change your answer:** a real Egyptian market with its own prices, tax and shipping. Then market `EG` is a new cache key value, not a translation.
+
+</Drill>
+
+<Drill n="05" question="Should the canary go to 10%?" constraint="After two hours, the new version has 40 attempts and 1 failure.">
+
+Forty attempts say almost nothing about a rate. Read the trace of the single failure. Keep the canary where it is until it reaches the number of attempts your stop rule names, then compare it with the old version over the same window.
+
+**What would change your answer:** a serious failure, such as a charge without an order. Then stop now, whatever the rate says.
+
+</Drill>
+
+<Drill n="06" question="A laptop sleeps overnight with both screens open." constraint="The server keeps only one hour of change history.">
+
+The dashboard cannot resume from its cursor, so it loads a fresh snapshot. The editor keeps its pending edits, loads a fresh snapshot, checks access, then merges or replays the edits against the new version and asks the writer about real conflicts.
+
+**What would change your answer:** if access was removed overnight, do not drop the edits silently. Keep them and offer a copy.
+
+</Drill>
+
+</div>
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Where to read more">
+
+Checked on 7 December 2026: TanStack Start 1.0, the Idempotency-Key draft and the Intl.MessageFormat proposal. The other links were checked for the earlier edition on 3 December 2026. The traffic, timing and release numbers in this guide are illustrative.
+
+- [RFC 9111: HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html) and [RFC 9110: idempotent methods](https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2)
+- [IETF draft: the Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) and [Stripe: idempotent requests](https://docs.stripe.com/api/idempotent_requests)
+- [PostgreSQL: transaction isolation](https://www.postgresql.org/docs/current/transaction-iso.html)
+- [React: Suspense](https://react.dev/reference/react/Suspense) and [Astro: server islands](https://docs.astro.build/en/guides/server-islands/)
+- [W3C: text direction in HTML](https://www.w3.org/International/questions/qa-html-dir), [ECMA-402](https://tc39.es/ecma402/), [CLDR plural rules](https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html) and [ICU messages](https://unicode-org.github.io/icu/userguide/format_parse/messages/)
+- [Google SRE workbook: canarying releases](https://sre.google/workbook/canarying-releases/)
+- [HTML: server-sent events](https://html.spec.whatwg.org/multipage/server-sent-events.html), [Yjs](https://docs.yjs.dev/) and [Automerge](https://automerge.org/docs/hello/)
+- [TanStack Start 1.0](https://tanstack.com/blog/tanstack-start-1-0) and [the Intl.MessageFormat proposal](https://github.com/tc39/proposal-intl-messageformat)
+
+</RefSection>

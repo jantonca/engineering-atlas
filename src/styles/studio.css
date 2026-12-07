@@ -1,0 +1,316 @@
+/*
+ * Studio look: the redesign trial for guide 01.
+ * It redefines the shared tokens, so the site header, guide menu, search and
+ * local navigation adopt the new look without their own changes.
+ */
+:root.studio {
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), 'Iowan Old Style', Georgia, serif;
+  --marker: var(--font-display);
+  --hand: var(--font-display);
+
+  --paper: light-dark(#f4f3ef, #0a0b0d);
+  --sheet: light-dark(#ffffff, #141619);
+  --raised: light-dark(#ebe9e3, #1b1e22);
+  --ink: light-dark(#0f1012, #f2f1ec);
+  --ink-2: light-dark(#44464c, #b3b4b9);
+  --ink-3: light-dark(#63656c, #8d8f96);
+  --line: light-dark(#0f10121f, #f2f1ec1f);
+  --faint: light-dark(#0f10120d, #f2f1ec0d);
+
+  /* One meaning per colour, always paired with a shape or a word. */
+  --read: light-dark(#0a64b8, #74c7ff);
+  --write: light-dark(#965000, #ffb54a);
+  --private: light-dark(#6a3fc4, #bda2ff);
+  --live: light-dark(#0b7a6c, #5fe0c8);
+  --good: light-dark(#16743a, #66d892);
+  --bad: light-dark(#bf2430, #ff7272);
+
+  --mint: var(--faint);
+  --net: var(--read);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
+
+  --measure: 38rem;
+  --page-max: 76rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+:root.studio body {
+  background: var(--paper);
+  font-variation-settings: 'wdth' 100;
+  text-rendering: optimizeLegibility;
+}
+
+:root.studio ::selection { background: color-mix(in srgb, var(--read) 30%, transparent); }
+
+/* ---------- Page frame ---------- */
+
+.lesson {
+  position: relative;
+  overflow-x: clip;
+}
+
+.lesson :is(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+.lesson p { text-wrap: pretty; }
+
+.lesson code {
+  padding: .08em .3em;
+  border-radius: .3em;
+  background: var(--faint);
+  font-size: .86em;
+}
+
+.lesson a { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+.lesson a:hover { text-decoration-color: currentColor; }
+
+/* Prose written in MDX flows in one readable column. */
+.lesson > :is(p, ul, ol, h3, blockquote, table),
+.lesson .prose > :is(p, ul, ol, h3) {
+  width: min(100% - 2 * var(--gutter), var(--measure));
+  margin-inline: auto;
+}
+
+.lesson > p,
+.lesson .prose > p,
+.lesson > ul > li,
+.lesson .prose > ul > li {
+  color: var(--ink-2);
+  font-size: clamp(1.0625rem, 1vw + .8rem, 1.1875rem);
+  line-height: 1.65;
+}
+
+.lesson > p + p,
+.lesson .prose > p + p { margin-top: 1.1em; }
+
+.lesson > p strong,
+.lesson .prose strong { color: var(--ink); font-weight: 620; }
+
+.lesson > h3,
+.lesson .prose > h3 {
+  margin-top: 3rem;
+  margin-bottom: .75rem;
+  color: var(--ink);
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
+
+.lesson > ul,
+.lesson .prose > ul { margin-top: 1rem; padding-inline-start: 1.2rem; }
+.lesson > ul > li + li,
+.lesson .prose > ul > li + li { margin-top: .5rem; }
+
+/* ---------- Shared labels ---------- */
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  color: var(--ink-3);
+  font: 500 .75rem/1.2 var(--font-code);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.eyebrow b {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.mono-note {
+  color: var(--ink-3);
+  font: 500 .8125rem/1.5 var(--font-code);
+}
+
+/* Shapes that pair with the semantic colours. */
+.shape {
+  display: inline-block;
+  flex: none;
+  width: .7em;
+  height: .7em;
+  background: currentColor;
+}
+.shape.read { color: var(--read); border-radius: 50%; }
+.shape.write { color: var(--write); transform: rotate(45deg) scale(.85); }
+.shape.private { color: var(--private); border-radius: 2px; }
+.shape.live { color: var(--live); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* ---------- Scroll scenes ----------
+ * Without motion (reduced motion or no script) a track is ordinary flow and
+ * every beat is visible. With motion, html.motion makes the track tall and the
+ * stage sticky; the scene script maps scroll position to progress.
+ */
+.track { position: relative; }
+
+.stage {
+  position: relative;
+  display: grid;
+  width: min(100% - 2 * var(--gutter), var(--page-max));
+  margin-inline: auto;
+  padding-block: 2rem;
+}
+
+:root.motion .track { height: var(--length, 300vh); }
+
+:root.motion .stage {
+  position: sticky;
+  top: var(--localnav-h);
+  height: calc(100svh - var(--localnav-h));
+  padding-block: clamp(1rem, 3vh, 2.5rem);
+  align-content: center;
+}
+
+/* Beats: short captions that change as the reader scrolls. */
+.beats {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.beats > li {
+  color: var(--ink-2);
+  font-size: clamp(1rem, .6vw + .85rem, 1.25rem);
+  line-height: 1.45;
+}
+
+.beats > li + li { margin-top: .6rem; }
+.beats b { color: var(--ink); font-weight: 650; }
+
+:root.motion .beats > li {
+  grid-area: 1 / 1;
+  margin: 0;
+  opacity: 0;
+  translate: 0 .6rem;
+  transition: opacity .45s var(--ease-out), translate .45s var(--ease-out);
+}
+
+:root.motion .beats > li.is-on {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* Elements that fade up once when they enter the viewport. */
+:root.motion [data-rise] {
+  opacity: 0;
+  translate: 0 2rem;
+  transition: opacity .9s var(--ease-out), translate .9s var(--ease-out);
+}
+:root.motion [data-rise].is-in { opacity: 1; translate: 0 0; }
+
+/* ---------- Segmented controls ---------- */
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .25rem;
+  border-radius: 999px;
+  background: var(--faint);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.segmented button {
+  min-height: 40px;
+  padding: .45rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: 550 .9rem/1.2 var(--font-body);
+  cursor: pointer;
+  transition: background-color .25s, color .25s;
+}
+
+.segmented button:hover { color: var(--ink); }
+
+.segmented button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.pill-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .6rem 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 .95rem/1.2 var(--font-body);
+  cursor: pointer;
+  transition: scale .2s var(--ease-out);
+}
+.pill-button:active { scale: .97; }
+.pill-button[disabled] { opacity: .45; cursor: default; }
+
+@media (prefers-reduced-motion: reduce) {
+  :root.studio * { scroll-behavior: auto !important; }
+}
+
+/* ---------- Reference lists written in MDX ---------- */
+
+.decisions,
+.terms {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.decisions { counter-reset: decision; }
+
+.decisions li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  padding: 1.1rem 0 1.25rem;
+  border-top: 1px solid var(--line);
+  counter-increment: decision;
+}
+
+.decisions li::before {
+  content: counter(decision, decimal-leading-zero);
+  grid-row: span 2;
+  color: var(--ink-3);
+  font: 600 .8125rem/1.9 var(--font-code);
+}
+
+.decisions a {
+  color: var(--ink);
+  font: 650 1.1875rem/1.3 var(--font-display);
+  letter-spacing: -.015em;
+  text-decoration: none;
+}
+
+.decisions a:hover { text-decoration: underline; }
+.decisions p { margin-top: .3rem; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
+
+.terms div { padding: 1rem 0 1.2rem; border-top: 1px solid var(--line); }
+.terms dt { color: var(--ink); font-weight: 650; }
+.terms dd { margin: .3rem 0 0; color: var(--ink-2); font-size: 1rem; line-height: 1.5; }
+
+@media (max-width: 48rem) {
+  .decisions, .terms { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The shared local navigation, quieter in this look. */
+:root.studio .localnav .ln-title { font-weight: 650; font-variation-settings: 'wdth' 100; letter-spacing: -.01em; }
+:root.studio .localnav .ln-n { color: var(--ink-3); font: 500 .75em var(--font-code); font-variation-settings: normal; }
+
+/* Space prose away from the scene or figure above it. */
+.lesson > p:not(p + p) { margin-top: clamp(3rem, 8vh, 5rem); }
+.lesson > h3 + p { margin-top: 0; }
+.lesson h4 { margin: 0; }
+
+/* Line the header and local navigation up with the page column. */
+:root.studio .site-header { width: min(100% - 2 * var(--gutter), var(--page-max)); padding-inline: 0; }
+:root.studio .localnav .ln-inner { max-width: calc(var(--page-max) + 2 * var(--gutter)); }

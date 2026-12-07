@@ -1,0 +1,54 @@
+---
+// A statement whose words light up as the reader scrolls through it.
+interface Props {
+  text: string;
+  /** Words (lower case, no punctuation) to colour by meaning. */
+  marks?: Record<string, 'read' | 'write' | 'live' | 'private' | 'bad'>;
+  length?: string;
+}
+
+const { text, marks = {}, length = '200vh' } = Astro.props;
+const words = text.split(/\s+/).map((word) => ({ word, mark: marks[word.toLowerCase().replace(/[^\p{L}]/gu, '')] }));
+---
+<div class="track reveal" style={`--length:${length}`} data-reveal>
+  <div class="stage">
+    <p class="statement">
+      {words.map(({ word, mark }) => <><span class:list={[mark && `mark-${mark}`]}>{word}</span>{' '}</>)}
+    </p>
+  </div>
+</div>
+
+<script>
+  import { scrollScene, clamp } from '../../scripts/scenes';
+
+  for (const track of document.querySelectorAll<HTMLElement>('[data-reveal]')) {
+    const words = [...track.querySelectorAll<HTMLElement>('.statement > span')];
+    scrollScene(track, (p) => {
+      // Finish lighting the words a little before the stage unsticks.
+      const lit = clamp(p / 0.8) * words.length;
+      words.forEach((word, i) => word.style.setProperty('--lit', String(clamp(lit - i))));
+    });
+  }
+</script>
+
+<style>
+  .statement {
+    max-width: 22ch;
+    color: var(--ink);
+    font-size: clamp(2rem, 4.6vw, 4.25rem);
+    font-weight: 650;
+    font-variation-settings: 'wdth' 92;
+    line-height: 1.08;
+    letter-spacing: -.035em;
+  }
+
+  .mark-read { color: var(--read); }
+  .mark-write { color: var(--write); }
+  .mark-live { color: var(--live); }
+  .mark-private { color: var(--private); }
+  .mark-bad { color: var(--bad); }
+
+  :global(:root.motion) .statement span {
+    opacity: calc(.16 + .84 * var(--lit, 0));
+  }
+</style>

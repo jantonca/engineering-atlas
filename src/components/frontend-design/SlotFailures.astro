@@ -1,0 +1,72 @@
+---
+// Break one service and see which parts of the page still work.
+import MiniPage from './MiniPage.astro';
+
+const cases = [
+  { id: 'healthy', label: 'All healthy', price: 'ready', stock: 'ready', title: 'Buy is on', text: 'Checkout will check the price and the stock again before it accepts the order.' },
+  { id: 'price', label: 'Price is slow', price: 'slow', stock: 'ready', title: 'Hold the Buy button', text: 'Keep the photo and description. Never ask someone to pay an amount the page has not shown.' },
+  { id: 'stock', label: 'Stock is down', price: 'ready', stock: 'down', title: 'Let people try', text: 'The stock number is only a hint. Checkout makes the real decision. If stock is still down then, checkout fails clearly and no money moves.' },
+];
+---
+<section class="failures" data-failures aria-labelledby="failures-title" data-rise>
+  <div class="copy">
+    <h3 id="failures-title">Give each slot its own failure.</h3>
+    <p>Break one service. The rest of the page should keep working.</p>
+    <div class="segmented" role="group" aria-label="Service condition">
+      {cases.map((c, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-case={c.id}>{c.label}</button>)}
+    </div>
+    <div class="decision" aria-live="polite">
+      {cases.map((c, i) => <div data-decision={c.id} hidden={i !== 0}><p class="d-title">{c.title}</p><p>{c.text}</p></div>)}
+    </div>
+  </div>
+  <div class="demo">
+    <MiniPage label="Product page with one service condition applied" />
+  </div>
+</section>
+
+<script>
+  const cases: Record<string, { price: string; stock: string }> = {
+    healthy: { price: 'ready', stock: 'ready' },
+    price: { price: 'slow', stock: 'ready' },
+    stock: { price: 'ready', stock: 'down' },
+  };
+  for (const root of document.querySelectorAll<HTMLElement>('[data-failures]')) {
+    const mini = root.querySelector<HTMLElement>('[data-mini]')!;
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-case]')];
+    const decisions = [...root.querySelectorAll<HTMLElement>('[data-decision]')];
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        const id = button.dataset.case!;
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        decisions.forEach((d) => (d.hidden = d.dataset.decision !== id));
+        Object.assign(mini.dataset, cases[id]);
+      });
+    }
+  }
+</script>
+
+<style>
+  .failures {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: clamp(4rem, 10vh, 7rem) auto;
+    padding: clamp(1.5rem, 4vw, 3.5rem);
+    border-radius: 2rem;
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  h3 { color: var(--ink); font-size: clamp(1.75rem, 3vw, 2.5rem); font-weight: 700; font-variation-settings: 'wdth' 90; letter-spacing: -.035em; line-height: 1.05; }
+  .copy > p { margin: .75rem 0 1.5rem; color: var(--ink-2); }
+  .decision { margin-top: 1.5rem; min-height: 7.5rem; }
+  .d-title { color: var(--ink); font-weight: 650; font-size: 1.125rem; }
+  .decision p:not(.d-title) { margin-top: .3rem; color: var(--ink-2); line-height: 1.55; }
+  .demo { max-width: 22rem; justify-self: center; width: 100%; }
+
+  @media (max-width: 52rem) {
+    .failures { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

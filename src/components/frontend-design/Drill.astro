@@ -1,0 +1,36 @@
+---
+// One self-test: a question, a constraint, an answer to compare against and
+// the evidence that would change it. The question stays visible.
+interface Props { n: string; question: string; constraint: string }
+const { n, question, constraint } = Astro.props;
+---
+<article class="drill" data-rise>
+  <p class="d-n">{n}</p>
+  <div>
+    <h3>{question}</h3>
+    <p class="constraint"><span>Constraint</span>{constraint}</p>
+    <p class="prompt">Answer out loud first. Then compare.</p>
+    <details>
+      <summary>Show a strong answer</summary>
+      <div class="answer"><slot /></div>
+    </details>
+  </div>
+</article>
+
+<style>
+  .drill { display: grid; grid-template-columns: 3rem minmax(0, 1fr); gap: 1rem; padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
+  .drill:first-child { border-top: 1px solid var(--line); }
+  .d-n { color: var(--ink-3); font: 600 .875rem/1.9 var(--font-code); }
+  h3 { margin: 0; color: var(--ink); font-size: clamp(1.25rem, 1vw + 1rem, 1.6rem); font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+  .constraint { margin-top: .6rem; color: var(--ink-2); }
+  .constraint span { margin-inline-end: .5rem; color: var(--write); font: 600 .72rem/1 var(--font-code); letter-spacing: .06em; text-transform: uppercase; }
+  .prompt { margin-top: .4rem; color: var(--ink-3); font-size: .9375rem; }
+  details { margin-top: .9rem; }
+  summary { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; color: var(--ink); font-weight: 600; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: '+'; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--faint); font-weight: 500; transition: rotate .3s var(--ease-out); }
+  details[open] summary::before { rotate: 45deg; }
+  .answer { padding: .5rem 0 0 2rem; }
+  .answer :global(p + p) { margin-top: .75rem; }
+  .answer :global(strong) { color: var(--ink); }
+</style>

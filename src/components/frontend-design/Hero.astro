@@ -1,0 +1,297 @@
+---
+// Opening scene: the whole guide in one picture. Reads stop at the edge and
+// share one copy; orders pass through to the service that decides.
+---
+<header class="hero" id="top">
+  <div class="hero-copy">
+    <p class="eyebrow" data-rise>Guide <b>01</b></p>
+    <h1 data-rise>Frontend system design</h1>
+    <p class="tagline" data-rise>One page.<br /><em>Two paths.</em></p>
+    <p class="lede" data-rise>
+      A sale starts at 10:00. Every minute, 10,000 people open the lamp page and 100 of them try to buy. Forty lamps are left.
+      Most requests can share one answer. <strong>Each order needs its own decision.</strong>
+    </p>
+  </div>
+
+  <figure class="flow" aria-labelledby="flow-caption">
+    <canvas data-flow aria-hidden="true"></canvas>
+    <div class="flow-labels" aria-hidden="true">
+      <p class="fl-edge"><span class="shape read"></span> Edge cache<small>Reads stop here and share one copy</small></p>
+      <p class="fl-origin"><span class="shape write"></span> Order service<small>Each order gets a fresh decision</small></p>
+    </div>
+    <figcaption id="flow-caption" class="visually-hidden">
+      Animated diagram. Many read requests, drawn as blue circles, travel to an edge cache and return with a shared copy.
+      About one request in a hundred is an order, drawn as an amber diamond. It passes the cache and goes to the order service.
+    </figcaption>
+  </figure>
+
+  <a class="scroll-cue" href="#questions"><span>Start with the questions</span><span aria-hidden="true">↓</span></a>
+</header>
+
+<script>
+  import { motion, tokenColor } from '../../scripts/scenes';
+
+  type Dot = { x: number; y: number; vx: number; ty: number; write: boolean; back: boolean; life: number };
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-flow]');
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx) {
+    let w = 0, h = 0, dpr = 1;
+    let dots: Dot[] = [];
+    let flashes: { x: number; y: number; t: number; write: boolean }[] = [];
+    let colors = { read: '#74c7ff', write: '#ffb54a', line: '#ffffff22', ink: '#fff' };
+    let running = false, visible = true, last = 0, spawnDebt = 0, reads = 0;
+
+    const readColors = () => {
+      colors = { read: tokenColor('--read'), write: tokenColor('--write'), line: tokenColor('--line'), ink: tokenColor('--ink-3') };
+    };
+
+    // The figure's CSS decides where the gate and the service sit.
+    let edgeAt = 0.5, originAt = 0.88;
+    const edgeX = () => w * edgeAt;
+    const originX = () => w * originAt;
+    const midY = () => h * 0.5;
+
+    // One order for every hundred reads, as in the scenario.
+    const spawn = () => {
+      const write = reads >= 99;
+      reads = write ? 0 : reads + 1;
+      const y = h * (0.12 + Math.random() * 0.76);
+      dots.push({ x: -10, y, ty: y, vx: (write ? 150 : 190) + Math.random() * 90, write, back: false, life: 1 });
+    };
+
+    const diamond = (x: number, y: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(x, y - r); ctx.lineTo(x + r, y); ctx.lineTo(x, y + r); ctx.lineTo(x - r, y);
+      ctx.closePath();
+    };
+
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const ex = edgeX(), ox = originX(), my = midY();
+
+      // Edge cache: a dashed gate across the whole stream.
+      ctx.strokeStyle = colors.read;
+      ctx.globalAlpha = 0.5;
+      ctx.setLineDash([3, 6]);
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(ex, h * 0.06); ctx.lineTo(ex, h * 0.94); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Order service: one node the orders converge on.
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = colors.write;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(ox, my, 13, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = 0.18;
+      ctx.beginPath(); ctx.arc(ox, my, 26, 0, Math.PI * 2); ctx.stroke();
+
+      for (const f of flashes) {
+        // Reads leave a faint tick on the gate; orders leave a clear ring.
+        ctx.globalAlpha = Math.max(0, 1 - f.t) * (f.write ? 0.8 : 0.28);
+        ctx.strokeStyle = f.write ? colors.write : colors.read;
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.write ? 4 + f.t * 26 : 2 + f.t * 5, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      for (const d of dots) {
+        // Requests fade in from the left edge instead of popping into view.
+        ctx.globalAlpha = d.back ? d.life * 0.55 : 0.95 * Math.min(1, (d.x + 10) / 60);
+        ctx.fillStyle = d.write ? colors.write : colors.read;
+        if (d.write) { diamond(d.x, d.y, 5.5); ctx.fill(); }
+        else { ctx.beginPath(); ctx.arc(d.x, d.y, d.back ? 1.6 : 2.2, 0, Math.PI * 2); ctx.fill(); }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const step = (dt: number) => {
+      const ex = edgeX(), ox = originX(), my = midY();
+      spawnDebt += dt * Math.min(70, w / 14);
+      while (spawnDebt > 1) { spawn(); spawnDebt -= 1; }
+
+      for (const d of dots) {
+        if (d.write) {
+          d.x += d.vx * dt;
+          // Past the edge, an order bends toward the order service.
+          if (d.x > ex) d.y += (my - d.y) * Math.min(1, dt * 3.2);
+          if (d.x >= ox - 13) { d.life = 0; flashes.push({ x: ox, y: my, t: 0, write: true }); }
+        } else if (!d.back) {
+          d.x += d.vx * dt;
+          if (d.x >= ex) { d.x = ex; d.back = true; flashes.push({ x: ex, y: d.y, t: 0, write: false }); }
+        } else {
+          d.x -= d.vx * 0.55 * dt;
+          d.life -= dt * 0.9;
+        }
+      }
+      // Orders flash where they cross the edge, so the eye catches them early.
+      for (const d of dots) if (d.write && !d.back && d.x >= ex && d.x - d.vx * dt < ex) flashes.push({ x: ex, y: d.y, t: 0, write: true });
+      dots = dots.filter((d) => d.life > 0 && d.x > -20);
+      for (const f of flashes) f.t += dt * 1.6;
+      flashes = flashes.filter((f) => f.t < 1);
+    };
+
+    const frame = (now: number) => {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - last) / 1000 || 0);
+      last = now;
+      step(dt);
+      draw();
+      requestAnimationFrame(frame);
+    };
+
+    const start = () => {
+      if (running || !visible || document.hidden || !motion()) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    };
+    const stop = () => { running = false; };
+
+    // A still frame for reduced motion: run the model forward without drawing.
+    const still = () => {
+      dots = []; flashes = []; reads = 0;
+      for (let i = 0; i < 240; i++) step(1 / 30);
+      flashes = [];
+      draw();
+    };
+
+    const resize = () => {
+      const box = canvas.getBoundingClientRect();
+      dpr = Math.min(2, devicePixelRatio || 1);
+      w = box.width; h = box.height;
+      const figure = getComputedStyle(canvas.parentElement!);
+      edgeAt = parseFloat(figure.getPropertyValue('--edge')) || edgeAt;
+      originAt = parseFloat(figure.getPropertyValue('--origin')) || originAt;
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      readColors();
+      // Start mid-stream so the first frame already shows both paths.
+      if (!running || !dots.length) still();
+    };
+
+    new ResizeObserver(resize).observe(canvas);
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; visible ? start() : stop(); }).observe(canvas);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    // Theme changes swap the custom properties the canvas paints with.
+    new MutationObserver(() => { readColors(); if (!running) draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readColors(); if (!running) draw(); });
+    start();
+  }
+</script>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    column-gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: center;
+    min-height: calc(100svh - var(--localnav-h) - var(--header-h));
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin-inline: auto;
+    padding-top: clamp(2rem, 6vh, 5rem);
+  }
+
+  .hero-copy { position: relative; z-index: 1; }
+
+  h1 {
+    margin-top: 1rem;
+    color: var(--ink-2);
+    font: 550 clamp(1.125rem, 1vw + .8rem, 1.5rem)/1.2 var(--font-display);
+    letter-spacing: -.01em;
+  }
+
+  .tagline {
+    margin-top: .4rem;
+    color: var(--ink);
+    font: 700 clamp(3.5rem, 8.2vw, 8rem)/.9 var(--font-display);
+    font-variation-settings: 'wdth' 86;
+    letter-spacing: -.05em;
+  }
+
+  .tagline em {
+    font: italic 400 1.08em/.95 var(--font-serif);
+    letter-spacing: -.025em;
+    background: linear-gradient(100deg, var(--read) 10%, var(--write) 75%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-inline-end: .08em;
+  }
+
+  .lede {
+    max-width: 34rem;
+    margin-top: clamp(1.25rem, 3.5vh, 2.25rem);
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, .5vw + .9rem, 1.25rem);
+    line-height: 1.55;
+  }
+
+  .lede strong { color: var(--ink); font-weight: 600; }
+
+  .flow {
+    --edge: .5;
+    --origin: .86;
+    position: relative;
+    align-self: stretch;
+    min-height: 22rem;
+    margin: 0;
+  }
+
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .flow-labels p {
+    position: absolute;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: .45rem;
+    max-width: 12rem;
+    color: var(--ink);
+    font: 600 .8125rem/1.3 var(--font-code);
+    letter-spacing: .02em;
+  }
+
+  .flow-labels small {
+    grid-column: 2;
+    margin-top: .2rem;
+    color: var(--ink-3);
+    font: 400 .8125rem/1.35 var(--font-body);
+    letter-spacing: 0;
+  }
+
+  .fl-edge { top: 0; left: calc(var(--edge) * 100% + .75rem); }
+  .fl-origin { bottom: 0; right: 0; }
+
+  .scroll-cue {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    gap: .5rem;
+    justify-self: start;
+    margin: 1.25rem 0 1.75rem;
+    color: var(--ink-3);
+    font: 500 .875rem/1 var(--font-body);
+    text-decoration: none;
+  }
+  .scroll-cue:hover { color: var(--ink); }
+
+  @media (max-width: 64rem) {
+    .hero { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+    .flow { --edge: .6; --origin: .9; min-height: 15rem; margin: 1.5rem calc(-1 * var(--gutter)) 0; }
+    .fl-edge { left: calc(var(--edge) * 100% + .5rem); max-width: 10rem; }
+    .fl-origin { right: var(--gutter); }
+  }
+
+  @media (max-width: 40rem) {
+    .flow-labels small { display: none; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root.motion) .scroll-cue span:last-child { animation: nudge 2.4s var(--ease-io) infinite; }
+    @keyframes nudge { 50% { translate: 0 .25rem; } }
+    :global(:root.motion) .hero-copy [data-rise]:nth-child(2) { transition-delay: .08s; }
+    :global(:root.motion) .hero-copy [data-rise]:nth-child(3) { transition-delay: .16s; }
+    :global(:root.motion) .hero-copy [data-rise]:nth-child(4) { transition-delay: .3s; }
+  }
+</style>

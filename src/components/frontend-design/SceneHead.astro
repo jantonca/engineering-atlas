@@ -1,0 +1,46 @@
+---
+// Opens a scene: number, topic and a title that states the decision.
+interface Props {
+  id: string;
+  n: string;
+  topic: string;
+  title: string;
+  /** Part of the title to set in the serif voice. */
+  accent?: string;
+}
+
+const { id, n, topic, title, accent } = Astro.props;
+const at = accent ? title.indexOf(accent) : -1;
+---
+<header class="scene-head" id={id} data-rise>
+  <p class="eyebrow"><b>{n}</b><span aria-hidden="true">—</span>{topic}</p>
+  <h2>
+    {at < 0 ? title : <Fragment>{title.slice(0, at)}<em>{accent}</em>{title.slice(at + accent!.length)}</Fragment>}
+  </h2>
+</header>
+
+<style>
+  .scene-head {
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: 0 auto;
+    padding-top: clamp(7rem, 18vh, 13rem);
+    padding-bottom: clamp(1.5rem, 4vh, 3rem);
+    scroll-margin-top: calc(var(--localnav-h) - clamp(5rem, 14vh, 10rem));
+  }
+
+  h2 {
+    max-width: 15ch;
+    margin-top: 1.25rem;
+    color: var(--ink);
+    font-size: clamp(2.5rem, 6vw, 5.5rem);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 88;
+    line-height: .98;
+    letter-spacing: -.045em;
+  }
+
+  em {
+    font: italic 400 1.07em/1 var(--font-serif);
+    letter-spacing: -.02em;
+  }
+</style>

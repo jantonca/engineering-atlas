@@ -1,0 +1,135 @@
+---
+// Scene 7: the same one-minute outage on a read-only dashboard and on an
+// editor with unsent writes. Times are seconds after 12:00:00.
+const outage = { start: 5, end: 65 };
+const span = 76;
+const clockAt = (t: number) => `12:${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+---
+<figure class="track reconnect" style="--length:420vh" data-reconnect data-span={span} data-start={outage.start} data-end={outage.end} aria-labelledby="reconnect-caption">
+  <div class="stage">
+    <div class="head">
+      <p class="clock" aria-hidden="true" data-clock>{clockAt(span)}</p>
+      <ol class="beats" data-beats>
+        <li>Both screens are <b>live</b>.</li>
+        <li>The connection drops. The dashboard’s number <b>gets older</b>. The editor <b>keeps working</b>.</li>
+        <li>Each edit is <b>saved on the device</b> with its own ID.</li>
+        <li>Back online. The dashboard <b>throws away</b> its old number and loads a fresh snapshot.</li>
+        <li>The editor checks access again, then <b>sends its two edits</b>. It says “Synced” only when the server confirms.</li>
+        <li><b>Replace reads. Replay writes.</b></li>
+      </ol>
+    </div>
+
+    <div class="timeline" aria-hidden="true" style={`--a:${outage.start / span}; --b:${outage.end / span}`}>
+      <span class="offline">Offline for 60 s</span>
+      <span class="head-mark"></span>
+    </div>
+
+    <div class="panels">
+      <section class="panel dash" aria-label="Orders dashboard">
+        <p class="eyebrow"><span class="shape read"></span>Dashboard · reads only</p>
+        <p class="value"><span data-value>7</span><small>orders waiting</small></p>
+        <p class="status" data-dash-status>Fresh snapshot · just now</p>
+      </section>
+      <section class="panel editor" aria-label="Shared editor">
+        <p class="eyebrow"><span class="shape write"></span>Shared document · writes</p>
+        <p class="doc">Ship the Halo lamps on Friday.<mark data-edit="18"> Add gift wrap.</mark><mark data-edit="42"> Use the blue box.</mark></p>
+        <p class="status" data-edit-status>Synced · 2 edits confirmed</p>
+      </section>
+    </div>
+    <figcaption id="reconnect-caption" class="visually-hidden">
+      Timeline of a 60 second outage. The dashboard keeps showing 12 orders waiting while its reading ages, then replaces it with a fresh snapshot of 7.
+      The editor stores two edits on the device during the outage, checks write access after reconnecting, sends both edits and shows Synced when the server confirms them.
+    </figcaption>
+  </div>
+</figure>
+
+<script>
+  import { scrollScene, part, beats } from '../../scripts/scenes';
+
+  // Same format as the server-rendered final state in the frontmatter.
+  const clockAt = (t: number) => `12:${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reconnect]')) {
+    const span = Number(root.dataset.span), start = Number(root.dataset.start), end = Number(root.dataset.end);
+    const clock = root.querySelector<HTMLElement>('[data-clock]')!;
+    const value = root.querySelector<HTMLElement>('[data-value]')!;
+    const dash = root.querySelector<HTMLElement>('[data-dash-status]')!;
+    const edit = root.querySelector<HTMLElement>('[data-edit-status]')!;
+    const marks = [...root.querySelectorAll<HTMLElement>('[data-edit]')];
+    const toP = (t: number) => 0.03 + (t / span) * 0.85;
+    const beat = beats(root.querySelector('[data-beats]'), [0, toP(start), toP(18), toP(end), toP(end + 1), 0.93]);
+
+    scrollScene(root, (p) => {
+      const t = Math.round(span * part(p, 0.03, 0.88));
+      clock.textContent = clockAt(t);
+      root.style.setProperty('--t', String(t / span));
+      const offline = t >= start && t < end;
+      root.dataset.link = offline ? 'off' : 'on';
+
+      // Dashboard: one reading at 4 s, the next only after reconnecting.
+      const fresh = t >= end + 2;
+      value.textContent = fresh ? '7' : '12';
+      dash.textContent = offline ? `Offline · last update ${t - 4} s ago` : fresh ? 'Fresh snapshot · just now' : t >= end ? 'Reconnecting…' : 'Live';
+      root.dataset.stale = String(offline || (t >= end && !fresh));
+
+      // Editor: edits wait on the device until the server confirms them.
+      const written = marks.filter((m) => t >= Number(m.dataset.edit));
+      marks.forEach((m) => m.classList.toggle('is-in', t >= Number(m.dataset.edit)));
+      const synced = t >= end + 7;
+      root.dataset.synced = String(synced);
+      const n = written.length;
+      edit.textContent = synced ? `Synced · ${n} edits confirmed`
+        : t >= end + 3 ? `Sending ${n} edits…`
+        : t >= end ? 'Checking write access…'
+        : offline && n ? `Offline · ${n} ${n === 1 ? 'edit' : 'edits'} saved on this device`
+        : offline ? 'Offline · you can keep writing' : 'Synced';
+      beat(p);
+    });
+  }
+</script>
+
+<style>
+  .reconnect { margin: 0; --t: 1; }
+  .stage { gap: clamp(1rem, 3vh, 2rem); }
+
+  .head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(1rem, 4vw, 3rem); }
+  .clock { color: var(--ink); font: 700 clamp(2.25rem, 5vw, 4.25rem)/1 var(--font-display); font-variation-settings: 'wdth' 78; font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+
+  .timeline { position: relative; height: 2.25rem; border-radius: 999px; background: var(--faint); box-shadow: inset 0 0 0 1px var(--line); }
+  .offline {
+    position: absolute; top: 0; bottom: 0;
+    left: calc(var(--a) * 100%); width: calc((var(--b) - var(--a)) * 100%);
+    display: grid; place-items: center;
+    background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 22%, transparent) 0 6px, transparent 6px 12px);
+    color: var(--ink-2); font: 600 .78rem/1 var(--font-code);
+  }
+  .head-mark { position: absolute; top: -.35rem; bottom: -.35rem; left: calc(var(--t) * 100%); width: 2px; border-radius: 2px; background: var(--ink); }
+
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 2.5rem); }
+  .panel { display: grid; align-content: start; gap: 1rem; padding: clamp(1.1rem, 2.5vw, 1.75rem); border-radius: 1.5rem; background: var(--sheet); box-shadow: inset 0 0 0 1px var(--line); }
+
+  .value { display: flex; align-items: baseline; gap: .6rem; color: var(--ink); font: 700 clamp(3rem, 7vw, 5.5rem)/1 var(--font-display); font-variation-settings: 'wdth' 80; letter-spacing: -.04em; transition: opacity .4s, filter .4s; }
+  .value small { color: var(--ink-3); font: 400 1rem/1 var(--font-body); letter-spacing: 0; }
+  [data-stale='true'] .value { opacity: .4; filter: blur(.5px); }
+
+  .status { display: flex; align-items: center; gap: .5rem; color: var(--ink-2); font: 500 .875rem/1.3 var(--font-code); }
+  .status::before { content: ''; width: .5rem; height: .5rem; border-radius: 50%; background: var(--good); flex: none; }
+  /* Amber means waiting: an ageing reading or edits the server has not confirmed. */
+  [data-stale='true'] .dash .status::before,
+  [data-synced='false'] .editor .status::before { background: var(--write); }
+
+  .doc { color: var(--ink); font: italic 400 clamp(1.25rem, 1.5vw + .8rem, 1.75rem)/1.35 var(--font-serif); min-height: 4.2em; }
+  mark { background: none; color: inherit; transition: opacity .35s, box-shadow .35s; }
+  :global(:root.motion) .reconnect mark:not(.is-in) { opacity: 0; }
+  [data-synced='false'] mark { box-shadow: inset 0 -.35em color-mix(in srgb, var(--write) 30%, transparent); }
+
+  @media (max-width: 48rem) {
+    .panels { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .panel { gap: .5rem; padding: 1rem; }
+    .value { font-size: 2.5rem; }
+    .doc { min-height: 0; font-size: 1.15rem; }
+    .head { grid-template-columns: 1fr; gap: .4rem; }
+    .clock { font-size: 1.75rem; }
+    .beats > li { font-size: 1rem; }
+  }
+</style>
