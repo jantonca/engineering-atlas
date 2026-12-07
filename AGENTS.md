@@ -4,6 +4,7 @@ Build a visually striking personal engineering study site. Make complex ideas ea
 
 ## Source of truth
 
+- Build every guide to `docs/lesson-pattern.md`; guide 01 is the reference. `docs/lesson-workflow.md` describes the builder and auditor loop.
 - Read the relevant topic and template in `docs/plan.md` before authoring. Preserve its scope, study order, separate adoption/maturity labels and one-home-per-idea links. Every guide covers all eight template parts, but the page may order and present them freely, for example as scenes.
 - The website is the study experience. Keep lesson content in Markdown/MDX; do not maintain a separate edition.
 - Verify current tool, version and status claims against primary sources; include real links and checked dates. Treat the plan's tool lists as research prompts, not verified facts. Mark uncertainty instead of guessing.
