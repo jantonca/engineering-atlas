@@ -4,6 +4,7 @@
 #   scripts/codex-lesson.sh build NN       build the guide from prompt.md, then commit
 #   scripts/codex-lesson.sh review NN      review it in a fresh session, without edits
 #   scripts/codex-lesson.sh fix NN [round] send review.md to the builder, then commit
+#   scripts/codex-lesson.sh resume NN      continue an interrupted build, then commit
 #   scripts/codex-lesson.sh loop NN        build, then review and fix until Ready (three fixes at most)
 #
 # The guide's worktree is /private/tmp/atlas-guide-NN. Prompts, logs, reports
@@ -42,7 +43,6 @@ build() {
   codex exec -C "$tree" "${config[@]}" -o "$run/build-report.md" "$(cat "$run/prompt.md")" \
     </dev/null >"$run/build.log" 2>&1
   stop_server
-  sed -n 's/^session id: //p' "$run/build.log" | head -1 >"$run/session"
   commit "Rebuild guide $nn in the guide 01 design"
 }
 
@@ -62,10 +62,21 @@ fix() {
   prompt=$(awk -v nn="$nn" -v findings="$run/review.md" '
     index($0, "{{FINDINGS}}") { while ((getline line < findings) > 0) print line; next }
     { gsub(/\{\{NN\}\}/, nn); print }' "$repo/docs/prompts/fix-lesson.md")
-  (cd "$tree" && codex exec resume "$(cat "$run/session")" "${config[@]}" \
+  (cd "$tree" && codex exec resume "$(session)" "${config[@]}" \
     -o "$run/fix-report-$round.md" "$prompt" </dev/null >>"$run/build.log" 2>&1)
   stop_server
   commit "Fix review findings for guide $nn, round $round"
+}
+
+# The builder's session id is in the header of the build log.
+session() { sed -n 's/^session id: //p' "$run/build.log" | head -1; }
+
+resume() {
+  (cd "$tree" && codex exec resume "$(session)" "${config[@]}" -o "$run/build-report.md" \
+    "The build was interrupted. Check the current state of the worktree, then continue from where you stopped. Follow your first prompt and end with the report it asks for." \
+    </dev/null >>"$run/build.log" 2>&1)
+  stop_server
+  commit "Continue the guide $nn build"
 }
 
 ready() { head -1 "$run/review.md" | grep -qi '^[*_ ]*ready'; }
@@ -74,6 +85,7 @@ case $step in
   build) build ;;
   review) review ;;
   fix) fix "${3:-1}" ;;
+  resume) resume ;;
   loop)
     build
     review

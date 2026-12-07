@@ -29,7 +29,9 @@ Fill the placeholders in [build-lesson.md](prompts/build-lesson.md) and [review-
 scripts/codex-lesson.sh loop NN
 ```
 
-The loop builds the guide, then reviews and fixes it until the review says **Ready**, with three fix rounds at most. It commits each build and fix round, because Git is read-only inside the Codex sandbox. It stops any dev server Codex leaves running, and it stops with an error if the reviewer changed files. The steps also run one at a time: `build`, `review` and `fix`.
+The loop builds the guide, then reviews and fixes it until the review says **Ready**, with three fix rounds at most. It commits each build and fix round, because Git is read-only inside the Codex sandbox. It stops any dev server Codex leaves running, and it stops with an error if the reviewer changed files. The steps also run one at a time: `build`, `review` and `fix`. If a run is interrupted, for example when the laptop sleeps, `resume` continues the build in the same Codex session.
+
+The worktree lives in `/private/tmp`, which macOS empties on restart. Commit unfinished work before a long break.
 
 Settings, all in the script:
 
