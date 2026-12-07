@@ -1,0 +1,36 @@
+---
+const files = [
+  { tab: 'This task', title: 'Refund brief', text: 'Allow $500 without approval.', source: 'From the approved refund policy', life: 'Scope · this patch', type: 'brief' },
+  { tab: 'Every task', title: 'Repository notes', text: 'Run the refund fixtures against the built API.', source: 'From the repository instructions', life: 'Scope · future sessions in this repo', type: 'notes' },
+  { tab: 'Every write', title: 'Branch protection', text: 'Main requires an approved pull request.', source: 'Enforced by the repository service', life: 'Scope · writes covered by the rule', type: 'rule' },
+];
+---
+<figure class="ai-exhibit folder">
+  <figcaption><h3>Open the change folder.</h3><p>Which part still applies when the next session starts?</p></figcaption>
+  <fieldset>
+    <legend class="visually-hidden">Open a document</legend>
+    {files.map((f,i) => <Fragment>
+      <input id={`file-${f.type}`} name="change-folder" type="radio" value={f.type} checked={i === 0}/>
+      <label for={`file-${f.type}`}>{f.tab}</label>
+      <div class="document">
+        <p class="eyebrow">{f.title}</p>
+        <blockquote>{f.text}</blockquote>
+        <p>{f.source}</p><footer>{f.life}</footer>
+      </div>
+    </Fragment>)}
+  </fieldset>
+</figure>
+
+<style>
+  fieldset { position: relative; border: 0; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  label { grid-row: 1; padding: .75rem .4rem; color: var(--ink-2); border: 1px solid var(--line); border-radius: .8rem .8rem 0 0; background: var(--raised); text-align: center; font-weight: 600; cursor: pointer; }
+  input:checked + label { border-top: 4px solid var(--private); padding-top: calc(.75rem - 3px); background: var(--sheet); color: var(--private); border-bottom-color: var(--sheet); }
+  input:focus-visible + label { outline: 3px solid var(--read); outline-offset: -4px; }
+  .document { display: none; grid-area: 2 / 1 / 3 / -1; margin: 0; padding: clamp(1.25rem, 4vw, 3rem); background: var(--sheet); border: 1px solid var(--line); border-top: 0; box-shadow: 0 4px 0 var(--raised), 0 5px 0 var(--line), 0 9px 0 var(--raised); }
+  input:checked + label + .document { display: block; }
+  blockquote { max-width: 20ch; min-height: 2.3em; margin: .75rem 0; font: italic 400 clamp(2.1rem, 4.4vw, 3.9rem)/1.05 var(--font-serif); color: var(--ink); }
+  .document > p:not(.eyebrow) { color: var(--ink-2); }
+  footer { padding-top: .8rem; margin-top: 1.25rem; border-top: 1px dashed var(--line); font: 500 .82rem/1.4 var(--font-code); }
+  @media(max-width: 40rem) { label {font-size:.92rem;} }
+</style>

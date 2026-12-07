@@ -1,0 +1,20 @@
+.ai-exhibit {
+  width: min(100% - 2 * var(--gutter), 56rem);
+  margin: clamp(2.25rem, 6vh, 4rem) auto 0;
+  padding: clamp(1.1rem, 3vw, 2.8rem);
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: color-mix(in srgb, var(--raised) 52%, var(--paper));
+}
+.ai-exhibit h3 {
+  color: var(--ink);
+  font-size: clamp(1.65rem, 3.2vw, 2.8rem);
+  letter-spacing: -.04em;
+  line-height: 1.06;
+}
+.ai-exhibit figcaption > p {
+  margin-top: .7rem;
+  max-width: 42rem;
+  color: var(--ink-2);
+  line-height: 1.45;
+}

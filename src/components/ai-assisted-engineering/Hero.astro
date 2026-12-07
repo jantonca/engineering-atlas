@@ -1,0 +1,51 @@
+<header class="proof-hero" id="top">
+  <div class="headline">
+    <p class="eyebrow">Guide <b>02</b></p>
+    <h1>AI-assisted engineering</h1>
+    <p class="title">Who checks <em>the patch?</em></p>
+    <p class="takeaway">Give the agent a small change and keep one way to prove it wrong.</p>
+  </div>
+
+  <figure id="map" aria-label="Test receipt for the refund patch">
+    <div class="receipt">
+      <div class="receipt-head"><b>Refund patch</b><span>CI receipt</span></div>
+      <div class="cases">
+        <div><span>$499</span><small>✓ Tested</small></div>
+        <div class="missing"><span>$500</span><small>— Missing</small></div>
+        <div><span>$501</span><small>✓ Tested</small></div>
+      </div>
+      <div class="seal">Tests<br/><b>passed</b></div>
+    </div>
+    <figcaption><span aria-hidden="true">↳</span> Which test covers the exact limit?</figcaption>
+  </figure>
+  <a class="start" href="#choose-task">Pick the first task <span aria-hidden="true">↓</span></a>
+</header>
+
+<style>
+  .proof-hero { width: min(100% - 2 * var(--gutter), var(--page-max)); margin: 0 auto; padding-block: clamp(2.25rem, 5.5vh, 4.25rem) 1rem; }
+  h1 { margin: .6rem 0 .75rem; color: var(--ink-2); font-weight: 580; font-size: clamp(1.1rem, 1.6vw, 1.45rem); }
+  .title { color: var(--ink); font: 710 clamp(3.8rem, 8.8vw, 8rem)/.96 var(--font-display); letter-spacing: -.065em; }
+  .title em { margin-left: .045em; color: var(--private); white-space: nowrap; font: italic 400 1.06em/.94 var(--font-serif); letter-spacing: -.035em; }
+  .takeaway { max-width: 48rem; margin: 1rem 0 0; font-size: clamp(1.08rem, 1.6vw, 1.4rem); color: var(--ink-2); }
+  figure { position: relative; display: grid; justify-items: center; margin: clamp(1.8rem, 4.5vh, 3rem) 0 1.1rem; padding: clamp(2rem, 4.5vw, 3.6rem) clamp(1.3rem, 6vw, 5rem) 1rem; background-color: color-mix(in srgb, var(--private) 10%, var(--paper)); background-image: radial-gradient(color-mix(in srgb, var(--private) 26%, transparent) .95px, transparent 1px); background-size: 13px 13px; border-radius: 1rem; }
+  .receipt { position: relative; width: min(93%, 54rem); color: #172f26; background: #d6f4db; transform: rotate(-2deg); filter: drop-shadow(0 6px 0 #102a251a); border-inline: 6px dotted #619a79; padding: 1rem clamp(1rem, 5vw, 4rem) clamp(1.3rem, 3vw, 2.1rem); }
+  .receipt-head { display: flex; justify-content: space-between; padding: .25rem 3rem .7rem 0; border-bottom: 1px dashed #517562; font: 550 clamp(.75rem, 1.2vw, .95rem)/1.2 var(--font-code); text-transform: uppercase; letter-spacing: .09em; }
+  .cases { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); align-items: center; gap: 4%; padding-top: .8rem; text-align: center; }
+  .cases div { padding: .4rem 0; }
+  .cases span { display: block; font: 720 clamp(1.75rem, 5.2vw, 4.6rem)/1 var(--font-display); letter-spacing: -.045em; }
+  .cases small { display: block; margin-top: .35rem; font: 500 clamp(.78rem, 1.25vw, 1rem)/1.25 var(--font-code); }
+  .missing { border: 2px dashed #613e88; border-radius: 48% 46% 43% 42%; color: #543379; }
+  .seal { position: absolute; right: -2.5rem; top: -1.5rem; display: grid; align-content: center; width: clamp(5.4rem, 8.7vw, 7.8rem); aspect-ratio: 1; transform: rotate(12deg); border: 4px double #1a583d; border-radius: 50%; background: #c3e5bd; color: #17452c; text-align: center; text-transform: uppercase; font: 550 clamp(.7rem, 1.25vw, .95rem)/1.2 var(--font-code); }
+  .seal b { font-size: 1.3em; }
+  figcaption { position: relative; margin-top: 1.1rem; color: var(--private); font: italic 400 clamp(1.2rem, 2.3vw, 1.8rem)/1.1 var(--font-serif); }
+  figcaption span { display: inline-block; transform: rotate(15deg); }
+  .start { display: inline-flex; align-items: center; gap: .75rem; min-height: 44px; font-weight: 600; color: var(--ink); }
+  @media(max-width: 40rem) {
+    figure { padding: 2.5rem .65rem 1.25rem; }
+    .receipt { width: 100%; padding: 1rem .5rem; border-inline-width: 3px; }
+    .receipt-head { padding-right: 3.4rem; gap: .4rem; font-size: .68rem; }
+    .seal { top: -1.7rem; right: -.35rem; width: 4.2rem; }
+    .cases { gap: .1rem; }
+    .title { max-width: 9ch; }
+  }
+</style>

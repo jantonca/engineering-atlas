@@ -1,0 +1,31 @@
+<figure class="ai-exhibit trace">
+  <figcaption><h3>One more case, unaided.</h3><p>The engineer fixed a failed refund lookup. Now both lookups succeed. Pick the receipt the screen should keep before tracing the replies.</p></figcaption>
+  <div class="film" role="img" aria-label="The user opens refund A, then B. B replies before A.">
+    <div class="ticks"><span>Earlier</span><span>Later →</span></div>
+    <div class="lane a"><b>Refund A</b><i></i><span>Reply A</span></div>
+    <div class="lane b"><b>Refund B</b><i></i><span>Reply B</span></div>
+  </div>
+  <details>
+    <summary>Trace the last reply</summary>
+    <div class="proof"><strong>Keep receipt B.</strong><p>A belongs to the previous selection. Delay its reply on purpose. If the form switches back to A, check which request is allowed to update the selected refund.</p></div>
+  </details>
+</figure>
+
+<style>
+  .film { margin-top: 1.5rem; background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 1px), var(--line) calc(12.5% - 1px) 12.5%), var(--sheet); border-block: 1px solid var(--line); padding: 1rem 1rem 1.5rem; }
+  .ticks { display:flex; justify-content:space-between; margin-bottom:1.2rem; font: 500 .82rem/1 var(--font-code); color: var(--ink-3); }
+  .lane { position: relative; color: var(--private); padding-bottom: 1.65rem; }
+  .lane + .lane { margin-top: .6rem; }
+  .lane.b { width: 51%; margin-left: 24%; color: var(--live); }
+  .lane b, .lane span { display: block; font: 600 clamp(.85rem, 1.6vw, 1.05rem)/1.3 var(--font-code); }
+  .lane span { position:absolute; bottom: 0; right: 0; }
+  .lane i { position:relative; display:block; margin:.5rem 4px 0; height:4px; background:currentColor; }
+  .lane i::before, .lane i::after { content:''; position:absolute; top:50%; translate:0 -50%; background:currentColor; }
+  .lane i::before { left:-4px; width:10px; height:10px; border-radius:50%; }
+  .lane i::after { right:-4px; width:12px; height:16px; clip-path:polygon(0 0,100% 50%,0 100%); }
+  details { margin-top: 1.1rem; }
+  summary { display: list-item; width: fit-content; padding: .65rem .3rem; min-height: 44px; color: var(--ink); font-weight: 650; cursor: pointer; }
+  .proof { padding: 1rem 1.2rem; margin-top: .4rem; border-left: .3rem solid var(--live); background: var(--sheet); }
+  .proof strong { color: var(--live); font-size: 1.25rem; }
+  .proof p { margin-top: .35rem; color: var(--ink-2); }
+</style>

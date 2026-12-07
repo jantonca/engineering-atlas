@@ -1,0 +1,42 @@
+<figure class="ai-exhibit pass">
+  <figcaption><h3>Issue summary duty.</h3><p>Give the connector a pass for one public repo. See which doors it opens.</p></figcaption>
+  <fieldset>
+    <legend class="visually-hidden">Repository access on the connector</legend>
+    <label><input type="radio" name="repo-pass" value="read" checked/> Read issues</label>
+    <label><input type="radio" name="repo-pass" value="write"/> Read and comment</label>
+  </fieldset>
+  <div class="ticket">
+    <div class="stub"><span>Repository pass</span><strong>support / public</strong><i aria-hidden="true"></i></div>
+    <ol>
+      <li><span>Read issue</span><i aria-hidden="true">→</i><strong>✓ Allowed</strong></li>
+      <li><span>Post comment</span><i aria-hidden="true">→</i><strong class="denied">× Denied</strong><strong class="allowed">✓ Allowed</strong></li>
+      <li><span>Read private repo</span><i aria-hidden="true">→</i><strong class="blocked">× Denied</strong></li>
+    </ol>
+  </div>
+  <p class="egress"><b>Separate route</b> Issue text <span>→</span> hosted model. Both passes let this job read the text it sends.</p>
+</figure>
+
+<style>
+  fieldset { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.4rem 0; padding: 0; border: 0; }
+  label { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .35rem .9rem; border-radius: 100px; background: var(--raised); cursor: pointer; }
+  label:has(:checked) { background: var(--ink); color: var(--paper); }
+  label:has(:focus-visible) { outline: 3px solid var(--read); outline-offset: 2px; }
+  input { accent-color: var(--live); margin: 0; }
+  .ticket { border-radius: .8rem; overflow: hidden; background: var(--sheet); border: 1px solid var(--line); }
+  .stub { display: flex; align-items: center; gap: .75rem 1.5rem; flex-wrap: wrap; background: color-mix(in srgb, var(--live) 19%, var(--sheet)); padding: 1rem clamp(1rem, 3vw, 2rem); border-bottom: 2px dashed var(--live); }
+  .stub span { font: 600 .82rem/1.4 var(--font-code); text-transform: uppercase; color: var(--live); }
+  .stub strong { font: 600 1rem/1.3 var(--font-code); }
+  .stub i { margin-left: auto; width: 4rem; height: 1.8rem; background: repeating-linear-gradient(90deg,var(--live) 0 2px,transparent 2px 5px,var(--live) 5px 6px, transparent 6px 10px); }
+  ol { list-style: none; padding: .25rem clamp(1rem, 3vw, 2rem); margin: 0; }
+  li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .7rem; padding: .95rem 0; font: 550 clamp(1rem, 2vw, 1.6rem)/1.25 var(--font-display); }
+  li + li { border-top: 1px solid var(--line); }
+  li i { font-style: normal; text-align: right; line-height: .65; color: var(--ink-3); background: linear-gradient(var(--line),var(--line)) left center / calc(100% - 1.25em) 1px no-repeat; }
+  li strong { font: 600 clamp(.88rem, 1.5vw, 1.1rem)/1 var(--font-code); color: var(--good); }
+  li .denied, li .blocked { color: var(--ink-2); }
+  li .allowed { display: none; }
+  .pass:has([value="write"]:checked) .allowed { display: inline; color: var(--write); }
+  .pass:has([value="write"]:checked) .denied { display: none; }
+  .egress { margin-top: 1rem; line-height: 1.4; }
+  .egress b { color: var(--private); margin-right: .4em; }
+  @media(max-width: 38rem) { .stub i { width: 2rem; } }
+</style>

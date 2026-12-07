@@ -1,0 +1,68 @@
+---
+const tasks = [
+  { who: 'Agent', what: 'Find the callers', detail: 'List each place that checks a refund.', tone: 'read', beat: 'The agent can collect file references even while the policy is undecided.' },
+  { who: 'Policy owner', what: 'Set the limit', detail: 'Refunds up to and including $500 go through.', tone: 'private', beat: 'The owner supplies the missing decision and an example at the limit.' },
+  { who: 'Agent', what: 'Draft the patch', detail: 'Update the refund check on a task branch.', tone: 'read', beat: 'Once the rule is clear, one bounded change can run in the background.' },
+  { who: 'Reviewer', what: 'Accept the change', detail: 'Submit exactly $500 through the refund form.', tone: 'good', beat: 'Keep the acceptance example outside the patch so the reviewer can challenge it.' },
+];
+---
+<div class="track work-order" style="--length:205vh">
+  <figure class="stage" aria-labelledby="order-title">
+    <div class="sheet">
+      <header><p class="eyebrow">Work order</p><h3 id="order-title">“Change refund approvals.”</h3></header>
+      <ol class="assignments">
+        {tasks.map((t, i) => <li style={`--tone:var(--${t.tone})`}>
+          <span class="number">{String(i + 1).padStart(2, '0')}</span>
+          <div><b>{t.what}</b><p>{t.detail}</p></div>
+          <strong>{t.who}</strong>
+        </li>)}
+      </ol>
+    </div>
+    <figcaption><ol class="beats">{tasks.map(t => <li>{t.beat}</li>)}</ol></figcaption>
+  </figure>
+</div>
+
+<script>
+  import { beats, scrollScene } from '../../scripts/scenes';
+  for (const track of document.querySelectorAll<HTMLElement>('.work-order')) {
+    const rows = [...track.querySelectorAll('.assignments li')];
+    const starts = rows.map((_, i) => i / rows.length);
+    const caption = beats(track.querySelector('.beats'), starts);
+    scrollScene(track, p => {
+      caption(p);
+      const active = starts.findLastIndex(start => p >= start);
+      rows.forEach((row, i) => row.classList.toggle('current', i === active));
+    });
+  }
+</script>
+
+<style>
+  .sheet, figcaption { width: min(100%, 55rem); margin-inline: auto; }
+  .sheet { border-top: .45rem solid var(--private); background: var(--sheet); box-shadow: 0 4px 0 var(--line); }
+  header { padding: clamp(1.1rem, 3vw, 2.25rem); }
+  h3 { margin: .65rem 0 0; font-size: clamp(1.6rem, 3.25vw, 3rem); letter-spacing: -.04em; line-height: 1.05; }
+  .assignments { list-style: none; padding: 0; margin: 0; }
+  .assignments li { display: grid; align-items: center; grid-template-columns: auto 1fr auto; gap: clamp(.8rem, 2vw, 1.6rem); padding: clamp(1rem, 2vw, 1.3rem); border-top: 2px dashed var(--line); }
+  .number { border: 1px solid currentColor; border-radius: 50%; width: 2rem; aspect-ratio: 1; display: grid; place-items: center; color: var(--tone); font: 600 .8rem/1 var(--font-code); }
+  .assignments b { color: var(--ink); font-size: clamp(1.2rem, 2.2vw, 1.85rem); letter-spacing: -.03em; }
+  .assignments p { margin-top: .25rem; line-height: 1.35; color: var(--ink-2); }
+  .assignments strong { justify-self: start; color: var(--tone); font: 650 clamp(.75rem, 1.4vw, .95rem)/1.2 var(--font-code); text-transform: uppercase; }
+  :global(:root.motion) .current { box-shadow: inset 5px 0 var(--tone); background: color-mix(in srgb, var(--tone) 9%, transparent); }
+  figcaption { margin-top: 1rem; }
+  @media (min-width: 48rem) and (prefers-reduced-motion: no-preference) {
+    :global(:root.motion) .assignments li { transition: transform .35s var(--ease-out), background-color .35s; }
+    :global(:root.motion) .assignments li.current { transform: translateX(.8rem) rotate(-.6deg); background-color: color-mix(in srgb, var(--tone) 10%, var(--sheet)); box-shadow: inset 5px 0 var(--tone), 0 3px 9px var(--line); }
+  }
+  /* A sticky stage needs room for the whole ticket at high zoom. */
+  @media (max-height: 46rem) {
+    :global(:root.motion) .work-order { height: auto; }
+    :global(:root.motion) .work-order .stage { position: static; height: auto; }
+    :global(:root.motion) .work-order .beats > li { grid-area: auto; opacity: 1; translate: none; margin-block: .25rem; }
+  }
+  @media (max-width: 38rem) {
+    .assignments li { grid-template-columns: auto 1fr; column-gap: .75rem; row-gap: .4rem; }
+    .assignments strong { grid-column: 2; grid-row: 1; }
+    .number { grid-row: span 2; }
+    .assignments li > div { grid-column: 2; grid-row: 2; }
+  }
+</style>
