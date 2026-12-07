@@ -25,7 +25,7 @@ The reader is a senior frontend engineer refreshing for an interview. Studying t
 ## Check
 
 - Run `pnpm check` and `pnpm build`.
-- Start the dev server on port {{PORT}}, and stop it when you finish.
+- Start the dev server with `pnpm exec astro dev --port {{PORT}} --host 127.0.0.1`, and stop it when you finish.
 - Open `/{{SLUG}}/` at 1440×900 and 390×844, in light and dark themes. Scroll every scene, answer every prediction and play every game. Repeat with reduced motion. Use the keyboard on every control.
 - Check for console errors and horizontal overflow.
 - Go through the "Mistakes already found" list in `docs/lesson-pattern.md`.
@@ -34,7 +34,7 @@ The reader is a senior frontend engineer refreshing for an interview. Studying t
 
 - Work only on this guide, plus the shared parts it needs and links from other guides to its anchors.
 - No new dependency without a concrete need. Explain any you add.
-- Commit on the current branch in small, focused commits with plain messages. Do not push, open a pull request, merge or deploy. Do not add AI attribution or co-author lines.
+- Leave your changes uncommitted. Git is read-only in your sandbox, so the auditor commits each round. Do not push, open a pull request, merge or deploy.
 
 ## Report
 

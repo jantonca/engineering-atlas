@@ -4,8 +4,8 @@ How the remaining guides move to the design of guide 01. One guide at a time, in
 
 | Role | Who | Does |
 |---|---|---|
-| Builder | Codex, `gpt-6.2-astra` at `xhigh` | Writes the guide on its own branch and worktree. Commits, never pushes. |
-| Auditor | Claude Code | Reviews with `atlas-review` and a real browser. Reports findings; does not edit the branch. |
+| Builder | Codex, `gpt-6.2-astra` at `xhigh` | Writes the guide in its own worktree. Cannot commit: Git is read-only in its sandbox. |
+| Auditor | Claude Code | Runs Codex, commits each round, and reviews it with `atlas-review` and a real browser. Reports findings; does not edit the guide. |
 | Owner | You | Accepts the page and approves merges. |
 
 The rules for the page are in [lesson-pattern.md](lesson-pattern.md). The prompts are in [prompts/](prompts/).
@@ -27,20 +27,28 @@ Run from the main checkout:
 
 ```sh
 codex exec -C /private/tmp/atlas-guide-NN \
-  -s workspace-write --add-dir "$(git rev-parse --path-format=absolute --git-common-dir)" \
+  -s workspace-write \
   -c sandbox_workspace_write.network_access=true \
   -c approval_policy=never \
   -c model_reasoning_effort=xhigh \
   -c 'mcp_servers.chrome-devtools.args=["-y","chrome-devtools-mcp@latest","--isolated"]' \
+  -c mcp_servers.chrome-devtools.default_tools_approval_mode=approve \
   -o build-report.md "$(cat prompt.md)" < /dev/null > build.log 2>&1
 ```
 
-- `--add-dir` makes the shared Git folder writable, so Codex can commit in the worktree.
 - Network access lets the dev server open its port and lets the browser reach it.
-- `--isolated` gives Codex its own Chrome profile, so it does not collide with the auditor's browser.
+- `--isolated` gives Codex its own temporary Chrome profile, with no logins, so it does not collide with the auditor's browser. Only these browser tools are approved without asking; `codex exec` cannot show approval requests.
 - The project's `.codex/config.toml` sets reasoning effort to `high`. The flag raises it to `xhigh` for this run.
-- `approval_policy=never` stops Codex asking for approvals that `codex exec` cannot show. It stays inside the sandbox.
+- `approval_policy=never` stops Codex asking for other approvals. It stays inside the sandbox.
 - The header of `build.log` shows the `session id`. Keep it for the fixes.
+
+After the run, stop any dev server Codex left running (the sandbox cannot always stop it), then commit the round:
+
+```sh
+lsof -ti tcp:<port> -sTCP:LISTEN | xargs kill
+git -C /private/tmp/atlas-guide-NN add -A
+git -C /private/tmp/atlas-guide-NN commit -m "Rebuild guide NN in the guide 01 design"
+```
 
 ## 3. Audit
 
@@ -60,7 +68,7 @@ Send the findings back to the same Codex session, with the same options as step 
 codex exec resume <session id> "$(cat fix-prompt.md)" < /dev/null >> build.log 2>&1
 ```
 
-Use [prompts/fix-lesson.md](prompts/fix-lesson.md) for `fix-prompt.md`. The auditor then checks only the fixes. Repeat until the audit says **Ready**.
+Use [prompts/fix-lesson.md](prompts/fix-lesson.md) for `fix-prompt.md`. Stop the dev server and commit the round as in step 2. The auditor then checks only the fixes. Repeat until the audit says **Ready**.
 
 ## 5. Accept
 
