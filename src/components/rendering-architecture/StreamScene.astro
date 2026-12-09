@@ -7,48 +7,54 @@ const captions = [
   'The quota HTML arrives in the same response. React includes a small inline script that replaces the Suspense fallback with “42 remaining”. The browser can reveal it before the console hydrates.',
   'On this visit, the console JavaScript finishes loading last. Hydration attaches its handlers to the rendered interface. The reader could already read the reference.',
 ];
-const bolts = [[24, 86], [24, 135], [142, 86], [142, 135]];
+const register = 'M-7 0H7M0-7V7';
+const boltPositions = [[25,132], [26,221], [238,221], [260,113]];
 ---
 <DecisionScene title="One response. Two impressions." captions={captions}>
   <div class="press-run" aria-hidden="true">
-    <div class="scope"><span class="scope-dot"></span> Authorised request <code>no-store</code></div>
-
-    <div class="sheet-guide" aria-hidden="true"></div>
-    <div class="printed">
-      <div class="public-copy"><small>API reference</small><b><span>POST</span> /uploads</b><i class="rules" aria-hidden="true"></i></div>
-      <div class="quota"><small>Account quota</small><div class="impression"><b>42</b><span>remaining</span></div><span class="placeholder">Loading…</span></div>
+    <div class="scope"><i></i> Server · authorised request <code>no-store</code></div>
+    <div class="bed">
+      <div class="rail"></div>
+      <div class="printed">
+        <div class="shell"><small>Browser · API reference</small><b><em>POST</em> /uploads</b><div class="rule"></div></div>
+        <div class="quota"><small>Account quota</small><span class="placeholder">Loading…</span><div class="impression"><b>42</b><small>remaining</small></div></div>
+        <i class="register top"></i><i class="register bottom"></i>
+      </div>
+      <div class="acetate">
+        <div class="film"><i class="register top"></i><i class="register bottom"></i></div>
+        <small>Inline script<br/>reveals quota ↓</small>
+      </div>
+      <svg class="machine" viewBox="0 0 286 250" fill="none">
+        <defs>
+          <pattern id="stream-hatch" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-2 2 2-2M0 6 6 0m-2 8 4-4" stroke="currentColor" opacity=".55" stroke-width="1"/></pattern>
+        </defs>
+        <path class="shadow" d="m7 228 224 16 54-25-222-12z"/>
+        <path class="navy" d="m12 207 49-15 214 9v18l-39 17-224-12z"/>
+        <path class="metal" d="m16 122 30-20 15-69 19-10 50 8 3 8 53 9 36-1 35 26 17 51-22 21-58-6-18 15-3 26 80 5-2 21-27 13-210-12z"/>
+        <path class="side" d="m215 61 31 16 16 45-26 11-19-8-22-19z"/>
+        <path class="case" d="m15 119 32-13 16-68 56 7 9 21 64 9 14-11 30 15 17 52-22 8-33-8-25 21-3 39 65 6 1 25-222-15z"/>
+        <path class="navy" d="m32 132 26-11 18-67 34 3 12 23 68 8 15-10 17 8 11 34-34-5-38 27-8 41-124-9z"/>
+        <path class="blue" d="m152 173 26-34 39-12 24 5-12 7-38 5-23 33z"/>
+        <path class="hatch" d="m21 190 137 9 69 7v10l-206-14z"/>
+        <g class="drum" style="--pivot: 92px 86px; --spin: 1">
+          <circle class="ivory" cx="92" cy="86" r="27"/><circle class="blue" cx="92" cy="86" r="20"/>
+          <path class="white-lines" d="m89 67 4 38m-19-26 36 14m-31 8 25-28"/><circle class="navy" cx="92" cy="86" r="6"/>
+        </g>
+        <g class="drum" style="--pivot: 133px 128px; --spin: -1">
+          <circle class="ivory" cx="133" cy="128" r="32"/><circle class="red" cx="133" cy="128" r="25"/>
+          <path class="white-lines" d="m125 106 15 44m-30-22h46m-35 18 23-37"/><circle class="navy" cx="133" cy="128" r="8"/>
+        </g>
+        <g class="drum" style="--pivot: 80px 149px; --spin: 1">
+          <circle class="blue" cx="80" cy="149" r="26"/><circle class="ivory" cx="80" cy="149" r="18"/><path d="m64 146 32 6m-22-19 12 31"/><circle class="navy" cx="80" cy="149" r="5"/>
+        </g>
+        <path class="ivory" d="m33 110 16-5 15-64-5-5-16 66-12 5zM186 73l11-16 27 7 18 12-36-9-9 9z"/>
+        <path class="vents" d="m32 183 23 2m-14 1 23 2m110 7 21 2m-11 1 23 2"/>
+        {boltPositions.map(([cx,cy]) => <g><circle class="ivory" cx={cx} cy={cy} r="3.1"/><path d={`M${cx-1.6} ${cy+1}l3-2`}/></g>)}
+        <g transform="translate(218 105)"><circle class="ivory" r="9"/><path d={register}/></g>
+      </svg>
     </div>
-
-    <svg class="press" viewBox="0 0 180 164" fill="none" aria-hidden="true">
-      <path class="cast" d="M11 145h147l12-8v14l-12 9H11z"/>
-      <path class="profile" d="m17 136 9-57 20-15 7-38 15-10h18l3 46h35l8-27 16-8 7 9-8 36 8 57-15 12z"/>
-      <path class="metal" d="M17 136 28 77h108l12 59z"/>
-      <path class="dark" d="m44 112 4-16h77l4 16z"/>
-      <path class="metal" d="m33 66 108-5 12 8-107 7z"/>
-      <g class="head">
-        <path class="face" d="m45 46 3-11 74-4 15 6v14l-86 5z"/>
-        <path class="profile" d="m48 35 77-5 13 7-86 6z"/>
-        <path class="metal" d="m58 55 70-4v8l-70 4z"/>
-        <path class="ink" d="m65 56 56-3m-55 7 54-3"/>
-      </g>
-      <path class="metal" d="m79 43-2-26 8-5 9 2 2 27z"/>
-      <path d="m80 20 12-4m-11 10 12-4m-12 10 13-4"/>
-      <path class="metal" d="m61 13 44-3 2 6-44 4z"/>
-      <g class="flywheel">
-        <circle class="metal" cx="44" cy="103" r="28"/><circle class="rim" cx="44" cy="103" r="21"/>
-        <path d="m44 81v44m-19-33 38 22m-38 0 38-22"/>
-        <circle class="face" cx="44" cy="103" r="5"/>
-        <circle class="handle" cx="62" cy="91" r="4"/>
-      </g>
-      {bolts.map(([cx, cy]) => <circle class="bolt" cx={cx} cy={cy} r="2" />)}
-      <path class="outline" d="m13 148 143 1 11-7m-53-21h16m-18 5h19"/>
-    </svg>
-
-    <div class="slug" aria-hidden="true"><span>42</span><i></i></div>
-    <div class="reveal-label">Inline script → reveal quota</div>
     <div class="console-wire">
-      <div class="client"><svg viewBox="0 0 40 30" aria-hidden="true"><rect x="2" y="2" width="36" height="26" rx="3"/><path d="M3 9h34m-24 6-4 4 4 4m13-8 4 4-4 4"/></svg><span>Client JS</span></div>
-      <div class="lead" aria-hidden="true"><i></i><b></b></div>
+      <span class="client">Client JS</span><div class="lead"><i></i><b></b></div>
       <div class="handlers"><span class="unwired">Handlers pending</span><span class="wired">Handlers attached</span></div>
     </div>
   </div>
@@ -56,78 +62,67 @@ const bolts = [[24, 86], [24, 135], [142, 86], [142, 135]];
 
 <style>
   .press-run {
-    --feed: 1; --stamp: 1; --plug: 1; --attached: 1; --compression: 0; --turn: 1;
-    position: relative;
-    height: clamp(17.7rem, 31vw, 20.2rem);
-    isolation: isolate;
+    --feed: 1; --register: 1; --stamp: 1; --plug: 1; --attached: 1; --turn: 1;
+    --stock: light-dark(#fff1cc,#ecdcb7); --edge: #172942; --blue: #335cc1; --red: #c74930;
+    position: relative; isolation: isolate;
   }
-  .scope { position: absolute; display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; color: var(--ink-2); font: 500 clamp(.76rem, 1.3vw, .95rem)/1.24 var(--font-code); }
-  .scope-dot { width: .55rem; height: .55rem; border: 2px solid var(--private); border-radius: 50%; }
-  .scope code { padding: .12rem .4rem; background: var(--raised); color: var(--private); }
-  .sheet-guide { position: absolute; left: 17%; right: 1.5%; top: 28%; height: 44%; border: 1px dashed var(--line); }
-  .printed {
-    position: absolute; display: grid; align-items: center; grid-template-columns: 1.35fr 1fr;
-    left: 18%; right: 1%; top: 25%; height: 44%; min-width: 0;
-    padding: .65rem 2% .65rem 9%; gap: 2%;
-    background: var(--sheet); color: var(--ink); border: 1.5px solid var(--ink-2);
-    box-shadow: .18rem .2rem 0 var(--line);
-    clip-path: inset(-.3rem calc((1 - var(--feed)) * 100% - .3rem) -.3rem -.3rem);
-  }
-  .printed small { display: block; color: var(--ink-2); font: 500 clamp(.75rem, 1.28vw, .98rem)/1.2 var(--font-code); }
-  .public-copy b { display: block; margin-top: .4rem; font: 680 clamp(1.14rem, 3.7vw, 3rem)/1.03 var(--font-display); letter-spacing: -.055em; }
-  .public-copy b span { color: var(--read); }
-  .rules { display: block; margin-top: .65rem; width: min(75%, 8rem); height: .5rem; border-block: 1px solid var(--line); }
-  .quota { position: relative; align-self: stretch; display: grid; grid-template-rows: auto 1fr; align-content: center; align-items: center; padding: .5rem 0 .4rem 9%; border-left: 1px dashed var(--ink-3); }
-  .impression, .placeholder { grid-area: 2 / 1; align-self: center; }
-  .impression { color: var(--private); opacity: var(--stamp); }
-  .impression b { display: block; font: 700 clamp(1.65rem, 4.3vw, 3.5rem)/.92 var(--font-display); letter-spacing: -.06em; }
-  .impression span, .placeholder { font: 520 clamp(.75rem, 1.35vw, .92rem)/1.2 var(--font-code); }
-  .placeholder { color: var(--ink-2); opacity: calc(1 - var(--stamp)); }
-
-  .press { position: absolute; left: 0; top: 21%; height: 53%; width: 26%; overflow: visible; stroke: var(--ink-2); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
-  .press .cast, .press .profile { fill: var(--raised); }
-  .press .metal { fill: var(--sheet); }
-  .press .dark, .press .bolt { fill: var(--ink-2); }
-  .press .face { fill: color-mix(in srgb, var(--write) 24%, var(--sheet)); stroke: var(--write); }
-  .press .rim { stroke: var(--write); fill: var(--paper); }
-  .press .handle { fill: var(--write); stroke: var(--write); }
-  .press .ink { stroke: var(--ink); stroke-width: 2.2; }
-  .flywheel { transform-origin: 44px 103px; transform: rotate(calc(320deg * var(--turn))); }
-  .head { transform: translateY(calc(6px * var(--compression))); }
-  .slug { position: absolute; left: 77%; top: 25%; display: grid; justify-items: center; color: var(--private); opacity: 0; transform: translate(-50%, -100%); }
-  .slug span { padding: .12em .25em; background: var(--raised); border: 1.5px solid currentColor; box-shadow: .15rem -.13rem 0 var(--line); font: 650 clamp(.95rem, 2vw, 1.5rem)/1 var(--font-code); }
-  .slug i { width: 65%; height: .35rem; background: var(--private); }
-  .reveal-label { position: absolute; right: 1%; top: 72%; color: var(--private); font: 500 clamp(.74rem, 1.2vw, .94rem)/1.2 var(--font-code); }
-  :global(.decision-scene.playing) .reveal-label { opacity: clamp(0, calc((var(--progress) - .51) * 14), 1); }
-  .console-wire { position: absolute; left: 26%; right: 1%; bottom: 3%; display: flex; align-items: center; gap: .4rem; }
-  .client { display: flex; align-items: center; gap: .3rem; font: 600 clamp(.75rem, 1.4vw, 1rem)/1.2 var(--font-code); }
-  .client svg { width: clamp(1.5rem, 3.3vw, 2.5rem); fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.8; }
-  .client path { fill: none; }
-  .lead { position: relative; flex: 1; height: 1.2rem; min-width: 1.6rem; }
-  .lead i { position: absolute; top: .55rem; left: 0; width: calc(28% + 62% * var(--plug)); height: 2px; background: var(--live); }
-  .lead i::after { content: ''; position: absolute; right: 0; top: -.2rem; width: .5rem; height: .5rem; border: 1.5px solid var(--live); background: var(--sheet); }
-  .lead b { position: absolute; right: 0; top: .2rem; width: 10%; height: .8rem; border: solid var(--live); border-width: 1.5px 1.5px 1.5px 0; }
-  .handlers { display: grid; font: 550 clamp(.75rem, 1.4vw, 1rem)/1.2 var(--font-code); }
-  .handlers span { grid-area: 1 / 1; }
-  .wired { color: var(--live); opacity: var(--attached); }
-  .unwired { color: var(--ink-2); opacity: calc(1 - var(--attached)); }
-
+  .scope, .console-wire, .printed small, .acetate small { font: 540 clamp(.75rem,1.3vw,.96rem)/1.2 var(--font-code); }
+  .scope { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; color:var(--ink-2); }
+  .scope i { width:.7rem; aspect-ratio:1; border:2px solid var(--ink-2); border-radius:50%; }
+  .scope code { color:var(--private); }
+  .bed { height:clamp(15.8rem,27vw,21rem); position:relative; isolation:isolate; }
+  .rail { position:absolute; inset:80% 1% auto 3%; height:.7rem; border-block:1px solid var(--ink-3); background:repeating-linear-gradient(90deg,transparent 0 .75rem,var(--ink-3) .75rem .81rem); transform:rotate(1deg); }
+  .printed { position:absolute; left:29%; right:1%; top:27%; height:49%; display:grid; grid-template-columns:1.28fr .9fr; align-items:center; gap:3%; padding:2% 4% 2% 8%; background:var(--stock); color:var(--edge); border:1.5px solid var(--edge); box-shadow:3px 4px 0 color-mix(in srgb,var(--edge) 35%,var(--stock)),5px 6px 0 var(--edge); transform:rotate(-1.5deg); }
+  .shell { clip-path:inset(-.2em calc((1 - var(--feed)) * 100%) -.2em -.1em); }
+  .printed small, .printed b, .acetate small { display:block; }
+  .shell b { font:650 clamp(1.2rem,3.2vw,2.8rem)/.96 var(--font-display); letter-spacing:-.06em; }
+  .shell em { display:block; margin:.4rem 0 .08rem; color:var(--blue); font-style:normal; }
+  .rule { height:.4rem; width:65%; border-block:1px solid var(--edge); margin-top:.55rem; }
+  .quota { position:relative; display:grid; align-content:center; grid-template-rows:auto 1fr; border-left:1px dashed var(--edge); padding-left:11%; }
+  .quota > small { grid-row:1; }
+  .placeholder, .impression { grid-area:2/1; align-self:center; }
+  .placeholder { opacity:calc(1 - var(--stamp)); font:500 clamp(.8rem,1.4vw,1.1rem)/1.15 var(--font-code); }
+  .impression { color:#973122; opacity:var(--stamp); }
+  .impression b { font:700 clamp(2.6rem,6vw,4.8rem)/.9 var(--font-display); letter-spacing:-.08em; margin-top:.25rem; }
+  .register { position:absolute; width:.65rem; height:.65rem; border:1px solid currentColor; border-radius:50%; }
+  .register::before,.register::after { content:''; position:absolute; inset:50% -30% auto; border-top:1px solid; }
+  .register::after { transform:rotate(90deg); }
+  .register.top { top:.45rem; left:.5rem; }
+  .register.bottom { bottom:.45rem; right:.5rem; }
+  .acetate { position:absolute; inset:27% 1% auto auto; width:28%; height:49%; color:var(--red); transform:translate(calc((1 - var(--register)) * -26%),calc((1 - var(--register)) * -30%)) rotate(calc(-1.5deg + (1 - var(--register)) * -9deg)); transform-origin:right center; pointer-events:none; }
+  .film { position:absolute; inset:0; border:1px solid color-mix(in srgb,var(--red) 65%,transparent); background:linear-gradient(130deg,transparent 20%,#fff5 24%,transparent 31%,transparent 70%,#c7493015 75%); }
+  .acetate small { position:absolute; right:.3rem; bottom:calc(100% + .38rem); white-space:nowrap; color:var(--ink-2); text-align:right; transform:rotate(1.5deg); }
+  .machine { position:absolute; z-index:2; left:0; bottom:7%; width:38%; height:93%; overflow:visible; color:var(--edge); stroke:currentColor; stroke-width:1.6; stroke-linejoin:round; }
+  .machine .navy { fill:var(--edge); }
+  .machine .metal { fill:#efc380; } .machine .case { fill:#ddb078; } .machine .side { fill:#9c795a; }
+  .machine .ivory { fill:var(--stock); } .machine .blue { fill:var(--blue); } .machine .red { fill:var(--red); }
+  .machine .shadow { stroke:none; fill:var(--line); } .machine .hatch { fill:url(#stream-hatch); }
+  .machine .white-lines { stroke:var(--stock); stroke-width:2.4; }
+  .drum { transform-origin:var(--pivot); transform:rotate(calc(var(--turn) * var(--spin) * 300deg)); }
+  .console-wire { display:flex; align-items:center; gap:.6rem; margin-left:30%; }
+  .client { color:var(--ink); }
+  .lead { position:relative; flex:1; height:1.35rem; min-width:1.5rem; border-bottom:1px dashed var(--ink-3); }
+  .lead i { position:absolute; left:0; bottom:.45rem; width:calc(14% + 77% * var(--plug)); height:.18rem; background:var(--live); }
+  .lead i::after { content:''; position:absolute; right:0; top:-.18rem; width:.6rem; height:.5rem; border:1.5px solid var(--live); background:var(--sheet); }
+  .lead b { position:absolute; right:0; bottom:.19rem; width:9%; height:.7rem; border:1.5px solid var(--live); border-left:none; }
+  .handlers { display:grid; } .handlers span { grid-area:1/1; }
+  .wired { opacity:var(--attached); color:var(--live); } .unwired { opacity:calc(1 - var(--attached)); color:var(--ink-2); }
   :global(.decision-scene.playing) .press-run {
-    --feed: clamp(0, calc(var(--progress) * 4.1), 1);
-    --compression: max(0, min(calc(var(--progress) * 14), calc((.2 - var(--progress)) * 9)));
-    --stamp: clamp(0, calc((var(--progress) - .62) * 19), 1);
-    --plug: clamp(0, calc((var(--progress) - .75) * 10.5), 1);
-    --attached: clamp(0, calc((var(--progress) - .843) * 150), 1);
-    --turn: var(--progress);
+    --feed:clamp(0,calc(var(--progress) * 4.1),1);
+    --register:clamp(0,calc((var(--progress) - .49) * 5.8),1);
+    --stamp:clamp(0,calc((var(--progress) - .62) * 19),1);
+    --plug:clamp(0,calc((var(--progress) - .75) * 10.5),1);
+    --attached:clamp(0,calc((var(--progress) - .843) * 150),1);
+    --turn:var(--progress);
   }
-  :global(.decision-scene.playing) .slug {
-    opacity: clamp(0, min(calc((var(--progress) - .50) * 20), calc((.68 - var(--progress)) * 19)), 1);
-    transform: translate(-50%, calc(-250% + 370% * clamp(0, calc((var(--progress) - .50) * 7.3), 1)));
-  }
-  @media (max-width: 36rem) {
-    .printed { left: 17%; right: 1%; padding-left: 8%; gap: .3rem; grid-template-columns: 1.25fr 1fr; }
-    .public-copy b span { display: block; font: 650 .85rem/1.2 var(--font-code); letter-spacing: 0; }
-    .press { width: 27%; }
-    .console-wire { left: 0; }
+  :global(.decision-scene.playing) .acetate { opacity:clamp(0,calc((var(--progress) - .47) * 24),1); }
+  @media (max-width:38rem) {
+    .bed { height:18.7rem; }
+    .machine { width:51%; height:56%; top:0; bottom:auto; }
+    .printed { left:7%; right:2%; top:46%; height:45%; padding:4% 6%; grid-template-columns:1.08fr .85fr; }
+    .shell em { margin:.23rem 0; }
+    .acetate { top:46%; right:2%; width:38%; height:45%; }
+    .rail { top:94%; }
+    .console-wire { margin:.55rem 0 0; }
   }
 </style>

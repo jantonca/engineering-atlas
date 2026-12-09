@@ -1,118 +1,184 @@
 ---
 import DecisionScene from '../lesson/DecisionScene.astro';
 
-const lanes = [
-  { id: 'build', label: 'Prerender', response: 'endpoint', start: 1/6, press: 1/6, feed: [.29, .43], print: [.03, .115] },
-  { id: 'request', label: 'Request SSR', response: 'endpoint', start: .5, press: .5, feed: [.45, .60], print: [.30, .44] },
-  { id: 'client', label: 'Client render', response: 'shell only', start: .5, press: 5/6, feed: [.26, .45], print: [.64, .74] },
+const editions = [
+  { label: 'Prerender', first: 'Endpoint', source: 'Build → CDN copy', colour: 'blue' },
+  { label: 'Request SSR', first: 'Endpoint', source: 'Printed on request', colour: 'red' },
+  { label: 'Client render', first: 'Shell only', source: 'Browser adds endpoint', colour: 'navy' },
 ];
 const captions = [
-  'Before the visit, the build machine prints the endpoint into HTML from the published schema. That sheet can wait at the CDN. The other two jobs still need a visitor.',
-  'The visitor requests the same public page. The CDN releases the stored sheet. The uncached SSR route reads the schema and prints a fresh sheet. The client-rendered route sends just a shell.',
-  'Look inside the browser. The first two responses already contain POST /uploads. In the third lane, JavaScript runs, fetches the schema and adds the endpoint to the DOM.',
-  'Now the client code can attach the private console. It requests the signed-in reader’s quota separately. All three routes can share public documentation without putting a private balance into its HTML.',
+  'The build prints POST /uploads into the public HTML before anyone visits. The CDN keeps a copy of this edition.',
+  'A visitor requests /docs/uploads. Prerender can send the stored edition. Uncached SSR prints the endpoint from the current schema for this visit. Client rendering sends a shell.',
+  'Follow the shell into the browser. JavaScript runs and fetches the schema. Only then can the browser add POST /uploads. The other two editions were readable on arrival.',
+  'The public page can now take a private console insert. Client code requests the signed-in reader’s quota separately, whichever route delivered the public HTML.',
 ];
 ---
 <DecisionScene title="Where does the endpoint first appear?" captions={captions}>
   <div class="print-floor" aria-hidden="true">
-    <div class="ruler" aria-hidden="true"><div><span>Build</span><span>Server</span><span>Browser</span></div></div>
-
-    {lanes.map(lane => <div class={`run ${lane.id}`} style={`--start:${lane.start};--press:${lane.press};--feed-at:${lane.feed[0]};--feed-span:${lane.feed[1]-lane.feed[0]};--print-at:${lane.print[0]};--print-span:${lane.print[1]-lane.print[0]}`}>
-      <div class="name"><strong>{lane.label}</strong><span>First HTML · {lane.response}</span></div>
-      <div class="runway">
-        <div class="belt" aria-hidden="true"></div>
-        {lane.id === 'build' && <div class="cache">
-          <span>CDN copy</span>
-          <i class="stored"><b>POST</b><code>/uploads</code></i>
-        </div>}
-        <div class="press" aria-hidden="true">
-          <svg viewBox="0 0 94 75">
-            <path class="frame" d="M5 66V23q0-11 12-11h55q11 0 11 11v42h-9V30H14v36Z"/>
-            <g class="wheel">
-              <circle cx="47" cy="17" r="13"/>
-              <path d="M47 6v22 M36 17h22 M39 9l16 16 M39 25 55 9"/>
-              <circle cx="47" cy="17" r="3"/>
+    <div class="window">
+      <svg viewBox="0 0 600 285" aria-hidden="true">
+        <defs>
+          <pattern id="dl-dots" x="0" y="0" width="5" height="5" patternUnits="userSpaceOnUse">
+            <circle cx="1.25" cy="1.25" r="1.05" fill="currentColor"/>
+          </pattern>
+          <pattern id="dl-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(46)">
+            <path d="M0 0v8" stroke="currentColor" stroke-width="2"/>
+          </pattern>
+          <g id="dl-wheel">
+            <circle r="48" fill="var(--red)"/>
+            <circle r="41" fill="none" stroke="var(--navy)" stroke-width="2"/>
+            {Array.from({length: 6}, (_, i) => <path d="M-5-11-10-37Q0-42 10-37L5-11Z" transform={`rotate(${i*60})`} fill="var(--navy)"/>)}
+            <circle r="10" fill="var(--stock)" stroke="var(--navy)" stroke-width="3"/>
+            <circle r="3" fill="var(--navy)"/>
+          </g>
+          <g id="dl-sheet">
+            <path d="M0 0h128l12 12v65H0Z" fill="var(--stock)" stroke="var(--navy)" stroke-width="2"/>
+            <path d="M128 0v12h12M10 21h107" fill="none" stroke="var(--navy)" stroke-width="2"/>
+            <text x="11" y="16" font-size="12" class="mono">PUBLIC REFERENCE</text>
+            <text x="10" y="45" font-size="20" textLength="119" lengthAdjust="spacingAndGlyphs" class="display">POST /uploads</text>
+            <path d="M11 55h91m-91 8h63" stroke="var(--blue)" stroke-width="3"/>
+          </g>
+        </defs>
+        <rect width="600" height="285" fill="var(--stock)"/>
+        <g class="world">
+          <!-- The cold visit crosses from the printing room into the reader's browser. -->
+          <path d="M0 205 1225 175v110H0Z" fill="var(--navy)"/>
+          <path d="M0 205 1225 175v16L0 225Z" fill="var(--red)"/>
+          <g class="shop">
+            <path d="M29 204 315 185l145 42-296 39Z" fill="var(--blue)"/>
+            <path d="M29 204 315 185l145 42-296 39Z" fill="url(#dl-dots)" color="var(--navy)"/>
+            <!-- Three-quarter cutaway of the ink drum, feed bed and edition shelf. -->
+            <path d="M21 90 106 74l68 36-83 18Z" class="stock outlined"/>
+            <path d="m25 94 67 35 79-17m-143-14 63 34 83-16" class="detail"/>
+            <path d="M69 119 182 98l54 32-122 25Z" class="red outlined"/>
+            <path d="m69 119 45 36v8l-45-31Z" class="navy"/>
+            <path d="m132 199 149-27 84 27-161 38Z" class="blue outlined"/>
+            <path d="m132 199 72 38v12l-72-36Zm72 38 161-38v12l-161 38Z" class="navy"/>
+            <path d="m127 119 31-55q7-14 25-17l46-9q16-3 28 4l58 31q13 7 17 21l18 62-57 28-166-6Z" class="blue outlined"/>
+            <path d="m153 84 32-29 45-10 62 31-70 16Z" class="stock outlined"/>
+            <path d="m176 75 19-14 31-7 32 16-37 10Z" class="navy"/>
+            <path d="m256 85 43-9q21-4 28 20l17 58-65 14Z" fill="url(#dl-hatch)" color="var(--navy)"/>
+            <path d="m119 116 9-12q5-7 15-8l65-12q20-4 31 15l22 41 31 17 1 30-156 28-27-14Z" class="blue outlined"/>
+            <path d="M122 133 212 116l26 31-91 19Z" class="navy"/>
+            <path d="m137 144 68-13 9 6-66 13Z" class="red"/>
+            <path d="m137 198 145-28m-139 34 144-29" fill="none" stroke="var(--stock)" stroke-width="2"/>
+            <path d="m244 153 81-17 45 18-83 20Z" class="stock outlined"/>
+            <g transform="translate(253 120)">
+              <g class="wheel"><use href="#dl-wheel"/></g>
             </g>
-            <g class="platen"><path d="M37 29h20v13h11v6H26v-6h11Z"/><path class="inkline" d="M27 49h40"/></g>
-          </svg>
-        </div>
-        <div class="sheet" aria-hidden="true">
-          <span class="shell">Shell</span>
-          <span class="ink"><b>POST</b><code>/uploads</code></span>
-        </div>
-      </div>
-    </div>)}
-
-    <div class="console-line">
-      <span>Client JavaScript</span><i aria-hidden="true"></i><b>Private quota</b>
+            <path d="m320 191 194-11 47 14-182 22Z" class="stock outlined"/>
+            <path d="m379 216 182-22v8l-182 23Zm-59-25 59 25v9l-59-24Z" class="blue outlined"/>
+            <g class="cache-copy">
+              <g transform="translate(392 103) rotate(-3 65 80)">
+                <path d="m0 80 131-3 6-5-1 9L0 88Z" class="stock outlined"/>
+                <use href="#dl-sheet"/>
+              </g>
+            </g>
+            <g class="build-copy">
+              <g transform="translate(297 128) rotate(-3 65 80)"><use href="#dl-sheet"/></g>
+            </g>
+            <g class="request-copy">
+              <g transform="translate(299 130) scale(.83) rotate(-7)"><use href="#dl-sheet"/></g>
+            </g>
+            <path d="m450 86 0-14h83" class="detail"/>
+            <text x="398" y="61" class="mono" font-size="21">CDN shelf</text>
+            <g class="status build-status"><text x="22" y="29" class="mono" font-size="19">BEFORE THE VISIT</text></g>
+            <g class="status request-status"><text x="22" y="29" class="mono" font-size="19">GET /docs/uploads</text></g>
+            <path d="M22 250h53" stroke="var(--red)" stroke-width="5"/>
+            <text x="22" y="272" fill="var(--stock)" class="mono" font-size="18">BUILD / REQUEST PRESS</text>
+          </g>
+          <g class="reader" transform="translate(622)">
+            <!-- The fold, uneven sheet edges and separate insert keep the DOM and private data distinct. -->
+            <path d="m21 115 208-76 117 30 124-25 103 129-185 67-100-16-178 31Z" class="blue outlined"/>
+            <path d="m25 109 198-71 119 28 132-24 95 123-182 66-99-18-177 32Z" class="stock outlined"/>
+            <path d="m31 111 193-69 114 26 133-24 91 117-179 65-95-17-174 31Z" class="stock outlined"/>
+            <path d="m31 102 148-45q27-10 60-9l96 8q27-4 55-15l83-24 79 140-137 47q-41 10-66 7l-65-7-165 28Z" class="stock outlined"/>
+            <path d="m159 223 124-22 70 7-30-85-22-61-63-8q-32-4-52 3l-38 13Z" fill="url(#dl-dots)" color="var(--blue)" opacity=".55"/>
+            <path d="M314 63q18 1 36-6l44-16-1 5-47 17-29 4Z" class="red"/>
+            <path d="m318 65 52 140m-46-141 50 138" fill="none" stroke="var(--navy)" opacity=".5"/>
+            <g transform="matrix(.98,-.21,.25,.95,62,111)">
+              <text y="0" class="mono" font-size="15">/docs/uploads</text>
+              <path d="M0 9h206" class="detail"/>
+              <g class="load-shell"><text y="56" class="display" font-size="32">Loading…</text></g>
+              <g class="endpoint-ink">
+                <text y="42" class="mono" font-size="21" fill="var(--blue)">POST</text>
+                <text y="82" class="display" font-size="45">/uploads</text>
+                <path d="M1 96h141m-141 8h93" class="detail"/>
+              </g>
+            </g>
+            <g class="insert">
+              <g transform="rotate(-13 429 122)">
+                <path d="M347 71h151l13 13v106H347Z" class="red outlined"/>
+                <path d="M498 71v13h13M358 83v94" class="detail"/>
+                <path d="M369 100v-6q0-7 7-7t7 7v6m-16 0h18v14h-18Z" class="stock outlined"/>
+                <text x="369" y="141" class="display" font-size="25">Private quota</text>
+                <text x="369" y="164" class="mono" font-size="15">Authorized fetch</text>
+              </g>
+            </g>
+            <path d="M22 250h53" stroke="var(--red)" stroke-width="5"/>
+            <text x="22" y="272" fill="var(--stock)" class="mono" font-size="18">BROWSER / CLIENT-RENDERED COPY</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head">First HTML</div>
+      {editions.map(edition => <div class={`entry ${edition.colour}`}>
+        <strong>{edition.label}</strong><b>{edition.first}</b><span>{edition.source}</span>
+      </div>)}
     </div>
   </div>
 </DecisionScene>
 
 <style>
-  .print-floor { --p: 1; --label: clamp(7.8rem, 15vw, 12rem); width: 100%; }
+  .print-floor {
+    --p: 1; --navy: #172739; --stock: #f6eacb; --blue: #2a55c2; --red: #ef7255;
+    --cache: clamp(0, calc((var(--p) - .025) / .145), 1);
+    --copy-out: clamp(0, calc((var(--p) - .28) / .17), 1);
+    --press: clamp(0, calc((var(--p) - .285) / .15), 1);
+    --pan: clamp(0, calc((var(--p) - .43) / .13), 1);
+    --client: clamp(0, calc((var(--p) - .585) / .105), 1);
+    --quota: clamp(0, calc((var(--p) - .76) / .14), 1);
+    display: grid; grid-template-columns: minmax(0, 2.55fr) minmax(10rem, 1fr);
+    border: 1px solid var(--navy); background: var(--stock); color: var(--navy);
+    box-shadow: 3px 3px 0 var(--ink-3); overflow: hidden;
+  }
   :global(.decision-scene.playing) .print-floor { --p: var(--progress, 0); }
-  .ruler { margin-left: var(--label); }
-  .ruler > div { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--ink-2); text-align: center; font: 550 clamp(.76rem, 1.35vw, 1rem)/1.3 var(--font-code); }
-  .ruler span { padding-bottom: .5rem; border-bottom: 1px solid var(--ink-3); }
-  .run { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); align-items: stretch; --tone: var(--read); }
-  .request { --tone: var(--write); }
-  .client { --tone: var(--private); }
-  .name { display: grid; align-content: center; border-bottom: 1px solid var(--line); }
-  .name strong { color: var(--ink); font: 665 clamp(1.08rem, 2vw, 1.55rem)/1.1 var(--font-display); letter-spacing: -.025em; }
-  .name span { margin-top: .22rem; color: var(--ink-2); font: 500 clamp(.73rem, 1.14vw, .87rem)/1.25 var(--font-code); }
-  .runway {
-    --feed: clamp(0, calc((var(--p) - var(--feed-at)) / var(--feed-span)), 1);
-    --ink: clamp(0, calc((var(--p) - var(--print-at)) / var(--print-span)), 1);
-    --stroke: min(clamp(0, calc(var(--ink) * 3), 1), clamp(0, calc((1 - var(--ink)) * 3), 1));
-    position: relative; min-width: 0; height: clamp(4.8rem, 9.8svh, 6.2rem);
-    border-bottom: 1px solid var(--line);
-    background: linear-gradient(90deg, transparent calc(33.333% - 1px),var(--line) calc(33.333% - 1px) 33.333%,transparent 33.333% calc(66.667% - 1px),var(--line) calc(66.667% - 1px) 66.667%,transparent 66.667%);
+  .window { min-width: 0; overflow: hidden; display: grid; align-items: center; background: var(--stock); }
+  svg { display: block; width: 100%; fill: var(--navy); }
+  .world { transform: translateX(calc(-622px * var(--pan))); }
+  .stock { fill: var(--stock); } .red { fill: var(--red); } .blue { fill: var(--blue); } .navy { fill: var(--navy); }
+  .outlined, .detail { stroke: var(--navy); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .detail { fill: none; }
+  .display { font-family: var(--font-display); font-weight: 760; letter-spacing: -.045em; }
+  .mono { font-family: var(--font-code); font-weight: 620; }
+  .wheel { transform: rotate(calc(225deg * var(--cache) + 310deg * var(--press))); }
+  /* At rest the moving sheet and the cached edition share the same position. */
+  .cache-copy { opacity: clamp(0, calc(var(--copy-out) * 8), 1); }
+  .build-copy {
+    opacity: clamp(0, calc(var(--p) * 80), 1);
+    transform: translate(calc(-48px + 143px * var(--cache) + 290px * var(--copy-out)), calc(30px - 55px * var(--cache) + 14px * var(--copy-out)));
   }
-  .belt { position: absolute; inset: auto 5% 12%; height: .45rem; border-block: 1px solid var(--ink-3); border-radius: 1rem; background: repeating-linear-gradient(115deg,transparent 0 7px,var(--line) 7px 9px); background-position-x: calc(var(--feed) * 48px); }
-  .press { position: absolute; z-index: 2; left: calc(100% * var(--press)); bottom: 13%; width: clamp(4rem, 7.5vw, 6.1rem); translate: -50% 0; pointer-events: none; }
-  svg { display: block; width: 100%; height: auto; overflow: visible; }
-  .frame { fill: var(--raised); stroke: var(--ink-3); stroke-width: 1.3; }
-  .wheel { transform-origin: 47px 17px; transform: rotate(calc(var(--ink) * 180deg)); }
-  .wheel circle { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
-  .wheel path { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
-  .platen { transform: translateY(calc(var(--stroke) * 7px)); }
-  .platen path { fill: var(--tone); }
-  .platen .inkline { fill: none; stroke: var(--tone); stroke-width: 2; }
-  .sheet {
-    position: absolute; z-index: 3; bottom: 16%; left: calc((var(--start) + (.833333 - var(--start)) * var(--feed)) * 100%);
-    translate: -50% 0; width: clamp(4.25rem, 11vw, 6.4rem); height: clamp(2.2rem, 3.7vw, 2.9rem);
-    background: var(--sheet); border: 1px solid var(--ink-3); box-shadow: 2px 2px 0 var(--line);
-  }
-  .build .sheet {
-    --to-cache: clamp(0, calc((var(--p) - .12) / .075), 1);
-    left: calc((var(--start) + (.5 - var(--start)) * var(--to-cache) + .333333 * var(--feed)) * 100%);
-  }
-  .cache { position: absolute; left: 50%; bottom: 14%; height: 73%; width: clamp(4.75rem,12vw,7.3rem); translate: -50% 0; border-bottom: 3px double var(--ink-3); text-align: center; }
-  .cache > span { color: var(--ink-2); font: 500 clamp(.72rem,1.1vw,.85rem)/1.2 var(--font-code); }
-  .stored { position: absolute; bottom: 0; inset-inline: 8%; height: 65%; display: grid; place-content: center; justify-items: start; border: 1px solid var(--ink-3); background: var(--sheet); box-shadow: 2px -2px 0 var(--raised), 3px -3px 0 var(--ink-3); opacity: clamp(0,calc((var(--p) - .195) * 90),1); }
-  .stored b { color: var(--tone); font: 700 .67rem/1 var(--font-code); }
-  .stored code { padding: 0; color: var(--ink); background: transparent; font: 550 clamp(.72rem,1.1vw,.9rem)/1.15 var(--font-code); }
-  .sheet::after { content: ''; position: absolute; right: .25rem; top: .25rem; width: .35rem; height: .35rem; border-top: 1px solid var(--ink-3); border-right: 1px solid var(--ink-3); }
-  .ink { position: absolute; inset: 0; display: grid; place-content: center; justify-items: start; padding: .1rem .25rem; clip-path: inset(0 calc(100% - 100% * var(--ink)) 0 0); }
-  .ink b { color: var(--tone); font: 700 clamp(.66rem, 1vw, .82rem)/1 var(--font-code); }
-  .ink code { padding: 0; color: var(--ink); background: transparent; font: 600 clamp(.74rem, 1.25vw, .98rem)/1.2 var(--font-code); }
-  .shell { display: none; position: absolute; inset: 0; place-items: center; color: var(--ink-2); font: 550 .78rem var(--font-code); }
-  .client .shell { display: grid; opacity: clamp(0, calc(1 - 5 * var(--ink)), 1); }
-  .request .sheet, .client .sheet { opacity: clamp(0, calc((var(--p) - .25) * 60), 1); }
-  .console-line { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; margin-top: .8rem; color: var(--ink-2); font: 550 clamp(.73rem, 1.1vw, .88rem)/1.3 var(--font-code); }
-  .console-line i { width: clamp(2rem, 6vw, 4rem); height: 2px; background: repeating-linear-gradient(90deg,var(--private) 0 4px,transparent 4px 7px); transform-origin: left; transform: scaleX(clamp(0,calc((var(--p) - .75) * 6),1)); }
-  .console-line b { padding: .2rem .45rem; border-inline: 2px solid var(--private); color: var(--private); }
-  .console-line { opacity: clamp(0, calc((var(--p) - .75) * 18), 1); }
-  @media (max-width: 40rem) {
-    .print-floor { --label: 0rem; }
-    .run { display: block; }
-    .name { display: flex; align-items: baseline; gap: .55rem; padding-top: .5rem; border: 0; }
-    .name strong { font-size: 1rem; }
-    .name span { margin: 0; }
-    .ruler { margin-top: 0; }
-    .runway { height: 3.9rem; }
-    .press { width: 3.9rem; }
-    .sheet { width: 4.3rem; height: 2.05rem; }
+  .request-copy { opacity: clamp(0, calc(var(--press) * 4), 1); transform: translate(calc(-45px + 270px * var(--press)), calc(23px - 35px * var(--press))); }
+  .build-status { opacity: clamp(0, calc((.26 - var(--p)) * 120), 1); }
+  .request-status { opacity: clamp(0, calc((var(--p) - .26) * 120), 1); }
+  .endpoint-ink { clip-path: inset(0 calc((1 - var(--client)) * 100%) 0 0); transform-box: fill-box; }
+  .load-shell { opacity: clamp(0, calc(1 - var(--client) * 4), 1); }
+  .insert { transform: translate(calc(50px - 50px * var(--quota)), calc(-120px + 120px * var(--quota))); opacity: clamp(0, calc(var(--quota) * 4), 1); }
+  .ledger { display: grid; align-content: center; gap: 0; border-left: 1px solid var(--navy); padding: .7rem clamp(.65rem, 1.65vw, 1.65rem); background: #fff7e4; }
+  .ledger-head { margin-bottom: .45rem; font: 700 clamp(.77rem, 1.1vw, .94rem)/1.15 var(--font-code); text-transform: uppercase; letter-spacing: .08em; }
+  .entry { display: grid; grid-template-columns: 1fr; padding: clamp(.35rem, 1.05vh, .8rem) 0; border-top: 1px solid #9b968a; }
+  .entry strong { font: 680 clamp(1.06rem, 1.85vw, 1.65rem)/1.05 var(--font-display); letter-spacing: -.035em; }
+  .entry b { margin-top: .2rem; color: #2148aa; font: 650 clamp(.76rem, 1.2vw, .94rem)/1.16 var(--font-code); }
+  .entry.red b { color: #a63228; } .entry.navy b { color: var(--navy); }
+  .entry span { margin-top: .14rem; font: 540 clamp(.71rem, 1.06vw, .84rem)/1.25 var(--font-code); }
+  @media (max-width: 45rem) {
+    .print-floor { grid-template-columns: minmax(0, 1fr); }
+    .ledger { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .2rem .45rem; padding: .48rem .6rem .65rem; border: 0; }
+    .ledger-head { grid-column: 1/-1; margin: 0; font-size: .73rem; }
+    .entry { padding: .35rem 0 0; align-content: start; }
+    .entry strong { font-size: clamp(.89rem, 3.6vw, 1.17rem); }
+    .entry b { font-size: .72rem; }
+    .entry span { font: 550 .75rem/1.15 var(--font-display); }
   }
 </style>

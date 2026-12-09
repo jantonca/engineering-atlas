@@ -33,13 +33,39 @@ const correction = 16;
     <button class="pill-button" type="submit" data-delivery-submit>Request page</button>
   </form>
   <div class="proof">
-    <div class="envelope"><span>First HTML</span><code data-html>POST /uploads · {published} MB</code></div>
-    <div class="page">
-      <div class="folio"><span>Browser page</span><b>/docs/uploads</b></div>
-      <strong class="endpoint" data-endpoint>POST /uploads</strong>
-      <p data-page-limit>Upload limit · {published} MB</p>
+    <div class="envelope">
+      <span>First HTML</span>
+      <svg viewBox="0 0 165 101" aria-hidden="true">
+        <path d="m17 54 71-31 67 23-72 40Z" class="blue-fill"/>
+        <path d="m17 50 72-33 66 22-72 41Z" class="stock-fill outline"/>
+        <path d="m17 44 73-33 65 21-72 42Z" class="stock-fill outline"/>
+        <path d="m24 43 66-30 56 19-65 35Z" class="blue-fill"/>
+        <g class="sheet-lines">
+          <path d="m54 44 45-20m-34 23 34-15m-28 20 39-18" fill="none" stroke="var(--stock)" stroke-width="3"/>
+        </g>
+        <path d="m17 50 66 30 72-41m-72 41v7" fill="none" class="outline"/>
+      </svg>
+      <code data-html>POST /uploads · {published} MB</code>
     </div>
-    <div class="private"><span>Private console</span><b data-console>Unavailable with JavaScript off</b></div>
+    <div class="browser-sheet">
+      <div class="folio"><span>Browser page</span><b>/docs/uploads</b></div>
+      <div class="page">
+        <div class="public-ink">
+          <strong class="endpoint" data-endpoint>POST /uploads</strong>
+          <p data-page-limit>Upload limit · {published} MB</p>
+        </div>
+        <svg class="upload-mark" viewBox="0 0 98 88" aria-hidden="true">
+          <path fill="var(--red)" d="M9 52 39 7 74 19 85 70 49 84Z"/>
+          <path d="m11 49 29-45 31 12 13 48-36 16Z" fill="var(--blue)" class="outline"/>
+          <path d="m25 47 15-26 26 10m-26-10 14 39" class="upload-arrow"/>
+          <path d="m22 60 26 11 27-13" fill="none" stroke="var(--stock)" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="private">
+        <svg viewBox="0 0 22 25" aria-hidden="true"><path d="M5 10V7a6 6 0 0 1 12 0v3M2 10h18v13H2ZM11 14v5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Private console</span><b data-console>Unavailable with JavaScript off</b>
+      </div>
+    </div>
   </div>
   <p class="explanation" data-report role="status" aria-live="polite">With JavaScript off, the build’s HTML still supplies the public reference. The console stays offline and sends no quota request.</p>
   <noscript><p>After a correction to {correction} MB, uncached SSR would send the corrected limit in HTML. The client-rendered version would stay on its loading shell with JavaScript off.</p></noscript>
@@ -62,9 +88,35 @@ const correction = 16;
     const report = game.querySelector('[data-report]')!;
     const published = Number(game.dataset.published);
     const correction = Number(game.dataset.correction);
+    const proof = game.querySelector<HTMLElement>('.proof')!;
+    const envelope = proof.querySelector<HTMLElement>('.envelope')!;
+    const browser = proof.querySelector<HTMLElement>('.browser-sheet')!;
+    const publicInk = proof.querySelector<HTMLElement>('.public-ink')!;
+    const insert = proof.querySelector<HTMLElement>('.private')!;
     let waitingForScript = false;
+    let animations: Animation[] = [];
 
-    function request(release: boolean) {
+    function assemble(release: boolean, client: boolean, running: boolean) {
+      for (const animation of animations) animation.cancel();
+      animations = [];
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      function place(part: HTMLElement, frames: Keyframe[], delay: number, duration: number) {
+        animations.push(part.animate(frames, { delay, duration, fill: 'backwards', easing: 'cubic-bezier(.18,.68,.23,1)' }));
+      }
+      if (!release) {
+        place(envelope, [{ transform: 'translate(-12%, -8%) rotate(-5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 0, 360);
+        place(browser, [{ transform: 'translateY(12%) rotate(2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 120, 380);
+      }
+      if (client && running) {
+        place(publicInk, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], release ? 0 : 420, 380);
+      }
+      if (running) {
+        place(insert, [{ transform: 'translate(0,55%) rotate(2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], release ? 100 : 540, 350);
+      }
+    }
+
+    function request(release: boolean, animate = true) {
       const mode = form.querySelector<HTMLInputElement>('[name="delivery-mode"]:checked')!.value;
       const current = corrected.checked ? correction : published;
       const limit = mode === 'build' ? published : current;
@@ -72,6 +124,11 @@ const correction = 16;
       const shell = mode === 'client';
       const readable = !shell || running;
       waitingForScript = script.value === 'delayed' && !release;
+
+      proof.dataset.first = shell ? 'shell' : 'endpoint';
+      proof.dataset.page = readable ? 'endpoint' : 'shell';
+      proof.dataset.consoleState = running ? 'ready' : 'offline';
+      if (animate) assemble(release, shell, running);
 
       html.textContent = shell ? 'Loading shell · script reference' : `POST /uploads · ${limit} MB`;
       endpoint.textContent = readable ? 'POST /uploads' : 'Loading…';
@@ -104,7 +161,7 @@ const correction = 16;
       submit.textContent = 'Request page';
       report.textContent = 'The proof shows the previous visit. Request a page to test the new conditions.';
     });
-    request(false);
+    request(false, false);
     form.hidden = false;
   }
 </script>
@@ -126,16 +183,45 @@ const correction = 16;
   .choices label:has(input:checked) { border-color: var(--read); color: var(--read); }
   .conditions { margin-block: .7rem; }
   select { min-height: 2.75rem; margin-left: .35rem; padding-inline: .45rem; font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink-3); }
-  .proof { margin-top: 1.4rem; padding: 1rem clamp(.65rem, 2.5vw, 1.4rem); border-block: 1px solid var(--line); background: var(--raised); }
-  .envelope, .folio, .private { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; }
-  .envelope { padding-bottom: .65rem; }
-  .envelope code { background: transparent; padding: 0; color: var(--ink); font: 550 .91rem/1.3 var(--font-code); }
-  .page { position: relative; padding: clamp(.9rem, 2.5vw, 1.65rem); margin-right: .3rem; border: 1px solid var(--ink-3); background: var(--sheet); box-shadow: 3px 3px 0 var(--raised), 4px 4px 0 var(--ink-3); }
-  .folio { padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
-  .folio b { color: var(--read); }
-  .endpoint { display: block; margin-top: 1.1rem; font: 665 clamp(1.75rem, 4vw, 3.3rem)/1.05 var(--font-display); letter-spacing: -.04em; }
-  .page p { margin-top: .4rem; color: var(--ink-2); }
-  .private { width: fit-content; margin: .5rem .65rem 0 auto; padding: .4rem .6rem; border-left: 2px solid var(--private); color: var(--private); }
+  .proof {
+    --navy: #172739; --stock: #fff0d0; --blue: #2a55c2; --red: #ed7859;
+    display: grid; grid-template-columns: minmax(8rem, .75fr) minmax(0, 2.1fr); align-items: center;
+    gap: clamp(.7rem, 2.3vw, 1.55rem); position: relative; isolation: isolate; overflow: hidden;
+    padding: clamp(1rem, 3.5vw, 2.4rem) clamp(.8rem, 3.2vw, 2rem); margin-top: 1.4rem;
+    color: var(--navy); background-color: var(--navy);
+    background-image: radial-gradient(#657286 1px, transparent 1.1px);
+    background-size: 6px 6px; border: 1px solid var(--navy);
+  }
+  .proof::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 53%; background: var(--blue); clip-path: polygon(25% 0,100% 0,100% 100%,0 100%); }
+  .envelope { display: grid; justify-items: start; align-content: center; gap: .35rem; min-width: 0; padding: .65rem clamp(.6rem, 1.5vw, 1.1rem); border-block: 3px double var(--navy); background: #f3b395; box-shadow: 4px 4px 0 var(--navy); }
+  .envelope > span, .folio, .private { color: var(--navy); }
+  .envelope > span { font: 650 clamp(.82rem, 1.45vw, 1rem)/1.15 var(--font-code); }
+  .envelope svg { display: block; width: 100%; max-width: 9.8rem; }
+  .blue-fill { fill: var(--blue); } .stock-fill { fill: var(--stock); } .outline { stroke: var(--navy); stroke-width: 1.8; stroke-linejoin: round; }
+  .envelope code { min-width: 0; padding: .35rem 0 .1rem; color: var(--navy); background: transparent; border-top: 1px dashed var(--navy); font: 650 clamp(.8rem,1.5vw,1rem)/1.35 var(--font-code); white-space: normal; }
+  .browser-sheet { min-width: 0; isolation: isolate; background: var(--stock); border: 1px solid var(--navy); box-shadow: 3px 3px 0 #e1cda8, 4px 4px 0 var(--navy), 6px 6px 0 #e1cda8, 7px 7px 0 var(--navy); }
+  .folio { display: flex; flex-wrap: wrap; gap: .3rem .7rem; justify-content: space-between; margin-inline: clamp(.7rem, 2vw, 1.5rem); padding-block: .65rem .5rem; border-bottom: 2px solid var(--navy); }
+  .folio span { color: var(--navy); } .folio b { color: #2148aa; }
+  .page { display: grid; grid-template-columns: minmax(0,1fr) minmax(2.25rem, 16%); align-items: center; gap: .4rem; padding: clamp(.85rem,2.3vw,1.65rem) clamp(.7rem,2vw,1.5rem); }
+  .public-ink { min-width: 0; }
+  .endpoint { display: block; font: 740 clamp(1.45rem, 3.5vw, 2.5rem)/1.05 var(--font-display); letter-spacing: -.045em; overflow-wrap: anywhere; }
+  .page p { margin: .5rem 0 0; color: var(--navy); font: 560 clamp(.81rem, 1.4vw, 1rem)/1.3 var(--font-code); }
+  .upload-mark { width: 100%; }
+  .upload-arrow { fill: none; stroke: var(--stock); stroke-width: 6; stroke-linejoin: round; }
+  .proof[data-first="shell"] .sheet-lines, .proof[data-page="shell"] .upload-mark { opacity: .15; }
+  .private { display: grid; grid-template-columns: 1.05rem 1fr; align-items: center; gap: .15rem .6rem; padding: .55rem .8rem; border-top: 1px dashed var(--navy); background: #e8d8ba; }
+  .private svg { width: 1.05rem; grid-row: span 2; }
+  .private span { color: var(--navy); }
+  .private b { font-weight: 650; }
+  .proof[data-console-state="ready"] .private { background: #f3a58b; }
+  @media (max-width: 34rem) {
+    .proof { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    .envelope { grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: .1rem .5rem; padding: .45rem .65rem; }
+    .envelope svg { grid-column: 1; grid-row: 1 / 3; }
+    .envelope > span, .envelope code { grid-column: 2; }
+    .envelope code { border: 0; padding: 0; }
+    .folio { font-size: .76rem; }
+  }
   .explanation { margin-top: .75rem; }
   details { margin-top: .65rem; }
   summary { width: fit-content; min-height: 2.75rem; padding-block: .55rem; cursor: pointer; color: var(--ink-2); }
