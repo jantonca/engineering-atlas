@@ -1,42 +1,36 @@
-<figure class="ai-exhibit pass">
-  <figcaption><h3>Issue summary duty.</h3><p>Give the connector a pass for one public repo. See which doors it opens.</p></figcaption>
-  <fieldset>
-    <legend class="visually-hidden">Repository access on the connector</legend>
-    <label><input type="radio" name="repo-pass" value="read" checked/> Read issues</label>
-    <label><input type="radio" name="repo-pass" value="write"/> Read and comment</label>
-  </fieldset>
-  <div class="ticket">
-    <div class="stub"><span>Repository pass</span><strong>support / public</strong><i aria-hidden="true"></i></div>
-    <ol>
-      <li><span>Read issue</span><i aria-hidden="true">→</i><strong>✓ Allowed</strong></li>
-      <li><span>Post comment</span><i aria-hidden="true">→</i><strong class="denied">× Denied</strong><strong class="allowed">✓ Allowed</strong></li>
-      <li><span>Read private repo</span><i aria-hidden="true">→</i><strong class="blocked">× Denied</strong></li>
-    </ol>
-  </div>
-  <p class="egress"><b>Separate route</b> Issue text <span>→</span> hosted model. Both passes let this job read the text it sends.</p>
-</figure>
+---
+import DecisionScene from './DecisionScene.astro';
+
+const paths = [
+  { from: 'Local shell', via: 'Network disabled', to: 'Repository', result: '× No connection', tone: 'bad', caption: 'The local shell cannot reach the repository over the network. That boundary only applies to processes inside the sandbox.' },
+  { from: 'Remote tool', via: 'Initial comment grant', to: 'Public issue', result: '✓ Can publish', tone: 'write', caption: 'The connector reaches the same repository from its own service. Its comment grant lets it publish on this issue.' },
+  { from: 'Remote tool', via: 'Revised read-only grant', to: 'Public issue', result: '× Cannot publish', tone: 'good', caption: 'Replace the comment grant with a read-only grant for this repository. The connector can fetch issue text. The repository rejects its attempt to post.' },
+  { from: 'Agent host', via: 'Issue text', to: 'Model provider', result: '→ Text leaves host', tone: 'private', caption: 'The host can still send the text to a hosted model. Review that data route even when the repository grants read-only access.' },
+];
+---
+<DecisionScene title="Which route can still publish?" captions={paths.map(path => path.caption)}>
+  <ol class="routes">
+    {paths.map((path, i) => <li data-beat={i} class:list={[{blocked: i === 0 || i === 2}]} style={`--tone:var(--${path.tone})`}>
+      <b>{path.from}</b>
+      <span class="via">{path.via}<i aria-hidden="true"></i></span>
+      <div><b>{path.to}</b><small>{path.result}</small></div>
+    </li>)}
+  </ol>
+</DecisionScene>
 
 <style>
-  fieldset { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.4rem 0; padding: 0; border: 0; }
-  label { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .35rem .9rem; border-radius: 100px; background: var(--raised); cursor: pointer; }
-  label:has(:checked) { background: var(--ink); color: var(--paper); }
-  label:has(:focus-visible) { outline: 3px solid var(--read); outline-offset: 2px; }
-  input { accent-color: var(--live); margin: 0; }
-  .ticket { border-radius: .8rem; overflow: hidden; background: var(--sheet); border: 1px solid var(--line); }
-  .stub { display: flex; align-items: center; gap: .75rem 1.5rem; flex-wrap: wrap; background: color-mix(in srgb, var(--live) 19%, var(--sheet)); padding: 1rem clamp(1rem, 3vw, 2rem); border-bottom: 2px dashed var(--live); }
-  .stub span { font: 600 .82rem/1.4 var(--font-code); text-transform: uppercase; color: var(--live); }
-  .stub strong { font: 600 1rem/1.3 var(--font-code); }
-  .stub i { margin-left: auto; width: 4rem; height: 1.8rem; background: repeating-linear-gradient(90deg,var(--live) 0 2px,transparent 2px 5px,var(--live) 5px 6px, transparent 6px 10px); }
-  ol { list-style: none; padding: .25rem clamp(1rem, 3vw, 2rem); margin: 0; }
-  li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .7rem; padding: .95rem 0; font: 550 clamp(1rem, 2vw, 1.6rem)/1.25 var(--font-display); }
-  li + li { border-top: 1px solid var(--line); }
-  li i { font-style: normal; text-align: right; line-height: .65; color: var(--ink-3); background: linear-gradient(var(--line),var(--line)) left center / calc(100% - 1.25em) 1px no-repeat; }
-  li strong { font: 600 clamp(.88rem, 1.5vw, 1.1rem)/1 var(--font-code); color: var(--good); }
-  li .denied, li .blocked { color: var(--ink-2); }
-  li .allowed { display: none; }
-  .pass:has([value="write"]:checked) .allowed { display: inline; color: var(--write); }
-  .pass:has([value="write"]:checked) .denied { display: none; }
-  .egress { margin-top: 1rem; line-height: 1.4; }
-  .egress b { color: var(--private); margin-right: .4em; }
-  @media(max-width: 38rem) { .stub i { width: 2rem; } }
+  .routes { margin: 0; padding: 0; list-style: none; }
+  li { display: grid; grid-template-columns: 1fr minmax(6rem, 1.4fr) 1.15fr; align-items: center; gap: clamp(.5rem, 3vw, 2rem); padding: clamp(.8rem, 2vw, 1.4rem) 0; border-top: 1px solid var(--line); }
+  b { font-size: clamp(1rem, 2.4vw, 2rem); line-height: 1.12; }
+  small, .via { display: block; font: 500 clamp(.78rem, 1.25vw, 1rem)/1.35 var(--font-code); }
+  small { margin-top: .35rem; color: var(--tone); }
+  .via { color: var(--ink-2); }
+  i { display: block; position: relative; margin-top: .4rem; height: 2px; background: var(--tone); transform-origin: left; }
+  i::after { content: ''; position: absolute; right: 0; top: -3px; width: 8px; height: 8px; border: solid var(--tone); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .blocked i { background: repeating-linear-gradient(to right,var(--tone) 0 4px,transparent 4px 8px); }
+  .blocked i::after { border-width: 0 3px 0 0; transform: none; }
+  :global(.decision-scene.playing) i { width: 100%; transition: width .5s var(--ease-out); }
+  :global(.decision-scene.playing) li.pending i { width: 8%; }
+  :global(.decision-scene.playing) li.pending small { visibility: hidden; }
+  :global(.decision-scene.playing) li.current b { color: var(--tone); }
 </style>

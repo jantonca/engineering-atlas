@@ -1,42 +1,49 @@
 ---
+import DecisionScene from './DecisionScene.astro';
+
 const phases = ['Draft', 'Review', 'Rework'];
-const runs = [{ name: 'Unassisted', times: [40, 10, 5] }, { name: 'Assisted', times: [15, 25, 20] }];
-const max = Math.max(...runs.map(run => run.times.reduce((a,b) => a + b, 0)));
+const runs = [
+  { name: 'Unassisted', minutes: [40, 10, 5] },
+  { name: 'Assisted', minutes: [15, 25, 20] },
+];
+const sum = (minutes: number[]) => minutes.reduce((a, b) => a + b, 0);
+const max = Math.max(...runs.map(run => sum(run.minutes)));
+const captions = [
+  'The assisted draft takes 25 fewer minutes. Stopping the clock here makes this example look like a clear saving.',
+  'Add reviewer effort. The gap shrinks to ten minutes. Both bars use the same scale.',
+  'Include rework through acceptance. The assisted change now costs five more minutes of human effort. One pair of changes cannot establish a team-wide effect.',
+];
 ---
-<figure class="ai-exhibit ledger">
-  <figcaption><h3>When do you stop the clock?</h3><p>Two example changes. Count the minutes each person spends on the work.</p></figcaption>
-  <fieldset>
-    <legend class="visually-hidden">Count effort through</legend>
-    <label><input type="radio" name="effort" value="draft"/> Draft only</label>
-    <label><input type="radio" name="effort" value="all" checked/> Through acceptance</label>
-  </fieldset>
-  {runs.map(run => <div class="run">
-    <div class="time"><b>{run.name}</b><span><strong class="draft-total">{run.times[0]}</strong><strong class="full-total">{run.times.reduce((a,b) => a+b,0)}</strong> min</span></div>
-    <div class="bar" aria-hidden="true">{run.times.map((t,i) => <i class={`phase phase-${i}`} style={`width:${t/max*100}%`}></i>)}</div>
-    <ul>{run.times.map((t,i) => <li class={`key phase-${i}`}><i aria-hidden="true"></i>{phases[i]} {t}</li>)}</ul>
-  </div>)}
-  <p class="mono-note">Same scale on both bars. Minutes of human effort. Illustrative data.</p>
-</figure>
+<DecisionScene title="Follow the minutes through acceptance." captions={captions}>
+  <div class="ledger">
+    <p class="mono-note">Example changes · minutes of human effort</p>
+    {runs.map(run => <div class="run">
+      <div class="time"><b>{run.name}</b><strong>{run.minutes.map((_, i) => <span data-beat={i}>{sum(run.minutes.slice(0, i + 1))} min</span>)}</strong></div>
+      <div class="bar" aria-hidden="true">
+        {run.minutes.map((t, i) => <i data-beat={i} class={`phase-${i}`} style={`width:${100 * t / max}%`}></i>)}
+      </div>
+      <ul>{run.minutes.map((t, i) => <li data-beat={i}><i class={`phase-${i}`} aria-hidden="true"></i>{phases[i]} {t}</li>)}</ul>
+    </div>)}
+  </div>
+</DecisionScene>
 
 <style>
-  fieldset { display:flex; gap:.4rem; flex-wrap:wrap; padding:0; margin:1.5rem 0; border:0; }
-  label { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; padding:.4rem .9rem; border:1px solid var(--line); border-radius:100px; cursor:pointer; }
-  label:has(:checked) { background:var(--ink); color:var(--paper); }
-  label:has(:focus-visible) { outline:3px solid var(--read); outline-offset:2px; }
-  input { accent-color:var(--live); margin:0; }
-  .run { padding:1rem 0; border-top:1px solid var(--line); }
-  .time { display:flex; justify-content:space-between; align-items:baseline; }
-  .time b { font-size:1.25rem; }
-  .time strong { font:650 clamp(1.65rem,3.5vw,2.9rem)/1 var(--font-display); font-variant-numeric:tabular-nums; }
-  .bar { display:flex; height:clamp(1.6rem,4vw,3rem); background:var(--faint); margin:.5rem 0; }
-  .phase-0 { --swatch: var(--read); }
-  .phase-1 { --swatch: repeating-linear-gradient(125deg,var(--private) 0 6px, color-mix(in srgb,var(--private) 45%,var(--sheet)) 6px 9px); }
-  .phase-2 { --swatch: radial-gradient(var(--sheet) 1px, transparent 1.2px) 0 0 / 7px 7px, var(--write); }
-  .bar i, .key i { background:var(--swatch); }
-  ul { display:flex; flex-wrap:wrap; gap:.5rem 1rem; list-style:none; padding:0; margin:0; }
-  .key { display:flex; align-items:center; gap:.3rem; font:500 .83rem/1.3 var(--font-code); }
-  .key i { width:.8rem; height:.8rem; }
-  .draft-total, .ledger:has([value="draft"]:checked) :is(.full-total,.phase-1,.phase-2) { display:none; }
-  .ledger:has([value="draft"]:checked) .draft-total { display:inline; }
-  .mono-note { margin-top:.75rem; }
+  .run { padding: 1.1rem 0; border-top: 1px solid var(--line); }
+  .mono-note { margin-bottom: 1rem; }
+  .time { display: flex; justify-content: space-between; align-items: baseline; }
+  .time b { font-size: clamp(1.1rem, 2.5vw, 1.6rem); }
+  .time strong { font: 650 clamp(1.65rem, 3.5vw, 2.9rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .time span:not(:last-child) { display: none; }
+  .bar { display: flex; height: clamp(1.6rem, 4vw, 3rem); background: var(--faint); margin: .6rem 0; }
+  .phase-0 { background: var(--read); }
+  .phase-1 { background: repeating-linear-gradient(125deg, var(--private) 0 6px, color-mix(in srgb, var(--private) 45%,var(--sheet)) 6px 9px); }
+  .phase-2 { background: radial-gradient(var(--sheet) 1px, transparent 1.2px) 0 0 / 7px 7px, var(--write); }
+  ul { display: flex; flex-wrap: wrap; gap: .45rem 1rem; list-style: none; padding: 0; margin: 0; }
+  li { display: flex; align-items: center; gap: .3rem; font: 500 .85rem/1.3 var(--font-code); }
+  li i { width: .8rem; height: .8rem; }
+  :global(.decision-scene.playing) .time span:not(.current) { display: none; }
+  :global(.decision-scene.playing) .time span.current { display: inline; }
+  :global(.decision-scene.playing) .bar i { transform-origin: left; transition: transform .4s var(--ease-out); }
+  :global(.decision-scene.playing) .bar i.pending { transform: scaleX(0); }
+  :global(.decision-scene.playing) li.pending { visibility: hidden; }
 </style>

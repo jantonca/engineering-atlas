@@ -1,0 +1,38 @@
+---
+import DecisionScene from './DecisionScene.astro';
+
+const limit = 500;
+const cases = [
+  { amount: limit - 1, caption: 'The edited test submits $499. Both rules allow it, so this passing test leaves the exact limit untested.' },
+  { amount: limit + 1, caption: 'The upper test submits $501. Both rules send it to a manager. The candidate now has a green test on each side of the limit.' },
+  { amount: limit, caption: 'Restore the independent $500 example. Only the candidate sends it to a manager. One dollar separates a passing test from the policy violation.' },
+].map(({ amount, caption }, beat) => {
+  const policy = amount > limit ? 'Review' : 'Allow';
+  const patch = amount >= limit ? 'Review' : 'Allow';
+  return { amount, caption, beat, policy, patch, matches: policy === patch };
+});
+---
+<DecisionScene title="Test the dollar the patch skipped." captions={cases.map(c => c.caption)}>
+  <div class="strip">
+    {[...cases].sort((a, b) => a.amount - b.amount).map(c => <div class:list={['case', { mismatch: !c.matches }]} data-beat={c.beat}>
+      <strong>${c.amount}</strong>
+      <dl><div><dt>Policy</dt><dd>{c.policy}</dd></div><div><dt>Patch</dt><dd>{c.patch}</dd></div></dl>
+      <b>{c.matches ? '✓ Match' : '× Mismatch'}</b>
+    </div>)}
+  </div>
+</DecisionScene>
+
+<style>
+  .strip { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); border-block: 2px dashed var(--line); background: var(--sheet); }
+  .case { --tone: var(--good); padding: clamp(.5rem, 2vw, 1.6rem); }
+  .case.mismatch { --tone: var(--bad); border-inline: 2px dashed var(--line); }
+  strong { color: var(--ink); font: 680 clamp(1.7rem, 5vw, 4.5rem)/1.12 var(--font-display); letter-spacing: -.045em; }
+  dl { margin: 1rem 0; }
+  dl div + div { margin-top: .55rem; }
+  dt { color: var(--ink-3); font: 500 .8rem var(--font-code); }
+  dd { margin: 0; font-size: clamp(1.1rem, 2.5vw, 1.8rem); font-weight: 600; }
+  .case b { color: var(--tone); font: 600 clamp(.82rem, 1.5vw, 1.2rem) var(--font-code); }
+  :global(.decision-scene.playing) .case { transition: background-color .4s; }
+  :global(.decision-scene.playing) .case.pending :is(dl,b) { visibility: hidden; }
+  :global(.decision-scene.playing) .case.current { background: color-mix(in srgb, var(--tone) 9%, var(--sheet)); }
+</style>

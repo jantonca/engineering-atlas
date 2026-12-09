@@ -1,18 +1,19 @@
 ---
 const limit = 500;
+const refunded = 180;
 ---
-<figure class="ai-exhibit refund-bench" data-limit={limit}>
-  <figcaption><h3>Find the failing refund.</h3><p>Send a whole-dollar amount through this simulated patch. Find a result the policy owner would reject.</p></figcaption>
-  <div class="rule"><span>Approved policy</span><b>Manager approval above ${limit}</b></div>
-  <div class="diff"><span>Candidate code</span><code>needsApproval = amount &gt;= {limit}</code></div>
+<figure class="refund-bench" data-limit={limit} data-refunded={refunded}>
+  <figcaption><h3>Try a second refund.</h3><p>The patch now handles exactly $500. The owner changes the rule to count all refunds in a day. This customer has already received ${refunded} today. Choose another refund that the patch would allow but the policy would send for approval.</p></figcaption>
+  <div class="rule"><span>Revised policy</span><b>Manager approval when today’s total exceeds ${limit}</b></div>
+  <div class="diff"><span>Patched code</span><code>needsApproval = amount &gt; {limit}</code></div>
   <form hidden>
     <label for="refund-amount">Test amount ($1–$10,000)</label>
-    <div><input id="refund-amount" name="amount" type="number" required step="1" min="1" max="10000" value="499"/><button type="submit" class="pill-button">Send refund <span aria-hidden="true">↗</span></button></div>
+    <div><input id="refund-amount" name="amount" type="number" required step="1" min="1" max="10000" value="100"/><button type="submit" class="pill-button">Send refund <span aria-hidden="true">↗</span></button></div>
   </form>
   <div class="result" aria-live="polite" aria-atomic="true">
     <div class="receipt-name">Refund receipt</div>
-    <strong data-verdict>Mismatch at ${limit}</strong>
-    <p data-detail>The policy lets it through. The patch sends it to a manager.</p>
+    <strong data-verdict>A second $321 refund exposes the bug</strong>
+    <p data-detail>The daily total is $501. The patch checks only the new refund and lets it through.</p>
   </div>
 </figure>
 
@@ -21,20 +22,23 @@ const limit = 500;
     const form = bench.querySelector('form')!;
     const input = form.querySelector('input')!;
     const limit = Number(bench.dataset.limit);
+    const refunded = Number(bench.dataset.refunded);
     const verdict = bench.querySelector('[data-verdict]')!;
     const detail = bench.querySelector('[data-detail]')!;
     form.hidden = false;
     function printReceipt() {
       const amount = input.valueAsNumber;
       if (!form.reportValidity() || !Number.isFinite(amount)) return;
-      const expectedApproval = amount > limit;
-      const actualApproval = amount >= limit;
+      const total = refunded + amount;
+      const expectedApproval = total > limit;
+      const actualApproval = amount > limit;
       const matches = expectedApproval === actualApproval;
       bench.dataset.result = matches ? 'match' : 'mismatch';
       verdict.textContent = `${matches ? '✓ Match' : '× Mismatch'} at $${amount}`;
+      const decision = actualApproval ? 'also requests approval' : 'also allows the refund';
       detail.textContent = matches
-        ? (actualApproval ? 'Both send it to a manager. This amount passes under either rule.' : 'Both let it through. This amount passes under either rule.')
-        : 'The policy lets it through. The patch sends it to a manager. The edited test moved this case one dollar lower.';
+        ? `The daily total is $${total}. The policy ${actualApproval ? 'requests approval' : 'allows the refund'}. The patch ${decision}.`
+        : `The daily total is $${total}, so the policy requires approval. The patch only checks the new $${amount} and lets it through.`;
     }
     printReceipt();
     form.addEventListener('submit', (event) => {
@@ -45,6 +49,9 @@ const limit = 500;
 </script>
 
 <style>
+  figure { width: min(100% - 2 * var(--gutter), 46rem); margin: 2rem auto; padding-block: 1.25rem; border-block: 1px solid var(--line); }
+  h3 { font: 650 clamp(1.65rem, 3.2vw, 2.8rem)/1.06 var(--font-display); letter-spacing: -.04em; }
+  figcaption p { margin-top: .75rem; color: var(--ink-2); }
   .rule, .diff { display: flex; align-items: baseline; flex-wrap: wrap; gap: .4rem 1.1rem; border-bottom: 1px dashed var(--line); padding-block: .8rem; }
   .rule { margin-top: 1rem; }
   .rule span, .diff span, form label { font: 550 .8rem/1.3 var(--font-code); color: var(--ink-3); }
@@ -53,10 +60,10 @@ const limit = 500;
   form { margin: 1.5rem 0; }
   form > div { display: flex; gap: .5rem; margin-top: .45rem; align-items: center; }
   form input { width: 6.4rem; min-height: 46px; border: 1px solid var(--ink-3); border-radius: .5rem; padding: .3rem .65rem; color: var(--ink); background: var(--sheet); font: 600 1.25rem/1 var(--font-code); }
-  .result { margin-top: 1.25rem; padding: 1rem 1.2rem 1.3rem; background: #d6f4db; color: #192e24; border-inline: 5px dotted #629578; box-shadow: 0 4px 0 var(--line); }
-  .receipt-name { padding-bottom: .55rem; margin-bottom: .8rem; border-bottom: 1px dashed #587665; font: 600 .78rem/1.25 var(--font-code); letter-spacing: .09em; text-transform: uppercase; }
+  .result { margin-top: 1.25rem; padding: 1rem 1.2rem 1.3rem; background: var(--sheet); color: var(--ink); border-inline: 5px dotted var(--ink-3); box-shadow: 0 4px 0 var(--line); }
+  .receipt-name { padding-bottom: .55rem; margin-bottom: .8rem; border-bottom: 1px dashed var(--ink-3); font: 600 .78rem/1.25 var(--font-code); letter-spacing: .09em; text-transform: uppercase; }
   .result strong { font: 650 clamp(1.5rem, 3.5vw, 2.8rem)/1.1 var(--font-display); letter-spacing: -.035em; }
-  .result p { margin-top: .45rem; color: #263d30; }
-  [data-result="match"] .result strong { color: #1a583d; }
-  [data-result="mismatch"] .result strong { color: #922132; }
+  .result p { margin-top: .45rem; color: var(--ink-2); }
+  [data-result="match"] .result strong { color: var(--good); }
+  [data-result="mismatch"] .result strong { color: var(--bad); }
 </style>

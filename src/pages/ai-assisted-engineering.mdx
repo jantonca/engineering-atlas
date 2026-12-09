@@ -18,22 +18,33 @@ import Hero from '../components/ai-assisted-engineering/Hero.astro';
 import WorkOrder from '../components/ai-assisted-engineering/WorkOrder.astro';
 import Folder from '../components/ai-assisted-engineering/Folder.astro';
 import AccessPass from '../components/ai-assisted-engineering/AccessPass.astro';
+import BoundaryCheck from '../components/ai-assisted-engineering/BoundaryCheck.astro';
 import RefundBench from '../components/ai-assisted-engineering/RefundBench.astro';
 import TransferTrace from '../components/ai-assisted-engineering/TransferTrace.astro';
 import EffortLedger from '../components/ai-assisted-engineering/EffortLedger.astro';
-import '../components/ai-assisted-engineering/exhibits.css';
 import RefSection from '../components/lesson/RefSection.astro';
 import Tools from '../components/lesson/Tools.astro';
 import Drill from '../components/lesson/Drill.astro';
 import SceneHead from '../components/lesson/SceneHead.astro';
 import Predict from '../components/lesson/Predict.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
 import Say from '../components/lesson/Say.astro';
 
 <Hero />
 
 <SceneHead id="choose-task" n="01" topic="Delegation" title="Give the agent a checkable task." accent="a checkable task." />
 
-<Predict id="choose-task" question="Support wants fewer refunds sent for approval. Nobody has set the new limit. Which task is ready to delegate?" options={[
+<Reveal text="Who can find the callers? Who can decide the policy? What example would catch a wrong patch?" marks={{ find: 'read', decide: 'private', catch: 'write' }} length="150vh" />
+
+<Figures items={[
+  { value: 1, label: 'refund rule to change', kind: 'write' },
+  { value: 500, label: 'dollars in the owner’s boundary example' },
+  { value: 2, label: 'tests on the candidate receipt', kind: 'read' },
+  { value: 0, label: 'tests at the exact limit' },
+]} />
+
+<Predict id="choose-task" question="At the start of this change, support asks for fewer approvals. The owner has yet to decide the limit. Which task can the agent do immediately?" options={[
   {label: 'Choose the new limit', why: 'Past code shows the old policy. Only the policy owner can decide which refunds the business will allow.'},
   {label: 'Find the callers', right: true, why: 'The agent can list where the limit is used and show a file reference for each caller while the owner decides.'},
 ]} />
@@ -57,7 +68,7 @@ Pair locally when the next decision depends on watching the UI or clarifying int
 
 Put commands and surprising conventions in the repository. Load occasional procedures as skills. Give a subagent a separate question, such as finding dynamic callers, and ask for file references and counterexamples. A direct search costs less when you already know where to look.
 
-**Check it.** Try a new instruction on representative tasks. Compare missed rules, success and cost. In one study, repository context files raised inference cost by over 20% without a general improvement in success. [Repository context study](https://arxiv.org/abs/2602.11988)
+**Check it.** Try a new instruction on representative tasks. Compare missed rules, success and cost. In one study, repository context files raised inference cost by over 20% on average without a general improvement in success. [Repository context study](https://arxiv.org/abs/2602.11988)
 
 <Say>“If two people read the refund rule differently, I ask the owner for a boundary example before adding more context.”</Say>
 
@@ -82,6 +93,8 @@ Start the team pilot on one repository with synthetic issues and a named reviewe
   {label: '$499 goes through in this test', right: true, why: 'That input agrees with both candidate rules. The test cannot distinguish them.'},
   {label: 'The limit still includes $500', why: 'The only assertion about exactly $500 disappeared when the input changed.'},
 ]} />
+
+<BoundaryCheck />
 
 <RefundBench />
 
@@ -154,22 +167,24 @@ Define eligible tasks before assignment. Randomise assistance where practical. O
 
 </RefSection>
 
-<RefSection id="tools" kicker="Checked 7 December 2026" title="Current tools">
+<RefSection id="tools" kicker="Checked 9 December 2026" title="Current tools">
 
-**Use** gives the share of the 12,255 respondents to Stack Overflow’s coding-agent question who reported using the product. The survey does not establish team adoption or usage of individual features. **Unknown** means comparable data was unavailable. **Maturity** describes the specific workflow listed. [Survey question and data](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent)
+**Use** gives the share of the 12,255 respondents to Stack Overflow’s coding-agent question who reported using the product in the past year. The survey does not establish team adoption or usage of individual features. **Unknown** means comparable data was unavailable. **Maturity** describes the workflow listed. Stable means the core workflow ships for regular use. Unknown means the project has made no clear stability commitment. [Survey question and data](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent)
 
 <Tools items={[
   {name: 'Claude Code', href: 'https://code.claude.com/docs/en/security', use: '65.5% surveyed', maturity: 'Stable', role: 'Work in a repo with instructions and tool permissions.', instead: 'A direct search answers the question with less setup.'},
   {name: 'GitHub Copilot', href: 'https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github', use: '58.7% surveyed', maturity: 'Stable', role: 'Pair in the IDE with agent mode or delegate a change to the cloud agent for review.', instead: 'The background environment cannot reproduce the problem. Pair locally.'},
   {name: 'Codex', href: 'https://learn.chatgpt.com/docs/agent-approvals-security', use: '29.5% surveyed', maturity: 'Stable', role: 'Run a bounded task with separate sandbox and approval settings.', instead: 'A deterministic script already makes and checks the same change.'},
-  {name: 'Grok Build (formerly Cursor)', href: 'https://grok.com/news/cursor-is-now-grok-build', use: 'Unknown', maturity: 'Experimental', role: 'The redesigned Agents Window launched in open beta. Cursor became Grok Build on 30 November. The earlier survey measured Cursor at 25.5%.', instead: 'The task needs a local-only environment. Check where each agent runs.'},
+  {name: 'Grok Build Agents Window', href: 'https://grok.com/news/cursor-is-now-grok-build', use: 'Unknown', maturity: 'Experimental', role: 'The redesigned Agents Window launched in open beta. Cursor became Grok Build on 30 November. The earlier survey measured Cursor at 25.5%.', instead: 'The task needs a local-only environment. Check where each agent runs.'},
   {name: 'Gemini CLI consumer access', href: 'https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/', use: 'Unknown', maturity: 'Retired', role: 'Google moved free individual, AI Pro and Ultra users to Antigravity CLI. Enterprise Code Assist and paid API-key access have separate transition terms.', instead: 'Starting a new Google CLI workflow. Use the successor and check the terms for your account.'},
   {name: 'AGENTS.md and CLAUDE.md', href: 'https://agents.md/', use: 'Unknown', maturity: 'Stable', role: 'Keep project commands and conventions in the file your agent reads.', instead: 'A rule must govern every write. Enforce it at the service.'},
   {name: 'Skills and subagents', href: 'https://agentskills.io/specification', use: 'Unknown', maturity: 'Stable', role: 'Load a repeatable procedure on demand. Give a separate investigation its own context.', instead: 'A small brief or file lookup costs less than the handoff.'},
   {name: 'Hooks and sandboxing', href: 'https://code.claude.com/docs/en/sandboxing', use: 'Unknown', maturity: 'Stable', role: 'A hook runs on a configured event. A sandbox restricts what a process can reach.', instead: 'A remote tool has its own write grant. Limit that credential at the service.'},
   {name: 'Model Context Protocol (MCP)', href: 'https://modelcontextprotocol.io/specification/2026-07-28', use: 'Unknown', maturity: 'Stable', role: 'A published protocol for connecting tools and data sources to clients.', instead: 'The agent can read the one file it needs locally.'},
-  {name: 'Copilot code review and CodeRabbit', href: 'https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review', use: 'Unknown', maturity: 'Stable', role: 'Suggest lines to inspect in a diff. Reproduce a finding and keep a named approver.', instead: 'You need the policy owner to decide what the expected result should be.'},
-  {name: 'GitHub Spec Kit and Kiro specs', href: 'https://github.com/github/spec-kit', use: 'Unknown', maturity: 'Stable', role: 'Keep requirements, design decisions and implementation tasks together across sessions.', instead: 'A short brief and one acceptance example describe the whole change.'},
+  {name: 'Copilot code review', href: 'https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review', use: 'Unknown', maturity: 'Stable', role: 'Suggest lines to inspect in a diff. Reproduce a finding and keep a named approver.', instead: 'You need the policy owner to decide what the expected result should be.'},
+  {name: 'CodeRabbit pull request review', href: 'https://docs.coderabbit.ai/overview/architecture', use: 'Unknown', maturity: 'Stable', role: 'Review a proposed change in its repository context.', instead: 'You need to run a failing example to decide whether the finding is real.'},
+  {name: 'GitHub Spec Kit', href: 'https://github.com/github/spec-kit/releases/tag/v1.0.0', use: 'Unknown', maturity: 'Unknown', role: 'Keep a feature specification, plan and tasks in the repository. The project explicitly qualified what its 1.0 release meant for stability.', instead: 'A short brief and one acceptance example describe the whole change.'},
+  {name: 'Kiro IDE specs', href: 'https://kiro.dev/docs/specs/', use: 'Unknown', maturity: 'Stable', role: 'Carry requirements through design and implementation tasks in the IDE.', instead: 'The team is still deciding which problem to solve.'},
 ]} />
 
 </RefSection>
@@ -236,7 +251,7 @@ Compare similar eligible work, including reviewer time, recovery, compute and ab
 </div>
 </RefSection>
 
-<RefSection id="sources" kicker="Checked 7 December 2026" title="Follow the evidence">
+<RefSection id="sources" kicker="Checked 9 December 2026" title="Follow the evidence">
 
 The refund policy, access pass and effort ledger are teaching examples. The studies below measured real participants.
 
