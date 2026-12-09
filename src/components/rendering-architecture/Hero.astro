@@ -1,0 +1,86 @@
+<header class="opening" id="top">
+  <div class="headline">
+    <p class="eyebrow" data-rise>Guide <b>04</b></p>
+    <h1 data-rise>Rendering and app architecture</h1>
+    <p class="title" data-rise>What’s on<br/><em>the first page?</em></p>
+    <p class="takeaway" data-rise>A reader opens your API docs on a slow connection. <strong>Can they read the endpoint while the console is still loading?</strong></p>
+  </div>
+  <figure class="workbench" id="map">
+    <div class="press">
+      <div class="wheel" aria-hidden="true"><i></i><b></b></div>
+      <div class="platen" aria-hidden="true"><i></i><b></b><i></i></div>
+      <div class="paper">
+        <div class="folio"><span>API reference</span><span>01 / 01</span></div>
+        <div class="print">
+          <strong>Uploads</strong>
+          <code>POST /uploads</code>
+          <p>Create an upload.</p>
+        </div>
+        <div class="insert" aria-hidden="true"><span class="socket">Console slot</span><span class="console"><b aria-hidden="true">›_</b> Interactive console</span></div>
+        <div class="crop" aria-hidden="true"></div>
+      </div>
+    </div>
+    <figcaption>
+      <span class="status" aria-live="polite">The endpoint is readable. The console is waiting for code.</span>
+      <button type="button" class="pill-button" hidden>Load console code</button>
+    </figcaption>
+  </figure>
+  <a class="start" href="#first-response">Inspect the first response ↓</a>
+</header>
+
+<script>
+  const bench = document.querySelector<HTMLElement>('.workbench')!;
+  const button = bench.querySelector('button')!;
+  const status = bench.querySelector<HTMLElement>('.status')!;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const ready = bench.classList.toggle('loaded');
+    button.textContent = ready ? 'Replay first response' : 'Load console code';
+    status.textContent = ready ? 'The browser attaches the console. The endpoint stays in place.' : 'The endpoint is readable. The console is waiting for code.';
+  });
+</script>
+
+<style>
+  .opening { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); grid-template-rows: 1fr auto; align-items: center; gap: 1rem clamp(1rem,4vw,4rem); min-height: calc(100svh - var(--localnav-h) - var(--header-h)); width: min(100% - 2 * var(--gutter),var(--page-max)); margin: auto; padding-block: clamp(2rem,5vh,4rem) 1rem; }
+  h1 { margin: .9rem 0 .5rem; color: var(--ink-2); font: 550 clamp(1.1rem,1.6vw,1.5rem)/1.2 var(--font-display); }
+  .title { color: var(--ink); font: 700 clamp(4rem,7.5vw,8rem)/.93 var(--font-display); font-variation-settings: 'wdth' 85; letter-spacing: -.06em; }
+  .title em { color: var(--read); font: italic 400 1.05em/1 var(--font-serif); letter-spacing: -.045em; }
+  .takeaway { max-width: 29rem; margin-top: 1.5rem; color: var(--ink-2); font-size: clamp(1.05rem,1.45vw,1.35rem); }
+  .takeaway strong { color: var(--ink); }
+  .start { grid-column: 1/-1; width: fit-content; padding-block: .8rem; color: var(--ink-2); text-decoration: none; }
+  .start:hover { text-decoration: underline; }
+  .workbench { min-width: 0; margin: 0; container-type: inline-size; }
+  .press { position: relative; isolation: isolate; padding: 21% 15% 3% 16%; }
+  .press::before { content: ''; position: absolute; z-index: -1; top: 17%; left: 13%; right: 14%; height: 17%; border: 1px solid #56605a; border-radius: 0 0 .8cqw .8cqw; background: linear-gradient(#293a34,#53635b 70%,#33443b); transform: skewX(-3deg); }
+  .wheel { position: absolute; z-index: -1; width: 22%; aspect-ratio: 1; border: .85cqw solid #384745; border-radius: 50%; top: 1%; right: 1%; background: repeating-conic-gradient(from 15deg,transparent 0deg 50deg,#414f4d 51deg 59deg,transparent 60deg); box-shadow: inset 0 0 0 .5cqw #89958e,0 1px 0 2px #71817a; }
+  .wheel i { position: absolute; inset: 37%; border-radius: 50%; background: radial-gradient(circle at 35% 30%,#b8c5ba,#354840 65%); }
+  .wheel b { position: absolute; right: 8%; top: 15%; width: 15%; aspect-ratio: 1; border-radius: 50%; background: #e9a151; box-shadow: .28cqw .28cqw 0 #413928; }
+  .platen { position: absolute; z-index: 2; inset: 11% 9% auto 8%; display: flex; align-items: center; height: 12%; }
+  .platen b { flex: 1; align-self: stretch; border-radius: .8cqw; border: 1px solid #515c56; background: linear-gradient(#152523 2%,#60716a 20%,#8e9a8e 29%,#45544f 44%,#273330 70%,#182522); box-shadow: 0 .9cqw 1.2cqw -.6cqw #172320b3; }
+  .platen i { width: 6%; height: 78%; background: linear-gradient(#836a40,#e4c87d 32%,#735c36 70%,#4c412c); border-radius: .5cqw; }
+  .paper { position: relative; padding: 5% 8% 7%; background: #fff5dd; color: #24332e; border: 1px solid #c8b997; box-shadow: 0 .3cqw 0 #ebdabc,0 .6cqw 0 #c0ad87,0 1cqw 0 #eee0c3,1cqw 2cqw 3cqw #322d212f; transform: rotate(-3deg); transform-origin: 50% 0; }
+  .folio { display: flex; justify-content: space-between; padding-block: .3rem; border-bottom: 2px solid; font: 600 clamp(.68rem,2.1cqw,1rem)/1.2 var(--font-code); }
+  .print strong { display: block; margin: .12em 0; font: 500 clamp(2.7rem,13cqw,5.5rem)/1.05 var(--font-serif); letter-spacing: -.045em; }
+  .print code { display: inline-block; padding: .15em .45em; background: #c4e3da; color: #16483c; font: 650 clamp(.83rem,3.3cqw,1.5rem)/1.35 var(--font-code); }
+  .print p { margin: .5em 0 1em; font-size: clamp(.86rem,2.6cqw,1.2rem); }
+  .insert { position: relative; display: grid; align-items: center; min-height: 2.75em; border: 1px dashed #88856e; font: 500 clamp(.77rem,2.5cqw,1.25rem)/1.2 var(--font-code); }
+  .socket { padding: .5em; }
+  .console { position: absolute; inset: -.06em; display: flex; gap: .4em; align-items: center; justify-content: center; background: #273e39; color: #d3f0d6; border-radius: .1em; box-shadow: .16em .18em 0 #95a895; opacity: 0; transform: translate(11%,-45%) rotate(6deg); }
+  .loaded .console { opacity: 1; transform: none; }
+  .crop { position: absolute; right: 3%; bottom: 3%; width: 1.8cqw; aspect-ratio: 1; border-right: 1px solid; border-bottom: 1px solid; }
+  figcaption { display: flex; align-items: center; justify-content: space-between; gap: .65rem 1rem; flex-wrap: wrap; margin-top: 1.1rem; color: var(--ink-2); font-size: .9rem; }
+  .status { flex: 1 1 12rem; }
+  button[hidden] { display: none; }
+  @media(prefers-reduced-motion:no-preference) {
+    .paper { animation: pull .95s var(--ease-out) both; }
+    .wheel { animation: crank .95s var(--ease-out) both; }
+    .console { transition: opacity .32s, transform .55s var(--ease-out); }
+    @keyframes pull { from { transform: translateY(-11%) rotate(0deg) scaleY(.84); opacity: .3; } }
+    @keyframes crank { from { transform: rotate(-85deg); } }
+  }
+  @media(max-width:48rem) {
+    .opening { grid-template-columns: minmax(0,1fr); padding-top: 1.5rem; }
+    .title { font-size: clamp(3.4rem,12vw,5.5rem); }
+    .takeaway { margin-top: .8rem; }
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const captions = [
+  'This preview reader fetches /docs/uploads and reads the original HTML. With only a generic document title, it prints “API reference” and has no image URL.',
+  'JavaScript adds the endpoint title and image to the browser’s live document. The reader runs no scripts. Its first proof stays generic.',
+  'Put the Open Graph tags in the response and fetch it again. Now the reader finds “Uploads API” and the public image URL. A successful image fetch supplies the thumbnail.',
+];
+---
+<DecisionScene title="Which title reaches the preview?" {captions}>
+  <div class="proof-press" aria-hidden="true">
+    <div class="bed"></div>
+    <div class="stock">
+      <small>Fetched HTML</small>
+      <strong>&lt;head&gt;</strong>
+      <div class="field"><code>title</code><span>API reference</span></div>
+      <div class="field fields-og"><code>og:title</code><span>Uploads API</span></div>
+      <div class="field fields-og"><code>og:image</code><span>…/uploads.png</span></div>
+    </div>
+    <div class="late-note" data-beat="1"><small>Browser adds later</small><b>og:title · og:image</b></div>
+    <div class="press-body">
+      <div class="spindle"></div>
+      <svg class="flywheel" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26"/><path d="M32 6v52M9.5 19l45 26m-45 0 45-26"/><circle cx="32" cy="32" r="5"/></svg>
+      <div class="reader">HTML-only reader</div>
+    </div>
+    <div class="output">
+      <div class="mount">
+        <span class="crop tl"></span><span class="crop br"></span>
+        <div class="impression original" data-beat="0">
+          <small>docs.example</small><b>API reference</b>
+          <span class="blank">No image URL</span>
+        </div>
+        <div class="impression corrected" data-beat="2">
+          <svg class="cover" viewBox="0 0 180 84" preserveAspectRatio="xMidYMid slice">
+            <defs><pattern id="upload-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0v5" stroke="currentColor" opacity=".35" /></pattern></defs>
+            <rect width="180" height="84" fill="url(#upload-hatch)"/>
+            <g class="pages"><path d="m32 47 58-27 59 21-58 29z"/><path d="m32 40 58-27 59 21-58 29z"/><path d="m32 33 58-27 59 21-58 29z"/></g>
+            <path class="up" d="m79 36 0-15-9 6 13-20 15 4-10 4v17z"/>
+          </svg>
+          <small>docs.example</small><b>Uploads API</b>
+        </div>
+      </div>
+      <span class="credit">Shared link proof</span>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .proof-press {
+    --feed: 1; --tags: 1; --imprint: 1; --turn: 1;
+    position: relative; isolation: isolate; height: clamp(15.5rem, 31vw, 19rem); overflow: hidden;
+    background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 12px 12px;
+  }
+  .bed { position: absolute; inset: 12% 4% 18%; border: 1px solid var(--line); border-radius: .35rem; background: linear-gradient(150deg,var(--faint),transparent); transform: skewY(-2deg); }
+  .stock { position: absolute; inset: 14% auto auto 3%; width: 37%; padding: .8rem 1rem; border: 1px solid var(--ink-3); border-top: .25rem solid var(--read); background: var(--sheet); box-shadow: -.2rem .22rem 0 var(--raised); transform: translateX(calc(var(--feed) * 4%)) rotate(-3deg); }
+  .stock small,.output small,.late-note small,.credit { display: block; color: var(--ink-2); font: 550 clamp(.68rem,1vw,.85rem)/1.15 var(--font-code); }
+  .stock strong { display: block; margin: .35rem 0 .45rem; color: var(--read); font: 650 clamp(1rem,2.3vw,1.7rem)/1 var(--font-code); }
+  .field { display: flex; flex-wrap: wrap; gap: .1rem .45rem; align-items: baseline; border-top: 1px solid var(--line); padding-block: .28rem; font: 560 clamp(.75rem,1.3vw,1rem)/1.1 var(--font-display); }
+  .field code { padding: 0; background: none; color: var(--read); font: 550 clamp(.67rem,1.05vw,.82rem)/1.1 var(--font-code); }
+  .fields-og { opacity: var(--tags); }
+  .late-note { position: absolute; left: 6%; bottom: 6%; padding: .4rem .6rem; border-left: 2px dashed var(--private); background: var(--paper); transform: rotate(2deg); }
+  .late-note b { color: var(--private); font: 600 clamp(.75rem,1.5vw,1rem)/1 var(--font-code); }
+  .late-note { visibility: hidden; }
+  .press-body { position: absolute; left: 43%; top: 8%; width: 10%; height: 76%; }
+  .spindle { position: absolute; left: 24%; top: 8%; width: 55%; height: 85%; border: 1px solid var(--ink-2); border-radius: 36% / 5%; background: repeating-linear-gradient(12deg,transparent 0 13px,var(--line) 14px 15px),linear-gradient(90deg,var(--ink-3),var(--sheet) 43%,var(--raised) 63%,var(--ink-3)); background-position: 0 calc(var(--turn) * 70px),0 0; }
+  .flywheel { position: absolute; left: 50%; bottom: -1%; width: 64%; translate: -50% 0; transform: rotate(calc(var(--turn) * 245deg)); stroke: var(--ink-2); stroke-width: 3.5; fill: var(--sheet); }
+  .reader { position: absolute; top: 44%; left: 50%; width: max-content; translate: -50% -50%; rotate: -90deg; padding: .18rem .3rem; background: var(--paper); color: var(--ink); font: 600 clamp(.67rem,1.15vw,.88rem)/1.2 var(--font-code); }
+  .output { position: absolute; left: 56%; top: 13%; width: 38%; height: 73%; display: grid; grid-template-rows: minmax(0,1fr) auto; gap: .65rem; transform: translateX(calc((var(--feed) - 1) * 12%)); }
+  .mount { position: relative; margin: .35rem .2rem; rotate: 2deg; }
+  .impression { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: .6rem .9rem; border: 1px solid var(--ink-2); background: var(--sheet); box-shadow: 3px 4px 0 var(--line); }
+  .impression b { color: var(--ink); font: 660 clamp(1rem,2.65vw,2rem)/1.05 var(--font-display); letter-spacing: -.04em; }
+  .impression small { margin-block: .28rem; }
+  .blank { margin-top: .6rem; color: var(--ink-3); font: 500 clamp(.7rem,1.2vw,.85rem)/1.1 var(--font-code); }
+  .corrected { clip-path: inset(0 calc((1 - var(--imprint)) * 100%) 0 0); }
+  .cover { display: block; flex: 1; width: 100%; min-height: 1rem; color: var(--private); background: color-mix(in srgb,var(--private) 16%,var(--sheet)); }
+  .pages { stroke: currentColor; fill: var(--sheet); stroke-width: 1.5; }
+  .up { fill: var(--private); }
+  .credit { text-align: center; }
+  .crop { position: absolute; width: .6rem; height: .6rem; z-index: 1; color: var(--write); border: solid currentColor; }
+  .tl { top: -.25rem; left: -.25rem; border-width: 2px 0 0 2px; }
+  .br { right: -.25rem; bottom: -.25rem; border-width: 0 2px 2px 0; }
+  :global(.decision-scene.playing) .proof-press { --turn: var(--progress,0); --feed: clamp(0, var(--progress,0) * 4, 1); --tags: clamp(0,(var(--progress,0) - .66) * 12,1); --imprint: clamp(0,(var(--progress,0) - .71) * 7.5,1); }
+  :global(.decision-scene.playing) .late-note.current { visibility: visible; transform: translateY(calc((.5 - var(--progress)) * 1.4rem)) rotate(-3deg); }
+  @media (max-width: 36rem) {
+    .stock { left: 1.5%; width: 39%; padding: .6rem .4rem; }
+    .field { display: grid; }
+    .impression { padding: .45rem; }
+    .late-note { left: 2%; }
+  }
+</style>

@@ -1,108 +1,229 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Rendering and app architecture
-description: Compare prerendering, SSR and client rendering. Trace a React import boundary, inspect metadata and isolate a remote module failure.
-lede: An API reference must work from a shared link. The interactive console needs JavaScript and a private quota. Decide what to build once, what to render per request and what to ship to the browser.
+description: Follow an API reference from the first HTML to a working console. Choose rendering, cache, component and release boundaries under real delivery constraints.
 number: '04'
-cover: { art: theatre }
 nav:
-  - { id: map, label: Map }
-  - { id: first-response, n: '1', label: First response }
-  - { id: component-boundary, n: '2', label: Components }
-  - { id: link-preview, n: '3', label: Link previews }
-  - { id: release-boundary, n: '4', label: Team boundaries }
-  - { id: review, label: Quick review }
+  - { id: first-response, n: '1', label: First HTML }
+  - { id: streaming, n: '2', label: Streaming }
+  - { id: component-boundary, n: '3', label: Components }
+  - { id: link-preview, n: '4', label: Previews }
+  - { id: release-boundary, n: '5', label: Releases }
+  - { id: review, label: Review }
   - { id: quiz, label: Test yourself }
 ---
 
-import { Content as ReviewNotes } from '../lessons/rendering/review.md';
-import questions from '../lessons/rendering/quiz.json';
-import SceneIndex from '../components/SceneIndex.astro';
-import Chapter from '../components/Chapter.astro';
-import FirstResponse from '../components/rendering/FirstResponse.astro';
-import BoundaryProof from '../components/rendering/BoundaryProof.astro';
-import LinkProof from '../components/rendering/LinkProof.astro';
-import ReleaseTickets from '../components/rendering/ReleaseTickets.astro';
-import Review from '../components/Review.astro';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
+import Hero from '../components/rendering-architecture/Hero.astro';
+import DeliveryScene from '../components/rendering-architecture/DeliveryScene.astro';
+import DeliveryGame from '../components/rendering-architecture/DeliveryGame.astro';
+import StreamScene from '../components/rendering-architecture/StreamScene.astro';
+import BoundaryScene from '../components/rendering-architecture/BoundaryScene.astro';
+import PreviewScene from '../components/rendering-architecture/PreviewScene.astro';
+import ReleaseScene from '../components/rendering-architecture/ReleaseScene.astro';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Say from '../components/lesson/Say.astro';
 
-<section class="map-section" id="map" aria-labelledby="map-title">
-  <h2 id="map-title">Four architecture decisions</h2>
-  <SceneIndex label="Architecture decisions" stops={[
-    ['first-response', 'Request waterfall', 'When can the browser display the endpoint?'],
-    ['component-boundary', 'Module boundary', 'Why did a highlighter enter the client bundle?'],
-    ['link-preview', 'Fetched HTML', 'Why does the preview show a generic title?'],
-    ['release-boundary', 'Deployment boundary', 'Can the host survive a broken remote?'],
-  ]} />
-</section>
+<Hero />
 
-<Chapter id="first-response" n="1" topic="The first response" question="Which rendering mode would you choose for public API docs with a private console?" title="Separate the public document from the private request.">
-  <Fragment slot="answer">Freeze each trace at **First HTML**. Look for the endpoint, then count the remaining requests before the browser can display it.</Fragment>
-  <FirstResponse />
-  <Fragment slot="after">
-    ### Compare the critical paths
+<SceneHead id="first-response" n="01" topic="Delivery" title="Choose when to print the public page." accent="when to print" />
 
-    **Prerender** versioned docs when they change on publication. The CDN can serve the same HTML to every reader. A corrected schema needs a rebuild and cache invalidation. Check that the public URL serves the new revision.
+<Reveal text="One reader needs the endpoint. Another wants to run it. Which parts can everyone read before the console starts?" marks={{ endpoint: 'read', run: 'write', everyone: 'live' }} length="150vh" />
 
-    **Server-side rendering (SSR)** suits content that depends on the request. A blocking lookup adds to time to first byte. Streaming can send the heading while a slower panel loads. Keep account-specific quota out of shared caches. For these docs, a cached public document plus an authenticated quota request preserves reuse.
+<Figures items={[
+  {value:1, label:'public docs URL'},
+  {value:3, label:'ways to render the reference', kind:'read'},
+  {value:2, label:'jobs on this page: read and try', kind:'write'},
+  {value:1, label:'account whose quota the console may show', kind:'private'},
+]} />
 
-    **Client-side rendering (CSR)** suits an authenticated workspace with frequent navigation. On this cold load, the script must run before it requests data. A preload or a warm cache changes that sequence. Inspect the network initiator chain and disable JavaScript to see what the first response contained. [Rendering on the web](https://web.dev/articles/rendering-on-the-web) · [Guide 03 on HTTP caches](/web-platform-foundations/#http-caching)
+<Predict id="first-response" question="The team publishes one schema each Friday. During a traffic spike the origin goes offline, but the CDN can still serve published files. A new visitor has JavaScript off. Which design still delivers the endpoint description?" options={[
+  {label:'Prerender it on publish', right:true, why:'The build puts the description in the HTML. A cache or static host can deliver those bytes directly.'},
+  {label:'Read the schema at the origin for every visit', why:'Uncached request-time SSR depends on that origin. There is no rendered copy available for this visit.'},
+  {label:'Render it in the browser on arrival', why:'An empty app shell still needs JavaScript to turn the schema into a readable endpoint.'},
+]} />
 
-    **Edge rendering** moves compute closer to readers. Three serial calls to a distant database can erase the network gain. Compare request traces from an edge location and an origin near the database. [Worker placement](https://developers.cloudflare.com/workers/configuration/placement/)
-  </Fragment>
-</Chapter>
+<DeliveryScene />
 
-<Chapter id="component-boundary" n="2" topic="Component boundaries" question="The docs look the same. Why did the browser bundle grow?" title="Trace imports from the client entry.">
-  <Fragment slot="answer">The docs route imports a formatted example and an API console. Move the client boundary and watch which modules enter browser JavaScript.</Fragment>
-  <BoundaryProof />
-  <Fragment slot="after">
-    ### Follow code and data separately
+<DeliveryGame />
 
-    A **React Server Component** runs at build time or on a server. Its output describes a component tree, including references to Client Components and their serializable props. The framework can also generate HTML for the first visit. Later navigations can request updated React data.
+Start with what the reader must see on a cold visit. A published reference suits static HTML if the team can rebuild or invalidate it when the schema changes. Request-time rendering can use fresh data but puts server work on the response path. A client-rendered console can fetch its own data after the public document arrives.
 
-    **Hydration** connects client code to the HTML. A console can look ready before its handlers attach. If server and client render different initial values, hydration can fail. Use the same initial props and test an interaction with a cold bundle. [React hydration](https://react.dev/reference/react-dom/client/hydrateRoot)
+**Check it.** Disable JavaScript and open the URL in a new tab. Search the actual response for the endpoint and upload limit. Repeat after changing the schema. An edge server can reduce travel to the reader, but a distant database lookup still costs a round trip. [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
 
-    Put `'use client'` at the console entry. Its transitive imports join the client module graph. Server-rendered children can still pass through it. Compare both production bundles and inspect the serialized props for private fields. A **Server Function** invoked by an Action receives a network request. Check the session, permission and input again before writing. [React Server Components](https://react.dev/reference/rsc/server-components) · [Client boundaries](https://react.dev/reference/rsc/use-client) · [Actions](https://react.dev/blog/2024/12/05/react-19)
+<Say>“I’d ask how long a published limit is allowed to be stale, then test the publication path against that promise.”</Say>
 
-    In Astro, static HTML and a single hydrated **client island** can serve this page. Hydrate on load if the console must respond immediately. A **server island** can defer private content to a separate request, at the cost of another network trip and a server adapter. [Astro islands](https://docs.astro.build/en/concepts/islands/) · [Server islands](https://docs.astro.build/en/guides/server-islands/)
-  </Fragment>
-</Chapter>
+<SceneHead id="streaming" n="02" topic="Streaming and hydration" title="Send the part the reader can use now." accent="use now." />
 
-<Chapter id="link-preview" n="3" topic="Search and previews" question="Two distinct URLs share the same generic preview. Where do you start?" title="Inspect the original HTTP response.">
-  <Fragment slot="answer">Switch the metadata from the initial HTML to client JavaScript. Compare what this HTML-only reader receives with what eventually appears in the browser.</Fragment>
-  <LinkProof />
-  <Fragment slot="after">
-    ### Diagnose the consumer that failed
+<Predict id="streaming" question="Consider a signed-in, request-rendered version. The public reference is ready. The account quota is still loading behind its own streaming boundary. What is the most the server can send before the quota lookup finishes?" options={[
+  {label:'The reference and a quota placeholder', right:true, why:'The shell can flush with a fallback for the pending section. The private result can follow in the same response.'},
+  {label:'Only the HTTP headers', why:'A pending lookup inside that boundary need not hold up the ready HTML outside it.'},
+]} />
 
-    Fetch each public URL without a session. Check status, document title, Open Graph fields and the absolute image URL. Fetch that image independently. If the HTML is correct but the card stays old, inspect the preview service’s cache. [Open Graph](https://ogp.me/)
+<StreamScene />
 
-    Google can render JavaScript, but rendering can happen later. Provide distinct URLs, crawlable links, descriptive titles and useful meta descriptions. Return a real 404 for a missing endpoint. A sitemap helps discovery. Structured data should describe visible content and meet the rules for the specific rich result. The search engine decides whether to index or show it. [Google’s JavaScript search guide](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) · [Structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) · [Sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
-  </Fragment>
-</Chapter>
+A response that will contain account data needs its private cache policy from the start. This example uses `Cache-Control: private, no-store`. A shared static document with a separately authorised account request is another design. In either design, authenticate and authorise the quota read before disclosing it.
 
-<Chapter id="release-boundary" n="4" topic="Team boundaries" question="Should the console team deploy independently from the docs team?" title="Test an old host against a new module.">
-  <Fragment slot="answer">Keep host v12 open. Compare a single build, a remote upgrade and a failed module request.</Fragment>
-  <ReleaseTickets />
-  <Fragment slot="after">
-    ### Pick a boundary the teams can operate
+In React’s streaming implementation, a small inline script replaces the placeholder when the quota chunk arrives. With JavaScript off, the reference stays readable and the quota stays pending. A nonce-based Content Security Policy must allow that script. The console bundle can arrive later. Hydration attaches client behaviour to server-rendered markup and expects matching initial output. Streaming changes when bytes can leave the server. Intermediaries may buffer those bytes before the browser sees them.
 
-    Start with modules in one app. A shared package gives reuse and build-time compatibility checks. If two teams need independent releases, a separately deployed route is a simple boundary. Agree on URLs, sign-in and navigation.
+**Check it.** Delay only the quota lookup. Inspect the arriving document, then delay the client bundle and try the first console interaction. A final screenshot cannot tell you which delay the reader experienced. [React streaming](https://react.dev/reference/react-dom/server/renderToPipeableStream) · [Hydration](https://react.dev/reference/react-dom/client/hydrateRoot)
 
-    Use runtime composition when the console must appear inside the docs and needs its own release schedule. **Module Federation** loads a remote module at runtime. Document the input contract, compatible shared dependencies, failure timeout and fallback. Test the oldest supported host against the new console. Block the remote in a browser and confirm that the endpoint and sample request remain readable. [webpack Module Federation](https://webpack.js.org/concepts/module-federation/)
+<Say>“I’d measure when the endpoint becomes readable and when the first console input works, because those two waits have different owners.”</Say>
 
-    Look at the last delayed release. If schema changes always require coordinated edits to both apps, a second deployment pipeline adds work. First make the contract backward compatible and agree who owns failures. [Guide 01 on release decisions](/frontend-system-design/#release)
-  </Fragment>
-</Chapter>
+<SceneHead id="component-boundary" n="03" topic="Code and data" title="Draw the boundary around the interactive part." accent="the interactive part." />
 
-<Review id="review" title="Defend the rendering boundary.">
-  <Fragment slot="intro">Name the first useful response, the private data, the browser code and the failure fallback.</Fragment>
-  <ReviewNotes />
-</Review>
+<Predict id="component-boundary" question="The reference reads the account quota on the server. The lookup carries the framework’s server-only marker. Only the console needs event handlers. Where should the React client entry go to keep the lookup implementation on the server?" options={[
+  {label:'On the reference, above its imports', why:'Marking the parent as a client entry pulls its client-compatible transitive imports into the client graph. In this project the framework rejects a client import of the marked server-only lookup.'},
+  {label:'On the console and its browser helpers', right:true, why:'The server reference can render the console with the account’s permitted result. The lookup implementation stays outside that import graph.'},
+]} />
 
-<Quiz id="quiz" storageKey="rendering-and-app-architecture">
-  <Fragment slot="title">Review the architecture under failure.</Fragment>
-  <Fragment slot="intro">Explain your decision and the evidence you would collect.</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 3 December 2026. The request traces are teaching examples.</Fragment>
-</Quiz>
+<BoundaryScene />
+
+A Server Component runs in the server environment, at build or request time. React sends its rendered result and references to any Client Components. A framework can also generate initial HTML from that tree. A client directive marks a module entry and its imports. It does not make every component visually nested below it client code. A server parent can pass already-rendered children into a client wrapper.
+
+**Check it.** Inspect the production client chunks and the props sent to the browser. Next.js enforces an explicit <code>server-only</code> import. Without enforcement, a misplaced helper may ship to the browser. Even with it, a secret can still leak through props. A server-side mutation also needs its own session, permission and input checks at invocation. [React client boundaries](https://react.dev/reference/rsc/use-client)
+
+<Say>“I’d trace the imports to see what ships, then inspect the response to see what the user can read. Those are separate checks.”</Say>
+
+<SceneHead id="link-preview" n="04" topic="Search and link previews" title="Read the page as the link reader sees it." accent="the link reader" />
+
+<Predict id="link-preview" question="A shared docs URL shows the correct title in a browser and a generic title in chat. This preview reader fetches HTML without running scripts. What would you inspect first?" options={[
+  {label:'The signed-out response for that exact URL', right:true, why:'Its status, head tags and image URL are evidence the preview reader can access.'},
+  {label:'The head in the browser after navigation', why:'Client code may have replaced the title and social tags after the original document arrived.'},
+]} />
+
+<PreviewScene />
+
+Give each public endpoint a distinct URL, a descriptive title and crawlable links. Put the social title and an accessible absolute image URL in the original head for HTML-only readers. A search engine that renders JavaScript can see more, sometimes later. A sitemap helps discovery. Structured data must describe visible content and meet the rules for the rich result you want.
+
+**Check it.** Fetch two different docs URLs signed out and follow their image URLs. Check content type, status and redirects. Return a real 404 for missing docs. If the fetched page and image are correct, check when the preview service cached them. [Open Graph](https://ogp.me/) · [Google’s JavaScript search guide](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)
+
+<Say>“I’d reproduce the failure with the consumer that owns the card before changing how every visitor gets the page.”</Say>
+
+<SceneHead id="release-boundary" n="05" topic="Team boundaries" title="Rehearse a release with the old host still open." accent="old host still open." />
+
+<Predict id="release-boundary" question="Docs host v12 is already open. It passes endpointId to a console loaded at runtime. A new console version requires a different input. What would make an independent rollout safe for that existing tab?" options={[
+  {label:'Purge the cached docs HTML on release', why:'Purging a stored document cannot replace the host code already executing in the open tab.'},
+  {label:'Keep a compatible contract or versioned remote', right:true, why:'The old host still has to resolve a console it knows how to call. Verify that pairing before rollout.'},
+]} />
+
+<ReleaseScene />
+
+A micro-frontend gives a team a part of the user interface it can release independently. Start with modules in one application. A shared package gives two teams a build-time contract. Split at a route when separate deployment matters and a URL is a sufficient interface. A runtime remote is worth its extra failure modes when the console genuinely needs an independent release *inside* the docs page.
+
+**Check it.** Open the oldest supported host, release the new console and try its first interaction. Repeat with the remote blocked. Keep the endpoint and example readable, show a local fallback and name the team that can roll back the console. Host v12 must already know how to validate or negotiate this contract. Module Federation does not validate application props. Check shared runtime versions too. [Module Federation](https://webpack.js.org/concepts/module-federation/)
+
+<Say>“I’d ask for a change the console team can ship alone and a failure the host can survive before paying for a second deployment.”</Say>
+
+<RefSection id="review" kicker="Summary" title="Five decisions to defend">
+<ol class="decisions">
+  <li><a href="#first-response">Render the reference</a><p>Pick a place and time that meet both the reading and freshness requirements.</p></li>
+  <li><a href="#streaming">Release ready HTML</a><p>Let a slow account lookup wait behind its own boundary and protect the whole private response.</p></li>
+  <li><a href="#component-boundary">Ship the console</a><p>Trace browser imports and transmitted values separately.</p></li>
+  <li><a href="#link-preview">Prove the shared link</a><p>Inspect exactly what the failing consumer can fetch.</p></li>
+  <li><a href="#release-boundary">Isolate the release</a><p>Keep an already-open host useful through a remote upgrade or outage.</p></li>
+</ol>
+</RefSection>
+
+<RefSection id="key-terms" kicker="Vocabulary" title="Key terms">
+<dl class="terms">
+  <div><dt>Prerendering</dt><dd>Producing the route’s HTML ahead of the visit that will read it.</dd></div>
+  <div><dt>Request-time SSR</dt><dd>Producing HTML on the server while handling a visit. A response cache can serve subsequent requests.</dd></div>
+  <div><dt>Streaming</dt><dd>Sending ready portions of a response while later portions are still being produced.</dd></div>
+  <div><dt>Hydration</dt><dd>Connecting client logic to markup that is already on the page.</dd></div>
+  <div><dt>Client entry</dt><dd>A starting module from which the bundler follows imports needed by the browser.</dd></div>
+  <div><dt>Micro-frontend</dt><dd>A slice of a user interface owned and independently released by one team, such as the API console.</dd></div>
+  <div><dt>Runtime composition</dt><dd>Bringing together separately built pieces while the application runs.</dd></div>
+</dl>
+</RefSection>
+
+<RefSection id="trade-offs" kicker="When to choose what" title="Trade-offs">
+
+| Approach | Choose it when | Verify |
+|---|---|---|
+| Prerender plus a client island | Everyone reads the same published reference. Only the console needs interaction. | The schema publication updates the page, and the console loads in time for the first action. |
+| Request-time HTML | The first response must reflect current or authorised data. | Server response time, data locality and cache isolation under load. |
+| Render at the edge | Readers are far from the origin and the render can use nearby data. | Compare complete request times. Several sequential calls back to a distant database can erase the latency saving. |
+| Stream the response | Useful sections become ready at different times. | The proxy flushes the shell, space is reserved and a late failure has a fallback. |
+| Astro server island | A shared static reference needs one deferred, personalised region. | A separate request fetches the region through a server adapter. Compare its extra round trip with streaming chunks in one private response. |
+| Client rendering | The work is interactive, session-specific and may wait for JavaScript. | A cold or failed script load leaves essential public content usable. |
+| Independent route or remote | Teams can actually release their changes separately. | Compatible URLs or module contracts, shared dependencies, failure handling and rollback. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Checked 9 December 2026" title="Current tools">
+
+**Use** refers to the listed capability. For example, the State of JS survey tracks Next.js usage among respondents but does not isolate its App Router. **Unknown** means comparable data for that capability was unavailable. **Maturity** describes the listed capability. [State of JS meta-framework survey](https://2025.stateofjs.com/en-US/libraries/meta-frameworks/)
+
+<Tools items={[
+  {name:'React 19 Server Components', href:'https://react.dev/reference/rsc/server-components', use:'Unknown', maturity:'Stable', role:'Keep server-side data access and heavy formatting dependencies out of the client component graph.', instead:'A static template is enough for a published document. Framework integration APIs have a different stability guarantee.'},
+  {name:'React Actions', href:'https://react.dev/blog/2024/12/05/react-19', use:'Unknown', maturity:'Stable', role:'Coordinate pending state and results for an update. An Action can run on the client or invoke a Server Function.', instead:'A native form posting to a route already meets the requirement.'},
+  {name:'React Compiler', href:'https://react.dev/blog/2025/10/07/react-compiler-1', use:'Unknown', maturity:'Stable', role:'Apply memoization at build time to avoid unnecessary React render work.', instead:'A slow quota lookup dominates. Inspect the request and data location first.'},
+  {name:'Next.js (App Router)', href:'https://nextjs.org/docs/app/getting-started/cache-components', use:'Unknown', maturity:'Stable', role:'Compose server and client components. With Cache Components enabled, mark reusable work for caching and place request-time reads behind Suspense.', instead:'A static generator can serve public docs with a simple publish and invalidation policy.'},
+  {name:'React Router framework mode', href:'https://reactrouter.com/start/framework/rendering', use:'Unknown', maturity:'Stable', role:'Use route loaders and choose SSR, prerendering or a client-rendered application. Remix v2 projects have a documented React Router v7 upgrade path.', instead:'Use library mode when only client routing is needed.'},
+  {name:'TanStack Start', href:'https://tanstack.com/blog/tanstack-start-1-0', use:'Unknown', maturity:'Stable', role:'Build a full-stack application around typed routes, SSR and server functions. Version 1.0 reached stable in October 2026.', instead:'A content site with one optional widget may need much less client-side routing.'},
+  {name:'Astro islands', href:'https://docs.astro.build/en/concepts/islands/', use:'Unknown', maturity:'Stable', role:'Hydrate an interactive client island. A deferred server island fetches its HTML separately and requires a server-capable adapter.', instead:'Use a streaming server response if both regions must travel in one document response.'},
+  {name:'Module Federation', href:'https://webpack.js.org/concepts/module-federation/', use:'Unknown', maturity:'Stable', role:'Load a separately built module at runtime and negotiate shared dependencies.', instead:'A package or independent route is simpler when the teams can integrate at build time or via a URL.'},
+]} />
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="Ask for a boundary you can disprove">
+
+Give an assistant the import graph and have it predict which modules a client entry pulls into the browser. Change one import and compare its prediction with the production chunks. An assistant can also draft failure cases for the console. Verify them with a blocked remote, disabled JavaScript and two signed-in test accounts. A convincing screenshot can hide a private value delivered to the wrong account. [Guide 02 on independent checks](/ai-assisted-engineering/#check)
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend the next move">
+
+<div id="qz-1"></div>
+<Drill n="01" question="The new upload limit is still missing from shared docs. Where would you look?" constraint="JavaScript is off and the team published a corrected schema this morning.">
+
+Read the first response and identify which revision produced it. Inspect the generated artifact, its publication and any cached copies. A stale artifact needs a rebuild. A fresh artifact served through a stale cache needs the appropriate invalidation or lifetime. If the origin itself renders the old value on demand, check its data source.
+
+</Drill>
+
+<div id="qz-2"></div>
+<Drill n="02" question="Why did the browser suddenly download a syntax highlighter?" constraint="Only the console needs interactivity. The highlighted example can be rendered ahead of time.">
+
+Trace imports from the client entry and compare the production chunks before and after the change. Move the interactive boundary down or pass the server-rendered example as a child. If the console really does highlight new input locally, decide whether to load that code on demand.
+
+</Drill>
+
+<div id="qz-3"></div>
+<Drill n="03" question="Two links produce the same card even though their browser headings differ. What evidence would you collect?" constraint="The failing consumer fetches HTML without executing client scripts.">
+
+Fetch both URLs signed out and compare status, titles, Open Graph tags and image responses. If the original heads are distinct and accessible, inspect the reader’s cache or image policy before changing the rendering architecture.
+
+</Drill>
+
+<div id="qz-4"></div>
+<Drill n="04" question="Can the console team release while readers have yesterday’s docs open?" constraint="The new console expects a different input and must mount inside the existing page.">
+
+Test yesterday’s host against the proposed remote. Support its input or keep a compatible remote address available for it. Block the remote and verify that the public reference still works. If every change requires a coordinated deploy, reconsider the runtime split.
+
+</Drill>
+
+<div id="qz-5"></div>
+<Drill n="05" question="The server flushes the reference promptly, but readers still wait. Which delay is left?" constraint="The slow quota panel is already behind a streaming boundary.">
+
+Trace first bytes at the origin and again at the browser. A proxy may buffer the response. Compare first visible HTML with first working interaction. If HTML appears early and input is delayed, inspect the console bundle and hydration.
+
+</Drill>
+</RefSection>
+
+<RefSection id="sources" kicker="Checked 9 December 2026" title="Follow the evidence">
+
+The uploads reference, quota and release versions are worked examples. The delivery comparison states its cache, schema and JavaScript assumptions alongside the controls.
+
+- [Rendering on the web](https://web.dev/articles/rendering-on-the-web) · [Cloudflare Worker placement](https://developers.cloudflare.com/workers/configuration/placement/)
+- [React streaming and fallbacks](https://react.dev/reference/react-dom/server/renderToPipeableStream) · [Client hydration](https://react.dev/reference/react-dom/client/hydrateRoot) · [Client module boundaries](https://react.dev/reference/rsc/use-client) · [Server-only imports](https://nextjs.org/docs/app/getting-started/server-and-client-components#preventing-environment-poisoning)
+- [Next.js Cache Components](https://nextjs.org/docs/app/getting-started/cache-components) · [Upgrade from Remix v2](https://reactrouter.com/upgrading/remix) · [Astro deferred server islands](https://docs.astro.build/en/guides/server-islands/)
+- [Open Graph metadata](https://ogp.me/) · [JavaScript search basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) · [Structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) · [Building a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+- [Module Federation concepts](https://webpack.js.org/concepts/module-federation/)
+
+</RefSection>

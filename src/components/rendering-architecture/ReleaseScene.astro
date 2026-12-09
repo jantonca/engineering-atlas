@@ -1,0 +1,104 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const captions = [
+  'The already-open v12 host owns the endpoint reference and sample request. Only the console comes from a separate build.',
+  'Test a compatible v13 console. Its loader accepts the host’s endpointId and mounts the console in the slot on this page. The host release stays at v12.',
+  'Now try a v13 candidate that requires operationId. The adapter already shipped in host v12 checks the input contract before mounting. It rejects this candidate and shows a local fallback.',
+  'In a separate test, the remote module request fails. The loader catches the failure in the console slot. Readers can still copy the sample request.',
+];
+---
+<DecisionScene title="Can an old host survive a new console?" {captions}>
+  <div class="assembly" aria-hidden="true">
+    <div class="rails"></div>
+    <div class="reference">
+      <div class="binding"></div>
+      <div class="mast"><small>Docs host</small><b>v12</b></div>
+      <div class="endpoint"><span>POST</span> /uploads</div>
+      <div class="sample"><small>Sample request</small><code>curl -F 'file=@proof.pdf' \<br/>https://api.example/uploads</code></div>
+      <div class="slot">
+        <div class="pins"></div>
+        <span class="base" data-beat="0">Console slot</span>
+        <span class="fallback" data-beat="2">Console unavailable</span>
+      </div>
+    </div>
+    <div class="delivery">
+      <svg viewBox="0 0 64 48"><g><path d="m5 18 24-14 30 9-24 15z"/><path d="m5 18 30 10v14L5 32zm30 10 24-15v14L35 42z"/></g><path d="m13 24 11 4m17 2 11-7"/></svg>
+      <span>Console build <b>v13</b></span>
+    </div>
+    <div class="cartridge compatible">
+      <div class="contacts"></div><span>API console</span><code>endpointId</code>
+    </div>
+    <div class="cartridge candidate">
+      <div class="contacts"></div><span>Candidate</span><code>operationId</code>
+    </div>
+    <div class="contract-label">Host supplies <b>endpointId</b></div>
+    <div class="break" data-beat="3"><b>×</b> Fetch failed</div>
+    <div class="mounted" data-beat="1">✓ Console mounted</div>
+    <div class="mismatch">× Input mismatch</div>
+    <div class="outcomes">
+      <p>Compatible v13<b>✓ Mount</b></p>
+      <p>Wrong input<b>× Reject</b></p>
+      <p>Failed fetch<b>↳ Fallback</b></p>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .assembly { --insert: 0; --paper-in: 1; --remote: 0; position: relative; isolation: isolate; height: clamp(16rem, 33vw, 20rem); overflow: hidden; background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 14px 14px; }
+  .reference { position: absolute; inset: 4% auto 5% 4%; width: 58%; display: flex; flex-direction: column; padding: .7rem .85rem .65rem clamp(1.4rem,3.2vw,2.8rem); border: 1px solid var(--ink-3); background: var(--sheet); box-shadow: -.25rem .24rem 0 var(--raised), -.3rem .3rem 0 var(--ink-3); transform: translateY(calc((1 - var(--paper-in)) * .65rem)); }
+  .binding { position: absolute; left: 0; top: 0; bottom: 0; width: clamp(.65rem,1.4vw,1.1rem); border-right: 1px dotted var(--ink-3); background: radial-gradient(circle at 45% 50%,var(--paper) 0 2px,var(--ink-3) 2.5px 3.5px,transparent 4px) 0 0 / 100% 1.6rem; }
+  .mast { display: flex; justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: .35rem; }
+  .mast, .sample small, .delivery span, .contract-label, .break, .mismatch, .cartridge span { font: 550 clamp(.7rem,1.2vw,.87rem)/1.2 var(--font-code); color: var(--ink-2); }
+  .mast small { font: inherit; }
+  .mast b { color: var(--ink); }
+  .endpoint { margin-top: .5rem; color: var(--ink); font: 650 clamp(1.35rem,3.6vw,2.6rem)/1.15 var(--font-display); letter-spacing: -.05em; }
+  .endpoint span { color: var(--write); }
+  .sample { flex: 1; display: grid; align-content: center; gap: .25rem; }
+  .sample code { padding: 0; overflow-wrap: anywhere; background: transparent; color: var(--ink-2); font: 500 clamp(.66rem,1.2vw,.92rem)/1.3 var(--font-code); }
+  .slot { position: relative; min-height: 26%; display: grid; place-content: center; text-align: center; padding: .4rem; border: 1.5px dashed var(--ink-3); color: var(--ink-2); background: repeating-linear-gradient(135deg,transparent 0 8px,var(--faint) 8px 9px); font: 600 clamp(.78rem,1.6vw,1.12rem)/1.2 var(--font-display); }
+  .slot > span { grid-area: 1/1; background: var(--sheet); }
+  .pins { position: absolute; left: .4rem; top: 18%; bottom: 18%; width: .4rem; background: repeating-linear-gradient(0deg,var(--write) 0 3px,transparent 3px 7px); }
+  .base, .mounted, .mismatch { visibility: hidden; }
+  .rails { position: absolute; left: 24%; right: 5%; top: 66%; height: 18%; border-block: 1px solid var(--ink-3); background: repeating-linear-gradient(to right,transparent 0 calc(1.5rem - 1px),var(--line) calc(1.5rem - 1px) 1.5rem); transform: skewX(-13deg); }
+  .delivery { position: absolute; top: 8%; right: 4%; width: 28%; display: grid; justify-items: center; gap: .35rem; text-align: center; }
+  .delivery svg { width: clamp(3.9rem, 11vw, 6.8rem); height: auto; fill: none; stroke: var(--private); stroke-width: 1.5; stroke-linejoin: round; }
+  .delivery svg g { fill: color-mix(in srgb,var(--private) 15%,var(--sheet)); }
+  .delivery b { color: var(--private); white-space: nowrap; }
+  .cartridge { position: absolute; top: 67%; left: calc(67% - var(--insert) * 49%); width: 29%; height: 16%; display: grid; align-content: center; gap: .1rem; padding-inline: clamp(.5rem,1.3vw,1.2rem); border: 1px solid var(--private); border-top: .25rem solid var(--private); background: var(--sheet); box-shadow: .22rem .25rem 0 color-mix(in srgb,var(--private) 35%,var(--paper)); opacity: var(--remote); }
+  .cartridge .contacts { position: absolute; right: 100%; top: 15%; bottom: 15%; width: .45rem; background: repeating-linear-gradient(0deg,var(--write) 0 3px,transparent 3px 7px); }
+  .cartridge code { padding: 0; color: var(--private); background: transparent; font: 600 clamp(.72rem,1.6vw,1.05rem)/1.2 var(--font-code); }
+  .candidate { --insert: clamp(0, (var(--p,0) - .50) * 1.1, .13); border-color: var(--bad); border-top-style: dashed; opacity: 0; }
+  .outcomes { position: absolute; width: 31%; right: 1%; top: 9%; display: grid; gap: 1rem; }
+  .outcomes p { margin: 0; color: var(--ink-2); font: 550 clamp(.74rem,1.3vw,.95rem)/1.2 var(--font-code); }
+  .outcomes b { display: block; color: var(--ink); }
+  :global(.decision-scene:not(.playing)) :is(.delivery,.contract-label,.break) { display: none; }
+  :global(.playing) .outcomes { display: none; }
+  .contract-label { position: absolute; right: 2%; top: 45%; width: 31%; text-align: center; }
+  .contract-label b { display: block; color: var(--write); }
+  .break, .mismatch, .mounted { position: absolute; bottom: 3%; right: 1%; width: 34%; background: var(--paper); color: var(--bad); text-align: center; }
+  .mounted { color: var(--good); font: 600 clamp(.73rem,1.3vw,.95rem)/1.15 var(--font-display); }
+  .break b { position: absolute; bottom: 120%; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 1.7rem; aspect-ratio: 1; border-radius: 50%; color: var(--paper); background: var(--bad); font: 700 1.25rem/1 var(--font-code); }
+
+  :global(.decision-scene.playing) .assembly {
+    --p: var(--progress,0);
+    --paper-in: clamp(0, var(--p) * 6, 1);
+    --insert: clamp(0, (var(--p) - .245) * 7, 1);
+    --remote: clamp(0,(.84 - var(--p)) * 12,1);
+  }
+  :global(.decision-scene.playing) .mounted { opacity: clamp(0, (var(--insert) - .995) * 200, 1); }
+  :global(.playing) .compatible { opacity: min(var(--remote),clamp(0,(.52 - var(--p)) * 25,1)); }
+  :global(.playing) .candidate { opacity: min(clamp(0,(var(--p) - .50) * 20,1),clamp(0,(.75 - var(--p)) * 24,1)); }
+  :global(.decision-scene.playing) .assembly:has(.break.current) { --insert: 0; --remote: 0; }
+  :global(.decision-scene.playing) .assembly:has(.base.current) .base,
+  :global(.decision-scene.playing) .assembly:has(.mounted.current) .mounted,
+  :global(.decision-scene.playing) .assembly:has(.fallback.current) .mismatch { visibility: visible; }
+  :global(.decision-scene.playing) .fallback.pending,
+  :global(.decision-scene.playing) .break.pending { visibility: hidden; }
+  @media (max-width: 36rem) {
+    .reference { left: 1.5%; width: 62%; padding-inline-end: .45rem; }
+    .delivery { right: 1%; width: 30%; }
+    .cartridge { padding-inline: .3rem; }
+    .contract-label { font-size: .75rem; }
+  }
+</style>

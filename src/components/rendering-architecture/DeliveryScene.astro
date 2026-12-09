@@ -1,0 +1,118 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const lanes = [
+  { id: 'build', label: 'Prerender', response: 'endpoint', start: 1/6, press: 1/6, feed: [.29, .43], print: [.03, .115] },
+  { id: 'request', label: 'Request SSR', response: 'endpoint', start: .5, press: .5, feed: [.45, .60], print: [.30, .44] },
+  { id: 'client', label: 'Client render', response: 'shell only', start: .5, press: 5/6, feed: [.26, .45], print: [.64, .74] },
+];
+const captions = [
+  'Before the visit, the build machine prints the endpoint into HTML from the published schema. That sheet can wait at the CDN. The other two jobs still need a visitor.',
+  'The visitor requests the same public page. The CDN releases the stored sheet. The uncached SSR route reads the schema and prints a fresh sheet. The client-rendered route sends just a shell.',
+  'Look inside the browser. The first two responses already contain POST /uploads. In the third lane, JavaScript runs, fetches the schema and adds the endpoint to the DOM.',
+  'Now the client code can attach the private console. It requests the signed-in reader’s quota separately. All three routes can share public documentation without putting a private balance into its HTML.',
+];
+---
+<DecisionScene title="Where does the endpoint first appear?" captions={captions}>
+  <div class="print-floor" aria-hidden="true">
+    <div class="ruler" aria-hidden="true"><div><span>Build</span><span>Server</span><span>Browser</span></div></div>
+
+    {lanes.map(lane => <div class={`run ${lane.id}`} style={`--start:${lane.start};--press:${lane.press};--feed-at:${lane.feed[0]};--feed-span:${lane.feed[1]-lane.feed[0]};--print-at:${lane.print[0]};--print-span:${lane.print[1]-lane.print[0]}`}>
+      <div class="name"><strong>{lane.label}</strong><span>First HTML · {lane.response}</span></div>
+      <div class="runway">
+        <div class="belt" aria-hidden="true"></div>
+        {lane.id === 'build' && <div class="cache">
+          <span>CDN copy</span>
+          <i class="stored"><b>POST</b><code>/uploads</code></i>
+        </div>}
+        <div class="press" aria-hidden="true">
+          <svg viewBox="0 0 94 75">
+            <path class="frame" d="M5 66V23q0-11 12-11h55q11 0 11 11v42h-9V30H14v36Z"/>
+            <g class="wheel">
+              <circle cx="47" cy="17" r="13"/>
+              <path d="M47 6v22 M36 17h22 M39 9l16 16 M39 25 55 9"/>
+              <circle cx="47" cy="17" r="3"/>
+            </g>
+            <g class="platen"><path d="M37 29h20v13h11v6H26v-6h11Z"/><path class="inkline" d="M27 49h40"/></g>
+          </svg>
+        </div>
+        <div class="sheet" aria-hidden="true">
+          <span class="shell">Shell</span>
+          <span class="ink"><b>POST</b><code>/uploads</code></span>
+        </div>
+      </div>
+    </div>)}
+
+    <div class="console-line">
+      <span>Client JavaScript</span><i aria-hidden="true"></i><b>Private quota</b>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .print-floor { --p: 1; --label: clamp(7.8rem, 15vw, 12rem); width: 100%; }
+  :global(.decision-scene.playing) .print-floor { --p: var(--progress, 0); }
+  .ruler { margin-left: var(--label); }
+  .ruler > div { display: grid; grid-template-columns: repeat(3, 1fr); color: var(--ink-2); text-align: center; font: 550 clamp(.76rem, 1.35vw, 1rem)/1.3 var(--font-code); }
+  .ruler span { padding-bottom: .5rem; border-bottom: 1px solid var(--ink-3); }
+  .run { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); align-items: stretch; --tone: var(--read); }
+  .request { --tone: var(--write); }
+  .client { --tone: var(--private); }
+  .name { display: grid; align-content: center; border-bottom: 1px solid var(--line); }
+  .name strong { color: var(--ink); font: 665 clamp(1.08rem, 2vw, 1.55rem)/1.1 var(--font-display); letter-spacing: -.025em; }
+  .name span { margin-top: .22rem; color: var(--ink-2); font: 500 clamp(.73rem, 1.14vw, .87rem)/1.25 var(--font-code); }
+  .runway {
+    --feed: clamp(0, calc((var(--p) - var(--feed-at)) / var(--feed-span)), 1);
+    --ink: clamp(0, calc((var(--p) - var(--print-at)) / var(--print-span)), 1);
+    --stroke: min(clamp(0, calc(var(--ink) * 3), 1), clamp(0, calc((1 - var(--ink)) * 3), 1));
+    position: relative; min-width: 0; height: clamp(4.8rem, 9.8svh, 6.2rem);
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(90deg, transparent calc(33.333% - 1px),var(--line) calc(33.333% - 1px) 33.333%,transparent 33.333% calc(66.667% - 1px),var(--line) calc(66.667% - 1px) 66.667%,transparent 66.667%);
+  }
+  .belt { position: absolute; inset: auto 5% 12%; height: .45rem; border-block: 1px solid var(--ink-3); border-radius: 1rem; background: repeating-linear-gradient(115deg,transparent 0 7px,var(--line) 7px 9px); background-position-x: calc(var(--feed) * 48px); }
+  .press { position: absolute; z-index: 2; left: calc(100% * var(--press)); bottom: 13%; width: clamp(4rem, 7.5vw, 6.1rem); translate: -50% 0; pointer-events: none; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .frame { fill: var(--raised); stroke: var(--ink-3); stroke-width: 1.3; }
+  .wheel { transform-origin: 47px 17px; transform: rotate(calc(var(--ink) * 180deg)); }
+  .wheel circle { fill: var(--sheet); stroke: var(--ink-2); stroke-width: 1.5; }
+  .wheel path { fill: none; stroke: var(--ink-3); stroke-width: 1.2; }
+  .platen { transform: translateY(calc(var(--stroke) * 7px)); }
+  .platen path { fill: var(--tone); }
+  .platen .inkline { fill: none; stroke: var(--tone); stroke-width: 2; }
+  .sheet {
+    position: absolute; z-index: 3; bottom: 16%; left: calc((var(--start) + (.833333 - var(--start)) * var(--feed)) * 100%);
+    translate: -50% 0; width: clamp(4.25rem, 11vw, 6.4rem); height: clamp(2.2rem, 3.7vw, 2.9rem);
+    background: var(--sheet); border: 1px solid var(--ink-3); box-shadow: 2px 2px 0 var(--line);
+  }
+  .build .sheet {
+    --to-cache: clamp(0, calc((var(--p) - .12) / .075), 1);
+    left: calc((var(--start) + (.5 - var(--start)) * var(--to-cache) + .333333 * var(--feed)) * 100%);
+  }
+  .cache { position: absolute; left: 50%; bottom: 14%; height: 73%; width: clamp(4.75rem,12vw,7.3rem); translate: -50% 0; border-bottom: 3px double var(--ink-3); text-align: center; }
+  .cache > span { color: var(--ink-2); font: 500 clamp(.72rem,1.1vw,.85rem)/1.2 var(--font-code); }
+  .stored { position: absolute; bottom: 0; inset-inline: 8%; height: 65%; display: grid; place-content: center; justify-items: start; border: 1px solid var(--ink-3); background: var(--sheet); box-shadow: 2px -2px 0 var(--raised), 3px -3px 0 var(--ink-3); opacity: clamp(0,calc((var(--p) - .195) * 90),1); }
+  .stored b { color: var(--tone); font: 700 .67rem/1 var(--font-code); }
+  .stored code { padding: 0; color: var(--ink); background: transparent; font: 550 clamp(.72rem,1.1vw,.9rem)/1.15 var(--font-code); }
+  .sheet::after { content: ''; position: absolute; right: .25rem; top: .25rem; width: .35rem; height: .35rem; border-top: 1px solid var(--ink-3); border-right: 1px solid var(--ink-3); }
+  .ink { position: absolute; inset: 0; display: grid; place-content: center; justify-items: start; padding: .1rem .25rem; clip-path: inset(0 calc(100% - 100% * var(--ink)) 0 0); }
+  .ink b { color: var(--tone); font: 700 clamp(.66rem, 1vw, .82rem)/1 var(--font-code); }
+  .ink code { padding: 0; color: var(--ink); background: transparent; font: 600 clamp(.74rem, 1.25vw, .98rem)/1.2 var(--font-code); }
+  .shell { display: none; position: absolute; inset: 0; place-items: center; color: var(--ink-2); font: 550 .78rem var(--font-code); }
+  .client .shell { display: grid; opacity: clamp(0, calc(1 - 5 * var(--ink)), 1); }
+  .request .sheet, .client .sheet { opacity: clamp(0, calc((var(--p) - .25) * 60), 1); }
+  .console-line { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; margin-top: .8rem; color: var(--ink-2); font: 550 clamp(.73rem, 1.1vw, .88rem)/1.3 var(--font-code); }
+  .console-line i { width: clamp(2rem, 6vw, 4rem); height: 2px; background: repeating-linear-gradient(90deg,var(--private) 0 4px,transparent 4px 7px); transform-origin: left; transform: scaleX(clamp(0,calc((var(--p) - .75) * 6),1)); }
+  .console-line b { padding: .2rem .45rem; border-inline: 2px solid var(--private); color: var(--private); }
+  .console-line { opacity: clamp(0, calc((var(--p) - .75) * 18), 1); }
+  @media (max-width: 40rem) {
+    .print-floor { --label: 0rem; }
+    .run { display: block; }
+    .name { display: flex; align-items: baseline; gap: .55rem; padding-top: .5rem; border: 0; }
+    .name strong { font-size: 1rem; }
+    .name span { margin: 0; }
+    .ruler { margin-top: 0; }
+    .runway { height: 3.9rem; }
+    .press { width: 3.9rem; }
+    .sheet { width: 4.3rem; height: 2.05rem; }
+  }
+</style>

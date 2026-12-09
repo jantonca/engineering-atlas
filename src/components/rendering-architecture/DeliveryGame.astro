@@ -1,0 +1,143 @@
+---
+import '../../styles/sim.css';
+
+const modes = [
+  { id: 'build', name: 'Prerender' },
+  { id: 'request', name: 'Request SSR' },
+  { id: 'client', name: 'Client render' },
+];
+const scripts = [
+  { id: 'ready', name: 'Ready' },
+  { id: 'delayed', name: 'Delayed' },
+  { id: 'off', name: 'Off' },
+];
+const published = 8;
+const correction = 16;
+---
+<section class="delivery-game" aria-labelledby="delivery-game-title" data-delivery-game data-published={published} data-correction={correction}>
+  <header>
+    <h3 id="delivery-game-title">Which upload limit reaches the reader?</h3>
+    <p>The published reference says {published} MB. Change the delivery conditions, then inspect the response and the browser page from the same cold visit.</p>
+  </header>
+  <form hidden>
+    <fieldset>
+      <legend>Rendering mode</legend>
+      <div class="choices">{modes.map((mode, i) =>
+        <label><input type="radio" name="delivery-mode" value={mode.id} checked={i === 0}/>{mode.name}</label>
+      )}</div>
+    </fieldset>
+    <div class="conditions">
+      <label>JavaScript <select name="delivery-script">{scripts.map(script => <option value={script.id}>{script.name}</option>)}</select></label>
+      <label class="correction"><input type="checkbox" name="delivery-correction"/> Correct the schema to {correction} MB after the build</label>
+    </div>
+    <button class="pill-button" type="submit" data-delivery-submit>Request page</button>
+  </form>
+  <div class="proof">
+    <div class="envelope"><span>First HTML</span><code data-html>POST /uploads · {published} MB</code></div>
+    <div class="page">
+      <div class="folio"><span>Browser page</span><b>/docs/uploads</b></div>
+      <strong class="endpoint" data-endpoint>POST /uploads</strong>
+      <p data-page-limit>Upload limit · {published} MB</p>
+    </div>
+    <div class="private"><span>Private console</span><b data-console>Unavailable with JavaScript off</b></div>
+  </div>
+  <p class="explanation" data-report role="status" aria-live="polite">With JavaScript off, the build’s HTML still supplies the public reference. The console stays offline and sends no quota request.</p>
+  <noscript><p>After a correction to {correction} MB, uncached SSR would send the corrected limit in HTML. The client-rendered version would stay on its loading shell with JavaScript off.</p></noscript>
+  <details>
+    <summary>Visit assumptions</summary>
+    <p>The CDN has the last published build. Request SSR reads the current schema on every visit. The client-rendered shell asks for current data after its script runs. The signed-in reader has permission to use the console, which fetches private quota separately.</p>
+  </details>
+</section>
+
+<script>
+  for (const game of document.querySelectorAll<HTMLElement>('[data-delivery-game]')) {
+    const form = game.querySelector('form')!;
+    const script = form.querySelector('select')!;
+    const corrected = form.querySelector<HTMLInputElement>('[name="delivery-correction"]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-delivery-submit]')!;
+    const html = game.querySelector('[data-html]')!;
+    const endpoint = game.querySelector('[data-endpoint]')!;
+    const pageLimit = game.querySelector('[data-page-limit]')!;
+    const consoleState = game.querySelector('[data-console]')!;
+    const report = game.querySelector('[data-report]')!;
+    const published = Number(game.dataset.published);
+    const correction = Number(game.dataset.correction);
+    let waitingForScript = false;
+
+    function request(release: boolean) {
+      const mode = form.querySelector<HTMLInputElement>('[name="delivery-mode"]:checked')!.value;
+      const current = corrected.checked ? correction : published;
+      const limit = mode === 'build' ? published : current;
+      const running = script.value === 'ready' || release;
+      const shell = mode === 'client';
+      const readable = !shell || running;
+      waitingForScript = script.value === 'delayed' && !release;
+
+      html.textContent = shell ? 'Loading shell · script reference' : `POST /uploads · ${limit} MB`;
+      endpoint.textContent = readable ? 'POST /uploads' : 'Loading…';
+      pageLimit.textContent = readable ? `Upload limit · ${limit} MB` : 'The endpoint is absent.';
+      consoleState.textContent = running ? 'Ready · authorized quota loaded' : waitingForScript ? 'Waiting for JavaScript' : 'Unavailable with JavaScript off';
+      if (!readable) {
+        report.textContent = script.value === 'off'
+          ? 'The shell stays empty. JavaScript is off, so the browser sends no schema request.'
+          : 'The browser has only the shell. The schema request starts when the client script runs.';
+      } else if (mode === 'build' && corrected.checked) {
+        report.textContent = `The CDN still serves the ${published} MB sheet. Publish a new build and refresh its cached copy to deliver the correction.`;
+      } else if (mode === 'request') {
+        report.textContent = `The server read the schema for this visit. Its first response already contains the ${limit} MB limit.`;
+      } else if (shell) {
+        report.textContent = `JavaScript fetched the schema and added the ${limit} MB limit to the DOM. The first HTML remains a shell.`;
+      } else {
+        report.textContent = `The build’s ${limit} MB reference arrived in HTML. The public endpoint is already readable.`;
+      }
+      if (script.value === 'off') report.textContent += ' The console stays offline and sends no quota request.';
+      if (release) report.textContent += ' The delayed script has run. The private console is ready after its authorized quota request.';
+      submit.textContent = waitingForScript ? 'Release delayed script' : 'Request page';
+    }
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      request(waitingForScript);
+    });
+    form.addEventListener('change', () => {
+      waitingForScript = false;
+      submit.textContent = 'Request page';
+      report.textContent = 'The proof shows the previous visit. Request a page to test the new conditions.';
+    });
+    request(false);
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  .delivery-game { width: min(100% - 2 * var(--gutter), 48rem); margin: 2rem auto; padding-block: 1.35rem; border-block: 1px solid var(--line); }
+  h3 { margin: 0; font: 650 clamp(1.65rem, 3.2vw, 2.8rem)/1.06 var(--font-display); letter-spacing: -.04em; }
+  header p, details p, .explanation { color: var(--ink-2); line-height: 1.5; }
+  header p { margin-top: .7rem; }
+  form { margin: 1.2rem 0; }
+  fieldset { border: 0; padding: 0; margin: 0; }
+  legend, .conditions, .envelope > span, .folio, .private { font: 550 .84rem/1.35 var(--font-code); }
+  legend, .envelope > span, .folio span, .private span { color: var(--ink-2); }
+  .choices, .conditions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
+  .choices { margin-top: .45rem; }
+  .choices label, .correction { display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; }
+  .choices label { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: .3rem; }
+  input { accent-color: var(--read); }
+  .choices label:has(input:checked) { border-color: var(--read); color: var(--read); }
+  .conditions { margin-block: .7rem; }
+  select { min-height: 2.75rem; margin-left: .35rem; padding-inline: .45rem; font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink-3); }
+  .proof { margin-top: 1.4rem; padding: 1rem clamp(.65rem, 2.5vw, 1.4rem); border-block: 1px solid var(--line); background: var(--raised); }
+  .envelope, .folio, .private { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .25rem 1rem; }
+  .envelope { padding-bottom: .65rem; }
+  .envelope code { background: transparent; padding: 0; color: var(--ink); font: 550 .91rem/1.3 var(--font-code); }
+  .page { position: relative; padding: clamp(.9rem, 2.5vw, 1.65rem); margin-right: .3rem; border: 1px solid var(--ink-3); background: var(--sheet); box-shadow: 3px 3px 0 var(--raised), 4px 4px 0 var(--ink-3); }
+  .folio { padding-bottom: .7rem; border-bottom: 1px solid var(--line); }
+  .folio b { color: var(--read); }
+  .endpoint { display: block; margin-top: 1.1rem; font: 665 clamp(1.75rem, 4vw, 3.3rem)/1.05 var(--font-display); letter-spacing: -.04em; }
+  .page p { margin-top: .4rem; color: var(--ink-2); }
+  .private { width: fit-content; margin: .5rem .65rem 0 auto; padding: .4rem .6rem; border-left: 2px solid var(--private); color: var(--private); }
+  .explanation { margin-top: .75rem; }
+  details { margin-top: .65rem; }
+  summary { width: fit-content; min-height: 2.75rem; padding-block: .55rem; cursor: pointer; color: var(--ink-2); }
+  details p { margin-top: .45rem; }
+</style>
