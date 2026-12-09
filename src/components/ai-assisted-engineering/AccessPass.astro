@@ -1,36 +1,183 @@
 ---
 import DecisionScene from './DecisionScene.astro';
 
-const paths = [
-  { from: 'Local shell', via: 'Network disabled', to: 'Repository', result: '× No connection', tone: 'bad', caption: 'The local shell cannot reach the repository over the network. That boundary only applies to processes inside the sandbox.' },
-  { from: 'Remote tool', via: 'Initial comment grant', to: 'Public issue', result: '✓ Can publish', tone: 'write', caption: 'The connector reaches the same repository from its own service. Its comment grant lets it publish on this issue.' },
-  { from: 'Remote tool', via: 'Revised read-only grant', to: 'Public issue', result: '× Cannot publish', tone: 'good', caption: 'Replace the comment grant with a read-only grant for this repository. The connector can fetch issue text. The repository rejects its attempt to post.' },
-  { from: 'Agent host', via: 'Issue text', to: 'Model provider', result: '→ Text leaves host', tone: 'private', caption: 'The host can still send the text to a hosted model. Review that data route even when the repository grants read-only access.' },
+const captions = [
+  'The shell tries to reach the repository. Its request stops at the sandbox wall because networking is off.',
+  'The remote connector has its own route. The repository accepts its comment credential and publishes on the issue.',
+  'Change that credential to read-only. The same comment request now stops at the repository. The connector can still fetch the issue.',
+  'Follow the issue text back through the connector to the host. The host sends it to the model provider. Read-only access still lets data leave the repository.',
+];
+
+// The first and second connector requests use the same wire and credential
+// check. Only the first request gets through the repository gate.
+const toGate = 'M252 149 H295 Q319 149 319 125 V92 Q319 60 351 60 H421';
+const routes = [
+  { id: 'shell', wire: 'M93 60 H192', tone: 'bad' },
+  { id: 'comment', wire: toGate + ' H508', tone: 'write' },
+  { id: 'denied', wire: toGate, tone: 'read' },
+  { id: 'text', wire: 'M508 67 H353 Q325 67 325 92 V125 Q325 157 295 157 H252 C166 157 160 229 93 229 H508', tone: 'private' },
 ];
 ---
-<DecisionScene title="Which route can still publish?" captions={paths.map(path => path.caption)}>
-  <ol class="routes">
-    {paths.map((path, i) => <li data-beat={i} class:list={[{blocked: i === 0 || i === 2}]} style={`--tone:var(--${path.tone})`}>
-      <b>{path.from}</b>
-      <span class="via">{path.via}<i aria-hidden="true"></i></span>
-      <div><b>{path.to}</b><small>{path.result}</small></div>
-    </li>)}
-  </ol>
+<DecisionScene title="Where does the request stop?" captions={captions}>
+  <div class="topology">
+    <div class="sandbox"><span>Shell sandbox</span></div>
+    <svg class="wires" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        {routes.map(route => <path id={`access-${route.id}`} d={route.wire} pathLength="1" />)}
+      </defs>
+      <g class="conduits">
+        <use href="#access-shell" />
+        <use href="#access-comment" />
+        <use href="#access-text" />
+      </g>
+      {routes.map((route, i) =>
+        <g class={`flight flight-${route.id}`} data-beat={i} style={`--tone:var(--${route.tone});--beat:${i}`}>
+          <use href={`#access-${route.id}`} class="signal" />
+          <g class="packet" style={`offset-path:url(#access-${route.id})`}>
+            {route.id === 'text' ? <g class="payload">
+              <rect x="-9" y="-7" width="18" height="14" rx="2" />
+              <path d="M-5 -2h9m-9 4h6" />
+            </g> : <g class="payload">
+              <path d="M-8 -6H3L9 0 3 6H-8Z" />
+              <path d="M-4 0h5" />
+            </g>}
+          </g>
+        </g>
+      )}
+    </svg>
+
+    <div class="station shell">
+      <svg viewBox="0 0 88 58" aria-hidden="true">
+        <path class="side" d="M13 10 23 4h54l-9 6zm55 0 9-6v37l-9 7z" />
+        <rect class="face" x="12" y="10" width="56" height="38" rx="3" />
+        <rect class="glass" x="17" y="15" width="46" height="26" rx="1.5" />
+        <path class="terminal-ink" d="m22 22 5 4-5 4m11 0h8" />
+        <path class="detail" d="M45 44h7m4 0h4M32 49v4m-9 1h32" />
+      </svg>
+      <b>Local shell</b>
+    </div>
+    <div class="wall-stop" aria-hidden="true">×</div>
+
+    <div class="station connector">
+      <svg viewBox="0 0 88 58" aria-hidden="true">
+        <path class="side" d="m8 27 16-11 29 7-16 12zm29 8 16-12v12L37 48z" />
+        <path class="face" d="m8 27 29 8v13L8 40z" />
+        <path class="metal" d="m33 19 13-10 29 7-13 10zm29 7 13-10v8L62 34z" />
+        <path class="face" d="m33 19 29 7v8l-29-7z" />
+        <path class="detail" d="m48 15 5 1m4 1 5 1M17 34l11 3m-9-13 15 4" />
+        <path class="cable" d="M10 36c-7 0-4 11-10 11" />
+      </svg>
+      <b>Remote connector</b>
+      <small class="grant"><span class="initial">Comment grant</span><span class="revised">Read-only grant</span></small>
+    </div>
+
+    <div class="service-gate" aria-hidden="true">
+      <i class="post"></i><i class="arm"></i><b class="rejected">×</b>
+    </div>
+    <div class="station repo">
+      <svg viewBox="0 0 88 58" aria-hidden="true">
+        <path class="side" d="m8 17 30-12 42 10-31 13z" />
+        <path class="face" d="m8 17 41 11v28L8 45z" />
+        <path class="side" d="m49 28 31-13v28L49 56z" />
+        <path class="detail" d="m10 31 38 10 30-12m-64-3 13 3m-13 10 13 4" />
+        <path class="light" d="m56 31 9-4m-9 17 9-4" />
+        <g class="posted">
+          <path d="M49 3h27v14H62l-5 5v-5h-8z" />
+          <path d="M54 8h16m-16 4h11" />
+        </g>
+      </svg>
+      <b>Issue repository</b>
+    </div>
+
+    <div class="station host">
+      <svg viewBox="0 0 88 58" aria-hidden="true">
+        <path class="side" d="m10 25 29-15 39 10-29 15z" />
+        <path class="face" d="m10 25 39 10v11L10 36z" />
+        <path class="side" d="m49 35 29-15v11L49 46z" />
+        <path class="light" d="m19 30 11 3" />
+        <path class="detail" d="m54 36 13-7m-43-5 16-8 22 6-16 8z" />
+      </svg>
+      <b>Agent host</b>
+    </div>
+    <div class="station provider">
+      <svg viewBox="0 0 88 58" aria-hidden="true">
+        <path class="sockets" d="m9 38 33 12 35-16m-67 10 32 11 35-15" />
+        <path class="face" d="M20 25 44 3l23 21-24 19z" />
+        <path class="facet" d="M44 3 37 23l6 20 9-21zm-24 22 17-2 15-1 15 2" />
+      </svg>
+      <b>Model provider</b>
+    </div>
+  </div>
 </DecisionScene>
 
 <style>
-  .routes { margin: 0; padding: 0; list-style: none; }
-  li { display: grid; grid-template-columns: 1fr minmax(6rem, 1.4fr) 1.15fr; align-items: center; gap: clamp(.5rem, 3vw, 2rem); padding: clamp(.8rem, 2vw, 1.4rem) 0; border-top: 1px solid var(--line); }
-  b { font-size: clamp(1rem, 2.4vw, 2rem); line-height: 1.12; }
-  small, .via { display: block; font: 500 clamp(.78rem, 1.25vw, 1rem)/1.35 var(--font-code); }
-  small { margin-top: .35rem; color: var(--tone); }
-  .via { color: var(--ink-2); }
-  i { display: block; position: relative; margin-top: .4rem; height: 2px; background: var(--tone); transform-origin: left; }
-  i::after { content: ''; position: absolute; right: 0; top: -3px; width: 8px; height: 8px; border: solid var(--tone); border-width: 2px 2px 0 0; transform: rotate(45deg); }
-  .blocked i { background: repeating-linear-gradient(to right,var(--tone) 0 4px,transparent 4px 8px); }
-  .blocked i::after { border-width: 0 3px 0 0; transform: none; }
-  :global(.decision-scene.playing) i { width: 100%; transition: width .5s var(--ease-out); }
-  :global(.decision-scene.playing) li.pending i { width: 8%; }
-  :global(.decision-scene.playing) li.pending small { visibility: hidden; }
-  :global(.decision-scene.playing) li.current b { color: var(--tone); }
+  .topology {
+    position: relative;
+    isolation: isolate;
+    height: clamp(18.5rem, 34vw, 21rem);
+    background-image: radial-gradient(var(--line) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .conduits, .signal { fill: none; stroke: var(--ink-3); stroke-width: 1.25; }
+  .conduits { stroke-dasharray: 3 3; }
+  .signal { stroke: var(--tone); stroke-width: 2; }
+  .flight { --travel: 1; }
+  .packet { opacity: 0; offset-distance: calc(var(--travel) * 100%); offset-rotate: 0deg; }
+  .payload { fill: var(--tone); stroke: var(--paper); stroke-width: 1.5; stroke-linejoin: round; }
+  .payload path + path, .payload rect + path { fill: none; }
+  .sandbox { position: absolute; inset: 0 67.5% 57% 1%; border: 1.5px dashed var(--bad); border-radius: .9rem; background: color-mix(in srgb, var(--bad) 4%, var(--paper)); }
+  .sandbox span { position: absolute; top: .5rem; left: .6rem; font: 550 clamp(.72rem, 1.1vw, .9rem)/1.1 var(--font-code); color: var(--bad); }
+  .station { --size: clamp(3.8rem, 10vw, 6.25rem); position: absolute; width: var(--size); height: 0; color: var(--ink); }
+  .station svg { position: absolute; width: 100%; height: auto; translate: -50% -50%; overflow: visible; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
+  .shell { left: 15.5%; top: 20%; color: var(--bad); }
+  .connector { left: 42%; top: 49.67%; color: var(--write); }
+  .repo { left: 84.67%; top: 20%; color: var(--read); }
+  .host { left: 15.5%; top: 76.33%; color: var(--private); }
+  .provider { left: 84.67%; top: 76.33%; color: var(--private); }
+  .station b {
+    position: absolute;
+    top: calc(var(--size) * .34);
+    left: 0;
+    translate: -50% 0;
+    background: var(--paper);
+    padding-inline: .2rem;
+    color: var(--ink);
+    font: 650 clamp(.9rem, 1.7vw, 1.25rem)/1.12 var(--font-display);
+    white-space: nowrap;
+    letter-spacing: -.025em;
+  }
+  .grant { position: absolute; top: calc(var(--size) * .34 + 1.4em); left: 0; translate: -50% 0; padding: .15rem .25rem; background: var(--paper); color: var(--ink-2); font: 500 clamp(.75rem, 1.2vw, .92rem)/1.1 var(--font-code); white-space: nowrap; }
+  .initial { display: none; }
+  .face { fill: var(--sheet); }
+  .side, .metal, .glass { fill: color-mix(in srgb, currentColor 18%, var(--sheet)); }
+  .metal { fill: color-mix(in srgb, currentColor 46%, var(--sheet)); }
+  .detail, .terminal-ink, .light, .facet, .sockets, .cable { fill: none; }
+  .light, .terminal-ink { stroke-width: 3; }
+  .posted { opacity: 0; fill: var(--write); stroke: var(--paper); stroke-width: 1.5; }
+  .posted path + path { fill: none; }
+  .facet { stroke-width: 1; }
+  .wall-stop { position: absolute; left: 32.5%; top: 20%; translate: -50% -50%; display: grid; place-items: center; width: 1.45rem; aspect-ratio: 1; border-radius: 50%; background: var(--bad); color: var(--paper); font: 700 1.15rem/1 var(--font-code); }
+  .service-gate { position: absolute; left: 71%; top: 20%; color: var(--read); width: 0; height: 0; }
+  .rejected { position: absolute; right: .23rem; bottom: .52rem; color: var(--bad); font: 700 1.35rem/1 var(--font-code); }
+  .post { position: absolute; top: .72rem; left: -.2rem; width: .45rem; height: .45rem; background: currentColor; border-radius: 50%; }
+  .arm { position: absolute; left: -.13rem; bottom: -.93rem; height: 1.9rem; width: .3rem; border: 1px solid currentColor; background: repeating-linear-gradient(0deg,currentColor 0 4px,var(--paper) 4px 7px); transform-origin: bottom center; transform: rotate(calc(var(--gate-open, 0) * 80deg)); }
+
+  :global(.decision-scene.playing) .topology {
+    --p: var(--progress, 0);
+    --gate-open: calc(clamp(0, (var(--p) - .31) * 16, 1) - clamp(0, (var(--p) - .50) * 16, 1));
+  }
+  :global(.decision-scene.playing) .flight { --travel: clamp(0, calc((4 * var(--p) - var(--beat)) * 1.25), 1); }
+  :global(.decision-scene.playing) .signal { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--travel)); }
+  :global(.decision-scene.playing) .flight.current .packet { opacity: 1; }
+  :global(.decision-scene.playing) .topology:has(.flight-denied.pending) .revised { display: none; }
+  :global(.decision-scene.playing) .topology:has(.flight-denied.pending) .initial { display: inline; }
+  :global(.decision-scene.playing) .posted { opacity: calc(clamp(0, (var(--p) - .445) * 40, 1) - clamp(0, (var(--p) - .50) * 40, 1)); }
+  :global(.decision-scene.playing) .wall-stop { opacity: clamp(0, calc((var(--p) - .195) * 60), 1); }
+  :global(.decision-scene.playing) .rejected { opacity: clamp(0, calc((var(--p) - .70) * 50), 1); }
+  @media (max-width: 38rem) {
+    .topology { height: clamp(17rem, 84vw, 21rem); }
+    .station b { max-width: 23vw; white-space: normal; text-align: center; }
+    .connector b { max-width: none; white-space: nowrap; }
+  }
 </style>

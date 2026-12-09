@@ -1,57 +1,124 @@
 ---
 import DecisionScene from './DecisionScene.astro';
 
-const events = [
-  { label: 'Open A', caption: 'The engineer opens refund A. Its lookup takes longer than expected. Ask what the form should show if the selection changes.' },
-  { label: 'Open B', caption: 'They open refund B before A replies. The selected refund is now B. Both requests are still in flight.' },
-  { label: 'B arrives', caption: 'B replies first. Its receipt belongs on the screen because B is still selected.' },
-  { label: 'A arrives', caption: 'A also succeeds, but belongs to the previous selection. An engineer who can delay A and show that B stays visible has tested the repair on a new failure.' },
+const captions = [
+  'Open refund A. Its reply takes the slow route. Ask the engineer what the form should do if the selection changes before it arrives.',
+  'Open B while A is still in flight. The form now expects a receipt for B. A successful reply for A could still arrive.',
+  'B comes back first. Its ID matches the selection, so the form displays receipt B.',
+  'A comes back late. Its ID belongs to the old selection. Delay A on purpose and check that the form keeps B. That tests whether the engineer can diagnose the new case.',
 ];
 ---
-<DecisionScene title="Two successful replies. Which receipt stays?" captions={events.map(event => event.caption)}>
-  <div class="timeline">
-    <ol class="events">{events.map((event, i) => <li data-beat={i}>{event.label}</li>)}</ol>
-    <div class="lines" role="img" aria-label="A starts first and replies last. B starts second and replies first. The repaired form keeps receipt B.">
-      <div class="duration a"><span>Lookup A</span><i></i></div>
-      <div class="duration b"><span>Lookup B</span><i></i></div>
-      <i class="cursor"></i>
+<DecisionScene title="Which receipt reaches the screen?" captions={captions}>
+  <div class="bench">
+    <div class="dispatch" aria-hidden="true">
+      <span>Replies</span>
+      <div class="outlet outlet-a"><i>A</i></div>
+      <div class="outlet outlet-b"><i>B</i></div>
     </div>
-    <div class="screen">
-      <span>Repaired form</span>
-      <strong class="waiting-a">Looking up A…</strong>
-      <strong class="waiting-b">Looking up B…</strong>
-      <strong class="receipt-b">Receipt B</strong>
-      <small class="discard">A arrived · ignored because B is selected</small>
+    <div class="journey" aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path class="route-a" d="M0 20 L100 47"/>
+        <path class="route-b" d="M0 70 L100 47"/>
+        <path class="return" d="M100 47 Q100 64 79 84"/>
+      </svg>
+      <i class="reply packet-a">A</i>
+      <i class="reply packet-b">B</i>
+      <div class="tray"><span>Set aside</span></div>
+    </div>
+    <div class="terminal">
+      <div class="screen">
+        <div class="chrome"><i></i><span>Refund form</span></div>
+        <div class="glass">
+          <span class="selection">Selected <b class="selected-a" data-beat="0">A</b><b class="selected-b">B</b></span>
+          <div class="paper">
+            <strong class="waiting-a" data-beat="0">Looking up A…</strong>
+            <strong class="waiting-b" data-beat="1">Looking up B…</strong>
+            <strong class="received">Receipt B</strong>
+            <div class="receipt-ink" aria-hidden="true"><i></i><i></i><i></i><b>✓</b></div>
+          </div>
+        </div>
+        <div class="lower-edge" aria-hidden="true"><i></i><b></b></div>
+      </div>
+      <div class="stand" aria-hidden="true"></div>
     </div>
   </div>
 </DecisionScene>
 
 <style>
-  .events { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); margin: 0; padding: 0; text-align: center; }
-  li { padding: .4rem .15rem; color: var(--ink-2); font: 550 clamp(.8rem, 1.45vw, 1.1rem)/1.3 var(--font-code); }
-  .lines { position: relative; padding: 1.25rem 0; background: repeating-linear-gradient(to right, transparent 0 calc(12.5% - 1px),var(--line) calc(12.5% - 1px) 12.5%, transparent 12.5% 25%); }
-  .duration { width: 75%; margin-left: 12.5%; color: var(--private); }
-  .duration.b { width: 25%; margin: 1rem 0 0 37.5%; color: var(--live); }
-  .duration span { font: 550 clamp(.8rem, 1.5vw, 1.1rem)/1.4 var(--font-code); }
-  .duration i { display: block; position: relative; height: .32rem; border-radius: 1rem; background: currentColor; margin: .5rem 0; transform-origin: left; }
-  .duration i::after { content: ''; position: absolute; right: -.25rem; top: 50%; translate: 0 -50%; width: .7rem; height: .7rem; border-radius: 50%; background: currentColor; }
-  .cursor { position: absolute; inset-block: 0; left: 87.5%; border-left: 2px dashed var(--ink-3); }
-  .screen { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; flex-wrap: wrap; padding: 1.2rem; border-bottom: 3px solid var(--live); background: var(--sheet); }
-  .screen span { color: var(--ink-2); font: 500 .9rem var(--font-code); }
-  .screen strong { color: var(--live); font: 650 clamp(1.4rem, 3.5vw, 2.7rem)/1.1 var(--font-display); }
-  .discard { width: 100%; color: var(--ink-2); font: 500 .85rem/1.35 var(--font-code); }
-  :global(.decision-scene.playing) .timeline:has(li:last-child.pending) .discard { visibility: hidden; }
-  .waiting-a, .waiting-b { display: none; }
-  :global(.decision-scene.playing) .timeline { --position: 87.5%; --a: 1; --b: 1; }
-  :global(.decision-scene.playing) .timeline:has(li:nth-child(1).current) { --position: 12.5%; --a: 0; --b: 0; }
-  :global(.decision-scene.playing) .timeline:has(li:nth-child(2).current) { --position: 37.5%; --a: .333333; --b: 0; }
-  :global(.decision-scene.playing) .timeline:has(li:nth-child(3).current) { --position: 62.5%; --a: .666667; }
-  :global(.decision-scene.playing) .cursor { left: var(--position); transition: left .4s var(--ease-out); }
-  :global(.decision-scene.playing) .duration i { transition: width .4s var(--ease-out); }
-  :global(.decision-scene.playing) .a i { width: calc(var(--a) * 100%); }
-  :global(.decision-scene.playing) .b i { width: calc(var(--b) * 100%); }
-  :global(.decision-scene.playing) li.current { color: var(--ink); box-shadow: inset 0 -2px var(--ink); }
-  :global(.decision-scene.playing) .timeline:has(li:nth-child(-n+2).current) .receipt-b { display: none; }
-  :global(.decision-scene.playing) .timeline:has(li:nth-child(1).current) .waiting-a,
-  :global(.decision-scene.playing) .timeline:has(li:nth-child(2).current) .waiting-b { display: block; }
+  .bench {
+    --a: 1;
+    --b: 1;
+    --drop: 1;
+    display: grid;
+    grid-template-columns: minmax(3.5rem, .55fr) minmax(0, 2.15fr) minmax(0, 1.75fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    height: clamp(16rem, 32vh, 20rem);
+    padding-inline: clamp(0rem, 1vw, .75rem);
+  }
+  .dispatch, .journey { height: 76%; min-height: 0; position: relative; }
+  .dispatch > span, .tray span, .chrome, .selection { font: 550 clamp(.75rem, 1.2vw, .94rem)/1.25 var(--font-code); }
+  .dispatch > span { position: absolute; bottom: 90%; color: var(--ink-2); }
+  .outlet { position: absolute; left: 0; right: 0; height: clamp(1.8rem, 4vw, 2.65rem); transform: translateY(-50%); border: 1px solid var(--ink-3); border-right: .35rem solid var(--ink-3); border-radius: .22rem; background: var(--raised); }
+  .outlet-a { top: 20%; color: var(--private); }
+  .outlet-b { top: 70%; color: var(--live); }
+  .outlet i { position: absolute; inset: 18% 10% 18% 15%; display: grid; place-items: center; border: 1px solid currentColor; background: var(--paper); font: 650 1rem/1 var(--font-code); }
+  .journey svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+  path { fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; }
+  .route-a { stroke: var(--private); stroke-dasharray: 3 5; }
+  .route-b { stroke: var(--live); }
+  .return { stroke: var(--ink-3); stroke-dasharray: 1 5; }
+  .reply { position: absolute; z-index: 1; display: grid; place-items: center; width: clamp(1.9rem, 3.8vw, 3.2rem); aspect-ratio: .8; translate: -50% -50%; background: var(--sheet); border: 2px solid currentColor; border-radius: 2px; box-shadow: 3px 3px 0 var(--line); font: 700 clamp(1rem, 2.8vw, 1.8rem)/1 var(--font-display); }
+  .reply::after { content: ''; width: 60%; height: 15%; position: absolute; bottom: 8%; background: repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 4px); }
+  .packet-a { translate: -50% calc(-50% - 45% * var(--drop)); color: var(--private); left: calc((var(--a) - .21 * var(--drop) * var(--drop)) * 100%); top: calc(20% + 27% * var(--a) + 37% * var(--drop)); rotate: calc(-9deg + 22deg * var(--drop)); }
+  .packet-b { color: var(--live); left: calc(100% * var(--b)); top: calc(70% - 23% * var(--b)); rotate: -5deg; visibility: hidden; }
+  .tray { position: absolute; top: 85%; left: 79%; width: clamp(4.1rem, 9vw, 7rem); height: .75rem; transform: translateX(-50%); border: 2px solid var(--ink-3); border-top: 0; border-radius: 0 0 .5rem .5rem; }
+  .tray span { position: absolute; top: calc(100% + .5rem); width: 100%; text-align: center; color: var(--ink-2); }
+  .terminal { position: relative; z-index: 2; }
+  .screen { padding: clamp(.45rem, 1.2vw, .9rem); border: 1px solid var(--ink-3); border-radius: .65rem; background: var(--raised); box-shadow: inset 0 2px 0 var(--sheet), 3px 4px 0 var(--line); }
+  .chrome, .lower-edge { display: flex; align-items: center; gap: .45rem; }
+  .chrome { margin-bottom: .55rem; color: var(--ink-2); }
+  .chrome i { width: .44rem; height: .44rem; border-radius: 50%; background: var(--live); }
+  .glass { padding: clamp(.6rem, 1.4vw, 1.3rem); overflow: hidden; border: 1px solid var(--ink-3); border-radius: .3rem; background: color-mix(in srgb, var(--live) 8%,var(--paper)); }
+  .selection { display: block; color: var(--ink-2); }
+  .selected-a, .waiting-a, .waiting-b { display: none; }
+  .paper { position: relative; padding: .75rem clamp(.45rem, 1.3vw, 1.1rem); margin-top: .6rem; border-top: 2px solid var(--live); background: var(--sheet); }
+  .paper::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.33rem; height: .35rem; background: linear-gradient(135deg,var(--sheet) 25%,transparent 26%) 0 0 / .65rem 100%, linear-gradient(225deg,var(--sheet) 25%,transparent 26%) 0 0 / .65rem 100%; }
+  .paper strong { position: relative; font: 650 clamp(1.18rem, 2.7vw, 2.4rem)/1.05 var(--font-display); letter-spacing: -.035em; }
+  .receipt-ink { display: grid; gap: .27rem; position: relative; margin-top: .7rem; }
+  .receipt-ink i { display: block; width: 60%; height: 2px; background: var(--ink-3); }
+  .receipt-ink i:nth-child(2) { width: 42%; }
+  .receipt-ink i:nth-child(3) { width: 50%; }
+  .receipt-ink b { position: absolute; right: 0; bottom: 0; color: var(--live); font: 700 1.45rem/1 var(--font-display); }
+  .lower-edge { justify-content: space-between; padding: .55rem .2rem 0; }
+  .lower-edge i { width: 18%; height: .25rem; background: repeating-linear-gradient(90deg,var(--ink-3) 0 1px,transparent 1px 4px); }
+  .lower-edge b { width: .3rem; height: .3rem; border-radius: 50%; background: var(--ink-3); }
+  .stand { width: 26%; height: 1.1rem; margin: 0 auto; border-inline: 1px solid var(--ink-3); background: var(--raised); }
+  .stand::after { content: ''; display: block; position: relative; top: 100%; width: 180%; left: -40%; height: .35rem; border-radius: 1rem 1rem 0 0; background: var(--ink-3); }
+
+  :global(.decision-scene.playing) .bench {
+    --a: clamp(0, calc(var(--progress) / .75), 1);
+    --b: clamp(0, calc((var(--progress) - .25) * 4), 1);
+    --drop: clamp(0, calc((var(--progress) - .75) * 5.6), 1);
+  }
+  :global(.decision-scene.playing) .tray span { opacity: clamp(0,calc((var(--progress) - .91) * 35),1); }
+  :global(.decision-scene.playing) .bench:has(.waiting-b.current) .packet-b { visibility: visible; }
+  :global(.decision-scene.playing) .bench:has(.waiting-a.current) .selected-b,
+  :global(.decision-scene.playing) .bench:has(.waiting-a.current, .waiting-b.current) .received { display: none; }
+  :global(.decision-scene.playing) .selected-a.current,
+  :global(.decision-scene.playing) .waiting-a.current,
+  :global(.decision-scene.playing) .waiting-b.current { display: inline; }
+  :global(.decision-scene.playing) .bench:has(.waiting-a.current, .waiting-b.current) .paper { background: transparent; border-top-style: dashed; }
+  :global(.decision-scene.playing) .bench:has(.waiting-a.current, .waiting-b.current) .receipt-ink,
+  :global(.decision-scene.playing) .bench:has(.waiting-a.current, .waiting-b.current) .paper::after { visibility: hidden; }
+
+  @media (max-width: 40rem) {
+    .bench { grid-template-columns: 2.7rem minmax(0, 1fr) minmax(0, 1.22fr); height: 15rem; padding: 0; }
+    .dispatch, .journey { height: 75%; }
+    .tray { width: 3.7rem; }
+    .tray span { white-space: nowrap; }
+    .outlet { border-right-width: .18rem; }
+    .paper { min-height: 4rem; }
+    .paper strong { font-size: clamp(.95rem, 4.6vw, 1.35rem); }
+  }
 </style>

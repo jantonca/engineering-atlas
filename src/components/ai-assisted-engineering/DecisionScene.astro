@@ -45,6 +45,7 @@ const { title, captions } = Astro.props;
 
     let last = -1;
     scrollScene(track, progress => {
+      track.style.setProperty('--progress', progress.toFixed(5));
       const step = Math.min(captions.length - 1, Math.floor(progress * captions.length));
       if (step === last) return;
       last = step;
@@ -59,10 +60,10 @@ const { title, captions } = Astro.props;
 </script>
 
 <style>
-  .decision-scene { --length: 205vh; }
-  .stage { max-width: 56rem; }
+  .decision-scene { --length: 240vh; }
+  .stage { max-width: 64rem; }
   figure { display: grid; gap: clamp(1rem, 3vh, 1.8rem); min-width: 0; margin: 0; }
-  h3 { margin: 0; font: 650 clamp(2rem, 4.6vw, 4.4rem)/1.02 var(--font-display); letter-spacing: -.045em; }
+  h3 { margin: 0; font: 650 clamp(1.85rem, 3.3vw, 3.4rem)/1.02 var(--font-display); letter-spacing: -.045em; }
   figcaption { border-top: 1px solid var(--line); padding-top: 1rem; }
   :global(:root.motion) .stage { min-height: calc(100svh - var(--localnav-h)); }
   :global(:root.motion) .decision-scene:not(.playing) { height: auto; }
