@@ -1,0 +1,133 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+// The second and third replies leave the main line at different checks.
+const main = 'M20 40 H483 Q515 40 515 12 V2';
+const replies = [
+  { id: 'central', n: 42, station: 'Central', value: '6', wire: main, caption: 'The traveller switches from Harbour to Central. Central’s newer request, #42, finishes first. Its ID is current and its minutes field is a number. The board can show 6 min.' },
+  { id: 'late', n: 41, station: 'Harbour', value: '2', wire: 'M20 40 H158 C202 40 190 119 232 119 H244', caption: 'Harbour’s #41 arrives late. The app still expects #42. It sets the older reply aside before it can replace the selected station’s time.' },
+  { id: 'invalid', n: 43, station: 'Central', value: '“soon”', wire: 'M20 40 H337 C380 40 367 119 407 119 H420', caption: 'Central refreshes. Request #43 is current, but its minutes field contains a string. The runtime check rejects the update. The board marks its last valid time as old.' },
+  { id: 'retry', n: 44, station: 'Central', value: '4', wire: main, caption: 'A retry returns the number 4. The reply passes the data check and its ID is still current at commit. Only then does the board replace the old time.' },
+];
+---
+<DecisionScene title="Which reply earns a place on the board?" captions={replies.map(reply => reply.caption)}>
+  <div class="sorting">
+    <div class="dispatch">
+      <small>Incoming reply</small>
+      {replies.map((reply, i) => <div class="message" data-beat={i}>
+        <strong>#{reply.n} <em>{reply.station}</em></strong>
+        <code>minutes: {reply.value}</code>
+      </div>)}
+    </div>
+
+    <div class="board" aria-hidden="true">
+      <small>Central</small>
+      <div class="flap"><b class="loading">––</b><b class="previous">6</b><b class="latest">4</b><span>min</span></div>
+      <small class="board-state"><span class="waiting">Awaiting time</span><span class="live">Live estimate</span><span class="stale">Last valid time</span></small>
+    </div>
+
+    <div class="yard">
+      <svg class="rails" viewBox="0 0 600 146" preserveAspectRatio="none" aria-hidden="true">
+        <defs>{replies.map(reply => <path id={`platform-reply-${reply.id}`} d={reply.wire} pathLength="1" />)}</defs>
+        <g class="track-edge">
+          {replies.slice(0, 3).map(reply => <use href={`#platform-reply-${reply.id}`} />)}
+        </g>
+        <g class="track-centre">
+          {replies.slice(0, 3).map(reply => <use href={`#platform-reply-${reply.id}`} />)}
+        </g>
+        {replies.map((reply, i) => <g class:list={['trip', reply.id]} data-beat={i} style={`--beat:${i}`}>
+          <use class="ink" href={`#platform-reply-${reply.id}`} />
+          <g class="letter" style={`offset-path:url(#platform-reply-${reply.id})`}>
+            <g class="envelope">
+              <rect x="-13" y="-8" width="26" height="16" rx="2" />
+              <path d="m-12-7 12 10 12-10m-18 8-5 5m17-5 5 5" />
+            </g>
+          </g>
+        </g>)}
+      </svg>
+      <div class="switch id-check">Request ID<i></i></div>
+      <div class="switch data-check">Data shape<i></i></div>
+      <div class="siding old"><b>↳ Old reply</b><small>#41 · Harbour</small></div>
+      <div class="siding bad"><b>× Invalid data</b><small>#43 · “soon”</small></div>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .sorting { position: relative; min-height: 19rem; height: clamp(19rem, 29vw, 20.5rem); }
+  small, code, .switch { font: 500 clamp(.76rem, 1.35vw, .94rem)/1.2 var(--font-code); }
+  .dispatch { position: absolute; left: 1%; top: 4%; }
+  .dispatch > small { color: var(--ink-2); }
+  .message { margin-top: .25rem; }
+  .message:not(:last-child) { display: none; }
+  .message strong { display: block; color: var(--ink); font: 650 clamp(1.25rem, 3.3vw, 2.65rem)/1.06 var(--font-display); letter-spacing: -.04em; }
+  .message em { font-family: var(--font-serif); font-weight: 400; }
+  .message code { display: inline-block; color: var(--read); padding: .35rem 0 0; background: none; }
+
+  .board { position: absolute; z-index: 1; bottom: 63.8%; right: 1%; width: 26%; max-width: 13rem; padding: .5rem .7rem; border: 1.5px solid var(--ink-2); border-radius: .35rem; box-shadow: 3px 3px 0 var(--line); background: var(--sheet); text-align: center; }
+  .board > small { display: block; }
+  .flap { display: flex; align-items: baseline; justify-content: center; gap: .3em; margin: .24rem 0; }
+  .flap b { position: relative; padding: 0 .25em; min-width: 1.3em; border-radius: .1em; background: var(--ink); color: var(--paper); font: 650 clamp(1.4rem, 3.5vw, 2.8rem)/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .flap b::after { content: ''; position: absolute; inset: 52% 0 auto; height: 1px; background: color-mix(in srgb, var(--paper) 40%, transparent); }
+  .flap span { color: var(--ink-2); font-size: .9rem; }
+  .loading, .previous, .waiting, .stale { display: none; }
+  .board-state { color: var(--live); }
+
+  .yard { position: absolute; inset: 36% 0 0; }
+  .rails { position: absolute; inset: 0; width: 100%; height: 82%; overflow: visible; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .track-edge { stroke: var(--ink-3); stroke-width: 5; }
+  .track-centre { stroke: var(--paper); stroke-width: 3; }
+  .trip { --tone: var(--read); --travel: 1; }
+  .trip.late { --tone: var(--write); }
+  .trip.invalid { --tone: var(--bad); }
+  .trip.retry { --tone: var(--live); }
+  .ink { stroke: var(--tone); stroke-width: 1.8; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--travel)); }
+  .letter { offset-distance: calc(100% * var(--travel)); offset-rotate: 0deg; }
+  .envelope { stroke: var(--tone); stroke-width: 1.7; fill: var(--sheet); }
+  .envelope path { fill: none; }
+  .trip.central .letter, .trip.retry .letter { opacity: 0; }
+  .switch { position: absolute; top: 0; transform: translateX(-50%); color: var(--ink-2); text-align: center; }
+  .id-check { left: 27%; }
+  .data-check { left: 56.5%; }
+  .switch i { display: block; margin: .25rem auto 0; width: 4px; height: clamp(.55rem, 1.8vw, 1rem); background: currentColor; transform-origin: center bottom; transform: rotate(36deg); }
+  .siding { position: absolute; top: 76%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  .siding b, .siding small { display: block; }
+  .siding b { font-size: clamp(.93rem, 1.8vw, 1.38rem); color: var(--tone); }
+  .siding small { color: var(--ink-2); }
+  .old { left: 40%; --tone: var(--write); }
+  .bad { left: 70%; --tone: var(--bad); }
+
+  :global(.decision-scene.playing) .trip { --travel: clamp(0, calc((var(--progress) * 4 - var(--beat)) * 1.15), 1); }
+  :global(.decision-scene.playing) .message:not(.current) { display: none; }
+  :global(.decision-scene.playing) .message.current { display: block; }
+  :global(.decision-scene.playing) .trip.pending .letter { opacity: 0; }
+  :global(.decision-scene.playing) .trip.current .letter { opacity: clamp(0, calc((1 - var(--travel)) * 24), 1); }
+  :global(.decision-scene.playing) .sorting:has(.late.current) .id-check i,
+  :global(.decision-scene.playing) .sorting:has(.invalid.current) .data-check i { transform: rotate(-36deg); }
+  :global(.decision-scene.playing) .switch i { transition: transform .2s; }
+  :global(.decision-scene.playing) .sorting:has(.late.pending) .old,
+  :global(.decision-scene.playing) .sorting:has(.invalid.pending) .bad { visibility: hidden; }
+  /* Delay the board change until the accepted envelope actually arrives. */
+  :global(.decision-scene.playing) .sorting {
+    --first-in: clamp(0, calc((var(--progress) - .2174) * 500), 1);
+    --bad-in: clamp(0, calc((var(--progress) - .7174) * 500), 1);
+    --retry-in: clamp(0, calc((var(--progress) - .9674) * 500), 1);
+  }
+  :global(.decision-scene.playing) .flap { display: grid; grid-template-columns: auto auto; }
+  :global(.decision-scene.playing) .flap b { display: block; grid-area: 1 / 1; }
+  :global(.decision-scene.playing) .flap .loading { opacity: calc(1 - var(--first-in)); }
+  :global(.decision-scene.playing) .flap .previous { opacity: calc(var(--first-in) - var(--retry-in)); }
+  :global(.decision-scene.playing) .flap .latest { opacity: var(--retry-in); }
+  :global(.decision-scene.playing) .board-state { display: grid; }
+  :global(.decision-scene.playing) .board-state span { display: block; grid-area: 1 / 1; }
+  :global(.decision-scene.playing) .waiting { opacity: calc(1 - var(--first-in)); }
+  :global(.decision-scene.playing) .live { opacity: calc(var(--first-in) - var(--bad-in) + var(--retry-in)); }
+  :global(.decision-scene.playing) .stale { color: var(--write); opacity: calc(var(--bad-in) - var(--retry-in)); }
+  @media (max-width: 35rem) {
+    .envelope { transform: scale(1.45, .9); }
+    .board { bottom: 62.8%; width: 31%; padding-inline: .25rem; }
+    .yard { top: 37%; }
+    .siding { white-space: normal; width: 31%; }
+    .switch { font-size: .78rem; }
+  }
+</style>

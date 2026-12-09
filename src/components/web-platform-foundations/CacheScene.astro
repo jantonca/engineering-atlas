@@ -1,0 +1,143 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const captions = [
+  'The browser already holds the Central timetable. Its freshness lifetime is 60 seconds. On a normal visit at age 20 seconds, the cache can serve that body locally.',
+  'The next visit is at age 65 seconds. The copy is now stale. The timetable stays in the cache while the browser asks whether its stored version is still current.',
+  'The conditional GET carries If-None-Match with the saved tag, “t7”. The origin compares that tag with its current timetable.',
+  'The tag still matches. The origin returns 304 with no body. The cache updates the stored response metadata and serves the same timetable again.',
+];
+const ticks = Array.from({ length: 15 }, (_, i) => i);
+---
+<DecisionScene title="Does the timetable have to travel again?" captions={captions}>
+  <div class="counter">
+    <div class="clock">
+      <svg viewBox="0 0 116 89" aria-hidden="true" fill="none">
+        <circle class="rim" cx="58" cy="55" r="44" />
+        <path class="green-arc" d="M25 76 A39 39 0 1 1 97 52" />
+        <path class="stale-arc" d="M97 52 A39 39 0 0 1 92 75" />
+        {ticks.map(i => <path class="tick" d="M58 15v5" transform={`rotate(${-120+i*17.14} 58 55)`} />)}
+        <g class="needle"><path d="m58 20 3.2 35-3.2 6-3.2-6z" /><circle cx="58" cy="55" r="4" /></g>
+      </svg>
+      <small>Age at visit</small>
+      <b class="age"><span>65</span> s</b>
+    </div>
+
+    <div class="stack">
+      <div class="timetable">
+        <small>Central timetable</small>
+        <strong>08<span>:</span>42</strong>
+        <div class="ruling" aria-hidden="true"><i></i><i></i><i></i></div>
+        <code>ETag "t7"</code>
+      </div>
+      <span class="stamp local">✓ Local hit</span><span class="stamp checked">✓ Reused</span>
+      <b class="body-label">Stored body</b>
+    </div>
+
+    <div class="network">
+      <div class="lane outbound">
+        <span>Conditional GET</span><i><u></u></i><code>If-None-Match: "t7"</code>
+      </div>
+      <div class="lane inbound">
+        <span>304 Not Modified</span><i><u></u></i><small>Headers only</small>
+      </div>
+    </div>
+
+    <div class="origin">
+      <svg viewBox="0 0 100 102" fill="none" aria-hidden="true">
+        <path class="roof" d="m7 36 43-25 43 25-5 7H12z"/>
+        <path class="wall" d="M16 43h68v42H16z"/>
+        <path d="M8 89h84v5H8zm12-44v38m59-38v38"/>
+        <path class="door" d="M35 85V65a15 15 0 0 1 30 0v20z"/>
+        <path d="M50 58v26m-27-31h7v10h-7zm47 0h7v10h-7z"/>
+        <circle cx="50" cy="29" r="8"/><path d="M50 24v5l4 2"/>
+      </svg>
+      <b>Origin</b><code>"t7"</code>
+    </div>
+    <div class="lifetime"><small>Freshness lifetime</small><code>max-age=60</code></div>
+  </div>
+</DecisionScene>
+
+<style>
+  .counter {
+    --age: 1;
+    --lift: 1;
+    --ask: 1;
+    --reply: 1;
+    position: relative;
+    min-height: 18.25rem;
+    height: clamp(18.25rem, 30vw, 20rem);
+  }
+  .counter :is(small,code) { display: block; padding: 0; background: none; color: var(--ink-2); font: 500 clamp(.76rem, 1.35vw, .96rem)/1.2 var(--font-code); }
+  .clock { position: absolute; width: 17%; max-width: 8.5rem; top: 9%; left: 0; text-align: center; }
+  .clock svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .clock .rim { stroke: var(--line); stroke-width: 1.5; fill: var(--sheet); }
+  .green-arc { stroke: var(--live); stroke-width: 4; }
+  .stale-arc { stroke: var(--write); stroke-width: 4; }
+  .tick { stroke: var(--ink-3); stroke-width: 1; }
+  .needle { transform-origin: 58px 55px; transform: rotate(calc(-51.4deg + var(--age) * 154.3deg)); }
+  .needle path { fill: var(--ink); }
+  .needle circle { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+  .clock small { position: relative; margin-top: -.1rem; }
+  .clock b { font: 650 clamp(1.2rem, 2.7vw, 2rem)/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
+  .age { counter-reset: seconds calc(20 + var(--age) * 45); }
+  :global(.decision-scene.playing) .age span { display: none; }
+  :global(.decision-scene.playing) .age::before { content: counter(seconds); }
+  .lifetime { position: absolute; left: 0; top: 76%; }
+  .lifetime code { margin-top: .15rem; color: var(--ink); }
+
+  .stack { position: absolute; left: 21%; top: 22%; width: 20%; max-width: 10rem; }
+  .timetable { position: relative; padding: clamp(.55rem, 1.5vw, 1rem); border: 1.5px solid var(--read); background: var(--sheet); transform: translateY(calc(-.45rem * var(--lift))) rotate(calc(-1deg - 4deg * var(--lift))); box-shadow: .2rem .2rem 0 var(--paper), .27rem .27rem 0 var(--read), .43rem .43rem 0 var(--paper), .51rem .51rem 0 var(--read); }
+  .timetable small { color: var(--read); }
+  .timetable strong { display: block; margin: .3rem 0; color: var(--ink); font: 620 clamp(1.5rem, 4vw, 3.2rem)/1 var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.065em; }
+  .timetable strong span { color: var(--ink-3); }
+  .ruling { display: grid; gap: .19rem; margin: .6rem 0; }
+  .ruling i { height: 1px; background: repeating-linear-gradient(to right,var(--line) 0 65%,transparent 65% 70%,var(--line) 70% 100%); }
+  .timetable code { padding-top: .4rem; border-top: 1px dashed var(--ink-3); color: var(--read); }
+  .stamp { position: absolute; bottom: 32%; right: -8%; padding: .18em .3em; border: .15rem double var(--good); background: var(--sheet); color: var(--good); font: 650 clamp(.78rem, 1.6vw, 1.1rem)/1.1 var(--font-code); transform: rotate(-14deg); white-space: nowrap; }
+  .stamp.local { display: none; }
+  .body-label { display: block; margin-top: 1rem; text-align: center; font-size: clamp(.93rem, 1.8vw, 1.25rem); }
+
+  .network { position: absolute; inset: 19% 18% 19% 45%; display: grid; align-content: space-between; }
+  .lane { --travels: var(--ask); --tone: var(--write); }
+  .inbound { --travels: var(--reply); --tone: var(--live); }
+  .lane span { color: var(--tone); font-weight: 650; font-size: clamp(.9rem, 1.9vw, 1.4rem); }
+  .lane i { position: relative; display: block; height: 2px; margin: .55rem .36rem .5rem; background: var(--line); }
+  .lane i::before { content: ''; position: absolute; inset: 0; background: var(--tone); transform: scaleX(var(--travels)); transform-origin: left; }
+  .inbound i::before { transform-origin: right; }
+  .lane u { position: absolute; top: -3px; left: calc(100% * var(--travels)); width: 8px; height: 8px; transform: translateX(-50%) rotate(45deg); border: solid var(--tone); border-width: 2px 2px 0 0; }
+  .inbound u { left: calc(100% * (1 - var(--travels))); transform: translateX(-50%) rotate(225deg); }
+  .origin { position: absolute; right: 0; top: 27%; width: 14%; max-width: 7.5rem; text-align: center; }
+  .origin svg { display: block; width: 100%; stroke: var(--ink-2); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .origin .roof { fill: var(--raised); }
+  .origin .wall { fill: var(--sheet); }
+  .origin .door { fill: color-mix(in srgb, var(--read) 13%, var(--paper)); }
+  .origin b { display: block; font-size: clamp(.95rem, 1.9vw, 1.3rem); }
+  :global(.decision-scene.playing) .counter {
+    --age: clamp(0, calc((var(--progress) - .25) * 8), 1);
+    --lift: max(min(clamp(0, calc(var(--progress) * 10), 1), clamp(0, calc((.30 - var(--progress)) * 12), 1)), var(--reply));
+    --ask: clamp(0, calc((var(--progress) - .50) * 4.2), 1);
+    --reply: clamp(0, calc((var(--progress) - .75) * 5.6), 1);
+  }
+  :global(.decision-scene.playing) .stamp.local { display: block; opacity: min(clamp(0, calc((var(--progress) - .04) * 22), 1), clamp(0, calc((.24 - var(--progress)) * 25), 1)); }
+  :global(.decision-scene.playing) .stamp.checked { opacity: clamp(0, calc((var(--progress) - .932) * 40), 1); }
+  :global(.decision-scene.playing) .outbound { opacity: clamp(0, calc((var(--progress) - .50) * 20), 1); }
+  :global(.decision-scene.playing) .inbound { opacity: clamp(0, calc((var(--progress) - .75) * 20), 1); }
+  @media (max-width: 40rem) {
+    .counter { height: 19.75rem; }
+    .clock { width: 21%; top: 0; }
+    .clock b { font-size: 1.18rem; }
+    .lifetime { top: 35%; width: 24%; }
+    .stack { width: 24%; top: 61%; left: 1%; }
+    .timetable { padding: .36rem; }
+    .timetable strong { font-size: 1.32rem; margin: .14rem 0; }
+    .ruling { margin: .25rem 0; gap: .09rem; }
+    .timetable small { font-size: .75rem; line-height: 1.02; }
+    .timetable code { font-size: .7rem; padding-top: .2rem; }
+    .body-label { margin-top: .55rem; }
+    .network { inset: 26% 17% 20% 31%; }
+    .lane code { overflow-wrap: anywhere; }
+    .origin { top: 43%; }
+    .stamp { bottom: 36%; }
+  }
+</style>

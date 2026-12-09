@@ -105,6 +105,7 @@ const current = Astro.url.pathname;
 
 <style>
   .site-header {
+    container: site-header / inline-size;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -176,7 +177,7 @@ const current = Astro.url.pathname;
     }
   }
 
-  @media (max-width: 40rem) {
+  @container site-header (max-width: 38rem) {
     .wordmark::before { width: 24px; }
     .tools { gap: 0; }
     .hdr-btn,

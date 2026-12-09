@@ -1,0 +1,148 @@
+---
+import '../../styles/sim.css';
+
+const routes = [
+  { id: 'task', name: 'One task', note: 'The input waits until the 80 ms parse finishes.' },
+  { id: 'micro', name: 'Microtasks', note: 'Eight 10 ms pieces still occupy the main thread through the microtask checkpoint.' },
+  { id: 'yield', name: 'Separate tasks', note: 'The next 10 ms boundary lets this scheduler select the waiting input.' },
+  { id: 'worker', name: 'Worker', note: 'A reused worker parses in parallel. The main thread handles the key during the parse.' },
+];
+const arrivals = [12, 37];
+const parse = 80;
+const slice = 10;
+const handler = 2;
+const apply = 4;
+const post = 3;
+const replyAndApply = 5;
+
+// The waiting key wins at the next task boundary in this example scheduler.
+// Applying rows is a separate task. The model stops before the next paint.
+const runs = arrivals.map(arrival => routes.map(route => {
+  let start = parse;
+  let rowsReady = parse + handler + apply;
+  if (route.id === 'yield') start = Math.ceil(arrival / slice) * slice;
+  if (route.id === 'worker') {
+    start = Math.max(arrival, post);
+    rowsReady = Math.max(post + parse, start + handler) + replyAndApply;
+  }
+  return { id: route.id, name: route.name, note: route.note, arrival, start, wait: start - arrival, rowsReady };
+}));
+---
+<section class="thread-game" aria-labelledby="thread-game-title" data-thread-game data-runs={JSON.stringify(runs)}>
+  <header>
+    <h3 id="thread-game-title">Can the key run within 8 ms?</h3>
+    <p>Choose how the departure board parses its timetable, then send a passenger’s keystroke. Compare input delay with the time the rows reach the page.</p>
+  </header>
+
+  <form hidden>
+    <fieldset>
+      <legend>Parse route</legend>
+      <div class="choices">{routes.map((route, i) =>
+        <label><input type="radio" name="thread-route" value={route.id} checked={i === 0}/><span>{route.name}</span></label>
+      )}</div>
+    </fieldset>
+    <div class="dispatch">
+      <label>Key arrives
+        <select name="thread-arrival">{arrivals.map(t => <option value={t}>{t} ms</option>)}</select>
+      </label>
+      <button type="submit" class="pill-button">Send S <span aria-hidden="true">↗</span></button>
+    </div>
+  </form>
+
+  <div class="transit">
+    <div><small>S typed</small><strong data-typed>{arrivals[0]} ms</strong></div>
+    <i aria-hidden="true"></i>
+    <div><small>Handler starts</small><strong data-start>{runs[0][0].start} ms</strong></div>
+  </div>
+  <p class="outcome" role="status" aria-live="polite" data-outcome>One task leaves S waiting {runs[0][0].wait} ms.</p>
+
+  <table>
+    <caption>Example timing · key at <span data-at>{arrivals[0]}</span> ms</caption>
+    <thead><tr><th scope="col">Route</th><th scope="col">Key wait</th><th scope="col">Rows applied</th></tr></thead>
+    <tbody>{runs[0].map(run => <tr data-route={run.id}>
+      <th scope="row">{run.name}</th><td data-wait>{run.wait} ms</td><td data-rows>{run.rowsReady} ms</td>
+    </tr>)}</tbody>
+  </table>
+  <details>
+    <summary>Timing assumptions</summary>
+    <p>Parsing takes {parse} ms on either thread. Separate tasks and microtasks use {slice} ms pieces. This model picks waiting input first at a task boundary, spends {handler} ms in its handler and applies rows in a separate {apply} ms task.</p>
+    <p>The worker is already running. Sending work costs {post} ms. Receiving a small reply and applying the rows costs {replyAndApply} ms. The example omits scheduling gaps and paint time. A browser may choose other runnable tasks first.</p>
+  </details>
+</section>
+
+<script>
+  interface Run {
+    id: string; name: string; note: string;
+    arrival: number; start: number; wait: number; rowsReady: number;
+  }
+
+  for (const game of document.querySelectorAll<HTMLElement>('[data-thread-game]')) {
+    const runs = (JSON.parse(game.dataset.runs!) as Run[][]).flat();
+    const tried = new Set<Run>();
+    const form = game.querySelector('form')!;
+    const arrivalSelect = form.querySelector('select')!;
+    const at = game.querySelector('[data-at]')!;
+    const typed = game.querySelector('[data-typed]')!;
+    const started = game.querySelector('[data-start]')!;
+    const outcome = game.querySelector('[data-outcome]')!;
+    const rows = [...game.querySelectorAll<HTMLTableRowElement>('tr[data-route]')];
+
+    const showRuns = () => {
+      const arrival = Number(arrivalSelect.value);
+      at.textContent = String(arrival);
+      for (const row of rows) {
+        const run = runs.find(run => run.id === row.dataset.route && run.arrival === arrival)!;
+        row.querySelector('[data-wait]')!.textContent = tried.has(run) ? run.wait + ' ms' : '—';
+        row.querySelector('[data-rows]')!.textContent = tried.has(run) ? run.rowsReady + ' ms' : '—';
+      }
+    };
+    function prepare() {
+      typed.textContent = arrivalSelect.value + ' ms';
+      started.textContent = '—';
+      outcome.textContent = 'Send S to measure this run.';
+      showRuns();
+    }
+    form.addEventListener('change', prepare);
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const selected = form.querySelector<HTMLInputElement>('input:checked')!.value;
+      const run = runs.find(run => run.arrival === Number(arrivalSelect.value) && run.id === selected)!;
+      tried.add(run);
+      started.textContent = run.start + ' ms';
+      outcome.textContent = `S waited ${run.wait} ms. ${run.note} Rows applied at ${run.rowsReady} ms.`;
+      showRuns();
+    });
+    prepare();
+    form.hidden = false;
+  }
+</script>
+
+<style>
+  .thread-game { width: min(100% - 2 * var(--gutter), 48rem); margin: 2rem auto; padding-block: 1.35rem; border-block: 1px solid var(--line); }
+  h3 { margin: 0; font: 650 clamp(1.65rem, 3.2vw, 2.8rem)/1.06 var(--font-display); letter-spacing: -.04em; }
+  header p, details p, .outcome { color: var(--ink-2); line-height: 1.5; }
+  header p { margin: .65rem 0 0; }
+  form { margin: 1.25rem 0; }
+  fieldset { padding: 0; margin: 0; border: 0; }
+  legend, .dispatch label, caption, .transit small { color: var(--ink-2); font: 550 .84rem/1.35 var(--font-code); }
+  .choices { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .45rem; }
+  .choices label { display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: .35rem .65rem; border: 1px solid var(--line); border-radius: .3rem; font-size: .97rem; }
+  .choices input { accent-color: var(--read); }
+  .choices label:has(input:checked) { border-color: var(--read); color: var(--read); }
+  .dispatch { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
+  .dispatch select { min-height: 2.75rem; margin-left: .45rem; padding-inline: .45rem; font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink-3); }
+  .transit { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; padding: 1rem clamp(.7rem, 3vw, 1.5rem); border-block: 2px dashed var(--line); background: var(--sheet); }
+  .transit strong { display: block; color: var(--ink); font: 660 clamp(1.65rem, 3vw, 2.7rem)/1.2 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .transit i { flex: 1; position: relative; min-width: 1.5rem; height: 2px; background: var(--live); }
+  .transit i::after { content: ''; position: absolute; right: 0; top: -.18rem; width: .5rem; height: .5rem; border: solid var(--live); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .outcome { margin: .65rem 0 1.2rem; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; margin-bottom: .5rem; }
+  th, td { padding: .45rem .35rem; text-align: right; border-top: 1px solid var(--line); }
+  th:first-child { text-align: left; }
+  thead th { color: var(--ink-2); font: 550 .82rem/1.3 var(--font-code); }
+  tbody th { font-weight: 600; }
+  details { margin-top: .9rem; }
+  summary { width: fit-content; padding-block: .5rem; cursor: pointer; color: var(--ink-2); }
+  details p { margin: .5rem 0; }
+</style>

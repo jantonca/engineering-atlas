@@ -1,0 +1,140 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const captions = [
+  'Opening the departure details attaches a panel to the document. A resize listener registered on window also captures that panel.',
+  'Closing the details removes the DOM link. Follow the other path from window through the registered callback. The detached panel is still reachable.',
+  'Cleanup removes the listener. Once cleanup returns, this example has no other reference to the callback or panel. Both are eligible for collection. The browser chooses when.',
+];
+---
+<DecisionScene title="What still holds the panel?" captions={captions}>
+  <div class="heap" aria-hidden="true">
+    <svg class="links" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <path id="station-dom-link" d="M105 63H260Q280 63 290 76L310 100Q319 111 336 111H440" pathLength="1" />
+        <path id="station-listener-link" d="M105 220H232" pathLength="1" />
+        <path id="station-capture-link" d="M298 220H365Q384 220 384 201V159Q384 140 403 140H445" pathLength="1" />
+      </defs>
+      <g class="dom-path">
+        <use href="#station-dom-link" />
+        <path class="arrow" d="m430 106 9 5-9 5" />
+      </g>
+      <g class="listener-path">
+        <use href="#station-listener-link" />
+        <path class="arrow" d="m223 215 9 5-9 5" />
+      </g>
+      <g class="capture-path">
+        <use href="#station-capture-link" />
+        <path class="arrow" d="m435 135 9 5-9 5" />
+      </g>
+      <circle class="probe first" r="4.5"/>
+      <circle class="probe second" r="4.5"/>
+    </svg>
+
+    <div class="object document">
+      <svg viewBox="0 0 78 54" aria-hidden="true">
+        <path class="edge" d="m9 14 8-6h53v35l-8 6z"/>
+        <rect x="8" y="14" width="55" height="35" rx="3"/>
+        <path d="M8 23h55m-50-4h2m3 0h2m3 0h2M16 31h7m5 0h24m-36 8h7m5 0h17"/>
+      </svg>
+      <b>Document</b>
+    </div>
+
+    <div class="object root">
+      <svg viewBox="0 0 78 54" aria-hidden="true">
+        <path class="edge" d="m8 20 29-12 32 10-29 13z"/>
+        <path d="m8 20 32 11v12L8 32zm32 11 29-13v12L40 43z"/>
+        <path d="m15 26 8 3m21 6 17-8"/>
+      </svg>
+      <b>window</b>
+    </div>
+
+    <div class="object handler">
+      <span class="function" aria-hidden="true">ƒ</span>
+      <b>resize listener</b>
+    </div>
+
+    <div class="panel">
+      <span>Departure detail</span>
+      <svg viewBox="0 0 42 42" aria-hidden="true">
+        <rect x="8" y="4" width="26" height="29" rx="7"/>
+        <path d="M8 20h26M21 8v12M14 8h14M14 27h2m10 0h2M14 33l-5 6m20-6 5 6m-22-3h19"/>
+      </svg>
+      <b>Platform 2</b>
+    </div>
+
+    <span class="link-label dom-label"><span class="attached">DOM child</span><span class="detached">DOM link cut</span></span>
+    <span class="link-label callback-label">captures</span>
+    <div class="result">
+      <strong class="attached">Attached</strong>
+      <strong class="retained">Detached · retained</strong>
+      <strong class="collectible">Eligible for collection</strong>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .heap {
+    --dom: 0;
+    --registered: 0;
+    --orphan: 1;
+    position: relative;
+    height: clamp(16.5rem, 32vw, 19rem);
+    isolation: isolate;
+    background: radial-gradient(var(--line) 1px, transparent 1px) 0 0 / 16px 16px;
+  }
+  .links { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .links use { stroke-width: 2; stroke-dasharray: 1; }
+  .dom-path { stroke: var(--read); }
+  .dom-path use { stroke-dashoffset: calc(1 - var(--dom)); }
+  .dom-path .arrow { opacity: var(--dom); }
+  .listener-path { stroke: var(--private); }
+  .listener-path use { stroke-dashoffset: calc(1 - var(--registered)); }
+  .listener-path .arrow { opacity: var(--registered); }
+  .capture-path { stroke: color-mix(in srgb, var(--private), var(--ink-3) calc(var(--orphan) * 100%)); }
+  .arrow { fill: none; stroke-width: 2; }
+  .probe { fill: var(--private); opacity: 0; }
+
+  .object { position: absolute; width: 0; height: 0; }
+  .document { left: 13%; top: 21%; color: var(--read); }
+  .root { left: 13%; top: 73.3%; color: var(--private); }
+  .handler { left: 44%; top: 73.3%; color: var(--private); }
+  .object svg { position: absolute; width: clamp(3.8rem, 9vw, 6rem); height: auto; translate: -50% -50%; stroke: currentColor; stroke-width: 1.7; fill: var(--sheet); stroke-linejoin: round; }
+  .edge { fill: color-mix(in srgb, currentColor 22%, var(--sheet)); }
+  .object b { display: block; width: max-content; color: var(--ink); font: 620 clamp(.85rem, 1.6vw, 1.15rem)/1.1 var(--font-display); transform: translate(-50%, clamp(1.4rem, 3.5vw, 2.15rem)); }
+  .function { position: absolute; translate: -50% -50%; display: grid; place-items: center; width: clamp(2.6rem, 5.5vw, 3.6rem); aspect-ratio: 1; border: 1.5px solid currentColor; border-radius: 50%; background: var(--sheet); box-shadow: 3px 4px 0 var(--line); font: italic 500 2.3rem/1 var(--font-serif); }
+  .handler b { font-family: var(--font-code); font-size: clamp(.75rem, 1.35vw, .95rem); }
+  .panel { position: absolute; top: 36%; left: 84%; translate: -50% -50%; width: clamp(5.3rem, 18%, 9rem); padding: .55rem .4rem; text-align: center; border: 1.5px dashed var(--ink-3); background: var(--sheet); transform: translateY(calc((1 - var(--dom)) * .85rem)) rotate(calc((1 - var(--dom)) * 3deg)); }
+  .panel span, .link-label { color: var(--ink-2); font: 500 clamp(.7rem, 1.2vw, .88rem)/1.15 var(--font-code); }
+  .panel svg { display: block; width: clamp(1.65rem, 4vw, 2.8rem); margin: .25rem auto; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  .panel b { color: var(--ink); font: 650 clamp(.95rem, 2vw, 1.45rem)/1.1 var(--font-display); }
+  .link-label { position: absolute; translate: -50% 0; padding-inline: .15rem; background: var(--paper); }
+  .dom-label { left: 41%; top: 12%; }
+  .callback-label { left: 59%; top: 62%; }
+  .result { position: absolute; top: 72%; right: 0; width: 29%; color: var(--good); text-align: center; text-wrap: balance; font: 650 clamp(.88rem, 1.65vw, 1.25rem)/1.18 var(--font-display); }
+  .attached, .retained { display: none; }
+  :global(.decision-scene.playing) .heap {
+    --p: var(--progress, 0);
+    --dom: clamp(0, (.44 - var(--p)) * 9.375, 1);
+    --registered: clamp(0, (.77 - var(--p)) * 9.68, 1);
+    --attached: clamp(0, var(--dom) * 1000, 1);
+    --listening: clamp(0, var(--registered) * 1000, 1);
+    --orphan: calc(1 - var(--registered));
+  }
+  :global(.playing) :is(.result, .dom-label) { display: grid; }
+  :global(.playing) :is(.result, .dom-label) > * { display: block; grid-area: 1 / 1; }
+  :global(.playing) .attached { opacity: var(--attached); color: var(--read); }
+  :global(.playing) .detached { opacity: calc(1 - var(--attached)); }
+  :global(.playing) .retained { opacity: calc(var(--listening) - var(--attached)); color: var(--private); }
+  :global(.playing) .collectible { opacity: calc(1 - var(--listening)); }
+  :global(.decision-scene.playing) .probe.first {
+    offset-path: url(#station-listener-link);
+    offset-distance: clamp(0%, (var(--p) - .40) * 900%, 100%);
+    opacity: min(var(--registered), clamp(0, (var(--p) - .4) * 90, 1));
+  }
+  :global(.decision-scene.playing) .probe.second {
+    offset-path: url(#station-capture-link);
+    offset-distance: clamp(0%, (var(--p) - .51) * 750%, 100%);
+    opacity: min(var(--registered), clamp(0, (var(--p) - .51) * 90, 1));
+  }
+</style>
