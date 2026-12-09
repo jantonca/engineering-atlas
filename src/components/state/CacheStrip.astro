@@ -1,54 +1,93 @@
 ---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
 const frames = [
-  { time: '12:00', event: 'Read incident', copy: 'Unassigned · v18', server: 'Unassigned · v18', state: 'Fresh', note: 'The client saves the response and starts a 30-second freshness window.' },
-  { time: '12:00:12', event: 'B claims incident', copy: 'Unassigned · v18', server: 'Team B · v19', state: 'Fresh by policy', note: 'Team B claims the incident. Browser A receives no event in this example. Its timer still allows it to reuse v18.' },
-  { time: '12:00:30', event: 'Window ends', copy: 'Unassigned · v18', server: 'Team B · v19', state: 'Stale', note: 'The copy is eligible for a refresh. Expiry alone sends no request in this policy.' },
-  { time: '12:00:42', event: 'Refocus tab', copy: 'Team B · v19', server: 'Team B · v19', state: 'Fresh again', note: 'Returning to the tab triggers a read. The browser keeps v18 visible until the response arrives, then installs v19.' },
+  { now: 0, read: 0, server: 18, copy: 18, policy: 'Fresh · age 0 s', caption: 'At noon, the browser reads v18, unassigned. For 30 seconds its cache policy allows it to reuse that result.' },
+  { now: 12, read: 0, server: 19, copy: 18, policy: 'Fresh · age 12 s', caption: 'At 12 seconds, Team B claims incident 42. The service advances to v19. The browser receives no event, so its copy is still fresh by policy and already wrong.' },
+  { now: 30, read: 0, server: 19, copy: 18, policy: 'Stale · age 30 s', caption: 'At 30 seconds, v18 becomes stale. This app waits for a trigger before it refetches. The browser can keep showing the old result.' },
+  { now: 42, read: 42, server: 19, copy: 19, policy: 'Fresh · age 0 s', caption: 'Returning to the tab triggers a read. At 42 seconds the response arrives. The browser now shows Team B at v19 and starts a new freshness window.' },
 ];
+const stations = [
+  { name: 'Service', clock: 'Time now', time: 'now', revision: 'server' },
+  { name: 'Browser', clock: 'Last read', time: 'read', revision: 'copy' },
+] as const;
 ---
-<figure class="strip">
-  <div class="strip-head"><b>Incident 42</b><span>Fresh for 30 s</span></div>
-  <fieldset>
-    <legend>Inspect a moment in the cache lifetime</legend>
-    {frames.map((frame, i) => <label><input type="radio" name="incident-cache-clock" value={i} checked={i === 1} /><span><strong>{frame.time}</strong>{frame.event}</span></label>)}
-  </fieldset>
-  {frames.map((frame, i) => (
-    <div class="snapshot" data-index={i}>
-      <div class="copies"><p><small>Browser cache</small><b>{frame.copy}</b></p><p><small>Server record</small><b>{frame.server}</b></p></div>
-      <p class="explanation"><strong>{frame.state}</strong> {frame.note}</p>
+<DecisionScene title="How old is each reading?" captions={frames.map(frame => frame.caption)}>
+  <div class="concourse">
+    <div class="beam" aria-hidden="true"></div>
+    <div class="platform">
+      {stations.map(station => (
+        <div class="station">
+          <div class="bracket" aria-hidden="true"></div>
+          <div class="dial">
+            <svg viewBox="0 0 180 180" aria-hidden="true">
+              <circle cx="90" cy="90" r="87" fill="#172e2e" stroke="#70857b" stroke-width="3"/>
+              <circle cx="90" cy="90" r="79" fill="#f1e5cb" stroke="#b7a887" stroke-width="3"/>
+              {Array.from({length: 60}, (_, i) => <path d={i % 5 ? 'M90 16v3' : 'M90 15v9'} transform={`rotate(${i * 6} 90 90)`} stroke="#253b35" stroke-width={i % 5 ? 1.1 : 2.7}/>)}
+              <path d="M90 42v48" stroke="#22372f" stroke-width="7"/>
+              {frames.map((frame, i) => <g class="reading" data-beat={i}>
+                <path d="M90 30v60" transform={`rotate(${frame[station.time] / 10} 90 90)`} stroke="#22372f" stroke-width="4"/>
+                <g transform={`rotate(${frame[station.time] * 6} 90 90)`}>
+                  <path d="M90 28v78" stroke="#ae3f2e" stroke-width="2"/>
+                  <circle cx="90" cy="29" r="4" fill="#ae3f2e"/>
+                </g>
+              </g>)}
+              <circle cx="90" cy="90" r="5" fill="#ad4935"/>
+            </svg>
+            <span>{station.clock}</span>
+          </div>
+          <div class="board">
+            <div class="station-name"><small>{station.name}</small>{frames.map((frame,i) => <span class="reading" data-beat={i}>12:00:{String(frame[station.time]).padStart(2,'0')}</span>)}</div>
+            <div class="flaps">
+              {frames.map((frame, i) => <div class="reading value" data-beat={i}>
+                <b>{frame[station.revision] === 18 ? 'Unassigned' : 'Team B'}</b>
+                <span>v{frame[station.revision]}</span>
+              </div>)}
+            </div>
+          </div>
+        </div>
+      ))}
     </div>
-  ))}
-  <figcaption>The clock measures the age of a copy. Another writer can change the record during that window.</figcaption>
-</figure>
+    <div class="plaque"><span>Browser cache</span><strong>{frames.map((frame,i) => <span class="reading" data-beat={i}>{frame.policy}</span>)}</strong></div>
+  </div>
+</DecisionScene>
 
 <style>
-  .strip { background: var(--sheet); border: 2px solid var(--ink); box-shadow: 3px 4px var(--line); border-radius: 3px 8px 4px 9px; overflow: hidden; }
-  .strip-head { background: #303e40; color: #faeacc; display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; padding: .65rem 3%; }
-  .strip-head b { font: 700 1.5rem var(--marker); }
-  .strip-head span, .copies small { font: 600 .83rem/1.3 var(--font-code); }
-  fieldset { border: 0; margin: 1rem 3%; padding: 0; display: grid; grid-template-columns: repeat(4,1fr); }
-  legend { font: 400 1.17rem var(--hand); margin-bottom: .5rem; }
-  label { position: relative; cursor: pointer; }
-  input { position: absolute; top: .75rem; left: .55rem; accent-color: #193f39; }
-  label span { display: grid; padding: .5rem .45rem .5rem 1.8rem; height: 100%; border-block: 1px solid var(--line); border-left: 1px dashed var(--line); font-size: .92rem; }
-  label:last-child span { border-right: 1px dashed var(--line); }
-  label strong { font: 650 clamp(.86rem,1.6vw,1.3rem) var(--font-code); }
-  input:checked + span { background: #f5d898; color: #273737; box-shadow: inset 0 -3px #735629; }
-  input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: -2px; }
-  .snapshot { display: none; padding: .25rem 3% .8rem; }
-  .strip:has(input[value='0']:checked) [data-index='0'], .strip:has(input[value='1']:checked) [data-index='1'], .strip:has(input[value='2']:checked) [data-index='2'], .strip:has(input[value='3']:checked) [data-index='3'] { display: block; }
-  .copies { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: #506558; border: 1px solid #506558; }
-  .copies p { display: grid; gap: .3rem; padding: .8rem; background: #e5e9d5; color: #25382e; }
-  .copies p + p { background: #c6decc; }
-  .copies b { font: 700 clamp(1.15rem, 2.4vw, 2rem)/1.2 var(--marker); }
-  .explanation { margin-top: .75rem; line-height: 1.55; }
-  .explanation strong { text-decoration: underline; text-underline-offset: .14em; }
-  figcaption { border-top: 1px dashed var(--line); padding: .5rem 3%; font: 400 1.15rem/1.3 var(--hand); }
-  @media (max-width: 48rem) { fieldset { grid-template-columns: 1fr 1fr; } }
-  @media (prefers-reduced-motion: no-preference) {
-    .snapshot .copies b { animation: advance-type .3s var(--ease-ink); }
-    .snapshot .explanation { animation: receipt-in .35s ease-out; }
-    @keyframes advance-type { from { opacity: .3; transform: translateY(-.35em) rotateX(32deg); } }
-    @keyframes receipt-in { from { opacity: .4; transform: translateY(.3em); } }
+  .concourse { container-type: inline-size; position: relative; overflow: hidden; isolation: isolate; padding: .7rem clamp(.6rem,4vw,3rem) 1.1rem; border-block: 1px solid #37504d; color: #ecdfc1; background: radial-gradient(ellipse at 52% 60%,#415954,#2c413f 66%,#273a39); }
+  .concourse::before { content: ''; position: absolute; z-index: -1; inset: 0; opacity: .35; background: repeating-linear-gradient(135deg,transparent 0 3px,#6e847a55 3px 4px); mask-image: linear-gradient(to bottom,#000,transparent 55%); }
+  .beam { position: absolute; z-index: -1; inset: .7rem -1px auto; height: 1.15rem; border-block: 3px solid #8d9e8b; box-shadow: 0 3px 0 #162d28; background: repeating-linear-gradient(48deg,transparent 0 1.8rem,#778a7b 1.8rem 2rem,transparent 2rem 3.6rem),repeating-linear-gradient(-48deg,transparent 0 1.8rem,#778a7b 1.8rem 2rem,transparent 2rem 3.6rem); }
+  .platform { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(.5rem,4vw,3.6rem); margin-inline: auto; max-width: 49rem; }
+  .station { display: grid; justify-items: center; }
+  .bracket { height: 2rem; width: .55rem; background: linear-gradient(90deg,#132621,#a6afa0,#57685e); }
+  .dial { position: relative; width: min(80%,clamp(7rem,15vw,12rem)); margin-block: -.15rem .65rem; }
+  .dial svg { display: block; width: 100%; filter: drop-shadow(.2rem .28rem .12rem #142521a3); }
+  .dial > span { position: absolute; top: 65%; left: 16%; right: 16%; text-align: center; line-height: 1.05; font: 650 clamp(.8125rem,1.05vw,.9rem)/1.05 var(--font-display); color: #283a34; background: #f1e5cb; }
+  .board { width: 100%; padding: .45rem clamp(.35rem,1.2vw,.8rem) .6rem; background: #172826; border: 1px solid #849587; box-shadow: inset 0 1px #9aa39166,0 .2rem 0 #182a24; }
+  .station-name,.plaque { display: flex; align-items: baseline; justify-content: space-between; gap: .25rem .5rem; font: 600 clamp(.75rem,1.25vw,.95rem)/1.2 var(--font-code); }
+  .station-name small { font: inherit; text-transform: uppercase; letter-spacing: .06em; }
+  .flaps { position: relative; margin-top: .42rem; border: 1px solid #0c1b17; background: linear-gradient(#3e5049 0 49%,#172720 49% 51%,#35453e 51%); }
+  .value { box-sizing: border-box; min-height: clamp(3rem,6vw,4.8rem); align-items: center; justify-content: space-between; gap: .3rem; padding: .45em clamp(.35rem,1.4vw,.9rem); }
+  .value b { font: 650 clamp(1.13rem,3.08vw,2.8rem)/.96 var(--font-display); letter-spacing: -.055em; }
+  .value span { font: 650 clamp(.8rem,1.5vw,1.25rem)/1 var(--font-code); color: #f3c985; }
+  .plaque { width: fit-content; margin: .95rem auto 0; padding: .42rem .8rem; color: #253b31; background: #e7d7af; border: 3px double #53624d; }
+  .plaque > span { font-weight: 450; }
+  .reading { display: none; }
+  .reading:last-of-type { display: inline; }
+  .value:last-child { display: flex; }
+  :global(.decision-scene.playing) .reading:last-of-type:not(.current) { display: none; }
+  :global(.decision-scene.playing) .reading.current { display: inline; }
+  :global(.decision-scene.playing) .value.current { display: flex; animation: turn-flap .26s ease-out; }
+  @keyframes turn-flap { from { transform: perspective(18rem) rotateX(-23deg); opacity: .65; } }
+  @media (max-width: 38rem) {
+    .station-name { flex-direction: column; }
+    .station-name .reading { color: #d0d5c5; }
+    .value { flex-wrap: wrap; }
+    .dial { width: 92%; }
+    .bracket { height: 1.7rem; }
+  }
+  @container (max-width: 14rem) {
+    .platform { grid-template-columns: 1fr; }
+    .dial { max-width: 8rem; }
+    .plaque { flex-wrap: wrap; }
   }
 </style>

@@ -1,37 +1,98 @@
 ---
-const edits = [
-  { id: 'A', text: 'Insert “Regional” at start', claim: 'Assign to A' },
-  { id: 'B', text: 'Append “in EU”', claim: 'Assign to B' },
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const captions = [
+  'Both desks open incident #42. Its note reads “API errors”. The owner is unassigned at v18.',
+  'A inserts “Regional” at the start. B adds “in EU” at the end. A collaborative text editor can keep both inserts in either delivery order.',
+  'Both desks also request ownership with v18. B reaches the service first. It checks the owner and version, then commits Team B at v19 in one atomic write.',
+  'A reaches the same switch with v18. The version check fails. The note keeps both edits and the incident has one owner.',
 ];
 ---
-<figure class="conflict">
-  <fieldset><legend>Which write reaches the server first?</legend>
-    {edits.map((e,i)=><label><input type="radio" name="splice-order" value={e.id} checked={i===0}/>{e.id} first</label>)}
-  </fieldset>
-  <div class="branches">
-    {edits.map(e=><div><strong>Client {e.id}</strong><p>{e.text}</p><code>{e.claim} @ v18</code></div>)}
+<DecisionScene title="Two edits fit. Only one claim fits." captions={captions}>
+  <div class="junction">
+    <section class="log" aria-label="Shared incident note">
+      <div class="paper-heading"><b>Incident log</b><span>Text · #42</span></div>
+      <div class="sentence">
+        <span class="insert first"><small>A · insert</small>Regional</span>
+        <b>API errors</b>
+        <span class="insert last"><small>B · insert</small>in EU</span>
+      </div>
+    </section>
+    <section class="points" aria-label="Server assignment">
+      <div class="labels"><b>Assignment interlock</b><span>Owner · #42</span></div>
+      <div class="route">
+        <div class="inputs"><span>A · v18</span><span>B · v18</span></div>
+        <svg viewBox="0 0 360 110" preserveAspectRatio="none" aria-hidden="true">
+          <g class="rails"><path d="M0 23H110L180 55H360M0 87H110L180 55"/><path d="M0 30H108L178 62H360M0 94H112L180 62"/></g>
+          <path class="sleepers" d="M0 26H110L180 58H360M0 90H110L180 58"/>
+          <path class="route-b" d="M0 90H110L180 58H358" pathLength="1"/>
+          <path class="route-a" d="M0 26H83" pathLength="1"/>
+          <g class="switch"><path d="M111 26L180 58"/><circle cx="180" cy="58" r="5"/></g>
+          <g class="stop"><path d="M89 13V39"/><path d="M83 17l12 18"/></g>
+        </svg>
+        <div class="signal">
+          <span class="display-before" data-beat="0">Open <small>v18</small></span>
+          <span class="checking" aria-hidden="true">Check <small>v18</small></span>
+          <span class="display-after" data-beat="2">Team B <small>v19</small></span>
+        </div>
+      </div>
+      <div class="stamps">
+        <span class="commit" data-beat="2">✓ B committed</span>
+        <span class="reject" data-beat="3">× A rejected</span>
+      </div>
+    </section>
   </div>
-  <div class="merged" aria-live="polite">
-    <div><h3>Shared incident note</h3><p>Regional <b>API errors</b> in EU</p><small>Independent inserts survive both delivery orders.</small></div>
-    <div><h3>Exclusive owner</h3><p class="a-first">Team A · v19</p><p class="b-first">Team B · v19</p><small class="a-first">B’s v18 claim fails.</small><small class="b-first">A’s v18 claim fails.</small></div>
-  </div>
-  <figcaption>Both clients start from “API errors” and an unassigned incident at v18. The text merge preserves these two inserts. The service checks and changes the owner in one atomic write.</figcaption>
-</figure>
+</DecisionScene>
+
 <style>
-  figure { border:2px solid var(--ink); background:var(--sheet); border-radius:6px; overflow:hidden; }
-  fieldset { margin:0; border:0; padding:.8rem 1rem; }
-  legend { float:left; width:100%; padding:0; font-weight:700; }
-  label { display:inline-flex; min-height:44px; align-items:center; gap:.4rem; margin-right:1rem; cursor:pointer; } input { margin:0; }
-  .branches,.merged { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; padding:1rem; }
-  .branches { background:#263d3e; color:#e7f0dd; }
-  .branches div { padding:.85rem; border:1px solid #93b2a2; border-radius:4px; }
-  .branches strong { color:#ffdda3; } .branches code { display:block; margin-top:.45rem; color:#c7e9d3; }
-  .merged { background:#e0e9d6; color:#233b36; }
-  .merged div { padding:.5rem; border-top:2px solid #59766c; }
-  h3 { font-size:1rem; } .merged p { margin:.45rem 0; font:600 clamp(1.05rem,2.2vw,1.55rem)/1.25 var(--font-code); }
-  .merged b { border-bottom:1px solid #75886e; font-weight:400; }
-  .b-first,.conflict:has([value=B]:checked) .a-first { display:none; } .conflict:has([value=B]:checked) .b-first { display:block; }
-  figcaption { padding:.8rem 1rem; font-size:1rem; }
-  @media(max-width:33rem) { .branches,.merged { gap:.4rem; padding:.6rem; } .branches div { padding:.55rem; } }
-  @media(prefers-reduced-motion:no-preference) { .merged .a-first,.merged .b-first { animation:merge .3s var(--ease-ink); } @keyframes merge { from { opacity:.25; transform:translateY(-.2rem); } } }
+  .junction { container:edit-junction / inline-size; --draw-b:1; --draw-a:1; --join:1; --version:1; --stop:1; isolation:isolate; overflow:hidden; background:#213d38; border:1px solid #465b4c; padding:.85rem clamp(.75rem,3vw,2.4rem) 1rem; }
+  .log { color:#292d22; background:#f7edce; position:relative; margin:0 .25rem; padding:.75rem 5% 1.4rem; box-shadow:0 3px 0 #938c74,0 6px 0 #d8ccb0; }
+  .log::before,.log::after { content:''; position:absolute; inset:.25rem auto .25rem .28rem; width:6px; background:radial-gradient(circle at center,#334239 2px,transparent 2.7px) top/6px 11px repeat-y; }
+  .log::after { left:auto; right:.28rem; }
+  .paper-heading,.labels,.stamps { display:flex; gap:.5rem; align-items:center; justify-content:space-between; }
+  .paper-heading,.labels { font:550 clamp(.813rem,1.3vw,.94rem)/1.3 var(--font-code); }
+  .paper-heading { padding-bottom:.5rem; border-bottom:1px solid #9a957c; }
+  .paper-heading b,.labels b { font:680 clamp(1rem,1.6vw,1.35rem)/1.1 var(--font-display); }
+  .sentence { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:.12em .23em; padding-top:1.4rem; font:500 clamp(1.55rem,4.8vw,4rem)/1.22 var(--font-serif); letter-spacing:-.04em; }
+  .sentence b { font-weight:500; }
+  .insert { position:relative; padding:0 .09em; border-bottom:2px solid currentColor; opacity:var(--join); }
+  .insert small { position:absolute; inset:auto 0 100%; font:600 clamp(.813rem,1.1vw,.9rem)/1.4 var(--font-code); letter-spacing:0; white-space:nowrap; }
+  .first { color:#2c5967; background:#d3e0d5; transform:translate(calc((var(--join) - 1)*55%),calc((var(--join) - 1)*22%)) rotate(calc((var(--join) - 1)*8deg)); }
+  .last { color:#753b1d; background:#ecd0a6; transform:translate(calc((1 - var(--join))*75%),calc((1 - var(--join))*35%)) rotate(calc((1 - var(--join))*8deg)); }
+  .points { padding-top:1.5rem; color:#f4edcf; }
+  .labels { color:#e6dfc2; }
+  .route { margin-top:.7rem; display:grid; grid-template-columns:auto minmax(2rem,1fr) minmax(5.4rem,19%); align-items:center; }
+  .route svg { width:100%; height:clamp(5.4rem,10vw,7rem); overflow:visible; fill:none; }
+  .inputs { display:grid; gap:1.7rem; font:650 clamp(.813rem,1.5vw,1.1rem)/1.12 var(--font-code); }
+  .inputs span { padding-right:.5rem; }
+  .rails { stroke:#78988a; stroke-width:1.4; }
+  .sleepers { stroke:#adc3a5; stroke-width:12; stroke-dasharray:1.2 8; }
+  .route-b,.route-a { stroke-width:4; stroke-dasharray:1; }
+  .route-b { stroke:#f1ce7c; stroke-dashoffset:calc(1 - var(--draw-b)); }
+  .route-a { stroke:#f7a384; stroke-dashoffset:calc(1 - var(--draw-a)); }
+  .switch { transform-origin:180px 58px; transform:rotate(calc(var(--version)*-50deg)); stroke:#f2eaca; stroke-width:3; }
+  .switch circle { fill:#172e2a; stroke-width:2; }
+  .stop { stroke:#ffac8d; stroke-width:4; opacity:var(--stop); }
+  .signal { display:grid; text-align:center; padding:.4rem .18rem; color:#29392c; background:#f2d286; border:4px double #334938; }
+  .signal span { grid-area:1/1; align-self:center; font:720 clamp(1rem,2.5vw,1.9rem)/1 var(--font-display); }
+  .signal small { display:block; margin-top:.2rem; font:560 .813rem/1.15 var(--font-code); }
+  .display-before,.checking { visibility:hidden; }
+  .stamps { justify-content:flex-end; gap:1rem; margin-top:.35rem; font:600 clamp(.813rem,1.25vw,.92rem)/1.25 var(--font-code); }
+  .commit { color:#f2d286; } .reject { color:#ffb696; }
+  :global(.decision-scene.playing) .junction { --p:var(--progress,0); --join:clamp(0,(var(--p) - .25)*10,1); --version:clamp(0,(var(--p) - .50)*20,1); --draw-b:clamp(0,(var(--p) - .50)*12,1); --draw-a:clamp(0,(var(--p) - .75)*12,1); --stop:clamp(0,(var(--p) - .834)*100,1); --committed:clamp(0,(var(--p) - .584)*100,1); }
+  :global(.playing) .junction:has(.display-after.pending) .display-before { visibility:visible; }
+  :global(.playing) .junction:has(.display-after.current) .checking { visibility:visible; opacity:calc(1 - var(--committed)); }
+  :global(.playing) :is(.display-after,.commit) { opacity:var(--committed); }
+  :global(.playing) .reject { opacity:var(--stop); }
+  :global(.playing) .junction .pending { visibility:hidden; }
+  @media(max-width:36rem) { .junction { padding-inline:.6rem; } .log { padding-inline:.8rem; } .sentence { gap:.1em .18em; } .stamps { justify-content:space-between; } }
+  @container edit-junction (max-width:18rem) {
+    .paper-heading,.labels,.stamps { flex-wrap:wrap; }
+    .sentence { display:grid; justify-content:start; justify-items:start; gap:.15em; padding-top:.35em; }
+    .insert small { position:static; display:block; }
+    .route { grid-template-columns:auto minmax(0,1fr); }
+    .signal { position:relative; grid-column:2; justify-self:end; }
+    .signal::before { content:''; position:absolute; height:calc(clamp(5.4rem,10vw,7rem) * .47); bottom:100%; right:-3px; border-right:2px solid #f1ce7c; }
+    .stamps { justify-content:start; gap:.35rem .8rem; }
+  }
 </style>

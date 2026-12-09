@@ -1,41 +1,103 @@
 ---
-const rows = [
-  { value: '/incidents?status=open', home: 'URL', why: 'Restore the same filter on reload, Back or a shared link.' },
-  { value: 'Detail drawer open', home: 'Component', why: 'Only the drawer needs this value. Closing the tab may clear it.' },
-  { value: 'Selected incident IDs', home: 'Shared client state', why: 'The table and bulk-action toolbar need the same selection in this tab.' },
-  { value: 'Incident 42 · owner B', home: 'Query cache', why: 'This is a copy. The incident service owns the confirmed assignment.' },
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const stops = [
+  { screen: 'Original tab', selection: '1 selected', caption: 'Filter the queue to open incidents and tick incident 42. The address records the filter. The table and bulk toolbar share the selected ID in this tab’s memory.' },
+  { screen: 'After reload', selection: '0 selected', caption: 'Reload the tab. The address restores the open queue. The selection clears because this app kept it only in memory.' },
+  { screen: 'Shared link', selection: '0 selected', caption: 'A colleague opens the link. They get the open filter and an empty selection. Their own authorised read returns Team B as the owner of incident 42.' },
 ];
 ---
-<figure class="sheet">
-  <header><b>Incident queue</b><span>State ownership</span></header>
-  <dl>
-    {rows.map(({ value, home, why }, i) => <div class="line">
-      <dt><span class="glyph" aria-hidden="true">{['↗', '▤', '✓', '≡'][i]}</span>{value}</dt>
-      <dd><strong>{home}</strong><p>{why}</p></dd>
-    </div>)}
-  </dl>
-  <figcaption>Read across each line. Who needs this value, and how long should it survive?</figcaption>
-</figure>
+<DecisionScene title="What travels with the link?" captions={stops.map(stop => stop.caption)}>
+  <div class="yard">
+    <svg class="terrain" viewBox="0 0 960 320" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <pattern id="yard-hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="m0 5 5-5" stroke="#e5dbb4" opacity=".28"/></pattern>
+      </defs>
+      <circle cx="787" cy="110" r="75" fill="#f0b965"/>
+      <path d="m0 192 124-65 111 38 204-78 130 59 129-26 155-61 107 27v234H0Z" fill="#56706b"/>
+      <path d="m0 192 124-65 111 38 204-78 130 59 129-26 155-61 107 27v234H0Z" fill="url(#yard-hatch)"/>
+      <path d="m0 205 185-37 120 30 201-53 204 24 158-59 92 16v194H0Z" fill="#324e4b"/>
+      <path d="m0 233 150-20 175 15 190-31 202 5 178-42 65 7v153H0Z" fill="#213a37"/>
+      <g fill="none" stroke="#d3c49d" stroke-width="2">
+        <path d="M-50 300q380-110 704-77t340-46M-50 310q380-117 704-82t340-48"/>
+        <path d="M-50 300q330-83 510-49t548 37M-50 310q330-89 510-53t548 39" opacity=".58"/>
+      </g>
+    </svg>
+    <div class="ticket">
+      <div class="face">
+        <small>{stops.map((stop, i) => <span class="moment" data-beat={i}>{stop.screen}</span>)}</small>
+        <b>Open queue</b>
+        <span class="address">/incidents<wbr/>?status=open</span>
+        <svg class="punch" viewBox="0 0 44 44" aria-hidden="true">
+          <circle cx="22" cy="22" r="18" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="m10 26 9-8h11m-19 4h19M14 30h10" stroke="currentColor" stroke-width="2.5" fill="none"/>
+        </svg>
+      </div>
+      <div class="stub">
+        <small>Tab memory</small>
+        <strong>{stops.map((stop, i) => <span class="moment" data-beat={i}>{stop.selection}</span>)}</strong>
+        <i aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="signal-box">
+      <svg viewBox="0 0 180 165" aria-hidden="true">
+        <path d="M80 157V20h10v137" fill="#e6d6ad" stroke="#1d322d" stroke-width="3"/>
+        <path d="M80 61h10v20H80zm0 49h10v20H80z" fill="#273e39"/>
+        <g stroke="#253e39" stroke-width="2" fill="none"><path d="M99 36v119m14-126v126M99 47h14m-14 14h14m-14 14h14m-14 14h14m-14 14h14m-14 14h14m-14 14h14"/></g>
+        <g transform="rotate(-25 85 35)">
+          <path d="M21 26h69q12 9 0 18H21z" fill="#cb4e32" stroke="#172e29" stroke-width="3"/>
+          <path d="M35 27h12v16H35z" fill="#ffebc9"/>
+          <circle cx="84" cy="35" r="5" fill="#e8d6ac" stroke="#263c36" stroke-width="2"/>
+        </g>
+        <rect x="70" y="41" width="15" height="23" rx="7" fill="#182e29"/><circle cx="77" cy="53" r="5" fill="#bee3aa"/>
+        <path d="M70 161v-8h30v8z" fill="#1b312d"/>
+      </svg>
+      <div class="enamel"><small>Incident service</small><strong>42 · Team B</strong><span>Confirmed owner</span></div>
+    </div>
+  </div>
+</DecisionScene>
+
 <style>
-  .sheet { background: var(--sheet); border: 1.5px solid var(--ink); box-shadow: 3px 4px var(--line); transform: rotate(-.15deg); }
-  header { padding: .6rem 3%; display: flex; align-items: baseline; gap: .5rem 1.3rem; flex-wrap: wrap; border-bottom: 3px double #32453d; background: #cde0ce; color: #273c37; }
-  header b { font: 700 1.65rem var(--marker); }
-  header span { font: 500 1.2rem var(--hand); }
-  dl { margin: 0; }
-  .line { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); }
-  .line + .line { border-top: 1px dashed var(--line); }
-  dt, dd { display: flex; align-items: center; gap: .6rem; padding: .8rem 5%; }
-  dt { font: 600 clamp(.85rem,1.45vw,1.2rem)/1.35 var(--font-code); background: color-mix(in srgb,var(--ink) 4%,var(--sheet)); overflow-wrap: anywhere; }
-  .glyph { display: grid; flex-shrink: 0; place-items: center; border: 1px solid var(--ink-3); width: 1.8em; height: 1.8em; border-radius: .2em; }
-  dd { position: relative; margin: 0; display: grid; align-content: center; gap: .1rem; border-left: 1px solid var(--line); }
-  dd::before { content: '→'; position: absolute; left: 0; transform: translateX(-50%); padding: .1em; background: var(--sheet); color: var(--blue); }
-  dd strong { font: 700 1.3rem var(--marker); }
-  dd p { font-size: .96rem; line-height: 1.4; }
-  figcaption { padding: .6rem 3%; border-top: 1px solid var(--line); font: 400 1.15rem/1.3 var(--hand); }
-  @media (max-width: 40rem) {
-    .line { grid-template-columns: minmax(0, .85fr) minmax(0,1.15fr); }
-    dt { flex-direction: column; justify-content: center; align-items: start; padding-right: .7rem; }
-    dd { padding-left: .8rem; }
-    dd strong { font-size: 1.1rem; }
+  .yard { --tear: 1; position: relative; isolation: isolate; overflow: hidden; container-type: inline-size; display: grid; grid-template-columns: minmax(0,1.6fr) minmax(0,1fr); align-items: center; gap: 1.8rem 9%; min-height: clamp(18rem,36vw,24rem); padding: clamp(1.35rem,2.8vw,2.5rem) 6% clamp(3.5rem,5.8vw,5rem); background: linear-gradient(#e6d9b9,#e1c499); color: #263b34; border-block: 1px solid #6f7967; }
+  .terrain { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; }
+  .ticket { position: relative; width: 100%; max-width: 29rem; perspective: 60rem; transform: rotate(-5deg) translateY(calc(var(--tear) * -.35rem)); }
+  .face,.stub { position: relative; box-shadow: .25rem .4rem .2rem #152b2545; }
+  .face { padding: clamp(.8rem,2.1vw,1.8rem); background: linear-gradient(105deg,#fbe9c0 0 66%,#ead6aa 67%,#f4dfb6 70%); border: 1px solid #967d57; border-bottom: none; border-radius: .35rem .35rem 0 0; }
+  .face::before { content: ''; position: absolute; inset: .35rem; border: 1px solid #aa936c; pointer-events: none; }
+  small,.address,.enamel span { display: block; font: 600 clamp(.76rem,1.3vw,.94rem)/1.3 var(--font-code); }
+  .face b { position: relative; display: block; margin: .3em 0 .16em; font: 730 clamp(1.65rem,5.05vw,4.6rem)/.93 var(--font-display); letter-spacing: -.065em; }
+  small { text-transform: uppercase; letter-spacing: .07em; }
+  .address { color: #344a3d; }
+  .punch { position: absolute; width: clamp(1.5rem,4.4vw,3.2rem); top: 3%; right: 2%; color: #ab5339; opacity: .8; }
+  .stub { display: grid; gap: .15rem; padding: .6rem clamp(.8rem,2.1vw,1.8rem); border-top: 2px dashed #8c734c; background: #e6c28f; border-radius: 0 0 .3rem .3rem; transform-origin: 10% 0; transform: translate(calc(var(--tear) * .7rem),calc(var(--tear) * 1.2rem)) rotate(calc(var(--tear) * 8deg)) rotateX(calc((1 - var(--tear)) * 10deg)); }
+  .stub strong { font: 700 clamp(1.05rem,2.3vw,1.8rem)/1.1 var(--font-display); letter-spacing: -.02em; }
+  .stub i { position: absolute; right: 6%; inset-block: 19%; width: 20%; background: repeating-linear-gradient(90deg,#3a4538 0 1px,transparent 1px 3px,#3a4538 3px 5px,transparent 5px 7px); }
+  .signal-box { position: relative; display: grid; min-width: 0; justify-items: center; }
+  .signal-box svg { width: 100%; height: clamp(7rem,17vw,13rem); filter: drop-shadow(3px 3px 0 #243f3938); }
+  .enamel { position: relative; min-width: 85%; text-align: center; padding: .65rem clamp(.4rem,1.8vw,1.3rem); background: #203c37; color: #fae9c2; border: 3px double #dfd1ab; box-shadow: .18rem .25rem #172b26; }
+  .enamel strong { display: block; white-space: nowrap; margin: .13em 0; font: 650 clamp(1.1rem,2.8vw,2.25rem)/1.05 var(--font-display); letter-spacing: -.04em; }
+  .moment { display: none; }
+  .moment:last-child { display: inline; }
+  :global(.decision-scene.playing) .yard { --tear: clamp(0,calc((var(--progress,0) - .3) * 6),1); }
+  :global(.decision-scene.playing) .moment:last-child:not(.current) { display: none; }
+  :global(.decision-scene.playing) .moment.current { display: inline; }
+  @media (max-width: 38rem) {
+    .yard { grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); column-gap: 6%; padding-inline: 4%; }
+    .enamel small { font-size: .73rem; }
+    .enamel span { font-size: .76rem; }
+    .punch { width: 1.4rem; }
+  }
+  @container (max-width: 14rem) {
+    .ticket,.signal-box { grid-column: 1 / -1; }
+    .ticket { transform: none; }
+    .face { padding-top: 1rem; }
+    .face small { padding-right: 1rem; }
+    .address { overflow-wrap: anywhere; }
+    .stub { transform: translateY(calc(var(--tear) * .55rem)) rotate(calc(var(--tear) * 2deg)); }
+    .stub i { width: 10%; }
+    .signal-box { grid-template-columns: minmax(0,1fr) minmax(0,2.8fr); align-items: end; }
+    .signal-box svg { height: 4.2rem; }
+    .enamel { min-width: 0; max-width: 100%; }
+    .enamel strong { white-space: normal; }
   }
 </style>
