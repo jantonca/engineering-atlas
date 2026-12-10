@@ -108,7 +108,7 @@ const captions = [
       const workerRun = p >= .6;
       const clear = p >= .488;
       const cross = workerRun ? part(p, .606, .687) : part(p, .49, .57);
-      const replyProgress = part(p, .805, .957);
+      const replyProgress = part(p, .805, .9);
       const engine = 84 + 211 * easeOut(part(p, 0, .2)) + 338 * easeInOut(part(p, .35, .49));
       box.dataset.clear = String(clear);
       box.dataset.filter = String(cross === 1);
