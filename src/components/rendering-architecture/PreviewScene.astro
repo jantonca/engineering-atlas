@@ -11,14 +11,20 @@ const captions = [
   <div class="darkroom" aria-hidden="true">
     <div class="bench-lines"></div>
     <div class="film">
-      <svg viewBox="0 0 480 80" preserveAspectRatio="none">
+      <svg viewBox="0 0 480 80">
         <defs>
           <pattern id="negative-frames" width="84" height="80" patternUnits="userSpaceOnUse">
-            <rect x="3" y="5" width="77" height="70" rx="2"/>
-            <path d="m14 38 12-10m-12 10 12 10m39-20 11 10-11 10m-24 6 7-31"/>
+            <rect x="3" y="11" width="77" height="58" rx="2" fill="#c75438" stroke="#ecd3a9"/>
+            <path d="m14 38 12-10m-12 10 12 10m39-20 11 10-11 10m-24 6 7-31" fill="none" stroke="#f4ddba" stroke-width="2"/>
+            <path d="M6 12h70m-67 55h67" fill="none" stroke="#ffc599" opacity=".5"/>
+            {[4, 16, 28, 40, 52, 64, 76].map(x => <path d={`M${x} 3h4v4h-4zM${x} 73h4v4h-4z`} fill="#e7d6b5"/>)}
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#negative-frames)"/>
+        <path class="film-route" d="M0 0H33.6" fill="none"/>
+        <g class="film-stock" transform="translate(33.6 0)">
+          <rect width="480" height="80" fill="#172446"/>
+          <rect width="480" height="80" fill="url(#negative-frames)"/>
+        </g>
       </svg>
     </div>
 
@@ -47,9 +53,9 @@ const captions = [
     <div class="exposure-beam"></div>
     <div class="source-note">
       <small>HTML-only reader</small>
-      <b class="old-field" data-beat="0">&lt;title&gt;</b>
-      <b class="new-field" data-beat="2">og:title + og:image</b>
-      <span class="late-field" data-beat="1">Browser adds tags outside the exposure.</span>
+      <b class="old-field" data-beat="0"><code>&lt;title&gt;</code></b>
+      <b class="new-field" data-beat="2"><code>og:title</code> + <code>og:image</code></b>
+      <span class="late-field" data-beat="1">Live tags added</span>
     </div>
 
     <div class="paper">
@@ -78,52 +84,68 @@ const captions = [
           </g>
         </svg>
         <b>Uploads <em>API</em></b>
-        <small>docs.example/docs/uploads</small>
+        <small>docs.example/<wbr />docs/uploads</small>
       </div>
     </div>
     <div class="paper-label">Shared link preview</div>
   </div>
 </DecisionScene>
 
+<script>
+  import { motion, part, scrollScene } from '../../scripts/scenes';
+  import { svgTraveller } from './print-motion';
+
+  const film = document.querySelector('.darkroom .film')!;
+  const track = film.closest<HTMLElement>('.decision-scene')!;
+  if (motion()) {
+    const stock = svgTraveller(
+      film.querySelector<SVGPathElement>('.film-route')!,
+      film.querySelector<SVGGElement>('.film-stock')!,
+    );
+    scrollScene(track, progress => {
+      stock.place(track.classList.contains('playing') ? part(progress, 0, .3125) : 1);
+    });
+  }
+</script>
+
 <style>
-  .darkroom { --p: 1; --exposed: 1; --shutter: 0; --slide: 1; position: relative; height: clamp(17.3rem,36vw,23rem); isolation: isolate; overflow: hidden; background: #e7d6b5; color: #192743; border-block: 1px solid #75694e; }
+  .darkroom { --p: 1; --exposed: 1; --shutter: 0; position: relative; height: clamp(17.3rem,36vw,23rem); isolation: isolate; overflow: hidden; background: #e7d6b5; color: #192743; border-block: 1px solid #75694e; }
   .darkroom::after { content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='110'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='110' height='110' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E"); opacity:.38; }
   .bench-lines { position: absolute; inset: 0; background: repeating-linear-gradient(144deg,transparent 0 5px,#483e2913 5px 6px); mask-image: linear-gradient(145deg,#0008,transparent 58%); }
-  .film { position: absolute; top: 22%; left:-12%; width: 58%; height: 34%; transform: rotate(-14deg) translateX(calc(var(--slide) * 7%)); border-block: .66rem solid #192743; background: #172446; }
-  .film::before,.film::after { content:''; position:absolute; left:0; width:100%; height:.31rem; background:repeating-linear-gradient(90deg,transparent 0 10px,#e7d6b5 10px 15px); }
-  .film::before { top:-.46rem; } .film::after { bottom:-.46rem; }
-  .film svg { width:100%; height:100%; }
-  #negative-frames rect { fill: #c75438; stroke:#ecd3a9; stroke-width: 1; }
-  #negative-frames path { fill:none; stroke:#f4ddba; stroke-width:2; }
-  .aperture { position: absolute; z-index: 2; width: min(27%,15.6rem); left: calc(21% + 6% * var(--slide)); top: 38%; translate: -25% -50%; }
+  .film { position: absolute; top: 19%; left:-12%; width: 63%; transform: rotate(-14deg); }
+  .film svg { display:block; width:100%; height:auto; overflow:visible; }
+  .aperture { position: absolute; z-index: 2; width: min(27%,15.6rem); left: 27%; top: 38%; translate: -25% -50%; }
   .aperture svg { width:100%; display:block; }
   .blades { transform-origin: 120px 120px; transform: rotate(calc(var(--p) * 50deg)) scale(calc(.95 + var(--shutter) * .22)); }
   .exposure-beam { position:absolute; top:22%; left:38%; width:31%; height:48%; background:linear-gradient(90deg,#fff2c86e,#fff8dc); clip-path:polygon(0 41%,100% 0,100% 100%,0 52%); opacity:calc(.2 + var(--shutter) * .8); }
   .source-note { position:absolute; left:5%; top:68%; width:46%; border-left: .23rem solid #bc452e; padding-left:.65rem; display:grid; gap:.17rem; }
-  .source-note small,.paper-label,.paper small,.generic span,.late-field { font:550 clamp(.72rem,1.2vw,.9rem)/1.19 var(--font-code); }
+  .source-note small,.paper-label,.paper small,.generic span,.late-field { font:550 var(--diagram-size)/1.19 var(--font-code); }
   .source-note b { font:650 clamp(.94rem,2vw,1.55rem)/1.1 var(--font-display); letter-spacing:-.025em; }
+  .source-note code { padding:0; background:none; font-size:var(--diagram-size); }
   .old-field,.late-field { display:none; }
   .paper { position:absolute; inset: 8% 5% 13% 56%; background:#f8ebd1; box-shadow: 3px 3px #bda988,6px 6px #d8c4a3,9px 9px 0 #71634b68; transform:rotate(3deg); border:.45rem solid #f8ebd1; }
   .generic,.developed { position:absolute; inset:0; display:flex; flex-direction:column; border:1px solid #756a5b; }
-  .generic { padding:.7rem; justify-content:space-between; }
+  .generic { padding:.75rem; justify-content:space-between; opacity:clamp(0,(.28 - var(--exposed)) * 8,1); }
   .generic b,.developed b { font:720 clamp(1.8rem,5.4vw,4.8rem)/.88 var(--font-display); letter-spacing:-.07em; }
   .generic span { border-top:1px solid #8a795e; padding-top:.35rem; }
-  .developed { overflow:hidden; background:#2347bb; color:#f8ebcf; clip-path:inset(0 0 calc((1 - var(--exposed)) * 100%) 0); }
+  .developed { overflow:hidden; background:#2347bb; color:#f8ebcf; opacity:var(--exposed); }
   .developed svg { width:100%; flex:1; min-height:0; }
   .developed b { padding:.17em .1em .03em; white-space:nowrap; font-size:clamp(1.38rem,4.85vw,4.35rem); }
   .developed b em { font-family:var(--font-serif); font-weight:500; }
-  .developed small { padding:.4rem .5rem .35rem; overflow-wrap:anywhere; }
+  .developed small { padding:.4rem .5rem .35rem; overflow-wrap:break-word; }
   .paper-label { position:absolute; right:6%; bottom:2%; }
-  :global(.decision-scene.playing) .darkroom { --p: var(--progress,0); --slide: clamp(0,var(--p) * 3.2,1); --exposed:clamp(0,(var(--p) - .71) * 7.5,1); --shutter:max(0,1 - 12 * abs(var(--p) - .19),1 - 12 * abs(var(--p) - .77)); }
+  :global(.decision-scene.playing) .darkroom { --p: var(--progress,0); --exposed:clamp(0,(var(--p) - .71) * 7.5,1); --shutter:max(0,1 - 12 * abs(var(--p) - .19),1 - 12 * abs(var(--p) - .77)); }
   :global(.decision-scene.playing) .darkroom:has(.new-field.pending) .new-field { display:none; }
   :global(.decision-scene.playing) .darkroom:has(.new-field.pending) .old-field { display:block; }
   :global(.decision-scene.playing) .late-field.current { display:block; }
   @media(max-width:36rem) {
-    .film { top:31%; height:22%; }
+    .film { top:31%; width:69%; }
     .aperture { top:37%; width:32%; left:19%; }
-    .source-note { left:2.5%; top:61%; padding-left:.42rem; }
+    .source-note { left:3%; top:59%; width:42%; padding-left:.55rem; }
     .paper { inset:9% 3% 16% 53%; border-width:.3rem; }
-    .generic { padding:.45rem; }
+    .generic b { font-size:clamp(1.52rem,6vw,1.8rem); }
+    .developed b { padding:.17em .4rem; white-space:normal; }
+    .developed small { padding-inline:.65rem; }
     .paper-label { bottom:5%; right:4%; }
   }
 </style>

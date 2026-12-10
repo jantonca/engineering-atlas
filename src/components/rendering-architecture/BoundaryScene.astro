@@ -1,5 +1,6 @@
 ---
 import DecisionScene from '../lesson/DecisionScene.astro';
+import DispatchRoom from './DispatchRoom.astro';
 
 const captions = [
   'Reference imports readQuota and Console. Console imports formatRequest. The readQuota lookup uses a server credential and imports the server-only marker.',
@@ -8,130 +9,92 @@ const captions = [
   "In an alternate build, move 'use client' to Reference. Now Reference is the client entry. Its import arrow pulls readQuota towards the boundary.",
   'Next.js finds the server-only marker in readQuota and stops the alternate build. Only the working build with Console as the client entry can ship.',
 ];
-const flap = 'M9 18 28 18 35 6 301 6 328 28V170L311 191H31L9 177V153L2 146V125L9 116Z';
 ---
 <DecisionScene title="Which pieces reach the browser?" {captions}>
-  <div class="type-case" aria-hidden="true">
-    <div class="headings"><b>Server modules</b><b>Client module graph</b></div>
-    <div class="cut">
-      <svg class="carrier" viewBox="0 0 800 260" preserveAspectRatio="none" fill="none">
-        <defs>
-          <pattern id="die-rules" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" stroke="#91bbc8" stroke-width="1"/></pattern>
-          <pattern id="die-marks" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M4 0v8" stroke="#426489" stroke-width="2"/></pattern>
-        </defs>
-        <path d="M6 9 797 3 791 253 4 258Z" fill="#223a4b"/>
-        <path d="M6 9 797 3 791 253 4 258Z" fill="url(#die-rules)" opacity=".48"/>
-        <path d="M22 23 357 17 398 24 400 239 32 241 18 225Z" fill="var(--stock)" stroke="var(--edge)" stroke-width="2"/>
-        <path d="M398 24H756L778 44 774 226 754 238 400 239Z" fill="#9bb3c3" stroke="var(--edge)" stroke-width="2"/>
-        <path d="M398 24H756L778 44 774 226 754 238 400 239Z" fill="url(#die-marks)" opacity=".5"/>
-        <g stroke="#e9dab8" stroke-width="1">
-          <path d="M12 247h775" opacity=".55"/>
-          {Array.from({length:38},(_,i)=><path d={`M${23+i*20} 247v-${i%5===0?8:4}`}/>)}
-        </g>
-      </svg>
-
-      <div class="reference module">Reference</div>
-      <div class="import-key"><span>→</span> imports</div>
-      <div class="quota-import"></div>
-      <div class="console-import"></div>
-      <div class="drawer module">readQuota</div>
-      <span class="credential">Credential</span>
-      <div class="lock">
-        <svg viewBox="0 0 40 46" fill="none">
-          <path d="M10 24V13a10 10 0 0 1 20 0v11" stroke="#192d42" stroke-width="6"/>
-          <path d="M10 22V13a10 10 0 0 1 20 0v9" stroke="#d4b384" stroke-width="3"/>
-          <path d="M4 21h32v20H4z" fill="#f2c48d" stroke="#192d42" stroke-width="2"/>
-          <path d="M17 29h6m-3-3v9" stroke="#192d42" stroke-width="2"/>
-        </svg>
-        <small>server-only</small>
-      </div>
-      <div class="break-mark">×</div>
-
-      <div class="flap">
-        <svg viewBox="0 0 335 200" preserveAspectRatio="none" fill="none">
-          <path d={flap} fill="#11253f" transform="translate(4 5)"/>
-          <path d={flap} fill="#284fa1" stroke="#132b48" stroke-width="2"/>
-          <path d="m321 22-15 11V8z" fill="#b6d0ff"/>
-          <path d="M26 32v126m0 10v8M293 150h21m-21 6h21m-21 6h21" stroke="#a6c6ff" stroke-width="1.5"/>
-        </svg>
-        <div class="client-modules">
-          <b>Console</b>
-          <span class="formatter-import">↓</span>
-          <b>formatRequest</b>
-        </div>
-      </div>
-      <span class="directive">'use client'</span>
-    </div>
-
-    <div class="receipts">
-      <div class="delivery" data-beat="2">
-        <small>Working build · serialized prop</small>
-        <div class="conveyor"><code class="prop-slip">remaining: 42</code></div>
-      </div>
-      <div class="audit" data-beat="3">Alternate build · checking Reference’s imports</div>
-      <div class="rejection" data-beat="4"><b>× Build blocked</b><span>readQuota imports <code>'server-only'</code></span></div>
-    </div>
+  <div class="dispatch" aria-hidden="true">
+    <DispatchRoom />
+    <DispatchRoom narrow />
   </div>
 </DecisionScene>
 
-<style>
-  .type-case {
-    --stock:light-dark(#f4dfb4,#dfcda9); --edge:#192d42;
-    --shift:1; --entry:1; --lift:1; --pull:1; --blocked:1; --carry:1;
-    --reference-height:clamp(1.65rem,4vw,2.15rem);
-  }
-  .headings { display:grid; grid-template-columns:1fr 1fr; margin-bottom:.2rem; color:var(--ink-2); font:560 clamp(.83rem,1.5vw,1.05rem)/1.2 var(--font-code); }
-  .headings b { padding-left:9%; font-weight:inherit; }
-  .cut { position:relative; isolation:isolate; height:clamp(16.8rem,29vw,19rem); color:var(--edge); }
-  .carrier,.flap svg { position:absolute; width:100%; height:100%; inset:0; overflow:visible; }
-  .module { position:absolute; padding:.25em .4em; border:1px solid var(--edge); box-shadow:2px 2px 0 #192d4260; background:#fff0d1; font:650 clamp(.85rem,1.8vw,1.45rem)/1.1 var(--font-display); }
-  .reference { top:16%; left:6%; height:var(--reference-height); display:grid; align-content:center; }
-  .import-key { position:absolute; right:6%; top:16%; font:550 clamp(.75rem,1.3vw,.95rem)/1 var(--font-code); }
-  .quota-import,.console-import { position:absolute; border:solid currentColor; border-width:0 0 2px 2px; }
-  .quota-import { left:15%; top:calc(16% + var(--reference-height)); width:calc(6% + 5% * var(--pull)); bottom:59%; }
-  .quota-import::after,.console-import::after { content:''; position:absolute; width:.45rem; height:.45rem; border:solid currentColor; border-width:2px 2px 0 0; }
-  .quota-import::after { right:0; bottom:-.28rem; transform:rotate(45deg); }
-  .console-import { left:9%; top:calc(16% + var(--reference-height)); width:calc(7% + 48% * var(--shift)); bottom:44%; }
-  .console-import::after { right:-.1rem; bottom:-.29rem; transform:rotate(135deg); }
-  .drawer { display:grid; align-content:center; left:calc(21% + 5% * var(--pull)); width:24%; top:35%; height:13%; }
-  .credential { position:absolute; left:24%; top:50%; font:560 clamp(.75rem,1.3vw,1rem)/1.2 var(--font-code); }
-  .credential::before { content:''; position:absolute; left:.35em; height:.45em; bottom:100%; border-left:1px dashed currentColor; }
-  .lock { position:absolute; left:50%; top:34%; display:grid; justify-items:center; translate:-50% 0; }
-  .lock svg { width:clamp(1rem,2.65vw,1.85rem); }
-  .lock small { position:absolute; left:calc(50% + .3rem); top:100%; background:#f4dfb4; padding:.1rem .25rem; font:560 clamp(.75rem,1.2vw,.85rem)/1.1 var(--font-code); white-space:nowrap; }
-  .break-mark { position:absolute; z-index:2; top:29%; left:50%; min-width:1.25em; text-align:center; translate:-50% 0; color:#fff0cf; background:#9e2b23; border:2px solid #fff0cf; border-radius:50%; font:700 clamp(.95rem,2.2vw,1.35rem)/1 var(--font-display); opacity:var(--blocked); }
-  .flap { position:absolute; left:calc(5% + 48% * var(--shift)); top:57%; width:42%; height:34%; color:#fff2ce; }
-  .client-modules { position:absolute; inset:12% 6% 11% 13%; display:grid; align-content:center; }
-  .client-modules b { font:650 clamp(.85rem,1.9vw,1.65rem)/1.02 var(--font-display); letter-spacing:-.035em; }
-  .formatter-import { font:650 clamp(.9rem,1.4vw,1.23rem)/1.1 var(--font-code); }
-  .directive { position:absolute; left:calc(19% + 48% * var(--shift) - 61% * var(--lift)); top:calc(60% - 52% * var(--lift)); color:var(--edge); padding:.18em .38em; background:#ffd178; border:1px solid var(--edge); box-shadow:2px 2px 0 #192d4260; transform:rotate(-3deg); opacity:var(--entry); font:550 clamp(.75rem,1.3vw,1rem)/1.1 var(--font-code); white-space:nowrap; }
-  .receipts { display:grid; gap:.5rem; margin:.35rem 3% 0; color:var(--ink-2); }
-  .receipts small,.audit,.prop-slip { font:550 clamp(.75rem,1.3vw,.95rem)/1.2 var(--font-code); }
-  .conveyor { display:flex; align-items:center; margin-top:.2rem; background:linear-gradient(var(--ink-3),var(--ink-3)) center / 1px 100% no-repeat; }
-  .conveyor::before,.conveyor::after { content:''; min-width:0; border-top:1px dashed var(--ink-3); }
-  .conveyor::before { flex:var(--carry); }
-  .conveyor::after { flex:calc(1 - var(--carry)); }
-  .conveyor .prop-slip { color:var(--live); background:var(--sheet); border-block:1px solid var(--live); border-inline:3px dotted var(--live); border-radius:0; padding:.28rem .4rem; }
-  .audit { display:none; }
-  .rejection { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .55rem; padding-left:.6rem; border-left:3px solid var(--bad); }
-  .rejection b { color:var(--bad); font:660 clamp(1.1rem,2vw,1.55rem)/1.1 var(--font-display); }
-  .rejection span { font-size:.94rem; }
-  :global(.decision-scene.playing) .type-case {
-    --shift:clamp(0,calc((var(--progress) - .2) * 7),1);
-    --entry:clamp(0,calc((var(--progress) - .2) * 60),1);
-    --carry:clamp(0,calc((var(--progress) - .4) * 7),1);
-    --lift:clamp(0,calc((var(--progress) - .6) * 9),1);
-    --pull:clamp(0,calc((var(--progress) - .68) * 8),1);
-    --blocked:clamp(0,calc((var(--progress) - .8) * 38),1);
-  }
-  :global(.decision-scene.playing) .receipts > div { grid-area:1/1; visibility:hidden; }
-  :global(.decision-scene.playing) .receipts > .current { display:block; visibility:visible; }
-  :global(.decision-scene.playing) .receipts > .rejection.current { display:flex; }
-  :global(.decision-scene.playing) .audit { display:block; }
+<script>
+  import { easeInOut, lerp, motion, part, scrollScene } from '../../scripts/scenes';
+  import { svgTraveller } from './print-motion';
 
-  @media (max-width:38rem) {
-    .headings b { padding-left:4%; }
-    .directive { left:calc(14% + 48% * var(--shift) - 56% * var(--lift)); top:calc(57% - 49% * var(--lift)); }
-    .client-modules { inset-inline:12% 4%; }
+  const dispatch = document.querySelector('.dispatch')!;
+  const track = dispatch.closest<HTMLElement>('.decision-scene')!;
+
+  if (motion()) {
+    function traveller(room: SVGSVGElement, name: string) {
+      const path = room.querySelector<SVGPathElement>(`[data-route="${name}"]`)!;
+      const object = room.querySelector<SVGGElement>(`[data-object="${name}"]`)!;
+      return {
+        ...svgTraveller(path, object),
+        placeWith(point: DOMPoint, offsetX: number, offsetY: number) {
+          object.setAttribute('transform', `translate(${point.x + offsetX} ${point.y + offsetY})`);
+          delete object.dataset.fraction;
+        },
+      };
+    }
+
+    const rooms = [...dispatch.querySelectorAll('svg')].map(room => {
+      const formes = traveller(room, 'formes');
+      const tag = traveller(room, 'tag');
+      const slip = traveller(room, 'slip');
+      const quota = room.querySelector<SVGPathElement>('[data-tie="quota"]')!;
+      const consoleTie = room.querySelector<SVGPathElement>('[data-tie="console"]')!;
+      const tagTie = room.querySelector<SVGPathElement>('[data-tie="tag"]')!;
+      const reference = tag.point(1);
+      const lock = room.querySelector<SVGCircleElement>('[data-lock]')!;
+      const safe = new DOMPoint(lock.cx.baseVal.value, lock.cy.baseVal.value);
+      return { room, formes, tag, slip, quota, consoleTie, tagTie, reference, safe };
+    });
+
+    scrollScene(track, progress => {
+      if (!track.classList.contains('playing')) progress = 1;
+      const move = easeInOut(part(progress, .21, .34));
+      const wrap = part(progress, .325, .388);
+      const send = easeInOut(part(progress, .405, .565));
+      const retag = easeInOut(part(progress, .603, .68));
+      const pull = part(progress, .67, .797);
+      const snap = part(progress, .8, .84);
+
+      for (const { room, formes, tag, slip, quota, consoleTie, tagTie, reference, safe } of rooms) {
+        if (!room.clientWidth) continue;
+        const block = formes.place(move);
+        slip.place(send);
+        const ticket = retag > 0 ? tag.place(retag) : new DOMPoint(block.x + 10, block.y - 43);
+        if (!retag) tag.placeWith(block, 10, -43);
+
+        const eyeX = ticket.x + 8;
+        const eyeY = ticket.y + 14;
+        const anchorX = retag > 0 ? lerp(block.x + 74, reference.x - 20, retag) : block.x + 74;
+        const anchorY = retag > 0 ? lerp(block.y + 7, reference.y + 29, retag) : block.y + 7;
+        tagTie.setAttribute('d', `M${anchorX} ${anchorY} Q${eyeX - 16} ${(anchorY + eyeY) / 2} ${eyeX} ${eyeY}`);
+        const narrow = room.dataset.dispatch === 'narrow';
+        const bend = narrow ? lerp(block.x - 23, 309, move) : block.x - 57;
+        const tieEnd = narrow ? block.x + 6 + 128 * move : block.x + 6;
+        consoleTie.setAttribute('d', `M${reference.x - 10} ${reference.y + 53} C${reference.x + 15} ${reference.y + 95} ${bend} ${block.y + 38 - move * 48} ${tieEnd} ${block.y + 13}`);
+
+        const from = { x: reference.x - 69, y: reference.y + 65 };
+        const to = { x: safe.x, y: safe.y };
+        const middle = { x: lerp(from.x, to.x, .5), y: lerp(from.y, to.y, .5) };
+        const slack = 22 * (1 - pull);
+        quota.setAttribute('d', snap ?
+          `M${from.x} ${from.y} Q${middle.x - 9} ${middle.y + 20 * snap} ${to.x - 6 - snap * 18} ${to.y - 7 + snap * 13} l-4 -4 m${6 + snap * 18} ${7 - snap * 13} 4 4 4 -4` :
+          `M${from.x} ${from.y} Q${middle.x - slack} ${middle.y + slack} ${to.x} ${to.y}`);
+        room.style.setProperty('--loose', String(1 - wrap));
+        room.style.setProperty('--wrapped', String(wrap));
+        room.style.setProperty('--tag', String(part(progress, .197, .214)));
+        room.style.setProperty('--slip', String(part(progress, .4, .425)));
+        room.style.setProperty('--stamp', String(part(progress, .813, .853)));
+        consoleTie.style.opacity = String(1 - snap * .77);
+        tagTie.style.opacity = String(part(progress, .197, .214));
+      }
+    });
   }
+</script>
+
+<style>
+  .dispatch { border:1px solid #77664e; box-shadow:3px 4px 0 var(--line); }
 </style>

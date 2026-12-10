@@ -36,7 +36,9 @@ const captions = [
         <use href="#socket-screw" x="55" y="48"/><use href="#socket-screw" x="55" y="120"/>
         <path d="M72 23v121M24 84h38" stroke="#e5cdb1" stroke-width="1.5"/>
 
-        {['compatible','candidate'].map((kind,i)=><g class={`plug ${kind}`}>
+        <path data-plug-route="compatible" d="M163 0H0" fill="none"/>
+        <path data-plug-route="candidate" d="M163 0H77" fill="none"/>
+        {['compatible','candidate'].map((kind,i)=><g class={`plug ${kind}`} transform="translate(163 0)">
           <path d="M463 66q42 0 61-17t73-9h130v33H598q-34-5-58 15t-77 14z" class="jacket"/>
           <path d="M472 82q33 0 58-18t67-8h125" class="braid"/>
           <path d={i ? 'M237 34h80v17h-80zM237 94h80v21h-80z' : 'M239 56h78v14h-78zM239 94h78v21h-78z'} class="pins"/>
@@ -69,25 +71,45 @@ const captions = [
   </div>
 </DecisionScene>
 
+<script>
+  import { motion, part, scrollScene } from '../../scripts/scenes';
+  import { svgTraveller } from './print-motion';
+
+  const plate = document.querySelector('.assembly .plate')!;
+  const track = plate.closest<HTMLElement>('.decision-scene')!;
+  if (motion()) {
+    const plug = (name: string) => svgTraveller(
+      plate.querySelector<SVGPathElement>(`[data-plug-route="${name}"]`)!,
+      plate.querySelector<SVGGElement>(`.plug.${name}`)!,
+    );
+    const compatible = plug('compatible');
+    const candidate = plug('candidate');
+    scrollScene(track, progress => {
+      if (!track.classList.contains('playing')) progress = 1;
+      compatible.place(part(progress, .245, .245 + 1 / 7));
+      candidate.place(part(progress, .50, .50 + 1 / 7.5));
+    });
+  }
+</script>
+
 <style>
-  .assembly { --gap: 0px; --wrong-gap:77px; --wrong: 1; --right: 0; --lost: 0; position:relative; isolation:isolate; overflow:hidden; border-block:1px solid #8c7d60; background:#e8d8b8; color:#192843; }
+  .assembly { --wrong: 0; --right: 0; --lost: 1; position:relative; isolation:isolate; overflow:hidden; border-block:1px solid #8c7d60; background:#e8d8b8; color:#192843; }
   .reference { position:relative; display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:5.1rem; width:93%; padding:.55rem 4% .7rem; margin: .45rem auto 0; background:#f6e9cd; border-left:.35rem solid #223d99; box-shadow:2px 2px #b7a788, 4px 4px #e5d4ad; }
   .reference::before { content:''; position:absolute; inset:0 0 0 46%; pointer-events:none; background:linear-gradient(90deg,#c4b08d36,transparent .5rem); }
-  small,.part-names span,.alignment,.statuses,.fallback { font:550 clamp(.73rem,1.15vw,.9rem)/1.2 var(--font-code); }
+  small,.part-names span,.alignment,.statuses,.fallback { font:580 var(--diagram-size)/1.2 var(--font-display); }
   .reference b { display:block; font:710 clamp(1.7rem,4.1vw,3.65rem)/.95 var(--font-display); letter-spacing:-.065em; }
   .reference em { color:#a73420; font:italic 520 .87em var(--font-serif); }
   .reference p { margin:0; min-width:0; }
-  .reference code { display:block; margin-top:.12rem; padding:0; background:none; color:#26334b; font:500 clamp(.71rem,1.13vw,.91rem)/1.2 var(--font-code); }
+  .reference code { display:block; margin-top:.12rem; padding:0; background:none; color:#26334b; font:500 var(--diagram-size)/1.2 var(--font-code); }
   .plate { position:relative; height:clamp(12rem,23.5vw,16rem); background-image:radial-gradient(#8978514d .85px,transparent 1px); background-size:13px 13px; }
   .part-names { position:absolute; inset:6% 8% auto; display:flex; justify-content:space-between; }
   .part-names span { display:grid; gap:.15rem; }
-  .part-names b { color:#213d9f; font:650 clamp(.89rem,1.7vw,1.36rem)/1.1 var(--font-code); }
+  .part-names b { color:#213d9f; font:650 clamp(var(--diagram-size),1.7vw,1.36rem)/1.1 var(--font-code); }
   .part-names .wrong-input { color:#a43120; }
   .right-input { display:none; }
   .cutaway { position:absolute; top:20%; left:0; width:100%; height:61%; overflow:visible; }
-  .plug { transform-box:view-box; }
-  .compatible { transform:translateX(var(--gap)); opacity:var(--right); }
-  .candidate { transform:translateX(var(--wrong-gap)); opacity:var(--wrong); }
+  .compatible { opacity:var(--right); }
+  .candidate { opacity:var(--wrong); }
   .shell,.jacket { stroke:#182444; stroke-width:3; fill:#799dda; }
   .candidate :is(.shell,.jacket) { fill:#ea603e; }
   .pins { fill:#d59949; stroke:#182444; stroke-width:2; }
@@ -97,14 +119,12 @@ const captions = [
   .alignment { position:absolute; bottom:11%; left:4%; display:flex; align-items:center; gap:.45rem; }
   .alignment i { width:clamp(1.2rem,6vw,4rem); height:1px; background:#6a685f; }
   .statuses { position:absolute; right:4%; bottom:11%; display:grid; text-align:right; }
-  .statuses b { grid-area:1/1; visibility:hidden; font:650 clamp(.8rem,1.6vw,1.16rem)/1.15 var(--font-display); }
-  .statuses .mismatch { visibility:visible; color:#982818; }
+  .statuses b { grid-area:1/1; visibility:hidden; font:650 clamp(var(--diagram-size),1.6vw,1.16rem)/1.15 var(--font-display); }
+  .statuses .failed { visibility:visible; color:#982818; }
   .fallback { position:absolute; bottom:1%; right:4%; color:#4f4539; }
   :global(.decision-scene.playing) .assembly {
     --p:var(--progress,0);
     --insert:clamp(0,(var(--p) - .245) * 7,1);
-    --gap:calc((1 - var(--insert)) * 163px);
-    --wrong-gap:calc(163px - clamp(0,(var(--p) - .50) * 7.5,1) * 86px);
     --right:min(clamp(0,(.51 - var(--p)) * 30,1),1);
     --wrong:min(clamp(0,(var(--p) - .50) * 28,1),clamp(0,(.75 - var(--p)) * 28,1));
     --lost:clamp(0,(var(--p) - .75) * 28,1);
@@ -118,15 +138,15 @@ const captions = [
   :global(.playing) .statuses .mounted { color:#20451b; opacity:clamp(0,(var(--insert) - .995) * 200,1); }
   :global(.playing) .assembly:has(.mismatch.pending) .fallback { visibility:hidden; }
   @media(max-width:37rem) {
-    .reference { width:96%; min-height:4.5rem; padding:.5rem .55rem; gap:.55rem; }
+    .reference { width:96%; display:grid; min-height:4.5rem; padding:.75rem; gap:.45rem; }
     .reference::before { display:none; }
-    .reference code { font-size:.66rem; overflow-wrap:anywhere; }
+    .reference code { font-size:var(--diagram-size); }
     .plate { height:12.25rem; }
-    .part-names { inset:6% 4% auto; }
+    .part-names { inset:6% .75rem auto; }
     .cutaway { top:23%; height:56%; }
-    .alignment { bottom:15%; }
+    .alignment { bottom:19%; left:.75rem; }
     .alignment i { display:none; }
-    .statuses { bottom:15%; }
-    .fallback { bottom:3%; }
+    .statuses { bottom:19%; right:.75rem; }
+    .fallback { bottom:3%; left:.75rem; right:.75rem; text-align:right; }
   }
 </style>

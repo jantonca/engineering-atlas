@@ -34,9 +34,8 @@ const captions = [
           <g id="dl-sheet">
             <path d="M0 0h128l12 12v65H0Z" fill="var(--stock)" stroke="var(--navy)" stroke-width="2"/>
             <path d="M128 0v12h12M10 21h107" fill="none" stroke="var(--navy)" stroke-width="2"/>
-            <text x="11" y="16" font-size="12" class="mono">PUBLIC REFERENCE</text>
-            <text x="10" y="45" font-size="20" textLength="119" lengthAdjust="spacingAndGlyphs" class="display">POST /uploads</text>
-            <path d="M11 55h91m-91 8h63" stroke="var(--blue)" stroke-width="3"/>
+            <path d="M14 11h51M14 37h89m-89 13h73m-73 13h53" stroke="var(--blue)" stroke-width="3"/>
+            <path d="m111 12 5-5m-5 0 5 5" stroke="var(--navy)" stroke-width="2"/>
           </g>
         </defs>
         <rect width="600" height="285" fill="var(--stock)"/>
@@ -74,18 +73,23 @@ const captions = [
                 <use href="#dl-sheet"/>
               </g>
             </g>
-            <g class="build-copy">
-              <g transform="translate(297 128) rotate(-3 65 80)"><use href="#dl-sheet"/></g>
+            <path data-copy-route="feed" d="M249 158Q303 144 392 103" fill="none"/>
+            <path data-copy-route="dispatch" d="M392 103 682 117" fill="none"/>
+            <path data-copy-route="dispatch-narrow" d="M392 103 452 117" fill="none"/>
+            <path data-copy-route="request" d="M254 153 524 118" fill="none"/>
+            <path data-copy-route="request-narrow" d="M254 153 459 118" fill="none"/>
+            <g class="build-copy" transform="translate(682 117)">
+              <g transform="rotate(-3 65 80)"><use href="#dl-sheet"/></g>
             </g>
-            <g class="request-copy">
-              <g transform="translate(299 130) scale(.83) rotate(-7)"><use href="#dl-sheet"/></g>
+            <g class="request-copy" transform="translate(524 118)">
+              <g transform="scale(.83) rotate(-7)"><use href="#dl-sheet"/></g>
             </g>
             <path d="m450 86 0-14h83" class="detail"/>
-            <text x="398" y="61" class="mono" font-size="21">CDN shelf</text>
-            <g class="status build-status"><text x="22" y="29" class="mono" font-size="19">BEFORE THE VISIT</text></g>
-            <g class="status request-status"><text x="22" y="29" class="mono" font-size="19">GET /docs/uploads</text></g>
+            <text x="398" y="61" class="mono" font-size="26">CDN shelf</text>
+            <g class="status build-status"><text x="22" y="32" class="mono" font-size="26">BEFORE THE VISIT</text></g>
+            <g class="status request-status"><text x="22" y="32" class="mono" font-size="26">GET /docs/uploads</text></g>
             <path d="M22 250h53" stroke="var(--red)" stroke-width="5"/>
-            <text x="22" y="272" fill="var(--stock)" class="mono" font-size="18">BUILD / REQUEST PRESS</text>
+            <text x="22" y="273" fill="var(--stock)" class="mono" font-size="26">Build / request press</text>
           </g>
           <g class="reader" transform="translate(622)">
             <!-- The fold, uneven sheet edges and separate insert keep the DOM and private data distinct. -->
@@ -97,26 +101,27 @@ const captions = [
             <path d="M314 63q18 1 36-6l44-16-1 5-47 17-29 4Z" class="red"/>
             <path d="m318 65 52 140m-46-141 50 138" fill="none" stroke="var(--navy)" opacity=".5"/>
             <g class="browser-copy" transform="matrix(.98,-.21,.25,.95,62,111)">
-              <text y="0" class="mono" font-size="15">/docs/uploads</text>
+              <text y="0" class="mono" font-size="26">/docs/uploads</text>
               <path d="M0 9h206" class="detail"/>
               <g class="load-shell"><text y="56" class="display" font-size="32">Loading…</text></g>
               <g class="endpoint-ink">
-                <text y="42" class="mono" font-size="21" fill="var(--blue)">POST</text>
+                <text y="42" class="mono" font-size="26" fill="var(--blue)">POST</text>
                 <text y="82" class="display" font-size="45">/uploads</text>
                 <path d="M1 96h141m-141 8h93" class="detail"/>
               </g>
             </g>
+            <path data-copy-route="insert" d="M50 -120 0 0" fill="none"/>
             <g class="insert">
               <g transform="rotate(-13 429 122)">
-                <path d="M347 71h151l13 13v106H347Z" class="red outlined"/>
-                <path d="M498 71v13h13M358 83v94" class="detail"/>
+                <path d="M343 71h166l13 13v106H343Z" class="red outlined"/>
+                <path d="M509 71v13h13M354 83v94" class="detail"/>
                 <path d="M369 100v-6q0-7 7-7t7 7v6m-16 0h18v14h-18Z" class="stock outlined"/>
-                <text x="369" y="141" class="display" font-size="25">Private quota</text>
-                <text x="369" y="164" class="mono" font-size="15">Authorized fetch</text>
+                <text x="365" y="149" class="display" font-size="27">Private quota</text>
+                <path d="M365 162h114m-114 9h82" class="detail"/>
               </g>
             </g>
             <path d="M22 250h53" stroke="var(--red)" stroke-width="5"/>
-            <text x="22" y="272" fill="var(--stock)" class="mono browser-label" font-size="18">BROWSER / CLIENT-RENDERED COPY</text>
+            <text x="22" y="273" fill="var(--stock)" class="mono browser-label" font-size="26">Browser copy</text>
           </g>
         </g>
       </svg>
@@ -130,9 +135,41 @@ const captions = [
   </div>
 </DecisionScene>
 
+<script>
+  import { motion, part, scrollScene } from '../../scripts/scenes';
+  import { svgTraveller } from './print-motion';
+
+  const floor = document.querySelector('.print-floor')!;
+  const track = floor.closest<HTMLElement>('.decision-scene')!;
+
+  if (motion()) {
+    const narrow = matchMedia('(max-width:45rem)');
+    const copy = (route: string, object: string) => svgTraveller(
+      floor.querySelector<SVGPathElement>(`[data-copy-route="${route}"]`)!,
+      floor.querySelector<SVGGElement>(object)!,
+    );
+    const feed = copy('feed', '.build-copy');
+    const delivery = copy('dispatch', '.build-copy');
+    const narrowDelivery = copy('dispatch-narrow', '.build-copy');
+    const request = copy('request', '.request-copy');
+    const narrowRequest = copy('request-narrow', '.request-copy');
+    const insert = copy('insert', '.insert');
+
+    scrollScene(track, progress => {
+      if (!track.classList.contains('playing')) progress = 1;
+      if (progress < .28) {
+        feed.place(part(progress, .025, .17));
+      } else {
+        (narrow.matches ? narrowDelivery : delivery).place(part(progress, .28, .45));
+      }
+      (narrow.matches ? narrowRequest : request).place(part(progress, .285, .435));
+      insert.place(part(progress, .76, .90));
+    });
+  }
+</script>
+
 <style>
   .print-floor {
-    --build-travel: 290px; --request-travel: 270px;
     --p: 1; --navy: #172739; --stock: #f6eacb; --blue: #2a55c2; --red: #ef7255;
     --cache: clamp(0, calc((var(--p) - .025) / .145), 1);
     --copy-out: clamp(0, calc((var(--p) - .28) / .17), 1);
@@ -152,39 +189,39 @@ const captions = [
   .outlined, .detail { stroke: var(--navy); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
   .detail { fill: none; }
   .display { font-family: var(--font-display); font-weight: 760; letter-spacing: -.045em; }
+  .shop > text:last-child,.browser-label { font:680 26px/1 var(--font-display); }
   .mono { font-family: var(--font-code); font-weight: 620; }
   .wheel { transform: rotate(calc(225deg * var(--cache) + 310deg * var(--press))); }
   /* At rest the moving sheet and the cached edition share the same position. */
   .cache-copy { opacity: clamp(0, calc(var(--copy-out) * 8), 1); }
   .build-copy {
     opacity: clamp(0, calc(var(--p) * 80), 1);
-    transform: translate(calc(-48px + 143px * var(--cache) + var(--build-travel) * var(--copy-out)), calc(30px - 55px * var(--cache) + 14px * var(--copy-out)));
   }
-  .request-copy { opacity: clamp(0, calc(var(--press) * 4), 1); transform: translate(calc(-45px + var(--request-travel) * var(--press)), calc(23px - 35px * var(--press))); }
+  .request-copy { opacity: clamp(0, calc(var(--press) * 4), 1); }
   .build-status { opacity: clamp(0, calc((.26 - var(--p)) * 120), 1); }
   .request-status { opacity: clamp(0, calc((var(--p) - .26) * 120), 1); }
-  .endpoint-ink { clip-path: inset(0 calc((1 - var(--client)) * 100%) 0 0); transform-box: fill-box; }
-  .load-shell { opacity: clamp(0, calc(1 - var(--client) * 4), 1); }
-  .insert { transform: translate(calc(50px - 50px * var(--quota)), calc(-120px + 120px * var(--quota))); opacity: clamp(0, calc(var(--quota) * 4), 1); }
+  .endpoint-ink { opacity:clamp(0,calc((var(--client) - .42) * 9),1); }
+  .load-shell { opacity: clamp(0, calc((.42 - var(--client)) * 9), 1); }
+  .insert { opacity: clamp(0, calc(var(--quota) * 4), 1); }
   .ledger { display: grid; align-content: center; gap: 0; border-left: 1px solid var(--navy); padding: .7rem clamp(.65rem, 1.65vw, 1.65rem); background: #fff7e4; }
-  .ledger-head { margin-bottom: .45rem; font: 700 clamp(.77rem, 1.1vw, .94rem)/1.15 var(--font-code); text-transform: uppercase; letter-spacing: .08em; }
+  .ledger-head { margin-bottom: .45rem; font: 700 var(--diagram-size)/1.15 var(--font-code); text-transform: uppercase; letter-spacing: .08em; }
   .entry { display: grid; grid-template-columns: 1fr; padding: clamp(.35rem, 1.05vh, .8rem) 0; border-top: 1px solid #9b968a; }
   .entry strong { font: 680 clamp(1.06rem, 1.85vw, 1.65rem)/1.05 var(--font-display); letter-spacing: -.035em; }
-  .entry b { margin-top: .2rem; color: #2148aa; font: 650 clamp(.76rem, 1.2vw, .94rem)/1.16 var(--font-code); }
+  .entry b { margin-top: .2rem; color: #2148aa; font: 650 var(--diagram-size)/1.16 var(--font-code); }
   .entry.red b { color: #a63228; } .entry.navy b { color: var(--navy); }
-  .entry span { margin-top: .14rem; font: 540 clamp(.71rem, 1.06vw, .84rem)/1.25 var(--font-code); }
+  .entry span { margin-top: .14rem; font: 550 var(--diagram-size)/1.25 var(--font-display); }
   @media (max-width: 45rem) {
-    .print-floor { --build-travel: 60px; --request-travel: 205px; grid-template-columns: minmax(0, 1fr); }
+    .print-floor { grid-template-columns: minmax(0, 1fr); }
     /* The camera can crop a sheet edge during the pan. Reveal the next label once it fits. */
     .shop :is(text,use) { opacity:clamp(0,calc((.48 - var(--pan)) * 20),1); }
     .shop .status text, .shop > text:last-child { opacity:clamp(0,calc((.08 - var(--pan)) * 18),1); }
     .reader .browser-label { opacity:clamp(0,calc((var(--pan) - .8) * 12),1); }
     .reader .browser-copy { opacity:clamp(0,calc((var(--pan) - .56) * 12),1); }
-    .ledger { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .2rem .45rem; padding: .48rem .6rem .65rem; border: 0; }
-    .ledger-head { grid-column: 1/-1; margin: 0; font-size: .73rem; }
+    .ledger { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .2rem .45rem; padding: .63rem .75rem .75rem; border: 0; }
+    .ledger-head { grid-column: 1/-1; margin: 0; font-size:var(--diagram-size); }
     .entry { padding: .35rem 0 0; align-content: start; }
-    .entry strong { font-size: clamp(.89rem, 3.6vw, 1.17rem); }
-    .entry b { font-size: .72rem; }
-    .entry span { font: 550 .75rem/1.15 var(--font-display); }
+    .entry strong { font-size: clamp(var(--diagram-size), 3.9vw, 1.17rem); }
+    .entry b { font-family:var(--font-display); }
+    .entry span { font: 550 var(--diagram-size)/1.15 var(--font-display); }
   }
 </style>

@@ -1,0 +1,204 @@
+---
+interface Props { narrow?: boolean }
+const { narrow = false } = Astro.props;
+const id = narrow ? 'dispatch-narrow' : 'dispatch-wide';
+const width = narrow ? 354 : 960;
+const height = narrow ? 456 : 352;
+const [rx, ry] = narrow ? [20, 49] : [110, 66];
+const [sx, sy] = narrow ? [21, 127] : [81, 164];
+const [cx, cy] = narrow ? [199, 87] : [360, 157];
+const [px, py] = narrow ? [87, 323] : [661, 173];
+const [fx, fy] = [px + 22, py + 2];
+const [tagX, tagY] = [rx + 133, ry - 19];
+const [safeX, safeY] = [sx + 128, sy + 30];
+const [slipX, slipY] = [px + 44, py + 87];
+const [stampX, stampY] = narrow ? [88, 287] : [657, 118];
+const cover = 'M0 0 166 -13 203 10 203 82 38 96 0 72Z';
+const bench = narrow ? 'M0 171 299 166 354 199 354 225 45 244 0 223Z M0 374 296 365 354 397V435L53 456 0 431Z' :
+  'M0 204 481 178 574 233 574 293 63 342 0 298Z M587 215 886 183 960 217V279L661 330 587 286Z';
+const top = narrow ? 'M0 171 299 166 354 199 45 225 0 204Z M0 374 296 365 354 397 53 427 0 404Z' :
+  'M0 204 481 178 574 233 63 287 0 242Z M587 215 886 183 960 217 661 269Z';
+const benchEdge = narrow ? 'M0 205 45 226 354 200M0 405 53 428 354 398' : 'M0 243 63 288 574 234M587 216 661 270 960 218';
+---
+<svg class:list={['dispatch-room', narrow ? 'narrow' : 'wide']} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" data-dispatch={narrow ? "narrow" : "wide"}>
+  <defs>
+    <pattern id={`${id}-hatch`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v7" stroke="#14283e" stroke-width="1.2" opacity=".28"/>
+    </pattern>
+    <pattern id={`${id}-grain`} width="23" height="19" patternUnits="userSpaceOnUse">
+      <path d="M2 12h2m12-7h3m-5 12h1m-9-14h1" stroke="#56432d" opacity=".21"/>
+    </pattern>
+    <linearGradient id={`${id}-steel`} x2=".9" y2="1">
+      <stop stop-color="#5772a0"/><stop offset=".53" stop-color="#3b5381"/><stop offset="1" stop-color="#253b5c"/>
+    </linearGradient>
+    <linearGradient id={`${id}-kraft`} x2=".85" y2="1">
+      <stop stop-color="#f5d39a"/><stop offset=".62" stop-color="#e2ad6d"/><stop offset="1" stop-color="#ca9258"/>
+    </linearGradient>
+    <g id={`${id}-pin`}><circle r="3.2" fill="#f8d593" stroke="#263447"/><path d="m-1 1 2-2" stroke="#263447"/></g>
+  </defs>
+
+  <path d={narrow ? 'M0 242H354V456H0Z' : 'M570 0H960V352H570Z'} fill="#efe0bd"/>
+  <path d={narrow ? 'M0 242H354' : 'M570 0V215l91 54'} fill="none" stroke="#9c866a" stroke-dasharray="3 6"/>
+  <path d={bench} fill="#293b50" transform="translate(0 5)" opacity=".23"/>
+  <path d={bench} fill="#354d6c" class="outline"/>
+  <path d={bench} fill={`url(#${id}-hatch)`}/>
+  <path d={top} fill="#c5b497" class="outline"/>
+  <path d={top} fill={`url(#${id}-grain)`}/>
+  <path d={benchEdge} fill="none" stroke="#f9e2ab" stroke-width="2.5"/>
+  <g fill="none" stroke="#eee0bd" opacity=".65">
+    <path d={narrow ? 'M48 231l104-7m27-2 141-10M55 437l128-10m31-3 121-11' :
+      'M79 306l148-14m30-3 294-32M677 289l104-17m27-4 132-22'}/>
+  </g>
+
+  <text x={narrow ? 19 : 31} y={narrow ? 28 : 39} class="room-title">Composing room</text>
+  <text x={narrow ? 19 : 610} y={narrow ? 270 : 39} class="room-title">Dispatch bench</text>
+  <text x={narrow ? 212 : 267} y={narrow ? 28 : 39} class="room-subtitle">Server</text>
+  {narrow
+    ? <text x="19" y="291" class="room-subtitle">Browser<tspan x="19" dy="17">bundle</tspan></text>
+    : <text x="816" y="39" class="room-subtitle">Browser bundle</text>}
+
+
+  <g transform={`translate(${rx} ${ry})`}>
+    <path d="M-9 45 126 35l20 12-135 16Z" fill="#293b50" opacity=".2"/>
+    <path d="M-10 42 126 32l17 10v8L10 58-10 50Z" fill="#807666" stroke="#3b3e45"/>
+    <path d="M-10 42 126 32l17 10L10 50Z" fill="#c6bc9e" stroke="#3b3e45"/>
+    <path d="M-7 42 11 48l127-8" fill="none" stroke="#e7dab7"/>
+    <path d="M0 7 112 0l13 8v34L13 49 0 40Z" fill="#7b5d42" class="outline"/>
+    <path d="M0 7 112 0l13 8-112 8Z" fill="#f8e4ac" class="outline"/>
+    <path d="M13 16 125 8v34L13 49Z" fill="#ead5a8" class="outline"/>
+    <path d="M16 19 121 12" stroke="#fff1c8"/>
+    <text x="25" y="35" transform="rotate(-3 25 35)" class="module">Reference</text>
+  </g>
+
+  <circle data-lock cx={safeX} cy={safeY} r="3" fill="none"/>
+  <g transform={`translate(${sx} ${sy})`}>
+    <path d="M3 96 163 86l22 11-142 17Z" fill="#27384f" opacity=".26"/>
+    <path d="M0 12 27 0l144 3 10 12v73l-20 12L0 105Z" fill="#263951" class="outline"/>
+    <path d="M0 12 27 0l144 3-13 12Z" fill="#8095ac" class="outline"/>
+    <path d="M158 15 181 6v82l-20 12Z" fill="#202d46" class="outline"/>
+    <path d="M158 15 181 6v82l-20 12Z" fill={`url(#${id}-hatch)`}/>
+    <path d="M4 17 154 16l3 80-151 5Z" fill={`url(#${id}-steel)`} class="outline"/>
+    <path d="M11 22 148 21m1 1 3 69" fill="none" stroke="#a7bed0" stroke-width="1.5"/>
+    <path d="M15 27 108 25l4 51-96 3Z" fill="#121f35" stroke="#849db5" stroke-width="2"/>
+    <path d="M18 30 106 27l.5 8-88 5Z" fill="#f4d396" opacity=".25"/>
+    <text x="24" y="48" fill="#fff0cb" class="module">readQuota</text>
+    <g transform="translate(53 55) rotate(28)">
+      <path d="M0 0v6" stroke="#e9c792"/>
+      <circle cy="12" r="4" fill="none" stroke="#ffda87" stroke-width="2.5"/>
+      <path d="M0 16v10h5m-5-4h4" fill="none" stroke="#ffda87" stroke-width="2.5"/>
+    </g>
+    
+    <path d="M118 44V30a10 10 0 1 1 20 0v14" fill="none" stroke="#172636" stroke-width="8"/>
+    <path d="M118 43V30a10 10 0 1 1 20 0v13" fill="none" stroke="#f4d596" stroke-width="4"/>
+    <path d="M119 38h26v23l-4 5h-22Z" fill="#996939" class="outline"/>
+    <path d="M115 38h26v24h-26Z" fill="#f0ca86" class="outline"/>
+    <path d="M118 41h20m-12 6h4m-2 0v8" stroke="#8a6034" stroke-width="2"/>
+    <path d="M47 74h128v23H47Z" fill="#cf9e63" stroke="#192b43"/>
+    <path d="M49 75h124" stroke="#ffebaf"/>
+    <text x="111" y="91" text-anchor="middle" class="code lock-label">server-only</text>
+    <use href={`#${id}-pin`} x="11" y="23"/><use href={`#${id}-pin`} x="149" y="89"/>
+  </g>
+
+  <g class="open-parcel" transform={`translate(${px} ${py})`}>
+    <path d="M-16 76 169 54l56 32-183 23Z" fill="#493726" opacity=".25"/>
+    <path d="M0 1 166-13l37 23v72L38 96 0 72Z" fill="#976234" class="outline"/>
+    <path d="M2 0 166-13l29-39-170 14Z" fill={`url(#${id}-kraft)`} class="outline"/>
+    <path d="M7-2 28-35l162-14M35-28l145-12" fill="none" stroke="#ffe6ac" stroke-width="2"/>
+    <path d="M0 1 166-13l37 23-165 17Z" fill="#bc8a53" class="outline"/>
+    <path d="M0 1 38 27v69L0 72Z" fill="#b07b44" class="outline"/>
+    <path d="M38 27 203 10v72L38 96Z" fill={`url(#${id}-kraft)`} class="outline"/>
+    <path d="M38 27 203 10v72L38 96Z" fill={`url(#${id}-grain)`}/>
+    <path d="M39 28 201 11M42 89l156-13m-193-8 29 20" stroke="#f8dba5" fill="none"/>
+    <path d="M0 1-30 23l42 31 26-27M203 10l18 27-168 21-15-31" fill="#eac08c" class="outline"/>
+    <path d="M-26 23 13 51m43 3 161-20" stroke="#fff0c6" stroke-width="1.5" fill="none"/>
+  </g>
+
+  <!-- Keep each route and its moving piece in the same drawing, including at the mobile reflow. -->
+  <g fill="none" stroke="none">
+    <path data-route="formes" d={narrow ? `M${cx} ${cy} C199 176 228 321 ${fx} ${fy}` : `M${cx} ${cy} Q513 91 ${fx} ${fy}`}/>
+    <path data-route="tag" d={`M${fx + 10} ${fy - 43} Q${narrow ? 61 : 487} ${narrow ? 176 : 2} ${tagX} ${tagY}`}/>
+    <path data-route="slip" d={narrow ? `M12 ${sy + 101} Q2 379 19 405 Q44 414 ${slipX} ${slipY}` : `M${sx + 10} ${sy + 101} Q434 295 ${slipX} ${slipY}`}/>
+  </g>
+
+  <g fill="none" class="ties">
+    <path data-tie="console" d={`M${rx + 123} ${ry + 34} C${narrow ? 253 : 290} ${ry + 50} ${narrow ? 314 : fx - 54} ${fy - 40} ${fx + 6} ${fy + 13}`}/>
+    <path data-tie="quota" d={`M${rx + 64} ${ry + 46} Q${rx + 60} ${sy + 27} ${safeX - 19} ${safeY - 8}l5 -1 m10 1 4 5`}/>
+    <path data-tie="tag" d={`M${tagX + 7} ${tagY + 14} Q${tagX - 23} ${ry - 9} ${rx + 113} ${ry + 10}`}/>
+  </g>
+
+  <g data-object="formes" transform={`translate(${fx} ${fy})`}>
+    <g class="loose-formes">
+      <path d="M0 3 102-4l13 8v32L12 44 0 36Z" fill="#263b73" class="outline"/>
+      <path d="M12 11 115 4v32L12 44Z" fill="#4165b6" class="outline"/>
+      <path d="M14 12 111 6" stroke="#c7d8fa" stroke-width="2"/>
+      <text x="27" y="32" fill="#fff3d0" class="module">Console</text>
+      <path d="M60 41q-12 19 7 20" class="tie"/>
+      <path d="M-22 62 119 54l13 8v31L-10 102l-12-8Z" fill="#29417f" class="outline"/>
+      <path d="M-10 69 132 62v31l-142 9Z" fill="#4165b6" class="outline"/>
+      <path d="M-7 71 128 64" stroke="#c7d8fa" stroke-width="2"/>
+      <text x="2" y="90" fill="#fff3d0" class="module">formatRequest</text>
+    </g>
+  </g>
+
+  <g class="wrapped" transform={`translate(${px} ${py})`}>
+    <path d={cover} fill={`url(#${id}-kraft)`} class="outline"/>
+    <path d={cover} fill={`url(#${id}-grain)`}/>
+    <path d="M0 0 38 26v70L0 72Z" fill="#a67a52" class="outline"/>
+    <path d="M38 26 203 10M42 29l157-15M2 2l35 24" stroke="#ffdf9f" stroke-width="2" fill="none"/>
+    <path d="M146-11l36 23v73m-40-96 36 23v73M1 50l37 24 165-16m-203-5 38 24 165-16" class="tie"/>
+    <path d="M177 61q-18-11-12-13 11-3 15 14 10-18 14-12 6 7-14 12l17 9m-17-9-12 12" class="tie"/>
+    <path d="M45 18 163 10l10 8v43L45 74Z" fill="#f8e3b4" stroke="#9b764d"/>
+    <text x="60" y="39" class="module">Console</text>
+    <text x="58" y="58" class="module">formatRequest</text>
+  </g>
+
+  <g class="dispatch-slip" data-object="slip" transform={`translate(${slipX} ${slipY})`}>
+    <path d="M1 4 151-5l4 31L5 35Z" fill="#58462f" opacity=".28"/>
+    <path d="M0 0 151-8l2 30L2 30Z" fill="#fff0c5" class="outline"/>
+    <text x="14" y="18" transform="rotate(-3 14 18)" class="code">remaining: 42</text>
+    <use href={`#${id}-pin`} x="141" y="-3"/>
+  </g>
+
+  <g class="dispatch-tag" data-object="tag" transform={`translate(${tagX} ${tagY})`}>
+    <path d="M0 7 12 0h129l5 26-134 4L0 21Z" fill="#682b29" transform="translate(2 3)"/>
+    <path d="M0 7 12 0h129l5 26-134 4L0 21Z" fill="#a42e27" class="outline"/>
+    <path d="M12 2h127" stroke="#f7a487" stroke-width="1.5"/>
+    <circle cx="8" cy="14" r="3" fill="#ffe1a7"/>
+    <text x="19" y="20" fill="#fff0cb" class="code">'use client'</text>
+  </g>
+
+  <g class="build-stamp" transform={`translate(${stampX} ${stampY}) rotate(-9 99 25)`}>
+    <g>
+      <path d="M1 1H198v46H1Z" fill="#fff0c8" stroke="#8d2724" stroke-width="3" stroke-dasharray="68 2 24 1"/>
+      <path d="M6 6H193v36H6Z" fill="none" stroke="#8d2724" opacity=".46"/>
+      <text x="99" y="32" text-anchor="middle" fill="#8d2724" class="stamp-text">× Build blocked</text>
+    </g>
+  </g>
+</svg>
+
+<style>
+  svg { display:block; width:100%; height:auto; color:#17283b; background:#f5e9cc; }
+  .narrow { display:none; }
+  .outline { stroke:#17283b; stroke-width:1.7; stroke-linejoin:round; }
+  text:not([fill]) { fill:currentColor; }
+  .room-title { font:720 28px/1 var(--font-display); letter-spacing:-1px; }
+  .room-subtitle { font:italic 22px/1 var(--font-serif); fill:#5a4735; }
+  .module { font:730 16.5px/1 var(--font-display); letter-spacing:-.25px; }
+  .code { font:620 15.5px/1 var(--font-code); }
+  .lock-label { font-size:15.5px; }
+  .ties path,.tie { fill:none; stroke:#795831; stroke-width:2.5; stroke-linecap:round; }
+  .ties path { filter:drop-shadow(0 1px 0 #fdf0be); }
+  .stamp-text { font:800 23px/1 var(--font-display); letter-spacing:.2px; }
+  .loose-formes { opacity:var(--loose,0); }
+  .wrapped { opacity:var(--wrapped,1); }
+  .open-parcel { opacity:var(--loose,0); }
+  .dispatch-tag { opacity:var(--tag,1); }
+  .dispatch-slip { opacity:var(--slip,1); }
+  .build-stamp > g { opacity:var(--stamp,1); transform-origin:99px 25px; transform:scale(calc(1 + (1 - var(--stamp,1)) * .16)); }
+  @media (max-width:43rem) {
+    .wide { display:none; }
+    .narrow { display:block; }
+    .room-title { font-size:23px; }
+    .room-subtitle { font-size:20px; }
+  }
+</style>
