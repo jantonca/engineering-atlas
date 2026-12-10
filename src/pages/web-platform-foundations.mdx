@@ -118,7 +118,7 @@ A fresh response can satisfy a matching request locally. A stale response may ne
 
 <HeapScene />
 
-Pair setup with teardown. Remove listeners with the matching listener identity and capture setting, disconnect observers, clear timers and bound caches. Once references are gone, collection timing is up to the browser.
+Pair setup with teardown. Remove listeners with the matching listener identity and capture setting, disconnect observers, clear timers and bound caches.
 
 **Check it.** Take a baseline heap snapshot, repeatedly open and close the same panel, then take a comparable snapshot after collection. Inspect retained objects and their paths to a root. A temporary allocation spike alone gives you no owner to fix. [Chrome DevTools heap snapshots](https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots)
 
@@ -266,8 +266,11 @@ Give directions a native accessible path first. Test the complete search and dir
 
 <RefSection id="sources" kicker="Checked 9 December 2026" title="Follow the evidence">
 
-The station, timings and requests are worked examples. The scheduling game states its assumptions next to the results.
+The station and requests are worked examples. The scheduling game states its assumptions next to the results. The tap and support strips read this browser.
 
+- [Event Timing specification](https://www.w3.org/TR/event-timing/) · [Event Timing compatibility](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceEventTiming#browser_compatibility) · [Observer threshold](https://developer.mozilla.org/en-US/docs/Web/API/PerformanceObserver/observe#durationthreshold) (checked 10 December 2026)
+- [Popover](https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/popover#browser_compatibility) · [Container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/container-type#browser_compatibility) · [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has#browser_compatibility) · [Anchor positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/anchor-name#browser_compatibility) · [Cascade layers](https://developer.mozilla.org/en-US/docs/Web/API/CSSLayerBlockRule#browser_compatibility) (checked 10 December 2026)
+- [Module workers](https://developer.mozilla.org/en-US/docs/Web/API/Worker/Worker#browser_compatibility) · [Timers](https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout#browser_compatibility) (checked 10 December 2026)
 - [Rendering performance and stages](https://web.dev/articles/rendering-performance) · [Layout thrashing](https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing)
 - [HTML event-loop processing model](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model) · [Dedicated workers](https://html.spec.whatwg.org/multipage/workers.html#workers) · [Transferable objects](https://html.spec.whatwg.org/multipage/structured-data.html#safe-passing-of-structured-data)
 - [Fetch body parsing](https://fetch.spec.whatwg.org/#dom-body-json) · [TypeScript erases types](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types) · [Valibot parsing](https://valibot.dev/guides/parse-data/)

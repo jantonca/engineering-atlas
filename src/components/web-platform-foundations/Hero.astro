@@ -10,7 +10,7 @@ const rows = [central, harbour];
     <p class="title" data-rise>Behind the<br/><em>next frame.</em></p>
     <p class="takeaway" data-rise>The train to Central changes platforms. What has to happen between <strong>one tap</strong> and the new number appearing on screen?</p>
   </div>
-  <figure id="map" class="station">
+  <figure id="map" class="station" data-platform-board>
     <div class="mount" aria-hidden="true"></div>
     <div class="case">
       <div class="mast"><span class="rail" aria-hidden="true">⇄</span> Departures</div>
@@ -23,17 +23,50 @@ const rows = [central, harbour];
       <div class="case-edge" aria-hidden="true"><i></i><b></b><i></i></div>
     </div>
     <figcaption><span class="status" aria-live="polite">The train to Central departs from platform {central.platform}.</span><button hidden class="pill-button" type="button">Change platform <span aria-hidden="true">↻</span></button></figcaption>
+    <div class="tap-timing" hidden>
+      <dl aria-live="polite">
+        <div><dt>Input delay</dt><dd></dd></div>
+        <div><dt>Handler</dt><dd></dd></div>
+        <div><dt>Until the next frame</dt><dd></dd></div>
+      </dl>
+      <p>One tap on this device. Event Timing rounds the total to 8 ms, so the last segment is approximate.</p>
+      <a href="#render-pipeline">Follow the first frame ↓</a>
+    </div>
   </figure>
   <a class="start" href="#render-pipeline">Follow the first frame ↓</a>
 </header>
 <script>
-  const board = document.querySelector<HTMLElement>('.station')!;
+  const board = document.querySelector<HTMLElement>('[data-platform-board]')!;
   const button = board.querySelector('button')!;
   const digit = board.querySelector<HTMLElement>('.digit')!;
   const leaf = board.querySelector<HTMLElement>('.leaf')!;
   const original = digit.textContent;
+  const timing = board.querySelector<HTMLElement>('.tap-timing')!;
+  const values = timing.querySelectorAll('dd');
+  let latestClick: number | undefined;
+  let latestInteraction: number | undefined;
+  if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('event')) {
+    const options = { type: 'event', durationThreshold: 16 };
+    new PerformanceObserver(list => {
+      const entries = list.getEntries() as PerformanceEventTiming[];
+      // DOM click events have no interaction ID. Find the exact click first,
+      // then use the ID assigned by Event Timing to read that interaction.
+      const click = entries.find(entry => entry.name === 'click' && entry.interactionId &&
+        entry.interactionId !== latestInteraction && entry.startTime === latestClick &&
+        entry.target instanceof Node && button.contains(entry.target));
+      if (!click) return;
+      latestInteraction = click.interactionId;
+      const { startTime, processingStart, processingEnd, duration } = click;
+      const segments = [processingStart - startTime, processingEnd - processingStart,
+        Math.max(0, startTime + duration - processingEnd)];
+      segments.forEach((value, i) => values[i].textContent = value.toFixed(1) + ' ms');
+      timing.hidden = false;
+    }).observe(options);
+  }
   button.hidden = false;
-  button.addEventListener('click', () => {
+  button.addEventListener('click', event => {
+    latestClick = event.isTrusted ? event.timeStamp : undefined;
+    timing.hidden = true;
     const next = digit.textContent === original ? '4' : original;
     leaf.textContent = digit.textContent;
     digit.textContent = next;
@@ -71,7 +104,24 @@ const rows = [central, harbour];
   .case-edge i { width:1.3cqw; height:1.3cqw; border-radius:50%; background:linear-gradient(135deg,#87918a 40%,#1b2321 45% 56%,#808980 62%); }
   .case-edge b { width:15%; height:.6cqw; border-block:1px solid #52625a; }
   figcaption { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:.45rem 1rem; margin-top:1.7rem; color:var(--ink-2); font-size:.9rem; }
-  button[hidden] { display:none; }
+  [hidden] { display:none; }
+  .tap-timing { margin-top:.8rem; padding:.65rem .75rem; color:#f4ebce; background:linear-gradient(160deg,#35403c,#192321); border:1px solid #69776c; border-radius:.4rem; box-shadow:0 3px #111918; }
+  .tap-timing dl { display:grid; grid-template-columns:1fr 1fr 1.2fr; gap:2px; margin:0; }
+  .tap-timing dl div { padding:.45rem .75rem; border-top:2px solid var(--signal); background:#111918; }
+  .tap-timing dl div:nth-child(1) { --signal:#84c4f1; }
+  .tap-timing dl div:nth-child(2) { --signal:#ffcc7b; }
+  .tap-timing dl div:nth-child(3) { --signal:#addec0; }
+  .tap-timing dt { font:600 .85rem/1.15 var(--font-display); }
+  .opening:has(.tap-timing:not([hidden])) > .start { display:none; }
+  .tap-timing dd { white-space:nowrap; margin:.3rem 0 0; color:var(--signal); font:620 .91rem/1 var(--font-code); }
+  .tap-timing p,.tap-timing a { margin:.55rem 0 0; color:#f4ebce; font-size:.78rem; }
+  .tap-timing a { display:inline-block; text-underline-offset:.2em; }
   @media (prefers-reduced-motion:no-preference) { .leaf { animation:flip-in .48s .42s backwards; } @keyframes flip-in { from{transform:rotateX(0deg)} to{transform:rotateX(-92deg)} } .mount + .case { animation:settle .9s var(--ease-out) both; transform-origin:50% 0; } @keyframes settle { from{transform:perspective(45rem) rotateX(-9deg) translateY(-.6rem);opacity:.2} to{transform:none;opacity:1} } }
-  @media(max-width:48rem) { .opening { grid-template-columns:minmax(0,1fr); padding-top:1.5rem; } .title { font-size:clamp(3.4rem,12.5vw,5.5rem); } .takeaway{margin-top:.8rem} }
+  @media(max-width:48rem) {
+    .opening { grid-template-columns:minmax(0,1fr); padding-top:1.25rem; gap:.7rem; }
+    .title { font-size:clamp(3.4rem,12.5vw,5.5rem); }
+    .takeaway { margin-top:.8rem; }
+    .mount { height:1.3rem; }
+    figcaption { margin-top:1rem; }
+  }
 </style>

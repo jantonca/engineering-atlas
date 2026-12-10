@@ -1,11 +1,14 @@
 ---
 import '../../styles/sim.css';
+import RailwayArt from './RailwayArt.astro';
+import RailBed from './RailBed.astro';
+import './railway.css';
 
 const routes = [
   { id: 'task', name: 'One task', note: 'The input waits until the 80 ms parse finishes.' },
-  { id: 'micro', name: 'Microtasks', note: 'Eight 10 ms pieces still occupy the main thread through the microtask checkpoint.' },
+  { id: 'micro', name: 'Coupled microtasks', note: 'Eight 10 ms pieces still occupy the main thread through the microtask checkpoint.' },
   { id: 'yield', name: 'Separate tasks', note: 'The next 10 ms boundary lets this scheduler select the waiting input.' },
-  { id: 'worker', name: 'Worker', note: 'A reused worker parses in parallel. The main thread handles the key during the parse.' },
+  { id: 'worker', name: 'Worker track', note: 'A reused worker parses in parallel. The main thread handles the key during the parse.' },
 ];
 const arrivals = [12, 37];
 const parse = 80;
@@ -31,47 +34,92 @@ const runs = arrivals.map(arrival => routes.map(route => {
 <section class="thread-game" aria-labelledby="thread-game-title" data-thread-game data-runs={JSON.stringify(runs)}>
   <header>
     <h3 id="thread-game-title">How long does the key wait?</h3>
-    <p>Choose how the departure board parses its timetable, then send a passenger’s keystroke. Compare input delay with the time the rows reach the page.</p>
+    <p>Choose how to parse the timetable. Send S to compare the key’s wait with when the rows reach the page.</p>
   </header>
 
-  <form hidden>
-    <fieldset>
-      <legend>Parse route</legend>
-      <div class="choices">{routes.map((route, i) =>
-        <label><input type="radio" name="thread-route" value={route.id} checked={i === 0}/><span>{route.name}</span></label>
-      )}</div>
-    </fieldset>
-    <div class="dispatch">
-      <label>Key arrives
-        <select name="thread-arrival">{arrivals.map(t => <option value={t}>{t} ms</option>)}</select>
-      </label>
-      <button type="submit" class="pill-button">Send S</button>
+  <div class="game-bench">
+    <div class="game-controls">
+      <form hidden>
+        <fieldset>
+          <legend>Parse route</legend>
+          <div class="choices">{routes.map((route, i) =>
+            <label><input type="radio" name="thread-route" value={route.id} checked={i === 0}/><span>{route.name}</span></label>
+          )}</div>
+        </fieldset>
+        <div class="dispatch">
+          <label>Key arrives
+            <select name="thread-arrival">{arrivals.map(t => <option value={t}>{t} ms</option>)}</select>
+          </label>
+          <button type="submit" class="pill-button">Send S</button>
+        </div>
+      </form>
+
+      <div class="railway-drawing model" data-model data-style="task" data-crossing="wait">
+        <svg viewBox="0 0 660 178" aria-hidden="true">
+          <RailwayArt prefix="game"/>
+          <defs>
+            <path id="game-main" d="M22 101H638"/>
+            <path id="game-worker" d="M22 101Q50 101 68 126T131 149H530Q572 149 588 101"/>
+            <path id="game-crossing" d="M581 83L614 131"/>
+          </defs>
+          <path d="M568 78h24l35 56h-24Z" fill="#a99170" opacity=".7"/>
+          <RailBed path="#game-worker"/><RailBed path="#game-main"/>
+          <g class="consist">
+            <path class="chassis" d="M54 98H540" stroke="#22372b" stroke-width="9"/>
+            {Array.from({length:8}, (_, i) => <g class="carriage" transform={`translate(${53+i*68} 96)`}>
+              <g transform="scale(.94)">
+                <path class="coupling" d="M23-7h51" stroke="#ba874f" stroke-width="4" stroke-linecap="round"/>
+                <use href="#game-car"/>
+                <text class="value" x="0" y="-13" fill="#ffda92" text-anchor="middle" font-size="16">10</text>
+              </g>
+              {i < 7 && <text class="chain" x="36" y="-12" text-anchor="middle" fill="#ffda92" font-size="17">⛓</text>}
+            </g>)}
+          </g>
+          <g transform="translate(546 89)">
+            <path d="M-6 6h26l5-5H0Z" fill="#20382e"/>
+            <path d="M0 0v-65" stroke="#97aa9e" stroke-width="5"/>
+            <g class="arm"><path d="M1-64h33l8 5-8 6H1Z" stroke="#6c3b30" stroke-width="2"/><path d="M25-63v9" stroke="#ffebc1" stroke-width="4"/></g>
+            <circle cx="1" cy="-59" r="5" fill="#23372e" stroke="#c0c9b9"/>
+          </g>
+          <g data-game-passenger transform="translate(581 83)"><use href="#game-person" transform="scale(.75)"/></g>
+        </svg>
+        <div class="model-key"><span>8 × 10 ms</span><span data-signal-status>■ Waiting</span></div>
+      </div>
+      <details data-feel hidden>
+        <summary>Feel it</summary>
+        <p>Runs up to 80 ms of busy work in the selected style. The button moves focus to the field so you can start typing.</p>
+        <div class="dispatch feel-controls">
+          <button class="pill-button" type="button" data-block>Block for 80 ms</button>
+          <label>Type here <input type="text" autocomplete="off" /></label>
+        </div>
+        <p role="status" data-feel-status></p>
+      </details>
     </div>
-  </form>
+    <div class="game-results">
+      <p class="outcome" role="status" data-outcome>Send S to run the model.</p>
+      <noscript><p>Enable JavaScript to run the timing example.</p></noscript>
 
-  <div class="transit">
-    <div><small>S typed</small><strong data-typed>{arrivals[0]} ms</strong></div>
-    <i aria-hidden="true"></i>
-    <div><small>Handler starts</small><strong data-start>—</strong></div>
+      <table>
+        <caption>Example timing · key at <span data-at>{arrivals[0]}</span> ms</caption>
+        <thead><tr><th scope="col">Route</th><th scope="col">Key wait</th><th scope="col">Rows applied</th></tr></thead>
+        <tbody>{runs[0].map(run => <tr data-route={run.id}>
+          <th scope="row">{run.name}</th><td data-wait>—</td><td data-rows>—</td>
+        </tr>)}</tbody>
+      </table>
+      <details>
+        <summary>Timing assumptions</summary>
+        <p>Parsing takes {parse} ms on either thread. Separate tasks and microtasks use {slice} ms pieces. This model picks waiting input first at a task boundary, spends {handler} ms in its handler and applies rows in a separate {apply} ms task.</p>
+        <p>The worker is already running. Sending work costs {post} ms. Receiving a small reply and applying the rows costs {replyAndApply} ms. The example omits scheduling gaps and paint time. A browser may choose other runnable tasks first.</p>
+      </details>
+    </div>
   </div>
-  <p class="outcome" role="status" aria-live="polite" data-outcome>Send S to measure this run.</p>
-  <noscript><p>Enable JavaScript to run the timing example.</p></noscript>
-
-  <table>
-    <caption>Example timing · key at <span data-at>{arrivals[0]}</span> ms</caption>
-    <thead><tr><th scope="col">Route</th><th scope="col">Key wait</th><th scope="col">Rows applied</th></tr></thead>
-    <tbody>{runs[0].map(run => <tr data-route={run.id}>
-      <th scope="row">{run.name}</th><td data-wait>—</td><td data-rows>—</td>
-    </tr>)}</tbody>
-  </table>
-  <details>
-    <summary>Timing assumptions</summary>
-    <p>Parsing takes {parse} ms on either thread. Separate tasks and microtasks use {slice} ms pieces. This model picks waiting input first at a task boundary, spends {handler} ms in its handler and applies rows in a separate {apply} ms task.</p>
-    <p>The worker is already running. Sending work costs {post} ms. Receiving a small reply and applying the rows costs {replyAndApply} ms. The example omits scheduling gaps and paint time. A browser may choose other runnable tasks first.</p>
-  </details>
 </section>
 
 <script>
+  import { easeInOut, part } from '../../scripts/scenes';
+  import { followRail } from './rail-motion';
+  import { busyFor, laterTask } from './thread-work';
+
   interface Run {
     id: string; name: string; note: string;
     arrival: number; start: number; wait: number; rowsReady: number;
@@ -83,10 +131,19 @@ const runs = arrivals.map(arrival => routes.map(route => {
     const form = game.querySelector('form')!;
     const arrivalSelect = form.querySelector('select')!;
     const at = game.querySelector('[data-at]')!;
-    const typed = game.querySelector('[data-typed]')!;
-    const started = game.querySelector('[data-start]')!;
     const outcome = game.querySelector('[data-outcome]')!;
     const rows = [...game.querySelectorAll<HTMLTableRowElement>('tr[data-route]')];
+    const model = game.querySelector<HTMLElement>('[data-model]')!;
+    const passenger = game.querySelector<SVGGraphicsElement>('[data-game-passenger]')!;
+    const crossing = game.querySelector<SVGPathElement>('#game-crossing')!;
+    const signal = game.querySelector('[data-signal-status]')!;
+    const feel = game.querySelector<HTMLDetailsElement>('[data-feel]')!;
+    const block = feel.querySelector<HTMLButtonElement>('[data-block]')!;
+    const field = feel.querySelector<HTMLInputElement>('input')!;
+    const feelStatus = feel.querySelector('[data-feel-status]')!;
+    const route = () => form.querySelector<HTMLInputElement>('input:checked')!.value;
+    let frame = 0;
+    let feeling = false;
 
     const showRuns = () => {
       const arrival = Number(arrivalSelect.value);
@@ -97,45 +154,139 @@ const runs = arrivals.map(arrival => routes.map(route => {
         row.querySelector('[data-rows]')!.textContent = tried.has(run) ? run.rowsReady + ' ms' : '—';
       }
     };
+    function showCrossing(progress: number, clear: boolean) {
+      model.dataset.crossing = clear ? 'clear' : 'wait';
+      signal.textContent = clear ? '✓ Clear' : '■ Waiting';
+      followRail(passenger, crossing, crossing.getTotalLength() * easeInOut(progress));
+    }
     function prepare() {
-      typed.textContent = arrivalSelect.value + ' ms';
-      started.textContent = '—';
-      outcome.textContent = 'Send S to measure this run.';
+      cancelAnimationFrame(frame);
+      model.dataset.style = route();
+      showCrossing(0, route() === 'worker');
+      outcome.textContent = 'Send S to run the model.';
       showRuns();
+      feel.hidden = route() === 'worker' && typeof Worker === 'undefined';
     }
     form.addEventListener('change', prepare);
     form.addEventListener('submit', event => {
       event.preventDefault();
-      const selected = form.querySelector<HTMLInputElement>('input:checked')!.value;
-      const run = runs.find(run => run.arrival === Number(arrivalSelect.value) && run.id === selected)!;
-      tried.add(run);
-      started.textContent = run.start + ' ms';
-      outcome.textContent = `S waited ${run.wait} ms. ${run.note} Rows applied at ${run.rowsReady} ms.`;
-      showRuns();
+      cancelAnimationFrame(frame);
+      const run = runs.find(run => run.arrival === Number(arrivalSelect.value) && run.id === route())!;
+      const finish = () => {
+        tried.add(run);
+        outcome.textContent = `S waited ${run.wait} ms. Rows applied at ${run.rowsReady} ms. ${run.note}`;
+        showRuns();
+      };
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        showCrossing(1, true);
+        finish();
+        return;
+      }
+      const start = performance.now();
+      const wait = run.wait * 11;
+      const cross = 340;
+      const end = Math.max(wait + cross, (run.rowsReady - run.arrival) * 11);
+      outcome.textContent = 'S is at the crossing. Animation slowed for this model.';
+      function animate(now: number) {
+        const elapsed = Math.max(0, now - start);
+        showCrossing(part(elapsed, wait, wait + cross), elapsed >= wait);
+        if (elapsed < end) frame = requestAnimationFrame(animate);
+        else finish();
+      }
+      frame = requestAnimationFrame(animate);
     });
+
+    block.addEventListener('click', async () => {
+      if (feeling) return;
+      const selected = route();
+      feeling = true;
+      block.disabled = true;
+      field.focus();
+      feelStatus.textContent = 'Running…';
+      try {
+        // Let focus and the running message appear before taking the main thread.
+        await new Promise<void>(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+        if (selected === 'worker') {
+          await runWorker();
+          feelStatus.textContent = 'Finished on a dedicated module worker.';
+        } else if (selected === 'task') {
+          busyFor(80);
+          feelStatus.textContent = 'Finished in one main-thread task.';
+        } else {
+          for (let i = 0; i < 8; i++) {
+            if (i > 0) await (selected === 'yield' ? laterTask() : Promise.resolve());
+            busyFor(10);
+          }
+          feelStatus.textContent = selected === 'yield'
+            ? 'Finished in separate tasks using setTimeout(0).'
+            : 'Finished through one microtask checkpoint.';
+        }
+      } catch {
+        feelStatus.textContent = 'This browser could not start the worker demo.';
+      } finally {
+        feeling = false;
+        block.disabled = false;
+      }
+    });
+
+    function runWorker() {
+      return new Promise<void>((resolve, reject) => {
+        const worker = new Worker(new URL('./thread.worker.ts', import.meta.url), { type: 'module' });
+        const timeout = setTimeout(() => {
+          worker.terminate();
+          reject();
+        }, 3000);
+        function stop() {
+          clearTimeout(timeout);
+          worker.terminate();
+        }
+        worker.onmessage = () => { stop(); resolve(); };
+        worker.onerror = event => { event.preventDefault(); stop(); reject(); };
+        worker.postMessage(null);
+      });
+    }
+
     prepare();
     form.hidden = false;
   }
 </script>
 
 <style>
-  .thread-game { width: min(100% - 2 * var(--gutter), 48rem); margin: 2rem auto; padding-block: 1.35rem; border-block: 1px solid var(--line); }
+  .thread-game { width: min(100% - 2 * var(--gutter), 64rem); margin: 2rem auto; padding-block: 1.35rem; border-block: 1px solid var(--line); }
   h3 { margin: 0; font: 650 clamp(1.65rem, 3.2vw, 2.8rem)/1.06 var(--font-display); letter-spacing: -.04em; }
   header p, details p, .outcome { color: var(--ink-2); line-height: 1.5; }
-  header p { margin: .65rem 0 0; }
+  header p { margin:.65rem 0 0; }
+  .game-bench { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); gap:clamp(1.3rem,3vw,2.5rem); align-items:start; margin-top:.7rem; }
+  .game-results { min-width:0; padding:.75rem 1rem; border:1px solid var(--line); border-radius:.45rem; background:var(--sheet); }
+  @media(max-width:49rem) {
+    .game-bench { grid-template-columns:minmax(0,1fr); gap:.55rem; }
+    .game-results { padding:.5rem .75rem; }
+  }
   form { margin: 1.25rem 0; }
   fieldset { padding: 0; margin: 0; border: 0; }
-  legend, .dispatch label, caption, .transit small { color: var(--ink-2); font: 550 .84rem/1.35 var(--font-code); }
+  legend, .dispatch label, caption { color: var(--ink-2); font: 550 .9rem/1.35 var(--font-display); }
   .choices { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .45rem; }
   .choices label { display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; padding: .35rem .65rem; border: 1px solid var(--line); border-radius: .3rem; font-size: .97rem; }
   .choices input { accent-color: var(--read); }
   .choices label:has(input:checked) { border-color: var(--read); color: var(--read); }
   .dispatch { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; }
   .dispatch select { min-height: 2.75rem; margin-left: .45rem; padding-inline: .45rem; font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink-3); }
-  .transit { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; padding: 1rem clamp(.7rem, 3vw, 1.5rem); border-block: 2px dashed var(--line); background: var(--sheet); }
-  .transit strong { display: block; color: var(--ink); font: 660 clamp(1.65rem, 3vw, 2.7rem)/1.2 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-  .transit i { flex: 1; position: relative; min-width: 1.5rem; height: 2px; background: var(--live); }
-  .transit i::after { content: ''; position: absolute; right: 0; top: -.18rem; width: .5rem; height: .5rem; border: solid var(--live); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+  .model svg { max-height:12rem; }
+  .model-key { position:absolute; bottom:.5rem; right:.65rem; display:flex; gap:.25rem; }
+  .model-key span { padding:.35rem .75rem; border-radius:.2rem; background:#20362c; color:#ffda92; font:650 .8rem/1 var(--font-display); }
+  .model-key span:last-child { color:#ffc1ad; }
+  [data-crossing="clear"] .model-key span:last-child { color:#c0ecc8; }
+  .arm { transform-origin:1px -59px; fill:#ef9b89; transition:transform .2s ease-out; }
+  [data-crossing="clear"] .arm { transform:rotate(40deg); fill:#9bdaad; }
+  [data-style="worker"] .consist { transform:translate(78px,48px) scaleX(.88); }
+  .carriage:last-child .coupling, .carriage:last-child .chain, .chain { display:none; }
+  :is([data-style="task"],[data-style="micro"],[data-style="worker"]) .carriage:not(:last-child) .coupling { display:block; }
+  [data-style="micro"] .carriage:not(:last-child) .chain { display:block; paint-order:stroke; stroke:#342b20; stroke-width:4px; }
+  :is([data-style="yield"],[data-style="micro"]) .chassis, [data-style="yield"] .coupling { display:none; }
+  .feel-controls input { max-width:9rem; min-height:2.75rem; color:var(--ink); background:var(--sheet); border:1px solid var(--ink-3); padding:.3rem .6rem; font:inherit; }
+  [data-feel-status]:empty { display:none; }
+  @media(max-width:40rem) { .model { padding-bottom:2rem; } }
+  @media(prefers-reduced-motion:reduce) { .arm { transition:none; } }
   .outcome { margin: .65rem 0 1.2rem; }
   table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   caption { text-align: left; margin-bottom: .5rem; }

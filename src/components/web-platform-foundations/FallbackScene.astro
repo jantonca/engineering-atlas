@@ -1,115 +1,89 @@
 ---
 import DecisionScene from '../lesson/DecisionScene.astro';
+import Kiosk from './Kiosk.astro';
 import { central } from './departures';
+import './railway.css';
 
 const captions = [
-  'A rider searches for trains to Central. The native GET form puts the destination in the URL. The browser can send it with JavaScript switched off.',
-  'The server returns HTML with the departure times and platform directions. The rider can read the next train even when the enhancements are unavailable.',
-  'Where supported, the directions can open in a native popover. A container query rearranges the same departures when the board has room. Neither feature changes the search.',
+  'Both kiosks submit a native GET form. The destination goes in the URL, so search works with JavaScript switched off.',
+  'The server returns HTML. Both kiosks show the same times and inline directions.',
+  'The modern kiosk adds a native popover and two columns when its screen has room. The oldest kiosk keeps its single column and inline directions.',
 ];
-const departures = [central, { time: '08:57', platform: '4' }];
-const directions = 'Use the east stairs for platforms 2 and 4.';
+const signals = [
+  { id: 'get-left', path: 'M78 37Q110 7 203 12', from: 0, to: .26 },
+  { id: 'get-right', path: 'M354 37Q322 7 229 12', from: 0, to: .26 },
+  { id: 'html-left', path: 'M203 12Q110 7 78 37', from: 1/3, to: .59 },
+  { id: 'html-right', path: 'M229 12Q322 7 354 37', from: 1/3, to: .59 },
+];
+const features = ['Popover','Container queries',':has()','Anchor positioning','Cascade layers'];
 ---
-<DecisionScene title="Can the rider still find a train?" captions={captions}>
-  <div class="journey">
-    <div class="exchange">
-      <div class="client">
-        <svg viewBox="0 0 52 38" aria-hidden="true"><rect x="3" y="3" width="46" height="32" rx="3"/><path d="M3 11h46M9 7h2m3 0h2m-3 11h23m-23 6h15"/></svg>
-        <b>Search form</b>
-      </div>
-      <div class="messages">
-        <span class="request" data-beat="0">GET <b>?destination={central.destination}</b></span>
-        <svg viewBox="0 0 280 42" preserveAspectRatio="none" aria-hidden="true">
-          <path class="out" d="M2 9H277m-6-5 6 5-6 5"/>
-          <path class="back" d="M278 31H3m6-5-6 5 6 5"/>
-        </svg>
-        <i class="request-token" aria-hidden="true"></i><i class="reply-token" aria-hidden="true"></i>
-        <span class="reply" data-beat="1">HTML timetable</span>
-      </div>
-      <div class="server">
-        <svg viewBox="0 0 52 38" aria-hidden="true"><path d="m3 10 15-7 31 7-16 7zM3 10v17l30 8 16-8V10M33 17v18M4 19l29 8 15-7m-38-5 7 2m-7 6 7 2"/></svg>
-        <b>Timetable server</b>
-      </div>
+<DecisionScene title="Can the rider still find a train?" {captions} phases={[0, 1/3, .59, 2/3]}>
+  <div class="support-stage">
+  <div class="railway-drawing journey">
+    <div class="exchange" aria-hidden="true">
+      <svg viewBox="0 0 432 44">
+        <defs>{signals.map(signal => <path id={signal.id} d={signal.path}/> )}</defs>
+        <path d="M78 37Q110 7 203 12M354 37Q322 7 229 12" stroke="#82988a" stroke-width="2" stroke-dasharray="3 4" fill="none"/>
+        <path d="M206 15l9-7 15 4-9 8Z" fill="#637e70" stroke="#263f34"/>
+        <path d="M206 15v14l15 6 9-7V12l-9 8Z" fill="#314a40" stroke="#82988a"/>
+        <path d="M209 23l9 3m-9 1 9 3" stroke="#ffda92"/>
+        {signals.map((signal, i) => <g class="network-token" data-beat={i < 2 ? 0 : 1}>
+          <g visibility="hidden" data-marker={`#${signal.id}`} data-from={signal.from} data-to={signal.to}>
+            <rect x="-8" y="-5" width="16" height="10" rx="2" fill={i < 2 ? '#f2cc86' : '#c0e2c9'} stroke="#2d4539"/>
+            <path d="m-5-2 5 4 5-4" stroke="#41584b" stroke-width="1.2" fill="none"/>
+          </g>
+        </g>)}
+      </svg>
+      <div class="network-label"><code class="get">GET ?destination={central.destination}</code><span class="html">HTML timetable</span></div>
     </div>
-
-    <div class="board">
-      <header>
-        <svg class="train" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M12 10q8-4 16 0v14q0 4-3 4H15q-3 0-3-4zm0 9h16M20 10v9m-5 4h2m6 0h2m-10 5-3 5m14-5 3 5m-15-2h12"/></svg>
-        <div><small>Departures to</small><b>{central.destination}</b></div>
-      </header>
-      <ol class="departures">
-        {departures.map(train => <li>
-          <time>{train.time}</time><b>Platform {train.platform}</b>
-        </li>)}
-      </ol>
-      <div class="directions">
-        <span class="inline-detail">{directions}</span>
-        <button class="more" data-beat="2" type="button" popovertarget="central-directions">Platform directions</button>
-        <div class="popup" id="central-directions" aria-labelledby="central-directions-title" popover>
-          <b id="central-directions-title">Find your platform</b><p>{directions}</p>
-          <button type="button" popovertarget="central-directions" popovertargetaction="hide">Close directions</button>
-        </div>
-      </div>
+    <div class="kiosks">
+      <Kiosk />
+      <Kiosk modern />
     </div>
+  </div>
+  <aside class="capabilities" data-browser-features hidden aria-label="Your browser">
+    <strong>Your browser</strong>
+    <ul>{features.map(name => <li><span class="result" aria-hidden="true"></span>{name}<span class="sr-only"></span></li>)}</ul>
+    <small>Feature detection on this device and browser. A ✓ checks one feature at a time.</small>
+  </aside>
   </div>
 </DecisionScene>
 
+<script>
+  const strip = document.querySelector<HTMLElement>('[data-browser-features]')!;
+  const supports = (css: string) => typeof CSS !== 'undefined' && CSS.supports?.(css) === true;
+  const results = [
+    HTMLElement.prototype.hasOwnProperty('popover'),
+    supports('container-type: inline-size'),
+    supports('selector(:has(a))'),
+    supports('anchor-name: --a'),
+    'CSSLayerBlockRule' in window,
+  ];
+  strip.querySelectorAll('li').forEach((chip, i) => {
+    chip.dataset.supported = String(results[i]);
+    chip.querySelector('.result')!.textContent = results[i] ? '✓' : '✕';
+    chip.querySelector('.sr-only')!.textContent = results[i] ? ' supported' : ' unavailable';
+  });
+  strip.hidden = false;
+</script>
+
 <style>
-  .journey { --search: 1; --response: 1; --widen: 1; display: grid; gap: .75rem; justify-items: center; }
-  .exchange { width: min(100%, 41rem); display: grid; grid-template-columns: 1fr 2.6fr 1fr; align-items: center; gap: .4rem; }
-  .client, .server { display: grid; justify-items: center; gap: .15rem; text-align: center; }
-  .client svg, .server svg { width: clamp(2.35rem, 5vw, 3.2rem); height: auto; stroke: currentColor; stroke-width: 1.7; fill: var(--sheet); stroke-linejoin: round; }
-  .client svg { color: var(--read); }
-  .server svg { color: var(--live); }
-  .exchange b { font: 600 clamp(.75rem, 1.2vw, .9rem)/1.1 var(--font-display); }
-  .messages { position: relative; display: grid; text-align: center; font: 500 clamp(.65rem, 1.1vw, .85rem)/1.2 var(--font-code); }
-  .messages svg { width: 100%; height: 1.85rem; fill: none; stroke-width: 1.5; }
-  .request b { font: inherit; }
-  .request { color: var(--read); }
-  .reply { color: var(--live); }
-  .out { stroke: var(--read); }
-  .back { stroke: var(--live); }
-  .messages i { position: absolute; width: .7rem; height: .7rem; pointer-events: none; }
-  .request-token { left: calc(var(--search) * 96%); top: calc(1.2em + .08rem); background: var(--read); border-radius: 50%; }
-  .reply-token { right: calc(var(--response) * 96%); bottom: calc(1.2em + .11rem); background: var(--live); rotate: 45deg; }
-
-  .board { container: central-board / inline-size; width: min(calc(86% + var(--widen) * 14%), calc(23rem + var(--widen) * 18rem)); border: 1px solid var(--ink-3); border-top: 4px solid var(--write); background: var(--sheet); box-shadow: .35rem .35rem 0 var(--line); }
-  header { display: flex; align-items: center; gap: .65rem; padding: .6rem .85rem; background: var(--raised); border-bottom: 1px solid var(--line); }
-  header div { display: grid; }
-  .train { width: clamp(2.15rem, 4vw, 2.7rem); fill: var(--write); }
-  .train path { fill: none; stroke: var(--paper); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-  header small { color: var(--ink-2); font: 550 .75rem/1.15 var(--font-code); }
-  header b { color: var(--ink); font: 670 clamp(1.45rem, 2.9vw, 2rem)/1.05 var(--font-display); letter-spacing: -.04em; }
-  .departures { display: grid; list-style: none; margin: 0; padding: 0 .85rem; }
-  li { display: flex; align-items: baseline; gap: .75rem; padding-block: .55rem; border-bottom: 1px solid var(--line); }
-  li time { color: var(--write); font: 620 clamp(1.4rem, 3.2vw, 2.45rem)/1 var(--font-code); letter-spacing: -.07em; }
-  li b { color: var(--ink); font: 650 clamp(.92rem, 1.6vw, 1.2rem)/1.05 var(--font-display); }
-  .directions { min-height: 2.75rem; display: grid; align-content: center; padding-inline: .85rem; font-size: .875rem; line-height: 1.25; }
-  .more, .popup { display: none; }
-  button { justify-self: start; min-height: 44px; border: 0; padding: .4rem 0; background: none; color: var(--read); cursor: pointer; text-decoration: underline; font: 600 .9rem/1.15 var(--font-body); }
-  button:focus-visible { outline: 2px solid var(--read); outline-offset: 2px; }
-
-  @container central-board (min-width: 27rem) {
-    .departures { grid-template-columns: 1fr 1fr; gap: 1rem; }
-    li { align-items: center; padding-block: .9rem; }
-  }
-  @supports selector(:popover-open) {
-    .more, .popup:popover-open { display: block; }
-    .inline-detail { display: none; }
-    .popup { position: fixed; inset: 0; width: min(20rem, calc(100% - 3rem)); height: fit-content; margin: auto; padding: 1rem 1.3rem .6rem; border: 1px solid var(--ink-3); border-top: 4px solid var(--write); background: var(--sheet); color: var(--ink); box-shadow: 0 .5rem 3rem #0003; }
-    .popup::backdrop { background: #0004; }
-    .popup b { font: 650 1.35rem/1.15 var(--font-display); }
-    .popup p { margin: .5rem 0 .25rem; }
-    :global(.decision-scene.playing) .journey:has([data-beat="2"].pending) .inline-detail { display: inline; }
-    :global(.decision-scene.playing) .journey:has([data-beat="2"].pending):not(:has(.popup:popover-open)) .more { display: none; }
-  }
-  :global(.decision-scene.playing) .journey {
-    --p: var(--progress, 0);
-    --search: clamp(0, var(--p) * 5, 1);
-    --response: clamp(0, (var(--p) - .3333) * 4.5, 1);
-    --widen: clamp(0, (var(--p) - .67) * 3.25, 1);
-  }
-  :global(.decision-scene.playing) .inline-detail { opacity: var(--response); }
-  :global(.decision-scene.playing) .departures { clip-path: inset(0 calc((1 - var(--response)) * 100%) 0 0); }
-  :global(.decision-scene.playing) .reply-token { opacity: var(--response); }
+  .journey { padding:.45rem clamp(.35rem,2vw,1.25rem) .7rem; }
+  .kiosks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.15rem,2vw,1.5rem); width:min(100%,36rem); margin:auto; }
+  .exchange { width:min(100%,31rem); position:relative; margin:auto; }
+  .exchange svg { display:block; width:100%; height:clamp(2rem,5.5vw,2.9rem); }
+  .network-label { position:absolute; left:50%; bottom:0; transform:translateX(-50%); color:#ffda92; background:#23382e; padding:.24rem .75rem; border-radius:.2rem; white-space:nowrap; font:650 .79rem/1.15 var(--font-display); }
+  .network-label code { font-size:.73rem; padding:0; background:none; color:inherit; }
+  .get, .network-token { display:none; }
+  :global(.playing[data-step="0"]) .get, .network-token.current { display:inline; }
+  :global(.playing[data-step="0"]) .html { display:none; }
+  .capabilities { margin:0; display:flex; align-items:baseline; flex-wrap:wrap; gap:.32rem .6rem; padding-top:.65rem; }
+  .capabilities[hidden] { display:none; }
+  .capabilities strong { font:660 .94rem/1.1 var(--font-display); }
+  .capabilities ul { display:flex; flex-wrap:wrap; gap:.23rem .35rem; list-style:none; padding:0; margin:0; }
+  .capabilities li { padding:.25rem .75rem; border:1px solid var(--line); border-radius:2rem; background:var(--sheet); font-size:.78rem; }
+  .capabilities small { color:var(--ink-2); font-size:.75rem; }
+  .result { color:var(--bad); margin-right:.35rem; font-weight:750; }
+  [data-supported="true"] .result { color:var(--good); }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 </style>
