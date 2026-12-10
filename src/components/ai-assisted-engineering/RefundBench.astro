@@ -6,7 +6,6 @@ const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'U
 const tests = [60, 499, 500, 501, 1000, 6000, null].map(amount => ({
   amount,
   label: amount === null ? 'Snapshot: expect whatever the patch returns' : dollars.format(amount),
-  kept: amount === 499 || amount === 1000,
 }));
 const correct = { id: 'Correct', threshold: 500, inclusive: false };
 const patches = [
@@ -26,20 +25,19 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
   </div>
 
   <div class="play-controls" hidden>
-    <p class="pick-label" id="pick-label">Keep up to {limit} tests. <strong data-count>{tests.filter(test => test.kept).length} of {limit} kept</strong></p>
+    <p class="pick-label" id="pick-label">Keep up to {limit} tests. <strong data-count>0 of {limit} kept</strong></p>
     <div class="choices" role="group" aria-labelledby="pick-label">
       {tests.map((test, i) => (
-        <button class:list={['test-chip', { snapshot: test.amount === null }]} type="button" data-test={i} aria-pressed={test.kept}>
-          <span class="tick" aria-hidden="true"></span>{test.label}
+        <button class:list={['test-chip', { snapshot: test.amount === null }]} type="button" data-test={i} aria-pressed="false">
+          <svg class="tick" viewBox="0 0 14 14" aria-hidden="true">
+            <rect x="1" y="1" width="12" height="12" rx="2" />
+            <path d="m3.6 7.1 2.2 2.2 4.6-4.6" />
+          </svg>{test.label}
         </button>
       ))}
     </div>
-    <div class="traps" aria-live="polite">
-      <p data-trap="6000" hidden>$6,000 catches nothing because every version asks for approval there.</p>
-      <p data-trap="snapshot" hidden>The snapshot catches nothing because it copies the patch it is meant to check.</p>
-    </div>
     <div class="sx-bar">
-      <button type="button" class="sx-btn" data-run>Run suite</button>
+      <button type="button" class="sx-btn" data-run disabled>Run suite</button>
       <button type="button" class="sx-btn" data-change hidden>Change tests</button>
       <strong class="score" role="status" aria-atomic="true"></strong>
     </div>
@@ -50,7 +48,7 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
       <li class:list={['patch-card', { correct: i === 0 }]} data-patch={patch.id}>
         <strong>{patch.id}</strong>
         {i !== 0 && <span class="face-down">Face down</span>}
-        <code>{rule(patch)}</code>
+        <code data-answer={i !== 0 ? '' : undefined}>{rule(patch)}</code>
         <span class="stamp" hidden></span>
       </li>
     ))}
@@ -77,6 +75,10 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
         ))}
       </tbody>
     </table>
+    <div class="traps">
+      <p data-trap="6000" hidden>$6,000 catches nothing because every version asks for approval there.</p>
+      <p data-trap="snapshot" hidden>The snapshot catches nothing because it copies the patch it is meant to check.</p>
+    </div>
     <ul class="survivors" aria-label="Why patches survived" hidden></ul>
   </div>
 </section>
@@ -94,12 +96,13 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
     const change = bench.querySelector<HTMLButtonElement>('[data-change]')!;
     const survivors = bench.querySelector<HTMLElement>('.survivors')!;
     const cards = [...bench.querySelectorAll<HTMLElement>('[data-patch]')];
+    const answers = bench.querySelectorAll<HTMLElement>('[data-answer]');
     const rows = [...bench.querySelectorAll<HTMLTableRowElement>('[data-case]')].map(row => ({
       row, label: row.dataset.label!,
       caught: [...row.cells].slice(1).map(cell => cell.dataset.caught === 'true'),
     }));
     const limit = Number(bench.dataset.limit);
-    const kept = new Set(buttons.filter(button => button.getAttribute('aria-pressed') === 'true').map(button => Number(button.dataset.test)));
+    const kept = new Set<number>();
     const alternatives = new Intl.ListFormat('en', { type: 'disjunction' });
 
     function updateChoices() {
@@ -109,8 +112,13 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
         button.setAttribute('aria-pressed', String(kept.has(i)));
         button.setAttribute('aria-disabled', String(bench.dataset.state === 'result' || (!kept.has(i) && kept.size === limit)));
       });
-      const amounts = [...kept].map(i => rows[i].row.dataset.amount);
-      for (const note of trapNotes) note.hidden = !amounts.includes(note.dataset.trap);
+    }
+
+    function pickTests() {
+      bench.dataset.state = 'picking';
+      for (const answer of answers) answer.hidden = true;
+      for (const note of trapNotes) note.hidden = true;
+      updateChoices();
     }
 
     buttons.forEach((button, i) => {
@@ -149,6 +157,10 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
       });
       survivors.replaceChildren(...explanations);
       survivors.hidden = !explanations.length;
+      for (const answer of answers) answer.hidden = false;
+      for (const note of trapNotes) {
+        note.hidden = !selected.some(({ row }) => row.dataset.amount === note.dataset.trap);
+      }
       bench.dataset.state = 'result';
       change.hidden = false;
       change.focus();
@@ -158,16 +170,14 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
     });
 
     change.addEventListener('click', () => {
-      bench.dataset.state = 'picking';
+      pickTests();
       score.textContent = '';
       run.hidden = false;
-      updateChoices();
       (buttons.find((_, i) => kept.has(i)) ?? buttons[0]).focus();
       change.hidden = true;
     });
 
-    bench.dataset.state = 'picking';
-    updateChoices();
+    pickTests();
     controls.hidden = false;
   }
 </script>
@@ -205,9 +215,10 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
     text-align: left;
     font: 550 .82rem/1.2 var(--font-code);
   }
-  .tick { display: grid; place-items: center; width: .85rem; height: .85rem; border: 1px solid currentColor; border-radius: .15rem; flex: none; }
+  .tick { width: .85rem; height: .85rem; flex: none; fill: none; stroke: currentColor; }
+  .tick path { visibility: hidden; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
   .test-chip[aria-pressed="true"] { border-color: var(--read); color: var(--read); background: color-mix(in srgb, var(--read) 10%, var(--sheet)); }
-  .test-chip[aria-pressed="true"] .tick::before { content: '✓'; }
+  .test-chip[aria-pressed="true"] .tick path { visibility: visible; }
   .test-chip[aria-disabled="true"] { cursor: default; }
   .test-chip[aria-disabled="true"][aria-pressed="false"] { border-color: var(--line); color: var(--ink-3); }
   .snapshot { border-style: dashed; }
@@ -238,7 +249,7 @@ const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive
     border-top-color: var(--ink-3);
     background: repeating-linear-gradient(-45deg, var(--sheet) 0 6px, var(--raised) 6px 8px);
   }
-  [data-state="picking"] .patch-card:not(.correct) :is(code, .stamp), [data-state="picking"] .stamp,
+  [data-state="picking"] .stamp,
   [data-state="picking"] .matrix, [data-state="result"] .full-grid { display: none; }
   [data-state="picking"] .face-down, [data-state="result"] .kept-grid { display: inline; }
   @keyframes reveal-patch { from { transform: perspective(40rem) rotateY(55deg); } }

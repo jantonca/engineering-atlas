@@ -1,0 +1,98 @@
+---
+interface Props { name: string; index: number }
+const { name, index } = Astro.props;
+const icons = [
+  'M4 10a8 8 0 1 1 1 8M4 4v6h6',
+  'M7 7a5 5 0 1 1 8 4c-2 1-3 2-3 4m0 4v.1',
+  'M15 15l6 6M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z',
+  'M3 4h18v12h-9l-5 4v-4H3Zm5 5h8m-8 3h5',
+  'M3 19h18v3H3Zm2-2v-3h4l1-3V5a2 2 0 0 1 4 0v6l1 3h4v3Zm12-9 2 2 4-5',
+];
+---
+<li class="station" style={`--tip:${index % 2 ? 9 : -11}deg`}>
+  <div class="support">
+    <svg class="pillar" viewBox="0 0 100 88" preserveAspectRatio="none" aria-hidden="true">
+      {Array.from({ length: 4 }, (_, course) => (
+        <g class="course" style={`--course:${course}`}>
+          <path d={`M20 ${course * 20}h59v21H20l-7-4v-14Z`} fill="var(--stone-side)" stroke="var(--stone-edge)"/>
+          <path d={`M20 ${course * 20}h48v20H20Z`} fill="var(--course-face)" stroke="var(--stone-edge)"/>
+          <path d={`M23 ${course * 20 + 3}h39m-${course % 2 ? 23 : 9} 1v14`} stroke="var(--stone-joint)" fill="none"/>
+          <path d={`M52 ${course * 20 + 10}l5 1-1 2m-27 2 7-1`} stroke="var(--stone-edge)" fill="none" opacity=".5"/>
+        </g>
+      ))}
+      <path class="course" style="--course:4" d="M13 76h68l7 6v5H9v-5Z" fill="var(--stone-side)" stroke="var(--stone-edge)"/>
+    </svg>
+    {index > 0 && (
+      <svg class="scaffolding" viewBox="0 0 100 88" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M5 8h92v7H5Z" fill="var(--scaffold-shade)" stroke="currentColor"/>
+        <path d="M1 1h98l-3 7H5Z" fill="var(--scaffold-light)" stroke="currentColor"/>
+        <path d="M14 83h13m47 0h13M20 12v70m60-70v70M18 43h65M22 13l57 68m0-68L22 80" fill="none" stroke="var(--scaffold-shade)" stroke-width="4" stroke-linecap="round"/>
+        <path d="M22 14l57 66m0-66L22 80M21 13v67m58-67v67M16 43h69M15 82h11m48 0h12" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"/>
+        <circle cx="50" cy="47" r="3" fill="var(--scaffold-shade)" stroke="currentColor"/>
+        <path d="M8 4h34m15 0h25" stroke="var(--scaffold-edge)" stroke-width="1.3"/>
+      </svg>
+    )}
+    {index > 0 && (
+      <svg class="dust" viewBox="0 0 110 40" aria-hidden="true">
+        <path d="M8 32q-7-8 8-10-3-8 12-8 1-10 14-7 7-9 19 3 15-5 17 6 19-4 20 5 12 1 8 10-17 7-42 4-30 7-56-3Z" fill="var(--stone-side)" opacity=".7"/>
+        <path d="m20 15-6-4m23-4-3-5m43 5 5-4m14 14 8-3" stroke="var(--stone-etch)" fill="none" stroke-width="2"/>
+        <path d="m21 31 7-1m29 4 10-1m-38-11 4-3m42 7 6-2" stroke="var(--stone-etch)" fill="none" opacity=".75"/>
+      </svg>
+    )}
+  </div>
+  <div class="station-block">
+    <svg class="masonry" viewBox="0 0 150 96" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M2 21 17 5l120-2 11 14-3 65-14 12L4 92Z" fill="var(--stone-side)" stroke="var(--stone-edge)" stroke-width="1.4"/>
+      <path d="M2 21 17 5l120-2 11 14-17 11Z" fill="var(--stone-top)" stroke="var(--stone-edge)" stroke-width="1.65"/>
+      <path d="M2 21l129 7v66L4 92Z" fill="var(--stone-face)" stroke="var(--stone-edge)" stroke-width="1.65"/>
+      <path d="M2 21l129 7v66L4 92Z" fill="url(#stone-grain)" />
+      <path d="m8 19 12-11 115-2M7 27l118 6M135 32l10-11" stroke="var(--stone-shine)" fill="none" stroke-width="1.4"/>
+      <path d="m5 75 6 4 2 7m105 4 3-7 9-4M23 16l10-4 8 1m74 3 14-3m7 54 10-10" fill="none" stroke="var(--stone-etch)" opacity=".75"/>
+    </svg>
+    <div class="station-label">
+      <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d={icons[index]} /></svg>
+      <span>{name}</span>
+    </div>
+    {index === 3 && <b class="recall" aria-label="Recall passed">✓</b>}
+    {index === 2 && <b class="stuck">✕ stuck here</b>}
+  </div>
+</li>
+
+<style>
+  .station { position: relative; min-width: 0; --drop: 0; --build: 1; }
+  .station-block { position: relative; display: grid; min-height: 6rem; z-index: 2; transform-origin: 48% 78%; }
+  .masonry { position: absolute; inset: 0; height: 100%; width: 100%; z-index: -1; }
+  .station-label {
+    min-height: 100%; box-sizing: border-box; display: grid; justify-items: center; align-content: center;
+    text-align: center; gap: .28rem; padding: 1.7rem calc(.75rem + 10%) .75rem .75rem;
+    color: var(--stone-ink); font: 720 clamp(.84rem, 1.65vw, 1.16rem)/1.04 var(--font-display);
+  }
+  .icon { width: 1.42rem; height: 1.42rem; fill: none; stroke: var(--station-accent); stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .support { position: absolute; inset: calc(100% - .16rem) 0 auto; height: var(--support-height); }
+  .support svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pillar { --course-face: var(--stone-face); }
+  .pillar .course:nth-child(odd) { --course-face: var(--stone-course); }
+  .course { --growth: clamp(0, var(--build) * 2 - (4 - var(--course)) * .24, 1); transform: translateY(calc(12px * (1 - var(--growth)))) scaleY(calc(.8 + .2 * var(--growth))); transform-box: fill-box; transform-origin: bottom; opacity: var(--growth); }
+  .scaffolding, .dust { visibility: hidden; }
+  .scaffolding { color: var(--private); transform-origin: 55% 100%; }
+  .support .dust { height: 2.1rem; top: 45%; opacity: var(--dust); transform: translateY(calc(-8px * var(--dust))) scale(calc(.72 + .28 * var(--dust))); }
+  .recall, .stuck { visibility: hidden; position: absolute; z-index: 3; top: calc(100% - .25rem); left: 46%; translate: -50% 0; width: max-content; border: 1px solid currentColor; background: var(--sheet); padding: .26rem .44rem; font: 720 .83rem/1 var(--font-display); rotate: -5deg; }
+  .recall { color: var(--good); }
+  .stuck { color: var(--bad); }
+  :global(.playing) .station:not(:first-child) { --drop: var(--fall); --build: var(--rise); }
+  :global(.playing) .station-block { transform: translate3d(0, calc(var(--drop) * var(--fall-height)), 0) rotate(calc(var(--tip) * var(--drop))); }
+  :global(.playing) .scaffolding { visibility: visible; transform: translate3d(calc(32px * var(--fold)), calc(9px * var(--fold)), 0) skewX(calc(-19deg * var(--fold))) scale(calc(1 - .63 * var(--fold)), calc(1 - .93 * var(--fold))); opacity: calc(1 - var(--fold)); }
+  :global(.playing[data-step="2"]) .dust { visibility: visible; }
+  :global(.playing[data-step="1"]) .recall,
+  :global(.playing[data-step="2"]) .stuck { visibility: visible; opacity: clamp(0, (var(--progress) - .566) / .034, 1); }
+  @media (max-width: 43rem) {
+    .station { grid-column: span 2; }
+    .station:nth-child(1) { grid-column: 2 / span 2; }
+    .station:nth-child(3) { grid-column: 1 / span 2; }
+    .station-block { min-height: 5rem; }
+    .station-label { padding: 1.3rem calc(.75rem + 12.5%) .75rem .75rem; font-size: .84rem; }
+    .station:first-child .station-label { font-size: .8rem; letter-spacing: -.015em; }
+    .icon { width: 1.2rem; height: 1.2rem; }
+    .stuck { font-size: .74rem; }
+  }
+</style>
