@@ -1,0 +1,114 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+import CardFace from './CardFace.astro';
+import CardRack from './CardRack.astro';
+
+const captions = [
+  'Both desks open incident #42. Its note reads “API errors”. The owner is unassigned at v18.',
+  'A inserts “Regional” at the start. B adds “in EU” at the end. A collaborative text editor can keep both inserts in either delivery order.',
+  'Both desks also request ownership with v18. B reaches the service first. It checks the owner and version, then commits Team B at v19 in one atomic write.',
+  'A reaches the same latch with v18. The version check fails. The note keeps both edits and the incident has one owner.',
+];
+---
+<DecisionScene title="Two edits fit. Only one claim fits." captions={captions}>
+  <div class="dispatch-board edits-board">
+    <div class="clipboard">
+      <svg class="clip" viewBox="0 0 130 39" aria-hidden="true">
+        <path d="M4 14h39l8-9h31l9 9h33v20H4Z" fill="var(--brass-side)" stroke="#5a3a35" stroke-width="2"/>
+        <path d="M7 11h37l8-8h28l9 8h33v16H7Z" fill="var(--brass)"/>
+        <path d="M12 14h107M11 25h106" fill="none" stroke="var(--brass-edge)" stroke-width="2.5"/>
+        <circle cx="66" cy="9" r="3.5" fill="#4c302d"/>
+      </svg>
+      <div class="log-sheet dispatch-paper">
+        <h4>Incident log · 42</h4>
+        <div class="sentence">
+          <span class="insert first" data-beat="1"><small>A’s insert</small>Regional</span>
+          <span>API errors</span>
+          <span class="insert last" data-beat="1"><small>B’s insert</small>in EU</span>
+        </div>
+      </div>
+    </div>
+    <div class="filing">
+      <div class="interlock">
+        <svg viewBox="0 0 620 164" aria-hidden="true">
+          <path d="M6 105 112 63h428l73 36-54 55H38Z" fill="#53373a" opacity=".16"/>
+          <path d="M62 54c90-18 177 14 251 28m-193 27c130-18 238 15 376-42" stroke="var(--board-seam)" stroke-dasharray="3 6" stroke-width="2" fill="none" opacity=".8"/>
+          <g transform="translate(341 5) scale(.92)">
+            <CardRack>
+              <g class="filed" transform="translate(135 46) scale(.74)"><CardFace /><text x="12" y="33">42</text><text class="revision" x="68" y="37">v19</text></g>
+            </CardRack>
+            <text class="slot" x="50" y="129">A</text><text class="slot" x="160" y="129">B</text>
+          </g>
+          <path id="file-b-path" d="M124 111C240 106 333 122 440 88Q490 72 502 72" fill="none"/>
+          <path id="file-a-path" d="M64 56C162 37 252 73 322 79" fill="none"/>
+        </svg>
+        <div class="dispatch-motion" aria-hidden="true">
+          <div class="dispatch-mover attempt team-a" data-motion-path="#file-a-path" data-from=".75" data-to=".86">
+            <svg viewBox="0 0 118 76"><CardFace color="red"/><text x="12" y="33">A</text><text x="67" y="38">v18</text></svg>
+          </div>
+          <div class="dispatch-mover attempt team-b" data-motion-path="#file-b-path" data-from=".5" data-to=".68">
+            <svg viewBox="0 0 118 76"><CardFace/><text x="12" y="33">B</text><text x="67" y="38">v18</text></svg>
+          </div>
+        </div>
+      </div>
+      <div class="filing-label">
+        <h4>Assignment interlock</h4>
+        <div class="dispatch-overlap">
+          <span data-beat="0">Unassigned · <code>v18</code></span>
+          <span data-beat="1">Unassigned · <code>v18</code></span>
+          <span data-beat="2"><span class="checking">Checking B · <code>v18</code></span><span class="committed">✓ B committed · <code>v19</code></span></span>
+          <span data-beat="3">✓ B committed · <code>v19</code></span>
+        </div>
+        <span class="reject dispatch-stamp" data-beat="3">× A rejected · <code>v18</code></span>
+      </div>
+    </div>
+  </div>
+</DecisionScene>
+
+<script>
+  import { scrollScene } from '../../scripts/scenes';
+  import { scenePaths } from './motion';
+
+  const diagram = document.querySelector<HTMLElement>('.edits-board')!;
+  scrollScene(diagram.closest<HTMLElement>('.decision-scene')!, scenePaths(diagram));
+</script>
+
+<style>
+  .edits-board { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr); align-items:center; gap:clamp(.8rem,3vw,2rem); background:linear-gradient(158deg,var(--room-wall) 54%,var(--linoleum) 54%); }
+  .clipboard { position:relative; background:#aa744e; border:1px solid #68493b; border-radius:.35rem; box-shadow:2px 5px #67483e,4px 10px #41263333,inset 0 2px #efb782; padding:.75rem .55rem .62rem; margin:.45rem .25rem; transform:rotate(-2deg); }
+  .clip { width:6rem; position:absolute; top:-.72rem; left:50%; translate:-50%; z-index:1; }
+  .log-sheet { padding:1rem .75rem .75rem; }
+  .sentence { display:flex; flex-wrap:wrap; align-items:end; gap:.3rem .42rem; margin-block:.65rem .2rem; font:500 clamp(1.3rem,2.65vw,2.15rem)/1.06 var(--font-serif); }
+  .insert { display:grid; border-bottom:1px solid currentColor; padding:.1rem; }
+  .insert small { font:650 .81rem/1.1 var(--font-display); }
+  .first { background:#c6d9da; color:#23475c; }
+  .last { background:#eed0af; color:#7b3529; }
+  .interlock { position:relative; --latch-angle:0deg; }
+  :global(.playing) .interlock { --latch-angle:calc(-52deg * (1 - clamp(0, (var(--progress,0) - .68)*80, 1))); }
+  .interlock > svg { width:100%; }
+  text { font:750 24px var(--font-display); fill:var(--print); }
+  .revision { font-size:19px; }
+  .slot { fill:var(--enamel); font-size:19px; }
+  .attempt { --object-width:15%; filter:drop-shadow(2px 3px 1px #3f23285c); }
+  .attempt svg { transform:rotate(-6deg); }
+  :global(.playing) .insert { transform:translateY(calc(-.5rem * (1 - clamp(0,(var(--progress,0) - .25) * 16,1)))); }
+  .checking { display:none; }
+  .edits-board:has(.team-b:not([data-position="1"])) .checking { display:inline; }
+  .edits-board:has(.team-b:not([data-position="1"])) .committed { display:none; }
+  :global(.playing) .edits-board:has(.team-a:not([data-position="1"])) .reject { visibility:hidden; }
+  .team-a { --rest-x:51.94%; --rest-y:48.17%; }
+  .team-b { --rest-x:20%; --rest-y:67.68%; display:none; }
+  :global(.playing[data-step="0"]) .attempt, :global(.playing[data-step="1"]) .attempt { visibility:hidden; }
+  :global(.playing[data-step="2"]) .team-b { display:block; }
+  :global(.playing[data-step="2"]) .team-a { visibility:hidden; }
+  .edits-board:has(.team-b[data-position="1"]) .team-b { visibility:hidden; }
+  :global(.playing[data-step="0"]) .filed, :global(.playing[data-step="1"]) .filed,
+  :global(.playing) .edits-board:has(.team-b:not([data-position="1"])) .filed { visibility:hidden; }
+  .filing-label { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.38rem .7rem; padding:.45rem .75rem; background:var(--blue-side); color:var(--enamel); border-radius:.2rem; }
+  .filing-label code { color:inherit; }
+  .reject { color:#ffe6ce; background:#8c3034; }
+  @media(max-width:46rem) {
+    .edits-board { grid-template-columns:minmax(0,1fr); }
+    .interlock > svg { min-height:6.65rem; }
+  }
+</style>

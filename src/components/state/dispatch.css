@@ -1,0 +1,71 @@
+/* Pigments for the illustrated objects. Text and status outside them use studio roles. */
+.opening-dispatch, .dispatch-board, .dispatch-game, #two-tabs {
+  --enamel: #f5e4c3;
+  --enamel-edge: #ffefd2;
+  --enamel-side: #ab805e;
+  --card-stock: #fff0d2;
+  --card-edge: #b39370;
+  --print: #35271f;
+  --dispatch-blue: #426983;
+  --blue-edge: #a7c5cb;
+  --blue-side: #233c52;
+  --bakelite: #472d32;
+  --alarm-red: #b53837;
+  --brass: #bd8653;
+  --brass-edge: #f7d79a;
+  --brass-side: #7f513a;
+  --linoleum: light-dark(#e4b684, #634635);
+  --room-wall: light-dark(#f4d9b6, #362a28);
+  --room-line: light-dark(#8f5d4660, #f6cab34d);
+  --board-seam: light-dark(#744b3d, #b8876b);
+}
+
+.dispatch-board {
+  position: relative;
+  isolation: isolate;
+  background: var(--room-wall);
+  border: 1px solid var(--board-seam);
+  border-radius: .45rem;
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--board-seam) 38%, transparent);
+  padding: clamp(.75rem, 2.4vw, 1.55rem);
+}
+
+.dispatch-board h4, .dispatch-game h4 { margin: 0; font: 650 clamp(1rem, 1.9vw, 1.55rem)/1.1 var(--font-display); }
+.dispatch-board svg, .opening-dispatch svg, .dispatch-game svg, #two-tabs svg { display: block; }
+.dispatch-overlap { display: grid; align-items: center; }
+.dispatch-overlap > [data-beat] { grid-area: 1 / 1; visibility: hidden; }
+.dispatch-overlap > [data-beat]:last-child, .playing .dispatch-overlap > .current { visibility: visible; }
+.playing .dispatch-overlap > [data-beat]:last-child:not(.current) { visibility: hidden; }
+.playing .dispatch-board .pending { visibility: hidden; }
+
+.dispatch-paper {
+  background: repeating-linear-gradient(0deg, transparent 0 1.45rem, #987a5736 1.45rem calc(1.45rem + 1px)), var(--card-stock);
+  color: var(--print);
+  border: 1px solid var(--card-edge);
+  box-shadow: 1px 2px var(--enamel-edge), 2px 4px var(--card-edge), 4px 7px #432b2533;
+}
+
+.dispatch-stamp {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: .15rem;
+  padding: .25rem .5rem;
+  font: 650 .86rem/1.17 var(--font-display);
+}
+
+.dispatch-motion {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dispatch-mover {
+  position: absolute;
+  width: max(32px, var(--object-width));
+  left: var(--rest-x, 0%);
+  top: var(--rest-y, 0%);
+  translate: -50% -50%;
+}
+
+.dispatch-mover svg { width: 100%; }
+.dispatch-mover[data-position] { left: 0; top: 0; }

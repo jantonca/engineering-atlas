@@ -1,0 +1,75 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+import CardRack from './CardRack.astro';
+import CardFace from './CardFace.astro';
+
+const stops = [
+  { screen: 'Original tab', selection: '1 selected', caption: 'Filter the queue to open incidents and tick incident 42. The address records the filter. The table and bulk toolbar share the selected ID in this tab’s memory.' },
+  { screen: 'After reload', selection: '0 selected', caption: 'Reload the tab. The address restores the open queue. The selection clears because this app kept it only in memory.' },
+  { screen: 'Shared link', selection: '0 selected', caption: 'A colleague opens the link. They get the open filter and an empty selection. Their own authorised read returns Team B as the owner of incident 42.' },
+];
+---
+<DecisionScene title="What travels with the link?" captions={stops.map(stop => stop.caption)}>
+  <div class="dispatch-board ownership-board">
+    <div class="queue">
+      <div class="clip" aria-hidden="true"></div>
+      <div class="route-slip dispatch-paper">
+        <h4>Open queue</h4>
+        <code>/incidents<wbr/>?status=open</code>
+      </div>
+      <div class="desk-pad dispatch-paper">
+        <div class="dispatch-overlap">
+          {stops.map((stop, i) => <span class="visit" data-beat={i}>{stop.screen}</span>)}
+        </div>
+        <div class="dispatch-overlap">
+          {stops.map((stop, i) => <span class="selection" data-beat={i}><span class="tick-box" aria-hidden="true">{i === 0 ? '✓' : ''}</span><b>Incident 42</b><small>{stop.selection}</small></span>)}
+        </div>
+      </div>
+      <svg class="pencil" viewBox="0 0 145 20" aria-hidden="true">
+        <path d="m3 4 122 0 17 7-17 7H3Z" fill="#c68141" stroke="#713f31" stroke-width="1.5"/>
+        <path d="M3 4h122v4H3Z" fill="#fad287"/><path d="M3 14h122v4H3Z" fill="#ab5a34"/>
+        <path d="m125 4 17 7-17 7 3-5-3-4Z" fill="#f3d6a0"/><path d="m136 9 6 2-6 3Z" fill="#47323c"/>
+        <path d="M3 4h13v14H3Z" fill="#c96257"/><path d="M15 4h11v14H15Zm4 2v10" stroke="#77513d" fill="#e4ab72"/>
+      </svg>
+    </div>
+    <div class="wall-rack">
+      <svg viewBox="0 0 270 166" aria-hidden="true">
+        <CardRack>
+          <g transform="translate(133 44) scale(.76)"><CardFace /><text x="12" y="33">42</text></g>
+        </CardRack>
+        <text class="slot-letter" x="57" y="129">A</text><text class="slot-letter" x="163" y="129">B</text>
+      </svg>
+      <div class="rack-label">
+        <h4>Incident service</h4>
+        <span>Team B · confirmed</span>
+      </div>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .ownership-board { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(.8rem,5vw,4rem); align-items:center; background:linear-gradient(165deg,var(--room-wall) 50%,var(--linoleum) 50%); }
+  .queue { position:relative; margin:.4rem .4rem 1rem; padding:.95rem .65rem .85rem; border:1px solid #745044; border-radius:.45rem; background:#ad7752; box-shadow:inset 0 2px #e9b17c,3px 6px #755344,6px 11px #3d292e33; transform:rotate(-2deg); }
+  .clip { position:absolute; z-index:1; top:-.28rem; left:50%; width:3rem; height:.74rem; translate:-50% 0; border:1px solid #654438; border-radius:3px; background:linear-gradient(#fff0ce,#b8865b 62%,#704b3c); }
+  .route-slip,.desk-pad { padding:.75rem; }
+  .route-slip { transform:rotate(1.5deg); }
+  code { font-size:clamp(.76rem,1.5vw,1.04rem); color:#48291f; overflow-wrap:anywhere; }
+  .desk-pad { margin-top:.55rem; }
+  .visit { font:650 .85rem/1.2 var(--font-display); }
+  .selection { display:flex; align-items:center; flex-wrap:wrap; gap:.25rem .45rem; margin-top:.42rem; }
+  .selection small { font-size:.85rem; }
+  .tick-box { display:grid; place-items:center; width:1.1rem; height:1.1rem; border:1px solid #694943; color:#7e282f; font-size:1.24rem; line-height:.75; }
+  .pencil { position:absolute; bottom:-.54rem; right:-.35rem; width:36%; transform:rotate(-7deg); filter:drop-shadow(2px 3px 1px #3d292e55); }
+  .wall-rack { max-width:28rem; width:100%; margin-inline:auto; }
+  .wall-rack svg { width:100%; filter:drop-shadow(3px 7px 0 #50353540); }
+  text { fill:var(--print); font:750 24px var(--font-display); }
+  .slot-letter { fill:var(--enamel); font-size:17px; }
+  .rack-label { padding:.65rem .75rem .1rem; display:flex; justify-content:space-between; align-items:baseline; gap:.25rem .5rem; flex-wrap:wrap; }
+  .rack-label span { font-size:.9rem; font-weight:650; }
+  @media(max-width:40rem) {
+    .ownership-board { grid-template-columns:minmax(0,1fr); gap:.65rem; }
+    .wall-rack { max-width:14rem; }
+    .rack-label { padding-inline:0; }
+    .queue { margin-inline:.35rem; }
+  }
+</style>

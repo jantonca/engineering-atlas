@@ -1,0 +1,17 @@
+---
+import Latch from './Latch.astro';
+---
+<!-- The opening remains behind the cards. The lower lip and latch sit in front. -->
+<path d="M8 16 33 1h231l-25 15Z" fill="var(--blue-edge)"/>
+<path d="m239 16 25-15v140l-25 20Z" fill="var(--blue-side)"/>
+<path d="M8 16h231v145H8Z" fill="var(--dispatch-blue)" stroke="var(--blue-side)" stroke-width="2"/>
+<path d="M12 20h222v136H12Z" fill="none" stroke="var(--blue-edge)" opacity=".8"/>
+<path d="M24 46h91v75H24zM132 46h91v75h-91z" fill="var(--blue-side)" stroke="var(--blue-edge)" stroke-width="2"/>
+<path d="M27 51h85m23 0h85" stroke="#172d3f" stroke-width="5"/>
+<slot />
+<path d="m24 108 5-4h85l-4 4Zm108 0 5-4h85l-4 4Z" fill="var(--blue-edge)"/>
+<path d="M24 108h91v29H24zM132 108h91v29h-91z" fill="var(--dispatch-blue)" stroke="var(--blue-side)" stroke-width="1.5"/>
+<path d="M29 111h81m27 0h81" stroke="var(--blue-edge)" stroke-width="2"/>
+<path d="M29 119v9m81-9v9m27-9v9m81-9v9" stroke="currentColor" opacity=".25"/>
+<g transform="translate(107 125) scale(.65)"><Latch /></g>
+<circle cx="21" cy="30" r="2.6" fill="var(--blue-edge)"/><circle cx="227" cy="30" r="2.6" fill="var(--blue-edge)"/>

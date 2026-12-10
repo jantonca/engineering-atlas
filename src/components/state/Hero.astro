@@ -1,0 +1,106 @@
+---
+import DispatchRoom from './DispatchRoom.astro';
+import CardFace from './CardFace.astro';
+import './dispatch.css';
+---
+<header class="opening opening-dispatch" id="top">
+  <div class="headline">
+    <p class="eyebrow" data-rise>Guide <b>05</b></p>
+    <h1 data-rise>State and real-time data</h1>
+    <p class="title" data-rise>Two desks.<br/><em>One owner.</em></p>
+    <p class="takeaway" data-rise>Team B owns incident 42. An offline browser still remembers it as unassigned. <strong>What happens when Team A files a claim?</strong></p>
+  </div>
+  <figure id="map" data-claim="pending">
+    <div class="room-picture">
+      <DispatchRoom />
+      <div class="dispatch-motion" aria-hidden="true">
+        <div class="dispatch-mover claim-card" data-room-card>
+          <svg viewBox="0 0 118 76"><CardFace color="red" /><text x="11" y="30">42</text><text x="68" y="36">v18</text></svg>
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <div class="readouts">
+        <div><small>Offline browser</small><strong data-local>Team A · pending</strong></div>
+        <div><small>Incident service</small><strong>Team B · v19</strong></div>
+      </div>
+      <div class="operation">
+        <p role="status">A’s claim is queued over v18. B still owns the incident.</p>
+        <button class="pill-button" type="button" hidden>Claim for Team A</button>
+      </div>
+    </figcaption>
+  </figure>
+  <a class="start" href="#ownership">Follow the incident ↓</a>
+</header>
+<script>
+  import { easeInOut } from '../../scripts/scenes';
+  import { pathMotion } from './motion';
+
+  const room = document.querySelector<HTMLElement>('.opening-dispatch [data-claim]')!;
+  const button = room.querySelector('button')!;
+  const local = room.querySelector<HTMLElement>('[data-local]')!;
+  const message = room.querySelector<HTMLElement>('[role="status"]')!;
+  const move = pathMotion(room.querySelector('[data-room-card]')!, room.querySelector('#room-claim-path')!);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const pendingOwner = local.textContent!;
+  const pendingMessage = message.textContent!;
+  let position = 0;
+  let animation = 0;
+
+  function showClaim(pending: boolean) {
+    room.dataset.claim = pending ? 'pending' : 'idle';
+    local.textContent = pending ? pendingOwner : 'Unassigned · v18';
+    message.textContent = pending ? pendingMessage : 'The desk is offline. Its copy is one revision behind.';
+    button.textContent = pending ? 'Reset the desk' : 'Claim for Team A';
+  }
+
+  showClaim(false);
+  move(position);
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const pending = room.dataset.claim === 'idle';
+    showClaim(pending);
+    cancelAnimationFrame(animation);
+    const from = position;
+    const to = pending ? 1 : 0;
+    const start = performance.now();
+
+    function slide(now: number) {
+      const progress = reducedMotion.matches ? 1 : Math.min(1, (now - start) / 580);
+      position = from + (to - from) * easeInOut(progress);
+      move(position);
+      if (progress < 1) animation = requestAnimationFrame(slide);
+    }
+
+    animation = requestAnimationFrame(slide);
+  });
+  new ResizeObserver(() => move(position)).observe(room.querySelector('.room-picture')!);
+</script>
+<style>
+  .opening { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); grid-template-rows:1fr auto; align-items:center; gap:1rem clamp(1rem,4vw,4rem); min-height:calc(100svh - var(--localnav-h) - var(--header-h)); width:min(100% - 2 * var(--gutter),var(--page-max)); margin:auto; padding-block:clamp(2rem,5vh,4rem) 1rem; }
+  h1 { margin:.85rem 0 .6rem; color:var(--ink-2); font:550 clamp(1.1rem,1.6vw,1.5rem)/1.2 var(--font-display); }
+  .title { font:700 clamp(3.6rem,6.8vw,7.3rem)/.94 var(--font-display); font-variation-settings:'wdth' 85; letter-spacing:-.06em; }
+  .title em { color:var(--read); font:italic 400 1.03em/1.05 var(--font-serif); letter-spacing:-.045em; }
+  .takeaway { max-width:34ch; margin-top:1.3rem; color:var(--ink-2); font-size:clamp(1.05rem,1.44vw,1.35rem); }
+  .takeaway strong { color:var(--ink); }
+  figure { min-width:0; margin:0; }
+  .room-picture { position:relative; overflow:hidden; border:1px solid var(--board-seam); border-radius:.45rem; box-shadow:0 4px 0 var(--room-line); margin-bottom:.9rem; }
+  .claim-card { --object-width:10%; --rest-x:49.26%; --rest-y:37.38%; filter:drop-shadow(2px 4px 2px #3d252665); }
+  .claim-card svg { transform:rotate(-6deg); }
+  .claim-card text { fill:var(--print); font:750 23px var(--font-display); }
+  .readouts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,8.75rem),1fr)); gap:.55rem; border-block:1px solid var(--line); padding-block:.55rem; }
+  .readouts div { border-left:3px solid var(--read); padding-left:.65rem; }
+  .readouts div:first-child { border-color:var(--write); }
+  .readouts small { display:block; color:var(--ink-2); font:600 clamp(.8rem,1vw,.92rem)/1.3 var(--font-display); }
+  .readouts strong { display:block; font:660 clamp(1rem,1.5vw,1.25rem)/1.4 var(--font-display); }
+  .operation { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem 1rem; margin-top:.75rem; }
+  .operation p { flex:1 1 13rem; margin:0; color:var(--ink-2); font-size:.92rem; }
+  button[hidden] { display:none; }
+  .start { grid-column:1/-1; width:fit-content; padding-block:.7rem; color:var(--ink-2); text-decoration:none; }
+  .start:hover { text-decoration:underline; }
+  @media(max-width:48rem) {
+    .opening { grid-template-columns:minmax(0,1fr); padding-top:1.45rem; }
+    .title { font-size:clamp(3.3rem,14vw,6rem); }
+    .takeaway { margin-top:.8rem; }
+  }
+</style>

@@ -1,0 +1,14 @@
+---
+interface Props { color?: 'blue' | 'red' | 'plain' }
+const { color = 'blue' } = Astro.props;
+const ink = { blue: 'var(--dispatch-blue)', red: 'var(--alarm-red)', plain: 'var(--brass-side)' }[color];
+---
+<g>
+  <path d="M3 8h112v66H8l-5-5Z" fill="var(--card-edge)"/>
+  <path d="M2 3h111v65H2Z" fill="var(--card-stock)" stroke="var(--card-edge)" stroke-width="1.5"/>
+  <path d="M5 6h104" stroke="var(--enamel-edge)" stroke-width="2"/>
+  <path d="M2 3h111v8H2Z" fill={ink}/>
+  <path d="M12 35h40m-40 7h55m-55 13h26" stroke="var(--card-edge)" stroke-width="2" opacity=".65"/>
+  <path d="M80 45h24v15H80Z" fill="none" stroke={ink} stroke-width="1.5"/>
+  <path d="M85 50h14m-14 5h9" stroke={ink} opacity=".75"/>
+</g>
