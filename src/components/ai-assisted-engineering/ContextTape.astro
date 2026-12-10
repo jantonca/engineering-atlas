@@ -268,14 +268,14 @@ const summary = ['3 callers', 'file refs', '1 dynamic import'];
   .shelf, .gauge, .press { position: absolute; top: 17.1rem; }
   .shelf { left: 7%; width: 23%; height: 8.4rem; }
   .shelf svg { position: absolute; inset: auto 0 0; width: 100%; height: 2.2rem; }
-  .binders { position: absolute; display: flex; align-items: end; gap: .45rem; left: 42%; bottom: 1.85rem; z-index: 1; }
+  .binders { position: absolute; display: flex; align-items: end; gap: .45rem; left: 42%; bottom: 1.55rem; z-index: 1; }
   .binder {
-    position: relative; display: grid; min-height: 2.25rem; align-content: center; padding: .75rem 1.15rem .75rem .75rem;
+    position: relative; display: grid; min-height: 2.25rem; align-content: center; padding: .45rem 1.15rem .8rem .6rem;
     border: 1px solid #705149; border-radius: .22rem .17rem .2rem .2rem;
     background: repeating-linear-gradient(87deg,#fff0 0 7px,#fff2 7px 8px), linear-gradient(90deg,#e1b257,#ffd994);
     box-shadow: 5px -4px 0 #8a6a43; color: #492a16;
     writing-mode: vertical-rl; transform: rotate(180deg);
-    font: 650 .76rem/1 var(--font-display);
+    font: 650 .72rem/1 var(--font-display);
   }
   .binder + .binder { background: repeating-linear-gradient(87deg,#fff0 0 7px,#fff2 7px 8px), linear-gradient(90deg,#a5bcd2,#d6e4ef); color: #18354f; rotate: -5deg; box-shadow: 5px -4px 0 #6c829a; }
   .binder i { position: absolute; left: 37%; bottom: .19rem; width: .34rem; aspect-ratio: 1; border: 1.5px solid #795b40; border-radius: 50%; }
@@ -311,19 +311,19 @@ const summary = ['3 callers', 'file refs', '1 dynamic import'];
     .shelf .binders { left: 20%; bottom: 1.65rem; }
   }
   @media (max-width: 43rem) {
-    .context-art { height: 28.35rem; }
+    .context-art { height: 29.75rem; }
     .paper { height: 18.15rem; }
     .tape-key { padding-inline: .55rem; }
     .tape-key span { font-size: .71rem; text-align: right; }
-    .system { left: 6%; top: 8.85rem; }
-    .manual { --x: 30%; --y: 7.5rem; width: clamp(8.3rem, 42%, 9.5rem); }
+    .system { left: .75rem; top: 8.85rem; }
+    .manual { --x: 32%; --y: 7.5rem; width: clamp(8rem, 40%, 9rem); }
     .book { aspect-ratio: 1.38; }
     .book-copy { padding: 1.48rem .8rem .56rem 1.58rem; font-size: .89rem; }
     .book-copy strong { margin-bottom: .28rem; }
-    .book-copy span { margin-left: 28%; }
-    .brief-start { --x: 70%; --y: 7.6rem; }
-    .brief-end { --x: 77%; --y: 7.65rem; }
-    .brief { left: 70%; top: 7.6rem; }
+    .book-copy span { margin-left: 18%; }
+    .brief-start { --x: 72%; --y: 7.6rem; }
+    .brief-end { --x: 78%; --y: 7.65rem; }
+    .brief { left: 72%; top: 7.6rem; }
     .tags { --x: 34%; --y: 13.7rem; gap: .26rem; }
     .luggage { font-size: .75rem; padding-block: .75rem; padding-right: .75rem; }
     .summary-dock, .pages-dock { --x: 73%; --y: 14.25rem; }
@@ -336,10 +336,10 @@ const summary = ['3 callers', 'file refs', '1 dynamic import'];
       transform: translate(calc(var(--spread) * (1.8rem + mod(var(--leaf), 2) * 8rem)), calc(var(--spread) * (2.7rem + round(down, var(--leaf) / 2, 1) * 3.45rem))) rotate(calc((var(--leaf) - 1.5) * 2deg * var(--spread)));
     }
     .shelf, .gauge, .press { top: 19.45rem; }
-    .shelf { left: 3%; width: 34%; height: 9rem; }
+    .shelf { left: 3%; width: 34%; height: 9.9rem; }
     .shelf .object-name { display: block; }
     .binders { left: 24%; bottom: 1.27rem; gap: .43rem; }
-    .binder { padding: .48rem .52rem; font-size: .69rem; }
+    .binder { padding: .48rem .52rem 1.05rem; font-size: .69rem; }
     .shelf svg { height: 1.72rem; }
     .gauge { left: 36%; width: 21%; }
     .press { left: 60%; width: 37%; }

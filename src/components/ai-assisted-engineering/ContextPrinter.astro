@@ -37,7 +37,8 @@ const lines = ['42: requestRefund', '77: refunds.create', '18: import(…)'];
   .subagent { position: relative; }
   .name { display: block; margin-bottom: .2rem; font: 650 clamp(.84rem, 1.65vw, 1.1rem)/1.1 var(--font-display); }
   .subagent-machine { display: block; width: 87%; max-width: 11rem; position: relative; z-index: 1; }
-  .slip-slot { position: absolute; left: 7%; top: 49%; width: 91%; overflow: hidden; z-index: 2; padding-bottom: .4rem; }
+  /* The slip rotates clockwise, so its lower lines move left; the inline padding keeps them inside the clipping slot. */
+  .slip-slot { position: absolute; left: calc(7% - .6rem); top: 49%; width: 91%; overflow: hidden; z-index: 2; padding: 0 0 .4rem .6rem; }
   .raw-slip {
     width: max-content; max-width: 100%; box-sizing: border-box; padding: .43rem .47rem .65rem;
     background: repeating-linear-gradient(178deg, transparent 0 9px, #82745a18 9px 10px),
@@ -45,7 +46,7 @@ const lines = ['42: requestRefund', '77: refunds.create', '18: import(…)'];
     color: #302829; transform: rotate(3deg); transform-origin: top left;
     clip-path: polygon(0 0, 100% 0, 100% 98%, 95% 100%, 90% 98%, 85% 100%, 80% 98%, 75% 100%, 70% 98%, 65% 100%, 60% 98%, 55% 100%, 50% 98%, 45% 100%, 40% 98%, 35% 100%, 30% 98%, 25% 100%, 20% 98%, 15% 100%, 10% 98%, 5% 100%, 0 98%);
   }
-  .file-chips { display: flex; flex-wrap: wrap; gap: .13rem; margin-bottom: .22rem; }
+  .file-chips { display: flex; flex-wrap: wrap; gap: .13rem .2rem; margin-bottom: .22rem; }
   .raw-slip code { color: inherit; padding: 0; font: 550 .71rem/1.25 var(--font-code); background: transparent; white-space: nowrap; }
   .raw-slip .file-chips code { background: #ded3c5; padding-inline: .12rem; }
   .grep { display: block; }
@@ -59,7 +60,7 @@ const lines = ['42: requestRefund', '77: refunds.create', '18: import(…)'];
   :global(.playing[data-phase="6"]) .raw-slip { transform: translateY(.2rem) rotate(5deg); }
   @media (max-width: 43rem) {
     .subagent-machine { width: 99%; }
-    .slip-slot { width: 104%; left: 4%; top: 48%; }
+    .slip-slot { width: 104%; left: calc(4% - .6rem); top: 48%; }
     .raw-slip { padding: .25rem .3rem .45rem; }
     .raw-slip code { font-size: .625rem; }
   }

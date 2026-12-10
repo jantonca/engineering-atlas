@@ -61,12 +61,12 @@ const quizStyle = `--assisted:${quiz.assisted / quiz.points * 100}%;--gap:${quiz
         <p><a href="https://arxiv.org/html/2601.20245v3#S5.F6">Immediate quiz, {quiz.points} points</a></p>
         <p>The assisted group averaged <strong>{quiz.gap} points lower</strong> (<i>n</i> = {quiz.participants}). The time difference was inconclusive.</p>
       </div>
-      <div class="quiz-plot" role="img" aria-label={`Mean quiz scores on a 0 to ${quiz.points} scale, about 13.5 with AI and 17.7 without AI. Reported gap: ${quiz.gap} points.`} style={quizStyle}>
+      <div class="quiz-plot" role="img" aria-label={`Mean quiz scores on a 0 to ${quiz.points} scale, about 13.5 with AI and ${(quiz.assisted + quiz.gap).toFixed(1)} without AI, read from Figure 6. Reported gap: ${quiz.gap} points.`} style={quizStyle}>
         <div class="axis">
           <span class="bracket"><b>{quiz.gap} points</b></span>
           <span class="dot assisted"><b>With AI</b></span><span class="dot control"><b>Without AI</b></span>
         </div>
-        <div class="ticks"><span>0</span><span>{quiz.points}</span></div>
+        <div class="ticks"><span>0</span><span>≈ positions from Figure 6</span><span>{quiz.points}</span></div>
       </div>
     </div>
   </div>
