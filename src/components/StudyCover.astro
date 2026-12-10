@@ -10,14 +10,13 @@ import SwitchCutaway from './design-systems/SwitchCutaway.astro';
 import PolicyPress from './leadership/PolicyPress.astro';
 import DownloadSequence from './security/DownloadSequence.astro';
 import FocusTrace from './accessibility/FocusTrace.astro';
-import DispatchCover from './testing/DispatchCover.astro';
 import SystemCover from './system-design/SystemCover.astro';
 
 const covers = {
   fossil: FossilPlate, till: CheckoutTill,
   specimen: SpecimenPlate, harbour: HarbourChart, darkroom: ContactSheet, boxoffice: BoxOffice,
   system: SystemCover,
-  dispatch: DispatchCover, focus: FocusTrace, sequence: DownloadSequence, press: PolicyPress, cutaway: SwitchCutaway, departure: DepartureBoard,
+  focus: FocusTrace, sequence: DownloadSequence, press: PolicyPress, cutaway: SwitchCutaway, departure: DepartureBoard,
 };
 interface Props {
   title: string;
@@ -61,7 +60,6 @@ const CoverArt = example && covers[example.art];
   .cover-press { --swash: #f0ae83; }
   .cover-sequence { --swash: #a8cfd0; }
   .cover-focus { --swash: #9fd4c9; }
-  .cover-dispatch { --swash: #f3aa86; }
   .folio {
     display: flex;
     align-items: baseline;
