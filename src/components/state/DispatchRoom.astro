@@ -1,0 +1,101 @@
+---
+import CardRack from './CardRack.astro';
+import CardFace from './CardFace.astro';
+import Phone from './Phone.astro';
+---
+<svg class="room" viewBox="0 0 680 420" aria-hidden="true">
+  <defs>
+    <linearGradient id="room-floor" x2=".35" y2="1">
+      <stop stop-color="#eba95f"/><stop offset="1" stop-color="#a05c40"/>
+    </linearGradient>
+    <linearGradient id="room-paper-wall" x2="1" y2=".8">
+      <stop stop-color="#f1d5ad"/><stop offset="1" stop-color="#dcac7f"/>
+    </linearGradient>
+    <radialGradient id="room-lamp-glow">
+      <stop stop-color="#fff0b6" stop-opacity=".88"/><stop offset="1" stop-color="#ffdb8d" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="room-floor-flecks" width="38" height="24" patternUnits="userSpaceOnUse">
+      <path d="m2 3 4 1m13 2 3-1m13 9 3 1M6 19l5-1m11 4 4 1" stroke="#ffdfa9" stroke-width="1.4" opacity=".36"/>
+      <path d="m6 11 3 1m15 1 3-1m4 10 3-1" stroke="#834937" opacity=".35"/>
+    </pattern>
+    <g id="room-desk" stroke-linejoin="round">
+      <path d="m-12 142 105-55 232 12 24 35-137 56Z" fill="#563339" opacity=".27"/>
+      <path d="M28 111h11v50l-11 6-7-4v-56m183 5h13v63l-13 6-8-4v-66m90-19h12v48l-12 6-7-4V86" fill="#4e3535"/>
+      <path d="M23 113v48m177-46v60m83-72v34" stroke="#d49369" stroke-width="3"/>
+      <path d="m25 100 175 19v53L25 151Z" fill="#93573e" stroke="#53352e" stroke-width="2"/>
+      <path d="m200 119 82-50v49l-82 54Z" fill="#5d3b38" stroke="#53352e" stroke-width="2"/>
+      <path d="m23 100 183 22 89-54v-15l-89 53L23 85Z" fill="#725044" stroke="#57362e" stroke-width="2"/>
+      <path d="m23 85 89-54 183 22-89 53Z" fill="#de9b63" stroke="#57362e" stroke-width="2"/>
+      <path d="m30 85 84-51 173 21-83 48Z" fill="#edbc86" stroke="#ffe1a9" stroke-width="2"/>
+      <path d="m49 88 72-43 146 16-72 43Z" fill="#b46947" opacity=".28"/>
+      <path d="m39 111 46 5v18l-46-5zm55 6 45 5v18l-45-5z" fill="#995e43" stroke="#674236"/>
+      <path d="m57 121 9 1m46 5 9 1" stroke="#f6c990" stroke-width="2" stroke-linecap="round"/>
+    </g>
+    <g id="room-lamp">
+      <ellipse cx="107" cy="105" rx="101" ry="43" fill="url(#room-lamp-glow)"/>
+      <ellipse cx="40" cy="90" rx="25" ry="8" fill="#50322e" opacity=".35"/>
+      <path d="M19 83v6c4 10 39 10 44 0v-6Z" fill="var(--blue-side)"/>
+      <ellipse cx="41" cy="83" rx="22" ry="8" fill="var(--dispatch-blue)" stroke="var(--blue-edge)" stroke-width="1.5"/>
+      <path d="M40 82V56l20-29 19 11" fill="none" stroke="var(--blue-side)" stroke-width="7"/>
+      <path d="M38 79V56l22-31 19 11" fill="none" stroke="var(--blue-edge)" stroke-width="2"/>
+      <circle cx="59" cy="27" r="5" fill="var(--brass-edge)" stroke="var(--brass-side)"/>
+      <path d="M78 32q13-6 22 8l10 23q-18 10-43-8l5-17Z" fill="var(--dispatch-blue)" stroke="var(--blue-side)" stroke-width="1.5"/>
+      <path d="M77 36q17-8 24 11" fill="none" stroke="var(--blue-edge)" stroke-width="2"/>
+      <ellipse cx="89" cy="59" rx="22" ry="6" transform="rotate(17 89 59)" fill="#fff0b8" stroke="var(--blue-side)" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="680" height="420" fill="url(#room-floor)"/>
+  <path d="M0 243 156 170l524 61v189H0Z" fill="url(#room-floor-flecks)"/>
+  <path d="M0 243 156 170l524 61M0 301l218-124M38 420l335-225m-113 225 252-210m-24 210 148-195M0 336l553 84M67 211l613 83" fill="none" stroke="#6f46385c" stroke-width="1.5"/>
+  <path d="M0 0h680v225l-524-60L0 241Z" fill="url(#room-paper-wall)"/>
+  <path d="M0 0h156v165L0 241Z" fill="#b67f69"/>
+  <path d="M0 168l156-62 524 53v66l-524-60L0 241Z" fill="#9d624f" opacity=".22"/>
+  <path d="M0 168l156-62 524 53m-524-52V0" stroke="#fff0c7" stroke-width="2" opacity=".85"/>
+  <path d="M0 233l156-77 524 60v13l-524-60L0 247Z" fill="#865342"/>
+  <path d="M0 233l156-77 524 60" fill="none" stroke="#e1ab7f" stroke-width="3"/>
+  <path d="M18 58l104-31v72L18 143Z" fill="#925b50" stroke="#5a383b" stroke-width="3"/>
+  <path d="M26 63l89-28v57l-89 40Z" fill="#6b8994" stroke="#ffd09f" stroke-width="4"/>
+  <path d="M29 71l81-27M29 82l81-28M29 93l81-30M29 105l81-33M29 117l81-35" stroke="#334f64" stroke-width="4"/>
+  <path d="m141 147 34 8 60-25 13 6" fill="none" stroke="#8a5a4d" stroke-width="3"/>
+  <g transform="translate(181 35)">
+    <path d="M5 10h99v73H5Z" fill="#93634d" opacity=".34"/>
+    <path d="M0 0h97v75H0Z" fill="#995e4b" stroke="#663c3b" stroke-width="2"/>
+    <path d="M6 6h85v63H6Z" fill="#eec89c" stroke="#ffdfab" stroke-width="2"/>
+    <path d="M19 54 43 25l9 11 24-10m-52-7 20 14 15 4 13 17" fill="none" stroke="#9c6658" stroke-width="1.6"/>
+    <path d="M16 44h57M37 16v43m19-43v43" stroke="#a5796260" stroke-width="1.1"/>
+    <circle cx="47" cy="33" r="4" fill="var(--alarm-red)"/>
+  </g>
+  <path d="M375 57h-25v77h12m238-67h54v102" fill="none" stroke="#915e47" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M375 55h-25v77h12m238-67h54v102" fill="none" stroke="#eed195" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M373 45h244v142H373Z" fill="#763d3a" opacity=".2"/>
+  <g transform="translate(360 30)">
+    <CardRack>
+      <g transform="translate(129 49) scale(.8)"><CardFace /><text x="11" y="30" font-size="23">42</text><text x="68" y="34" font-size="16">v19</text></g>
+    </CardRack>
+    <text class="rack-caption" x="26" y="38">Incident rack</text>
+    <text class="team" x="53" y="128">A</text><text class="team" x="160" y="128">B</text>
+  </g>
+  <g transform="translate(313 172) scale(1.01)">
+    <use href="#room-desk" />
+    <use href="#room-lamp" transform="translate(26 -8) scale(.92)" />
+    <g transform="translate(157 9) scale(.74)"><Phone /></g>
+    <path d="M265 78c21 6 14 21-3 25s-23 10-24 22" fill="none" stroke="#5a3735" stroke-width="2"/>
+    <text class="desk-letter" x="147" y="150" transform="rotate(6 147 150)">Desk B</text>
+  </g>
+  <g transform="translate(25 202) scale(1.15)">
+    <use href="#room-desk" />
+    <use href="#room-lamp" transform="translate(51 -47) scale(.97)" />
+    <g transform="translate(75 1) scale(.66)"><Phone /></g>
+    <path d="M92 73c-23 8-45 11-51 6s-12 0-1 12" fill="none" stroke="#5a3735" stroke-width="2"/>
+    <path d="m173 67 46 6-29 18-46-5Z" fill="#fcdfad" stroke="#ae7859"/>
+    <path d="m167 73 37 5m-45-1 38 5m-44-1 37 5" stroke="#956456" opacity=".64"/>
+    <text class="desk-letter" x="140" y="150" transform="rotate(6 140 150)">Desk A</text>
+  </g>
+  <path d="M242 292C262 235 341 217 335 157" fill="none" stroke="#592a2c" stroke-width="1.8" stroke-dasharray="3 6" opacity=".6" id="room-claim-path"/>
+</svg>
+<style>
+  .room { width: 100%; }
+  text { font: 750 1rem var(--font-display); fill: var(--print); }
+  .rack-caption, .team { fill: #fff0d2; font-size: 17px; }
+  .desk-letter { fill: #fff0d2; font-size: 19px; }
+</style>

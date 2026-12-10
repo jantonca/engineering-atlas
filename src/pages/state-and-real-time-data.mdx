@@ -20,7 +20,7 @@ import LiveDeliveryTimeline from '../components/state/LiveDeliveryTimeline.astro
 import ConcurrentEdits from '../components/state/ConcurrentEdits.astro';
 import TwoTabClaims from '../components/state/TwoTabClaims.astro';
 import ClaimReconciliation from '../components/state/ClaimReconciliation.astro';
-import SignalBoxGame from '../components/state/SignalBoxGame.astro';
+import DispatchDeskGame from '../components/state/DispatchDeskGame.astro';
 import SceneHead from '../components/lesson/SceneHead.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Reveal from '../components/lesson/Reveal.astro';
@@ -125,7 +125,7 @@ For the assignment, the service tests the expected revision and unassigned owner
 
 <ClaimReconciliation />
 
-<SignalBoxGame />
+<DispatchDeskGame />
 
 <p id="track-operations-as-well-as-values">Keep the confirmed base and the pending operations separate. Associate each reply with its operation ID. If pending work must survive a reload, persist the ID, target, expected revision and change together. Recheck identity and permission when delivering it.</p>
 
@@ -185,7 +185,7 @@ A timeout leaves the outcome unknown. Retry with the same idempotency key. The s
   {name:'Jotai', href:'https://jotai.org/', use:'Growing', maturity:'Stable', role:'Compose small units of state called atoms. Reported use rose from 15% in the 2024 survey to 18% in 2025.', instead:'Only one component needs the count and can calculate it directly.'},
   {name:'Redux Toolkit', href:'https://redux.js.org/toolkit/introduction/getting-started', use:'Standard', maturity:'Stable', role:'Represent client changes with actions and reducers. RTK Query can also own cached reads. 54% of respondents reported using Redux Toolkit.', instead:'A small selection needs only local state or a simple store.'},
   {name:'XState', href:'https://stately.ai/docs/xstate/v5', use:'Growing', maturity:'Stable', role:'Model legal transitions between pending, accepted, rejected and retryable operations. Reported use was 9% in the 2024 survey and 10% in 2025.', instead:'A boolean already describes every valid state of the control.'},
-  {name:'Preact Signals', href:'https://preactjs.com/guide/v11/signals/', use:'Growing', maturity:'Stable', role:'Track dependencies and update views that read a changed signal. The project supplies libraries for Preact and React.', instead:'The problem is remote freshness. A query cache can manage that lifetime.'},
+  {name:'Preact Signals', href:'https://preactjs.com/guide/v11/signals/', use:'Growing', maturity:'Stable', role:'Record dependencies and update views that read a changed signal. The project supplies libraries for Preact and React.', instead:'The problem is remote freshness. A query cache can manage that lifetime.'},
 ]} />
 
 The separate proposal for signals in JavaScript has **Draft** maturity. TC39 lists it at Stage 1. [TC39 Stage 1 proposals](https://github.com/tc39/proposals/blob/main/stage-1-proposals.md)
@@ -211,8 +211,7 @@ The separate proposal for signals in JavaScript has **Draft** maturity. TC39 lis
   {name:'Yjs', href:'https://docs.yjs.dev/', use:'Growing', maturity:'Stable', role:'Merge concurrent edits to shared types such as text. The project lists editor bindings for ProseMirror and Tiptap. Choose a provider to exchange updates.', instead:'People rarely edit together. A version check and a conflict prompt may be enough.'},
   {name:'Automerge', href:'https://automerge.org/docs/reference/documents/conflicts/', use:'Growing', maturity:'Stable', role:'Merge independent local edits. Concurrent writes to one property have a consistent visible winner and inspectable alternatives. Automerge documents integrations with React and ProseMirror.', instead:'A second assignment must fail before either person acts on an accepted claim.'},
   {name:'Liveblocks Sync (Storage)', href:'https://liveblocks.io/docs/products/sync', use:'Growing', maturity:'Stable', role:'Let a hosted service persist shared room data and deliver document changes. Liveblocks lists Resend and Fragment as collaboration customers.', instead:'You need to operate the production room service in your own account.'},
-  {name:'PartyServer', href:'https://docs.partykit.io/guides/migrate-to-partyserver/', use:'Growing', maturity:'Experimental', role:'Run room logic on Cloudflare Durable Objects in your own account. PartyKit directs hosted users here. The package is at 0.5.10.', instead:'A managed collaboration service already supplies the room behaviour you need.'},
-  {name:'PartyKit hosted platform', href:'https://blog.partykit.io/posts/hosted-platform-shutdown', use:'Growing', maturity:'Retired', role:'Use describes adoption before retirement. The vendor scheduled its hosted shutdown for 23 October 2026. Existing Workers in customer accounts had a separate migration path.', instead:'For a new deployment, use PartyServer in your Cloudflare account.'},
+  {name:'PartyServer', href:'https://docs.partykit.io/guides/migrate-to-partyserver/', use:'Growing', maturity:'Experimental', role:'Run room logic on Cloudflare Durable Objects in your own account. PartyKit shut down its hosted platform on 23 October 2026 and directs hosted users here. The package is at 0.5.10.', instead:'A managed collaboration service already supplies the room behaviour you need.'},
 ]} />
 
 </details>

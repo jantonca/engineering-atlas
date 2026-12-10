@@ -7,87 +7,89 @@ const frames = [
   { now: 30, read: 0, server: 19, copy: 18, policy: 'Stale · age 30 s', caption: 'At 30 seconds, v18 becomes stale. This app waits for a trigger before it refetches. The browser can keep showing the old result.' },
   { now: 42, read: 42, server: 19, copy: 19, policy: 'Fresh · age 0 s', caption: 'Returning to the tab triggers a read. At 42 seconds the response arrives. The browser now shows Team B at v19 and starts a new freshness window.' },
 ];
-const stations = [
-  { name: 'Service', clock: 'Time now', time: 'now', revision: 'server' },
-  { name: 'Browser', clock: 'Last read', time: 'read', revision: 'copy' },
-] as const;
+const clock = (s: number) => '12:00:' + String(s).padStart(2,'0');
+const owner = (rev: number) => rev === 18 ? 'Unassigned' : 'Team B';
 ---
 <DecisionScene title="How old is each reading?" captions={frames.map(frame => frame.caption)}>
-  <div class="concourse">
-    <div class="beam" aria-hidden="true"></div>
-    <div class="platform">
-      {stations.map(station => (
-        <div class="station">
-          <div class="bracket" aria-hidden="true"></div>
-          <div class="dial">
-            <svg viewBox="0 0 180 180" aria-hidden="true">
-              <circle cx="90" cy="90" r="87" fill="#172e2e" stroke="#70857b" stroke-width="3"/>
-              <circle cx="90" cy="90" r="79" fill="#f1e5cb" stroke="#b7a887" stroke-width="3"/>
-              {Array.from({length: 60}, (_, i) => <path d={i % 5 ? 'M90 16v3' : 'M90 15v9'} transform={`rotate(${i * 6} 90 90)`} stroke="#253b35" stroke-width={i % 5 ? 1.1 : 2.7}/>)}
-              <path d="M90 42v48" stroke="#22372f" stroke-width="7"/>
-              {frames.map((frame, i) => <g class="reading" data-beat={i}>
-                <path d="M90 30v60" transform={`rotate(${frame[station.time] / 10} 90 90)`} stroke="#22372f" stroke-width="4"/>
-                <g transform={`rotate(${frame[station.time] * 6} 90 90)`}>
-                  <path d="M90 28v78" stroke="#ae3f2e" stroke-width="2"/>
-                  <circle cx="90" cy="29" r="4" fill="#ae3f2e"/>
-                </g>
-              </g>)}
-              <circle cx="90" cy="90" r="5" fill="#ad4935"/>
-            </svg>
-            <span>{station.clock}</span>
-          </div>
-          <div class="board">
-            <div class="station-name"><small>{station.name}</small>{frames.map((frame,i) => <span class="reading" data-beat={i}>12:00:{String(frame[station.time]).padStart(2,'0')}</span>)}</div>
-            <div class="flaps">
-              {frames.map((frame, i) => <div class="reading value" data-beat={i}>
-                <b>{frame[station.revision] === 18 ? 'Unassigned' : 'Team B'}</b>
-                <span>v{frame[station.revision]}</span>
-              </div>)}
-            </div>
-          </div>
-        </div>
-      ))}
+  <div class="dispatch-board time-office">
+    <div class="wall-clock">
+      <svg viewBox="0 0 225 192" aria-hidden="true">
+        <ellipse cx="123" cy="105" rx="87" ry="83" fill="#412b2e" opacity=".23"/>
+        <path d="M44 36 58 25c43-25 122-11 139 47 16 57-18 96-43 108l-16 5Z" fill="var(--bakelite)" stroke="#3d282c" stroke-width="2"/>
+        <ellipse cx="103" cy="98" rx="83" ry="84" fill="#8b5149" stroke="#563139" stroke-width="2"/>
+        <path d="M30 89C39 20 116 4 161 39" fill="none" stroke="#d68c70" stroke-width="4"/>
+        <ellipse cx="103" cy="98" rx="72" ry="73" fill="var(--enamel)" stroke="var(--enamel-side)" stroke-width="3"/>
+        <g stroke="#523330">
+          {Array.from({length:60}, (_, i) => <path d={i % 5 ? 'M103 31v4' : 'M103 29v10'} transform={`rotate(${i*6} 103 98)`} stroke-width={i % 5 ? 1 : 2.5}/>)}
+          <path d="M103 53v45" stroke-width="6" stroke-linecap="round"/>
+        </g>
+        <g class="dispatch-overlap">
+          {frames.map((frame, i) => (
+            <g data-beat={i}>
+              <path d="M103 40v58" transform={`rotate(${frame.now/10} 103 98)`} stroke="#523330" stroke-width="3"/>
+              <path d="M103 41v69" transform={`rotate(${frame.now*6} 103 98)`} stroke="var(--alarm-red)" stroke-width="2"/>
+            </g>
+          ))}
+        </g>
+        <circle cx="103" cy="98" r="4" fill="var(--alarm-red)"/>
+      </svg>
+      <div class="clock-reading">
+        <h4>Wall clock</h4>
+        <div class="dispatch-overlap">{frames.map((frame,i) => <time data-beat={i}>{clock(frame.now)}</time>)}</div>
+      </div>
+      <div class="service dispatch-overlap">
+        {frames.map((frame,i) => <span data-beat={i}>Service · <b>{owner(frame.server)}</b> <code>v{frame.server}</code></span>)}
+      </div>
     </div>
-    <div class="plaque"><span>Browser cache</span><strong>{frames.map((frame,i) => <span class="reading" data-beat={i}>{frame.policy}</span>)}</strong></div>
+    <div class="stamp-station">
+      <svg class="stamper" viewBox="0 0 310 139" aria-hidden="true">
+        <path d="m24 109 36-20h213l25 27-24 14H42Z" fill="#422c32" opacity=".22"/>
+        <path d="m26 104 39-25h205v26l-40 24H26Z" fill="var(--blue-side)" stroke="#263443" stroke-width="2"/>
+        <path d="m26 104 39-25h205l-40 25Z" fill="var(--dispatch-blue)" stroke="var(--blue-edge)" stroke-width="2"/>
+        <path d="M26 104h204v25H26Z" fill="var(--dispatch-blue)" stroke="#263443" stroke-width="2"/>
+        <path d="M61 12 83 2h174l-22 10z" fill="var(--blue-edge)"/>
+        <path d="m235 12 22-10v80l-22 14Z" fill="var(--blue-side)"/>
+        <path d="M61 12h174v84H61Z" fill="var(--dispatch-blue)" stroke="#263443" stroke-width="2"/>
+        <path d="M68 18h160M67 20v68" stroke="var(--blue-edge)" stroke-width="2"/>
+        <rect x="91" y="31" width="116" height="38" rx="3" fill="var(--blue-side)" stroke="var(--blue-edge)" stroke-width="2"/>
+        <path d="M98 40h102v20H98Z" fill="var(--enamel)"/><path d="M111 41v18m15-18v18m15-18v18m15-18v18m15-18v18m15-18v18" stroke="var(--enamel-side)" opacity=".75"/>
+        <path d="M39 120h177" stroke="var(--blue-edge)" stroke-width="2"/>
+        <circle cx="72" cy="81" r="3" fill="var(--brass-edge)"/><circle cx="223" cy="81" r="3" fill="var(--brass-edge)"/>
+      </svg>
+      <div class="dispatch-paper read-card">
+        <h4>Browser copy · 42</h4>
+        <div class="dispatch-overlap">{frames.map((frame,i) => <div class="stamped-reading" data-beat={i}>
+          <span><b>{owner(frame.copy)}</b> <code>v{frame.copy}</code></span>
+          <span class="read-time">Read at <time>{clock(frame.read)}</time></span>
+          <span class:list={['dispatch-stamp', { stale: frame.now === 30 }]}>{frame.policy}</span>
+        </div>)}</div>
+      </div>
+    </div>
   </div>
 </DecisionScene>
 
 <style>
-  .concourse { container-type: inline-size; position: relative; overflow: hidden; isolation: isolate; padding: .7rem clamp(.6rem,4vw,3rem) 1.1rem; border-block: 1px solid #37504d; color: #ecdfc1; background: radial-gradient(ellipse at 52% 60%,#415954,#2c413f 66%,#273a39); }
-  .concourse::before { content: ''; position: absolute; z-index: -1; inset: 0; opacity: .35; background: repeating-linear-gradient(135deg,transparent 0 3px,#6e847a55 3px 4px); mask-image: linear-gradient(to bottom,#000,transparent 55%); }
-  .beam { position: absolute; z-index: -1; inset: .7rem -1px auto; height: 1.15rem; border-block: 3px solid #8d9e8b; box-shadow: 0 3px 0 #162d28; background: repeating-linear-gradient(48deg,transparent 0 1.8rem,#778a7b 1.8rem 2rem,transparent 2rem 3.6rem),repeating-linear-gradient(-48deg,transparent 0 1.8rem,#778a7b 1.8rem 2rem,transparent 2rem 3.6rem); }
-  .platform { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(.5rem,4vw,3.6rem); margin-inline: auto; max-width: 49rem; }
-  .station { display: grid; justify-items: center; }
-  .bracket { height: 2rem; width: .55rem; background: linear-gradient(90deg,#132621,#a6afa0,#57685e); }
-  .dial { position: relative; width: min(80%,clamp(7rem,15vw,12rem)); margin-block: -.15rem .65rem; }
-  .dial svg { display: block; width: 100%; filter: drop-shadow(.2rem .28rem .12rem #142521a3); }
-  .dial > span { position: absolute; top: 65%; left: 16%; right: 16%; text-align: center; line-height: 1.05; font: 650 clamp(.8125rem,1.05vw,.9rem)/1.05 var(--font-display); color: #283a34; background: #f1e5cb; }
-  .board { width: 100%; padding: .45rem clamp(.35rem,1.2vw,.8rem) .6rem; background: #172826; border: 1px solid #849587; box-shadow: inset 0 1px #9aa39166,0 .2rem 0 #182a24; }
-  .station-name,.plaque { display: flex; align-items: baseline; justify-content: space-between; gap: .25rem .5rem; font: 600 clamp(.75rem,1.25vw,.95rem)/1.2 var(--font-code); }
-  .station-name small { font: inherit; text-transform: uppercase; letter-spacing: .06em; }
-  .flaps { position: relative; margin-top: .42rem; border: 1px solid #0c1b17; background: linear-gradient(#3e5049 0 49%,#172720 49% 51%,#35453e 51%); }
-  .value { box-sizing: border-box; min-height: clamp(3rem,6vw,4.8rem); align-items: center; justify-content: space-between; gap: .3rem; padding: .45em clamp(.35rem,1.4vw,.9rem); }
-  .value b { font: 650 clamp(1.13rem,3.08vw,2.8rem)/.96 var(--font-display); letter-spacing: -.055em; }
-  .value span { font: 650 clamp(.8rem,1.5vw,1.25rem)/1 var(--font-code); color: #f3c985; }
-  .plaque { width: fit-content; margin: .95rem auto 0; padding: .42rem .8rem; color: #253b31; background: #e7d7af; border: 3px double #53624d; }
-  .plaque > span { font-weight: 450; }
-  .reading { display: none; }
-  .reading:last-of-type { display: inline; }
-  .value:last-child { display: flex; }
-  :global(.decision-scene.playing) .reading:last-of-type:not(.current) { display: none; }
-  :global(.decision-scene.playing) .reading.current { display: inline; }
-  :global(.decision-scene.playing) .value.current { display: flex; animation: turn-flap .26s ease-out; }
-  @keyframes turn-flap { from { transform: perspective(18rem) rotateX(-23deg); opacity: .65; } }
-  @media (max-width: 38rem) {
-    .station-name { flex-direction: column; }
-    .station-name .reading { color: #d0d5c5; }
-    .value { flex-wrap: wrap; }
-    .dial { width: 92%; }
-    .bracket { height: 1.7rem; }
-  }
-  @container (max-width: 14rem) {
-    .platform { grid-template-columns: 1fr; }
-    .dial { max-width: 8rem; }
-    .plaque { flex-wrap: wrap; }
+  .time-office { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); gap:clamp(.7rem,4vw,3.5rem); align-items:center; background:linear-gradient(var(--room-wall) 66%,var(--linoleum) 66%); }
+  .wall-clock { text-align:center; }
+  .wall-clock svg { width:min(100%,17rem); margin:auto; }
+  .clock-reading { margin-top:.45rem; }
+  time { font:650 clamp(.88rem,1.8vw,1.55rem)/1.3 var(--font-code); }
+  .service { width:fit-content; margin:.55rem auto 0; padding:.75rem; background:var(--blue-side); border-radius:.2rem; color:var(--enamel); font-size:.88rem; }
+  .service code { color:inherit; }
+  .stamp-station { max-width:25rem; margin:auto; width:100%; }
+  .stamper { width:88%; margin:0 auto -.9rem; }
+  .read-card { width:92%; margin:0 auto .35rem; padding:.75rem; transform:rotate(-2deg); }
+  .stamped-reading { display:grid; justify-items:start; gap:.35rem; padding-top:.35rem; }
+  .read-time { display:flex; flex-wrap:wrap; align-items:baseline; gap:.15rem .4rem; color:#244d64; font-weight:650; }
+  .read-time time { font-size:clamp(.79rem,1.55vw,1.18rem); }
+  .dispatch-stamp { color:#294c5a; }
+  .stale { color:#872829; transform:rotate(-3deg); }
+  @media(max-width:38rem) {
+    .time-office { grid-template-columns:minmax(0,1fr); }
+    .wall-clock { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; justify-items:center; gap:.25rem; }
+    .wall-clock svg { width:min(100%,8rem); grid-row:span 2; }
+    .service { margin:0; }
+    .stamper { width:55%; }
+    .read-card { width:88%; }
   }
 </style>

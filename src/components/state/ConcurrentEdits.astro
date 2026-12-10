@@ -1,98 +1,114 @@
 ---
 import DecisionScene from '../lesson/DecisionScene.astro';
+import CardFace from './CardFace.astro';
+import CardRack from './CardRack.astro';
 
 const captions = [
   'Both desks open incident #42. Its note reads “API errors”. The owner is unassigned at v18.',
   'A inserts “Regional” at the start. B adds “in EU” at the end. A collaborative text editor can keep both inserts in either delivery order.',
   'Both desks also request ownership with v18. B reaches the service first. It checks the owner and version, then commits Team B at v19 in one atomic write.',
-  'A reaches the same switch with v18. The version check fails. The note keeps both edits and the incident has one owner.',
+  'A reaches the same latch with v18. The version check fails. The note keeps both edits and the incident has one owner.',
 ];
 ---
 <DecisionScene title="Two edits fit. Only one claim fits." captions={captions}>
-  <div class="junction">
-    <section class="log" aria-label="Shared incident note">
-      <div class="paper-heading"><b>Incident log</b><span>Text · #42</span></div>
-      <div class="sentence">
-        <span class="insert first"><small>A · insert</small>Regional</span>
-        <b>API errors</b>
-        <span class="insert last"><small>B · insert</small>in EU</span>
-      </div>
-    </section>
-    <section class="points" aria-label="Server assignment">
-      <div class="labels"><b>Assignment interlock</b><span>Owner · #42</span></div>
-      <div class="route">
-        <div class="inputs"><span>A · v18</span><span>B · v18</span></div>
-        <svg viewBox="0 0 360 110" preserveAspectRatio="none" aria-hidden="true">
-          <g class="rails"><path d="M0 23H110L180 55H360M0 87H110L180 55"/><path d="M0 30H108L178 62H360M0 94H112L180 62"/></g>
-          <path class="sleepers" d="M0 26H110L180 58H360M0 90H110L180 58"/>
-          <path class="route-b" d="M0 90H110L180 58H358" pathLength="1"/>
-          <path class="route-a" d="M0 26H83" pathLength="1"/>
-          <g class="switch"><path d="M111 26L180 58"/><circle cx="180" cy="58" r="5"/></g>
-          <g class="stop"><path d="M89 13V39"/><path d="M83 17l12 18"/></g>
-        </svg>
-        <div class="signal">
-          <span class="display-before" data-beat="0">Open <small>v18</small></span>
-          <span class="checking" aria-hidden="true">Check <small>v18</small></span>
-          <span class="display-after" data-beat="2">Team B <small>v19</small></span>
+  <div class="dispatch-board edits-board">
+    <div class="clipboard">
+      <svg class="clip" viewBox="0 0 130 39" aria-hidden="true">
+        <path d="M4 14h39l8-9h31l9 9h33v20H4Z" fill="var(--brass-side)" stroke="#5a3a35" stroke-width="2"/>
+        <path d="M7 11h37l8-8h28l9 8h33v16H7Z" fill="var(--brass)"/>
+        <path d="M12 14h107M11 25h106" fill="none" stroke="var(--brass-edge)" stroke-width="2.5"/>
+        <circle cx="66" cy="9" r="3.5" fill="#4c302d"/>
+      </svg>
+      <div class="log-sheet dispatch-paper">
+        <h4>Incident log · 42</h4>
+        <div class="sentence">
+          <span class="insert first" data-beat="1"><small>A’s insert</small>Regional</span>
+          <span>API errors</span>
+          <span class="insert last" data-beat="1"><small>B’s insert</small>in EU</span>
         </div>
       </div>
-      <div class="stamps">
-        <span class="commit" data-beat="2">✓ B committed</span>
-        <span class="reject" data-beat="3">× A rejected</span>
+    </div>
+    <div class="filing">
+      <div class="interlock">
+        <svg viewBox="0 0 620 164" aria-hidden="true">
+          <path d="M6 105 112 63h428l73 36-54 55H38Z" fill="#53373a" opacity=".16"/>
+          <path d="M62 54c90-18 177 14 251 28m-193 27c130-18 238 15 376-42" stroke="var(--board-seam)" stroke-dasharray="3 6" stroke-width="2" fill="none" opacity=".8"/>
+          <g transform="translate(341 5) scale(.92)">
+            <CardRack>
+              <g class="filed" transform="translate(135 46) scale(.74)"><CardFace /><text x="12" y="33">42</text><text class="revision" x="68" y="37">v19</text></g>
+            </CardRack>
+            <text class="slot" x="50" y="129">A</text><text class="slot" x="160" y="129">B</text>
+          </g>
+          <path id="file-b-path" d="M124 111C240 106 333 122 440 88Q490 72 502 72" fill="none"/>
+          <path id="file-a-path" d="M64 56C162 37 252 73 322 79" fill="none"/>
+        </svg>
+        <div class="dispatch-motion" aria-hidden="true">
+          <div class="dispatch-mover attempt team-a" data-motion-path="#file-a-path" data-from=".75" data-to=".86">
+            <svg viewBox="0 0 118 76"><CardFace color="red"/><text x="12" y="33">A</text><text x="67" y="38">v18</text></svg>
+          </div>
+          <div class="dispatch-mover attempt team-b" data-motion-path="#file-b-path" data-from=".5" data-to=".68">
+            <svg viewBox="0 0 118 76"><CardFace/><text x="12" y="33">B</text><text x="67" y="38">v18</text></svg>
+          </div>
+        </div>
       </div>
-    </section>
+      <div class="filing-label">
+        <h4>Assignment interlock</h4>
+        <div class="dispatch-overlap">
+          <span data-beat="0">Unassigned · <code>v18</code></span>
+          <span data-beat="1">Unassigned · <code>v18</code></span>
+          <span data-beat="2"><span class="checking">Checking B · <code>v18</code></span><span class="committed">✓ B committed · <code>v19</code></span></span>
+          <span data-beat="3">✓ B committed · <code>v19</code></span>
+        </div>
+        <span class="reject dispatch-stamp" data-beat="3">× A rejected · <code>v18</code></span>
+      </div>
+    </div>
   </div>
 </DecisionScene>
 
+<script>
+  import { scrollScene } from '../../scripts/scenes';
+  import { scenePaths } from './motion';
+
+  const diagram = document.querySelector<HTMLElement>('.edits-board')!;
+  scrollScene(diagram.closest<HTMLElement>('.decision-scene')!, scenePaths(diagram));
+</script>
+
 <style>
-  .junction { container:edit-junction / inline-size; --draw-b:1; --draw-a:1; --join:1; --version:1; --stop:1; isolation:isolate; overflow:hidden; background:#213d38; border:1px solid #465b4c; padding:.85rem clamp(.75rem,3vw,2.4rem) 1rem; }
-  .log { color:#292d22; background:#f7edce; position:relative; margin:0 .25rem; padding:.75rem 5% 1.4rem; box-shadow:0 3px 0 #938c74,0 6px 0 #d8ccb0; }
-  .log::before,.log::after { content:''; position:absolute; inset:.25rem auto .25rem .28rem; width:6px; background:radial-gradient(circle at center,#334239 2px,transparent 2.7px) top/6px 11px repeat-y; }
-  .log::after { left:auto; right:.28rem; }
-  .paper-heading,.labels,.stamps { display:flex; gap:.5rem; align-items:center; justify-content:space-between; }
-  .paper-heading,.labels { font:550 clamp(.813rem,1.3vw,.94rem)/1.3 var(--font-code); }
-  .paper-heading { padding-bottom:.5rem; border-bottom:1px solid #9a957c; }
-  .paper-heading b,.labels b { font:680 clamp(1rem,1.6vw,1.35rem)/1.1 var(--font-display); }
-  .sentence { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:.12em .23em; padding-top:1.4rem; font:500 clamp(1.55rem,4.8vw,4rem)/1.22 var(--font-serif); letter-spacing:-.04em; }
-  .sentence b { font-weight:500; }
-  .insert { position:relative; padding:0 .09em; border-bottom:2px solid currentColor; opacity:var(--join); }
-  .insert small { position:absolute; inset:auto 0 100%; font:600 clamp(.813rem,1.1vw,.9rem)/1.4 var(--font-code); letter-spacing:0; white-space:nowrap; }
-  .first { color:#2c5967; background:#d3e0d5; transform:translate(calc((var(--join) - 1)*55%),calc((var(--join) - 1)*22%)) rotate(calc((var(--join) - 1)*8deg)); }
-  .last { color:#753b1d; background:#ecd0a6; transform:translate(calc((1 - var(--join))*75%),calc((1 - var(--join))*35%)) rotate(calc((1 - var(--join))*8deg)); }
-  .points { padding-top:1.5rem; color:#f4edcf; }
-  .labels { color:#e6dfc2; }
-  .route { margin-top:.7rem; display:grid; grid-template-columns:auto minmax(2rem,1fr) minmax(5.4rem,19%); align-items:center; }
-  .route svg { width:100%; height:clamp(5.4rem,10vw,7rem); overflow:visible; fill:none; }
-  .inputs { display:grid; gap:1.7rem; font:650 clamp(.813rem,1.5vw,1.1rem)/1.12 var(--font-code); }
-  .inputs span { padding-right:.5rem; }
-  .rails { stroke:#78988a; stroke-width:1.4; }
-  .sleepers { stroke:#adc3a5; stroke-width:12; stroke-dasharray:1.2 8; }
-  .route-b,.route-a { stroke-width:4; stroke-dasharray:1; }
-  .route-b { stroke:#f1ce7c; stroke-dashoffset:calc(1 - var(--draw-b)); }
-  .route-a { stroke:#f7a384; stroke-dashoffset:calc(1 - var(--draw-a)); }
-  .switch { transform-origin:180px 58px; transform:rotate(calc(var(--version)*-50deg)); stroke:#f2eaca; stroke-width:3; }
-  .switch circle { fill:#172e2a; stroke-width:2; }
-  .stop { stroke:#ffac8d; stroke-width:4; opacity:var(--stop); }
-  .signal { display:grid; text-align:center; padding:.4rem .18rem; color:#29392c; background:#f2d286; border:4px double #334938; }
-  .signal span { grid-area:1/1; align-self:center; font:720 clamp(1rem,2.5vw,1.9rem)/1 var(--font-display); }
-  .signal small { display:block; margin-top:.2rem; font:560 .813rem/1.15 var(--font-code); }
-  .display-before,.checking { visibility:hidden; }
-  .stamps { justify-content:flex-end; gap:1rem; margin-top:.35rem; font:600 clamp(.813rem,1.25vw,.92rem)/1.25 var(--font-code); }
-  .commit { color:#f2d286; } .reject { color:#ffb696; }
-  :global(.decision-scene.playing) .junction { --p:var(--progress,0); --join:clamp(0,(var(--p) - .25)*10,1); --version:clamp(0,(var(--p) - .50)*20,1); --draw-b:clamp(0,(var(--p) - .50)*12,1); --draw-a:clamp(0,(var(--p) - .75)*12,1); --stop:clamp(0,(var(--p) - .834)*100,1); --committed:clamp(0,(var(--p) - .584)*100,1); }
-  :global(.playing) .junction:has(.display-after.pending) .display-before { visibility:visible; }
-  :global(.playing) .junction:has(.display-after.current) .checking { visibility:visible; opacity:calc(1 - var(--committed)); }
-  :global(.playing) :is(.display-after,.commit) { opacity:var(--committed); }
-  :global(.playing) .reject { opacity:var(--stop); }
-  :global(.playing) .junction .pending { visibility:hidden; }
-  @media(max-width:36rem) { .junction { padding-inline:.6rem; } .log { padding-inline:.8rem; } .sentence { gap:.1em .18em; } .stamps { justify-content:space-between; } }
-  @container edit-junction (max-width:18rem) {
-    .paper-heading,.labels,.stamps { flex-wrap:wrap; }
-    .sentence { display:grid; justify-content:start; justify-items:start; gap:.15em; padding-top:.35em; }
-    .insert small { position:static; display:block; }
-    .route { grid-template-columns:auto minmax(0,1fr); }
-    .signal { position:relative; grid-column:2; justify-self:end; }
-    .signal::before { content:''; position:absolute; height:calc(clamp(5.4rem,10vw,7rem) * .47); bottom:100%; right:-3px; border-right:2px solid #f1ce7c; }
-    .stamps { justify-content:start; gap:.35rem .8rem; }
+  .edits-board { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr); align-items:center; gap:clamp(.8rem,3vw,2rem); background:linear-gradient(158deg,var(--room-wall) 54%,var(--linoleum) 54%); }
+  .clipboard { position:relative; background:#aa744e; border:1px solid #68493b; border-radius:.35rem; box-shadow:2px 5px #67483e,4px 10px #41263333,inset 0 2px #efb782; padding:.75rem .55rem .62rem; margin:.45rem .25rem; transform:rotate(-2deg); }
+  .clip { width:6rem; position:absolute; top:-.72rem; left:50%; translate:-50%; z-index:1; }
+  .log-sheet { padding:1rem .75rem .75rem; }
+  .sentence { display:flex; flex-wrap:wrap; align-items:end; gap:.3rem .42rem; margin-block:.65rem .2rem; font:500 clamp(1.3rem,2.65vw,2.15rem)/1.06 var(--font-serif); }
+  .insert { display:grid; border-bottom:1px solid currentColor; padding:.1rem; }
+  .insert small { font:650 .81rem/1.1 var(--font-display); }
+  .first { background:#c6d9da; color:#23475c; }
+  .last { background:#eed0af; color:#7b3529; }
+  .interlock { position:relative; --latch-angle:0deg; }
+  :global(.playing) .interlock { --latch-angle:calc(-52deg * (1 - clamp(0, (var(--progress,0) - .68)*80, 1))); }
+  .interlock > svg { width:100%; }
+  text { font:750 24px var(--font-display); fill:var(--print); }
+  .revision { font-size:19px; }
+  .slot { fill:var(--enamel); font-size:19px; }
+  .attempt { --object-width:15%; filter:drop-shadow(2px 3px 1px #3f23285c); }
+  .attempt svg { transform:rotate(-6deg); }
+  :global(.playing) .insert { transform:translateY(calc(-.5rem * (1 - clamp(0,(var(--progress,0) - .25) * 16,1)))); }
+  .checking { display:none; }
+  .edits-board:has(.team-b:not([data-position="1"])) .checking { display:inline; }
+  .edits-board:has(.team-b:not([data-position="1"])) .committed { display:none; }
+  :global(.playing) .edits-board:has(.team-a:not([data-position="1"])) .reject { visibility:hidden; }
+  .team-a { --rest-x:51.94%; --rest-y:48.17%; }
+  .team-b { --rest-x:20%; --rest-y:67.68%; display:none; }
+  :global(.playing[data-step="0"]) .attempt, :global(.playing[data-step="1"]) .attempt { visibility:hidden; }
+  :global(.playing[data-step="2"]) .team-b { display:block; }
+  :global(.playing[data-step="2"]) .team-a { visibility:hidden; }
+  .edits-board:has(.team-b[data-position="1"]) .team-b { visibility:hidden; }
+  :global(.playing[data-step="0"]) .filed, :global(.playing[data-step="1"]) .filed,
+  :global(.playing) .edits-board:has(.team-b:not([data-position="1"])) .filed { visibility:hidden; }
+  .filing-label { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.38rem .7rem; padding:.45rem .75rem; background:var(--blue-side); color:var(--enamel); border-radius:.2rem; }
+  .filing-label code { color:inherit; }
+  .reject { color:#ffe6ce; background:#8c3034; }
+  @media(max-width:46rem) {
+    .edits-board { grid-template-columns:minmax(0,1fr); }
+    .interlock > svg { min-height:6.65rem; }
   }
 </style>
