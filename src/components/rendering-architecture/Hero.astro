@@ -1,0 +1,52 @@
+---
+import PopupBook from './PopupBook.astro';
+---
+<header class="opening" id="top">
+  <div class="headline">
+    <p class="eyebrow" data-rise>Guide <b>04</b></p>
+    <h1 data-rise>Rendering and app architecture</h1>
+    <p class="title" data-rise>What ships<br/><em>first?</em></p>
+    <p class="takeaway" data-rise>Open the API reference. <code>POST /uploads</code> is already on the page. <strong>What changes when the browser gets the JavaScript?</strong></p>
+  </div>
+  <figure class="workbench" id="map">
+    <PopupBook />
+    <figcaption>
+      <span class="status" aria-live="polite">The endpoint is readable. The console is waiting for code.</span>
+      <button type="button" class="pill-button" hidden>Load console code</button>
+    </figcaption>
+  </figure>
+  <a class="start" href="#first-response">Inspect the first response ↓</a>
+</header>
+
+<script>
+  const bench = document.querySelector<HTMLElement>('.workbench')!;
+  const button = bench.querySelector('button')!;
+  const status = bench.querySelector<HTMLElement>('.status')!;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const ready = bench.classList.toggle('loaded');
+    button.textContent = ready ? 'Reset to first response' : 'Load console code';
+    status.textContent = ready ? 'JavaScript brings the console to life. The printed endpoint stays in place.' : 'The endpoint is readable. The console is waiting for code.';
+  });
+</script>
+
+<style>
+  .opening { display: grid; grid-template-columns: minmax(0,.74fr) minmax(0,1.26fr); grid-template-rows: 1fr auto; align-items: center; gap: 1rem clamp(1rem,4vw,4rem); min-height: calc(100svh - var(--localnav-h) - var(--header-h)); width: min(100% - 2 * var(--gutter),var(--page-max)); margin: auto; padding-block: clamp(2rem,5vh,4rem) 1rem; }
+  h1 { margin: .9rem 0 .5rem; color: var(--ink-2); font: 550 clamp(1.1rem,1.6vw,1.5rem)/1.2 var(--font-display); }
+  .title { color: var(--ink); font: 700 clamp(4rem,6.6vw,7.3rem)/.93 var(--font-display); font-variation-settings: 'wdth' 85; letter-spacing: -.06em; }
+  .title em { color: var(--read); font: italic 400 1.05em/1 var(--font-serif); letter-spacing: -.045em; }
+  .takeaway { max-width: 29rem; margin-top: 1.5rem; color: var(--ink-2); font-size: clamp(1.05rem,1.45vw,1.35rem); }
+  .takeaway code { white-space: nowrap; font-size: .86em; }
+  .takeaway strong { color: var(--ink); }
+  .start { grid-column: 1/-1; width: fit-content; padding-block: .8rem; color: var(--ink-2); text-decoration: none; }
+  .start:hover { text-decoration: underline; }
+  .workbench { min-width: 0; margin: 0; container-type: inline-size; }
+  figcaption { display: flex; align-items: center; justify-content: space-between; gap: .65rem 1rem; flex-wrap: wrap; margin-top: .6rem; color: var(--ink-2); font-size: .9rem; }
+  .status { flex: 1 1 12rem; }
+  button[hidden] { display: none; }
+  @media(max-width:48rem) {
+    .opening { grid-template-columns: minmax(0,1fr); padding-top: 1.5rem; }
+    .title { font-size: clamp(3.8rem,14vw,6rem); }
+    .takeaway { margin-top: .8rem; }
+  }
+</style>

@@ -8,7 +8,7 @@ const { frontmatter } = Astro.props;
 const next = nextGuide(frontmatter.number);
 ---
 
-<Base title={frontmatter.title} description={frontmatter.description} look="studio">
+<Base title={frontmatter.title} description={frontmatter.description} socialTitle={frontmatter.socialTitle} look="studio">
   <script is:inline>
     // Scroll scenes are opt-in: without this class every track is ordinary flow.
     // The class hides content until a scene reveals it, so if the scene code

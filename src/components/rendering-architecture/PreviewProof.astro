@@ -1,0 +1,148 @@
+---
+import RegisterMark from './RegisterMark.astro';
+
+const fields = ['<title>', 'og:title', 'og:image'];
+---
+<section class="preview-proof" aria-labelledby="preview-proof-title" data-preview-proof hidden>
+  <h3 id="preview-proof-title">What a preview reader sees of this page</h3>
+  <p>A reader that skips scripts sees the response HTML, even if JavaScript later changes the browser’s title.</p>
+  <div class="actions">
+    <button type="button" class="pill-button" data-fetch-html>Fetch this page as HTML</button>
+    <button type="button" class="pill-button" data-change-title>Change the title with JavaScript</button>
+    <button type="button" class="pill-button" data-reset-title disabled>Reset</button>
+  </div>
+  <p role="status" class="status"></p>
+  <div class="proof-bed" hidden>
+    {['Raw HTML', 'Live page'].map((title, sheet) => (
+      <section class="sheet" data-sheet={sheet}>
+        <svg class="sheet-stock" viewBox="0 0 180 230" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M6 5 151 2l23 19 2 202-166 6Z" fill="#523d29" opacity=".24" transform="translate(3 0)"/>
+          <path d="M2 7 153 2l19 16 4 203-166 7Z" fill="#b99c72" stroke="#7a654b"/>
+          <path d="M1 5 152 1l19 16 4 201-167 7Z" fill="#f8e9c2" stroke="#7a654b"/>
+          <path d="M2 6 152 2l18 16M8 222l165-7" fill="none" stroke="#fff8e4" stroke-width="1.6"/>
+          <path d="M152 1l1 17 18-1Z" fill="#ddc69b" stroke="#9b8159"/>
+        </svg>
+        <RegisterMark class="register top" />
+        <h4>{title}</h4>
+        <dl>
+          {fields.map((field, i) => (
+            <div>
+              <dt><code>{field}</code></dt>
+              <dd>
+                {sheet === 1 && i < 2 && <del hidden></del>}
+                <span data-value></span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <RegisterMark class="register bottom" />
+      </section>
+    ))}
+  </div>
+</section>
+<script>
+  const root = document.querySelector<HTMLElement>('[data-preview-proof]')!;
+  const fetchButton = root.querySelector<HTMLButtonElement>('[data-fetch-html]')!;
+  const changeButton = root.querySelector<HTMLButtonElement>('[data-change-title]')!;
+  const resetButton = root.querySelector<HTMLButtonElement>('[data-reset-title]')!;
+  const status = root.querySelector<HTMLElement>('[role="status"]')!;
+  const bed = root.querySelector<HTMLElement>('.proof-bed')!;
+  const rawValues = [...bed.querySelectorAll<HTMLElement>('[data-sheet="0"] [data-value]')];
+  const liveValues = [...bed.querySelectorAll<HTMLElement>('[data-sheet="1"] [data-value]')];
+  const corrections = [...bed.querySelectorAll<HTMLModElement>('del')];
+  const changedTitle = 'Uploads API · changed by script';
+  let original: { title: string; ogTitle: string } | undefined;
+  let raw: string[] | undefined;
+
+  function readHead(doc: Document) {
+    return [
+      doc.head.querySelector('title') ? doc.title : 'Absent',
+      ...['og:title', 'og:image'].map(property =>
+        doc.head.querySelector<HTMLMetaElement>(`meta[property="${property}"]`)?.content ?? 'Absent',
+      ),
+    ];
+  }
+
+  function showComparison() {
+    const live = readHead(document);
+    rawValues.forEach((value, i) => { value.textContent = raw?.[i] ?? 'Fetch to inspect'; });
+    liveValues.forEach((value, i) => { value.textContent = live[i]; });
+    corrections.forEach((strike, i) => {
+      strike.hidden = !original;
+      strike.textContent = (i === 0 ? original?.title : original?.ogTitle) ?? '';
+    });
+    bed.hidden = false;
+  }
+
+  fetchButton.addEventListener('click', async () => {
+    if (fetchButton.getAttribute('aria-disabled') === 'true') return;
+    fetchButton.setAttribute('aria-disabled', 'true');
+    status.textContent = 'Fetching the response HTML…';
+    try {
+      const response = await fetch(location.href, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+      raw = readHead(parsed);
+      showComparison();
+      status.textContent = 'Response HTML fetched.';
+    } catch {
+      raw = undefined;
+      showComparison();
+      status.textContent = 'Could not fetch this page as HTML. Try again.';
+    } finally {
+      fetchButton.removeAttribute('aria-disabled');
+    }
+  });
+
+  const liveTitle = document.head.querySelector<HTMLMetaElement>('meta[property="og:title"]')!;
+  changeButton.addEventListener('click', () => {
+    original ??= { title: document.title, ogTitle: liveTitle.content };
+    document.title = liveTitle.content = changedTitle;
+    resetButton.disabled = false;
+    showComparison();
+    status.textContent = 'Live title changed. Fetch again to check the response.';
+  });
+
+  resetButton.addEventListener('click', () => {
+    if (!original) return;
+    document.title = original.title;
+    liveTitle.content = original.ogTitle;
+    original = undefined;
+    showComparison();
+    changeButton.focus();
+    resetButton.disabled = true;
+    status.textContent = 'Original title restored.';
+  });
+
+  showComparison();
+  root.hidden = false;
+</script>
+
+<style>
+  .preview-proof { width:min(100% - 2 * var(--gutter),var(--measure)); margin:1.25rem auto; padding:.85rem 0; border-block:1px solid var(--line); }
+  h3 { margin:0 0 .45rem; font-size:1.25rem; }
+  p { margin:0; color:var(--ink-2); }
+  .actions { display:flex; flex-wrap:wrap; gap:.5rem; margin:.8rem 0 0; }
+  .actions button { font-size:var(--diagram-size); padding-inline:.85rem; }
+  button[aria-disabled='true'] { opacity:.55; cursor:wait; }
+  .status:not(:empty) { margin-top:.55rem; font-size:var(--diagram-size); }
+  .proof-bed:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.5rem,2vw,1.35rem); margin:.8rem 0 .35rem; padding:.65rem .5rem 1rem; background:repeating-linear-gradient(155deg,#ab87501f 0 1px,transparent 1px 7px),#d8bc90; border:1px solid #9c815d; border-bottom:5px solid #8f6e4d; }
+  .sheet { position:relative; isolation:isolate; min-width:0; padding:1.65rem .85rem 1.8rem; color:#1d304c; }
+  .sheet-stock { position:absolute; inset:0; width:100%; height:100%; z-index:-1; overflow:visible; }
+  h4 { margin:0 0 .45rem; font:italic clamp(1.55rem,3vw,2.4rem)/1 var(--font-serif); }
+  dl,dd { margin:0; }
+  dl > div { border-top:1px solid #ac9874; padding:.42rem 0 .38rem; }
+  dt code { color:#2c477d; background:none; padding:0; font-size:var(--diagram-size); }
+  dd { font:570 var(--diagram-size)/1.25 var(--font-body); overflow-wrap:anywhere; }
+  dd span { display:block; }
+  del:not([hidden]) { display:block; position:relative; width:fit-content; color:#69443b; text-decoration:line-through 2px #a83e2a; }
+  del:not([hidden])::after { content:''; position:absolute; top:47%; left:0; width:100%; height:.26rem; border-top:1px solid #a83e2a; border-radius:60%; transform:rotate(-4deg); }
+  dd:has(del:not([hidden])) span { color:#922f23; font:italic 1.25rem/1.03 var(--font-serif); }
+  .register { position:absolute; color:#254a8a; width:.95rem; height:.95rem; }
+  .register.top { top:.48rem; left:.72rem; }
+  .register.bottom { bottom:.6rem; right:.65rem; color:#a4402b; }
+  @media (max-width:38rem) {
+    .proof-bed:not([hidden]) { padding-inline:.22rem; }
+    .sheet { padding-inline:.8rem; }
+  }
+</style>

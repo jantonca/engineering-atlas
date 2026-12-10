@@ -1,0 +1,100 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+import DispatchRoom from './DispatchRoom.astro';
+
+const captions = [
+  'Reference imports readQuota and Console. Console imports formatRequest. The readQuota lookup uses a server credential and imports the server-only marker.',
+  "Put 'use client' on Console. It crosses into the client graph together with formatRequest. Reference and readQuota stay on the server.",
+  'The server sends a reference to Console and the serialized prop remaining: 42. The account can see the quota. The credential stays on the server.',
+  "In an alternate build, move 'use client' to Reference. Now Reference is the client entry. Its import arrow pulls readQuota towards the boundary.",
+  'Next.js finds the server-only marker in readQuota and stops the alternate build. Only the working build with Console as the client entry can ship.',
+];
+---
+<DecisionScene title="Which pieces reach the browser?" {captions}>
+  <div class="dispatch" aria-hidden="true">
+    <DispatchRoom />
+    <DispatchRoom narrow />
+  </div>
+</DecisionScene>
+
+<script>
+  import { easeInOut, lerp, motion, part, scrollScene } from '../../scripts/scenes';
+  import { svgTraveller } from './print-motion';
+
+  const dispatch = document.querySelector('.dispatch')!;
+  const track = dispatch.closest<HTMLElement>('.decision-scene')!;
+
+  if (motion()) {
+    function traveller(room: SVGSVGElement, name: string) {
+      const path = room.querySelector<SVGPathElement>(`[data-route="${name}"]`)!;
+      const object = room.querySelector<SVGGElement>(`[data-object="${name}"]`)!;
+      return {
+        ...svgTraveller(path, object),
+        placeWith(point: DOMPoint, offsetX: number, offsetY: number) {
+          object.setAttribute('transform', `translate(${point.x + offsetX} ${point.y + offsetY})`);
+          delete object.dataset.fraction;
+        },
+      };
+    }
+
+    const rooms = [...dispatch.querySelectorAll('svg')].map(room => {
+      const formes = traveller(room, 'formes');
+      const tag = traveller(room, 'tag');
+      const slip = traveller(room, 'slip');
+      const quota = room.querySelector<SVGPathElement>('[data-tie="quota"]')!;
+      const consoleTie = room.querySelector<SVGPathElement>('[data-tie="console"]')!;
+      const tagTie = room.querySelector<SVGPathElement>('[data-tie="tag"]')!;
+      const reference = tag.point(1);
+      const lock = room.querySelector<SVGCircleElement>('[data-lock]')!;
+      const safe = new DOMPoint(lock.cx.baseVal.value, lock.cy.baseVal.value);
+      return { room, formes, tag, slip, quota, consoleTie, tagTie, reference, safe };
+    });
+
+    scrollScene(track, progress => {
+      if (!track.classList.contains('playing')) progress = 1;
+      const move = easeInOut(part(progress, .21, .34));
+      const wrap = part(progress, .325, .388);
+      const send = easeInOut(part(progress, .405, .565));
+      const retag = easeInOut(part(progress, .603, .68));
+      const pull = part(progress, .67, .797);
+      const snap = part(progress, .8, .84);
+
+      for (const { room, formes, tag, slip, quota, consoleTie, tagTie, reference, safe } of rooms) {
+        if (!room.clientWidth) continue;
+        const block = formes.place(move);
+        slip.place(send);
+        const ticket = retag > 0 ? tag.place(retag) : new DOMPoint(block.x + 10, block.y - 43);
+        if (!retag) tag.placeWith(block, 10, -43);
+
+        const eyeX = ticket.x + 8;
+        const eyeY = ticket.y + 14;
+        const anchorX = retag > 0 ? lerp(block.x + 74, reference.x - 20, retag) : block.x + 74;
+        const anchorY = retag > 0 ? lerp(block.y + 7, reference.y + 29, retag) : block.y + 7;
+        tagTie.setAttribute('d', `M${anchorX} ${anchorY} Q${eyeX - 16} ${(anchorY + eyeY) / 2} ${eyeX} ${eyeY}`);
+        const narrow = room.dataset.dispatch === 'narrow';
+        const bend = narrow ? lerp(block.x - 23, 309, move) : block.x - 57;
+        const tieEnd = narrow ? block.x + 6 + 128 * move : block.x + 6;
+        consoleTie.setAttribute('d', `M${reference.x - 10} ${reference.y + 53} C${reference.x + 15} ${reference.y + 95} ${bend} ${block.y + 38 - move * 48} ${tieEnd} ${block.y + 13}`);
+
+        const from = { x: reference.x - 69, y: reference.y + 65 };
+        const to = { x: safe.x, y: safe.y };
+        const middle = { x: lerp(from.x, to.x, .5), y: lerp(from.y, to.y, .5) };
+        const slack = 22 * (1 - pull);
+        quota.setAttribute('d', snap ?
+          `M${from.x} ${from.y} Q${middle.x - 9} ${middle.y + 20 * snap} ${to.x - 6 - snap * 18} ${to.y - 7 + snap * 13} l-4 -4 m${6 + snap * 18} ${7 - snap * 13} 4 4 4 -4` :
+          `M${from.x} ${from.y} Q${middle.x - slack} ${middle.y + slack} ${to.x} ${to.y}`);
+        room.style.setProperty('--loose', String(1 - wrap));
+        room.style.setProperty('--wrapped', String(wrap));
+        room.style.setProperty('--tag', String(part(progress, .197, .214)));
+        room.style.setProperty('--slip', String(part(progress, .4, .425)));
+        room.style.setProperty('--stamp', String(part(progress, .813, .853)));
+        consoleTie.style.opacity = String(1 - snap * .77);
+        tagTie.style.opacity = String(part(progress, .197, .214));
+      }
+    });
+  }
+</script>
+
+<style>
+  .dispatch { border:1px solid #77664e; box-shadow:3px 4px 0 var(--line); }
+</style>

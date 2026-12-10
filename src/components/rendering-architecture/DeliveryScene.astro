@@ -1,0 +1,227 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const editions = [
+  { label: 'Prerender', first: 'Endpoint', source: 'Build → CDN copy', colour: 'blue' },
+  { label: 'Request SSR', first: 'Endpoint', source: 'Printed on request', colour: 'red' },
+  { label: 'Client render', first: 'Shell only', source: 'Browser adds endpoint', colour: 'navy' },
+];
+const captions = [
+  'The build prints POST /uploads into the public HTML before anyone visits. The CDN keeps a copy of this edition.',
+  'A visitor requests /docs/uploads. Prerender can send the stored edition. Uncached SSR prints the endpoint from the current schema for this visit. Client rendering sends a shell.',
+  'Follow the shell into the browser. JavaScript runs and fetches the schema. Only then can the browser add POST /uploads. The other two editions were readable on arrival.',
+  'The public page can now take a private console insert. Client code requests the signed-in reader’s quota separately, whichever route delivered the public HTML.',
+];
+---
+<DecisionScene title="Where does the endpoint first appear?" captions={captions}>
+  <div class="print-floor" aria-hidden="true">
+    <div class="window">
+      <svg viewBox="0 0 600 285" aria-hidden="true">
+        <defs>
+          <pattern id="dl-dots" x="0" y="0" width="5" height="5" patternUnits="userSpaceOnUse">
+            <circle cx="1.25" cy="1.25" r="1.05" fill="currentColor"/>
+          </pattern>
+          <pattern id="dl-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(46)">
+            <path d="M0 0v8" stroke="currentColor" stroke-width="2"/>
+          </pattern>
+          <g id="dl-wheel">
+            <circle r="48" fill="var(--red)"/>
+            <circle r="41" fill="none" stroke="var(--navy)" stroke-width="2"/>
+            {Array.from({length: 6}, (_, i) => <path d="M-5-11-10-37Q0-42 10-37L5-11Z" transform={`rotate(${i*60})`} fill="var(--navy)"/>)}
+            <circle r="10" fill="var(--stock)" stroke="var(--navy)" stroke-width="3"/>
+            <circle r="3" fill="var(--navy)"/>
+          </g>
+          <g id="dl-sheet">
+            <path d="M0 0h128l12 12v65H0Z" fill="var(--stock)" stroke="var(--navy)" stroke-width="2"/>
+            <path d="M128 0v12h12M10 21h107" fill="none" stroke="var(--navy)" stroke-width="2"/>
+            <path d="M14 11h51M14 37h89m-89 13h73m-73 13h53" stroke="var(--blue)" stroke-width="3"/>
+            <path d="m111 12 5-5m-5 0 5 5" stroke="var(--navy)" stroke-width="2"/>
+          </g>
+        </defs>
+        <rect width="600" height="285" fill="var(--stock)"/>
+        <g class="world">
+          <!-- The cold visit crosses from the printing room into the reader's browser. -->
+          <path d="M0 205 1225 175v110H0Z" fill="var(--navy)"/>
+          <path d="M0 205 1225 175v16L0 225Z" fill="var(--red)"/>
+          <g class="shop">
+            <path d="M29 204 315 185l145 42-296 39Z" fill="var(--blue)"/>
+            <path d="M29 204 315 185l145 42-296 39Z" fill="url(#dl-dots)" color="var(--navy)"/>
+            <!-- Three-quarter cutaway of the ink drum, feed bed and edition shelf. -->
+            <path d="M21 90 106 74l68 36-83 18Z" class="stock outlined"/>
+            <path d="m25 94 67 35 79-17m-143-14 63 34 83-16" class="detail"/>
+            <path d="M69 119 182 98l54 32-122 25Z" class="red outlined"/>
+            <path d="m69 119 45 36v8l-45-31Z" class="navy"/>
+            <path d="m132 199 149-27 84 27-161 38Z" class="blue outlined"/>
+            <path d="m132 199 72 38v12l-72-36Zm72 38 161-38v12l-161 38Z" class="navy"/>
+            <path d="m127 119 31-55q7-14 25-17l46-9q16-3 28 4l58 31q13 7 17 21l18 62-57 28-166-6Z" class="blue outlined"/>
+            <path d="m153 84 32-29 45-10 62 31-70 16Z" class="stock outlined"/>
+            <path d="m176 75 19-14 31-7 32 16-37 10Z" class="navy"/>
+            <path d="m256 85 43-9q21-4 28 20l17 58-65 14Z" fill="url(#dl-hatch)" color="var(--navy)"/>
+            <path d="m119 116 9-12q5-7 15-8l65-12q20-4 31 15l22 41 31 17 1 30-156 28-27-14Z" class="blue outlined"/>
+            <path d="M122 133 212 116l26 31-91 19Z" class="navy"/>
+            <path d="m137 144 68-13 9 6-66 13Z" class="red"/>
+            <path d="m137 198 145-28m-139 34 144-29" fill="none" stroke="var(--stock)" stroke-width="2"/>
+            <path d="m244 153 81-17 45 18-83 20Z" class="stock outlined"/>
+            <g transform="translate(253 120)">
+              <g class="wheel"><use href="#dl-wheel"/></g>
+            </g>
+            <path d="m320 191 194-11 47 14-182 22Z" class="stock outlined"/>
+            <path d="m379 216 182-22v8l-182 23Zm-59-25 59 25v9l-59-24Z" class="blue outlined"/>
+            <g class="cache-copy">
+              <g transform="translate(392 103) rotate(-3 65 80)">
+                <path d="m0 80 131-3 6-5-1 9L0 88Z" class="stock outlined"/>
+                <use href="#dl-sheet"/>
+              </g>
+            </g>
+            <path data-copy-route="feed" d="M249 158Q303 144 392 103" fill="none"/>
+            <path data-copy-route="dispatch" d="M392 103 682 117" fill="none"/>
+            <path data-copy-route="dispatch-narrow" d="M392 103 452 117" fill="none"/>
+            <path data-copy-route="request" d="M254 153 524 118" fill="none"/>
+            <path data-copy-route="request-narrow" d="M254 153 459 118" fill="none"/>
+            <g class="build-copy" transform="translate(682 117)">
+              <g transform="rotate(-3 65 80)"><use href="#dl-sheet"/></g>
+            </g>
+            <g class="request-copy" transform="translate(524 118)">
+              <g transform="scale(.83) rotate(-7)"><use href="#dl-sheet"/></g>
+            </g>
+            <path d="m450 86 0-14h83" class="detail"/>
+            <text x="398" y="61" class="mono" font-size="26">CDN shelf</text>
+            <g class="status build-status"><text x="22" y="32" class="mono" font-size="26">BEFORE THE VISIT</text></g>
+            <g class="status request-status"><text x="22" y="32" class="mono" font-size="26">GET /docs/uploads</text></g>
+            <path d="M22 250h53" stroke="var(--red)" stroke-width="5"/>
+            <text x="22" y="273" fill="var(--stock)" class="mono" font-size="26">Build / request press</text>
+          </g>
+          <g class="reader" transform="translate(622)">
+            <!-- The fold, uneven sheet edges and separate insert keep the DOM and private data distinct. -->
+            <path d="m21 115 208-76 117 30 124-25 103 129-185 67-100-16-178 31Z" class="blue outlined"/>
+            <path d="m25 109 198-71 119 28 132-24 95 123-182 66-99-18-177 32Z" class="stock outlined"/>
+            <path d="m31 111 193-69 114 26 133-24 91 117-179 65-95-17-174 31Z" class="stock outlined"/>
+            <path d="m31 102 148-45q27-10 60-9l96 8q27-4 55-15l83-24 79 140-137 47q-41 10-66 7l-65-7-165 28Z" class="stock outlined"/>
+            <path d="m159 223 124-22 70 7-30-85-22-61-63-8q-32-4-52 3l-38 13Z" fill="url(#dl-dots)" color="var(--blue)" opacity=".55"/>
+            <path d="M314 63q18 1 36-6l44-16-1 5-47 17-29 4Z" class="red"/>
+            <path d="m318 65 52 140m-46-141 50 138" fill="none" stroke="var(--navy)" opacity=".5"/>
+            <g class="browser-copy" transform="matrix(.98,-.21,.25,.95,62,111)">
+              <text y="0" class="mono" font-size="26">/docs/uploads</text>
+              <path d="M0 9h206" class="detail"/>
+              <g class="load-shell"><text y="56" class="display" font-size="32">Loading…</text></g>
+              <g class="endpoint-ink">
+                <text y="42" class="mono" font-size="26" fill="var(--blue)">POST</text>
+                <text y="82" class="display" font-size="45">/uploads</text>
+                <path d="M1 96h141m-141 8h93" class="detail"/>
+              </g>
+            </g>
+            <path data-copy-route="insert" d="M50 -120 0 0" fill="none"/>
+            <g class="insert">
+              <g transform="rotate(-13 429 122)">
+                <path d="M343 71h166l13 13v106H343Z" class="red outlined"/>
+                <path d="M509 71v13h13M354 83v94" class="detail"/>
+                <path d="M369 100v-6q0-7 7-7t7 7v6m-16 0h18v14h-18Z" class="stock outlined"/>
+                <text x="365" y="149" class="display" font-size="27">Private quota</text>
+                <path d="M365 162h114m-114 9h82" class="detail"/>
+              </g>
+            </g>
+            <path d="M22 250h53" stroke="var(--red)" stroke-width="5"/>
+            <text x="22" y="273" fill="var(--stock)" class="mono browser-label" font-size="26">Browser copy</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="ledger">
+      <div class="ledger-head">First HTML</div>
+      {editions.map(edition => <div class={`entry ${edition.colour}`}>
+        <strong>{edition.label}</strong><b>{edition.first}</b><span>{edition.source}</span>
+      </div>)}
+    </div>
+  </div>
+</DecisionScene>
+
+<script>
+  import { motion, part, scrollScene } from '../../scripts/scenes';
+  import { svgTraveller } from './print-motion';
+
+  const floor = document.querySelector('.print-floor')!;
+  const track = floor.closest<HTMLElement>('.decision-scene')!;
+
+  if (motion()) {
+    const narrow = matchMedia('(max-width:45rem)');
+    const copy = (route: string, object: string) => svgTraveller(
+      floor.querySelector<SVGPathElement>(`[data-copy-route="${route}"]`)!,
+      floor.querySelector<SVGGElement>(object)!,
+    );
+    const feed = copy('feed', '.build-copy');
+    const delivery = copy('dispatch', '.build-copy');
+    const narrowDelivery = copy('dispatch-narrow', '.build-copy');
+    const request = copy('request', '.request-copy');
+    const narrowRequest = copy('request-narrow', '.request-copy');
+    const insert = copy('insert', '.insert');
+
+    scrollScene(track, progress => {
+      if (!track.classList.contains('playing')) progress = 1;
+      if (progress < .28) {
+        feed.place(part(progress, .025, .17));
+      } else {
+        (narrow.matches ? narrowDelivery : delivery).place(part(progress, .28, .45));
+      }
+      (narrow.matches ? narrowRequest : request).place(part(progress, .285, .435));
+      insert.place(part(progress, .76, .90));
+    });
+  }
+</script>
+
+<style>
+  .print-floor {
+    --p: 1; --navy: #172739; --stock: #f6eacb; --blue: #2a55c2; --red: #ef7255;
+    --cache: clamp(0, calc((var(--p) - .025) / .145), 1);
+    --copy-out: clamp(0, calc((var(--p) - .28) / .17), 1);
+    --press: clamp(0, calc((var(--p) - .285) / .15), 1);
+    --pan: clamp(0, calc((var(--p) - .43) / .13), 1);
+    --client: clamp(0, calc((var(--p) - .585) / .105), 1);
+    --quota: clamp(0, calc((var(--p) - .76) / .14), 1);
+    display: grid; grid-template-columns: minmax(0, 2.55fr) minmax(10rem, 1fr);
+    border: 1px solid var(--navy); background: var(--stock); color: var(--navy);
+    box-shadow: 3px 3px 0 var(--ink-3); overflow: hidden;
+  }
+  :global(.decision-scene.playing) .print-floor { --p: var(--progress, 0); }
+  .window { min-width: 0; overflow: hidden; display: grid; align-items: center; background: var(--stock); }
+  svg { display: block; width: 100%; fill: var(--navy); }
+  .world { transform: translateX(calc(-622px * var(--pan))); }
+  .stock { fill: var(--stock); } .red { fill: var(--red); } .blue { fill: var(--blue); } .navy { fill: var(--navy); }
+  .outlined, .detail { stroke: var(--navy); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .detail { fill: none; }
+  .display { font-family: var(--font-display); font-weight: 760; letter-spacing: -.045em; }
+  .shop > text:last-child,.browser-label { font:680 26px/1 var(--font-display); }
+  .mono { font-family: var(--font-code); font-weight: 620; }
+  .wheel { transform: rotate(calc(225deg * var(--cache) + 310deg * var(--press))); }
+  /* At rest the moving sheet and the cached edition share the same position. */
+  .cache-copy { opacity: clamp(0, calc(var(--copy-out) * 8), 1); }
+  .build-copy {
+    opacity: clamp(0, calc(var(--p) * 80), 1);
+  }
+  .request-copy { opacity: clamp(0, calc(var(--press) * 4), 1); }
+  .build-status { opacity: clamp(0, calc((.26 - var(--p)) * 120), 1); }
+  .request-status { opacity: clamp(0, calc((var(--p) - .26) * 120), 1); }
+  .endpoint-ink { opacity:clamp(0,calc((var(--client) - .42) * 9),1); }
+  .load-shell { opacity: clamp(0, calc((.42 - var(--client)) * 9), 1); }
+  .insert { opacity: clamp(0, calc(var(--quota) * 4), 1); }
+  .ledger { display: grid; align-content: center; gap: 0; border-left: 1px solid var(--navy); padding: .7rem clamp(.65rem, 1.65vw, 1.65rem); background: #fff7e4; }
+  .ledger-head { margin-bottom: .45rem; font: 700 var(--diagram-size)/1.15 var(--font-code); text-transform: uppercase; letter-spacing: .08em; }
+  .entry { display: grid; grid-template-columns: 1fr; padding: clamp(.35rem, 1.05vh, .8rem) 0; border-top: 1px solid #9b968a; }
+  .entry strong { font: 680 clamp(1.06rem, 1.85vw, 1.65rem)/1.05 var(--font-display); letter-spacing: -.035em; }
+  .entry b { margin-top: .2rem; color: #2148aa; font: 650 var(--diagram-size)/1.16 var(--font-code); }
+  .entry.red b { color: #a63228; } .entry.navy b { color: var(--navy); }
+  .entry span { margin-top: .14rem; font: 550 var(--diagram-size)/1.25 var(--font-display); }
+  @media (max-width: 45rem) {
+    .print-floor { grid-template-columns: minmax(0, 1fr); }
+    /* The camera can crop a sheet edge during the pan. Reveal the next label once it fits. */
+    .shop :is(text,use) { opacity:clamp(0,calc((.48 - var(--pan)) * 20),1); }
+    .shop .status text, .shop > text:last-child { opacity:clamp(0,calc((.08 - var(--pan)) * 18),1); }
+    .reader .browser-label { opacity:clamp(0,calc((var(--pan) - .8) * 12),1); }
+    .reader .browser-copy { opacity:clamp(0,calc((var(--pan) - .56) * 12),1); }
+    .ledger { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .2rem .45rem; padding: .63rem .75rem .75rem; border: 0; }
+    .ledger-head { grid-column: 1/-1; margin: 0; font-size:var(--diagram-size); }
+    .entry { padding: .35rem 0 0; align-content: start; }
+    .entry strong { font-size: clamp(var(--diagram-size), 3.9vw, 1.17rem); }
+    .entry b { font-family:var(--font-display); }
+    .entry span { font: 550 var(--diagram-size)/1.15 var(--font-display); }
+  }
+</style>
