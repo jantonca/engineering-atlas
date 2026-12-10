@@ -1,0 +1,61 @@
+---
+const rails = [{ width: 1000, height: 244 }, { width: 350, height: 280 }];
+---
+{rails.map(({ width: w, height: h }, i) => {
+  const edge = w - 27;
+  const paper = `M28 19 H${edge - 16} Q${edge + 4} 18 ${edge + 5} 37 L${edge - 3} ${h - 48}
+    Q${edge - 4} ${h - 33} ${edge + 8} ${h - 30} Q${edge - 2} ${h - 16} ${edge - 24} ${h - 17}
+    L27 ${h - 17} Q20 ${h - 17} 21 ${h - 26} L24 29 Q24 24 28 19Z`;
+  return (
+    <svg class:list={['rail', { narrow: i === 1 }]} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={`tape-paper-${i}`} x2=".15" y2="1">
+          <stop stop-color="#d5cbbc"/><stop offset=".13" stop-color="#f1ead8"/>
+          <stop offset=".69" stop-color="#fff8e8"/><stop offset="1" stop-color="#e5d9c1"/>
+        </linearGradient>
+        <linearGradient id={`tape-roll-${i}`} x2="0" y2="1">
+          <stop stop-color="#ddd4ef"/><stop offset=".5" stop-color="#988aae"/><stop offset="1" stop-color="#4d445b"/>
+        </linearGradient>
+        <pattern id={`tape-fibres-${i}`} width="26" height="19" patternUnits="userSpaceOnUse">
+          <path d="M1 4l5-1m8 8 3-1m-8 7 6-1m7-12 2 1" stroke="#6d5d48" stroke-width=".6" opacity=".18"/>
+          <circle cx="2" cy="14" r=".6" fill="#9c8769" opacity=".35"/>
+        </pattern>
+      </defs>
+      <path d={`M21 11H${w - 20}l15 9v${h - 51}l-20 21H14L5 ${h - 25}V29Z`} fill="var(--rail-shadow)" stroke="var(--rail-outline)"/>
+      <path d={`M21 7H${w - 22}l16 8-7 ${h - 53}-14 19H14L6 ${h - 29} 8 21Z`} fill="var(--rail-top)" stroke="var(--rail-outline)" stroke-width="1.5"/>
+      <path d={`M10 20l13-10h${w - 48}M15 ${h - 23}H${w - 36}`} stroke="var(--rail-light)" stroke-width="1.4" fill="none"/>
+      <path d={paper} fill={`url(#tape-paper-${i})`} stroke="#a29581" stroke-width="1.2"/>
+      <path d={paper} fill={`url(#tape-fibres-${i})`}/>
+      <path d={`M${edge + 5} 37 L${edge - 3} ${h - 48} Q${edge - 4} ${h - 33} ${edge + 8} ${h - 30}
+        Q${edge - 2} ${h - 16} ${edge - 24} ${h - 17} Q${edge - 11} ${h - 23} ${edge - 13} ${h - 46}Z`}
+        fill="#c4b49d" stroke="#988871" stroke-width="1.1"/>
+      <path d={`M${edge - 11} ${h - 43}q0 25-10 25`} fill="none" stroke="#ffefd8" stroke-width="1.5"/>
+      <path d={`M35 26H${edge - 16} M35 ${h - 24}H${edge - 29}`} stroke="#82745f" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <path d={`M41 45H${edge - 24}`} stroke="#93836d" stroke-width=".8"/>
+      {Array.from({ length: i ? 28 : 72 }, (_, n) => {
+        const x = 41 + n * (edge - 65) / (i ? 27 : 71);
+        return <path d={`M${x} 45v${n % 5 === 0 ? 12 : 5}`} stroke="#746553" stroke-width={n % 5 === 0 ? 1.25 : .7}/>;
+      })}
+      <path d={`M14 24q0-5 7-5h10v${h - 40}H21q-7 0-7-6Z`} fill={`url(#tape-roll-${i})`} stroke="#514762" stroke-width="1.2"/>
+      <path d={`M19 25v${h - 53}`} stroke="#ece4fa" stroke-width="2" opacity=".7"/>
+      {[[14, 15], [w - 15, 19], [10, h - 29], [w - 18, h - 32]].map(([x, y]) =>
+        <g><circle cx={x} cy={y} r="3.5" fill="var(--rail-shadow)" stroke="var(--rail-light)"/><path d={`M${x-1.5} ${y+1}l3-2`} stroke="var(--rail-light)" /></g>
+      )}
+    </svg>
+  );
+})}
+
+<style>
+  .rail {
+    --rail-top: light-dark(#c7bbd6, #73628e);
+    --rail-shadow: light-dark(#746782, #3e344f);
+    --rail-light: light-dark(#f8ecff, #baabd9);
+    --rail-outline: light-dark(#665971, #b6a4d3);
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  .narrow { display: none; }
+  @media (max-width: 43rem) {
+    .rail { display: none; }
+    .narrow { display: block; }
+  }
+</style>

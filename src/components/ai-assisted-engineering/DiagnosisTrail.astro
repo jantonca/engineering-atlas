@@ -1,0 +1,165 @@
+---
+import DecisionScene from './DecisionScene.astro';
+import BridgeStation from './BridgeStation.astro';
+
+const stations = ['Reproduce', 'Predict', 'Inspect evidence', 'Explain cause', 'Verify fix'];
+const captions = [
+  'Assisted patch. The engineer reproduces the bug. The assistant inspects the evidence, explains the cause and verifies the patch.',
+  'Recall check. The engineer can explain the patch they shipped. That answer shows what they remember about this case.',
+  'Change the case. With the assistant closed, the engineer gets stuck at the evidence. Can they tell whether two refunds were sent?',
+  'Coached practice. The assistant explains the API on a practice case. On the next case, the engineer finds two submissions and verifies that one refund is recorded.',
+];
+// Figure 6 puts the assisted mean at about 50%. The text gives the point gap.
+const quiz = { points: 27, assisted: 13.5, gap: 4.15, participants: 52 };
+const quizStyle = `--assisted:${quiz.assisted / quiz.points * 100}%;--gap:${quiz.gap / quiz.points * 100}%`;
+---
+<DecisionScene title="Can they diagnose it without the assistant?" captions={captions}>
+  <div class="diagnosis">
+    <div class="bridge">
+      <div class="tickets">
+        <p class="case-ticket shipment"><strong>Patch shipped ✓</strong></p>
+        <p class="case-ticket question"><span>Recall · this patch</span><strong>Explain the patch you shipped.</strong></p>
+        <p class="case-ticket symptom"><span>Transfer · new case</span><strong>The refund shows twice after a slow network</strong></p>
+        <p class="case-ticket side-card"><span>Assistant</span><strong>Explains the API</strong></p>
+      </div>
+      <svg class="canyon" viewBox="0 0 1000 224" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <pattern id="stone-grain" width="31" height="22" patternUnits="userSpaceOnUse">
+            <path d="m4 7 9-2m6 13 4-1m-7-7 3-1m6 5 2-1" stroke="var(--stone-etch)" stroke-width=".65" opacity=".55"/>
+            <circle cx="6" cy="16" r=".9" fill="var(--stone-etch)" opacity=".55"/>
+          </pattern>
+          <pattern id="canyon-hatch" width="12" height="10" patternUnits="userSpaceOnUse">
+            <path d="M1 9 7 2" stroke="var(--stone-etch)" stroke-width=".85" opacity=".45"/>
+          </pattern>
+          <linearGradient id="canyon-depth" x2="0" y2="1">
+            <stop stop-color="var(--paper)" stop-opacity="0"/>
+            <stop offset=".45" stop-color="var(--stone-side)"/>
+            <stop offset="1" stop-color="var(--stone-shadow)"/>
+          </linearGradient>
+        </defs>
+        <path d="M23 56Q145 44 275 53l121-7 132 6 206-8 243 17-19 98-46 24-81 7-92 15-310-4-93-7-140 6-139-35Z" fill="url(#canyon-depth)" opacity=".56"/>
+        <path d="m10 56 38-12 47 12-11 38 11 12-33 49-17 39-26-6Z M903 71l48-25 40 15-8 107-38 24-16-48-26-23Z" fill="var(--stone-side)" stroke="var(--stone-edge)" stroke-width="1.8"/>
+        <path d="m10 56 22-15 39-10 24 25-43 8Z M903 71l27-39 61 29-40 16Z" fill="var(--stone-top)" stroke="var(--stone-edge)" stroke-width="1.8"/>
+        <path d="m10 56 38-12 47 12-11 38 11 12-33 49-17 39-26-6Z M903 71l48-25 40 15-8 107-38 24-16-48-26-23Z" fill="url(#canyon-hatch)"/>
+        <path d="m21 80 32 9 30-9m-62 37 33 10 23-9m-50 30 18 12m889-68 20 15 31-12m-43 40 17 7 24-10" stroke="var(--stone-joint)" stroke-width="2" fill="none"/>
+        <path d="m67 183 65-10 83 4 36 8 56-7 90 4 56-2 62 7 64-2 113-4 56 3 100-10 71 11-30 15-162 8-114-3-156 4-207-4-118 6-78-11Z" fill="var(--stone-shadow)" stroke="var(--stone-edge)" stroke-width="1.4"/>
+        <path d="m77 182 61-5 64 4m94 1 93 4m106-3 25 5 66 1m109-5 58 4 87-10 57 7" stroke="var(--stone-etch)" stroke-width="1.4" fill="none"/>
+      </svg>
+      <svg class="return-path" viewBox="0 0 350 240" preserveAspectRatio="none" aria-hidden="true">
+        <path class="ledge" d="m63 134 23-8 58-2 27-6 28 6 71-4 23 10-24 11-47-3-72 7-63-4Z M5 226l48-5 39 2 61-6 87 7 60-5 42 8-27 11-112-2-55 3-94-3Z" />
+        <path class="way" d="M267 35q46 8 41 32c-5 24-27 38-162 38-63 0-95 5-95 17v12m-4-6 4 7 5-7" />
+      </svg>
+      <ol class="stations" aria-label="Diagnosis trail">
+        {stations.map((name, index) => <BridgeStation {name} {index} />)}
+      </ol>
+      <span class="assistant">Assistant</span>
+      <strong class="unaided">✓ Diagnosed unaided</strong>
+    </div>
+
+    <div class="quiz">
+      <div>
+        <p><a href="https://arxiv.org/html/2601.20245v3#S5.F6">Immediate quiz, {quiz.points} points</a></p>
+        <p>The assisted group averaged <strong>{quiz.gap} points lower</strong> (<i>n</i> = {quiz.participants}). The time difference was inconclusive.</p>
+      </div>
+      <div class="quiz-plot" role="img" aria-label={`Mean quiz scores on a 0 to ${quiz.points} scale, about 13.5 with AI and ${(quiz.assisted + quiz.gap).toFixed(1)} without AI, read from Figure 6. Reported gap: ${quiz.gap} points.`} style={quizStyle}>
+        <div class="axis">
+          <span class="bracket"><b>{quiz.gap} points</b></span>
+          <span class="dot assisted"><b>With AI</b></span><span class="dot control"><b>Without AI</b></span>
+        </div>
+        <div class="ticks"><span>0</span><span>≈ positions from Figure 6</span><span>{quiz.points}</span></div>
+      </div>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .diagnosis {
+    --stone-face: light-dark(#dbe0d9, #334449);
+    --stone-course: light-dark(#c9d2c9, #3b4c4c);
+    --stone-top: light-dark(#eef2e8, #56716a);
+    --stone-side: light-dark(#889b96, #283739);
+    --stone-edge: light-dark(#576e67, #8aa49b);
+    --stone-joint: light-dark(#79918a, #9bb2a8);
+    --stone-etch: light-dark(#768882, #80958a);
+    --stone-shine: light-dark(#fff, #adc8b0);
+    --stone-shadow: light-dark(#b3beb3, #172125);
+    --stone-ink: light-dark(#172a29, #f2f3e8);
+    --station-accent: light-dark(#265a60, #abe4dd);
+    --scaffold-shade: color-mix(in srgb,var(--private) 25%,var(--sheet));
+    --scaffold-light: color-mix(in srgb,var(--private) 40%,var(--sheet));
+    --scaffold-edge: color-mix(in srgb,var(--private) 45%,var(--ink));
+  }
+  .bridge { --support-height: 6.8rem; --fall-height: 3.15rem; position: relative; isolation: isolate; padding: 0 4% 1.4rem; }
+  .tickets { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .6rem; min-height: 5rem; padding: 0 .4rem .7rem; }
+  .case-ticket {
+    --tone: var(--good);
+    position: relative; width: fit-content; margin: 0;
+    padding: .75rem 1.05rem .75rem .9rem; border: 1px solid var(--tone);
+    background: var(--sheet); box-shadow: -3px 4px 0 var(--paper), -4px 5px 0 color-mix(in srgb,var(--tone) 65%,var(--paper));
+    font: 700 clamp(.91rem, 1.55vw, 1.19rem)/1.1 var(--font-display); rotate: -2deg;
+  }
+  .case-ticket::after { content: ''; position: absolute; top: -.28rem; left: 48%; width: .5rem; aspect-ratio: 1; border-radius: 50%; background: var(--tone); box-shadow: 1px 2px 1px #1e1c2060; }
+  .case-ticket span { display: block; color: var(--tone); font-size: .72em; margin-bottom: .26rem; }
+  .shipment, .question { display: none; }
+  .question, .side-card { --tone: var(--private); }
+  .symptom { --tone: var(--bad); }
+  .side-card { rotate: 4deg; }
+  .side-card::after { border-radius: 0; width: 1.3rem; height: .52rem; background: color-mix(in srgb,var(--private) 45%,var(--sheet)); rotate: -12deg; }
+  .canyon { position: absolute; inset: 5.25rem 0 0; width: 100%; height: calc(100% - 5.8rem); z-index: -1; }
+  .return-path { display: none; }
+  .stations {
+    display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); align-items: end;
+    gap: .55rem; list-style: none; padding: 0 0 var(--support-height); margin: 0;
+  }
+  .assistant, .unaided { position: absolute; width: max-content; font: 700 .87rem/1.2 var(--font-display); padding: .4rem .75rem; }
+  .assistant { visibility: hidden; bottom: 2.6rem; right: 5%; color: var(--private); background: var(--sheet); border: 1px solid currentColor; rotate: -4deg; }
+  .unaided { right: 4%; bottom: 0; color: var(--good); padding-bottom: 0; }
+  .quiz { display: grid; grid-template-columns: minmax(0,1fr) minmax(14rem,.85fr); gap: .65rem 1.2rem; align-items: center; border-top: 1px solid var(--line); margin-top: .72rem; padding: .65rem .5rem 0; color: var(--ink-2); font-size: .84rem; line-height: 1.35; }
+  .quiz p { margin: 0; }
+  .quiz a { color: var(--ink); font-weight: 700; }
+  .axis { position: relative; height: 2.02rem; border-bottom: 1px solid var(--ink-3); }
+  .axis::after { content: ''; position: absolute; inset: auto 0 -.2rem; height: .38rem; border-inline: 1px solid var(--ink-3); }
+  .bracket { position: absolute; left: var(--assisted); width: var(--gap); height: .46rem; bottom: .56rem; border: solid var(--ink-2); border-width: 1px 1px 0; }
+  .bracket b { position: absolute; left: 50%; bottom: .55rem; translate: -50% 0; width: max-content; color: var(--ink); }
+  .dot { position: absolute; width: .57rem; height: .57rem; bottom: 0; translate: -50% 50%; border: 1px solid currentColor; z-index: 1; border-radius: 50%; background: var(--paper); }
+  .dot b { position: absolute; top: -.65rem; width: max-content; font: 650 .75rem/1 var(--font-display); }
+  .assisted { left: var(--assisted); color: var(--private); }
+  .assisted b { right: .62rem; }
+  .control { left: calc(var(--assisted) + var(--gap)); color: var(--read); background: currentColor; }
+  .control b { left: .62rem; }
+  .ticks { display: flex; justify-content: space-between; margin-top: .28rem; font: 500 .73rem/1 var(--font-body); }
+
+  :global(.playing) .bridge {
+    --opening: clamp(0, (var(--progress) - .5) / .13, 1);
+    --building: clamp(0, (var(--progress) - .75) / .22, 1);
+    --impact: clamp(0, (var(--progress) - .535) / .105, 1);
+    --fold: calc(var(--opening) * var(--opening) * (3 - 2 * var(--opening)));
+    --rise: calc(var(--building) * var(--building) * (3 - 2 * var(--building)));
+    --lift: clamp(0, (var(--rise) - .34) / .66, 1);
+    --fall: calc(var(--impact) * var(--impact) * (3 - 2 * var(--impact)) * (1 - var(--lift)));
+    --dust: max(0, calc(1 - abs(var(--progress) - .649) / .064));
+  }
+  :global(.playing:is([data-step="0"],[data-step="1"])) .symptom { display: none; }
+  :global(.playing:not([data-step="3"])) :is(.side-card,.unaided) { visibility: hidden; }
+  :global(.playing[data-step="0"]) .shipment, :global(.playing[data-step="1"]) .question { display: block; }
+  :global(.playing:not([data-step="3"])) .assistant { visibility: visible; opacity: calc(1 - var(--fold)); transform: translate(calc(24px * var(--fold)), calc(6px * var(--fold))) scale(calc(1 - .42 * var(--fold))); }
+  :global(.playing[data-step="2"]) .symptom { --pin: clamp(0, (var(--progress) - .5) / .045, 1); transform: translateY(calc(-9px * (1 - var(--pin)))) rotate(calc(-5deg * (1 - var(--pin)))); }
+  :global(.playing[data-step="3"]) .side-card { transform: translateY(calc(-8px * (1 - var(--rise)))) rotate(calc(7deg * (1 - var(--rise)))); }
+  :global(.playing[data-step="3"]) .unaided { opacity: var(--rise); }
+
+  @media (max-width: 43rem) {
+    .bridge { --support-height: 3.7rem; --fall-height: 1.95rem; padding: 0 .1rem 1.2rem; }
+    .tickets { min-height: 4.5rem; padding: 0 .37rem .48rem; align-items: center; gap: .72rem; }
+    .case-ticket { padding: .75rem; font-size: .86rem; }
+    .symptom { max-width: 13.7rem; }
+    .side-card { max-width: 6.6rem; }
+    .stations { grid-template-columns: repeat(6,minmax(0,1fr)); column-gap: .25rem; row-gap: calc(var(--support-height) + .68rem); }
+    .canyon { inset: 6.1rem 0 0; height: calc(100% - 8rem); }
+    .return-path { display: block; position: absolute; inset: 5rem 0 auto; width: 100%; height: 17.6rem; z-index: -1; }
+    .return-path .way { fill: none; stroke: var(--ink-3); stroke-width: 1.3; stroke-dasharray: 3 4; }
+    .return-path .ledge { fill: var(--stone-side); stroke: var(--stone-edge); stroke-width: 1; opacity: .6; }
+    .assistant { bottom: 2.1rem; right: 3%; }
+    .unaided { right: 2%; font-size: .78rem; }
+    .quiz { grid-template-columns: 1fr; gap: .23rem; margin-top: .45rem; padding: .45rem .35rem 0; font-size: .8rem; }
+  }
+</style>

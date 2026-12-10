@@ -1,0 +1,93 @@
+---
+interface Props {
+  title: string;
+  captions: string[];
+  phases?: number[];
+}
+const { title, captions, phases } = Astro.props;
+---
+<div class="track decision-scene" data-phases={phases?.join(',')}>
+  <div class="stage">
+    <figure aria-label={title}>
+      <h3>{title}</h3>
+      <slot />
+      <figcaption>
+        <ol class="beats">{captions.map(caption => <li>{caption}</li>)}</ol>
+      </figcaption>
+    </figure>
+  </div>
+</div>
+
+<script>
+  import { beats, motion, part, scrollScene } from '../../scripts/scenes';
+
+  for (const track of document.querySelectorAll<HTMLElement>('.decision-scene')) {
+    if (!motion()) continue;
+    const stage = track.querySelector<HTMLElement>('.stage')!;
+    const figure = track.querySelector('figure')!;
+    const list = track.querySelector<HTMLOListElement>('.beats')!;
+    const captions = [...list.children] as HTMLElement[];
+    const starts = captions.map((_, i) => i / captions.length);
+    const showCaption = beats(list, starts);
+    const phases = track.dataset.phases?.split(',').map(Number);
+    const elements = [...track.querySelectorAll<HTMLElement | SVGElement>('[data-beat]')];
+    const markers = [...track.querySelectorAll<SVGElement>('[data-marker]')].map(marker => {
+      const path = marker.ownerSVGElement!.querySelector<SVGPathElement>(marker.dataset.marker!)!;
+      return {
+        marker, path, length: path.getTotalLength(), container: marker.parentNode as SVGElement,
+        from: Number(marker.dataset.from), to: Number(marker.dataset.to),
+        draw: marker.dataset.draw!,
+      };
+    });
+
+    // A zoomed diagram can exceed the sticky viewport. Measure the drawing
+    // with its tallest single caption before deciding whether it can stick.
+    const fit = () => {
+      const style = getComputedStyle(stage);
+      const room = parseFloat(style.minHeight) - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      const height = figure.offsetHeight - list.offsetHeight + Math.max(...captions.map(item => item.offsetHeight));
+      track.classList.toggle('playing', height <= room);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(stage);
+    observer.observe(figure);
+
+    let last = -1;
+    scrollScene(track, progress => {
+      track.style.setProperty('--progress', progress.toFixed(5));
+      for (const { marker, path, length, container, from, to, draw } of markers) {
+        const distance = part(progress, from, to);
+        const point = path.getPointAtLength(length * distance);
+        // The path and marker share SVG user coordinates, so the viewBox
+        // scales both the same way, including on a narrow screen.
+        marker.setAttribute('transform', `translate(${point.x} ${point.y})`);
+        marker.setAttribute('visibility', progress >= from ? 'visible' : 'hidden');
+        container.style.setProperty(draw, String(distance));
+      }
+      if (phases) track.dataset.phase = String(phases.findLastIndex(start => progress >= start));
+      const step = Math.min(captions.length - 1, Math.floor(progress * captions.length));
+      if (step === last) return;
+      last = step;
+      track.dataset.step = String(step);
+      showCaption(progress);
+      for (const element of elements) {
+        const beat = Number(element.dataset.beat);
+        element.classList.toggle('current', beat === step);
+        element.classList.toggle('pending', beat > step);
+      }
+    });
+  }
+</script>
+
+<style>
+  .decision-scene { --length: 240vh; }
+  .stage { max-width: 64rem; }
+  figure { display: grid; gap: clamp(1rem, 3vh, 1.8rem); min-width: 0; margin: 0; }
+  h3 { margin: 0; font: 650 clamp(1.85rem, 3.3vw, 3.4rem)/1.02 var(--font-display); letter-spacing: -.045em; }
+  figcaption { border-top: 1px solid var(--line); padding-top: 1rem; }
+  :global(:root.motion) .stage { min-height: calc(100svh - var(--localnav-h)); }
+  :global(:root.motion) .decision-scene:not(.playing) { height: auto; }
+  :global(:root.motion) .decision-scene:not(.playing) .stage { position: static; height: auto; }
+  :global(:root.motion) .decision-scene:not(.playing) .beats > li { grid-area: auto; margin-block: .25rem; opacity: 1; translate: none; }
+</style>
