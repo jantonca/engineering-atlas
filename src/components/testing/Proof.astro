@@ -12,9 +12,10 @@ const steps = [
 ] as const;
 
 const layouts = [
-  { k: 'proof-wide', w: 810, h: 440, phone: [254, 37, 213, 348], lens: [540, 109], camera: [585, 156], photo: [582, 241], keys: [555, 348], finger: [405, 413], bar: 268, lift: 78 },
-  { k: 'proof-narrow', w: 366, h: 414, phone: [29, 42, 157, 321], lens: [245, 96], camera: [238, 130], photo: [201, 227], keys: [210, 327], finger: [116, 393], bar: 244, lift: 72 },
+  { k: 'proof-wide', w: 810, h: 440, phone: [254, 37, 213, 348], lens: [540, 109], camera: [585, 156], photo: [582, 241], keys: [555, 348], finger: [575, 466], bar: 268, lift: 78 },
+  { k: 'proof-narrow', w: 366, h: 414, phone: [29, 42, 157, 321], lens: [245, 96], camera: [238, 130], photo: [201, 227], keys: [210, 327], finger: [302, 440], bar: 244, lift: 72 },
 ] as const;
+const fingerShape = 'M0 0C-12 0 -17 10 -17 25C-18 42 -16 61 -17 77C-22 99 -21 117 -17 135C-15 157 -19 224 -28 318H28C22 234 24 165 22 140C26 118 25 98 19 77C17 59 19 39 17 23C16 8 11 0 0 0Z';
 
 function photo(width: number, kind: 'approved' | 'candidate') {
   const candidate = kind === 'candidate';
@@ -36,6 +37,7 @@ function photo(width: number, kind: 'approved' | 'candidate') {
     const [kx,ky] = keys;
     const sw = pw - 16;
     const hitX = x + 8 + sw/2, hitY = y + 10 + bar+27;
+    const fixedHit = sw * .71;
     const shutter = small ? 69 : 76;
     const photoW = small ? 63 : 74;
     const screen = `
@@ -49,17 +51,31 @@ function photo(width: number, kind: 'approved' | 'candidate') {
       <g data-focus-retry transform="translate(0 ${-lift})">
         <rect x="12" y="${bar+9}" width="${sw-24}" height="34" rx="17" fill="#20282b"/>
         <text x="${sw/2}" y="${bar+31}" text-anchor="middle" font-size="16" font-weight="750" fill="white">Retry</text>
-        <rect data-focus-ring opacity="0" x="8" y="${bar+5}" width="${sw-16}" height="42" rx="21" fill="none" stroke="#275aa0" stroke-width="2.7"/>
+        <text data-retry-pass x="25" y="${bar+31}" opacity="0" font-size="16" font-weight="800" fill="#b6e9bc">✓</text>
       </g>
       <path d="M0 ${bar}h${sw}v34q0 14 -14 14H14Q0 ${bar+48} 0 ${bar+34}Z" fill="#246247"/>
       <path d="M0 ${bar+1}h${sw}" stroke="#1b4a34" stroke-width="3"/>
       <text x="${sw/2}" y="${bar+17}" text-anchor="middle" font-size="14" font-weight="750" fill="#fff">Basket £24.50</text>
       <rect data-xray x="12" y="${bar+21}" width="${sw-24}" height="23" rx="11" fill="none" stroke="#e2f4d7" stroke-width="2" stroke-dasharray="5 4" opacity="0"/>
       <text data-xray-label x="${sw/2}" y="${bar+37}" text-anchor="middle" font-size="14" fill="#fff" opacity="0">Retry</text>
+      <g data-focus-ring opacity="0" fill="none" stroke-dasharray="6 4">
+        <rect x="8" y="${bar+5}" width="${sw-16}" height="42" rx="21" stroke="#522e20" stroke-width="5"/>
+        <rect x="8" y="${bar+5}" width="${sw-16}" height="42" rx="21" stroke="#ffc694" stroke-width="2.6"/>
+      </g>
+      <g data-focus-body opacity="0">
+        <rect x="9" y="17" width="119" height="18" rx="4" fill="#ffe4c6" stroke="#9d572e"/>
+        <text x="15" y="30" class="mono" font-size="13" fill="#512b19">focus: &lt;body&gt;</text>
+      </g>
       <circle data-touch-ripple cx="${sw/2}" cy="${bar+27}" r="0" fill="none" stroke="#fff" stroke-width="3" opacity="0"/>
       <path data-focus-heading d="M8 99h${sw-16}v25H8Z" fill="none" stroke="#275aa0" stroke-width="2" stroke-dasharray="3 2"/>`;
-    return <svg viewBox={`0 0 ${w} ${h}`} data-landscape={!small || undefined} data-portrait={small || undefined} aria-hidden="true">
+    return <svg viewBox={`0 0 ${w} ${h}`} style={`--art-ratio:${w/h}`} data-landscape={!small || undefined} data-portrait={small || undefined} aria-hidden="true">
       <Fragment set:html={defs(k)} />
+      <defs>
+        <linearGradient id={`${k}-skin`}>
+          <stop stop-color="#a96045"/><stop offset=".26" stop-color="#e6a181"/>
+          <stop offset=".61" stop-color="#f0b395"/><stop offset="1" stop-color="#ba7657"/>
+        </linearGradient>
+      </defs>
       <rect x="8" y="8" width={w-21} height={h-46} rx="5" fill={`url(#${k}-tile)`} stroke="var(--outline)" stroke-width="2"/>
       <Fragment set:html={counter(10, h-31, w-51, 17, 53, k, true)} />
       <ellipse cx={x+pw*.54} cy={y+ph} rx={pw*.55} ry="10" fill="var(--shadow)"/>
@@ -89,16 +105,8 @@ function photo(width: number, kind: 'approved' | 'candidate') {
           <path d="M9 16v28" stroke="#b93430" stroke-width="3"/><path d="M13 16v28" stroke="#c88a38" stroke-width="3"/>
         </g>
       </g>
-      <path data-finger-path d={`M${finger[0]} ${finger[1]} Q${hitX+34} ${hitY+49} ${hitX} ${hitY}`} fill="none"/>
-      <path data-fixed-finger-path d={`M${finger[0]} ${finger[1]} Q${hitX+40} ${hitY+21} ${hitX} ${hitY-lift}`} fill="none"/>
-      <g data-finger transform={`translate(${finger.join(' ')}) rotate(-12)`}>
-        <g data-finger-tip>
-          <path d="M-6 103q-12 -25 -11 -45l3 -36q0 -25 14 -25q15 0 16 23l2 28q11 4 14 15l8 35Z" fill="#ce8a65" stroke="#744831" stroke-width="2.2"/>
-          <path d="M-10 25q9 5 21 -1m-19 9q6 3 17 -1M5 57q8 -3 12 1" fill="none" stroke="#aa664a" stroke-width="1.6"/>
-          <path d="M-8 15q-1 -14 8 -14q10 1 10 13q-9 7 -18 1" fill="#f4ba9e" stroke="#aa664a"/>
-          <path d="M-11 42q-4 20 3 34" stroke="#fbe3cc" stroke-width="2" fill="none" opacity=".6"/>
-        </g>
-      </g>
+      <path data-finger-path d={`M${finger[0]} ${finger[1]} Q${hitX+61} ${hitY+51} ${hitX} ${hitY}`} fill="none"/>
+      <path data-fixed-finger-path d={`M${finger[0]} ${finger[1]} Q${hitX+88} ${hitY-12} ${x+8+fixedHit} ${hitY-lift}`} fill="none"/>
       <g data-keys data-home={`${kx} ${ky}`} transform={`translate(${kx} ${ky})`}>
         {[['Tab', 52], ['Enter', 61]].map(([name,width], j) => {
           const kw = Number(width);
@@ -112,7 +120,17 @@ function photo(width: number, kind: 'approved' | 'candidate') {
           </g>;
         })}
       </g>
-      <metadata data-lift={lift} />
+      <g data-finger opacity="0">
+        <g data-finger-tip>
+          <path d={fingerShape} transform="translate(-5 8)" fill="var(--shadow)" stroke="var(--shadow)" stroke-width="5"/>
+          <path d={fingerShape} fill={`url(#${k}-skin)`} stroke="#814831" stroke-width="2"/>
+          <path d="M-10 14Q-10 5 0 5Q10 5 11 15L10 27Q0 32 -10 26Z" fill="#f4c0ac" stroke="#b67461" stroke-width="1.4"/>
+          <path d="M-7 11Q0 7 7 11" fill="none" stroke="#ffe2d4" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M-10 59Q-2 54 9 58m-17 7q7 -3 15 -2m-18 53q10 -5 23 -1" fill="none" stroke="#a2614a" stroke-width="1.7" stroke-linecap="round"/>
+          <path d="M-9 37l-1 13m-2 23q-6 17 -5 29" fill="none" stroke="#ffd7bb" stroke-width="2" stroke-linecap="round" opacity=".67"/>
+        </g>
+      </g>
+      <metadata data-lift={lift} data-hit={`${sw/2} ${bar+27} ${fixedHit}`} />
     </svg>;
   })}
 </Stage>
@@ -122,32 +140,36 @@ function photo(width: number, kind: 'approved' | 'candidate') {
   import { elements, kitchenScene, rider, set } from './scene';
 
   kitchenScene('proof', svg => {
-    const a = elements(svg, ['lift', 'lens', 'lens-path', 'camera-set', 'photo-path', 'developed', 'pixel-diff', 'finger', 'finger-path', 'fixed-finger-path', 'finger-tip', 'keys', 'xray', 'xray-label', 'focus-retry', 'focus-ring', 'focus-heading', 'touch-ripple']);
+    const a = elements(svg, ['lift', 'lens', 'lens-path', 'camera-set', 'photo-path', 'developed', 'pixel-diff', 'finger', 'finger-path', 'fixed-finger-path', 'finger-tip', 'keys', 'xray', 'xray-label', 'focus-retry', 'focus-ring', 'focus-body', 'focus-heading', 'touch-ripple', 'retry-pass']);
     const [tab, enter] = svg.querySelectorAll('[data-key]');
     const buildRetry = svg.querySelector('[data-photo-retry="candidate"]')!;
     const lift = Number(a.lift.dataset.lift);
+    const [hitX, hitY, fixedHit] = a.lift.dataset.hit!.split(' ').map(Number);
     const [keyX, keyY] = a.keys.dataset.home!.split(' ').map(Number);
     const magnify = rider(a.lens, a['lens-path'], p => -9 * p);
     const develop = rider(a.developed, a['photo-path'], p => 8 * p);
-    const touch = rider(a.finger, a['finger-path'], p => -12 + p * 10);
-    const touchFixed = rider(a.finger, a['fixed-finger-path'], p => -12 + p * 10);
+    const touch = rider(a.finger, a['finger-path'], p => -48 + p * 5);
+    const touchFixed = rider(a.finger, a['fixed-finger-path'], p => -48 + p * 5);
     return (step, local) => {
       const fixed = step === 5;
       const fix = fixed ? easeOut(part(local, 0, .38)) : 0;
-      const pressed = step === 3 ? easeInOut(part(local, .03, .46)) : 0;
+      const pressed = fixed ? easeInOut(part(local, .38, .58)) * (1 - easeInOut(part(local, .68, .91)))
+        : step === 3 ? easeInOut(part(local, .03, .46)) : 0;
       const tabDown = step === 4 && local > .13 && local < .3;
       const enterDown = step === 4 && local > .52 && local < .7;
-      const ripple = step === 3 ? part(local, .43, .9) : 0;
+      const ripple = fixed ? part(local, .55, .86) : step === 3 ? part(local, .43, .9) : 0;
       const photo = step === 2 ? easeOut(part(local, .03, .65)) : Number(step > 2);
       const where = step === 1 ? Math.sin(Math.PI * part(local, 0, .96)) : 0;
       magnify(where);
       develop(photo);
-      if (fixed) touchFixed(Math.sin(Math.PI * part(local, .35, .84)));
+      if (fixed) touchFixed(pressed);
       else touch(pressed);
       set(a['focus-retry'], 'transform', `translate(0 ${-lift * fix})`);
-      set(a.xray, 'opacity', 1 - fix);
+      const tabFocus = step === 4 && local >= .13 && local < .6;
+      set(a.xray, 'opacity', tabFocus ? 0 : 1 - fix);
       set(a['xray-label'], 'opacity', 1 - fix);
-      set(a['focus-ring'], 'opacity', step === 4 && local > .17 && local < .67 ? 1 : 0);
+      set(a['focus-ring'], 'opacity', Number(tabFocus));
+      set(a['focus-body'], 'opacity', Number(step === 4 && local >= .6));
       set(a['focus-heading'], 'opacity', fixed ? part(local, .72, .95) : 0);
       set(a.lens, 'opacity', step === 1 ? 1 : step > 1 ? .48 : 0);
       set(a['camera-set'], 'opacity', step === 2 ? 1 : step > 2 ? .58 : 0);
@@ -156,10 +178,13 @@ function photo(width: number, kind: 'approved' | 'candidate') {
       set(a.developed, 'opacity', part(photo, .02, .25));
       set(a['pixel-diff'], 'opacity', .66 * (1 - fix) * part(photo, .72, 1));
       set(buildRetry, 'y', 36 - 7 * fix);
-      set(a.finger, 'opacity', step === 3 || fixed ? 1 : step > 3 ? .52 : 0);
+      set(a.finger, 'opacity', Number(pressed > 0));
       set(a['finger-tip'], 'transform', `scale(${1 + .08 * pressed} ${1 - .07 * pressed})`);
-      set(a['touch-ripple'], 'r', 31 * ripple);
+      set(a['touch-ripple'], 'cx', fixed ? fixedHit : hitX);
+      set(a['touch-ripple'], 'cy', hitY - lift * fix);
+      set(a['touch-ripple'], 'r', (fixed ? 23 : 31) * ripple);
       set(a['touch-ripple'], 'opacity', ripple > 0 ? 1 - ripple : 0);
+      set(a['retry-pass'], 'opacity', fixed ? part(local, .57, .66) : 0);
       set(a.keys, 'opacity', step === 4 ? 1 : fixed ? .65 : 0);
       const keysIn = step === 4 ? 14 * (1 - easeOut(part(local, 0, .22))) : 0;
       set(a.keys, 'transform', `translate(${keyX + keysIn} ${keyY})`);

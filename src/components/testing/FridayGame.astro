@@ -1,7 +1,7 @@
 ---
 import '../../styles/sim.css';
 import './kitchen.css';
-import { budget, checks, faults, leanSet } from './friday-model';
+import { budget, checks, falseAlarmLabel, faults, leanSet } from './friday-model';
 ---
 <section class="kitchen friday-game" aria-labelledby="friday-title" data-friday-game>
   <div class="game-intro">
@@ -45,7 +45,7 @@ import { budget, checks, faults, leanSet } from './friday-model';
       <div class="game-checks" aria-label="Checks" role="group">
         {checks.map((check, i) => <button type="button" class="game-check" aria-pressed="false" data-game-check={i}>
           <strong>{check.title}</strong>
-          <span>{check.detail}{check.falseAlarms ? ` · ${check.falseAlarms} false alarms per 100 runs` : ''}</span>
+          <span>{check.detail}{check.falseAlarms ? ` · ${check.falseAlarms} ${falseAlarmLabel(check.falseAlarms)} per 100 runs` : ''}</span>
           <b>{check.minutes} min</b>
           <span class="budget-reason" hidden>Over the 10-minute budget</span>
         </button>)}
@@ -66,7 +66,7 @@ import { budget, checks, faults, leanSet } from './friday-model';
 </section>
 
 <script>
-  import { budget, checks } from './friday-model';
+  import { budget, checks, falseAlarmLabel } from './friday-model';
 
   const game = document.querySelector<HTMLElement>('[data-friday-game]')!;
   const find = <T extends HTMLElement>(name: string) => game.querySelector<T>(`[data-${name}]`)!;
@@ -93,7 +93,7 @@ import { budget, checks, faults, leanSet } from './friday-model';
   function sync() {
     const { minutes, alarms } = totals();
     find('game-minutes').textContent = String(minutes);
-    find('false-alarms').textContent = `Expected false alarms · ${alarms} per 100 runs`;
+    find('false-alarms').textContent = `Expected ${falseAlarmLabel(alarms)} · ${alarms} per 100 runs`;
     game.querySelector('[data-dial-fill]')!.setAttribute('stroke-dasharray', `${minutes} ${budget}`);
     game.querySelector('[data-dial-needle]')!.setAttribute('transform', `rotate(${minutes/budget*360} 35 35)`);
     choices.forEach((button, i) => {
@@ -150,7 +150,7 @@ import { budget, checks, faults, leanSet } from './friday-model';
         stamp.hidden = false;
         (catches.length ? rail : escaped).append(ticket);
       }
-      result.textContent = `${caught} caught, ${missed} reached customers. ${alarms} expected false alarms per 100 runs.`
+      result.textContent = `${caught} caught, ${missed} reached customers. ${alarms} expected ${falseAlarmLabel(alarms)} per 100 runs.`
         + (overlap.length ? ` No unique catches from ${overlap.map(c => c.title).join(', ')}.` : '');
       find('answer').hidden = false;
       const tbody = table.tBodies[0];

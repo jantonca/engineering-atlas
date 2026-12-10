@@ -19,3 +19,4 @@ export const checks = [
 ];
 
 export const leanSet = [checks[1], checks[2], checks[4], checks[6]];
+export const falseAlarmLabel = (count: number) => count === 1 ? 'false alarm' : 'false alarms';

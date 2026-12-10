@@ -128,7 +128,13 @@ Tie the gate to a supported task and device. For an unknown result, define equiv
 
 **Test double.** A substitute for a dependency. A stub supplies a response. A mock can also verify calls.
 
+**Consumer contract.** The request and the reply fields one consumer depends on.
+
 **Fixture.** The data or state that starts a test. Shared mutable fixtures can make outcomes depend on execution order.
+
+**Flaky test.** A test whose result changes without a code change. Treat it as a shared-state or timing bug until you have replayed it.
+
+**Baseline.** The approved screenshot that a visual test compares against. Update it only after you have reviewed the diff.
 
 **Release gate.** Evidence required for a production decision. Tie it to a risk you can describe in terms of a customer task.
 
@@ -160,7 +166,7 @@ Tie the gate to a supported task and device. For an unknown result, define equiv
   { name: 'Pact', href: 'https://docs.pact.io/getting_started/how_pact_works', use: 'Growing', maturity: 'Stable', role: 'Record consumer expectations and verify candidate providers against them.', instead: 'Run a workflow test for side effects such as persisting an order.' },
   { name: 'BrowserStack', href: 'https://www.browserstack.com/docs/automate/playwright/playwright-ios/nodejs', use: 'Standard', maturity: 'Stable', role: 'Exercise supported browser and device combinations, including real iOS device runs.', instead: 'Use local browser runs for a shorter edit loop.' },
   { name: 'axe in Playwright', href: 'https://playwright.dev/docs/accessibility-testing', use: 'Standard', maturity: 'Stable', role: 'Use @axe-core/playwright to check detectable accessibility rules.', instead: 'Exercise task completion, focus changes and announcements manually as well.' },
-  { name: 'Playwright Test Agents', href: 'https://playwright.dev/docs/test-agents', use: 'New', maturity: 'Stable', role: 'Released in Playwright 1.56. Planner, generator and healer are packaged agent definitions.', instead: 'Write or review assertions against an independent requirement and a known-bad build.' },
+  { name: 'Playwright Test Agents', href: 'https://playwright.dev/docs/test-agents', use: 'New', maturity: 'Experimental', role: 'Playwright 1.56 introduced definitions for three LLM agents. Experimental is our judgement because the docs give no stability statement.', instead: 'Write or review assertions against an independent requirement and a known-bad build.' },
 ]} />
 
 </RefSection>

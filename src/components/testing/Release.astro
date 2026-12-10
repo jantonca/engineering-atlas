@@ -20,34 +20,46 @@ const steps = [
 ] as const;
 
 const layouts = [
-  { k: 'pass-wide', w: 840, h: 414, ticket: [92, 237, 382, 527, 672], seats: [[92, 315],[237, 315],[382, 315],[527, 315],[672, 315]], lights: [153, 405, 659], lightY: 204, railY: 32, shelves: [340], tray: [216, 194, 402, 138], magnet: [383, 6] },
-  { k: 'pass-narrow', w: 366, h: 414, ticket: [42, 110, 178, 246, 314], seats: [[67, 237],[167, 237],[269, 237],[97, 355],[237, 355]], lights: [67, 167, 269], lightY: 158, railY: 42, shelves: [258, 378], tray: [27, 226, 282, 140], magnet: [140, 12] },
+  { k: 'pass-wide', w: 840, h: 414, seats: [[92, 315],[237, 315],[382, 315],[527, 315],[672, 315]], shelves: [
+    { y: 340, railY: 32, lights: [153, 405, 659], lightY: 204, scale: 1 },
+  ], tray: [216, 194, 402, 138], magnet: [383, 6] },
+  { k: 'pass-narrow', w: 366, h: 414, seats: [[67, 201],[167, 201],[269, 201],[97, 359],[237, 359]], shelves: [
+    { y: 221, railY: 47, lights: [67, 167, 269], lightY: 146, scale: .82 },
+    { y: 379, railY: 248, lights: [51, 285], lightY: 320, scale: .55 },
+  ], tray: [27, 226, 282, 140], magnet: [234, 20] },
 ] as const;
 ---
 <Stage scene="release" title="Five pieces of release evidence on the kitchen pass" length={310} steps={[...steps]}>
-  {layouts.map(({ k, w, h, ticket: tickets, seats, lights, lightY, railY, shelves, tray, magnet }, index) => {
+  {layouts.map(({ k, w, h, seats, shelves, tray, magnet }, index) => {
     const small = index === 1;
     const tw = small ? 65 : 115;
-    const th = small ? 77 : 85;
+    const th = small ? 60 : 85;
     const [x,y,ww,hh] = tray;
     const r = small ? 34 : 48;
-    return <svg viewBox={`0 0 ${w} ${h}`} data-landscape={!small || undefined} data-portrait={small || undefined} aria-hidden="true">
+    return <svg viewBox={`0 0 ${w} ${h}`} style={`--art-ratio:${w/h}`} data-landscape={!small || undefined} data-portrait={small || undefined} aria-hidden="true">
       <Fragment set:html={defs(k)} />
       <defs><clipPath id={`${k}-wall`}><rect x="8" y="9" width={w-24} height={h-27} rx="6"/></clipPath></defs>
       <rect x="8" y="9" width={w-24} height={h-27} rx="6" fill={`url(#${k}-tile)`} stroke="var(--outline)" stroke-width="2"/>
       <g data-pass>
-        <g clip-path={`url(#${k}-wall)`}>{lights.map(lx => <Fragment set:html={lamp(lx, lightY, small ? 76 : 130, k)} />)}</g>
-        <Fragment set:html={rail(`M20 ${railY}H${w-31}`)} />
+        <g clip-path={`url(#${k}-wall)`}>
+          {shelves.flatMap(({ lights, lightY, scale }) => lights.map(lx => (
+            <g transform={`translate(${lx} ${lightY}) scale(${scale})`}>
+              <Fragment set:html={lamp(0, 0, small ? 98 : 130, k)} />
+            </g>
+          )))}
+        </g>
+        {shelves.map(({ railY }) => <Fragment set:html={rail(`M20 ${railY}H${w-31}`)} />)}
         {evidence.map(({name, mark, tone}, i) => {
-          const tx = tickets[i];
+          const tx = seats[i][0];
+          const { railY } = shelves[Number(small && i > 2)];
           return <g transform={`translate(${tx} ${railY}) rotate(${[-2,1,-1,1,-2][i]})`}>
             <Fragment set:html={ticket(-tw/2, 0, tw, th, { lines: 0 })} />
             <path d="M-9 0h18" stroke="var(--steel-edge)" stroke-width="2"/>
-            {name.map((line,j) => <text y={(small ? 26 : 34) + (j*15)} text-anchor="middle" class="disp" font-size={small ? 12.5 : 17} style={small ? "font-variation-settings: 'wdth' 68" : undefined} fill="var(--carbon)">{line}</text>)}
-            <text data-evidence-mark={i} y={small ? 60 : 70} text-anchor="middle" fill={tone} font-size={small ? 15 : 16} font-weight="760">{small ? mark.split(' ')[0] : mark}</text>
+            {name.map((line,j) => <text y={(small ? 22 : 34) + (j*15)} text-anchor="middle" class="disp" font-size={small ? 12.5 : 17} style={small ? "font-variation-settings: 'wdth' 68" : undefined} fill="var(--carbon)">{line}</text>)}
+            <text data-evidence-mark={i} y={small ? 52 : 70} text-anchor="middle" fill={tone} font-size={small ? 15 : 16} font-weight="760">{small ? mark.split(' ')[0] : mark}</text>
           </g>;
         })}
-        {shelves.map((sy, i) => <Fragment set:html={counter(12, sy, w-58, 18, 54, k, i === 0)} />)}
+        {shelves.map(({ y }, i) => <Fragment set:html={counter(12, y, w-58, 18, 54, k, i === 0)} />)}
         {evidence.map((_, i) => {
           const [cx, cy] = seats[i];
           return <g transform={`translate(${cx} ${cy})`}>
