@@ -1,129 +1,234 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Web performance
 description: Diagnose Web Vitals regressions with field cohorts, browser traces and release budgets.
-lede: Mobile LCP rose from 2.3 s to 3.4 s after a release. The image size is unchanged. Which phase regressed, and what evidence would justify a rollback?
 number: '06'
-cover: { art: express }
 nav:
-  - { id: map, label: Map }
   - { id: evidence, n: '1', label: Field data }
   - { id: paint, n: '2', label: LCP }
   - { id: response, n: '3', label: INP }
   - { id: stability, n: '4', label: CLS }
   - { id: budgets, n: '5', label: Budgets }
-  - { id: review, label: Quick review }
+  - { id: speculation, n: '6', label: Prerender }
+  - { id: review, label: Review }
   - { id: quiz, label: Test yourself }
 ---
 
-import Chapter from '../components/Chapter.astro';
-import SceneIndex from '../components/SceneIndex.astro';
-import FieldSample from '../components/performance/FieldSample.astro';
-import TracePlayer from '../components/performance/TracePlayer.astro';
-import ReleaseTicket from '../components/performance/ReleaseTicket.astro';
-import ShiftProof from '../components/performance/ShiftProof.astro';
-import Review from '../components/Review.astro';
-import { Content as Tools } from '../lessons/performance/tools.md';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import questions from '../lessons/performance/quiz.json';
+import Hero from '../components/performance/Hero.astro';
+import BoxOffice from '../components/performance/BoxOffice.astro';
+import FlyRail from '../components/performance/FlyRail.astro';
+import CallBell from '../components/performance/CallBell.astro';
+import SpikeMarks from '../components/performance/SpikeMarks.astro';
+import GoNoGo from '../components/performance/GoNoGo.astro';
+import NextAct from '../components/performance/NextAct.astro';
+import OpeningNight from '../components/performance/OpeningNight.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">Diagnose a performance regression</h2>
-  <SceneIndex label="Performance review topics" stops={[
-    ['evidence', 'Field attribution', 'Did performance or the traffic mix change?'],
-    ['paint', 'LCP breakdown', 'What delayed the largest paint?'],
-    ['response', 'Interaction latency', 'Which task held the main thread?'],
-    ['stability', 'Layout stability', 'What moved, and what caused it?'],
-    ['budgets', 'Release criteria', 'Which regression can pass a byte budget?'],
-  ]} />
-</section>
+<div id="map"></div>
+<Hero />
 
-<Chapter id="evidence" n="1" topic="Field evidence" question="p75 rose after deployment. How much of that change can you attribute to the release?" title="Compare equivalent traffic.">
-  <Fragment slot="answer">Start with the affected route and device class. Compare each release’s distribution and count. A percentile reports the outcome. It takes a matched comparison to investigate the cause.</Fragment>
-  <FieldSample />
-  <Fragment slot="after">
-    ### Separate a code regression from a population change
+<SceneHead id="evidence" n="01" topic="Field evidence" title="Did the release or the audience change?" accent="the audience" />
 
-    Segment real-user monitoring (RUM) by release, route, device class and navigation type. Check sample counts and the LCP element. An acquisition campaign can shift traffic towards slower devices while each device cohort stays stable. Excessive segmentation leaves too few samples to distinguish a trend from noise.
+<Reveal text="The box office sees every night. The dress rehearsal keeps the conditions fixed. Use both to find what changed." marks={{ night: 'read', fixed: 'live', changed: 'write' }} length="120vh" />
 
-    Compare concurrent rollout cohorts where possible. Reproduce the affected navigation in a lab with the same viewport, CPU, network and cache conditions on both builds. Record several runs and inspect a representative waterfall and main-thread trace. Change one variable, then confirm the improvement in the field. CrUX aggregates a rolling 28-day window. Your own release-tagged RUM can detect a change sooner. [Lab and field data](https://web.dev/articles/lab-and-field-data-differences) · [PageSpeed Insights reporting](https://developers.google.com/speed/docs/insights/v5/about)
-  </Fragment>
-</Chapter>
+<Figures items={[
+  { value: 20, label: 'mobile visits in each example night', kind: 'read' },
+  { value: 15, label: 'the sorted visit that gives us p75', kind: 'write' },
+]} />
 
-<Chapter id="paint" n="2" topic="Largest Contentful Paint" question="Will halving the LCP image size recover the missing second?" title="Find the longest phase on the critical path.">
-  <Fragment slot="answer">Compare the original trace with a smaller file and with earlier discovery. Watch the request start and the final paint independently.</Fragment>
-  <TracePlayer kind="paint" />
-  <Fragment slot="after">
-    ### Choose a fix from the trace
+<Predict id="perf-field" question="Both nights have 20 mobile visits to the same route. Can pooled p75 rise while LCP in each device group stays the same?" options={[
+  { label: 'Yes, the device mix can change', right: true, why: 'A larger share of slower phones can move the 15th sorted visit into that group.' },
+  { label: 'No, the same route and sample size rule that out', why: 'Twenty visits can include five slower phones one night and fifteen the next.' },
+]} />
 
-    For an image LCP, split the time into **TTFB**, resource load delay, transfer and element render delay. In the baseline, HTML arrives at 0.60 s. JavaScript exposes the image URL at 2.40 s. A smaller file saves 0.40 s here. Exposing the URL in the initial HTML saves 1.70 s with identical bytes.
+<BoxOffice />
 
-    Put the correct responsive source in server-rendered HTML when possible. A preload can help when the URL would otherwise be discovered late. Match the source and responsive selection to the eventual request so the browser can reuse it. A priority hint can change scheduling after discovery. Check for duplicate requests and slower competing resources.
+Use release-tagged real-user monitoring (RUM) to compare distributions and counts. Small cohorts are noisy. CrUX pools 28 days of eligible Chrome visits, so a new build can take time to show up there. [Lab and field data](https://web.dev/articles/lab-and-field-data-differences) · [PageSpeed Insights reporting](https://developers.google.com/speed/docs/insights/v5/about)
 
-    If the image finishes early but paints late, inspect render-blocking CSS, main-thread work and visibility changes. Compression can shift time into render delay without advancing LCP. Verify the candidate at each viewport since a text block can replace the image as the largest eligible element. [LCP timing breakdown](https://web.dev/articles/optimize-lcp) · [Guide 04 on rendering](/rendering-and-app-architecture/)
-  </Fragment>
-</Chapter>
+**Check it.** Reproduce the affected navigation on both builds with the same viewport, CPU, network and cache. Take several recordings and inspect the actual LCP element.
 
-<Chapter id="response" n="3" topic="Interaction to Next Paint" question="A filter handler takes 60 ms. Why does its update take 360 ms to appear?" title="Measure input to presentation.">
-  <Fragment slot="answer">Input arrives during an unrelated sort. Compare reducing handler work with yielding between sort tasks. Playback runs at one eighth of normal speed.</Fragment>
-  <TracePlayer kind="response" />
-  <Fragment slot="after">
-    ### Identify work that can leave the critical path
+<Say>“I’d use a concurrent rollout comparison before deciding whether a rollback could help.”</Say>
 
-    The baseline has 260 ms of input delay, 60 ms of processing and 40 ms of presentation delay. Even a zero-cost handler would leave 300 ms. Yielding helps if the browser can handle input between chunks. If the interaction depends on the complete sort, splitting work alone cannot produce final results earlier. Paint feedback first, then measure time to the completed result separately.
+<SceneHead id="paint" n="02" topic="Largest Contentful Paint" title="What is the backdrop waiting for?" accent="waiting for?" />
 
-    Field INP reflects a near-worst interaction in a page visit. For every 50 interactions, one slowest interaction can be excluded. Visits without eligible interaction have no INP. Inspect attribution for the slow target, then reproduce that action under comparable CPU load. A page-load audit cannot confirm the latency of a later filter interaction. [INP](https://web.dev/articles/inp) · [Optimise INP](https://web.dev/articles/optimize-inp) · [Guide 03 on scheduling](/web-platform-foundations/#event-loop)
-  </Fragment>
-</Chapter>
+<Predict id="perf-paint" question="In this trace, the LCP image starts downloading at 2.40 s and spends 0.80 s in transfer. If only transfer time halves, how much LCP time can you recover?" options={[
+  { label: 'At most 0.40 s', right: true, why: 'The change saves half of the transfer. The discovery time stays the same.' },
+  { label: 'At least 1.00 s', why: 'The download takes less than a second to begin with. Cutting it cannot pay back the earlier wait.' },
+]} />
 
-<Chapter id="stability" n="4" topic="Cumulative Layout Shift" question="The metric identifies the results panel. Did that panel cause the shift?" title="Locate the insertion above the shifted element.">
-  <Fragment slot="answer">An asynchronous banner pushes an existing panel down 80 px. Compare their geometry before and after the insertion, then reserve the banner’s space.</Fragment>
-  <ShiftProof />
-  <Fragment slot="after">
-    ### Explain the score and the trade-off
+<FlyRail />
 
-    In the 400 × 400 viewport the full-width, 160 px panel moves 80 px. The union of its old and new footprints covers 60% of the viewport. The movement is 20% of the viewport’s longest side. This shift scores **0.60 × 0.20 = 0.12**. The panel is the reported source of shifted pixels. The banner insertion is the cause.
+Use responsive `srcset` and `sizes` in HTML so the browser can discover the right source. Compare AVIF, WebP and JPEG at the same display size. A smaller image can finish transferring early and still wait for the same render work. [LCP breakdown](https://web.dev/articles/optimize-lcp) · [Responsive images](https://web.dev/learn/design/responsive-images) · [Guide 04 on rendering](/rendering-and-app-architecture/)
 
-    CLS is the largest sum of eligible shifts in one session window. Consecutive shifts must be less than one second apart and the window spans up to five seconds. Inspect timestamps and recent input when field CLS exceeds a short lab recording. A banner that wraps after localisation can overflow a slot sized for one line. Recheck the narrowest supported layout. [How CLS is calculated](https://web.dev/articles/cls)
-  </Fragment>
-</Chapter>
+**Check it.** Confirm the preload matches the eventual request and leaves critical CSS enough bandwidth. Check the actual LCP element at each viewport. If the bytes arrived early and the paint is still late, look at CSS, main-thread work and when the element becomes visible.
 
-<Chapter id="budgets" n="5" topic="Performance budgets" question="The bundle shrank. What would still stop the rollout?" title="Gate the interaction as well as the bytes.">
-  <Fragment slot="answer">The team sets two lab limits for one mobile profile. Compare the candidate, the split bundle and the version that also yields during sorting.</Fragment>
-  <ReleaseTicket />
-  <Fragment slot="after">
-    ### Verify the release in the field
+<Say>“I’d optimize the longest phase I can change, then check that the same element paints earlier.”</Say>
 
-    The split bundle passes the transfer budget, while its 360 ms filter interaction exceeds the runtime budget. Pin the device profile, network, cache, dataset and action in CI. Use repeated runs and the baseline’s normal variation to choose a gate. After release, compare field p75 and sample counts in matched rollout cohorts. A passing lab median and field p75 answer different questions.
+<SceneHead id="response" n="03" topic="Interaction to Next Paint" title="Why does a 60 ms handler take 360 ms to show?" accent="360 ms" />
 
-    DevTools AI assistance can suggest a long task or critical resource to inspect. Ask for its timestamp and affected phase. Check the trace and rerun an isolated change before acting on the suggestion. Review the recording for sensitive data before sharing it. [Chrome DevTools AI assistance](https://developer.chrome.com/docs/devtools/ai-assistance)
-  </Fragment>
-</Chapter>
+<Predict id="perf-inp" question="The filter takes 360 ms to appear, including a 60 ms handler. Can removing all handler work take this interaction below 200 ms if the other phases stay fixed?" options={[
+  { label: 'No, 300 ms would remain', right: true, why: 'The input queue and presentation delay together already exceed the target.' },
+  { label: 'Yes, the handler is the work triggered by the tap', why: 'The measurement also includes time before the handler starts and after it returns.' },
+]} />
 
-<Review id="review" title="Match the symptom to the evidence">
-  <Fragment slot="intro">Assess field p75 separately on mobile and desktop. For a typical Core Web Vitals assessment with data for all three metrics, each must meet its good threshold.</Fragment>
-  <div class="rv-table" style="--c2: 'Good at p75'; --c3: 'Diagnostic evidence'">
+<CallBell />
 
-| Metric | Good at p75 | Diagnostic evidence |
-|---|---|---|
-| **LCP** | ≤ 2.5 s | Identify the largest eligible element and its critical path to paint. |
-| **INP** | ≤ 200 ms | Attribute input delay, processing and presentation for the slow interaction. |
-| **CLS** | ≤ 0.1 | Inspect the largest burst of shifts and the preceding layout change. |
+If the final results require the complete sort, splitting that work alone cannot produce them earlier. Paint feedback when it is ready. Time the completed results separately. INP is a near-worst interaction over a visit. One slowest interaction is excluded per 50 interactions, and visits without an eligible interaction have no INP. [INP](https://web.dev/articles/inp) · [Optimise INP](https://web.dev/articles/optimize-inp) · [Guide 03 on scheduling](/web-platform-foundations/#event-loop)
 
-  </div>
-  <p>Use release-tagged field data to locate a regression, a reproducible trace to test the cause, and a canary to verify the fix. <a href="https://web.dev/articles/vitals">Core Web Vitals thresholds</a></p>
-  <h3>Words to explain out loud</h3>
-  <div class="rv-terms">
-    <div><h4>Read a sample</h4><dl><dt>p75</dt><dd>At least three quarters of the measured values are at or below this value.</dd><dt>Attribution</dt><dd>Details that connect a metric to an element, interaction or phase of work.</dd></dl></div>
-    <div><h4>Read a recording</h4><dl><dt>TTFB</dt><dd>Time to First Byte. For a page navigation, the wait from the start of navigation to the first byte of the response.</dd><dt>Waterfall</dt><dd>A timeline of requests. Their start times and overlap show which resources had to wait.</dd></dl></div>
-  </div>
-  <Tools />
-</Review>
+**Check it.** Record the slow action on a representative phone. A page-load audit stops before the later filter interaction.
 
-<Quiz id="quiz" storageKey="web-performance">
-  <Fragment slot="title">What would you measure first?</Fragment>
-  <Fragment slot="intro">Explain your first measurement out loud. Then choose what you would do with the evidence.</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Primary sources are linked beside each metric and tool. Checked 3 December 2026. The traces, budgets and field samples are illustrative.</Fragment>
-</Quiz>
+<Say>“I’d yield where the UI can make progress independently. For a dependent result, I’d look at reducing or moving the sort itself.”</Say>
+
+<SceneHead id="stability" n="04" topic="Cumulative Layout Shift" title="Did the results panel cause the shift?" accent="cause the shift?" />
+
+<Predict id="perf-cls" question="A late banner pushes a full-width results panel down 80 px. The trace names the panel as the only element that shifted. Which element should get the reserved space?" options={[
+  { label: 'The banner', right: true, why: 'A slot for the banner keeps its arrival from changing the panel’s position.' },
+  { label: 'The results panel', why: 'The panel already has a height. Giving it the same height in advance leaves it exposed to changes above.' },
+]} />
+
+<SpikeMarks />
+
+CLS is the largest sum of eligible shifts in one session window. Consecutive shifts are less than one second apart, and the window lasts up to five seconds. Check timestamps and recent input if field CLS is higher than a short lab recording suggests. [How CLS is calculated](https://web.dev/articles/cls)
+
+**Check it.** Test the reserved slot with narrow screens and translated text. A two-line banner can still move content below a one-line slot.
+
+<Say>“I’d fix the first layout change upstream of the moved element, then replay the whole shift window.”</Say>
+
+<SceneHead id="budgets" n="05" topic="Performance budgets" title="The bundle shrank. What still stops the release?" accent="stops the release?" />
+
+<Predict id="perf-budget" question="The release gate requires at most 180 KiB of initial JavaScript and a filter time at or under 200 ms. The split bundle ships 164 KiB, and the measured filter time stays at 360 ms. Does it pass?" options={[
+  { label: 'Hold the candidate', right: true, why: 'The byte budget passes and the separate interaction budget still fails.' },
+  { label: 'Ship with the smaller bundle', why: 'The gate requires both checks. Fewer transferred bytes do not change the measured filter time here.' },
+]} />
+
+<GoNoGo />
+
+Pin the phone profile, network, cold cache, dataset and action in CI. Budget compressed initial JavaScript and the median interaction time across five lab runs. Use the baseline’s normal variation to decide what should block a build. [Guide 12 on delivery and rollback](/delivery-and-developer-experience/)
+
+**Check it.** DevTools AI assistance can point to a task or a request to inspect. Ask which event and phase support its suggestion. Check the data it shares, then verify the finding with an isolated change. [Chrome DevTools AI assistance](https://developer.chrome.com/docs/devtools/ai-assistance) · [Data usage](https://developer.chrome.com/docs/devtools/ai-assistance/data-usage-and-enterprise-controls)
+
+<Say>“I’d set the lab gate around the route and action we can repeat, then choose the canary sample we need before judging the release.”</Say>
+
+<SceneHead id="speculation" n="06" topic="Speculation Rules" title="Should we build the next page before the click?" accent="before the click?" />
+
+<Predict id="perf-next" question="A browser fully prerenders Act II in the background. The viewer clicks Act III, a different URL without a matching speculation. Can the Act II prerender be activated for that click?" options={[
+  { label: 'No, the ready page is for Act II', right: true, why: 'The prerender belongs to the specified destination. Act III still needs a navigation.' },
+  { label: 'Yes, a hidden page can become either act', why: 'Prerender prepared one document. Shared resources might be cached, but the other document is still a different page.' },
+]} />
+
+<NextAct />
+
+With Speculation Rules, `prefetch` gets the next HTML document early. `prerender` also loads resources, runs eligible scripts and prepares a hidden page. In Chrome, `immediate` is the earliest cue. `eager`, `moderate` and `conservative` wait for increasingly strong signals, such as hover or pointer down. [Chrome’s Speculation Rules guide](https://developer.chrome.com/docs/web-platform/prerender-pages)
+
+Chrome and Edge support both modes. Safari 27.3 was still in beta when checked, with prefetch listed for that version. Mozilla documents prefetch under an experimental flag. Keep ordinary links working and verify the action you need in each target browser. [Apple’s release notes](https://developer.apple.com/documentation/safari-release-notes) · [WebKit prefetch implementation](https://bugs.webkit.org/show_bug.cgi?id=305518) · [Firefox experimental features](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Experimental_features#script_typespeculationrules) · [Browser compatibility](https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API#browser_compatibility)
+
+**Check it.** Start with a likely, cheap same-origin destination. Avoid routes with state-changing requests or stale private content. Delay pageview analytics until activation and measure hits, wasted bytes and impact on the current page. [Implementing speculation safely](https://developer.chrome.com/docs/web-platform/implementing-speculation-rules)
+
+<Say>“I’d start with prefetch when confidence is low, and prerender a likely next route only if its speed gain pays for the extra work.”</Say>
+
+<OpeningNight />
+
+<RefSection id="review" label="Field notes" title="Match the symptom to the evidence.">
+
+- **A release looks slower.** Compare concurrent, matched cohorts and their counts.
+- **LCP takes too long.** Find the largest eligible element and trace when it can paint.
+- **The UI responds late.** Split input delay, processing and presentation.
+- **The page jumps.** Look upstream of the moved element.
+- **A candidate feels slower.** Set separate gates for transfer and runtime.
+- **The next page is predictable.** Measure hits and wasted work before widening speculation.
+
+### Key terms
+
+**p75** is a value at or below which at least 75% of the measurements fall. **Attribution** tells you which element, interaction or phase contributed. A **waterfall** shows when requests start and overlap. **TTFB** is the time from navigation start to the first response byte.
+
+| Vital | What it measures | Good at field p75 |
+| --- | --- | --- |
+| LCP | Time until the largest eligible image or text block in the viewport paints | ≤ 2.5 s |
+| INP | Near-worst time from an eligible interaction to the next paint | ≤ 200 ms |
+| CLS | Score of the worst burst of eligible layout shifts | ≤ 0.1 |
+
+Assess mobile and desktop separately. When there is data for all three vitals, the assessment passes only when each meets its good threshold. [Core Web Vitals thresholds](https://web.dev/articles/vitals) · [PageSpeed Insights assessment](https://developers.google.com/speed/docs/insights/v5/about)
+
+### Trade-offs
+
+| Choose | When | Cost to check |
+| --- | --- | --- |
+| Release-tagged RUM and a repeatable lab trace | You need to tell who was affected and test the cause | More segmentation means smaller samples. A controlled trace covers one setup. |
+| Early discovery and selective priority | The LCP request starts late | A preload can fetch the wrong size or crowd out critical work. |
+| Yielding or a worker | Unrelated CPU work blocks input | Yielding can stretch total work. A worker adds startup and message costs. |
+| Reserved space | Late content displaces visible elements | Sized slots need to account for narrow and translated content. |
+| CI and a measured canary | You need a repeatable gate and a check on real users | Lab thresholds and field percentiles answer different questions. |
+| Prefetch or prerender | A likely next document is safe to load early | Prerender spends more resources on a miss. |
+
+</RefSection>
+
+<RefSection id="tools" label="Current tools" title="Pick a tool for the question.">
+
+Checked **10 December 2026**. Adoption and maturity are separate. “Unknown” means I found no reliable measure of how widely teams use it. The [Web Almanac](https://almanac.httparchive.org/en/2025/performance#lcp-resource-prioritization) measured rising Fetch Priority use on public pages. Its [image data](https://almanac.httparchive.org/en/2025/performance#lcp-image-formats) measures AVIF among LCP elements, a narrower sample than overall adoption.
+
+<Tools items={[
+  { name: 'Chrome DevTools Performance', href: 'https://developer.chrome.com/docs/devtools/performance/overview', use: 'Unknown', maturity: 'Stable', role: 'Record requests, screenshots and main-thread tasks for a specific visit or action.', instead: 'Use release-tagged RUM to find how often it happens.' },
+  { name: 'DevTools AI assistance', href: 'https://developer.chrome.com/docs/devtools/ai-assistance/get-started', use: 'Unknown', maturity: 'Experimental', role: 'Ask about a trace or a selected task. Access depends on account and settings.', instead: 'Inspect the recording directly when you need an independent check.' },
+  { name: 'Lighthouse', href: 'https://developer.chrome.com/docs/lighthouse/overview', use: 'Unknown', maturity: 'Stable', role: 'Automate a lab page-load audit. Total Blocking Time measures load-time main-thread blocking.', instead: 'Record the actual filter action to diagnose interaction latency.' },
+  { name: 'PageSpeed Insights', href: 'https://developers.google.com/speed/docs/insights/v5/about', use: 'Unknown', maturity: 'Stable', role: 'See a Lighthouse run alongside eligible CrUX data for a URL or origin.', instead: 'Use RUM if the page has too little traffic or you need release cohorts.' },
+  { name: 'Chrome UX Report (CrUX)', href: 'https://developer.chrome.com/docs/crux', use: 'Unknown', maturity: 'Stable', role: 'See aggregated performance for eligible Chrome visits to public pages.', instead: 'Collect your own data for private routes and separate builds.' },
+  { name: 'web-vitals', href: 'https://github.com/GoogleChrome/web-vitals', use: 'Unknown', maturity: 'Stable', role: 'Collect vitals and attribution in the app. Metric coverage depends on browser APIs.', instead: 'Use a hosted field dataset if its population is sufficient. When collecting your own, avoid raw account and record IDs.' },
+  { name: 'WebPageTest', href: 'https://docs.catchpoint.com/docs/webpagetest-instant-test', use: 'Unknown', maturity: 'Stable', role: 'Compare repeat runs, filmstrips and waterfalls at a selected location and connection.', instead: 'Use a local trace to step through a specific handler.' },
+  { name: 'Fetch Priority', href: 'https://web.dev/articles/fetch-priority', use: 'Growing', maturity: 'Stable', role: 'Hint how to schedule a discovered resource.', instead: 'Expose or preload a late URL. Keep high priority for a few critical requests.' },
+  { name: 'AVIF', href: 'https://aomediacodec.github.io/av1-avif/', use: 'Unknown', maturity: 'Stable', role: 'Reduce image transfer bytes at a given visual quality.', instead: 'Compare correctly sized AVIF, WebP and JPEG on target devices, including decode and paint.' },
+  { name: 'Speculation Rules prerender', href: 'https://wicg.github.io/nav-speculation/prerendering.html', use: 'Unknown', maturity: 'Draft', role: 'Prepare a future document for fast activation on supporting browsers.', instead: 'Use prefetch or ordinary links for low-confidence, expensive or side-effectful routes.' },
+  { name: 'View Transitions Level 1', href: 'https://www.w3.org/TR/css-view-transitions-1/', use: 'Unknown', maturity: 'Draft', role: 'Animate between two states. Same-document transitions are available in the three major browser engines.', instead: 'Use a direct update for reduced motion. Measure responsiveness separately.' },
+]} />
+
+[Image format choices](https://web.dev/articles/choose-the-right-image-format) · [Same-document View Transitions support](https://web.dev/blog/same-document-view-transitions-are-now-baseline-newly-available) · [Speculative navigation guidance](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/improve-next-page-load-performance)
+
+### What AI has changed
+
+A trace assistant can suggest which part of a long recording to inspect and annotate it for a teammate. Ask it to point to the task, timing or request it used. Keep the same validation loop: reproduce the symptom, change one thing and measure again. [DevTools trace context](https://developer.chrome.com/blog/designing-devtools-efficient-token-usage)
+
+</RefSection>
+
+<RefSection id="quiz" label="Test yourself" title="What would change your mind?">
+
+<Drill n="01" question="Would you roll back after a 1.1 s increase in mobile LCP p75?" constraint="The new build reached mobile first. Your desktop lab baseline is flat.">
+Compare old and new mobile cohorts on the same route, with equivalent device and navigation mix. Look at distributions, counts and LCP attribution. A repeatable slowdown within matched cohorts and the same regressed phase in a controlled trace would support rollback.
+</Drill>
+
+<Drill n="02" question="What would you change first to recover a full second of LCP?" constraint="TTFB is 600 ms. Discovery takes 1,800 ms, transfer 800 ms and rendering 200 ms.">
+Move the responsive image URL into the initial HTML. Verify the start time and candidate in the trace. If the request starts earlier but paint time stays fixed, investigate the render phase.
+</Drill>
+
+<Drill n="03" question="Would you slice the sort or move it out of the main thread?" constraint="The tap can show feedback before the sort completes, but the final list needs the whole result.">
+Try yielding for the independent feedback. Record next paint and final results separately. Test a worker if the complete sort is still slow and can move off-thread. Compare startup and message copying with the saved main-thread work.
+</Drill>
+
+<Drill n="04" question="How would you explain a shift score of 0.12?" constraint="A late banner pushes the only moving element, a full-width 160 px panel, down 80 px in a 400 px square viewport.">
+The footprint union covers 240 of 400 px and the movement covers 80 of 400 px. Multiply 0.60 by 0.20. Reserve the banner’s slot. If the shift persists at narrow widths, check where translated content wraps or overflows.
+</Drill>
+
+<Drill n="05" question="What evidence would let the split bundle go to production?" constraint="It ships 164 KiB under a 180 KiB limit but its filter still takes 360 ms against a 200 ms limit.">
+Hold it until repeated runs meet the filter budget on that same profile. Then compare matched old and new field cohorts. A faster lab median with unchanged field INP p75 would send me back to the affected routes and interactions.
+</Drill>
+
+<Drill n="06" question="Would you prerender a recommended article?" constraint="Only a third of readers open it. The destination scripts log pageviews as soon as they run.">
+Start with no speculation or a cheap prefetch on a stronger signal. Revisit prerender if evidence shows a higher hit rate and the pageview fires only on activation. Check for regressions on the current page as well as gains on the next one.
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" label="Sources" title="Read the metric definitions and browser guidance.">
+
+Sources checked **10 December 2026**. All theatre timings, budget runs and field samples are illustrative.
+
+- [Lab and field data](https://web.dev/articles/lab-and-field-data-differences) · [CrUX methodology](https://developer.chrome.com/docs/crux/methodology)
+- [Optimise LCP](https://web.dev/articles/optimize-lcp) · [Optimise INP](https://web.dev/articles/optimize-inp) · [CLS scoring](https://web.dev/articles/cls)
+- [WHATWG speculative loading](https://html.spec.whatwg.org/multipage/speculative-loading.html) · [Prerendering draft](https://wicg.github.io/nav-speculation/prerendering.html) · [Chrome implementation guide](https://developer.chrome.com/docs/web-platform/implementing-speculation-rules)
+
+</RefSection>

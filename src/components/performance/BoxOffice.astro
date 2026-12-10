@@ -1,0 +1,127 @@
+---
+import Stage from './Stage.astro';
+import TicketStub from './TicketStub.astro';
+
+const steps = [
+  { start: 0, title: 'One route, two nights.', note: 'The 15th of 20 sorted visits is p75. It went from 2.3 s before the release to 3.4 s after it.' },
+  { start: .24, title: 'A campaign changes the mix.', note: 'Slower phones rise from 5 to 15 visits. Each stub represents one visit to the same route.' },
+  { start: .51, title: 'Open each pigeonhole.', note: 'Both device groups have the same LCP distribution as before. Pooling them changed which visit landed at p75.' },
+  { start: .76, title: 'Keep both builds on sale.', note: 'Compare concurrent old and new rollout groups on the same route and navigation type. Balance device mix and show counts on both builds.' },
+];
+// Repeating the five visits in a device group changes the pooled order
+// statistic while keeping that group’s LCP distribution identical.
+const phones = [[1.1, 1.4, 1.7, 2.0, 2.3], [2.8, 3.1, 3.2, 3.4, 4.3]];
+const p75 = (visits: number[]) => visits.toSorted((a, b) => a - b)[Math.ceil(visits.length * .75) - 1];
+const showP75 = (visits: number[]) => `${p75(visits).toFixed(1)} s`;
+const [fast, slow] = phones;
+const matched = showP75([...fast, ...slow]);
+const views = [
+  { label: 'Mobile LCP p75', first: showP75([...fast, ...fast, ...fast, ...slow]), second: showP75([...fast, ...slow, ...slow, ...slow]), a: 'Before', b: 'After' },
+  { label: 'After the campaign', first: '5 visits', second: '15 visits', a: 'Faster phones', b: 'Slower phones' },
+  { label: 'Device p75 · unchanged', first: showP75(fast), second: showP75(slow), a: 'Faster phones', b: 'Slower phones' },
+  { label: 'Matched LCP p75 · 10 visits each', first: matched, second: matched, a: 'Old build', b: 'New build' },
+];
+---
+<Stage scene="box-office" title="Box-office ticket rack" length={265} steps={steps}>
+  <div class="rack">
+    <svg viewBox="0 0 600 310" aria-hidden="true">
+      <defs>
+        <linearGradient id="ticket-rack-front" x2=".22" y2="1">
+          <stop stop-color="#854e41"/><stop offset=".57" stop-color="#603330"/><stop offset="1" stop-color="#49252c"/>
+        </linearGradient>
+        <pattern id="ticket-rack-grain" width="87" height="41" patternUnits="userSpaceOnUse">
+          <path d="M0 9q24-6 57 0t30 0M7 17q26-5 52-1M0 30q27-7 54 0t33 0M35 37h38" fill="none" stroke="#ffd2a0" stroke-opacity=".19"/>
+        </pattern>
+      </defs>
+      <ellipse cx="306" cy="278" rx="270" ry="23" fill="var(--prop-shadow)"/>
+      <path d="M85 45l397-4 54 32-404 9Z" fill="#9a6550" stroke="var(--stage-black)" stroke-width="3"/>
+      <path d="M85 45l397-4 54 32-404 9Z" fill="url(#ticket-rack-grain)"/>
+      <path d="M482 41l54 32v176l-54 29Z" fill="var(--velvet-shadow)" stroke="var(--stage-black)" stroke-width="3"/>
+      <path d="M489 49l38 26v169l-38 22" fill="none" stroke="#96614a" stroke-width="2"/>
+      <path d="M78 53l405-5v233L78 262Z" fill="url(#ticket-rack-front)" stroke="var(--stage-black)" stroke-width="3"/>
+      <path d="M78 53l405-5v233L78 262Z" fill="url(#ticket-rack-grain)"/>
+      <path d="M86 62l389-4v212L86 254Z" fill="none" stroke="var(--brass)" stroke-width="2"/>
+      <path d="M90 66l381-5" stroke="var(--brass-light)" stroke-width="2"/>
+      <path d="M101 109l362-2v132l-362-11Z" fill="var(--stage-depth)" stroke="var(--stock-edge)" stroke-width="3"/>
+      <path d="M105 113l357-3v19l-357 4ZM109 224l350 10v-24l-350-8Z" fill="#a56d52"/>
+      <path d="M105 113l357-3v19l-357 4ZM109 224l350 10v-24l-350-8Z" fill="url(#ticket-rack-grain)"/>
+      <path d="M102 109l16 15v89l-16 14Zm361-2-15 18v90l15 23Z" fill="var(--stage-wood)"/>
+      <g class="ticket-piles">
+        {phones.map((_, side) => (
+          <g>
+            {Array.from({ length: 15 }, (_, i) => (
+              <g data-pile={side} data-rank={i} opacity={i < 5 ? 1 : 0}>
+                <TicketStub slow={side === 1} transform={`translate(${115 + side * 177 + i % 5 * 19 + Math.floor(i / 5) * 5} ${194 - Math.floor(i / 5) * 26 - i % 3 * 4 + side * 4}) rotate(${-12 + i % 5 * 5})`} />
+              </g>
+            ))}
+          </g>
+        ))}
+      </g>
+      <path d="M268 109l16-1 13 10v111l-13 5-16-2Z" fill="#582b2c" stroke="var(--stock-edge)" stroke-width="2"/>
+      <path d="M284 110v120M105 231l355 12" stroke="var(--brass)" stroke-width="2"/>
+      <path d="M103 245l360 14" stroke="var(--velvet-shadow)" stroke-width="6" opacity=".8"/>
+      <path d="M103 242l360 14" stroke="var(--stock-edge)" stroke-width="2"/>
+      <path d="M137 79h259m-259 5h259" stroke="var(--brass)" stroke-width="1.2" opacity=".72"/>
+      <path d="M114 80l7-6 7 6-7 6Zm295 0 7-6 7 6-7 6Z" fill="var(--brass-light)"/>
+      <path d="M99 262v12l33 2v-12m295 12v11l34 1v-10" fill="var(--stage-black)" stroke="var(--brass-shadow)" stroke-width="2"/>
+      <path data-ticket-route d="M191 273Q229 107 388 130" fill="none" stroke="var(--brass-light)" stroke-width="2" stroke-dasharray="4 7" opacity="0"/>
+      <g data-moving-ticket opacity="0"><TicketStub transform="translate(-35 -19) rotate(-8)" slow /></g>
+    </svg>
+    <div class="rack-title">Box office</div>
+  </div>
+
+  <div class="readout">
+    {views.map(({ label, first, second, a, b }, i) => (
+      <div class="reading" data-scene-view={i} hidden={i !== views.length - 1}>
+        <p>{label}</p>
+        <dl>
+          <div><dt>{a}</dt><dd>{first}</dd></div>
+          <div><dt>{b}</dt><dd>{second}</dd></div>
+        </dl>
+      </div>
+    ))}
+  </div>
+</Stage>
+
+<script>
+  import { part } from '../../scripts/scenes';
+  import { followPath, theatreScene } from './scene';
+  theatreScene('box-office', (scene, progress, step) => {
+    const mix = part(progress, .27, .48);
+    const ticket = scene.querySelector<SVGGElement>('[data-moving-ticket]')!;
+    const path = scene.querySelector<SVGPathElement>('[data-ticket-route]')!;
+    followPath(ticket, path, mix);
+    const travelling = mix > 0 && mix < 1;
+    ticket.style.opacity = travelling ? '1' : '0';
+    path.style.opacity = travelling ? '.7' : '0';
+    scene.querySelectorAll<SVGGElement>('[data-pile]').forEach((stub) => {
+      const side = Number(stub.dataset.pile);
+      const rank = Number(stub.dataset.rank);
+      const count = step === 3 ? 5 : Math.round(side ? 5 + 10 * mix : 15 - 10 * mix);
+      stub.style.opacity = rank < count ? '1' : '0';
+    });
+  });
+</script>
+
+<style>
+  .rack { position: relative; }
+  .rack-title {
+    position: absolute;
+    inset: 20% 24% auto 13%;
+    color: var(--ivory);
+    text-align: center;
+    font: 650 clamp(.85rem, 2.2vw, 1.65rem)/1 var(--font-display);
+    letter-spacing: .03em;
+  }
+  .readout { width: min(100%, 38rem); margin-inline: auto; text-align: center; }
+  .reading > p { color: var(--ink-2); font-weight: 600; font-size: .9rem; margin-bottom: .45rem; }
+  dl { display: flex; justify-content: center; gap: clamp(1rem, 8vw, 4rem); margin: 0; }
+  dl > div { display: flex; flex-direction: column-reverse; min-width: 5.5rem; }
+  dd {
+    margin: 0;
+    color: var(--ink);
+    font: 700 clamp(1.45rem, 4vw, 3.15rem)/1.05 var(--font-display);
+    letter-spacing: -.045em;
+  }
+  dt { color: var(--ink-2); margin-top: .25rem; font-size: .875rem; }
+</style>

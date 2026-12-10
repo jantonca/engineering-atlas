@@ -1,0 +1,142 @@
+---
+import Stage from './Stage.astro';
+import TicketStub from './TicketStub.astro';
+
+const byteLimit = 180;
+const interactionLimit = 200;
+const candidates = [
+  { title: 'Release candidate', bytes: 214, ms: 360 },
+  { title: 'Split bundle', bytes: 164, ms: 360 },
+  { title: 'Split bundle + yielding', bytes: 164, ms: 125 },
+];
+const canary = [
+  { title: 'Old build', p75: 360, visits: '2,400' },
+  { title: 'New build', p75: 174, visits: '2,360' },
+];
+const steps = [
+  { start: 0, title: 'Hold the release.', note: 'On one mobile lab profile, the candidate goes over both limits.' },
+  { start: .24, title: 'One pass, one fail.', note: 'Code splitting cuts the initial transfer. The filter action still takes 360 ms.' },
+  { start: .51, title: 'Both lab checks pass.', note: 'Yielding reduces the recorded interaction time. The build is ready for a measured rollout.' },
+  { start: .77, title: 'Check the field after release.', note: 'Compare field INP p75 and eligible visit counts on the same route and device mix. The lab median and field p75 answer different questions.' },
+];
+---
+<Stage scene="go-no-go" title="Stage manager’s release clipboard" length={260} steps={steps}>
+  <div class="clipboard">
+    <svg viewBox="0 0 650 405" aria-hidden="true">
+      <defs>
+        <pattern id="budget-paper" width="17" height="13" patternUnits="userSpaceOnUse">
+          <path d="M1 4h8m2 6h4" stroke="var(--stock-edge)" stroke-opacity=".16"/>
+        </pattern>
+        <linearGradient id="budget-brass" x2=".5" y2="1">
+          <stop stop-color="#75512d"/><stop offset=".35" stop-color="#dfb26b"/><stop offset=".55" stop-color="#ffe0a0"/><stop offset="1" stop-color="#916038"/>
+        </linearGradient>
+        <linearGradient id="budget-stamp" x2="1" y2=".3">
+          <stop stop-color="#582b39"/><stop offset=".47" stop-color="#a54c55"/><stop offset="1" stop-color="#4e2535"/>
+        </linearGradient>
+      </defs>
+      <ellipse cx="307" cy="347" rx="270" ry="36" fill="var(--prop-shadow)"/>
+      <path d="M56 58l430-12 36 31v251l-24 20-432 9-18-16V69Z" fill="var(--velvet-shadow)" stroke="var(--stage-depth)" stroke-width="3"/>
+      <path d="M56 58l430-12 18 25v256l-21 13-426 9-9-12V69Z" fill="#74463a" stroke="var(--stage-depth)" stroke-width="3"/>
+      <path d="M56 58l430-12 18 25v256l-21 13-426 9-9-12V69Z" fill="url(#budget-paper)"/>
+      <path d="M55 69l429-14m-430 21v254m9 9 422-7" stroke="var(--brass)" stroke-width="2" fill="none"/>
+      <path d="M71 80l406-15-6 255-389 14-12-14Z" fill="var(--stock)" stroke="var(--stock-edge)" stroke-width="2"/>
+      <path d="M73 79l402-11-8 242-363 18-32-13Z" fill="var(--ivory)" stroke="var(--stock-edge)" stroke-width="1.5"/>
+      <path d="M73 79l402-11-8 242-363 18-32-13Z" fill="url(#budget-paper)"/>
+      <path d="M73 310l24 12 7 6-3-16Z" fill="var(--stock)" stroke="var(--stock-edge)" stroke-width="1.5"/>
+      <path d="M207 61V48q0-10 13-13l17-1q1-17 21-17 22 0 24 16l14-1q16 0 18 12v15l23-1 4 22-158 5 3-23Z" fill="url(#budget-brass)" stroke="var(--brass-shadow)" stroke-width="3"/>
+      <path d="M195 69l126-4m-72-31q10-8 20-2" stroke="var(--brass-light)" stroke-width="2" fill="none"/>
+      <g transform="translate(544 277) rotate(14)">
+        <path d="M0-52v-8m-9-3h18m24 23 9-10" fill="none" stroke="var(--brass-shadow)" stroke-width="8" stroke-linecap="round"/>
+        <circle cy="7" r="52" fill="var(--brass-shadow)" stroke="var(--stage-black)" stroke-width="2"/>
+        <circle r="51" fill="url(#budget-brass)" stroke="var(--brass-shadow)" stroke-width="2"/>
+        <circle r="43" fill="var(--ivory)" stroke="var(--brass-shadow)" stroke-width="2"/>
+        <path d="M0-36v8m0 56v8m-36-36h8m56 0h8M-26-26l5 5m42 42 5 5m-52 0 5-5m42-42 5-5" stroke="var(--brass-shadow)" stroke-width="2"/>
+        <path d="M-7 11L18-26" stroke="var(--velvet)" stroke-width="3"/><circle r="4" fill="var(--velvet)"/>
+        <path d="M-42 19a47 47 0 0 0 41 27" fill="none" stroke="var(--brass-light)" stroke-width="2"/>
+      </g>
+      <path data-stamp-path d="M541 139Q508 144 419 254" fill="none"/>
+      <g data-release-stamp transform="translate(541 139)" opacity=".28">
+        <ellipse cy="29" rx="53" ry="13" fill="var(--stage-depth)" opacity=".3"/>
+        <path d="M-48 0l70-10 32 15-71 18Z" fill="#966157" stroke="var(--stage-black)" stroke-width="2"/>
+        <path d="M-48 0l31 23v13l-31-20Zm31 23L54 5v12l-71 19Z" fill="var(--velvet-shadow)" stroke="var(--stage-black)" stroke-width="2"/>
+        <path d="M-19 4q19-18 4-38-14-7-12-18 2-19 30-20 27 0 29 18 2 12-12 20Q10-17 24-3Q2 15-19 4Z" fill="url(#budget-stamp)" stroke="var(--stage-black)" stroke-width="2"/>
+        <path d="M-20-55q13-12 31-8m-25 65q12 4 27-1" fill="none" stroke="#e99282" stroke-width="2" opacity=".75"/>
+      </g>
+      <g data-canary-stubs>
+        <TicketStub transform="translate(508 129) rotate(13)" />
+        <TicketStub transform="translate(553 161) rotate(-13)" slow />
+      </g>
+    </svg>
+
+    <div class="report">
+      {candidates.map(({ title, bytes, ms }, i) => (
+        <div data-scene-view={i} hidden>
+          <p class="report-title">{title}</p>
+          <p class="sheet-row"><span>JS ≤ {byteLimit} KiB</span><b>{bytes} KiB {bytes <= byteLimit ? '✓' : '✕'}</b></p>
+          <p class="sheet-row"><span>Filter ≤ {interactionLimit} ms</span><b>{ms} ms {ms <= interactionLimit ? '✓' : '✕'}</b></p>
+          <p class:list={['verdict', { pass: ms <= interactionLimit }]}>{ms <= interactionLimit ? '✓ Lab pass' : '✕ Hold'}</p>
+        </div>
+      ))}
+      <div data-scene-view={3}>
+        <p class="report-title">Matched field INP p75</p>
+        {canary.map(({ title, p75, visits }) => (
+          <p class="sheet-row"><span>{title}<small>{visits} visits</small></span><b>{p75} ms</b></p>
+        ))}
+      </div>
+    </div>
+  </div>
+</Stage>
+
+<script>
+  import { part } from '../../scripts/scenes';
+  import { followPath, theatreScene } from './scene';
+
+  theatreScene('go-no-go', (scene, progress, step, { start }) => {
+    const stamp = scene.querySelector<SVGGElement>('[data-release-stamp]')!;
+    const path = scene.querySelector<SVGPathElement>('[data-stamp-path]')!;
+    const thump = step === 3 ? 0 : part(progress, start, start + .052) * (1 - part(progress, start + .058, start + .14));
+    followPath(stamp, path, thump);
+    stamp.style.opacity = step === 3 ? '.28' : '1';
+    scene.querySelector<SVGGElement>('[data-canary-stubs]')!.style.opacity = step === 3 ? '1' : '0';
+  });
+</script>
+
+<style>
+  .clipboard { position: relative; container-type: inline-size; }
+  .report {
+    position: absolute;
+    inset: 24% auto auto 15%;
+    width: 52%;
+    color: var(--stage-black);
+  }
+  .report-title {
+    border-bottom: 1px solid var(--stock-edge);
+    padding-bottom: .3em;
+    margin-bottom: .3em;
+    font: 700 clamp(.83rem, 4cqw, 1.8rem)/1.14 var(--font-display);
+    letter-spacing: -.02em;
+  }
+  .sheet-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .35rem;
+    border-bottom: 1px dashed var(--stock-edge);
+    padding-block: .29em;
+    font-size: clamp(.75rem, 2.7cqw, 1.15rem);
+    line-height: 1.19;
+  }
+  .sheet-row b { white-space: nowrap; }
+  small { display: block; font-size: max(.75rem, .8em); }
+  .verdict {
+    width: fit-content;
+    padding: .08em .4em;
+    margin: .6em 0 0 auto;
+    color: #831f34;
+    border: 2px solid;
+    border-radius: .12em;
+    transform: rotate(-5deg);
+    font: 740 clamp(.75rem, 3.3cqw, 1.5rem)/1.15 var(--font-display);
+  }
+  .verdict.pass { color: #235953; }
+</style>

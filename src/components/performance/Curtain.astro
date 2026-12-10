@@ -1,0 +1,13 @@
+---
+interface Props { transform?: string }
+const { transform } = Astro.props;
+---
+<g transform={transform}>
+  <path d="M0 0H95Q98 59 78 100Q69 133 89 198Q48 214 0 204Z" fill="var(--velvet-fold)" stroke="var(--velvet-shadow)" stroke-width="2"/>
+  <path d="M0 0H77Q82 46 60 94Q50 130 67 201Q30 209 0 204Z" fill="var(--velvet)"/>
+  <path d="M13 4Q26 67 17 105Q10 158 24 202M32 4Q48 56 32 106Q26 150 41 201M56 4Q65 55 48 101Q39 149 56 202" fill="none" stroke="var(--velvet-edge)" stroke-width="6" opacity=".32"/>
+  <path d="M78 3Q82 59 61 96Q51 139 70 200M3 199Q48 208 86 195" fill="none" stroke="var(--brass)" stroke-width="2.5"/>
+  <path d="M5 105Q36 116 64 103" fill="none" stroke="var(--brass-light)" stroke-width="4"/>
+  <path d="M58 107q12 15 5 29" fill="none" stroke="var(--brass)" stroke-width="2"/>
+  <path d="M60 134l-5 11h12l-3-11Z" fill="var(--brass)"/>
+</g>

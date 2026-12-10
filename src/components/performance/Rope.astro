@@ -1,0 +1,8 @@
+---
+interface Props { x: number; y: number; end: number; animated?: boolean }
+const { x, y, end, animated } = Astro.props;
+---
+<g stroke-linecap="round" data-rope={animated ? '' : undefined}>
+  <line x1={x} x2={x} y1={y} y2={end} stroke="var(--brass-shadow)" stroke-width="5"/>
+  <line x1={x} x2={x} y1={y} y2={end} stroke="var(--brass-light)" stroke-width="2" stroke-dasharray="1 4"/>
+</g>

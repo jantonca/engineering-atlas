@@ -1,0 +1,121 @@
+---
+import Curtain from './Curtain.astro';
+import Rope from './Rope.astro';
+import Stage from './Stage.astro';
+
+const steps = [
+  { start: 0, title: 'Build the next set backstage.', note: 'Prerender starts a hidden page while the current page is still in use.' },
+  { start: .29, title: 'The audience picks this act.', note: 'When the ready page is the destination, the browser can activate it immediately.' },
+  { start: .65, title: 'Now try the other choice.', note: 'The hidden set goes unused. It consumed memory, data and server work. Even hidden scripts can cause side effects, such as an early pageview.' },
+];
+---
+<Stage scene="next-act" title="A second theatre set waiting behind the curtain" length={220} steps={steps}>
+  <div class="wing">
+    <svg viewBox="0 0 650 344" aria-hidden="true">
+      <defs>
+        <pattern id="act-canvas" width="8" height="7" patternUnits="userSpaceOnUse">
+          <path d="M0 0v7M0 4h8" stroke="#f4e4c5" stroke-opacity=".15"/>
+        </pattern>
+        <pattern id="act-board" width="57" height="18" patternUnits="userSpaceOnUse">
+          <path d="M0 16h57m-12 0V0M5 6q15-4 27-2" fill="none" stroke="#d8a083" stroke-opacity=".36"/>
+        </pattern>
+        <linearGradient id="act-set" x2="0" y2="1">
+          <stop stop-color="#394b80"/><stop offset="1" stop-color="#b36c75"/>
+        </linearGradient>
+        <radialGradient id="act-current-light">
+          <stop stop-color="#fbe3a6" stop-opacity=".88"/><stop offset="1" stop-color="#fbe3a6" stop-opacity=".12"/>
+        </radialGradient>
+        <clipPath id="next-act-opening"><path d="M153 37l425 12v236l-425-1Z"/></clipPath>
+      </defs>
+      <ellipse cx="329" cy="313" rx="291" ry="24" fill="var(--prop-shadow)"/>
+      <path d="M81 212l440-33 93 70-426 73Z" fill="var(--stage-wood)" stroke="var(--stage-depth)" stroke-width="3"/>
+      <path d="M81 212l440-33 93 70-426 73Z" fill="url(#act-board)"/>
+      <path d="M188 322l426-73v16l-426 74-107-109v-18Z" fill="var(--velvet-shadow)" stroke="var(--stage-black)" stroke-width="3"/>
+      <path d="M189 323l422-72" stroke="var(--brass)" stroke-width="2"/>
+      <path d="M138 48l398-4 45 29v165l-45 17-398 20Z" fill="var(--stage-depth)" stroke="var(--stage-black)" stroke-width="4"/>
+      <path d="M536 44l45 29v165l-45 17Z" fill="var(--velvet-shadow)" stroke="var(--brass-shadow)" stroke-width="2"/>
+      <g clip-path="url(#next-act-opening)">
+        <path data-set-path d="M327 153Q351 136 386 114" fill="none"/>
+        <g data-next-set transform="translate(386 114)" opacity=".43">
+          <path d="M-117 95l-1-126 228-15 26 16v121l-27 18-225 15Z" fill="var(--seat-dark)" stroke="var(--stage-depth)" stroke-width="2"/>
+          <path d="M-118-31l228-15v155l-228 15Z" fill="url(#act-set)" stroke="var(--brass)" stroke-width="3"/>
+          <path d="M-118 76l32-39 18 18 28-48 54 54 36-27 60 38v37l-228 15Z" fill="var(--seat-dark)"/>
+          <path d="M-108 102q78-48 144-18 31 14 73-8v30l-224 16Z" fill="#639d94"/>
+          <path d="M-118-31l228-15v155l-228 15Z" fill="url(#act-canvas)"/>
+          <path d="M51-20q-21 23 5 40-31-2-33-22-1-18 28-18Z" fill="var(--ivory)"/>
+          <path d="M-85-8l4-9 4 9 8 2-8 4-4 8-4-8-8-4Zm134 60 3-7 3 7 7 2-7 3-3 7-3-7-7-3Z" fill="var(--brass-light)"/>
+          <path d="M-103 117l-16 27m204-42 9 26" stroke="var(--brass-shadow)" stroke-width="7" stroke-linecap="round"/>
+        </g>
+        <g data-unused-net opacity=".73">
+          <path d="M269 99l191-23v137l-194 14Z" fill="#171820" opacity=".92" stroke="var(--brass)" stroke-width="2" stroke-dasharray="5 5"/>
+          <path d="M341 138l45 43m-1-46-44 51" stroke="var(--ivory)" stroke-width="4" stroke-linecap="round"/>
+        </g>
+        <path data-wing-path d="M305 51H499" fill="none"/>
+        <g data-wing-curtain transform="translate(499 51)">
+          <g data-curtain-fold transform="scale(.72 1)">
+          <Curtain transform="scale(1.4 1.12)" />
+          </g>
+        </g>
+      </g>
+      <path d="M139 50l402-13 48 23-403 16Z" fill="var(--stage-wood)" stroke="var(--brass-shadow)" stroke-width="3"/>
+      <path d="M186 76l403-16v15l-403 16-47-24V50Z" fill="var(--velvet-fold)" stroke="var(--stage-depth)" stroke-width="2"/>
+      <path d="M188 77l398-16" stroke="var(--brass-light)" stroke-width="3"/>
+      <Rope x={182} y={92} end={262} />
+      <path d="M136 87l31 11v168l-31-19Z" fill="var(--stage-wood)" stroke="var(--brass)" stroke-width="2"/>
+      <g data-other-act>
+        <ellipse cx="174" cy="262" rx="87" ry="24" fill="url(#act-current-light)"/>
+        <path d="M123 223v-50l49-17 22 10v53l-49 20Z" fill="var(--velvet-shadow)" stroke="var(--stage-black)" stroke-width="3"/>
+        <path d="M145 186l49-20v53l-49 20Z" fill="var(--velvet)" stroke="var(--brass)" stroke-width="2"/>
+        <path d="M154 189l29-12v33l-29 11Z" fill="none" stroke="var(--brass-light)" stroke-width="2"/>
+        <path d="M137 221l-10 19m51-16 7 14" stroke="var(--brass-shadow)" stroke-width="5"/>
+        <path d="M207 222v-52l44-20 16 14v48l-47 24Z" fill="var(--brass-shadow)" stroke="var(--stage-depth)" stroke-width="2"/>
+        <path d="M220 182l47-18v48l-47 24Z" fill="#af704c" stroke="var(--brass)" stroke-width="2"/>
+        <path d="M229 202q9-27 26-20l1 25-27 14Z" fill="var(--ivory)"/>
+      </g>
+      <g data-current-act opacity="0">
+        <ellipse cx="169" cy="271" rx="74" ry="23" fill="url(#act-current-light)"/>
+        <path d="M153 267q17-11 36 0l-5 8h-29Z" fill="var(--prop-shadow)"/>
+        <path d="M164 230l-9 34 8 5 9-25 8 21 9-4-9-34Z" fill="var(--seat-dark)" stroke="var(--stage-depth)" stroke-width="2"/>
+        <path d="M163 204l18 1 17-11 4 6-16 16-5 16-21 7-2-16-14 11-5-7Z" fill="#ac5360" stroke="var(--stage-depth)" stroke-width="2"/>
+        <circle cx="173" cy="193" r="11" fill="#d8a478" stroke="var(--stage-depth)" stroke-width="2"/>
+        <path d="M162 191q0-12 12-12 8 0 10 9Z" fill="var(--stage-black)"/>
+      </g>
+    </svg>
+  </div>
+  <p class="decision">
+    <span data-scene-view="0" hidden>Current act playing · Act II in the wings</span>
+    <span data-scene-view="1" hidden>✓ Act II chosen · set ready</span>
+    <span data-scene-view="2">✕ Act III chosen · Act II set unused</span>
+  </p>
+</Stage>
+
+<script>
+  import { part, lerp } from '../../scripts/scenes';
+  import { followPath, theatreScene } from './scene';
+
+  theatreScene('next-act', (scene, progress, step) => {
+    const curtain = scene.querySelector<SVGGElement>('[data-wing-curtain]')!;
+    const set = scene.querySelector<SVGGElement>('[data-next-set]')!;
+    const other = scene.querySelector<SVGGElement>('[data-other-act]')!;
+    const unused = scene.querySelector<SVGGElement>('[data-unused-net]')!;
+    const path = scene.querySelector<SVGPathElement>('[data-set-path]')!;
+    const revealed = part(progress, .29, .44);
+    const missed = part(progress, .65, .85);
+    followPath(curtain, scene.querySelector<SVGPathElement>('[data-wing-path]')!, revealed);
+    curtain.querySelector('[data-curtain-fold]')!.setAttribute('transform', `scale(${lerp(1, .52, revealed)} 1)`);
+    followPath(set, path, part(progress, 0, .25));
+    set.style.opacity = String(lerp(.45, 1, revealed) - .57 * missed);
+    other.style.opacity = String(missed);
+    scene.querySelector<SVGGElement>('[data-current-act]')!.style.opacity = String(1 - revealed);
+    unused.style.opacity = step === 2 ? String(missed * .83) : '0';
+  });
+</script>
+
+<style>
+  .decision {
+    text-align: center;
+    min-height: 2rem;
+    color: var(--ink);
+    font: 650 clamp(.95rem, 2.2vw, 1.45rem)/1.2 var(--font-display);
+  }
+</style>

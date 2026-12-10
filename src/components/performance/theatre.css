@@ -1,0 +1,24 @@
+/* Material colours for the illustrations. Text outside the artwork uses studio tokens. */
+.theatre-art {
+  --velvet: #9b334d;
+  --velvet-edge: #da6471;
+  --velvet-fold: #541e33;
+  --velvet-shadow: #341624;
+  --brass: #dbac62;
+  --brass-light: #ffe0a0;
+  --brass-shadow: #75512d;
+  --stage-black: #26202b;
+  --stage-depth: #16151d;
+  --stage-wood: #694038;
+  --seat: #326b6b;
+  --seat-dark: #1b3f49;
+  --seat-light: #84b2a8;
+  --ivory: #fff2cf;
+  --stock: #f3dca6;
+  --stock-edge: #b48856;
+  --spot: #fff2c0;
+  --prop-shadow: light-dark(#36273426, #0007);
+}
+
+.theatre-art svg { display: block; width: 100%; height: auto; }
+.theatre-art [data-scene-view][hidden] { display: none; }

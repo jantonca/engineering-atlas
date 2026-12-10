@@ -1,0 +1,108 @@
+---
+import Stage from './Stage.astro';
+import TapeMark from './TapeMark.astro';
+
+const steps = [
+  { start: 0, title: 'The actor is on their mark.', note: 'The results panel covers 160 px of a 400 × 400 px viewport.' },
+  { start: .18, title: 'The late sign takes the space.', note: 'An 80 px banner appears above the panel and pushes it down by 80 px.' },
+  { start: .37, title: 'Light up both footprints.', note: 'Their union covers 240 of 400 pixels (0.60). The panel moved 80 of 400 pixels (0.20).' },
+  { start: .56, title: 'This shift scores 0.12.', note: 'Multiply 0.60 by 0.20. Attribution names the moving panel. The sign caused the movement.' },
+  { start: .75, title: 'Tape out the space before the sign arrives.', note: 'Run the insertion again. The sign uses its reserved space and the actor stays on their starting mark.' },
+];
+---
+<Stage scene="spike-marks" title="Spike-tape marks for a late banner and a moving results panel" length={275} steps={steps}>
+  <svg viewBox="0 0 650 368" aria-hidden="true">
+    <defs>
+      <pattern id="spike-board" width="55" height="17" patternUnits="userSpaceOnUse">
+        <path d="M0 0h55v17H0Z" fill="#7f5349"/>
+        <path d="M0 16h55M12 1v15m6-11q18 3 29 0M0 10h8" fill="none" stroke="#d69c73" stroke-opacity=".44"/>
+      </pattern>
+      <pattern id="spike-wash" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+        <path d="M0 0v12" stroke="#fff1bd" stroke-opacity=".62" stroke-width="4"/>
+      </pattern>
+      <linearGradient id="spike-sign" x2=".2" y2="1">
+        <stop stop-color="#f6d284"/><stop offset="1" stop-color="#b9754b"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="327" cy="323" rx="263" ry="29" fill="var(--prop-shadow)"/>
+    <g transform="matrix(.92 -.11 .53 .52 36 92)">
+      <path d="M0 0h400v400H0Z" fill="url(#spike-board)" stroke="var(--stage-black)" stroke-width="4"/>
+      <path d="M400 0v400H0l-11 21h403l23-19V10Z" fill="var(--velvet-shadow)" stroke="var(--stage-black)" stroke-width="3"/>
+      <path d="M0 397h400V0" fill="none" stroke="var(--brass-light)" stroke-width="4"/>
+      <path d="M6 8h388v384H6Z" fill="none" stroke="var(--brass)" stroke-width="1.8" opacity=".48"/>
+      <g data-raw-marks opacity="0">
+        <TapeMark x={200} y={161} />
+        <TapeMark x={200} y={241} fill="var(--seat-light)" />
+      </g>
+      <g data-reserved-mark>
+        <path d="M11 87h378v66H11Z" fill="none" stroke="var(--brass-light)" stroke-width="4" stroke-dasharray="13 8"/>
+        <TapeMark x={200} y={241} />
+      </g>
+      <g data-footprints opacity="0">
+        <path d="M0 160h400v240H0Z" fill="url(#spike-wash)"/>
+        <path d="M3 160h394v160H3Z" fill="none" stroke="#ffdf97" stroke-width="5" stroke-dasharray="10 7"/>
+        <path d="M3 240h394v160H3Z" fill="none" stroke="#a9e0ce" stroke-width="5"/>
+        <path d="M374 160v80m-12-79h24m-24 78h24" stroke="var(--stage-depth)" stroke-width="9"/>
+        <path d="M374 160v80m-12-79h24m-24 78h24" stroke="var(--ivory)" stroke-width="3"/>
+      </g>
+      <path data-panel-track d="M0 160V240" fill="none" />
+      <g data-panel-outline transform="translate(0 240)">
+        <path d="M5 4h390v151H5Z" fill="#6aa69d" fill-opacity=".38" stroke="var(--seat-light)" stroke-width="3"/>
+      </g>
+    </g>
+    <path data-actor-path d="M304.8 141.2l42.4 41.6" fill="none" />
+    <g data-actor transform="translate(347.2 182.8)">
+      <ellipse cx="0" cy="12" rx="24" ry="8" fill="var(--stage-depth)" opacity=".65"/>
+      <g data-actor-body transform="rotate(0 0 10)">
+        <path d="M-4-34l-5 27-11 17 9 4 16-20 4-22 8 23-3 17 9 2 6-25-9-34Z" fill="var(--seat-dark)" stroke="var(--stage-depth)" stroke-width="2"/>
+        <path d="M-16-60q-9 15-18 19l5 8 15-8 4 9 32-6-2-12 17 2 3-8-26-11Z" fill="var(--seat)" stroke="var(--stage-depth)" stroke-width="2"/>
+        <path d="M-12-59q11 2 22-4m-5 3 4 21" fill="none" stroke="var(--seat-light)" stroke-width="2"/>
+        <path d="M-11-91q22-10 30 7l-2 13q-9 12-22 4-9-6-6-24Z" fill="#d8a478" stroke="var(--stage-depth)" stroke-width="2"/>
+        <path d="M-13-81q-5-20 13-21 17-1 21 14-11-5-17 2-8 4-17 5Z" fill="#482d2e"/>
+        <path d="M-29-36l-7-7-6 2 6 9Zm65-18 9-2 4 5-10 4Z" fill="#d8a478"/>
+      </g>
+    </g>
+    <path data-sign-path d="M220 13v69" fill="none"/>
+    <g data-late-sign transform="translate(220 82)">
+      <path d="M-117 3l214-25 24 12-213 30ZM97-22l24 12v47l-24 12Z" fill="var(--brass-shadow)" stroke="var(--stage-depth)" stroke-width="2"/>
+      <path d="M-117 3l214-25v71l-214 24Z" fill="url(#spike-sign)" stroke="var(--stage-depth)" stroke-width="3"/>
+      <path d="M-109 11l198-24v54l-198 23Z" fill="none" stroke="var(--brass-light)" stroke-width="2"/>
+      <path d="M-91 48l24-30 36 20 30-34 22 20 45-41" fill="none" stroke="var(--velvet-fold)" stroke-width="3" opacity=".6"/>
+      <circle cx="80" cy="10" r="6" fill="var(--ivory)"/>
+    </g>
+  </svg>
+  <div class="scores">
+    <p data-scene-view="0" hidden>Original mark</p>
+    <p data-scene-view="1" hidden><strong>80 px</strong> of movement</p>
+    <p data-scene-view="2" hidden><strong>0.60</strong> impact <span aria-hidden="true">×</span> <strong>0.20</strong> distance</p>
+    <p data-scene-view="3" hidden><strong>0.12</strong> shift score</p>
+    <p data-scene-view="4"><strong>0.00</strong> with space reserved</p>
+  </div>
+</Stage>
+
+<script>
+  import { part, easeOut } from '../../scripts/scenes';
+  import { followPath, theatreScene } from './scene';
+
+  theatreScene('spike-marks', (scene, progress, step) => {
+    const get = <T extends SVGGraphicsElement>(name: string) => scene.querySelector<T>(`[data-${name}]`)!;
+    const reserved = step === 4;
+    const drop = easeOut(part(progress, reserved ? .84 : .18, reserved ? .95 : .32));
+    const pushed = reserved ? 1 : easeOut(part(progress, .22, .34));
+    const sign = get<SVGGElement>('late-sign');
+    followPath(sign, get<SVGPathElement>('sign-path'), drop);
+    sign.style.opacity = String(Math.min(1, drop * 6));
+    followPath(get<SVGGElement>('actor'), get<SVGPathElement>('actor-path'), pushed);
+    followPath(get<SVGGElement>('panel-outline'), get<SVGPathElement>('panel-track'), pushed);
+    get('actor-body').setAttribute('transform', `rotate(${reserved ? 0 : -20 * Math.sin(pushed * Math.PI)} 0 10)`);
+    get('raw-marks').style.opacity = reserved ? '0' : '1';
+    get('reserved-mark').style.opacity = reserved ? '1' : '0';
+    get('footprints').style.opacity = step === 2 || step === 3 ? '1' : '0';
+  });
+</script>
+
+<style>
+  .scores { min-height: 2.25rem; text-align: center; color: var(--ink-2); }
+  .scores strong { color: var(--ink); font: 700 clamp(1.55rem, 4vw, 3rem)/1 var(--font-display); }
+  .scores span { margin-inline: .2rem; }
+</style>
