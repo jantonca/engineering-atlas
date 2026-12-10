@@ -4,6 +4,8 @@ import { traces } from '../../lessons/performance/traces';
 
 const [one, , yielding] = traces.response.choices;
 const duration = (times: number[]) => times.reduce((sum, ms) => sum + ms, 0);
+const seat = { x: 505, y: 273 };
+const lamp = { x: 599, y: 59, lens: 25 };
 const steps = [
   { start: 0, title: 'The bell rings.', note: `The main thread is sorting records. The filter waits ${one.times[0]} ms for the crew to finish that task.` },
   { start: .23, title: 'The crew answers.', note: `The filter handler takes ${one.times[1]} ms. The audience is still waiting for a frame.` },
@@ -12,7 +14,7 @@ const steps = [
 ];
 ---
 <Stage scene="call-bell" title="Usher’s call bell and the main-thread crew" length={275} steps={steps}>
-  <svg viewBox="0 0 650 348" aria-hidden="true">
+  <svg viewBox="0 0 650 348" preserveAspectRatio="none" aria-hidden="true">
     <defs>
       <linearGradient id="bell-metal">
         <stop stop-color="#84542e"/><stop offset=".24" stop-color="#d7984f"/><stop offset=".48" stop-color="#ffe9aa"/>
@@ -56,18 +58,40 @@ const steps = [
         <path d="M-15-3q0-12 12-13 13 2 14 9Z" fill="var(--brass)" stroke="var(--brass-shadow)" stroke-width="2"/>
       </g>
     </g>
-    <g transform="translate(462 237) scale(1.16)">
-      <use href="#usher-chair"/>
+    <g fill="none" stroke-linecap="round">
+      <path d="M209 254C278 289 307 297 366 294S454 308 469 279l7-20" stroke="var(--stage-depth)" stroke-width="3"/>
+      <path d="M209 254C278 289 307 297 366 294S454 308 469 279l7-20" stroke="var(--brass)"/>
     </g>
-    <path data-spot-path d="M260 130Q352 211 505 268" fill="none" stroke="var(--brass-light)" stroke-width="2" stroke-dasharray="4 7" opacity="0"/>
-    <path data-spot-beam d="M600 54L466 278Q505 303 544 278Z" fill="url(#bell-beam)"/>
-    <g data-follow-spot transform="translate(505 268)">
-      <ellipse rx="44" ry="21" fill="var(--spot)" opacity=".65" stroke="var(--brass-light)" stroke-width="2"/>
+    <g transform={`translate(${seat.x} ${seat.y}) scale(1.16)`}>
+      <g transform="translate(-37 -31)"><use href="#usher-chair"/></g>
+      <path d="M-2-5l-20 11-7 28 9 3 11-21 21-8 5-12Z" fill="var(--seat-dark)" stroke="var(--stage-depth)" stroke-width="2"/>
+      <path d="M-9-37l24-1 10 27-7 14-31-3 3-14-12 7-5-6 15-14Z" fill="#ac5360" stroke="var(--stage-depth)" stroke-width="2"/>
+      <circle cx="-1" cy="-47" r="11" fill="#d8a478" stroke="var(--stage-depth)" stroke-width="2"/>
+      <path d="M-12-49q1-15 14-12 9 1 10 12l-11-4-6 5Z" fill="var(--stage-black)"/>
+      <path d="M-25-16l-5-1-6 5 4 5 7-3Z" fill="#d8a478" stroke="var(--stage-depth)" stroke-width="1.5"/>
+      <rect x="-31" y="-17" width="12" height="8" rx="3" fill="var(--stage-depth)" stroke="var(--brass)" stroke-width="1.5" transform="rotate(-18 -31 -17)"/>
+      <circle cx="-26" cy="-16" r="2.5" fill="var(--brass-light)"/>
     </g>
-    <g transform="translate(586 44) rotate(-20)">
-      <path d="M0-14h43v29H0Z" fill="var(--stage-black)" stroke="var(--brass-shadow)" stroke-width="2"/>
-      <path d="M0-12l-11-8v40l11-8Z" fill="var(--brass)"/>
-      <path d="M6-10h27" stroke="var(--brass-light)" stroke-width="2"/>
+    <path data-spot-path d={`M260 130Q352 211 ${seat.x} ${seat.y}`} fill="none"/>
+    <path data-spot-beam d={`M589 82L${seat.x - 39} ${seat.y + 8}Q${seat.x} ${seat.y + 31} ${seat.x + 39} ${seat.y + 8}Z`} fill="url(#bell-beam)"/>
+    <g data-follow-spot transform={`translate(${seat.x} ${seat.y})`}>
+      <ellipse rx="39" ry="18" fill="var(--spot)" opacity=".47" stroke="var(--brass-light)" stroke-width="2"/>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path d="M428 0v32M607 0v18" stroke="var(--brass-shadow)" stroke-width="3"/>
+      <path d="M406 33l220-18m-218 34 218-18M413 35l19 11 17-16 18 13 18-16 18 13 18-16 18 13 18-16 18 13 18-16 18 13 11-14" stroke="var(--brass-shadow)" stroke-width="5"/>
+      <path d="M406 32l220-18m-218 34 218-18" stroke="var(--brass-light)" stroke-width="1.5"/>
+      <path d="M590 22v22q0 15 9 15t9-15V20" stroke="var(--stage-black)" stroke-width="5"/>
+      <path d="M590 22v22q0 15 9 15t9-15V20" stroke="var(--brass-shadow)" stroke-width="2"/>
+    </g>
+    <g data-spot-pivot transform={`translate(${lamp.x} ${lamp.y})`}>
+      <g data-spot-head data-lens={lamp.lens} transform="rotate(114)">
+        <path d="M-21-13h32v26h-32Z" fill="var(--stage-black)" stroke="var(--brass-shadow)" stroke-width="2"/>
+        <path d="M11-12l14-6v36l-14-6Z" fill="var(--brass)" stroke="var(--brass-shadow)" stroke-width="2"/>
+        <path d="M-17-9H6" stroke="var(--brass-light)" stroke-width="2"/>
+        <ellipse cx={lamp.lens} rx="4" ry="18" fill="var(--ivory)" stroke="var(--brass-shadow)" stroke-width="2"/>
+      </g>
+      <circle r="4" fill="var(--brass-shadow)" stroke="var(--brass-light)" stroke-width="1.5"/>
     </g>
 
     <path d="M57 238l151-31 88 48-157 35Z" fill="var(--velvet-fold)" stroke="var(--stage-depth)" stroke-width="3"/>
@@ -112,12 +136,19 @@ const steps = [
     const swing = part(elapsed, input + handler, painted);
     followPath(spot, spotPath, swing);
     const point = spotPath.getPointAtLength(spotPath.getTotalLength() * swing);
-    const width = lerp(31, 44, swing);
+    const width = lerp(28, 39, swing);
     spot.querySelector('ellipse')!.setAttribute('rx', String(width));
     spot.style.opacity = String(swing);
+    const head = prop<SVGGElement>('spot-head');
+    const pivot = prop<SVGGElement>('spot-pivot').transform.baseVal.getItem(0).matrix;
+    const aim = Math.atan2(point.y - pivot.f, point.x - pivot.e);
+    const lens = Number(head.dataset.lens);
+    const lensX = pivot.e + lens * Math.cos(aim);
+    const lensY = pivot.f + lens * Math.sin(aim);
+    head.setAttribute('transform', `rotate(${aim * 180 / Math.PI})`);
     const beam = prop<SVGPathElement>('spot-beam');
     beam.style.opacity = String(swing);
-    beam.setAttribute('d', `M600 54L${point.x - width} ${point.y + 9}Q${point.x} ${point.y + 40} ${point.x + width} ${point.y + 9}Z`);
+    beam.setAttribute('d', `M${lensX} ${lensY}L${point.x - width} ${point.y + 8}Q${point.x} ${point.y + 31} ${point.x + width} ${point.y + 8}Z`);
     const ring = 1 - part(elapsed, 0, 70);
     const angle = 11 * Math.sin(elapsed / 5) * ring;
     prop('usher-bell').setAttribute('transform', `rotate(${angle} 169 224)`);
@@ -125,7 +156,7 @@ const steps = [
 
     scene.querySelector('[data-bell-clock]')!.textContent = `${elapsed} ms`;
     scene.querySelector('[data-bell-status]')!.textContent = [
-      'Waiting for the crew', 'Running the handler', 'Presenting the next frame',
+      'Waiting for the crew', 'Running the handler', elapsed === painted ? 'Next frame painted' : 'Presenting the next frame',
       elapsed === painted ? 'Feedback painted between batches' : 'Yielding between batches',
     ][step];
   });

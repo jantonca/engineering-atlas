@@ -45,4 +45,9 @@ const { scene, title, length, steps } = Astro.props;
   :global(:root.motion) .cue-count { display: flex; gap: 5px; }
   .cue-tick { width: 1.1rem; height: .22rem; border-radius: 1rem; background: var(--line); }
   .cue-tick[aria-current='step'] { background: var(--ink-2); }
+
+  @media (max-width: 42rem) and (min-height: 42rem) and (max-aspect-ratio: 3/4) {
+    .theatre-art { width: calc(100% + 2 * var(--gutter) - 1rem); }
+    .theatre-art :global(svg) { height: min(46svh, 86vw); }
+  }
 </style>
