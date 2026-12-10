@@ -1,0 +1,212 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const end = 9;
+const commit = 3;
+const trip = 0.2;
+const budget = 0.5;
+const nextPoll = 8;
+const ack = 4;
+const arrive = (departure: number) => Number((departure + trip).toFixed(1));
+const pushArrival = arrive(commit);
+const requestArrival = arrive(nextPoll);
+const pollArrival = arrive(requestArrival);
+const ackArrival = arrive(ack);
+const x = (time: number) => 100 * time / end;
+const seconds = (time: number) => time.toFixed(1) + ' s';
+
+const push = { from: commit, to: pushArrival, label: 'Push', down: true };
+const routes = [
+  { name: 'SSE', arrival: pushArrival, legs: [push] },
+  { name: 'WebSocket', arrival: pushArrival, legs: [push, { from: ack, to: ackArrival, label: 'Ack', down: false }] },
+  { name: 'Polling', arrival: pollArrival, legs: [
+    { from: nextPoll, to: requestArrival, label: 'Read', down: false },
+    { from: requestArrival, to: pollArrival, label: 'Reply', down: true },
+  ] },
+];
+const beats = [
+  { times: [0, commit], caption: 'All three browsers start with v18, unassigned. Compare when each learns about the same change.' },
+  { times: [commit, pushArrival], caption: `At ${seconds(commit)} the service commits Team B at v19. It pushes a notice to browsers already connected by SSE or WebSocket.` },
+  { times: [pushArrival, ack, ackArrival, nextPoll], caption: `Both notices arrive at ${seconds(pushArrival)}, within the ${seconds(budget)} budget. The WebSocket browser can send an acknowledgement back on the same connection. The polling browser still shows v18.` },
+  { times: [nextPoll, pollArrival], caption: `At ${seconds(nextPoll)} the polling browser sends a read. The request goes to the service and v19 comes back.` },
+  { times: [pollArrival, end], caption: `Polling receives v19 at ${seconds(pollArrival)}, ${seconds(pollArrival - commit)} after the commit. On a separate reconnect, a browser that last saw event 118 can resume at 119 if the service retained it.` },
+];
+---
+<DecisionScene title="When does the assignment arrive?" captions={beats.map(beat => beat.caption)}>
+  <div class="delivery" data-times={JSON.stringify(beats.map(beat => beat.times))}>
+    <div class="chart-heading">
+      <span>Incident 42</span>
+      <span class="elapsed">Elapsed <b data-clock>0.0 s</b></span>
+    </div>
+    <div class="timeline" style={`--commit:${x(commit)}%;--budget:${x(budget)}%;--poll:${x(nextPoll)}%`}>
+      <div class="budget-band" aria-hidden="true"></div>
+      <div class="axis" aria-label="Elapsed time from 0 to 9 seconds">
+        <span class="commit-label"><b>{seconds(commit)} commit</b><small>{seconds(budget)} budget</small></span>
+        <b class="poll-label">{seconds(nextPoll)} poll</b>
+        {Array.from({ length: end + 1 }, (_, tick) => (
+          <span class="tick" style={`--x:${x(tick)}%`}>{tick}{tick === end ? ' s' : ''}</span>
+        ))}
+      </div>
+      <div class="lanes">
+        {routes.map(({ name, arrival, legs }) => (
+          <div class="lane" data-arrival={arrival}>
+            <div class="lane-heading">
+              <strong>{name}</strong>
+              <span class="directions">{legs.map(leg => `${leg.label} ${leg.down ? '↓' : '↑'}`).join(' · ')}</span>
+            </div>
+            <div class="trace" aria-hidden="true">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                {legs.map(({ from, to, down }) => (
+                  <line x1={x(from)} y1={down ? 0 : 100} x2={x(to)} y2={down ? 100 : 0} pathLength="1"
+                    vector-effect="non-scaling-stroke" class:list={[{ 'to-service': !down }]} />
+                ))}
+              </svg>
+              <span class="arrival" style={`--x:${x(arrival)}%`}>{seconds(arrival)}</span>
+              {legs.map(({ from, to, label, down }) => (
+                <span class="packet" data-from={from} data-to={to} data-down={down ? '' : undefined}>{label} {down ? '↓' : '↑'}</span>
+              ))}
+            </div>
+            <div class="lane-footer">
+              <span class="browser-record">Browser · <b class="before">v18 Unassigned</b><b class="after">v19 Team B</b></span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div class="playhead" aria-hidden="true"></div>
+    </div>
+  </div>
+</DecisionScene>
+
+<script>
+  import { lerp, scrollScene } from '../../scripts/scenes';
+
+  for (const diagram of document.querySelectorAll<HTMLElement>('.delivery')) {
+    const times: number[][] = JSON.parse(diagram.dataset.times!);
+    const end = times.at(-1)!.at(-1)!;
+    const clock = diagram.querySelector<HTMLElement>('[data-clock]')!;
+    const lanes = [...diagram.querySelectorAll<HTMLElement>('.lane')].map(lane => {
+      const lines = lane.querySelectorAll<SVGLineElement>('line');
+      const legs = [...lane.querySelectorAll<HTMLElement>('.packet')].map((packet, i) => ({
+        packet, line: lines[i], from: Number(packet.dataset.from), to: Number(packet.dataset.to), down: packet.hasAttribute('data-down'),
+      }));
+      return { lane, arrival: Number(lane.dataset.arrival), legs };
+    });
+
+    scrollScene(diagram.closest<HTMLElement>('.decision-scene')!, progress => {
+      const step = Math.min(times.length - 1, Math.floor(progress * times.length));
+      const segment = times[step];
+      const position = (progress * times.length - step) * (segment.length - 1);
+      const index = Math.min(segment.length - 2, Math.floor(position));
+      const time = lerp(segment[index], segment[index + 1], position - index);
+      const stamp = (Math.floor(time * 10 + 1e-8) / 10).toFixed(1) + ' s';
+      if (clock.textContent !== stamp) clock.textContent = stamp;
+      diagram.style.setProperty('--time', `${time / end * 100}%`);
+
+      for (const { lane, arrival, legs } of lanes) {
+        lane.toggleAttribute('data-waiting', time < arrival);
+        for (const { packet, line, from, to, down } of legs) {
+          const fraction = Math.max(0, Math.min(1, (time - from) / (to - from)));
+          line.style.setProperty('--draw', String(fraction));
+          packet.toggleAttribute('data-travelling', time >= from && time < to);
+          packet.style.left = `${time / end * 100}%`;
+          packet.style.top = `${(down ? fraction : 1 - fraction) * 100}%`;
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .delivery {
+    --chart-font: 600 clamp(.75rem, 1.15vw, .94rem)/1.25 var(--font-code);
+    border: 1px solid var(--line);
+    background: var(--paper);
+    padding: .75rem clamp(.75rem, 2.5vw, 1.5rem);
+    font: var(--chart-font);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chart-heading, .lane-heading {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: .2rem .75rem;
+  }
+
+  .chart-heading { color: var(--ink-2); margin-bottom: .65rem; }
+  .elapsed { visibility: hidden; }
+  :global(.decision-scene.playing) .elapsed { visibility: visible; }
+
+  .timeline { position: relative; isolation: isolate; margin-inline: .7rem; }
+  .budget-band, .playhead { position: absolute; pointer-events: none; }
+  .budget-band {
+    z-index: -1;
+    inset-block: 0;
+    left: var(--commit);
+    width: var(--budget);
+    border-inline: 1px solid var(--live);
+    background: color-mix(in srgb, var(--live) 17%, transparent);
+  }
+  .playhead { display: none; inset-block: 2.7rem 0; left: var(--time, 0%); border-left: 1px dashed var(--ink-2); z-index: -1; }
+  :global(.decision-scene.playing) .playhead { display: block; }
+
+  .axis { position: relative; height: 2.75rem; border-bottom: 1px solid var(--ink-2); }
+  .commit-label, .poll-label { position: absolute; top: 0; white-space: nowrap; }
+  .commit-label { left: var(--commit); translate: -50%; text-align: center; }
+  .commit-label small { display: block; font-size: inherit; color: var(--live); }
+  .poll-label { right: calc(100% - var(--poll)); }
+  .poll-label::after { content: ''; position: absolute; right: 0; top: 100%; height: calc(2.75rem - 1.25em); border-right: 1px solid var(--ink-2); }
+  .tick { position: absolute; top: 100%; left: var(--x); translate: -50%; color: var(--ink-2); text-align: center; white-space: nowrap; }
+  .tick::before { content: ''; display: block; width: 1px; height: .3rem; margin: 0 auto .1rem; background: var(--ink-2); }
+
+  .lanes { margin-top: 1.9rem; display: grid; gap: .65rem; }
+  .lane-heading strong { font: 700 1rem/1.2 var(--font-display); }
+  .browser-record, .directions { color: var(--ink-2); }
+  .browser-record b { color: var(--ink); }
+  .before { display: none; }
+  .lane-footer { position: relative; margin-top: .42rem; text-align: right; }
+
+  .trace {
+    position: relative;
+    height: clamp(2rem, 6vh, 3.25rem);
+    margin-top: .55rem;
+    border-block: 1px solid var(--line);
+  }
+  .trace svg { display: block; overflow: visible; width: 100%; height: 100%; }
+  .trace line { stroke: var(--live); stroke-width: 2.5; }
+  .trace .to-service { stroke: var(--write); }
+  .arrival {
+    position: absolute;
+    bottom: 0;
+    left: var(--x);
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+    translate: calc(-100% + 4px) 50%;
+    color: var(--ink);
+    white-space: nowrap;
+    background: var(--paper);
+  }
+  .arrival::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--live); }
+
+  .packet {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    min-width: 32px;
+    padding: .16rem .32rem;
+    border-radius: .25rem;
+    background: var(--ink);
+    color: var(--paper);
+    text-align: center;
+    white-space: nowrap;
+    translate: -50% -50%;
+  }
+  :global(.decision-scene.playing) .packet[data-travelling] { display: block; }
+  :global(.decision-scene.playing) .trace line { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--draw, 0)); }
+  :global(.decision-scene.playing) .lane[data-waiting] .after { display: none; }
+  :global(.decision-scene.playing) .lane[data-waiting] .before { display: inline; }
+  :global(.decision-scene.playing) .lane[data-waiting] .arrival { visibility: hidden; }
+</style>

@@ -14,12 +14,13 @@ nav:
 ---
 
 import Hero from '../components/state/Hero.astro';
-import DeskSheet from '../components/state/DeskSheet.astro';
+import StateOwnership from '../components/state/StateOwnership.astro';
 import CacheStrip from '../components/state/CacheStrip.astro';
-import StudioWire from '../components/state/StudioWire.astro';
-import EditSplice from '../components/state/EditSplice.astro';
-import RecoveryScene from '../components/state/RecoveryScene.astro';
-import SlotDesk from '../components/state/SlotDesk.astro';
+import LiveDeliveryTimeline from '../components/state/LiveDeliveryTimeline.astro';
+import ConcurrentEdits from '../components/state/ConcurrentEdits.astro';
+import TwoTabClaims from '../components/state/TwoTabClaims.astro';
+import ClaimReconciliation from '../components/state/ClaimReconciliation.astro';
+import SignalBoxGame from '../components/state/SignalBoxGame.astro';
 import SceneHead from '../components/lesson/SceneHead.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Reveal from '../components/lesson/Reveal.astro';
@@ -48,7 +49,7 @@ import Drill from '../components/lesson/Drill.astro';
   {label:'The owners you saw',why:'The service can change an assignment after you copy the link. A URL for a live queue does not freeze its data.'},
 ]} />
 
-<DeskSheet />
+<StateOwnership />
 
 <p id="scope-lifetime-and-identity">A value can have several readers and one authority. Keep a drawer’s open state near the drawer. Lift selected IDs into a shared client store if distant controls need them. Read titles and counts from the query result so a refresh cannot leave a second list of titles out of date.</p>
 
@@ -84,7 +85,7 @@ Include every input that changes the result in its cache key, including tenant, 
   {label:'EventSource for server-sent events',right:true,why:'The server can push a named stream of text events. A reconnect can carry the last event ID so a service with retained history can replay the gap.'},
 ]} />
 
-<StudioWire />
+<LiveDeliveryTimeline />
 
 <p id="delivery-and-recovery-are-separate-decisions">Polling is a reasonable choice when the interval plus request time fits the delay budget. Avoid overlapping reads and slow background polling. An open SSE connection suits one-way notifications. WebSocket earns its extra protocol work when both sides send frequent messages, such as cursor movements. The times in the scene describe one visit.</p>
 
@@ -102,7 +103,7 @@ Record the last applied cursor and deduplicate replayed events. If the server ha
   {label:'Let each browser approve its claim',why:'Both browsers read the same starting state. Neither can know that its claim won until the authority confirms it.'},
 ]} />
 
-<EditSplice />
+<ConcurrentEdits />
 
 <p id="preserve-intent-or-enforce-an-invariant">A text CRDT gives edits identities and an ordering rule. Replicas that receive the same changes converge. The merged words may still need an editor. Last-write-wins can suit a replaceable preference, where losing the earlier edit is acceptable. Transient presence can simply expire.</p>
 
@@ -112,6 +113,8 @@ For the assignment, the service tests the expected revision and unassigned owner
 
 <Say>“I’d write down which information may merge and which invariant every commit must preserve.”</Say>
 
+<TwoTabClaims />
+
 <SceneHead id="reconnect" n="05" topic="Optimistic writes" title="Undo only the failed claim." accent="failed claim." />
 
 <Predict id="reconnect" question="Team A has a pending claim and an unsent draft. On reconnect, the service rejects A’s claim because Team B already owns v19. Which screen should A see after reconciliation?" options={[
@@ -120,9 +123,9 @@ For the assignment, the service tests the expected revision and unassigned owner
   {label:'Team A owns it until someone dismisses the error',why:'Once the precondition fails, showing A as the owner misrepresents what the service committed.'},
 ]} />
 
-<RecoveryScene />
+<ClaimReconciliation />
 
-<SlotDesk />
+<SignalBoxGame />
 
 <p id="track-operations-as-well-as-values">Keep the confirmed base and the pending operations separate. Associate each reply with its operation ID. If pending work must survive a reload, persist the ID, target, expected revision and change together. Recheck identity and permission when delivering it.</p>
 
@@ -169,23 +172,23 @@ A timeout leaves the outcome unknown. Retry with the same idempotency key. The s
 
 </RefSection>
 
-<RefSection id="tools" kicker="Checked 9 December 2026" title="Current tools">
+<RefSection id="tools" kicker="Checked 10 December 2026" title="Current tools">
 
-<p id="choose-a-tool-by-the-state-it-owns"><strong>Use</strong> gives the share of 2025 State of React respondents who had used each library. <strong>Unknown</strong> means these sources give no comparable measure. <strong>Maturity</strong> applies to the capability listed. <a href="https://2025.stateofreact.com/en-US/libraries/state-management/">State management survey</a> · <a href="https://2025.stateofreact.com/en-US/libraries/data-loading/">Data loading survey</a></p>
+<p id="choose-a-tool-by-the-state-it-owns"><strong>Use</strong> is a judgement about adoption in each tool’s area. The State of React figures come from the survey’s published usage ratios for each library. Baseline measures browser support. For tools without comparable survey figures, the labels are qualitative. <strong>Maturity</strong> describes the capability listed. <a href="https://2025.stateofreact.com/en-US/libraries/state-management/#state_management_ratios">State management survey</a> · <a href="https://2025.stateofreact.com/en-US/libraries/data-loading/#data_loading_ratios">Data loading survey</a></p>
 
 <details open>
 <summary>Browser state and server caches</summary>
 
 <Tools items={[
-  {name:'TanStack Query', href:'https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults', use:'68% surveyed', maturity:'Stable', role:'Share server reads by query key and control when to refresh them.', instead:'An unfinished note needs a separate draft that a refetch cannot overwrite.'},
-  {name:'Zustand', href:'https://zustand.docs.pmnd.rs/learn/guides/beginner-typescript', use:'50% surveyed', maturity:'Stable', role:'Share selected incident IDs across controls. Each view can subscribe to the fields it uses.', instead:'One component owns the entire interaction. Keep the state there.'},
-  {name:'Jotai', href:'https://jotai.org/', use:'18% surveyed', maturity:'Stable', role:'Compose small units of state called atoms. Derive a count from the selected IDs.', instead:'Only one component needs the count and can calculate it directly.'},
-  {name:'Redux Toolkit', href:'https://redux.js.org/toolkit/introduction/getting-started', use:'54% surveyed', maturity:'Stable', role:'Represent client changes with actions and reducers. RTK Query can also own cached reads.', instead:'A small selection needs only local state or a simple store.'},
-  {name:'XState', href:'https://stately.ai/docs/xstate/v5', use:'10% surveyed', maturity:'Stable', role:'Model legal transitions between pending, accepted, rejected and retryable operations.', instead:'A boolean already describes every valid state of the control.'},
-  {name:'Preact Signals', href:'https://preactjs.com/blog/introducing-signals/', use:'Unknown', maturity:'Stable', role:'Track dependencies and update views that read a changed signal.', instead:'The problem is remote freshness. A query cache can manage that lifetime.'},
+  {name:'TanStack Query', href:'https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults', use:'Standard', maturity:'Stable', role:'Share server reads by query key and control when to refresh them. 68% of respondents reported using it.', instead:'An unfinished note needs a separate draft that a refetch cannot overwrite.'},
+  {name:'Zustand', href:'https://zustand.docs.pmnd.rs/learn/guides/beginner-typescript', use:'Growing', maturity:'Stable', role:'Share selected incident IDs across controls. Reported use rose from 41% in the 2024 survey to 50% in 2025.', instead:'One component owns the entire interaction. Keep the state there.'},
+  {name:'Jotai', href:'https://jotai.org/', use:'Growing', maturity:'Stable', role:'Compose small units of state called atoms. Reported use rose from 15% in the 2024 survey to 18% in 2025.', instead:'Only one component needs the count and can calculate it directly.'},
+  {name:'Redux Toolkit', href:'https://redux.js.org/toolkit/introduction/getting-started', use:'Standard', maturity:'Stable', role:'Represent client changes with actions and reducers. RTK Query can also own cached reads. 54% of respondents reported using Redux Toolkit.', instead:'A small selection needs only local state or a simple store.'},
+  {name:'XState', href:'https://stately.ai/docs/xstate/v5', use:'Growing', maturity:'Stable', role:'Model legal transitions between pending, accepted, rejected and retryable operations. Reported use was 9% in the 2024 survey and 10% in 2025.', instead:'A boolean already describes every valid state of the control.'},
+  {name:'Preact Signals', href:'https://preactjs.com/guide/v11/signals/', use:'Growing', maturity:'Stable', role:'Track dependencies and update views that read a changed signal. The project supplies libraries for Preact and React.', instead:'The problem is remote freshness. A query cache can manage that lifetime.'},
 ]} />
 
-The separate proposal for signals in JavaScript has **Draft** maturity. TC39 lists it at Stage 1. [TC39 signals proposal](https://github.com/tc39/proposal-signals)
+The separate proposal for signals in JavaScript has **Draft** maturity. TC39 lists it at Stage 1. [TC39 Stage 1 proposals](https://github.com/tc39/proposals/blob/main/stage-1-proposals.md)
 
 </details>
 
@@ -193,10 +196,10 @@ The separate proposal for signals in JavaScript has **Draft** maturity. TC39 lis
 <summary>Live delivery and local reads</summary>
 
 <Tools items={[
-  {name:'Server-sent events', href:'https://html.spec.whatwg.org/multipage/server-sent-events.html', use:'Unknown', maturity:'Stable', role:'Push text events to the browser. EventSource can reconnect with the last event ID.', instead:'An occasional poll meets the delay budget with fewer moving parts.'},
-  {name:'WebSocket', href:'https://websockets.spec.whatwg.org/', use:'Unknown', maturity:'Stable', role:'Keep one connection open for messages in both directions.', instead:'Only the service sends frequent messages. SSE and ordinary HTTP writes can cover that.'},
-  {name:'Zero', href:'https://zero.rocicorp.dev/docs/connection', use:'Unknown', maturity:'Stable', role:'Read synced records locally. Writes can queue while connecting. New writes are rejected in the disconnected state.', instead:'People must edit through a long outage. Persist drafts or use a document model that supports offline writes.'},
-  {name:'Electric Sync (ElectricSQL)', href:'https://electric.ax/docs/sync/', use:'Unknown', maturity:'Stable', role:'Sync selected Postgres rows, called a shape, to clients over HTTP. Writes go through your API.', instead:'A single occasional read can use an ordinary endpoint.'},
+  {name:'Server-sent events', href:'https://html.spec.whatwg.org/multipage/server-sent-events.html', use:'Standard', maturity:'Stable', role:'Push text events to the browser. EventSource can reconnect with the last event ID. Baseline lists it as Widely Available.', instead:'An occasional poll meets the delay budget with fewer moving parts.'},
+  {name:'WebSocket', href:'https://websockets.spec.whatwg.org/', use:'Standard', maturity:'Stable', role:'Keep one connection open for messages in both directions. Baseline lists it as Widely Available.', instead:'Only the service sends frequent messages. SSE and ordinary HTTP writes can cover that.'},
+  {name:'Zero', href:'https://zero.rocicorp.dev/docs/connection', use:'New', maturity:'Stable', role:'Read synced records locally. Zero reached general availability in March 2026. Writes can queue while connecting. New writes are rejected in the disconnected state.', instead:'People must edit through a long outage. Persist drafts or use a document model that supports offline writes.'},
+  {name:'Electric Sync (ElectricSQL)', href:'https://electric.ax/docs/sync/', use:'Growing', maturity:'Stable', role:'Sync selected Postgres rows to clients over HTTP. Electric handles reads and documents integrations with TanStack and Supabase. Your team chooses a write pattern, such as writing through its own API.', instead:'A single occasional read can use an ordinary endpoint.'},
 ]} />
 
 </details>
@@ -205,11 +208,11 @@ The separate proposal for signals in JavaScript has **Draft** maturity. TC39 lis
 <summary>Documents with several writers</summary>
 
 <Tools items={[
-  {name:'Yjs', href:'https://docs.yjs.dev/', use:'Unknown', maturity:'Stable', role:'Merge concurrent edits to shared types such as text. Choose a provider to exchange updates.', instead:'People rarely edit together. A version check and a conflict prompt may be enough.'},
-  {name:'Automerge', href:'https://automerge.org/docs/reference/documents/conflicts/', use:'Unknown', maturity:'Stable', role:'Merge independent local edits. Concurrent writes to one property have a consistent visible winner and inspectable alternatives.', instead:'A second assignment must fail before either person acts on an accepted claim.'},
-  {name:'Liveblocks Sync (Storage)', href:'https://liveblocks.io/docs/products/sync', use:'Unknown', maturity:'Stable', role:'Let a hosted service persist shared room data and deliver document changes.', instead:'You need to operate the production room service in your own account.'},
-  {name:'PartyServer', href:'https://docs.partykit.io/guides/migrate-to-partyserver/', use:'Unknown', maturity:'Unknown', role:'Run room logic on Cloudflare Durable Objects in your own account. The package is pre-1.0.', instead:'A managed collaboration service already supplies the room behaviour you need.'},
-  {name:'PartyKit hosted platform', href:'https://blog.partykit.io/posts/hosted-platform-shutdown', use:'Unknown', maturity:'Retired', role:'The vendor scheduled its hosted shutdown for 23 October 2026. Existing Workers in customer accounts had a separate migration path.', instead:'For a new deployment, use PartyServer in your Cloudflare account.'},
+  {name:'Yjs', href:'https://docs.yjs.dev/', use:'Growing', maturity:'Stable', role:'Merge concurrent edits to shared types such as text. The project lists editor bindings for ProseMirror and Tiptap. Choose a provider to exchange updates.', instead:'People rarely edit together. A version check and a conflict prompt may be enough.'},
+  {name:'Automerge', href:'https://automerge.org/docs/reference/documents/conflicts/', use:'Growing', maturity:'Stable', role:'Merge independent local edits. Concurrent writes to one property have a consistent visible winner and inspectable alternatives. Automerge documents integrations with React and ProseMirror.', instead:'A second assignment must fail before either person acts on an accepted claim.'},
+  {name:'Liveblocks Sync (Storage)', href:'https://liveblocks.io/docs/products/sync', use:'Growing', maturity:'Stable', role:'Let a hosted service persist shared room data and deliver document changes. Liveblocks lists Resend and Fragment as collaboration customers.', instead:'You need to operate the production room service in your own account.'},
+  {name:'PartyServer', href:'https://docs.partykit.io/guides/migrate-to-partyserver/', use:'Growing', maturity:'Experimental', role:'Run room logic on Cloudflare Durable Objects in your own account. PartyKit directs hosted users here. The package is at 0.5.10.', instead:'A managed collaboration service already supplies the room behaviour you need.'},
+  {name:'PartyKit hosted platform', href:'https://blog.partykit.io/posts/hosted-platform-shutdown', use:'Growing', maturity:'Retired', role:'Use describes adoption before retirement. The vendor scheduled its hosted shutdown for 23 October 2026. Existing Workers in customer accounts had a separate migration path.', instead:'For a new deployment, use PartyServer in your Cloudflare account.'},
 ]} />
 
 </details>
@@ -261,13 +264,15 @@ Remove A’s rejected claim and show B as the confirmed owner. Preserve A’s dr
 </Drill>
 </RefSection>
 
-<RefSection id="sources" kicker="Checked 9 December 2026" title="Follow the evidence">
+<RefSection id="sources" kicker="Checked 10 December 2026" title="Follow the evidence">
 
 Incident 42, its revision numbers and the timing of its events form a worked example. The tool names above link to their maintainers’ documentation.
 
 - Cache freshness, retention and pending writes. [TanStack Query defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) · [Optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) · [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
 - Reconnection, conditional writes and retries. [HTML event IDs](https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header) · [HTTP If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match) · [How Stripe recognises retries](https://docs.stripe.com/api/idempotent_requests) · [Guide 01 on offline recovery](/frontend-system-design/#reconnect)
-- Sync capabilities and release status. [Zero availability](https://zero.rocicorp.dev/docs/status) · [Electric Sync availability](https://electric.ax/blog/2025/03/17/electricsql-1.0-released) · [Electric write patterns](https://electric.ax/docs/sync/guides/writes) · [Liveblocks Storage engine](https://liveblocks.io/docs/guides/about-the-new-storage-engine)
-- PartyKit hosting and its successor. [Vendor shutdown notice](https://blog.partykit.io/posts/hosted-platform-shutdown) · [Migration to PartyServer](https://docs.partykit.io/guides/migrate-to-partyserver/) · [PartyServer package metadata](https://raw.githubusercontent.com/cloudflare/partykit/main/packages/partyserver/package.json)
+- Survey chart data. [State management JSON](https://2025.stateofreact.com/page-data/en-US/libraries/state-management/page-data.json) · [Data loading JSON](https://2025.stateofreact.com/page-data/en-US/libraries/data-loading/page-data.json)
+- Browser support and the two-tab demo. [EventSource Baseline](https://web-platform-dx.github.io/web-features-explorer/features/server-sent-events/) · [WebSocket Baseline](https://web-platform-dx.github.io/web-features-explorer/features/websockets/) · [Web Locks](https://www.w3.org/TR/web-locks/) · [BroadcastChannel](https://html.spec.whatwg.org/multipage/web-messaging.html#broadcasting-to-other-browsing-contexts) · [Local storage](https://html.spec.whatwg.org/multipage/webstorage.html#the-localstorage-attribute)
+- Sync capabilities and release status. [Zero availability](https://zero.rocicorp.dev/docs/status) · [Electric Sync availability](https://electric.ax/blog/2025/03/17/electricsql-1.0-released) · [Electric write patterns](https://electric.ax/docs/sync/guides/writes) · [Liveblocks Storage engine](https://liveblocks.io/docs/guides/about-the-new-storage-engine) · [Liveblocks customers](https://liveblocks.io/customers) · [Automerge editor integration](https://automerge.org/docs/cookbook/rich-text-prosemirror-react/)
+- PartyKit hosting and its successor. [Vendor shutdown notice](https://blog.partykit.io/posts/hosted-platform-shutdown) · [Migration to PartyServer](https://docs.partykit.io/guides/migrate-to-partyserver/) · [PartyServer changelog](https://github.com/cloudflare/partykit/blob/main/packages/partyserver/CHANGELOG.md)
 
 </RefSection>

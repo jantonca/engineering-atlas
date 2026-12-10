@@ -1,0 +1,224 @@
+---
+import '../../styles/sim.css';
+---
+<section id="two-tabs" aria-labelledby="two-tabs-title" hidden>
+  <h3 id="two-tabs-title" tabindex="-1">Run it in two tabs</h3>
+  <p>Open the other desk. Pause updates there, claim here, then try to claim from the desk still showing v18.</p>
+  <p>A Web Lock protects the check and write in this browser. BroadcastChannel tells the other desk to refresh.</p>
+  <dl class="record">
+    <div><dt>This tab</dt><dd data-desk></dd></div>
+    <div><dt>Confirmed owner</dt><dd data-owner></dd></div>
+    <div><dt>Revision</dt><dd data-revision></dd></div>
+  </dl>
+  <div class="sx-bar">
+    <button type="button" class="pill-button" data-claim-incident>Claim</button>
+    <button type="button" class="pill-button secondary" aria-pressed="false" data-pause>Pause updates</button>
+    <button type="button" class="pill-button secondary" data-open-desk>Open another tab</button>
+    <button type="button" class="pill-button secondary" data-reset-incident>Reset</button>
+  </div>
+  <p class="status" role="status"></p>
+  <p class="sx-note">This demo keeps one small record in this browser’s storage until Reset.</p>
+</section>
+<p id="two-tabs-unavailable" hidden></p>
+
+<script>
+  type Desk = 'A' | 'B';
+  type Incident = { owner: Desk | null; revision: number };
+
+  const key = 'atlas-demo-incident-42';
+  const empty: Incident = { owner: null, revision: 18 };
+  const panel = document.querySelector<HTMLElement>('#two-tabs')!;
+  const heading = document.querySelector<HTMLElement>('#two-tabs-title')!;
+  const unavailable = document.querySelector<HTMLElement>('#two-tabs-unavailable')!;
+  const deskLabel = panel.querySelector<HTMLElement>('[data-desk]')!;
+  const owner = panel.querySelector<HTMLElement>('[data-owner]')!;
+  const revision = panel.querySelector<HTMLElement>('[data-revision]')!;
+  const status = panel.querySelector<HTMLElement>('[role="status"]')!;
+  const claim = panel.querySelector<HTMLButtonElement>('[data-claim-incident]')!;
+  const pause = panel.querySelector<HTMLButtonElement>('[data-pause]')!;
+  const openDesk = panel.querySelector<HTMLButtonElement>('[data-open-desk]')!;
+  const reset = panel.querySelector<HTMLButtonElement>('[data-reset-incident]')!;
+
+  function readIncident(): Incident {
+    const stored = localStorage.getItem(key);
+    if (stored === null) return empty;
+    try {
+      const value: unknown = JSON.parse(stored);
+      if (value && typeof value === 'object' && 'owner' in value && 'revision' in value && Object.keys(value).length === 2) {
+        if (value.owner === null && value.revision === empty.revision) return empty;
+        if ((value.owner === 'A' || value.owner === 'B') && value.revision === empty.revision + 1) {
+          return { owner: value.owner, revision: value.revision };
+        }
+      }
+    } catch {
+      // Malformed data is treated as the starting record.
+    }
+    return empty;
+  }
+
+  // A page-scoped lock assigns each seat without persisting tab identity.
+  function reserveDesk(desk: Desk, untilExit: Promise<void>) {
+    return new Promise<Desk | null>((resolve, reject) => {
+      navigator.locks.request(`${key}-desk-${desk}`, { ifAvailable: true }, lock => {
+        resolve(lock ? desk : null);
+        if (lock) return untilExit;
+      }).catch(reject);
+    });
+  }
+
+  function showUnavailable(message: string) {
+    panel.hidden = true;
+    unavailable.textContent = message;
+    unavailable.hidden = false;
+    if (location.hash === '#two-tabs') unavailable.scrollIntoView({ behavior: 'instant' });
+  }
+
+  async function start() {
+    const missing = [];
+    if (typeof navigator.locks?.request !== 'function') missing.push('Web Locks');
+    if (typeof BroadcastChannel !== 'function') missing.push('BroadcastChannel');
+    if (missing.length) {
+      showUnavailable(`The two-tab demo requires ${missing.join(' and ')}, which this browser context does not provide.`);
+      return;
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    let releaseDesk!: () => void;
+    const untilExit = new Promise<void>(resolve => { releaseDesk = resolve; });
+    let channel: BroadcastChannel | undefined;
+    function close() {
+      controller.abort();
+      channel?.close();
+      releaseDesk();
+    }
+    addEventListener('pagehide', close, { signal, once: true });
+
+    try {
+      const desk = await reserveDesk('A', untilExit) ?? await reserveDesk('B', untilExit);
+      if (signal.aborted) return;
+      if (!desk) {
+        close();
+        showUnavailable('Both demo desks are open. Close one of those tabs and reload this page to take its seat.');
+        return;
+      }
+
+      const updates = channel = new BroadcastChannel(key);
+      let seen = readIncident();
+      let paused = false;
+      let busy = false;
+      const storageError = 'Could not access the shared incident. Try again or check this browser’s storage settings.';
+
+      function show(record: Incident, message: string) {
+        seen = record;
+        owner.textContent = record.owner ? `Team ${record.owner}` : 'Unassigned';
+        revision.textContent = `v${record.revision}`;
+        status.textContent = message;
+      }
+
+      function refresh(message: string, onlyIfChanged = false) {
+        try {
+          const current = readIncident();
+          if (!onlyIfChanged || current.revision !== seen.revision || current.owner !== seen.owner) {
+            show(current, message);
+          }
+        } catch {
+          status.textContent = storageError;
+        }
+      }
+
+      async function write(action: 'claim' | 'reset') {
+        if (busy) return;
+        busy = true;
+        const expected = seen.revision;
+        try {
+          await navigator.locks.request(key, () => {
+            if (signal.aborted) return;
+            if (action === 'reset') {
+              localStorage.removeItem(key);
+              show(empty, 'Reset · Both desks can start from v18.');
+              updates.postMessage('reset');
+              return;
+            }
+            const current = readIncident();
+            if (current.revision !== expected || current.owner !== null) {
+              show(current, '412 · Precondition failed');
+              return;
+            }
+            const next: Incident = { owner: desk, revision: current.revision + 1 };
+            localStorage.setItem(key, JSON.stringify(next));
+            show(next, '200 · Claim accepted');
+            updates.postMessage('claim');
+          });
+        } catch {
+          status.textContent = storageError;
+        } finally {
+          busy = false;
+        }
+      }
+
+      function receiveChange(reset: boolean) {
+        if (reset) refresh('Reset received from the other desk.', true);
+        else if (!paused) refresh('Update received from the other desk.', true);
+      }
+
+      updates.addEventListener('message', ({ data }) => {
+        if (data === 'reset' || data === 'claim') receiveChange(data === 'reset');
+      }, { signal });
+      // A broadcast can arrive before this tab sees the new localStorage value.
+      addEventListener('storage', event => {
+        if (event.key === key && event.storageArea === localStorage) receiveChange(event.newValue === null);
+      }, { signal });
+
+      deskLabel.textContent = `Desk ${desk}`;
+      pause.setAttribute('aria-pressed', 'false');
+      show(seen, '');
+      claim.addEventListener('click', () => void write('claim'), { signal });
+      reset.addEventListener('click', () => void write('reset'), { signal });
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.setAttribute('aria-pressed', String(paused));
+        if (paused) status.textContent = 'Updates paused on this desk.';
+        else refresh('Updates resumed.');
+      }, { signal });
+      openDesk.addEventListener('click', () => {
+        const url = new URL(location.href);
+        url.hash = 'two-tabs';
+        window.open(url, '_blank', 'noopener');
+      }, { signal });
+      unavailable.hidden = true;
+      panel.hidden = false;
+      // Fragment navigation may have run while the panel was still hidden.
+      if (location.hash === '#two-tabs') {
+        heading.focus({ preventScroll: true });
+        panel.scrollIntoView({ behavior: 'instant' });
+      }
+    } catch {
+      close();
+      showUnavailable('The two-tab demo could not open shared browser storage or acquire a lock.');
+    }
+  }
+
+  void start();
+  addEventListener('pageshow', event => { if (event.persisted) void start(); });
+</script>
+
+<style>
+  #two-tabs {
+    width: min(100% - 2 * var(--gutter), 64rem);
+    margin: clamp(2rem, 6vh, 4rem) auto;
+    scroll-margin-top: calc(var(--localnav-h) + 1rem);
+    border: 1px solid var(--line);
+    padding: clamp(1rem, 3vw, 2rem);
+  }
+  #two-tabs-unavailable { scroll-margin-top: calc(var(--localnav-h) + 1rem); }
+  h3 { margin: 0 0 .5rem; font: 650 clamp(1.45rem, 2.7vw, 2.25rem)/1.05 var(--font-display); }
+  p { margin: 0; color: var(--ink-2); }
+  p + p { margin-top: .35rem; }
+  .record { display: flex; flex-wrap: wrap; gap: .65rem clamp(1.25rem, 5vw, 4rem); margin-block: 1rem; }
+  dt { font-size: var(--text-small); color: var(--ink-2); }
+  dd { margin: 0; font-weight: 700; }
+  .secondary { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink-2); }
+  .secondary[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .status { min-height: 1.5em; margin-top: .5rem; color: var(--ink); font-weight: 650; }
+</style>
