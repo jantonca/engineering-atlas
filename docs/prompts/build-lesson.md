@@ -16,12 +16,14 @@ The reader is a senior frontend engineer refreshing for an interview. Studying t
 1. Choose five to seven decisions that an interviewer would probe for this topic. Start from the plan's common questions.
 2. Give each decision a sticky scroll scene, like every decision in guide 01: the stage stays on screen while the reader scrolls, and the picture changes step by step with `scrollScene` and `beats`. Open the first decision with `Reveal` and `Figures`, as guide 01 does. Add at least one game where the reader acts; a game follows a scroll scene and never replaces it.
 3. The reader should feel they are in the same course as guide 01: the same motion, the same visual style, a different story. Give this guide its own hero and its own pictures. Do not create a separate visual style, and do not reuse guide 01's lamp shop, its scenes or its layout of two side-by-side panels.
-4. Write each prediction from a real misconception. Give every answer its reason. Do not mark an answer wrong if it can happen.
-5. Build the hero and the first decision first. Compare them with guide 01 in the browser: if they do not feel like the same course, fix that before you go on. Check them in the browser at both sizes before you build the rest.
-6. Use the shared parts in `src/components/lesson/`. Put this guide's scenes in `src/components/{{FOLDER}}/`. Change a shared part only when this guide needs it, keep guide 01 working, and explain the change in your report.
-7. Check every tool, version and status claim against a primary source with web search. Write the date checked. Mark anything you could not verify. The current tool list may be out of date.
-8. Remove the guide's old components and files only after checking that nothing else imports them. Shared components such as `Chapter`, `Quiz` and `Review` may still be used by other guides.
-9. Keep the study index and the guide's entry in it working.
+4. Draw each scene, do not diagram it. Give every scene one hand-drawn focal object that the eye finds first: an inline SVG object with depth (an oblique view, a darker side face, a highlight edge, paper or material texture), in the style of guide 02's receipt printer, context tape and scaffold bridge. Use display type for object names and code type only for real code or file names. Cut any label the drawing already says. A row of boxes filled with monospace text is a wireframe, not a scene.
+5. Check that each scene teaches its own decision. A scene that shows another guide's idea, or the next decision's idea, is the wrong scene even if its captions mention the right one.
+6. Write each prediction from a real misconception that a capable engineer might hold. Give every answer its reason. Do not mark an answer wrong if it can happen.
+7. Build the hero and the first decision first. Compare them with guide 01 in the browser: if they do not feel like the same course, fix that before you go on. Check them in the browser at both sizes before you build the rest.
+8. Use the shared parts in `src/components/lesson/`. Put this guide's scenes in `src/components/{{FOLDER}}/`. Change a shared part only when this guide needs it, keep guide 01 working, and explain the change in your report.
+9. Check every tool, version and status claim against a primary source with web search. Write the date checked. Mark anything you could not verify. The current tool list may be out of date.
+10. Remove the guide's old components and files only after checking that nothing else imports them. Shared components such as `Chapter`, `Quiz` and `Review` may still be used by other guides.
+11. Keep the study index and the guide's entry in it working.
 
 ## Check
 
@@ -29,6 +31,8 @@ The reader is a senior frontend engineer refreshing for an interview. Studying t
 - Start the dev server with `pnpm exec astro dev --port {{PORT}} --host 127.0.0.1`, and stop it when you finish.
 - Open `/{{SLUG}}/` at 1440×900 and 390×844, in light and dark themes. Scroll every scene, answer every prediction and play every game. Repeat with reduced motion. Use the keyboard on every control.
 - Check for console errors and horizontal overflow.
+- Check that every scene still plays as a sticky scene at 1366×720. A scene that grows too tall silently falls back to a static layout.
+- Measure every object that travels along a path against that path at several scroll positions, at both sizes. One screenshot does not prove that it follows the path.
 - Go through the "Mistakes already found" list in `docs/lesson-pattern.md`.
 
 ## Limits
