@@ -69,6 +69,15 @@ Check every guide for these. Each one shipped once in guide 01 and was caught in
 - The same data defined twice, once for the server and once for the browser.
 - Prose that repeats a scene, and an interview line that repeats the questions.
 
+Found in guide 02:
+
+- A marker placed with `offset-path: url(#…)` inside a stretched SVG (`preserveAspectRatio="none"`) travelled through empty space. Position it with `getPointAtLength` and the SVG's screen transform.
+- A scene that taught another guide's idea (a stale-response race in the learning decision) and a scene that taught the next decision's idea (enforcement in the context decision).
+- Scenes drawn as boxes of monospace text next to illustrated scenes.
+- A game that showed its answers before the reader acted, and started with choices already made.
+- Estimated values plotted as if reported (group means read off a figure).
+- A scene that grew too tall for 1366×720 and lost its scroll animation without any error.
+
 ## Done
 
 - `pnpm check` and `pnpm build` pass.
