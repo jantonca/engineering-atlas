@@ -1,5 +1,6 @@
 ---
 import DecisionScene from '../lesson/DecisionScene.astro';
+import { central, harbour } from './departures';
 const captions = [
   'HTML names the departures. A CSS rule matches the selected Central row and gives its text a gold colour.',
   'Layout reserves a rectangle for each departure. Harbour sits below Central in document flow.',
@@ -19,16 +20,16 @@ const captions = [
     <div class="bench" aria-hidden="true">
       <div class="planes">
         <div class="plate source">
-          <span>&lt;li class="next"&gt;Central&lt;/li&gt;</span>
+          <span>&lt;li class="next"&gt;{central.destination}&lt;/li&gt;</span>
           <code>.next &#123; color: gold &#125;</code>
         </div>
         <div class="plate slots"><i></i><i></i></div>
         <div class="plate screen">
           <div class="reservation"></div>
-          <div class="train harbour"><b>08:48</b><strong>Harbour</strong><em>1</em></div>
+          <div class="train"><b>{harbour.time}</b><strong>{harbour.destination}</strong><em>{harbour.platform}</em></div>
         </div>
         <div class="plate overlay">
-          <div class="train selected"><b>08:42</b><strong>Central</strong><em>2</em></div>
+          <div class="train selected"><b>{central.time}</b><strong>{central.destination}</strong><em>{central.platform}</em></div>
         </div>
       </div>
     </div>

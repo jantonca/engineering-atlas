@@ -30,7 +30,7 @@ const runs = arrivals.map(arrival => routes.map(route => {
 ---
 <section class="thread-game" aria-labelledby="thread-game-title" data-thread-game data-runs={JSON.stringify(runs)}>
   <header>
-    <h3 id="thread-game-title">Can the key run within 8 ms?</h3>
+    <h3 id="thread-game-title">How long does the key wait?</h3>
     <p>Choose how the departure board parses its timetable, then send a passenger’s keystroke. Compare input delay with the time the rows reach the page.</p>
   </header>
 
@@ -45,22 +45,23 @@ const runs = arrivals.map(arrival => routes.map(route => {
       <label>Key arrives
         <select name="thread-arrival">{arrivals.map(t => <option value={t}>{t} ms</option>)}</select>
       </label>
-      <button type="submit" class="pill-button">Send S <span aria-hidden="true">↗</span></button>
+      <button type="submit" class="pill-button">Send S</button>
     </div>
   </form>
 
   <div class="transit">
     <div><small>S typed</small><strong data-typed>{arrivals[0]} ms</strong></div>
     <i aria-hidden="true"></i>
-    <div><small>Handler starts</small><strong data-start>{runs[0][0].start} ms</strong></div>
+    <div><small>Handler starts</small><strong data-start>—</strong></div>
   </div>
-  <p class="outcome" role="status" aria-live="polite" data-outcome>One task leaves S waiting {runs[0][0].wait} ms.</p>
+  <p class="outcome" role="status" aria-live="polite" data-outcome>Send S to measure this run.</p>
+  <noscript><p>Enable JavaScript to run the timing example.</p></noscript>
 
   <table>
     <caption>Example timing · key at <span data-at>{arrivals[0]}</span> ms</caption>
     <thead><tr><th scope="col">Route</th><th scope="col">Key wait</th><th scope="col">Rows applied</th></tr></thead>
     <tbody>{runs[0].map(run => <tr data-route={run.id}>
-      <th scope="row">{run.name}</th><td data-wait>{run.wait} ms</td><td data-rows>{run.rowsReady} ms</td>
+      <th scope="row">{run.name}</th><td data-wait>—</td><td data-rows>—</td>
     </tr>)}</tbody>
   </table>
   <details>

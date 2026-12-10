@@ -27,8 +27,8 @@ const captions = [
         <use href="#station-capture-link" />
         <path class="arrow" d="m435 135 9 5-9 5" />
       </g>
-      <circle class="probe first" r="4.5"/>
-      <circle class="probe second" r="4.5"/>
+      <circle class="probe" r="4.5" visibility="hidden" data-marker="#station-listener-link" data-from=".4" data-to=".51" data-fixed-size />
+      <circle class="probe" r="4.5" visibility="hidden" data-marker="#station-capture-link" data-from=".51" data-to=".645" data-fixed-size />
     </svg>
 
     <div class="object document">
@@ -127,14 +127,5 @@ const captions = [
   :global(.playing) .detached { opacity: calc(1 - var(--attached)); }
   :global(.playing) .retained { opacity: calc(var(--listening) - var(--attached)); color: var(--private); }
   :global(.playing) .collectible { opacity: calc(1 - var(--listening)); }
-  :global(.decision-scene.playing) .probe.first {
-    offset-path: url(#station-listener-link);
-    offset-distance: clamp(0%, (var(--p) - .40) * 900%, 100%);
-    opacity: min(var(--registered), clamp(0, (var(--p) - .4) * 90, 1));
-  }
-  :global(.decision-scene.playing) .probe.second {
-    offset-path: url(#station-capture-link);
-    offset-distance: clamp(0%, (var(--p) - .51) * 750%, 100%);
-    opacity: min(var(--registered), clamp(0, (var(--p) - .51) * 90, 1));
-  }
+  :global(.decision-scene.playing) .probe { opacity: var(--registered); }
 </style>

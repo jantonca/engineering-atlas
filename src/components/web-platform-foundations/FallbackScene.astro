@@ -1,15 +1,13 @@
 ---
 import DecisionScene from '../lesson/DecisionScene.astro';
+import { central } from './departures';
 
 const captions = [
-  'A rider submits Central in the station field. A native GET form puts that value in the URL. The browser can send it with JavaScript switched off.',
+  'A rider searches for trains to Central. The native GET form puts the destination in the URL. The browser can send it with JavaScript switched off.',
   'The server returns HTML with the departure times and platform directions. The rider can read the next train even when the enhancements are unavailable.',
   'Where supported, the directions can open in a native popover. A container query rearranges the same departures when the board has room. Neither feature changes the search.',
 ];
-const departures = [
-  { time: '08:42', to: 'Harbour', platform: '2' },
-  { time: '08:51', to: 'Museum', platform: '4' },
-];
+const departures = [central, { time: '08:57', platform: '4' }];
 const directions = 'Use the east stairs for platforms 2 and 4.';
 ---
 <DecisionScene title="Can the rider still find a train?" captions={captions}>
@@ -17,10 +15,10 @@ const directions = 'Use the east stairs for platforms 2 and 4.';
     <div class="exchange">
       <div class="client">
         <svg viewBox="0 0 52 38" aria-hidden="true"><rect x="3" y="3" width="46" height="32" rx="3"/><path d="M3 11h46M9 7h2m3 0h2m-3 11h23m-23 6h15"/></svg>
-        <b>Station form</b>
+        <b>Search form</b>
       </div>
       <div class="messages">
-        <span class="request" data-beat="0">GET <b>?station=Central</b></span>
+        <span class="request" data-beat="0">GET <b>?destination={central.destination}</b></span>
         <svg viewBox="0 0 280 42" preserveAspectRatio="none" aria-hidden="true">
           <path class="out" d="M2 9H277m-6-5 6 5-6 5"/>
           <path class="back" d="M278 31H3m6-5-6 5 6 5"/>
@@ -37,18 +35,18 @@ const directions = 'Use the east stairs for platforms 2 and 4.';
     <div class="board">
       <header>
         <svg class="train" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19"/><path d="M12 10q8-4 16 0v14q0 4-3 4H15q-3 0-3-4zm0 9h16M20 10v9m-5 4h2m6 0h2m-10 5-3 5m14-5 3 5m-15-2h12"/></svg>
-        <div><small>Departures</small><b>Central</b></div>
+        <div><small>Departures to</small><b>{central.destination}</b></div>
       </header>
       <ol class="departures">
         {departures.map(train => <li>
-          <time>{train.time}</time><div><b>{train.to}</b><small>Platform {train.platform}</small></div>
+          <time>{train.time}</time><b>Platform {train.platform}</b>
         </li>)}
       </ol>
       <div class="directions">
         <span class="inline-detail">{directions}</span>
-        <button class="more" data-beat="2" type="button" popovertarget="central-directions">Platform directions <span aria-hidden="true">↗</span></button>
+        <button class="more" data-beat="2" type="button" popovertarget="central-directions">Platform directions</button>
         <div class="popup" id="central-directions" aria-labelledby="central-directions-title" popover>
-          <b id="central-directions-title">Central station</b><p>{directions}</p>
+          <b id="central-directions-title">Find your platform</b><p>{directions}</p>
           <button type="button" popovertarget="central-directions" popovertargetaction="hide">Close directions</button>
         </div>
       </div>
@@ -80,12 +78,11 @@ const directions = 'Use the east stairs for platforms 2 and 4.';
   header div { display: grid; }
   .train { width: clamp(2.15rem, 4vw, 2.7rem); fill: var(--write); }
   .train path { fill: none; stroke: var(--paper); stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
-  header small, li small { color: var(--ink-2); font: 550 .75rem/1.15 var(--font-code); }
+  header small { color: var(--ink-2); font: 550 .75rem/1.15 var(--font-code); }
   header b { color: var(--ink); font: 670 clamp(1.45rem, 2.9vw, 2rem)/1.05 var(--font-display); letter-spacing: -.04em; }
   .departures { display: grid; list-style: none; margin: 0; padding: 0 .85rem; }
   li { display: flex; align-items: baseline; gap: .75rem; padding-block: .55rem; border-bottom: 1px solid var(--line); }
   li time { color: var(--write); font: 620 clamp(1.4rem, 3.2vw, 2.45rem)/1 var(--font-code); letter-spacing: -.07em; }
-  li div { display: grid; gap: .15rem; }
   li b { color: var(--ink); font: 650 clamp(.92rem, 1.6vw, 1.2rem)/1.05 var(--font-display); }
   .directions { min-height: 2.75rem; display: grid; align-content: center; padding-inline: .85rem; font-size: .875rem; line-height: 1.25; }
   .more, .popup { display: none; }

@@ -1,8 +1,7 @@
 ---
-const rows = [
-  {time:'08:42', station:'Central', platform:'2'},
-  {time:'08:48', station:'Harbour', platform:'1'},
-];
+import { central, harbour } from './departures';
+
+const rows = [central, harbour];
 ---
 <header class="opening" id="top">
   <div class="headline">
@@ -17,13 +16,13 @@ const rows = [
       <div class="mast"><span class="rail" aria-hidden="true">⇄</span> Departures</div>
       <div class="board"><div class="columns"><span>Time</span><span>Destination</span><span>Plat.</span></div>
         {rows.map((row,i) => <div class="line">
-          <time>{row.time}</time><strong>{row.station}</strong>
-          <span class:list={['cell',{updated:i===0}]}>{i===0 ? <><span class="digit">2</span><span class="leaf" aria-hidden="true">–</span></> : row.platform}</span>
+          <time>{row.time}</time><strong>{row.destination}</strong>
+          <span class:list={['cell',{updated:i===0}]}>{i===0 ? <><span class="digit">{row.platform}</span><span class="leaf" aria-hidden="true">–</span></> : row.platform}</span>
         </div>)}
       </div>
       <div class="case-edge" aria-hidden="true"><i></i><b></b><i></i></div>
     </div>
-    <figcaption><span class="status" aria-live="polite">The Central train departs from platform 2.</span><button hidden class="pill-button" type="button">Change platform <span aria-hidden="true">↻</span></button></figcaption>
+    <figcaption><span class="status" aria-live="polite">The train to Central departs from platform {central.platform}.</span><button hidden class="pill-button" type="button">Change platform <span aria-hidden="true">↻</span></button></figcaption>
   </figure>
   <a class="start" href="#render-pipeline">Follow the first frame ↓</a>
 </header>
@@ -32,12 +31,13 @@ const rows = [
   const button = board.querySelector('button')!;
   const digit = board.querySelector<HTMLElement>('.digit')!;
   const leaf = board.querySelector<HTMLElement>('.leaf')!;
+  const original = digit.textContent;
   button.hidden = false;
   button.addEventListener('click', () => {
-    const next = digit.textContent === '2' ? '4' : '2';
+    const next = digit.textContent === original ? '4' : original;
     leaf.textContent = digit.textContent;
     digit.textContent = next;
-    board.querySelector('.status')!.textContent = 'The Central train now departs from platform ' + next + '.';
+    board.querySelector('.status')!.textContent = 'The train to Central now departs from platform ' + next + '.';
     for (const animation of leaf.getAnimations()) animation.cancel();
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       leaf.animate([{transform:'rotateX(0deg)'}, {transform:'rotateX(-92deg)'}], {duration:400,easing:'cubic-bezier(.45,0,.8,.4)'});

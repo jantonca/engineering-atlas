@@ -42,7 +42,7 @@ const trains = [
           <span class="station">Departures</span>
           <div class="query"><span>Filter</span><b>S</b></div>
           <div class="flaps" aria-label="Matching departures">
-            <div><time>08:42</time><b>South</b></div>
+            <div><time>08:51</time><b>South</b></div>
             <div><time>08:56</time><b>Summit</b></div>
           </div>
         </div>
@@ -127,7 +127,9 @@ const trains = [
   @container signal-box (max-width: 40rem) {
     .panel { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); height: 14.5rem; }
     .rails { height: 76%; }
+    .rails::before { inset-inline: 10%; }
     .main-lane { top: 12%; left: 36%; }
+    .worker-lane { left: 50%; }
     .key { font-size: .85rem; padding-inline: .32rem; }
     .job { padding-inline: .36rem; }
     .flaps div { flex-wrap: wrap; gap: .15rem .4rem; }

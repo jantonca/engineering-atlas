@@ -4,24 +4,25 @@ import DecisionScene from '../lesson/DecisionScene.astro';
 // The second and third replies leave the main line at different checks.
 const main = 'M20 40 H483 Q515 40 515 12 V2';
 const replies = [
-  { id: 'central', n: 42, station: 'Central', value: '6', wire: main, caption: 'The traveller switches from Harbour to Central. Central’s newer request, #42, finishes first. Its ID is current and its minutes field is a number. The board can show 6 min.' },
-  { id: 'late', n: 41, station: 'Harbour', value: '2', wire: 'M20 40 H158 C202 40 190 119 232 119 H244', caption: 'Harbour’s #41 arrives late. The app still expects #42. It sets the older reply aside before it can replace the selected station’s time.' },
-  { id: 'invalid', n: 43, station: 'Central', value: '“soon”', wire: 'M20 40 H337 C380 40 367 119 407 119 H420', caption: 'Central refreshes. Request #43 is current, but its minutes field contains a string. The runtime check rejects the update. The board marks its last valid time as old.' },
-  { id: 'retry', n: 44, station: 'Central', value: '4', wire: main, caption: 'A retry returns the number 4. The reply passes the data check and its ID is still current at commit. Only then does the board replace the old time.' },
-];
+  { id: 'central', n: 42, destination: 'Central', value: '6', wire: main, caption: 'The traveller changes their destination from Harbour to Central. Central’s newer request, #42, finishes first. Its ID is current and its minutes field is a number. The board can show 6 min.' },
+  { id: 'late', n: 41, destination: 'Harbour', value: '2', wire: 'M20 40 H158 C202 40 190 119 232 119 H244', caption: 'Harbour’s #41 arrives late. The app still expects #42. It sets the older reply aside before it can replace the estimate for Central.' },
+  { id: 'invalid', n: 43, destination: 'Central', value: '“soon”', wire: 'M20 40 H337 C380 40 367 119 407 119 H420', caption: 'The traveller refreshes the estimate for Central. Request #43 is current, but its minutes field contains a string. The runtime check rejects the update. The board marks its last valid time as old.' },
+  { id: 'retry', n: 44, destination: 'Central', value: '4', wire: main, caption: 'A retry returns the number 4. The reply passes the data check and its ID is still current at commit. Only then does the board replace the old time.' },
+].map((reply, i) => ({ ...reply, from: i / 4, to: (i + .87) / 4 }));
+const [first, , invalid, retry] = replies;
 ---
 <DecisionScene title="Which reply earns a place on the board?" captions={replies.map(reply => reply.caption)}>
-  <div class="sorting">
+  <div class="sorting" style={`--first-arrival:${first.to};--bad-arrival:${invalid.to};--retry-arrival:${retry.to}`}>
     <div class="dispatch">
       <small>Incoming reply</small>
       {replies.map((reply, i) => <div class="message" data-beat={i}>
-        <strong>#{reply.n} <em>{reply.station}</em></strong>
+        <strong>#{reply.n} <em>{reply.destination}</em></strong>
         <code>minutes: {reply.value}</code>
       </div>)}
     </div>
 
     <div class="board" aria-hidden="true">
-      <small>Central</small>
+      <small>To Central</small>
       <div class="flap"><b class="loading">––</b><b class="previous">6</b><b class="latest">4</b><span>min</span></div>
       <small class="board-state"><span class="waiting">Awaiting time</span><span class="live">Live estimate</span><span class="stale">Last valid time</span></small>
     </div>
@@ -35,13 +36,11 @@ const replies = [
         <g class="track-centre">
           {replies.slice(0, 3).map(reply => <use href={`#platform-reply-${reply.id}`} />)}
         </g>
-        {replies.map((reply, i) => <g class:list={['trip', reply.id]} data-beat={i} style={`--beat:${i}`}>
+        {replies.map((reply, i) => <g class:list={['trip', reply.id]} data-beat={i}>
           <use class="ink" href={`#platform-reply-${reply.id}`} />
-          <g class="letter" style={`offset-path:url(#platform-reply-${reply.id})`}>
-            <g class="envelope">
-              <rect x="-13" y="-8" width="26" height="16" rx="2" />
-              <path d="m-12-7 12 10 12-10m-18 8-5 5m17-5 5 5" />
-            </g>
+          <g class="letter" visibility="hidden" data-marker={`#platform-reply-${reply.id}`} data-from={reply.from} data-to={reply.to} data-draw="--travel" data-fixed-size>
+            <rect x="-13" y="-8" width="26" height="16" rx="2" />
+            <path d="m-12-7 12 10 12-10m-18 8-5 5m17-5 5 5" />
           </g>
         </g>)}
       </svg>
@@ -82,10 +81,8 @@ const replies = [
   .trip.invalid { --tone: var(--bad); }
   .trip.retry { --tone: var(--live); }
   .ink { stroke: var(--tone); stroke-width: 1.8; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--travel)); }
-  .letter { offset-distance: calc(100% * var(--travel)); offset-rotate: 0deg; }
-  .envelope { stroke: var(--tone); stroke-width: 1.7; fill: var(--sheet); }
-  .envelope path { fill: none; }
-  .trip.central .letter, .trip.retry .letter { opacity: 0; }
+  .letter { stroke: var(--tone); stroke-width: 1.7; fill: var(--sheet); opacity: 0; }
+  .letter path { fill: none; }
   .switch { position: absolute; top: 0; transform: translateX(-50%); color: var(--ink-2); text-align: center; }
   .id-check { left: 27%; }
   .data-check { left: 56.5%; }
@@ -97,10 +94,8 @@ const replies = [
   .old { left: 40%; --tone: var(--write); }
   .bad { left: 70%; --tone: var(--bad); }
 
-  :global(.decision-scene.playing) .trip { --travel: clamp(0, calc((var(--progress) * 4 - var(--beat)) * 1.15), 1); }
   :global(.decision-scene.playing) .message:not(.current) { display: none; }
   :global(.decision-scene.playing) .message.current { display: block; }
-  :global(.decision-scene.playing) .trip.pending .letter { opacity: 0; }
   :global(.decision-scene.playing) .trip.current .letter { opacity: clamp(0, calc((1 - var(--travel)) * 24), 1); }
   :global(.decision-scene.playing) .sorting:has(.late.current) .id-check i,
   :global(.decision-scene.playing) .sorting:has(.invalid.current) .data-check i { transform: rotate(-36deg); }
@@ -109,9 +104,9 @@ const replies = [
   :global(.decision-scene.playing) .sorting:has(.invalid.pending) .bad { visibility: hidden; }
   /* Delay the board change until the accepted envelope actually arrives. */
   :global(.decision-scene.playing) .sorting {
-    --first-in: clamp(0, calc((var(--progress) - .2174) * 500), 1);
-    --bad-in: clamp(0, calc((var(--progress) - .7174) * 500), 1);
-    --retry-in: clamp(0, calc((var(--progress) - .9674) * 500), 1);
+    --first-in: clamp(0, calc((var(--progress) - var(--first-arrival)) * 500), 1);
+    --bad-in: clamp(0, calc((var(--progress) - var(--bad-arrival)) * 500), 1);
+    --retry-in: clamp(0, calc((var(--progress) - var(--retry-arrival)) * 500), 1);
   }
   :global(.decision-scene.playing) .flap { display: grid; grid-template-columns: auto auto; }
   :global(.decision-scene.playing) .flap b { display: block; grid-area: 1 / 1; }
@@ -124,7 +119,6 @@ const replies = [
   :global(.decision-scene.playing) .live { opacity: calc(var(--first-in) - var(--bad-in) + var(--retry-in)); }
   :global(.decision-scene.playing) .stale { color: var(--write); opacity: calc(var(--bad-in) - var(--retry-in)); }
   @media (max-width: 35rem) {
-    .envelope { transform: scale(1.45, .9); }
     .board { bottom: 62.8%; width: 31%; padding-inline: .25rem; }
     .yard { top: 37%; }
     .siding { white-space: normal; width: 31%; }

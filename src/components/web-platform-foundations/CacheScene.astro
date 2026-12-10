@@ -1,8 +1,9 @@
 ---
 import DecisionScene from '../lesson/DecisionScene.astro';
+import { central } from './departures';
 
 const captions = [
-  'The browser already holds the Central timetable. Its freshness lifetime is 60 seconds. On a normal visit at age 20 seconds, the cache can serve that body locally.',
+  'The browser already holds the timetable for trains to Central. Its freshness lifetime is 60 seconds. On a normal visit at age 20 seconds, the cache can serve that body locally.',
   'The next visit is at age 65 seconds. The copy is now stale. The timetable stays in the cache while the browser asks whether its stored version is still current.',
   'The conditional GET carries If-None-Match with the saved tag, “t7”. The origin compares that tag with its current timetable.',
   'The tag still matches. The origin returns 304 with no body. The cache updates the stored response metadata and serves the same timetable again.',
@@ -12,7 +13,7 @@ const ticks = Array.from({ length: 15 }, (_, i) => i);
 <DecisionScene title="Does the timetable have to travel again?" captions={captions}>
   <div class="counter">
     <div class="clock">
-      <svg viewBox="0 0 116 89" aria-hidden="true" fill="none">
+      <svg viewBox="0 0 116 101" aria-hidden="true" fill="none">
         <circle class="rim" cx="58" cy="55" r="44" />
         <path class="green-arc" d="M25 76 A39 39 0 1 1 97 52" />
         <path class="stale-arc" d="M97 52 A39 39 0 0 1 92 75" />
@@ -25,13 +26,15 @@ const ticks = Array.from({ length: 15 }, (_, i) => i);
 
     <div class="stack">
       <div class="timetable">
-        <small>Central timetable</small>
-        <strong>08<span>:</span>42</strong>
+        <small>To {central.destination}</small>
+        <strong>{central.time.slice(0, 2)}<span>:</span>{central.time.slice(3)}</strong>
         <div class="ruling" aria-hidden="true"><i></i><i></i><i></i></div>
         <code>ETag "t7"</code>
       </div>
-      <span class="stamp local">✓ Local hit</span><span class="stamp checked">✓ Reused</span>
       <b class="body-label">Stored body</b>
+      <div class="stamps">
+        <span class="stamp local">✓ Local hit</span><span class="stamp checked">✓ Reused</span>
+      </div>
     </div>
 
     <div class="network">
@@ -78,7 +81,7 @@ const ticks = Array.from({ length: 15 }, (_, i) => i);
   .needle { transform-origin: 58px 55px; transform: rotate(calc(-51.4deg + var(--age) * 154.3deg)); }
   .needle path { fill: var(--ink); }
   .needle circle { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
-  .clock small { position: relative; margin-top: -.1rem; }
+  .clock small { margin-top: .2rem; }
   .clock b { font: 650 clamp(1.2rem, 2.7vw, 2rem)/1.15 var(--font-display); font-variant-numeric: tabular-nums; }
   .age { counter-reset: seconds calc(20 + var(--age) * 45); }
   :global(.decision-scene.playing) .age span { display: none; }
@@ -94,7 +97,8 @@ const ticks = Array.from({ length: 15 }, (_, i) => i);
   .ruling { display: grid; gap: .19rem; margin: .6rem 0; }
   .ruling i { height: 1px; background: repeating-linear-gradient(to right,var(--line) 0 65%,transparent 65% 70%,var(--line) 70% 100%); }
   .timetable code { padding-top: .4rem; border-top: 1px dashed var(--ink-3); color: var(--read); }
-  .stamp { position: absolute; bottom: 32%; right: -8%; padding: .18em .3em; border: .15rem double var(--good); background: var(--sheet); color: var(--good); font: 650 clamp(.78rem, 1.6vw, 1.1rem)/1.1 var(--font-code); transform: rotate(-14deg); white-space: nowrap; }
+  .stamps { display: grid; justify-items: center; margin-top: .35rem; }
+  .stamp { grid-area: 1 / 1; padding: .18em .3em; border: .15rem double var(--good); background: var(--sheet); color: var(--good); font: 650 clamp(.78rem, 1.6vw, 1.1rem)/1.1 var(--font-code); transform: rotate(-6deg); white-space: nowrap; }
   .stamp.local { display: none; }
   .body-label { display: block; margin-top: 1rem; text-align: center; font-size: clamp(.93rem, 1.8vw, 1.25rem); }
 
@@ -125,19 +129,20 @@ const ticks = Array.from({ length: 15 }, (_, i) => i);
   :global(.decision-scene.playing) .inbound { opacity: clamp(0, calc((var(--progress) - .75) * 20), 1); }
   @media (max-width: 40rem) {
     .counter { height: 19.75rem; }
-    .clock { width: 21%; top: 0; }
+    .clock { width: 26%; top: 0; }
+    .clock svg { width: 81%; margin-inline: auto; }
+    .clock small { white-space: nowrap; }
     .clock b { font-size: 1.18rem; }
     .lifetime { top: 35%; width: 24%; }
-    .stack { width: 24%; top: 61%; left: 1%; }
+    .stack { width: 25%; top: 54%; left: 1%; }
     .timetable { padding: .36rem; }
     .timetable strong { font-size: 1.32rem; margin: .14rem 0; }
     .ruling { margin: .25rem 0; gap: .09rem; }
     .timetable small { font-size: .75rem; line-height: 1.02; }
     .timetable code { font-size: .7rem; padding-top: .2rem; }
-    .body-label { margin-top: .55rem; }
+    .body-label { margin-top: .75rem; }
     .network { inset: 26% 17% 20% 31%; }
     .lane code { overflow-wrap: anywhere; }
     .origin { top: 43%; }
-    .stamp { bottom: 36%; }
   }
 </style>

@@ -78,7 +78,7 @@ A dedicated worker suits CPU-heavy work such as parsing a large timetable. Waiti
 
 <SceneHead id="out-of-order" n="03" topic="Requests and contracts" title="Choose which reply may update the board." accent="which reply" />
 
-<Predict id="out-of-order" question="Central is selected and the board requires numeric minutes. A late Harbour reply says 2. The current Central refresh says ‘soon’. What should the board show?" options={[
+<Predict id="out-of-order" question="The destination is Central and the board requires numeric minutes. A late Harbour reply says 2. The current Central refresh says ‘soon’. What should the board show?" options={[
   {label:'Harbour’s 2 minutes', why:'The number is valid, but the passenger has already switched away from Harbour.'},
   {label:'Central’s new ‘soon’ estimate', why:'It belongs to the selected request, but ‘soon’ breaks the numeric field contract.'},
   {label:'Keep the old estimate and label it', right:true, why:'Harbour belongs to an earlier selection. Central failed validation. Show the last good estimate as old and offer a retry.'},
@@ -88,11 +88,11 @@ A dedicated worker suits CPU-heavy work such as parsing a large timetable. Waiti
 
 <div id="runtime-validation"></div>
 
-Give every selection or refresh a new request identity, even a return trip to the same station. Compare the identity again just before writing the result, error or loading state. Aborting an obsolete fetch saves work where possible. Code already running after a response can still finish.
+Give every selection or refresh a new request identity, even when the rider switches back to the same destination. Compare the identity again just before writing the result, error or loading state. Aborting an obsolete fetch saves work where possible. Code already running after a response can still finish.
 
 **Check it.** Parse external data at the boundary. JSON parsing checks syntax. TypeScript types disappear at runtime. Accept harmless new fields, validate the fields this view uses and handle an unknown service status explicitly. Allow a safe read-only display while withholding an action that needs a known status. [Guide 05 on asynchronous state](/state-and-real-time-data/)
 
-<Say>“I’d test two rapid station changes and a malformed refresh, including what the old request’s cleanup does to the current loading indicator.”</Say>
+<Say>“I’d test two rapid destination changes and a malformed refresh, including what the old request’s cleanup does to the current loading indicator.”</Say>
 
 <SceneHead id="http-caching" n="04" topic="HTTP caching" title="Decide when the timetable needs the network." accent="the network." />
 
@@ -126,9 +126,9 @@ Pair setup with teardown. Remove listeners with the matching listener identity a
 
 <SceneHead id="browser-support" n="06" topic="Progressive enhancement" title="Keep the timetable usable on the oldest target." accent="usable" />
 
-<Predict id="browser-support" question="A supported station kiosk can submit a native form and render HTML. It lacks popovers and container queries. What should the station search depend on?" options={[
+<Predict id="browser-support" question="A supported station kiosk can submit a native form and render HTML. It lacks popovers and container queries. What should the destination search depend on?" options={[
   {label:'Native GET and server-rendered times', right:true, why:'The server can answer a GET form with semantic HTML. A single-column timetable and inline directions complete the trip.'},
-  {label:'Load polyfills before enabling search', why:'The station search and directions already have a native path. Gating it on an optional feature would strand the passenger.'},
+  {label:'Load polyfills before enabling search', why:'The destination search and directions already have a native path. Gating them on an optional feature would strand the passenger.'},
 ]} />
 
 <FallbackScene />
@@ -190,7 +190,7 @@ Set the support target from actual passenger devices, contractual kiosks and acc
 <details>
 <summary>Which CSS enhancements change the fallback?</summary>
 
-- Use a container query to widen rows when the board itself has room. Keep a readable stacked layout as the base. [Container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Conditional_rules/Container_queries)
+- Use a container query to widen rows when the board itself has room. Keep a readable stacked layout as the base. [Container queries](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Containment/Container_queries) (checked 10 December 2026)
 - A relational selector such as `:has()` can highlight a row containing an alert. Include the actual alert text in the row. [Relational selectors](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has)
 - Cascade layers set precedence among groups of rules. A browser that skips an unknown layer block loses its contents. Keep essential styles available to that target. [Cascade layers](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer)
 - HTML popovers provide opening and dismissal. CSS anchor positioning can place one beside its trigger. Keep directions readable when either feature is absent. [Popover](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover) · [Anchor positioning](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Anchor_positioning)
@@ -229,9 +229,9 @@ Inspect transfer and server time first. Asynchronous network waiting already fre
 </Drill>
 
 <div id="qz-4"></div>
-<Drill n="04" question="Can a station name act as the request identity?" constraint="A passenger switches from Central to Harbour and back to Central.">
+<Drill n="04" question="Can the destination act as the request identity?" constraint="A passenger switches from Central to Harbour and back to Central.">
 
-Two distinct requests now share a station name. Use a fresh identity per request and guard all completion paths. Delay the first Central reply until after the second and check the displayed time and loading indicator.
+Two distinct requests now share a destination. Use a fresh identity per request and guard all completion paths. Delay the first Central reply until after the second and check the displayed time and loading indicator.
 
 </Drill>
 
@@ -273,6 +273,6 @@ The station, timings and requests are worked examples. The scheduling game state
 - [Fetch body parsing](https://fetch.spec.whatwg.org/#dom-body-json) · [TypeScript erases types](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types) · [Valibot parsing](https://valibot.dev/guides/parse-data/)
 - [HTTP cache freshness and validation](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2) · [304 semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.4.5) · [Service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API)
 - [Removing DOM event listeners](https://dom.spec.whatwg.org/#dom-eventtarget-removeeventlistener) · [Using heap snapshots](https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots)
-- [Native HTML forms](https://html.spec.whatwg.org/multipage/forms.html#introduction-to-forms) · [Baseline and its scope](https://web.dev/baseline)
+- [Native HTML forms](https://html.spec.whatwg.org/multipage/forms.html#introduction-4) (checked 10 December 2026) · [Baseline and its scope](https://web.dev/baseline)
 
 </RefSection>
