@@ -1,0 +1,64 @@
+---
+import './kitchen.css';
+interface Props {
+  scene: string;
+  title: string;
+  length: number;
+  steps: { start: number; title: string; note: string; result?: string; tone?: 'pass' | 'fail' | 'unknown' }[];
+  footnote?: string;
+}
+const { scene, title, length, steps, footnote } = Astro.props;
+---
+<div class="track kitchen" data-kitchen-scene={scene} data-step={steps.length - 1} style={`--length:${length}vh`}>
+  <figure class="stage" aria-label={title}>
+    <div class="kitchen-art"><slot /></div>
+    <figcaption>
+      <ol class="beats">
+        {steps.map(({ start, title, note, result, tone }, i) => (
+          <li data-start={start} class:list={[{ 'is-on': i === steps.length - 1 }]}>
+            <b>{title}</b>{result && <strong class={`verdict-${tone}`}> {result}</strong>} {note}
+          </li>
+        ))}
+      </ol>
+      {footnote && <p class="stage-note">{footnote}</p>}
+      <div class="cue-count" aria-hidden="true">
+        {steps.map(() => <span class="cue-tick"></span>)}
+      </div>
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  .stage { grid-template-columns: minmax(0, 1fr); justify-items: center; margin-block: 0; }
+  .kitchen-art {
+    container-type: inline-size;
+    width: min(100%, 59rem, max(36rem, 163svh - 22rem));
+  }
+  .kitchen-art :global(svg[data-portrait]) { display: none; }
+  @container (width < 36rem) {
+    .kitchen-art :global(svg[data-landscape]) { display: none; }
+    .kitchen-art :global(svg[data-portrait]) { display: block; }
+  }
+  figcaption {
+    display: grid;
+    gap: .5rem;
+    width: min(100%, 38rem);
+    margin-top: .8rem;
+    padding-top: .75rem;
+    border-top: 1px solid var(--line);
+  }
+  .beats li { line-height: 1.38; }
+  strong { font-weight: 680; }
+  .stage-note { color: var(--ink-3); font-size: .8125rem; }
+  .cue-count { display: none; }
+  :global(:root.motion) .cue-count { display: flex; gap: 5px; }
+  .cue-tick { width: 1.1rem; height: .2rem; border-radius: 1rem; background: var(--line); }
+  .cue-tick[aria-current='step'] { background: var(--ink-2); }
+  @media (max-width: 44rem) {
+    .kitchen-art { width: min(100vw - 1rem, 35.9rem, (100svh - var(--localnav-h) - 11rem) * .91); }
+  }
+  @media (max-height: 35rem) and (max-width: 44rem) {
+    :global(:root.motion) .stage { padding-block: .4rem; }
+    .kitchen-art { width: min(100%, 15rem); }
+  }
+</style>

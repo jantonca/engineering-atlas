@@ -1,0 +1,131 @@
+---
+import Stage from './Stage.astro';
+import { clochePath, counter, defs, hatch, ledger, phone, plate, rail, stove, ticket } from './objects';
+
+const steps = [
+  { start: 0, title: 'The real line.', note: 'The kitchen serves id. Older phones still look for orderId.' },
+  { start: .16, title: 'Component · 40 ms.', result: '✓ Passes', tone: 'pass', note: 'The phone calls a vi.fn stand-in and sees the expected state.' },
+  { start: .36, title: 'Network double · 300 ms.', result: '✓ Passes', tone: 'pass', note: 'The real HTTP client parses orderId from the MSW handler.' },
+  { start: .56, title: 'Contract · 2 s.', result: '✕ Fails', tone: 'fail', note: 'The real kitchen reply leaves the v41 stencil’s orderId window empty.' },
+  { start: .76, title: 'End to end · 38 s.', result: '✓ Passes', tone: 'pass', note: 'The order is cooked and saved. This run uses v43, which reads id.' },
+] as const;
+
+const layouts = [
+  { k: 'boundary-wide', w: 840, h: 414, phone: [65, 154, 106, 163], carrier: [262, 190], wall: [335, 61, 470, 254], hatch: [390, 137, 141, 168], stove: [539, 235, 1], book: [697, 199, 1], plate: [738, 317, 42], reply: [555, 133], counters: [[18, 337, 777, 29, 62]], rail: 'M171 190H521', jars: [[48, 185, 331, 238], [48, 338, 331, 238], [373, 550, 329, 209], [30, 808, 331, 300]] },
+  { k: 'boundary-narrow', w: 366, h: 414, phone: [45, 74, 101, 120], carrier: [209, 116], wall: [12, 224, 339, 152], hatch: [36, 263, 83, 102], stove: [136, 334, .54], book: [220, 316, .78], plate: [288, 366, 34], reply: [212, 246], counters: [[17, 199, 314, 17, 39], [17, 383, 314, 19, 39]], rail: 'M128 116H268Q286 116 286 134V224Q286 241 267 241H88Q78 241 78 253V310', jars: [[24, 161, 195, 153], [21, 260, 195, 151], [25, 130, 379, 136], [14, 350, 379, 368]] }
+] as const;
+---
+<Stage scene="boundary" title="A glass cloche changes the boundaries of the test" length={300} steps={[...steps]} footnote="Timings are illustrative.">
+  {layouts.map((l, i) => {
+    const small = i === 1;
+    const {k, w, h} = l;
+    const [x, y, pw, ph] = l.phone;
+    const [hx, hy, hw, hh] = l.hatch;
+    const [left, right, base, height] = l.jars[3];
+    const glass = clochePath(left, right, base, height);
+    const screen = `<text x="12" y="39" class="disp" font-size="13" fill="#5b615d">Order</text>
+      <text x="12" y="62" class="disp" font-size="24" fill="#17181a">#1042</text>
+      <rect x="8" y="71" width="${pw - 32}" height="26" rx="6" fill="#ecebdd"/>
+      <text x="14" y="90" font-size="14" fill="#143724" font-weight="700" data-phone-status>Cooking</text>`;
+    const cw = small ? 76 : 116;
+    return <svg viewBox={`0 ${small ? -15 : 0} ${w} ${h + (small ? 15 : 0)}`} data-landscape={!small || undefined} data-portrait={small || undefined} aria-hidden="true">
+      <Fragment set:html={defs(k)} />
+      <rect x={l.wall[0]} y={l.wall[1]} width={l.wall[2]} height={l.wall[3]} rx="4" fill={`url(#${k}-tile)`} stroke="var(--outline)" stroke-width="2"/>
+      {l.counters.map(([cx, cy, width, ch, depth], j) => <Fragment set:html={counter(cx, cy, width, ch, depth, k, j === 0)} />)}
+      <Fragment set:html={hatch(hx, hy, hw, hh, k)} />
+      <Fragment set:html={rail(l.rail)} />
+      <g data-kitchen-real>
+        <g transform={`translate(${l.stove[0]} ${l.stove[1]}) scale(${l.stove[2]})`}><Fragment set:html={stove(0, 0, k)} /></g>
+        <g transform={`translate(${l.book[0]} ${l.book[1]}) scale(${l.book[2]})`}><Fragment set:html={ledger(0, 0)} /></g>
+      </g>
+      <g data-plate><Fragment set:html={plate(l.plate[0], l.plate[1], l.plate[2], { k })} /></g>
+      <g transform={`translate(${l.carrier.join(' ')})`}>
+        <g data-carrier>
+          <ellipse cy="22" rx="39" ry="9" fill="var(--shadow)"/>
+          <rect x="-33" y="-21" width="66" height="43" rx="18" fill={`url(#${k}-copper)`} stroke="var(--copper-dark)" stroke-width="2.5"/>
+          <path d="M-27 3h54M-21 14h36" stroke="var(--copper-dark)" stroke-width="2" opacity=".75"/>
+          <path d="M-23 -12q5 -4 12 -4h25" fill="none" stroke="var(--copper-light)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="20" cy="2" r="3" fill="var(--copper-dark)"/>
+          <text y="48" text-anchor="middle" class="mono" font-size={small ? 15 : 18} fill="var(--ink)">fetch</text>
+        </g>
+        <g data-stub opacity="0">
+          <Fragment set:html={plate(0, 8, small ? 32 : 41, { k, plastic: true })} />
+          <text y="49" text-anchor="middle" class="mono" font-size={small ? 15 : 18} fill="var(--ink)">vi.fn</text>
+        </g>
+      </g>
+      <ellipse cx={x + 51} cy={y + ph - 4} rx="56" ry="8" fill="var(--shadow)"/>
+      <g transform={`rotate(-5 ${x + 50} ${y + ph})`}><Fragment set:html={phone(x, y, pw, ph, screen)} /></g>
+      <g transform={`translate(${hx + (hw-cw)/2} ${hy + 22})`} data-double opacity="0">
+        <path d={`M0 0h${cw}v${hh-26}H0Z`} fill={`url(#${k}-plastic)`} stroke="#9e2d50" stroke-width="2.4"/>
+        <path d={`M4 ${hh-31}V5h${cw-12}`} fill="none" stroke="#fff2" stroke-width="2"/>
+        <Fragment set:html={plate(cw / 2, small ? 54 : 100, small ? 28 : 41, { k, plastic: true })} />
+        <Fragment set:html={ticket((cw-89)/2, small ? -3 : 19, 89, small ? 36 : 54, { label: 'orderId', size: 15, band: '#a12b56', code: true })} />
+      </g>
+      <g data-reply><Fragment set:html={ticket(l.reply[0], l.reply[1], 66, 52, { label: 'id', size: 17, code: true })} /></g>
+      <g transform={`translate(${hx + hw / 2 - 43} ${hy + 28})`} data-stencil opacity="0">
+        <path d="M0 0h86v67H0ZM9 8v22h68V8ZM9 37v22h68V37Z" fill="#dccead" fill-rule="evenodd" stroke="var(--outline)" stroke-width="2"/>
+        <text x="43" y="24" text-anchor="middle" class="mono" font-size="14" fill="#ff927a">orderId ✕</text>
+        <text x="43" y="53" text-anchor="middle" class="mono" font-size="14" fill="#b8e2b0">status ✓</text>
+      </g>
+      <g data-cloche>
+        <path data-glass fill={`url(#${k}-glass)`} stroke="var(--glass)" stroke-width="2.3" d={glass.d}/>
+        <path data-depth fill={`url(#${k}-glass-depth)`} d={glass.d}/>
+        <path data-glint fill="none" stroke="#fff" opacity=".82" stroke-width="3.3" stroke-linecap="round"/>
+        <ellipse data-rim cx={(l.jars[3][0]+l.jars[3][1])/2} cy={l.jars[3][2]} rx={glass.w/2} ry="7" fill="none" stroke="var(--glass)" stroke-width="2.7"/>
+        <g data-knob transform={`translate(${(l.jars[3][0]+l.jars[3][1])/2} ${glass.top})`}>
+          <ellipse cy="-1" rx="15" ry="5" fill="var(--copper-dark)"/>
+          <circle cy="-11" r="10" fill={`url(#${k}-copper)`} stroke="var(--copper-dark)" stroke-width="2"/>
+          <path d="M-6 -13q1 -4 5 -5" stroke="var(--copper-light)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+      <text x={hx + hw / 2} y={hy - 9} text-anchor="middle" class="disp" font-size={small ? 14 : 17} fill="var(--ink)">Network</text>
+      <g data-msw-label opacity="0">
+        <rect x={hx + hw/2 - (small ? 57 : 67)} y={hy-2} width={small ? 114 : 134} height="23" rx="4" fill="#8c244b" stroke="#6f1437" stroke-width="1.3"/>
+        <path d={`M${hx + hw/2 - (small ? 50 : 60)} ${hy+2}h${small ? 100 : 120}`} stroke="#ffb7c9" opacity=".65" stroke-width="1.2"/>
+        <text x={hx + hw/2} y={hy+15} text-anchor="middle" class="disp" font-size={small ? 13 : 16} fill="#fff0f3">MSW handler</text>
+      </g>
+      <metadata data-jars={JSON.stringify(l.jars)} />
+    </svg>;
+  })}
+</Stage>
+
+<script>
+  import { easeInOut, easeOut, lerp, part } from '../../scripts/scenes';
+  import { clochePath } from './objects';
+  import { backOut, elements, kitchenScene, set, write } from './scene';
+
+  kitchenScene('boundary', (svg, portrait) => {
+    const a = elements(svg, ['jars', 'glass', 'depth', 'glint', 'rim', 'knob', 'cloche', 'carrier', 'stub', 'double', 'stencil', 'kitchen-real', 'reply', 'plate', 'msw-label', 'phone-status']);
+    const jars = JSON.parse(a.jars.dataset.jars!) as number[][];
+    return (step, local) => {
+      const from = jars[Math.max(0, step - 2)];
+      const to = jars[Math.max(0, step - 1)];
+      const t = easeInOut(part(local, .03, .45));
+      const lift = (step === 1 ? 60 : 26) * Math.sin(Math.PI * part(local, 0, .52))
+        + 10 * (1 - backOut(part(local, .36, .61)));
+      const [left, right, rest, height] = to.map((value, i) => lerp(from[i], value, t));
+      const base = rest - lift;
+      const jar = clochePath(left, right, base, height);
+      set(a.cloche, 'opacity', step === 0 ? 0 : step === 1 ? part(local, 0, .18) : 1);
+      set(a.glass, 'd', jar.d);
+      set(a.depth, 'd', jar.d);
+      const g = left + 8 + (portrait ? 5 : 12) * part(local, .45, .72);
+      set(a.glint, 'd', `M${g} ${base-20}V${base-height*.51}Q${g+3} ${base-height*.71} ${g+jar.w*(portrait ? .05 : .2)} ${base-height*.83}`);
+      set(a.rim, 'cx', (left + right) / 2);
+      set(a.rim, 'cy', base);
+      set(a.rim, 'rx', jar.w / 2);
+      set(a.knob, 'transform', `translate(${(left + right) / 2} ${jar.top})`);
+      set(a.carrier, 'opacity', step === 1 ? 0 : 1);
+      set(a.stub, 'opacity', step === 1 ? 1 : 0);
+      set(a.double, 'opacity', step === 2 ? 1 : 0);
+      set(a['msw-label'], 'opacity', step === 2 ? 1 : 0);
+      set(a.stencil, 'opacity', step === 3 ? easeOut(part(local, .25, .55)) : 0);
+      set(a['kitchen-real'], 'opacity', step === 1 || step === 2 ? .38 : 1);
+      set(a.reply, 'opacity', step === 1 || step === 2 ? .38 : 1);
+      const plate = step === 4 ? easeOut(part(local, .47, .78)) : 0;
+      set(a.plate, 'opacity', plate);
+      set(a.plate, 'transform', `translate(0 ${(portrait ? 17 : 28) * (plate - 1)})`);
+      write(a['phone-status'], step === 0 || step === 3 ? '—' : 'Cooking');
+    };
+  });
+</script>

@@ -1,0 +1,150 @@
+---
+import Stage from './Stage.astro';
+import { box, counter, defs } from './objects';
+import { olderShare, versions } from './case';
+
+const steps = [
+  { start: 0, title: 'The new reply.', note: 'The kitchen replaces orderId with id and adds courier.' },
+  { start: .18, title: 'Check v43 on main.', result: '✓ Passes', tone: 'pass', note: 'Every field this version reads shows through its stencil.' },
+  { start: .38, title: 'Count the phones.', note: `v41 and v42 still make up ${olderShare}% of sessions.` },
+  { start: .56, title: 'Check the versions in use.', result: '✕ No', tone: 'fail', note: 'The older stencils need orderId. can-i-deploy blocks this candidate.' },
+  { start: .78, title: 'Expand, then contract.', result: '✓ Yes', tone: 'pass', note: 'Keep both IDs until v41 and v42 drain. None of these stencils reads courier.' },
+] as const;
+const layouts = [
+  { k: 'stencils-wide', w: 840, h: 429, cards: [[41, 150], [302, 150], [563, 150]], cw: 207, ch: 218, printer: [634, 30, 146, 57], shelf: [15, 403, 782] },
+  { k: 'stencils-narrow', w: 366, h: 414, cards: [[33, 103], [33, 202], [33, 301]], cw: 303, ch: 80, printer: [20, 13, 154, 54], shelf: [10, 400, 326] },
+] as const;
+const rows = ['id', 'orderId', 'status', 'eta'] as const;
+const values = { id: '1042', orderId: '1042', status: 'cooking', eta: '18:42' };
+---
+<Stage scene="contract" title="Three consumer stencils over reply slips from the kitchen’s printer" length={290} steps={[...steps]}>
+  {layouts.map(({ k, w, h, cards, cw, ch, printer, shelf }, index) => {
+    const small = index === 1;
+    const [px, py, pw, ph] = printer;
+    const mouthX = px + pw / 2, mouthY = py + 18;
+    const windows = (i: number) => versions[i].reads.map((field, j) => ({
+      field, x: small ? 13 + j * 93 : 15, y: small ? 40 : 48 + rows.indexOf(field) * 35,
+      width: small ? 84 : cw - 30, height: small ? 28 : 27,
+    }));
+    return <svg viewBox={`0 0 ${w} ${h}`} data-landscape={!small || undefined} data-portrait={small || undefined} aria-hidden="true">
+      <Fragment set:html={defs(k)} />
+      <defs>
+        <linearGradient id={`${k}-card`} x2="80%" y2="100%"><stop stop-color="#f0e3bf"/><stop offset=".46" stop-color="#dfcea7"/><stop offset="1" stop-color="#c9b28a"/></linearGradient>
+        <pattern id={`${k}-fiber`} width="11" height="9" patternUnits="userSpaceOnUse">
+          <path d="M1 2l2 1m3 3 2 -1M8 1l1 1M2 7h2" stroke="#775132" opacity=".17" stroke-width=".6"/>
+        </pattern>
+        <clipPath id={`${k}-feed`}><rect x="0" y={mouthY - 1} width={w} height={h - mouthY + 1}/></clipPath>
+      </defs>
+      <rect x="8" y="5" width={w - 18} height={h - 13} rx="6" fill={`url(#${k}-tile)`} stroke="var(--outline)" stroke-width="2"/>
+      <Fragment set:html={counter(shelf[0], shelf[1], shelf[2], 9, 45, k)} />
+      {cards.map(([x,y]) => <g transform={`translate(${x} ${y})`}>
+        <path d={`M-3 2h${cw + 13}v${ch + 7}H-3Z`} fill="var(--shadow)"/>
+        <path d={`M4 4h${cw - 8}v${ch - 8}H4Z`} fill="#4e4b43"/>
+      </g>)}
+      <g clip-path={`url(#${k}-feed)`}>
+        {cards.map(([x,y], i) => {
+          const targetX = x + cw / 2, targetY = y + ch;
+          const slipW = cw - 12;
+          const route = small
+            ? `M${mouthX} ${mouthY} C${mouthX-19} ${mouthY+37} 5 ${mouthY+36} 6 ${y+47} Q5 ${targetY} ${targetX} ${targetY}`
+            : `M${mouthX} ${mouthY} C${mouthX} 124 ${targetX} 48 ${targetX} 133 Q${targetX} 244 ${targetX} ${targetY}`;
+          return <g>
+            <path data-slip-route={i} d={route} fill="none"/>
+            <g data-paper-slip={i} opacity="1" transform={`translate(${targetX} ${targetY})`}>
+              <path d={`M${-slipW/2} ${-ch+5}h${slipW}v${ch+13}l-6 4 -6 -4 -6 4 -6 -4h${24-slipW}Z`}
+                fill={`url(#${k}-paper)`} stroke="#bca984" stroke-width="1.4"/>
+              <path d={`M${-slipW/2+4} ${-ch+11}h${slipW-8}`} stroke="var(--carbon)" stroke-width="3" opacity=".65"/>
+              {windows(i).map(({field, x: wx, y: wy}) =>
+                <text data-order-field={field === 'orderId' ? '' : undefined}
+                  x={wx - cw/2 + 7} y={wy-ch+18} class="mono" font-size={small ? 13 : 17} fill="var(--carbon)">
+                  {small ? values[field] : `${field}: ${values[field]}`}
+                </text>
+              )}
+              <text x={12-cw/2} y="13" class="mono" font-size="13" fill="var(--carbon)" data-courier opacity={i === 2 ? 1 : 0}>courier: Sam</text>
+            </g>
+          </g>;
+        })}
+      </g>
+      {cards.map(([x,y], i) => {
+        const v = versions[i];
+        const holes = windows(i);
+        const card = `M0 0h${cw}v${ch}H0Z` + holes.map(hole =>
+          `M${hole.x} ${hole.y}h${hole.width}v${hole.height}h${-hole.width}Z`).join('');
+        return <g transform={`translate(${x} ${y})`}>
+          <path d={`M${cw} 0l8 -5v${ch}l-8 5Z`} fill="#927e59" stroke="#5d4c34" stroke-width="1.7"/>
+          <path d={card} fill={`url(#${k}-card)`} fill-rule="evenodd" stroke="#685439" stroke-width="1.8"/>
+          <path d={card} fill={`url(#${k}-fiber)`} fill-rule="evenodd"/>
+          <path d={`M3 ${ch-3}V3h${cw-7}`} fill="none" stroke="#fff3ce" opacity=".83"/>
+          <text x="13" y={small ? 21 : 30} class="disp" font-size={small ? 16 : 22} fill="#34291a">App {v.name}</text>
+          {small && <text x="93" y="21" data-share={i} font-size="15" font-weight="720" fill="#34291a">· {v.share}%</text>}
+          {holes.map(({field, x: wx, y: wy, width: ww, height: wh}) => <g>
+            <path d={`M${wx+1} ${wy+wh-1}h${ww-2}`} stroke="#fff0c7" stroke-width="1.7"/>
+            {small && <text x={wx+4} y={wy-3} class="mono" font-size="13" fill="#34291a" data-window-label={field === 'orderId' ? i : undefined}>{field}</text>}
+            {field === 'orderId' && <text data-empty x={wx + 7} y={wy+18} class="mono" font-size={small ? 13 : 16} fill="#861b1a" opacity="0">{small ? 'missing' : 'orderId missing'}</text>}
+            <text data-mark={i} data-field={field} x={wx + ww - 6} y={wy+18} text-anchor="end" font-size="15" font-weight="800" fill="#176132">✓</text>
+          </g>)}
+          <g data-share-bar={i}>
+            <rect x={small ? 167 : 0} y={small ? 11 : ch+21} width={small ? 118 : cw} height={small ? 8 : 6} rx="3" fill="#847252" opacity=".47"/>
+            <rect x={small ? 167 : 0} y={small ? 11 : ch+21} width={(small ? 118 : cw)*v.share/100} height={small ? 8 : 6} rx="3" fill={small ? '#625336' : 'var(--ink-2)'}/>
+            {!small && <text x="2" y={ch+20} font-size="15" font-weight="700" fill="var(--ink)">{v.share}% of sessions</text>}
+          </g>
+        </g>;
+      })}
+      <g>
+        <Fragment set:html={box(px, py, pw, ph, 31, { top: 'var(--steel-top)', front: `url(#${k}-steel)`, side: 'var(--steel-dark)', edge: 'var(--steel-edge)' })} />
+        <path d={`M${px+10} ${mouthY}h${pw-20}`} stroke="#232b32" stroke-width="9" stroke-linecap="round"/>
+        <path d={`M${px+13} ${mouthY+4}h${pw-26}`} stroke="var(--steel-edge)" stroke-width="1.5" stroke-linecap="round"/>
+        <text x={mouthX} y={py+44} text-anchor="middle" class="disp panel-ink" font-size="14">Kitchen candidate</text>
+        <circle cx={px+8} cy={py+7} r="2.4" fill="#176132"/>
+      </g>
+      <g data-candidate opacity="0" transform={`translate(${small ? 199 : 399} ${small ? 29 : 47})`}>
+        <path d={`M0 0h${small ? 143 : 164}v42H0Z`} fill={`url(#${k}-paper)`} stroke="#bca984"/>
+        <text x="12" y="17" class="mono" font-size="14" fill="var(--carbon)">id: 1042</text>
+        <text x="12" y="34" class="mono" font-size="14" fill="var(--carbon)">courier: Sam</text>
+      </g>
+    </svg>;
+  })}
+</Stage>
+
+<script>
+  import { easeInOut, part } from '../../scripts/scenes';
+  import { elements, kitchenScene, rider, set, write } from './scene';
+
+  kitchenScene('contract', svg => {
+    const a = elements(svg, ['candidate']);
+    const slips = [...svg.querySelectorAll<SVGElement>('[data-paper-slip]')].map((el, i) => ({
+      el,
+      move: rider(el, svg.querySelector<SVGElement>(`[data-slip-route="${i}"]`)!, p => Math.sin(p * 27) * (1-p) * 11),
+      oldField: el.querySelector<SVGElement>('[data-order-field]'),
+      courier: el.querySelector<SVGElement>('[data-courier]')!,
+      card: [...svg.querySelectorAll<SVGElement>(`[data-mark="${i}"]`)],
+      missing: svg.querySelectorAll<SVGElement>('[data-empty]')[i],
+      fieldLabel: svg.querySelector<SVGElement>(`[data-window-label="${i}"]`),
+      share: svg.querySelectorAll<SVGElement>('[data-share-bar]')[i],
+      smallShare: svg.querySelectorAll<SVGElement>('[data-share]')[i],
+    }));
+    return (step, local) => {
+      set(a.candidate, 'opacity', step === 0 ? 1 : 0);
+      slips.forEach(({ el, move, oldField, courier, card, missing, fieldLabel, share, smallShare }, i) => {
+        const enters = i === 2 ? 1 : 3;
+        const active = step >= enters;
+        // The expanded reply travels through the same check again.
+        const arrival = step === enters ? part(local, i === 1 ? .18 : .01, i === 1 ? .87 : .66)
+          : step === 4 ? part(local, i * .08, .57 + i * .1) : Number(active);
+        if (active) move(easeInOut(arrival));
+        set(el, 'opacity', Number(active));
+        if (oldField) set(oldField, 'opacity', Number(step === 4));
+        set(courier, 'opacity', Number(step === 4 && i === 2));
+        [share, smallShare].forEach(bar => { if (bar) set(bar, 'opacity', Number(step >= 2)); });
+        card.forEach(mark => {
+          const absent = mark.dataset.field === 'orderId' && step < 4;
+          write(mark, active && arrival > .96 ? (absent ? '✕' : '✓') : '');
+          set(mark, 'fill', absent ? '#861b1a' : '#176132');
+        });
+        const absent = active && step === 3 && arrival > .96;
+        if (i < 2) set(missing, 'opacity', Number(absent));
+        if (fieldLabel) set(fieldLabel, 'fill', absent ? '#861b1a' : '#34291a');
+      });
+    };
+  });
+</script>

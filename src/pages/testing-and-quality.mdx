@@ -1,111 +1,205 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Testing and quality
-description: Choose test boundaries, verify provider compatibility, isolate shared fixtures and define a release gate.
-lede: Every component test passes. The deployed client still cannot poll its export job. Which test would have exposed the incompatible response before rollout?
 number: '07'
-cover: { art: dispatch }
+description: Decide which test catches a failure, which app versions a provider must support and what evidence blocks a release.
 nav:
-  - { id: map, label: Map }
   - { id: boundary, n: '1', label: Test levels }
-  - { id: proof, n: '2', label: Layout }
-  - { id: isolation, n: '3', label: Flaky tests }
-  - { id: release, n: '4', label: Release }
-  - { id: review, label: Quick review }
+  - { id: contract, n: '2', label: Contracts }
+  - { id: proof, n: '3', label: Layout and input }
+  - { id: isolation, n: '4', label: Flaky tests }
+  - { id: release, n: '5', label: Release }
+  - { id: review, label: Review }
   - { id: quiz, label: Test yourself }
 ---
 
-import Chapter from '../components/Chapter.astro';
-import SceneIndex from '../components/SceneIndex.astro';
-import TestRoute from '../components/testing/TestRoute.astro';
-import LabelProof from '../components/testing/LabelProof.astro';
-import IsolationRun from '../components/testing/IsolationRun.astro';
-import ReleaseManifest from '../components/testing/ReleaseManifest.astro';
-import Review from '../components/Review.astro';
-import { Content as Tools } from '../lessons/testing/tools.md';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import questions from '../lessons/testing/quiz.json';
+import Hero from '../components/testing/Hero.astro';
+import Boundary from '../components/testing/Boundary.astro';
+import Contracts from '../components/testing/Contracts.astro';
+import Proof from '../components/testing/Proof.astro';
+import Isolation from '../components/testing/Isolation.astro';
+import Release from '../components/testing/Release.astro';
+import FridayGame from '../components/testing/FridayGame.astro';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
+import { olderShare } from '../components/testing/case';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">Design a test strategy</h2>
-  <SceneIndex label="Testing design review topics" stops={[
-    ['boundary','Test boundaries','Which dependency must be real?'],
-    ['proof','Rendered output','Can a passing DOM check miss a blocked action?'],
-    ['isolation','Test isolation','Which state survives a fresh browser?'],
-    ['release','Release evidence','Which failure justifies a hold?'],
-  ]} />
-</section>
+<Hero />
 
-<Chapter id="boundary" n="1" topic="Test levels" question="Which guarantee survives when you replace the provider with a mock?" title="Draw the boundary around the failure.">
-  <Fragment slot="answer">An export starts with a request, returns a job ID and finishes asynchronously. Choose a test level. Inspect which code executes, which response is controlled and what the assertion can prove.</Fragment>
-  <TestRoute />
-  <Fragment slot="after">
-    ### Choose the cheapest test that can detect the fault
+<SceneHead id="boundary" n="01" topic="Test levels" title="Put the glass over the code that can break." accent="code that can break." />
 
-    **Unit and component tests** cover state transitions and user actions. Test stale, failed and completed states without waiting for an export. A component test can exercise keyboard activation and the pending state. Its fake callback says little about the request the HTTP client actually sends.
+<Reveal text="Every component test passed. The tracker still showed nothing." marks={{ passed: 'live', nothing: 'bad' }} length="140vh" />
 
-    **Integration and contract tests** answer different questions. A network double lets the real HTTP client handle timeouts and errors on demand. A consumer contract records the method, path and response fields the client uses. Verify it against the candidate provider and the consumer versions still deployed. A contract built solely from the latest clients can miss a rolling-deployment failure. [How Pact verifies an interaction](https://docs.pact.io/getting_started/how_pact_works)
+<Figures items={[
+  { value: 1284, label: 'tests passed', kind: 'good' },
+  { value: 0, label: 'tests failed' },
+  { value: olderShare, label: '% of sessions on an app that reads orderId', kind: 'write' },
+]} />
 
-    **End to end**, submit a small export and inspect the final artifact. A valid response schema cannot establish that the service persisted the right data. Keep this workflow narrow. Cover permutations closer to the code, where a failure points to a smaller boundary. If you have no provider verification, inspect a sandbox response and state which production guarantees are still untested.
-  </Fragment>
-</Chapter>
+<Predict id="order-boundary" question="Your MSW handler returns the response from the API docs. The kitchen renames orderId to id. Does your integration test fail?" options={[
+  { label: 'Yes. The real HTTP client parses the new reply.', why: 'The client is real. The reply comes from your handler, which still sends orderId.' },
+  { label: 'No. The handler returns what you wrote.', right: true, why: 'The double copies your assumptions. A provider release cannot change this static fixture.' },
+  { label: 'It can fail if the handler uses the current provider schema.', right: true, why: 'If the updated schema changes the generated response and the assertion exercises the missing field, the test can catch it.' },
+]} />
 
-<Chapter id="proof" n="2" topic="Layout and access" question="Both builds expose a button named Retry. Why can mobile users activate only one?" title="Compare semantics, pixels and input.">
-  <Fragment slot="answer">Both builds have the same DOM state. Compare their layout at the bottom of a narrow viewport. Which assertion would detect the regression?</Fragment>
-  <LabelProof />
-  <Fragment slot="after">
-    ### What evidence do you need?
+<Boundary />
 
-    A role-and-name query establishes that the control exists in the accessibility tree. A screenshot captures the overlap at a chosen viewport. An unforced browser click checks whether the intended control can receive pointer input. Assert the resulting request or state transition too. For keyboard coverage, navigate with Tab, activate the control and inspect the focus destination after recovery. [Playwright actionability](https://playwright.dev/docs/actionability) · [Guide 08 on keyboard focus](/accessibility/#focus)
+Keep your own code real inside the chosen boundary. At the network edge, double third-party services to force errors on demand. Keep one real path for each risk. Component tests cover state and user actions. Integration tests can exercise the HTTP client. Contract checks cover provider compatibility. End-to-end tests can prove side effects, such as saving the order. [How Pact verifies an interaction](https://docs.pact.io/getting_started/how_pact_works)
 
-    Match browser, fonts, viewport, data and animation state before comparing pixels. Inspect the diff before updating a baseline. Add targeted device coverage for failures involving the virtual keyboard or a dynamic viewport. A clean accessibility scan leaves focus order and task completion to a keyboard and assistive-technology check. [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots) · [Playwright accessibility testing](https://playwright.dev/docs/accessibility-testing)
-  </Fragment>
-</Chapter>
+<Say>“I mock at the network edge so the real client runs, and I verify the provider separately, because a double can only repeat what I already believe.”</Say>
 
-<Chapter id="isolation" n="3" topic="Flaky tests" question="A test passes in isolation and on retry. Why does it fail in CI?" title="Separate browser state from server state.">
-  <Fragment slot="answer">Two tests start in fresh browser contexts. One cancels a job. The other reads a pending job. Change their order, then give each its own server record.</Fragment>
-  <IsolationRun />
-  <Fragment slot="after">
-    ### Isolate the cause before increasing the timeout
+<SceneHead id="contract" n="02" topic="Contracts" title="Verify against every app still in a pocket." accent="still in a pocket." />
 
-    Capture the first failed trace, worker index, request IDs, order and fixture seed. Check whether the server returned the wrong state or the UI asserted too soon. Replay the failing order. A browser context isolates cookies and local storage. Parallel workers can still mutate the same database row, queue or account.
+<Predict id="kitchen-contract" question="The kitchen passes the contract from the app’s main branch. Can it deploy this reply?" options={[
+  { label: 'Yes. The contract is green.', why: 'Main is v43. v41 and v42 are still on customers’ phones and need orderId.' },
+  { label: 'Only if no app version still in use reads orderId.', right: true, why: 'This candidate drops that field. Keep it until the supported versions that read it drain.' },
+  { label: 'No. Never rename a field.', why: 'A staged rename can be safe. Add the replacement, migrate consumers, then remove the old field.' },
+]} />
 
-    Give each test unique resources and bounded cleanup. Wait for the observable completion condition if the service is asynchronous. A fixed sleep adds latency to every passing run and still races under load. Re-run both orders and the parallel suite. If quarantining a flaky test, identify the uncovered risk, assign an owner and keep another release check for that risk. [Playwright test isolation](https://playwright.dev/docs/browser-contexts)
-  </Fragment>
-</Chapter>
+<Contracts />
 
-<Chapter id="release" n="4" topic="Release evidence" question="The API is compatible and the desktop workflow passes. What would still block the release?" title="Tie each gate to a supported task.">
-  <Fragment slot="answer">Export recovery is required on desktop and mobile. Read the evidence before deciding whether the candidate can roll out.</Fragment>
-  <ReleaseManifest />
-  <Fragment slot="after">
-    ### Decide what would clear the gate
+A consumer-driven contract records the request and the parts of the reply that consumer depends on. A schema such as OpenAPI describes the API shape. It cannot tell you which fields each installed app reads. [How Pact works](https://docs.pact.io/getting_started/how_pact_works) · [OpenAPI specification](https://spec.openapis.org/oas/latest.html)
 
-    A failure that prevents a required recovery action on a supported device blocks this release. A reviewed visual change with equivalent behaviour can pass. An unavailable provider sandbox leaves compatibility unknown. Seek equivalent contract evidence or contain the rollout until the affected path is verified.
+**Check it.** Select `deployedOrReleased` contracts and publish candidate verification results. Use `record-deployment` for deployed instances and `record-release` when multiple app releases remain supported. Then run `can-i-deploy` for the target environment. [Pact Broker deployment and release guide](https://docs.pact.io/pact_broker/recording_deployments_and_releases)
 
-    An AI-generated test may copy the implementation’s assumptions. Give the test an independent assertion from the requirement. Run it on the known-bad build, then the fixed build. In this case a query for Retry passes on both. A real pointer action followed by an assertion on the new job distinguishes them. [Vitest on AI-written tests](https://vitest.dev/guide/learn/writing-tests-with-ai) · [Guide 02 on reviewing AI changes](/ai-assisted-engineering/)
-  </Fragment>
-</Chapter>
+<Say>“Before a provider ships, I verify it against every consumer version still in production, not against main.”</Say>
 
-<Review id="review" title="What does a passing test establish?">
-  <ol class="rv-summary">
-    <li>Define the failure first. Keep the code that can cause it inside the test boundary.</li>
-    <li>Verify the provider against the consumers still in use. Check side effects in a workflow test.</li>
-    <li>Match rendered evidence to the input mode. A screenshot alone cannot establish keyboard recovery.</li>
-    <li>Preserve the first failure. Separate test-owned server data from browser isolation.</li>
-  </ol>
-  <h3>Terms to distinguish</h3>
-  <div class="rv-terms">
-    <div><dl><dt>Test double</dt><dd>A substitute for a dependency. A stub supplies a response. A mock can also verify calls.</dd></dl></div>
-    <div><dl><dt>Fixture</dt><dd>The starting state a test owns. Shared mutable fixtures can introduce order dependence.</dd></dl></div>
-    <div><dl><dt>Release gate</dt><dd>A required result tied to a failure the team cannot accept in production.</dd></dl></div>
-  </div>
-  <Tools />
-</Review>
+<SceneHead id="proof" n="03" topic="Layout and input" title="The DOM has a Retry button. The thumb can’t reach it." accent="can’t reach it." />
 
-<Quiz id="quiz" storageKey="testing-and-quality">
-  <Fragment slot="title">Would your tests catch it?</Fragment>
-  <Fragment slot="intro">Answer out loud, then choose what you would do in each case.</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Tool documentation and survey results are linked beside the claims. Checked 3 December 2026. The API responses, test runs and release evidence are illustrative.</Fragment>
-</Quiz>
+<Predict id="retry-proof" question="getByRole('button', { name: 'Retry' }) finds the control. Can a mobile customer retry?" options={[
+  { label: 'Yes. The button is in the accessibility tree.', why: 'A role query can find the button while the basket bar covers its hit target.' },
+  { label: 'We need more evidence. Compare pixels and tap at 390 px.', right: true, why: 'A screenshot shows the overlap. A normal browser tap plus a request assertion checks that Retry works.' },
+  { label: 'No. DOM tests are worthless here.', why: 'Role queries give fast evidence about state and accessible names. Hit testing needs rendered layout.' },
+]} />
+
+<Proof />
+
+Match the browser, fonts, viewport, data and animation state before comparing pixels. Review a diff before updating the baseline. Check the virtual keyboard and dynamic viewport on a supported device. Follow the focus destination after activation in [guide 08](/accessibility/#focus). [Playwright visual comparisons](https://playwright.dev/docs/test-snapshots) · [Playwright on automated and manual accessibility checks](https://playwright.dev/docs/accessibility-testing)
+
+<Say>“A role query proves the control exists. A real tap at the target width proves a customer can use it.”</Say>
+
+<SceneHead id="isolation" n="04" topic="Flaky tests" title="Fresh gloves can still grab the same ticket." accent="the same ticket." />
+
+<Predict id="shared-order" question="Each test gets a fresh browser context. Why does one fail only in CI?" options={[
+  { label: 'CI could be slower. Add a wait?', right: true, why: 'Slower runners can expose a timing race. A fixed wait hides some failures and slows every run. Wait for observable state instead.' },
+  { label: 'Two workers change the same server record.', right: true, why: 'Both contexts can send requests for order 1042. Browser isolation does not isolate the database.' },
+  { label: 'Cookies leak between the fresh contexts.', why: 'A fresh Playwright context has its own cookies and browser storage.' },
+]} />
+
+<Isolation />
+
+**Check it.** Save the first failure’s trace, worker index, order ID and fixture seed. Replay both orders in parallel. Give each test unique data with bounded cleanup and use web-first assertions to wait for observable state. If you quarantine a flaky test, give it an owner and keep another check for the same risk. [Playwright isolation](https://playwright.dev/docs/browser-contexts) · [Web-first assertions and traces](https://playwright.dev/docs/best-practices)
+
+<Say>“I treat a flaky test as a shared-state or timing bug until I’ve replayed the order that fails.”</Say>
+
+<SceneHead id="release" n="05" topic="Release evidence" title="Hold the pass for the plate a customer can’t eat." accent="a customer can’t eat." />
+
+<Predict id="friday-gate" question="The contract and desktop journey pass. Mobile Retry fails. The payments sandbox was down. Ship?" options={[
+  { label: 'Yes. The failures are in other teams’ services.', why: 'Mobile recovery already fails. The unavailable sandbox is a separate gap in evidence.' },
+  { label: 'Hold. Mobile customers can’t retry a failed payment.', right: true, why: 'Retry is a supported task on a supported device. The mobile failure blocks this candidate.' },
+  { label: 'Ship to 5% while payments are unknown.', why: 'Here the known Retry failure already blocks. If the only gap were payments, a controlled rollout could make sense with bounded exposure and a rollback path.' },
+]} />
+
+<Release />
+
+Tie the gate to a supported task and device. For an unknown result, define equivalent evidence or keep the affected path disabled with a way to roll back. See [guide 12 on release controls](/delivery-and-developer-experience/#rollout). Run an AI-written regression test on the known-bad build first. [Vitest on AI-written tests](https://vitest.dev/guide/learn/writing-tests-with-ai) · [Guide 02 on reviewing AI changes](/ai-assisted-engineering/)
+
+<Say>“I hold the release when a supported task fails. I treat a reviewed, intended pixel change as evidence that the candidate behaves as expected.”</Say>
+
+<FridayGame />
+
+<RefSection id="review" kicker="Quick review" title="What does a passing test establish?">
+
+- **Test levels.** Choose the smallest boundary that contains the fault. Keep a real workflow for the side effect.
+- **Contracts.** Verify the candidate against the consumer versions customers can still use.
+- **Layout and input.** Match the check to the failure. Pixels, pointer input and keyboard focus answer different questions.
+- **Flaky tests.** Preserve the first failure and give parallel tests separate server data.
+- **Release evidence.** Hold on a broken supported task. Record unavailable evidence as unknown.
+
+</RefSection>
+
+<RefSection id="terms" kicker="Key terms" title="Words to use precisely">
+
+**Test double.** A substitute for a dependency. A stub supplies a response. A mock can also verify calls.
+
+**Fixture.** The data or state that starts a test. Shared mutable fixtures can make outcomes depend on execution order.
+
+**Release gate.** Evidence required for a production decision. Tie it to a risk you can describe in terms of a customer task.
+
+</RefSection>
+
+<RefSection id="trade-offs" kicker="Trade-offs" title="Choose the evidence the risk needs">
+
+| Risk | First evidence | Add when |
+|---|---|---|
+| State transition | Component test | Run the real HTTP client if errors or decoding affect the result. |
+| Provider compatibility | Deployed consumer contracts | Run a real workflow if saving the order is part of the guarantee. |
+| Rendered recovery | Screenshot and real input | Use a supported device for browser chrome, virtual keyboards or viewport behavior. |
+| Slow or order-dependent CI | Trace and isolated data | Replay the failure under parallel load before widening a timeout. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="Tools along the order line">
+
+**Use** is an adoption judgement based on npm downloads for 2–8 December 2026. They count downloads, which include CI and transitive installs. Vitest had 205M, Jest 65M, Playwright Test 147M, Testing Library DOM 134M and React 107M, and axe in Playwright 31M. MSW had 39M, Storybook 42M, its Vitest addon 11.6M, Chromatic 12.1M and Pact JS 0.96M. Playwright screenshots have no separate count. BrowserStack’s SDK had 0.34M and covers only one way to access its device lab. Test Agents ship inside Playwright, so they have no independent count. **Maturity** describes the listed capability. [npm Downloads API](https://github.com/npm/registry/blob/master/docs/download-counts.md)
+
+<Tools items={[
+  { name: 'Vitest', href: 'https://vitest.dev/guide/', use: 'Standard', maturity: 'Stable', role: 'Run fast checks on client state and logic.', instead: 'Use Playwright when browser layout or a cross-service workflow is the risk.' },
+  { name: 'Playwright', href: 'https://playwright.dev/docs/browsers', use: 'Standard', maturity: 'Stable', role: 'Run browser workflows in Chromium, Firefox and WebKit.', instead: 'Use a real device when you need shipping Safari or hardware-specific behavior.' },
+  { name: 'Testing Library', href: 'https://testing-library.com/docs/guiding-principles/', use: 'Standard', maturity: 'Stable', role: 'Query controls by role and name and assert user-visible state.', instead: 'Use a rendered browser to establish hit testing or geometry.' },
+  { name: 'MSW 3', href: 'https://mswjs.io/blog/introducing-msw-3.0', use: 'Standard', maturity: 'Stable', role: 'Intercept requests with HTTP handlers and controlled responses. MSW 2 adopted Fetch API primitives, and MSW 3 keeps that model.', instead: 'Verify the provider separately when compatibility is at risk.' },
+  { name: 'Storybook interaction tests', href: 'https://storybook.js.org/docs/writing-tests/interaction-testing', use: 'Growing', maturity: 'Stable', role: 'Exercise a named component state. The Vitest addon can run story tests in browser mode.', instead: 'Use a browser journey when the risk spans pages or services.' },
+  { name: 'Chromatic', href: 'https://www.chromatic.com/docs/visual/', use: 'Growing', maturity: 'Stable', role: 'Review and approve visual changes against baselines.', instead: 'Use Playwright screenshots when a few fixed states cover the risk.' },
+  { name: 'Playwright screenshots', href: 'https://playwright.dev/docs/test-snapshots', use: 'Growing', maturity: 'Stable', role: 'Use toHaveScreenshot to compare a stable viewport with an approved baseline.', instead: 'Assert the value in text if pixels are incidental to the requirement.' },
+  { name: 'Pact', href: 'https://docs.pact.io/getting_started/how_pact_works', use: 'Growing', maturity: 'Stable', role: 'Record consumer expectations and verify candidate providers against them.', instead: 'Run a workflow test for side effects such as persisting an order.' },
+  { name: 'BrowserStack', href: 'https://www.browserstack.com/docs/automate/playwright/playwright-ios/nodejs', use: 'Standard', maturity: 'Stable', role: 'Exercise supported browser and device combinations, including real iOS device runs.', instead: 'Use local browser runs for a shorter edit loop.' },
+  { name: 'axe in Playwright', href: 'https://playwright.dev/docs/accessibility-testing', use: 'Standard', maturity: 'Stable', role: 'Use @axe-core/playwright to check detectable accessibility rules.', instead: 'Exercise task completion, focus changes and announcements manually as well.' },
+  { name: 'Playwright Test Agents', href: 'https://playwright.dev/docs/test-agents', use: 'New', maturity: 'Stable', role: 'Released in Playwright 1.56. Planner, generator and healer are packaged agent definitions.', instead: 'Write or review assertions against an independent requirement and a known-bad build.' },
+]} />
+
+</RefSection>
+
+<RefSection id="ai" kicker="AI-assisted testing" title="Give the test an independent oracle">
+
+An oracle is how the test knows the right outcome. Derive it from the requirement, a contract, or a verified example. When you accept a generated fix, keep that oracle independent of the implementation. Run bad and good builds and inspect the difference. [Vitest on writing tests with AI](https://vitest.dev/guide/learn/writing-tests-with-ai) · [Guide 02 on independent review](/ai-assisted-engineering/)
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend a Friday decision">
+
+<Drill n="01" question="Can the provider drop orderId?" constraint="The current app reads id. Older app releases are still supported.">
+  <p>Ship both fields and verify the candidate against each version still in use. Remove the old field after those supported versions drain. If the old clients still fail with both fields, inspect their actual reply and hold.</p>
+</Drill>
+
+<Drill n="02" question="What would catch a broken recovery at 390 px?" constraint="Retry has the right name. The issue appears after a failed payment.">
+  <p>Render that state at 390 px and tap Retry without forcing the action. Assert the new payment request. Separately tab to Retry, activate it and check where focus moves. Check an affected phone if the bug depends on viewport behavior.</p>
+</Drill>
+
+<Drill n="03" question="Does a passing retry clear CI?" constraint="Two workers have fresh contexts and share the same pending order.">
+  <p>Find the first failure in the trace and replay both orders. Give each test its own server order. If the data is already separate, inspect whether the test waited for the actual completion event or state.</p>
+</Drill>
+
+<Drill n="04" question="What would clear an unknown payment result?" constraint="Mobile Retry is fixed. The payments sandbox remains down.">
+  <p>Name the unverified guarantee. Seek equivalent evidence for that version or keep that path disabled. Clear the hold only when the supported tasks in the rollout have evidence and the team can contain a regression.</p>
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Evidence behind the guide">
+
+Checked 10 December 2026. The kitchen case, timings, 2.1% visual diff and Friday game are illustrative.
+
+- [Playwright actionability](https://playwright.dev/docs/actionability) · [Pointer interception log in Playwright’s source](https://github.com/microsoft/playwright/blob/main/packages/playwright-core/src/server/dom.ts) · [Retry outcomes](https://playwright.dev/docs/test-retries)
+- [Playwright 1.56 release notes](https://playwright.dev/docs/release-notes#version-156) · [Vitest on generated tests](https://vitest.dev/guide/learn/writing-tests-with-ai)
+- [Pact consumer version selectors](https://docs.pact.io/pact_broker/advanced_topics/consumer_version_selectors) · [Pact Broker can-i-deploy](https://docs.pact.io/pact_broker/can_i_deploy)
+- [Testing Library ByRole](https://testing-library.com/docs/queries/byrole/) · [MSW 2.0 release](https://github.com/mswjs/msw/releases/tag/v2.0.0) · [Storybook’s Vitest addon](https://storybook.js.org/docs/writing-tests/integrations/vitest-addon)
+- [State of JS 2025 testing survey](https://2025.stateofjs.com/en-US/libraries/testing/)
+- npm download samples for 2–8 December 2026. [Vitest](https://api.npmjs.org/downloads/point/2026-12-02:2026-12-08/vitest) · [Playwright](https://api.npmjs.org/downloads/point/2026-12-02:2026-12-08/@playwright%2Ftest) · [Pact](https://api.npmjs.org/downloads/point/2026-12-02:2026-12-08/@pact-foundation%2Fpact)
+
+</RefSection>

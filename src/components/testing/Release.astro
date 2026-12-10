@@ -1,0 +1,138 @@
+---
+import Stage from './Stage.astro';
+import { counter, defs, lamp, plate, rail, ticket } from './objects';
+
+const evidence = [
+  { name: ['Contract'], mark: '✓ Verified', tone: '#196433' },
+  { name: ['Desktop', 'E2E'], mark: '✓ Tracked', tone: '#196433' },
+  { name: ['Mobile', 'Retry'], mark: '✕ Blocks', tone: '#ab2c25' },
+  { name: ['Visual', 'diff'], mark: '✓ Reviewed', tone: '#196433' },
+  { name: ['Payments'], mark: '? Unknown', tone: '#925400' },
+] as const;
+
+const steps = [
+  { start: 0, title: 'The evidence comes up.', note: 'Five results for the candidate build.' },
+  { start: .14, title: 'Two plates are good.', result: '✓ Passes', tone: 'pass', note: 'The contract passes against versions in use. The desktop app tracks the order.' },
+  { start: .3, title: 'Mobile Retry.', result: '✕ Hold', tone: 'fail', note: 'A customer on a supported phone cannot retry a failed payment.' },
+  { start: .46, title: 'Read the rest.', result: '? Payments unknown', tone: 'unknown', note: 'The visual diff was reviewed and accepted. Seek equivalent payment evidence or keep the unverified path out of rollout.' },
+  { start: .64, title: 'An AI-written test.', result: '✕ Guards nothing', tone: 'fail', note: 'getByRole finds Retry on both builds. It misses the broken tap.' },
+  { start: .82, title: 'An independent check.', result: '✓ Keep it', tone: 'pass', note: 'Tap Retry and expect a new payment request. The check fails on the bad build and passes on the fix.' },
+] as const;
+
+const layouts = [
+  { k: 'pass-wide', w: 840, h: 414, ticket: [92, 237, 382, 527, 672], seats: [[92, 315],[237, 315],[382, 315],[527, 315],[672, 315]], lights: [153, 405, 659], lightY: 204, railY: 32, shelves: [340], tray: [216, 194, 402, 138], magnet: [383, 6] },
+  { k: 'pass-narrow', w: 366, h: 414, ticket: [42, 110, 178, 246, 314], seats: [[67, 237],[167, 237],[269, 237],[97, 355],[237, 355]], lights: [67, 167, 269], lightY: 158, railY: 42, shelves: [258, 378], tray: [27, 226, 282, 140], magnet: [140, 12] },
+] as const;
+---
+<Stage scene="release" title="Five pieces of release evidence on the kitchen pass" length={310} steps={[...steps]}>
+  {layouts.map(({ k, w, h, ticket: tickets, seats, lights, lightY, railY, shelves, tray, magnet }, index) => {
+    const small = index === 1;
+    const tw = small ? 65 : 115;
+    const th = small ? 77 : 85;
+    const [x,y,ww,hh] = tray;
+    const r = small ? 34 : 48;
+    return <svg viewBox={`0 0 ${w} ${h}`} data-landscape={!small || undefined} data-portrait={small || undefined} aria-hidden="true">
+      <Fragment set:html={defs(k)} />
+      <defs><clipPath id={`${k}-wall`}><rect x="8" y="9" width={w-24} height={h-27} rx="6"/></clipPath></defs>
+      <rect x="8" y="9" width={w-24} height={h-27} rx="6" fill={`url(#${k}-tile)`} stroke="var(--outline)" stroke-width="2"/>
+      <g data-pass>
+        <g clip-path={`url(#${k}-wall)`}>{lights.map(lx => <Fragment set:html={lamp(lx, lightY, small ? 76 : 130, k)} />)}</g>
+        <Fragment set:html={rail(`M20 ${railY}H${w-31}`)} />
+        {evidence.map(({name, mark, tone}, i) => {
+          const tx = tickets[i];
+          return <g transform={`translate(${tx} ${railY}) rotate(${[-2,1,-1,1,-2][i]})`}>
+            <Fragment set:html={ticket(-tw/2, 0, tw, th, { lines: 0 })} />
+            <path d="M-9 0h18" stroke="var(--steel-edge)" stroke-width="2"/>
+            {name.map((line,j) => <text y={(small ? 26 : 34) + (j*15)} text-anchor="middle" class="disp" font-size={small ? 12.5 : 17} style={small ? "font-variation-settings: 'wdth' 68" : undefined} fill="var(--carbon)">{line}</text>)}
+            <text data-evidence-mark={i} y={small ? 60 : 70} text-anchor="middle" fill={tone} font-size={small ? 15 : 16} font-weight="760">{small ? mark.split(' ')[0] : mark}</text>
+          </g>;
+        })}
+        {shelves.map((sy, i) => <Fragment set:html={counter(12, sy, w-58, 18, 54, k, i === 0)} />)}
+        {evidence.map((_, i) => {
+          const [cx, cy] = seats[i];
+          return <g transform={`translate(${cx} ${cy})`}>
+            <g data-slide-plate={i}>
+              <Fragment set:html={plate(0, 0, r, { k })} />
+              {i === 2 && <g data-tray-basket>
+                <path d={`M${-r-8} -30h${2*r+16}l5 5v24l-5 5h${-2*r-16}Z`} fill="#204231" stroke="#183528" stroke-width="2"/>
+                <rect x={-r-8} y="-29" width={2*r+16} height="28" rx="4" fill="#28644a"/>
+                <path d={`M${-r-3} -24h${2*r+5}`} stroke="#bddca6" opacity=".46" stroke-width="1.5"/>
+                <text y="-10" text-anchor="middle" fill="#fff" font-size={small ? 13 : 15} font-weight="730">Basket {small ? '' : '£24.50'}</text>
+              </g>}
+              {i === 4 && <g data-payment-dome>
+                <path d={`M${-r-3} 1Q${-r-2} ${-r*1.21} 0 ${-r*1.2}Q${r+1} ${-r*1.2} ${r+3} 1Q0 16 ${-r-3} 1Z`} fill={`url(#${k}-steel)`} stroke="var(--outline)" stroke-width="2"/>
+                <path d={`M${-r+3} -3q3 ${-r*.6} ${r*.65} ${-r*.81}`} stroke="var(--steel-edge)" stroke-width="3.1" stroke-linecap="round" fill="none"/>
+                <ellipse cy={-r*1.18} rx="10" ry="4" fill="var(--steel-dark)" stroke="var(--outline)"/>
+                <circle cy={-r*1.31} r="5.5" fill="var(--steel-dark)" stroke="var(--outline)" stroke-width="1.6"/>
+                <text y="-7" text-anchor="middle" class="disp panel-ink" font-size="21">?</text>
+              </g>}
+            </g>
+          </g>;
+        })}
+      </g>
+      <g transform={`translate(${magnet.join(' ')})`}>
+        <g data-magnet>
+          <path d="M-5 6h79v28H-5Z" fill="#552523" stroke="#592321" stroke-width="2"/>
+          <rect x="-4" y="1" width="79" height="28" rx="5" fill="#b52d23" stroke="#682118" stroke-width="2"/>
+          <path d="M3 6h64" stroke="#f29e8f" stroke-width="1.6" stroke-linecap="round"/>
+          <text x="35" y="21" text-anchor="middle" class="disp" font-size="17" fill="white">Hold</text>
+        </g>
+      </g>
+      <g data-ai-tray transform={`translate(${x} ${y})`}>
+        <ellipse cx={ww/2+5} cy={hh+10} rx={ww*.52} ry="9" fill="var(--shadow)"/>
+        <path d={`M0 ${hh}L26 16H${ww+26}L${ww} ${hh}Z`} fill={`url(#${k}-steel)`} stroke="var(--outline)" stroke-width="2.5"/>
+        <path d={`M${ww} ${hh}l26 ${16-hh}v10l-26 ${hh-16}Z`} fill="var(--steel-dark)" stroke="var(--outline)" stroke-width="2"/>
+        <path d={`M0 ${hh}h${ww}v11H0Z`} fill="var(--steel)" stroke="var(--outline)" stroke-width="2"/>
+        <path d={`M13 ${hh-5}L36 24H${ww+12}L${ww-9} ${hh-5}Z`} fill="#dce2e0" stroke="#6b7c83" stroke-width="2"/>
+        <path d={`M3 ${hh+2}h${ww-6}M5 ${hh-6}L28 20h${ww-10}`} fill="none" stroke="var(--steel-edge)" stroke-width="1.8"/>
+        <text x={ww/2} y="54" text-anchor="middle" class="disp panel-ink" font-size={small ? 16 : 20} data-ai-title>Independent check</text>
+        <g data-plastic-plates opacity="0">
+          <Fragment set:html={plate(ww*.27, 92, r-3, { k, plastic: true })} />
+          <Fragment set:html={plate(ww*.73, 92, r-3, { k, plastic: true })} />
+        </g>
+        <g data-real-plate>
+          <path d={`M${ww*.27-11} 75l22 22m0 -22l-22 22`} stroke="#ac2924" stroke-width="5" stroke-linecap="round"/>
+          <Fragment set:html={plate(ww*.73, 92, r-3, { k })} />
+        </g>
+        <text x={ww*.27} y="125" text-anchor="middle" font-size={small ? 13 : 16} font-weight="740" data-bad-mark fill="#ac2924">Bad build ✕</text>
+        <text x={ww*.73} y="125" text-anchor="middle" font-size={small ? 13 : 16} font-weight="740" fill="#196433">Fixed build ✓</text>
+      </g>
+      <metadata data-tray-layout={JSON.stringify({ x, y, w })} />
+    </svg>;
+  })}
+</Stage>
+
+<script>
+  import { easeOut, lerp, part } from '../../scripts/scenes';
+  import { backOut, elements, kitchenScene, set, write } from './scene';
+
+  kitchenScene('release', svg => {
+    const a = elements(svg, ['pass', 'tray-layout', 'magnet', 'tray-basket', 'payment-dome', 'ai-tray', 'ai-title', 'plastic-plates', 'real-plate', 'bad-mark']);
+    const plates = [...svg.querySelectorAll<SVGElement>('[data-slide-plate]')];
+    const marks = [...svg.querySelectorAll<SVGElement>('[data-evidence-mark]')];
+    const { x, y, w } = JSON.parse(a['tray-layout'].dataset.trayLayout!);
+    return (step, local) => {
+      const ai = step >= 4;
+      const independent = step === 5;
+      plates.forEach((plate, i) => {
+        const slide = step > 0 ? 1 : easeOut(part(local, .12*i, .12*i+.47));
+        set(plate, 'transform', `translate(${(1-slide)*51} ${(1-slide)*13})`);
+        set(plate, 'opacity', slide);
+      });
+      marks.forEach((mark, i) => set(mark, 'opacity', Number(step >= ([1,1,2,3,3][i]))));
+      set(a['tray-basket'], 'opacity', Number(step >= 2));
+      set(a['payment-dome'], 'opacity', Number(step >= 3));
+      set(a.magnet, 'opacity', Number(step >= 2));
+      set(a.magnet, 'transform', `translate(0 ${step === 2 ? lerp(-42, 0, backOut(part(local, 0, .42))) : 0})`);
+      set(a.pass, 'opacity', ai ? .42 : 1);
+      const slide = step === 4 ? easeOut(part(local, 0, .47)) : Number(ai);
+      set(a['ai-tray'], 'opacity', ai ? part(slide, 0, .22) : 0);
+      set(a['ai-tray'], 'transform', `translate(${lerp(w, x, slide)} ${y + (1-slide)*20})`);
+      set(a['plastic-plates'], 'opacity', Number(ai && !independent));
+      set(a['real-plate'], 'opacity', Number(independent));
+      write(a['ai-title'], independent ? 'Independent check' : 'AI-written test');
+      write(a['bad-mark'], independent ? 'Bad build ✕' : 'Bad build ✓');
+      set(a['bad-mark'], 'fill', independent ? '#ac2924' : '#196433');
+    };
+  });
+</script>
