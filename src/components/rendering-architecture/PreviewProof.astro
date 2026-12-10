@@ -1,0 +1,112 @@
+---
+const fields = ['<title>', 'og:title', 'og:image'];
+---
+<section class="preview-proof" aria-labelledby="preview-proof-title" data-preview-proof hidden>
+  <h3 id="preview-proof-title">What a preview reader sees of this page</h3>
+  <p>A reader that skips scripts sees the response HTML, even if JavaScript later changes the browser’s title.</p>
+  <div class="actions">
+    <button type="button" class="pill-button" data-fetch-html>Fetch this page as HTML</button>
+    <button type="button" class="pill-button" data-change-title>Change the title with JavaScript</button>
+    <button type="button" class="pill-button" data-reset-title disabled>Reset</button>
+  </div>
+  <p role="status" class="status"></p>
+  <table hidden>
+    <thead>
+      <tr><th scope="col">Field</th><th scope="col">Response HTML</th><th scope="col">Live document</th></tr>
+    </thead>
+    <tbody>
+      {fields.map(field => <tr><th scope="row"><code>{field}</code></th><td></td><td></td></tr>)}
+    </tbody>
+  </table>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-preview-proof]')!;
+  const fetchButton = root.querySelector<HTMLButtonElement>('[data-fetch-html]')!;
+  const changeButton = root.querySelector<HTMLButtonElement>('[data-change-title]')!;
+  const resetButton = root.querySelector<HTMLButtonElement>('[data-reset-title]')!;
+  const status = root.querySelector<HTMLElement>('[role="status"]')!;
+  const table = root.querySelector('table')!;
+  const rows = [...table.tBodies[0].rows];
+  const changedTitle = 'Uploads API · changed by script';
+  let original: { title: string; ogTitle: string } | undefined;
+  let raw: string[] | undefined;
+
+  function readHead(doc: Document) {
+    return [
+      doc.head.querySelector('title') ? doc.title : 'Absent',
+      ...['og:title', 'og:image'].map(property =>
+        doc.head.querySelector<HTMLMetaElement>(`meta[property="${property}"]`)?.content ?? 'Absent',
+      ),
+    ];
+  }
+
+  function showComparison() {
+    const live = readHead(document);
+    rows.forEach((row, i) => {
+      row.cells[1].textContent = raw?.[i] ?? 'Fetch to inspect';
+      row.cells[2].textContent = live[i];
+    });
+    table.hidden = false;
+  }
+
+  fetchButton.addEventListener('click', async () => {
+    if (fetchButton.getAttribute('aria-disabled') === 'true') return;
+    fetchButton.setAttribute('aria-disabled', 'true');
+    status.textContent = 'Fetching the response HTML…';
+    try {
+      const response = await fetch(location.href, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+      raw = readHead(parsed);
+      showComparison();
+      status.textContent = 'Response HTML fetched.';
+    } catch {
+      raw = undefined;
+      showComparison();
+      status.textContent = 'Could not fetch this page as HTML. Try again.';
+    } finally {
+      fetchButton.removeAttribute('aria-disabled');
+    }
+  });
+
+  const liveTitle = document.head.querySelector<HTMLMetaElement>('meta[property="og:title"]')!;
+  changeButton.addEventListener('click', () => {
+    original ??= { title: document.title, ogTitle: liveTitle.content };
+    document.title = liveTitle.content = changedTitle;
+    resetButton.disabled = false;
+    showComparison();
+    status.textContent = 'Live title changed. Fetch again to check the response.';
+  });
+
+  resetButton.addEventListener('click', () => {
+    if (!original) return;
+    document.title = original.title;
+    liveTitle.content = original.ogTitle;
+    original = undefined;
+    showComparison();
+    changeButton.focus();
+    resetButton.disabled = true;
+    status.textContent = 'Original title restored.';
+  });
+
+  root.hidden = false;
+</script>
+
+<style>
+  .preview-proof { width:min(100% - 2 * var(--gutter),var(--measure)); margin:1.25rem auto; padding:.85rem 0; border-block:1px solid var(--line); }
+  h3 { margin:0 0 .45rem; font-size:1.25rem; }
+  p { margin:0; color:var(--ink-2); }
+  .actions { display:flex; flex-wrap:wrap; gap:.5rem; margin:.8rem 0 0; }
+  .actions button { font-size:.875rem; padding-inline:.85rem; }
+  button[aria-disabled='true'] { opacity:.55; cursor:wait; }
+  .status:not(:empty) { margin-top:.55rem; font-size:.9rem; }
+  table { width:100%; table-layout:fixed; border-collapse:collapse; margin-top:.5rem; font-size:.93rem; }
+  th, td { text-align:left; vertical-align:top; padding:.32rem; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  th:first-child { width:21%; }
+  code { white-space:nowrap; }
+  @media (max-width:38rem) {
+    th:first-child { width:24%; }
+    th, td { padding:.3rem .15rem; font-size:.85rem; }
+  }
+</style>

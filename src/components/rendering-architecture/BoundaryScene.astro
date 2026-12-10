@@ -2,140 +2,136 @@
 import DecisionScene from '../lesson/DecisionScene.astro';
 
 const captions = [
-  'The Reference Server Component reads this account’s quota. Its lookup module, readQuota, imports the server-only marker. The build checks that marker.',
-  "With 'use client' on Console, the client graph includes Console and its request formatter. Reference and readQuota stay on the server.",
-  'The server sends a reference to Console and the serializable prop remaining: 42. This account can see the quota. The credential used to look it up stays on the server.',
-  "Try another build with 'use client' moved up to Reference. The client graph now follows Reference’s imports. It reaches for readQuota as well as Console.",
-  'Next.js finds the server-only marker in readQuota and stops the build. This version never ships. Keeping the client entry at Console allowed the first version to build.',
+  'Reference imports readQuota and Console. Console imports formatRequest. The readQuota lookup uses a server credential and imports the server-only marker.',
+  "Put 'use client' on Console. It crosses into the client graph together with formatRequest. Reference and readQuota stay on the server.",
+  'The server sends a reference to Console and the serialized prop remaining: 42. The account can see the quota. The credential stays on the server.',
+  "In an alternate build, move 'use client' to Reference. Now Reference is the client entry. Its import arrow pulls readQuota towards the boundary.",
+  'Next.js finds the server-only marker in readQuota and stops the alternate build. Only the working build with Console as the client entry can ship.',
 ];
-const sheet = 'M45 29 77 18 337 18 350 28 739 28 763 50 763 220 749 238 74 238 44 221Z';
 const flap = 'M9 18 28 18 35 6 301 6 328 28V170L311 191H31L9 177V153L2 146V125L9 116Z';
 ---
-<DecisionScene title="Which pieces reach the browser?" captions={captions}>
+<DecisionScene title="Which pieces reach the browser?" {captions}>
   <div class="type-case" aria-hidden="true">
-    <div class="mat">
-      <div class="headings"><b>Server modules</b><b>Client module graph</b></div>
-      <div class="cut">
-        <svg class="carrier" viewBox="0 0 800 260" preserveAspectRatio="none" fill="none">
-          <defs>
-            <pattern id="die-rules" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" stroke="#91bbc8" stroke-width="1"/></pattern>
-            <pattern id="die-marks" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M4 0v8" stroke="#426489" stroke-width="2"/></pattern>
-          </defs>
-          <path d="M6 9 797 3 791 253 4 258Z" fill="#223a4b"/>
-          <path d="M6 9 797 3 791 253 4 258Z" fill="url(#die-rules)" opacity=".48"/>
-          <g fill="none" stroke="#e9dab8" stroke-width="1">
-            <path d="M12 247h775M16 26v210" opacity=".55"/>
-            {Array.from({length:38},(_,i)=><path d={`M${23+i*20} 247v-${i%5===0?8:4}`}/>)}
-          </g>
-          <path d={sheet} fill="#172839" transform="translate(5 5)"/>
-          <path d={sheet} fill="var(--stock)" stroke="var(--edge)" stroke-width="2"/>
-          <path d="M369 26h368l17 20v167l-17 16H367z" fill="#6888a0" stroke="var(--edge)" stroke-width="2"/>
-          <path d="M369 26h368l17 20v167l-17 16H367z" fill="url(#die-marks)"/>
-          <path d="M39 57h15m-7-7v14m264 154h15m-7-7v14" stroke="#a16b48" stroke-width="1.5"/>
-          <path class="imports" d="M91 98v51m-5-9 5 9 5-9" stroke="var(--edge)" stroke-dasharray="4 3" stroke-width="1.7"/>
-          <path pathLength="1" class="rupture" d="M297 111 291 124 309 128 295 139 307 147 291 157 306 164 297 178 310 185 296 201 304 214" stroke="#ac3526" stroke-width="9" fill="none"/>
-          <path pathLength="1" class="rupture" d="M297 111 291 124 309 128 295 139 307 147 291 157 306 164 297 178 310 185 296 201 304 214" stroke="#fff5d5" stroke-width="3" fill="none"/>
+    <div class="headings"><b>Server modules</b><b>Client module graph</b></div>
+    <div class="cut">
+      <svg class="carrier" viewBox="0 0 800 260" preserveAspectRatio="none" fill="none">
+        <defs>
+          <pattern id="die-rules" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0v20" fill="none" stroke="#91bbc8" stroke-width="1"/></pattern>
+          <pattern id="die-marks" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><path d="M4 0v8" stroke="#426489" stroke-width="2"/></pattern>
+        </defs>
+        <path d="M6 9 797 3 791 253 4 258Z" fill="#223a4b"/>
+        <path d="M6 9 797 3 791 253 4 258Z" fill="url(#die-rules)" opacity=".48"/>
+        <path d="M22 23 357 17 398 24 400 239 32 241 18 225Z" fill="var(--stock)" stroke="var(--edge)" stroke-width="2"/>
+        <path d="M398 24H756L778 44 774 226 754 238 400 239Z" fill="#9bb3c3" stroke="var(--edge)" stroke-width="2"/>
+        <path d="M398 24H756L778 44 774 226 754 238 400 239Z" fill="url(#die-marks)" opacity=".5"/>
+        <g stroke="#e9dab8" stroke-width="1">
+          <path d="M12 247h775" opacity=".55"/>
+          {Array.from({length:38},(_,i)=><path d={`M${23+i*20} 247v-${i%5===0?8:4}`}/>)}
+        </g>
+      </svg>
+
+      <div class="reference module">Reference</div>
+      <div class="import-key"><span>→</span> imports</div>
+      <div class="quota-import"></div>
+      <div class="console-import"></div>
+      <div class="drawer module">readQuota</div>
+      <span class="credential">Credential</span>
+      <div class="lock">
+        <svg viewBox="0 0 40 46" fill="none">
+          <path d="M10 24V13a10 10 0 0 1 20 0v11" stroke="#192d42" stroke-width="6"/>
+          <path d="M10 22V13a10 10 0 0 1 20 0v9" stroke="#d4b384" stroke-width="3"/>
+          <path d="M4 21h32v20H4z" fill="#f2c48d" stroke="#192d42" stroke-width="2"/>
+          <path d="M17 29h6m-3-3v9" stroke="#192d42" stroke-width="2"/>
         </svg>
-        <div class="reference"><b>Reference</b></div>
-        <small class="render-edge">renders →</small>
-        <div class="drawer">
-          <svg class="anchor" viewBox="0 0 46 66" fill="none" preserveAspectRatio="xMidYMid meet">
-            <path d="m5 50 6-6h28v9l-6 6H5z" fill="#9e7351" stroke="currentColor" stroke-width="2"/>
-            <path d="M13 42V21a11 11 0 0 1 22 0v21" stroke="currentColor" stroke-width="8"/>
-            <path d="M13 40V21a11 11 0 0 1 22 0v18" stroke="#d4b384" stroke-width="4"/>
-            <path d="m5 33 5-5h25l5 5v17H5z" fill="#f2c48d" stroke="currentColor" stroke-width="2"/>
-            <path d="M18 41h10m-5-4v8" stroke="currentColor" stroke-width="2"/>
-          </svg>
-          <div><b>readQuota</b><small>server-only</small></div>
-        </div>
-        <div class="flap">
-          <svg viewBox="0 0 335 200" preserveAspectRatio="none" fill="none">
-            <path d={flap} fill="#11253f" transform="translate(4 5)"/>
-            <path d={flap} fill="#284fa1" stroke="#132b48" stroke-width="2"/>
-            <path d="m321 22-15 11V8z" fill="#b6d0ff"/>
-            <path d="M28 24v140m0 8v6m12-67h253" stroke="#e7e5cd" stroke-width="1.3" stroke-dasharray="4 4" />
-            <path d="M48 82v20l13 16m-8-2 8 2v-8" stroke="#e7e5cd" stroke-width="2"/>
-            <path d="M283 150h25m-25 6h25m-25 6h25m-25 6h25" stroke="#a6c6ff" stroke-width="1.5"/>
-          </svg>
-          <b class="console">Console</b>
-          <b class="formatter">formatRequest</b>
-        </div>
-        <div class="directive"><span>'use client'</span><i></i></div>
-        <div class="break-mark">×</div>
+        <small>server-only</small>
       </div>
+      <div class="break-mark">×</div>
+
+      <div class="flap">
+        <svg viewBox="0 0 335 200" preserveAspectRatio="none" fill="none">
+          <path d={flap} fill="#11253f" transform="translate(4 5)"/>
+          <path d={flap} fill="#284fa1" stroke="#132b48" stroke-width="2"/>
+          <path d="m321 22-15 11V8z" fill="#b6d0ff"/>
+          <path d="M26 32v126m0 10v8M293 150h21m-21 6h21m-21 6h21" stroke="#a6c6ff" stroke-width="1.5"/>
+        </svg>
+        <div class="client-modules">
+          <b>Console</b>
+          <span class="formatter-import">↓</span>
+          <b>formatRequest</b>
+        </div>
+      </div>
+      <span class="directive">'use client'</span>
     </div>
+
     <div class="receipts">
-      <div class="delivery">
-        <div class="prop-line"><small>Console entry · prop</small><div class="conveyor"><code class="prop-slip">remaining: 42</code></div></div>
-        <div class="proof"><small>Console output</small><b>42 left</b></div>
+      <div class="delivery" data-beat="2">
+        <small>Working build · serialized prop</small>
+        <div class="conveyor"><code class="prop-slip">remaining: 42</code></div>
       </div>
-      <div class="audit" data-beat="3">Checking Reference’s imports…</div>
-      <div class="rejection" data-beat="4"><small>Reference entry · alternate build</small><b>× Build blocked</b><span>readQuota imports <code>'server-only'</code></span></div>
+      <div class="audit" data-beat="3">Alternate build · checking Reference’s imports</div>
+      <div class="rejection" data-beat="4"><b>× Build blocked</b><span>readQuota imports <code>'server-only'</code></span></div>
     </div>
   </div>
 </DecisionScene>
 
 <style>
-  .type-case { --cut:1; --carry:1; --proof:1; --move:1; --pull:1; --tear:1; --blocked:1; --stock:light-dark(#f4dfb4,#dfcda9); --edge:#192d42; }
-  .headings { display:grid; grid-template-columns:1fr 1fr; margin:0 0 .24rem; color:var(--ink-2); font:560 clamp(.82rem,1.5vw,1.05rem)/1.2 var(--font-code); }
-  .headings b { padding-left:12%; font-weight:inherit; }
-  .cut { position:relative; isolation:isolate; height:clamp(14rem,26vw,19rem); }
-  .carrier,.flap svg { position:absolute; width:100%; height:100%; inset:0; overflow:visible; }
-  .reference { position:absolute; top:29%; left:10%; color:var(--edge); }
-  .reference b,.console,.drawer b { font:660 clamp(1.06rem,3.1vw,2.35rem)/1 var(--font-display); letter-spacing:-.055em; }
-  .render-edge { position:absolute; top:44%; left:14%; color:var(--edge); font:550 clamp(.75rem,1.2vw,.95rem)/1 var(--font-code); }
-  .drawer { position:absolute; left:8.3%; top:59%; width:29%; height:21%; display:flex; align-items:center; gap:2%; color:var(--edge); transform:translateX(calc(var(--pull) * 6%)) rotate(calc(var(--pull) * -2deg)); transform-origin:10% bottom; }
-  .anchor { width:20%; max-height:100%; flex:none; }
-  .drawer b { font-size:clamp(.92rem,2vw,1.65rem); }
-  .drawer small,.directive,.receipts small,.prop-slip { display:block; font:550 clamp(.75rem,1.3vw,1rem)/1.2 var(--font-code); }
-  .drawer small { margin-top:.25em; }
-  .flap { position:absolute; left:46%; top:10%; width:48%; height:77%; color:#fff2ce; transform-origin:3% 50%; transform:perspective(850px) rotateY(calc(-24deg * (1 - var(--cut)) + 9deg * var(--cut) - 7deg * var(--pull))) translateY(calc(-2% * var(--cut))); }
-  .console,.formatter { position:absolute; left:14%; }
-  .console { top:33%; }
-  .formatter { top:65%; font:570 clamp(.84rem,2.2vw,1.8rem)/1.05 var(--font-display); letter-spacing:-.045em; }
-  .directive { position:absolute; left:calc(53% - 43% * var(--move)); top:11.5%; display:grid; justify-items:start; color:var(--edge); transform:rotate(calc(-1deg - 3deg * var(--move))); }
-  .directive span { display:block; padding:.19em .45em; border:1px solid var(--edge); background:#ffd178; box-shadow:2px 2px 0 #192d4260; }
-  .directive i { width:.6em; height:.52em; background:var(--edge); clip-path:polygon(0 0,100% 0,50% 100%); margin-left:.75em; }
-  .rupture { stroke-dasharray:1; stroke-dashoffset:calc(1 - var(--tear)); }
-  .break-mark { position:absolute; top:57%; left:36.4%; width:1.15em; height:1.15em; display:grid; place-items:center; color:#fff0cf; background:#9e2b23; border:2px solid #fff0cf; border-radius:50%; font:700 clamp(1rem,2.2vw,1.65rem)/1 var(--font-display); opacity:var(--blocked); transform:rotate(calc((1 - var(--blocked)) * -15deg)); }
-  .receipts { display:grid; gap:.65rem; margin:.5rem 3% 0; }
-  .audit { visibility:hidden; font:.9rem/1.2 var(--font-code); color:var(--ink-2); }
-  :global(.decision-scene:not(.playing)) :is(.delivery,.audit) { display:none; }
-  :global(.playing) .audit.current { visibility:visible; }
-  .delivery { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.45fr); align-items:start; gap:6%; }
-  .receipts small { color:var(--ink-2); }
-  .conveyor { display:flex; align-items:center; margin-top:.25rem; }
-  .conveyor::before,.conveyor::after { content:''; min-width:0; border-top:1px dashed var(--ink-3); }
-  .conveyor::before { flex:var(--carry); } .conveyor::after { flex:calc(1 - var(--carry)); }
-  .conveyor .prop-slip { display:block; color:var(--live); background:var(--sheet); border-block:1px solid var(--live); border-inline:3px dotted var(--live); border-radius:0; padding:.28rem .4rem; }
-  .proof { border-left:2px solid var(--live); padding-left:.6rem; }
-  .proof b { display:block; color:var(--live); font:640 clamp(1.15rem,2.4vw,1.8rem)/1.1 var(--font-display); opacity:var(--proof); }
-  .rejection { display:flex; align-items:baseline; flex-wrap:wrap; gap:.2rem .6rem; padding-left:.65rem; border-left:3px solid var(--bad); }
-  .rejection small { width:100%; } .rejection b { color:var(--bad); font:660 clamp(1.1rem,2vw,1.55rem)/1.1 var(--font-display); }
-  .rejection span { color:var(--ink-2); font-size:.94rem; } .rejection code { white-space:nowrap; }
-  :global(.decision-scene.playing) .type-case {
-    --cut:clamp(0,calc((var(--progress) - .14) * 4.7),1);
-    --carry:clamp(0,calc((var(--progress) - .4) * 8),1);
-    --proof:clamp(0,calc((var(--progress) - .525) * 25),1);
-    --move:clamp(0,calc((var(--progress) - .6) * 8),1);
-    --pull:clamp(0,calc((var(--progress) - .7) * 8),1);
-    --tear:clamp(0,calc((var(--progress) - .72) * 9),1);
-    --blocked:clamp(0,calc((var(--progress) - .81) * 38),1);
+  .type-case {
+    --stock:light-dark(#f4dfb4,#dfcda9); --edge:#192d42;
+    --shift:1; --entry:1; --lift:1; --pull:1; --blocked:1; --carry:1;
+    --reference-height:clamp(1.65rem,4vw,2.15rem);
   }
-  :global(.decision-scene.playing) .receipts > div { grid-area:1/1; }
-  :global(.decision-scene.playing) .rejection { visibility:hidden; }
-  :global(.decision-scene.playing) .rejection.current { visibility:visible; }
-  :global(.decision-scene.playing) .rejection :is(b,span) { opacity:var(--blocked); }
-  :global(.decision-scene.playing) .type-case:has(.rejection.current) .delivery { visibility:hidden; }
-  :global(.playing) .type-case:has(.audit.current) .delivery { visibility:hidden; }
-  :global(.decision-scene.playing) .prop-slip { opacity:clamp(0,calc((var(--progress) - .38) * 40),1); }
+  .headings { display:grid; grid-template-columns:1fr 1fr; margin-bottom:.2rem; color:var(--ink-2); font:560 clamp(.83rem,1.5vw,1.05rem)/1.2 var(--font-code); }
+  .headings b { padding-left:9%; font-weight:inherit; }
+  .cut { position:relative; isolation:isolate; height:clamp(16.8rem,29vw,19rem); color:var(--edge); }
+  .carrier,.flap svg { position:absolute; width:100%; height:100%; inset:0; overflow:visible; }
+  .module { position:absolute; padding:.25em .4em; border:1px solid var(--edge); box-shadow:2px 2px 0 #192d4260; background:#fff0d1; font:650 clamp(.85rem,1.8vw,1.45rem)/1.1 var(--font-display); }
+  .reference { top:16%; left:6%; height:var(--reference-height); display:grid; align-content:center; }
+  .import-key { position:absolute; right:6%; top:16%; font:550 clamp(.75rem,1.3vw,.95rem)/1 var(--font-code); }
+  .quota-import,.console-import { position:absolute; border:solid currentColor; border-width:0 0 2px 2px; }
+  .quota-import { left:15%; top:calc(16% + var(--reference-height)); width:calc(6% + 5% * var(--pull)); bottom:59%; }
+  .quota-import::after,.console-import::after { content:''; position:absolute; width:.45rem; height:.45rem; border:solid currentColor; border-width:2px 2px 0 0; }
+  .quota-import::after { right:0; bottom:-.28rem; transform:rotate(45deg); }
+  .console-import { left:9%; top:calc(16% + var(--reference-height)); width:calc(7% + 48% * var(--shift)); bottom:44%; }
+  .console-import::after { right:-.1rem; bottom:-.29rem; transform:rotate(135deg); }
+  .drawer { display:grid; align-content:center; left:calc(21% + 5% * var(--pull)); width:24%; top:35%; height:13%; }
+  .credential { position:absolute; left:24%; top:50%; font:560 clamp(.75rem,1.3vw,1rem)/1.2 var(--font-code); }
+  .credential::before { content:''; position:absolute; left:.35em; height:.45em; bottom:100%; border-left:1px dashed currentColor; }
+  .lock { position:absolute; left:50%; top:34%; display:grid; justify-items:center; translate:-50% 0; }
+  .lock svg { width:clamp(1rem,2.65vw,1.85rem); }
+  .lock small { position:absolute; left:calc(50% + .3rem); top:100%; background:#f4dfb4; padding:.1rem .25rem; font:560 clamp(.75rem,1.2vw,.85rem)/1.1 var(--font-code); white-space:nowrap; }
+  .break-mark { position:absolute; z-index:2; top:29%; left:50%; min-width:1.25em; text-align:center; translate:-50% 0; color:#fff0cf; background:#9e2b23; border:2px solid #fff0cf; border-radius:50%; font:700 clamp(.95rem,2.2vw,1.35rem)/1 var(--font-display); opacity:var(--blocked); }
+  .flap { position:absolute; left:calc(5% + 48% * var(--shift)); top:57%; width:42%; height:34%; color:#fff2ce; }
+  .client-modules { position:absolute; inset:12% 6% 11% 13%; display:grid; align-content:center; }
+  .client-modules b { font:650 clamp(.85rem,1.9vw,1.65rem)/1.02 var(--font-display); letter-spacing:-.035em; }
+  .formatter-import { font:650 clamp(.9rem,1.4vw,1.23rem)/1.1 var(--font-code); }
+  .directive { position:absolute; left:calc(19% + 48% * var(--shift) - 61% * var(--lift)); top:calc(60% - 52% * var(--lift)); color:var(--edge); padding:.18em .38em; background:#ffd178; border:1px solid var(--edge); box-shadow:2px 2px 0 #192d4260; transform:rotate(-3deg); opacity:var(--entry); font:550 clamp(.75rem,1.3vw,1rem)/1.1 var(--font-code); white-space:nowrap; }
+  .receipts { display:grid; gap:.5rem; margin:.35rem 3% 0; color:var(--ink-2); }
+  .receipts small,.audit,.prop-slip { font:550 clamp(.75rem,1.3vw,.95rem)/1.2 var(--font-code); }
+  .conveyor { display:flex; align-items:center; margin-top:.2rem; background:linear-gradient(var(--ink-3),var(--ink-3)) center / 1px 100% no-repeat; }
+  .conveyor::before,.conveyor::after { content:''; min-width:0; border-top:1px dashed var(--ink-3); }
+  .conveyor::before { flex:var(--carry); }
+  .conveyor::after { flex:calc(1 - var(--carry)); }
+  .conveyor .prop-slip { color:var(--live); background:var(--sheet); border-block:1px solid var(--live); border-inline:3px dotted var(--live); border-radius:0; padding:.28rem .4rem; }
+  .audit { display:none; }
+  .rejection { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .55rem; padding-left:.6rem; border-left:3px solid var(--bad); }
+  .rejection b { color:var(--bad); font:660 clamp(1.1rem,2vw,1.55rem)/1.1 var(--font-display); }
+  .rejection span { font-size:.94rem; }
+  :global(.decision-scene.playing) .type-case {
+    --shift:clamp(0,calc((var(--progress) - .2) * 7),1);
+    --entry:clamp(0,calc((var(--progress) - .2) * 60),1);
+    --carry:clamp(0,calc((var(--progress) - .4) * 7),1);
+    --lift:clamp(0,calc((var(--progress) - .6) * 9),1);
+    --pull:clamp(0,calc((var(--progress) - .68) * 8),1);
+    --blocked:clamp(0,calc((var(--progress) - .8) * 38),1);
+  }
+  :global(.decision-scene.playing) .receipts > div { grid-area:1/1; visibility:hidden; }
+  :global(.decision-scene.playing) .receipts > .current { display:block; visibility:visible; }
+  :global(.decision-scene.playing) .receipts > .rejection.current { display:flex; }
+  :global(.decision-scene.playing) .audit { display:block; }
+
   @media (max-width:38rem) {
-    .cut { height:14rem; }
-    .drawer { left:7.2%; width:34%; gap:0; }
-    .drawer .anchor { width:19%; }
-    .reference { left:8%; }
-    .directive { left:calc(53% - 45% * var(--move)); }
-    .receipts { margin-inline:1%; }
-    .rejection { display:grid; }
+    .headings b { padding-left:4%; }
+    .directive { left:calc(14% + 48% * var(--shift) - 56% * var(--lift)); top:calc(57% - 49% * var(--lift)); }
+    .client-modules { inset-inline:12% 4%; }
   }
 </style>

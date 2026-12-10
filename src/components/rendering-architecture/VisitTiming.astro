@@ -1,0 +1,80 @@
+---
+const milestones = [
+  'First byte',
+  'First contentful paint',
+  'DOMContentLoaded',
+  'Load event end',
+];
+---
+<section class="visit-timing" aria-labelledby="visit-timing-title" data-visit-timing hidden>
+  <h3 id="visit-timing-title">Your visit to this page</h3>
+  <p>This site sends the full article in its prerendered HTML response, while a streamed page can paint a fallback first and fill it in later in the same response.</p>
+  <div class="axis" aria-hidden="true">
+    {milestones.map((_, i) => <span class="mark" hidden>{i + 1}</span>)}
+  </div>
+  <dl>
+    {milestones.map((milestone, i) => (
+      <div>
+        <dt><span aria-hidden="true">{i + 1}</span> {milestone}</dt>
+        <dd></dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<script>
+  const panel = document.querySelector<HTMLElement>('[data-visit-timing]')!;
+
+  const paintName = 'first-contentful-paint';
+
+  function showTiming(paint = performance.getEntriesByName(paintName, 'paint')[0]) {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const times = [nav?.responseStart, paint?.startTime, nav?.domContentLoadedEventStart, nav?.loadEventEnd];
+    const span = Math.max(1, ...times.map(time => time ?? 0));
+    const marks = panel.querySelectorAll<HTMLElement>('.mark');
+
+    panel.querySelectorAll('dd').forEach((value, i) => {
+      const time = times[i];
+      const reported = time !== undefined && (i === 1 || time > 0);
+      value.textContent = reported ? `${Math.round(time)} ms` : 'not reported by this browser';
+      if (!reported) return;
+      marks[i].style.left = `${time / span * 100}%`;
+      marks[i].hidden = false;
+    });
+
+    panel.hidden = false;
+
+    // Some visits finish loading before the browser has painted any content.
+    if (!paint && window.PerformanceObserver?.supportedEntryTypes.includes('paint')) {
+      const observer = new PerformanceObserver(list => {
+        const entry = list.getEntriesByName(paintName)[0];
+        if (!entry) return;
+        observer.disconnect();
+        showTiming(entry);
+      });
+      observer.observe({ type: 'paint', buffered: true });
+    }
+  }
+
+  // The navigation entry's loadEventEnd is recorded after the load listeners return.
+  const afterLoad = () => setTimeout(showTiming, 0);
+  if (document.readyState === 'complete') afterLoad();
+  else addEventListener('load', afterLoad, { once: true });
+</script>
+
+<style>
+  .visit-timing { width:min(100% - 2 * var(--gutter),var(--measure)); margin:1.25rem auto; padding:.85rem 0; border-block:1px solid var(--line); }
+  h3 { margin:0 0 .45rem; font-size:1.25rem; }
+  p { margin:0; color:var(--ink-2); }
+  .axis { position:relative; height:4.45rem; margin:.75rem 1rem 0; border-bottom:2px solid var(--ink-3); }
+  .mark { position:absolute; bottom:calc(.34rem + var(--index) * .92rem); display:grid; place-items:center; width:1.1rem; height:1.1rem; translate:-50% 0; border:1px solid var(--read); border-radius:50%; background:var(--sheet); color:var(--read); font:650 .75rem/1 var(--font-code); }
+  .mark::after { content:''; position:absolute; top:100%; left:50%; height:calc(.34rem + var(--index) * .92rem); border-left:1px solid var(--read); }
+  .mark:nth-child(1) { --index:0; }
+  .mark:nth-child(2) { --index:1; }
+  .mark:nth-child(3) { --index:2; }
+  .mark:nth-child(4) { --index:3; }
+  dl { display:grid; grid-template-columns:1fr 1fr; gap:.65rem 1rem; margin:.65rem 0 0; font-size:.9rem; }
+  dt { font-weight:650; }
+  dt span { color:var(--read); font-family:var(--font-code); }
+  dd { margin:0 0 0 1rem; color:var(--ink-2); font-variant-numeric:tabular-nums; }
+</style>

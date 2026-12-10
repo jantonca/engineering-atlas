@@ -1,229 +1,230 @@
 ---
 import '../../styles/sim.css';
 
+const week = [
+  { day: 'Fri', title: 'Publish', short: 'Publish', detail: 'The schema says 8 MB.' },
+  { day: 'Tue', title: 'Correction', short: 'Fix', detail: 'The schema now says 16 MB.' },
+  { day: 'Wed', title: 'Origin offline', short: 'Outage', detail: 'The CDN serves published files.' },
+  { day: 'Thu', title: 'JavaScript off', short: 'No JS', detail: 'The visitor’s script never runs.' },
+  { day: 'Thu', title: 'Chat preview', short: 'Preview', detail: 'An HTML-only reader fetches the URL.' },
+];
+
 const modes = [
-  { id: 'build', name: 'Prerender' },
-  { id: 'request', name: 'Request SSR' },
-  { id: 'client', name: 'Client render' },
+  { id: 'prerender', label: 'Prerender on publish' },
+  { id: 'ssr', label: 'Request SSR' },
+  { id: 'client', label: 'Client render' },
 ];
-const scripts = [
-  { id: 'ready', name: 'Ready' },
-  { id: 'delayed', name: 'Delayed' },
-  { id: 'off', name: 'Off' },
-];
-const published = 8;
-const correction = 16;
 ---
-<section class="delivery-game" aria-labelledby="delivery-game-title" data-delivery-game data-published={published} data-correction={correction}>
+<section class="week sx" aria-labelledby="week-title" data-delivery-game>
   <header>
-    <h3 id="delivery-game-title">Which upload limit reaches the reader?</h3>
-    <p>The published reference says {published} MB. Change the delivery conditions, then inspect the response and the browser page from the same cold visit.</p>
+    <h3 id="week-title">Run the week</h3>
+    <p>Where does the endpoint first appear? The origin also hosts the schema API. It recovers by Thursday.</p>
   </header>
-  <form hidden>
-    <fieldset>
-      <legend>Rendering mode</legend>
-      <div class="choices">{modes.map((mode, i) =>
-        <label><input type="radio" name="delivery-mode" value={mode.id} checked={i === 0}/>{mode.name}</label>
-      )}</div>
+  <noscript>
+    <p>Prerender serves the published 8 MB reference throughout the week. Request SSR serves the current limit except during the outage. Client rendering shows the endpoint only while the script runs and the schema API is up.</p>
+  </noscript>
+  <div class="week-body" data-game-ui hidden>
+    <fieldset class="sx-ctl">
+      <legend class="sx-label">Rendering mode</legend>
+      <div class="sx-choices">
+        {modes.map(({id, label}) => (
+          <label class="sx-choice">
+            <input type="radio" name="week-rendering" value={id} autocomplete="off" />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
     </fieldset>
-    <div class="conditions">
-      <label>JavaScript <select name="delivery-script">{scripts.map(script => <option value={script.id}>{script.name}</option>)}</select></label>
-      <label class="correction"><input type="checkbox" name="delivery-correction"/> Correct the schema to {correction} MB after the build</label>
+    <div class="sx-bar">
+      <button type="button" class="sx-btn" data-run disabled>Run the week</button>
+      <button type="button" class="pill-button" data-try hidden>Try another mode</button>
+      <button type="button" class="pill-button" data-rebuild aria-pressed="false" hidden>Rebuild on Tuesday</button>
     </div>
-    <button class="pill-button" type="submit" data-delivery-submit>Request page</button>
-  </form>
-  <div class="proof">
-    <div class="envelope">
-      <span>First HTML</span>
-      <svg viewBox="0 0 165 101" aria-hidden="true">
-        <path d="m17 54 71-31 67 23-72 40Z" class="blue-fill"/>
-        <path d="m17 50 72-33 66 22-72 41Z" class="stock-fill outline"/>
-        <path d="m17 44 73-33 65 21-72 42Z" class="stock-fill outline"/>
-        <path d="m24 43 66-30 56 19-65 35Z" class="blue-fill"/>
-        <g class="sheet-lines">
-          <path d="m54 44 45-20m-34 23 34-15m-28 20 39-18" fill="none" stroke="var(--stock)" stroke-width="3"/>
-        </g>
-        <path d="m17 50 66 30 72-41m-72 41v7" fill="none" class="outline"/>
-      </svg>
-      <code data-html>POST /uploads · {published} MB</code>
+    <ol class="calendar" role="list">
+      {week.map(({day, title, detail}, i) => (
+        <li>
+          <span class="day">{day}</span>
+          <strong>{title}</strong>
+          <p>{detail}{i === 1 && <> <span data-publish-note>Nobody rebuilds.</span></>}</p>
+          <div class="receipt" data-result></div>
+        </li>
+      ))}
+    </ol>
+    <p data-cost hidden></p>
+    <div class="comparison" data-comparison hidden>
+      <table>
+        <caption>Weeks you’ve run</caption>
+        <thead><tr><th scope="col">Mode</th>{week.map(({day, title, short}) => <th scope="col" aria-label={`${day} · ${title}`}>{day}<small class="full-name">{title}</small><small class="short-name">{short}</small></th>)}</tr></thead>
+        <tbody></tbody>
+      </table>
     </div>
-    <div class="browser-sheet">
-      <div class="folio"><span>Browser page</span><b>/docs/uploads</b></div>
-      <div class="page">
-        <div class="public-ink">
-          <strong class="endpoint" data-endpoint>POST /uploads</strong>
-          <p data-page-limit>Upload limit · {published} MB</p>
-        </div>
-        <svg class="upload-mark" viewBox="0 0 98 88" aria-hidden="true">
-          <path fill="var(--red)" d="M9 52 39 7 74 19 85 70 49 84Z"/>
-          <path d="m11 49 29-45 31 12 13 48-36 16Z" fill="var(--blue)" class="outline"/>
-          <path d="m25 47 15-26 26 10m-26-10 14 39" class="upload-arrow"/>
-          <path d="m22 60 26 11 27-13" fill="none" stroke="var(--stock)" stroke-width="2"/>
-        </svg>
-      </div>
-      <div class="private">
-        <svg viewBox="0 0 22 25" aria-hidden="true"><path d="M5 10V7a6 6 0 0 1 12 0v3M2 10h18v13H2ZM11 14v5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        <span>Private console</span><b data-console>Unavailable with JavaScript off</b>
-      </div>
-    </div>
+    <p class="visually-hidden" role="status" data-week-status></p>
   </div>
-  <p class="explanation" data-report role="status" aria-live="polite">With JavaScript off, the build’s HTML still supplies the public reference. The console stays offline and sends no quota request.</p>
-  <noscript><p>After a correction to {correction} MB, uncached SSR would send the corrected limit in HTML. The client-rendered version would stay on its loading shell with JavaScript off.</p></noscript>
-  <details>
-    <summary>Visit assumptions</summary>
-    <p>The CDN has the last published build. Request SSR reads the current schema on every visit. The client-rendered shell asks for current data after its script runs. The signed-in reader has permission to use the console, which fetches private quota separately.</p>
-  </details>
 </section>
 
 <script>
-  for (const game of document.querySelectorAll<HTMLElement>('[data-delivery-game]')) {
-    const form = game.querySelector('form')!;
-    const script = form.querySelector('select')!;
-    const corrected = form.querySelector<HTMLInputElement>('[name="delivery-correction"]')!;
-    const submit = form.querySelector<HTMLButtonElement>('[data-delivery-submit]')!;
-    const html = game.querySelector('[data-html]')!;
-    const endpoint = game.querySelector('[data-endpoint]')!;
-    const pageLimit = game.querySelector('[data-page-limit]')!;
-    const consoleState = game.querySelector('[data-console]')!;
-    const report = game.querySelector('[data-report]')!;
-    const published = Number(game.dataset.published);
-    const correction = Number(game.dataset.correction);
-    const proof = game.querySelector<HTMLElement>('.proof')!;
-    const envelope = proof.querySelector<HTMLElement>('.envelope')!;
-    const browser = proof.querySelector<HTMLElement>('.browser-sheet')!;
-    const publicInk = proof.querySelector<HTMLElement>('.public-ink')!;
-    const insert = proof.querySelector<HTMLElement>('.private')!;
-    let waitingForScript = false;
-    let animations: Animation[] = [];
+  import { el, follow, play } from '../../scripts/sim';
 
-    function assemble(release: boolean, client: boolean, running: boolean) {
-      for (const animation of animations) animation.cancel();
-      animations = [];
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const outcomes = {
+    build8: { title: '✓ Published · 8 MB', detail: 'POST /uploads in HTML', short: '✓ 8 MB', tone: 'good' },
+    build16: { title: '✓ Published · 16 MB', detail: 'POST /uploads in HTML', short: '✓ 16 MB', tone: 'good' },
+    stale: { title: '⚠ Stale · 8 MB', detail: 'POST /uploads in HTML', short: '⚠ Stale 8 MB', tone: 'warn' },
+    ssr8: { title: '✓ Current · 8 MB', detail: 'POST /uploads in HTML', short: '✓ 8 MB', tone: 'good' },
+    ssr16: { title: '✓ Current · 16 MB', detail: 'POST /uploads in HTML', short: '✓ 16 MB', tone: 'good' },
+    offline: { title: '✕ No endpoint', detail: 'Origin offline. No page delivered.', short: '✕ Offline', tone: 'bad' },
+    client8: { title: '✓ Current · 8 MB', detail: 'POST /uploads after JavaScript', short: '✓ 8 MB', tone: 'good' },
+    client16: { title: '✓ Current · 16 MB', detail: 'POST /uploads after JavaScript', short: '✓ 16 MB', tone: 'good' },
+    apiDown: { title: '✕ Shell only', detail: 'Schema API offline', short: '✕ Shell', tone: 'bad' },
+    noScript: { title: '✕ Shell only', detail: 'JavaScript is off', short: '✕ Shell', tone: 'bad' },
+    preview: { title: '✕ Shell only', detail: 'The preview reads HTML only', short: '✕ Shell', tone: 'bad' },
+  };
 
-      function place(part: HTMLElement, frames: Keyframe[], delay: number, duration: number) {
-        animations.push(part.animate(frames, { delay, duration, fill: 'backwards', easing: 'cubic-bezier(.18,.68,.23,1)' }));
-      }
-      if (!release) {
-        place(envelope, [{ transform: 'translate(-12%, -8%) rotate(-5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 0, 360);
-        place(browser, [{ transform: 'translateY(12%) rotate(2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], 120, 380);
-      }
-      if (client && running) {
-        place(publicInk, [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }], release ? 0 : 420, 380);
-      }
-      if (running) {
-        place(insert, [{ transform: 'translate(0,55%) rotate(2deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], release ? 100 : 540, 350);
-      }
-    }
+  const runs = {
+    prerender: {
+      results: ['build8', 'stale', 'stale', 'stale', 'stale'],
+      cost: 'Prerender keeps the reference available, but correcting the limit costs a rebuild and publish.',
+    },
+    rebuilt: {
+      results: ['build8', 'build16', 'build16', 'build16', 'build16'],
+      cost: 'Keeping prerender current costs an extra Tuesday build and publish.',
+    },
+    ssr: {
+      results: ['ssr8', 'ssr16', 'offline', 'ssr16', 'ssr16'],
+      cost: 'Request SSR reads the current schema, so each visit depends on a working origin.',
+    },
+    client: {
+      results: ['client8', 'client16', 'apiDown', 'noScript', 'preview'],
+      cost: 'Client rendering makes the endpoint wait for JavaScript and a successful schema request.',
+    },
+  } satisfies Record<string, { results: (keyof typeof outcomes)[]; cost: string }>;
 
-    function request(release: boolean, animate = true) {
-      const mode = form.querySelector<HTMLInputElement>('[name="delivery-mode"]:checked')!.value;
-      const current = corrected.checked ? correction : published;
-      const limit = mode === 'build' ? published : current;
-      const running = script.value === 'ready' || release;
-      const shell = mode === 'client';
-      const readable = !shell || running;
-      waitingForScript = script.value === 'delayed' && !release;
+  const root = document.querySelector<HTMLElement>('[data-delivery-game]')!;
+  const ui = root.querySelector<HTMLElement>('[data-game-ui]')!;
+  const choices = root.querySelector('fieldset')!;
+  const radios = [...choices.querySelectorAll('input')];
+  const run = root.querySelector<HTMLButtonElement>('[data-run]')!;
+  const retry = root.querySelector<HTMLButtonElement>('[data-try]')!;
+  const rebuild = root.querySelector<HTMLButtonElement>('[data-rebuild]')!;
+  const calendar = root.querySelector<HTMLOListElement>('.calendar')!;
+  const receipts = [...root.querySelectorAll<HTMLElement>('[data-result]')];
+  const publishNote = root.querySelector<HTMLElement>('[data-publish-note]')!;
+  const cost = root.querySelector<HTMLElement>('[data-cost]')!;
+  const comparison = root.querySelector<HTMLElement>('[data-comparison]')!;
+  const history = root.querySelector('tbody')!;
+  const status = root.querySelector<HTMLElement>('[data-week-status]')!;
+  const completed = new Set<keyof typeof runs>();
+  let running = false;
 
-      proof.dataset.first = shell ? 'shell' : 'endpoint';
-      proof.dataset.page = readable ? 'endpoint' : 'shell';
-      proof.dataset.consoleState = running ? 'ready' : 'offline';
-      if (animate) assemble(release, shell, running);
-
-      html.textContent = shell ? 'Loading shell · script reference' : `POST /uploads · ${limit} MB`;
-      endpoint.textContent = readable ? 'POST /uploads' : 'Loading…';
-      pageLimit.textContent = readable ? `Upload limit · ${limit} MB` : 'The endpoint is absent.';
-      consoleState.textContent = running ? 'Ready · authorized quota loaded' : waitingForScript ? 'Waiting for JavaScript' : 'Unavailable with JavaScript off';
-      if (!readable) {
-        report.textContent = script.value === 'off'
-          ? 'The shell stays empty. JavaScript is off, so the browser sends no schema request.'
-          : 'The browser has only the shell. The schema request starts when the client script runs.';
-      } else if (mode === 'build' && corrected.checked) {
-        report.textContent = `The CDN still serves the ${published} MB sheet. Publish a new build and refresh its cached copy to deliver the correction.`;
-      } else if (mode === 'request') {
-        report.textContent = `The server read the schema for this visit. Its first response already contains the ${limit} MB limit.`;
-      } else if (shell) {
-        report.textContent = `JavaScript fetched the schema and added the ${limit} MB limit to the DOM. The first HTML remains a shell.`;
-      } else {
-        report.textContent = `The build’s ${limit} MB reference arrived in HTML. The public endpoint is already readable.`;
-      }
-      if (script.value === 'off') report.textContent += ' The console stays offline and sends no quota request.';
-      if (release) report.textContent += ' The delayed script has run. The private console is ready after its authorized quota request.';
-      submit.textContent = waitingForScript ? 'Release delayed script' : 'Request page';
-    }
-
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      request(waitingForScript);
+  function clearReceipts() {
+    receipts.forEach(receipt => {
+      receipt.replaceChildren();
+      delete receipt.dataset.tone;
     });
-    form.addEventListener('change', () => {
-      waitingForScript = false;
-      submit.textContent = 'Request page';
-      report.textContent = 'The proof shows the previous visit. Request a page to test the new conditions.';
-    });
-    request(false, false);
-    form.hidden = false;
+    cost.hidden = true;
+    status.textContent = '';
   }
+
+  radios.forEach(radio => { radio.checked = false; });
+  choices.addEventListener('change', () => {
+    run.disabled = !radios.some(radio => radio.checked);
+    clearReceipts();
+  });
+
+  retry.addEventListener('click', () => {
+    radios.forEach(radio => { radio.checked = false; });
+    run.disabled = true;
+    retry.hidden = true;
+    clearReceipts();
+    radios[0].focus();
+  });
+
+  rebuild.addEventListener('click', () => {
+    const enabled = rebuild.getAttribute('aria-pressed') !== 'true';
+    rebuild.setAttribute('aria-pressed', String(enabled));
+    publishNote.textContent = enabled ? 'The team rebuilds and publishes.' : 'Nobody rebuilds.';
+    clearReceipts();
+  });
+
+  run.addEventListener('click', () => {
+    const selected = radios.find(radio => radio.checked);
+    if (!selected || running) return;
+    const rebuilt = selected.value === 'prerender' && rebuild.getAttribute('aria-pressed') === 'true';
+    const mode = rebuilt ? 'rebuilt' : selected.value as keyof typeof runs;
+    const label = selected.labels![0].textContent!.trim() + (rebuilt ? ' + rebuild' : '');
+    const result = runs[mode];
+    clearReceipts();
+    running = true;
+    choices.disabled = retry.disabled = rebuild.disabled = true;
+    run.setAttribute('aria-disabled', 'true');
+    follow(calendar);
+
+    const interval = 600;
+    let shown = 0;
+    play(interval * receipts.length, 1, elapsed => {
+      while (shown < receipts.length && elapsed >= interval * (shown + 1)) {
+        const receipt = receipts[shown];
+        const outcome = outcomes[result.results[shown]];
+        receipt.dataset.tone = outcome.tone;
+        receipt.append(el('b', '', outcome.title), el('span', '', outcome.detail));
+        shown++;
+      }
+    }, () => {
+      if (!completed.has(mode)) {
+        const row = history.insertRow();
+        const heading = el('th', '', label);
+        heading.setAttribute('scope', 'row');
+        row.append(heading);
+        result.results.forEach(key => { row.insertCell().textContent = outcomes[key].short; });
+        completed.add(mode);
+      }
+      comparison.hidden = cost.hidden = retry.hidden = rebuild.hidden = false;
+      cost.textContent = result.cost;
+      status.textContent = `${label} complete. ${result.results.map((key, i) =>
+        `${calendar.children[i].querySelector('strong')!.textContent}: ${outcomes[key].title}.`).join(' ')} ${result.cost}`;
+      run.removeAttribute('aria-disabled');
+      choices.disabled = retry.disabled = rebuild.disabled = running = false;
+    });
+  });
+
+  ui.hidden = false;
 </script>
 
 <style>
-  .delivery-game { width: min(100% - 2 * var(--gutter), 48rem); margin: 2rem auto; padding-block: 1.35rem; border-block: 1px solid var(--line); }
-  h3 { margin: 0; font: 650 clamp(1.65rem, 3.2vw, 2.8rem)/1.06 var(--font-display); letter-spacing: -.04em; }
-  header p, details p, .explanation { color: var(--ink-2); line-height: 1.5; }
-  header p { margin-top: .7rem; }
-  form { margin: 1.2rem 0; }
-  fieldset { border: 0; padding: 0; margin: 0; }
-  legend, .conditions, .envelope > span, .folio, .private { font: 550 .84rem/1.35 var(--font-code); }
-  legend, .envelope > span, .folio span, .private span { color: var(--ink-2); }
-  .choices, .conditions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .75rem; }
-  .choices { margin-top: .45rem; }
-  .choices label, .correction { display: flex; align-items: center; gap: .35rem; min-height: 2.75rem; }
-  .choices label { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: .3rem; }
-  input { accent-color: var(--read); }
-  .choices label:has(input:checked) { border-color: var(--read); color: var(--read); }
-  .conditions { margin-block: .7rem; }
-  select { min-height: 2.75rem; margin-left: .35rem; padding-inline: .45rem; font: inherit; color: var(--ink); background: var(--sheet); border: 1px solid var(--ink-3); }
-  .proof {
-    --navy: #172739; --stock: #fff0d0; --blue: #2a55c2; --red: #ed7859;
-    display: grid; grid-template-columns: minmax(8rem, .75fr) minmax(0, 2.1fr); align-items: center;
-    gap: clamp(.7rem, 2.3vw, 1.55rem); position: relative; isolation: isolate; overflow: hidden;
-    padding: clamp(1rem, 3.5vw, 2.4rem) clamp(.8rem, 3.2vw, 2rem); margin-top: 1.4rem;
-    color: var(--navy); background-color: var(--navy);
-    background-image: radial-gradient(#657286 1px, transparent 1.1px);
-    background-size: 6px 6px; border: 1px solid var(--navy);
+  .week { width:min(100% - 2 * var(--gutter),64rem); margin:1.5rem auto 2rem; gap:.75rem; }
+  .week h3 { margin:0 0 .35rem; font-size:clamp(1.375rem,2.5vw,2rem); }
+  .week p { margin:0; color:var(--ink-2); }
+  .week-body:not([hidden]) { display:grid; gap:.85rem; }
+  .sx-choices { display:flex; flex-wrap:wrap; gap:.35rem 1.25rem; margin-top:.25rem; }
+  .sx-choice { padding:.5rem 0; font-weight:650; }
+  .sx-btn:is(:disabled,[aria-disabled='true']), .pill-button:disabled { opacity:.55; cursor:default; }
+  [data-rebuild][aria-pressed="true"] { background:var(--read); }
+  .calendar { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:0; padding:0; list-style:none; border:1px solid #263a4d; box-shadow:3px 3px 0 var(--ink-3); }
+  .calendar li { padding:.55rem .65rem; min-width:0; min-height:9.2rem; border-top:4px solid #284fa1; background:light-dark(#fff7e4,#dfcda9); color:#192d42; }
+  .calendar li + li { border-left:1px dashed #77694e; }
+  .calendar .day { display:block; font:650 .875rem/1.2 var(--font-code); }
+  .calendar strong { display:block; margin:.2rem 0; }
+  .calendar p, .receipt { color:inherit; font-size:.9rem; line-height:1.3; }
+  .receipt { margin-top:.4rem; border-top:1px solid #77694e; padding-top:.35rem; }
+  .receipt:empty { visibility:hidden; }
+  .receipt :global(span) { display:block; }
+  .receipt[data-tone='good'] :global(b) { color:#18522f; }
+  .receipt[data-tone='warn'] :global(b) { color:#743d0b; }
+  .receipt[data-tone='bad'] :global(b) { color:#8c2724; }
+  .comparison table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:.875rem; }
+  caption { text-align:left; font-weight:650; }
+  th, .comparison :global(td), .comparison :global(tbody th) { padding:.3rem; text-align:left; vertical-align:top; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  th:first-child, .comparison :global(tbody th) { width:25%; }
+  th small { display:block; font-size:inherit; font-weight:400; }
+  th .short-name { display:none; }
+  @media (max-width:40rem) {
+    .calendar { grid-template-columns:1fr; }
+    .calendar li { display:grid; grid-template-columns:2.3rem minmax(0,1fr) minmax(0,1.15fr); align-content:start; gap:.2rem .25rem; min-height:5.1rem; border-top:0; border-left:4px solid #284fa1; }
+    .calendar li + li { border-left:4px solid #284fa1; border-top:1px dashed #77694e; }
+    .calendar strong { margin:0; }
+    .calendar p { grid-column:2; }
+    .receipt { grid-area:1/3/span 2; margin:0; padding:0 0 0 .35rem; border:0; border-left:1px solid #77694e; }
+    .comparison table { font-size:.78rem; }
+    th .short-name { display:block; }
+    th .full-name { display:none; }
   }
-  .proof::before { content: ''; position: absolute; z-index: -1; inset: 0 0 0 53%; background: var(--blue); clip-path: polygon(25% 0,100% 0,100% 100%,0 100%); }
-  .envelope { display: grid; justify-items: start; align-content: center; gap: .35rem; min-width: 0; padding: .65rem clamp(.6rem, 1.5vw, 1.1rem); border-block: 3px double var(--navy); background: #f3b395; box-shadow: 4px 4px 0 var(--navy); }
-  .envelope > span, .folio, .private { color: var(--navy); }
-  .envelope > span { font: 650 clamp(.82rem, 1.45vw, 1rem)/1.15 var(--font-code); }
-  .envelope svg { display: block; width: 100%; max-width: 9.8rem; }
-  .blue-fill { fill: var(--blue); } .stock-fill { fill: var(--stock); } .outline { stroke: var(--navy); stroke-width: 1.8; stroke-linejoin: round; }
-  .envelope code { min-width: 0; padding: .35rem 0 .1rem; color: var(--navy); background: transparent; border-top: 1px dashed var(--navy); font: 650 clamp(.8rem,1.5vw,1rem)/1.35 var(--font-code); white-space: normal; }
-  .browser-sheet { min-width: 0; isolation: isolate; background: var(--stock); border: 1px solid var(--navy); box-shadow: 3px 3px 0 #e1cda8, 4px 4px 0 var(--navy), 6px 6px 0 #e1cda8, 7px 7px 0 var(--navy); }
-  .folio { display: flex; flex-wrap: wrap; gap: .3rem .7rem; justify-content: space-between; margin-inline: clamp(.7rem, 2vw, 1.5rem); padding-block: .65rem .5rem; border-bottom: 2px solid var(--navy); }
-  .folio span { color: var(--navy); } .folio b { color: #2148aa; }
-  .page { display: grid; grid-template-columns: minmax(0,1fr) minmax(2.25rem, 16%); align-items: center; gap: .4rem; padding: clamp(.85rem,2.3vw,1.65rem) clamp(.7rem,2vw,1.5rem); }
-  .public-ink { min-width: 0; }
-  .endpoint { display: block; font: 740 clamp(1.45rem, 3.5vw, 2.5rem)/1.05 var(--font-display); letter-spacing: -.045em; overflow-wrap: anywhere; }
-  .page p { margin: .5rem 0 0; color: var(--navy); font: 560 clamp(.81rem, 1.4vw, 1rem)/1.3 var(--font-code); }
-  .upload-mark { width: 100%; }
-  .upload-arrow { fill: none; stroke: var(--stock); stroke-width: 6; stroke-linejoin: round; }
-  .proof[data-first="shell"] .sheet-lines, .proof[data-page="shell"] .upload-mark { opacity: .15; }
-  .private { display: grid; grid-template-columns: 1.05rem 1fr; align-items: center; gap: .15rem .6rem; padding: .55rem .8rem; border-top: 1px dashed var(--navy); background: #e8d8ba; }
-  .private svg { width: 1.05rem; grid-row: span 2; }
-  .private span { color: var(--navy); }
-  .private b { font-weight: 650; }
-  .proof[data-console-state="ready"] .private { background: #f3a58b; }
-  @media (max-width: 34rem) {
-    .proof { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-    .envelope { grid-template-columns: 3rem minmax(0, 1fr); align-items: center; gap: .1rem .5rem; padding: .45rem .65rem; }
-    .envelope svg { grid-column: 1; grid-row: 1 / 3; }
-    .envelope > span, .envelope code { grid-column: 2; }
-    .envelope code { border: 0; padding: 0; }
-    .folio { font-size: .76rem; }
-  }
-  .explanation { margin-top: .75rem; }
-  details { margin-top: .65rem; }
-  summary { width: fit-content; min-height: 2.75rem; padding-block: .55rem; cursor: pointer; color: var(--ink-2); }
-  details p { margin-top: .45rem; }
 </style>

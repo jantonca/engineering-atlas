@@ -3,6 +3,7 @@ layout: ../layouts/Lesson.astro
 title: Rendering and app architecture
 description: Follow an API reference from the first HTML to a working console. Choose rendering, cache, component and release boundaries under real delivery constraints.
 number: '04'
+socialTitle: Rendering and app architecture · Engineering Atlas
 nav:
   - { id: first-response, n: '1', label: First HTML }
   - { id: streaming, n: '2', label: Streaming }
@@ -17,8 +18,10 @@ import Hero from '../components/rendering-architecture/Hero.astro';
 import DeliveryScene from '../components/rendering-architecture/DeliveryScene.astro';
 import DeliveryGame from '../components/rendering-architecture/DeliveryGame.astro';
 import StreamScene from '../components/rendering-architecture/StreamScene.astro';
+import VisitTiming from '../components/rendering-architecture/VisitTiming.astro';
 import BoundaryScene from '../components/rendering-architecture/BoundaryScene.astro';
 import PreviewScene from '../components/rendering-architecture/PreviewScene.astro';
+import PreviewProof from '../components/rendering-architecture/PreviewProof.astro';
 import ReleaseScene from '../components/rendering-architecture/ReleaseScene.astro';
 import RefSection from '../components/lesson/RefSection.astro';
 import Tools from '../components/lesson/Tools.astro';
@@ -52,9 +55,7 @@ import Say from '../components/lesson/Say.astro';
 
 <DeliveryGame />
 
-Start with what the reader must see on a cold visit. A published reference suits static HTML if the team can rebuild or invalidate it when the schema changes. Request-time rendering can use fresh data but puts server work on the response path. A client-rendered console can fetch its own data after the public document arrives.
-
-**Check it.** Disable JavaScript and open the URL in a new tab. Search the actual response for the endpoint and upload limit. Repeat after changing the schema. An edge server can reduce travel to the reader, but a distant database lookup still costs a round trip. [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
+**Check it.** Disable JavaScript, reload and search the response for the endpoint and limit. Repeat after changing the schema. An edge render can reduce travel to the reader, but a distant database lookup still costs a round trip. [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
 
 <Say>“I’d ask how long a published limit is allowed to be stale, then test the publication path against that promise.”</Say>
 
@@ -66,6 +67,8 @@ Start with what the reader must see on a cold visit. A published reference suits
 ]} />
 
 <StreamScene />
+
+<VisitTiming />
 
 A response that will contain account data needs its private cache policy from the start. This example uses `Cache-Control: private, no-store`. A shared static document with a separately authorised account request is another design. In either design, authenticate and authorise the quota read before disclosing it.
 
@@ -86,7 +89,9 @@ In React’s streaming implementation, a small inline script replaces the placeh
 
 A Server Component runs in the server environment, at build or request time. React sends its rendered result and references to any Client Components. A framework can also generate initial HTML from that tree. A client directive marks a module entry and its imports. It does not make every component visually nested below it client code. A server parent can pass already-rendered children into a client wrapper.
 
-**Check it.** Inspect the production client chunks and the props sent to the browser. Next.js enforces an explicit <code>server-only</code> import. Without enforcement, a misplaced helper may ship to the browser. Even with it, a secret can still leak through props. A server-side mutation also needs its own session, permission and input checks at invocation. [React client boundaries](https://react.dev/reference/rsc/use-client)
+**Check it.** Inspect the production client chunks and the props sent to the browser. Next.js enforces an explicit <code>server-only</code> import. Without enforcement, a misplaced helper may ship to the browser. Even with it, a secret can still leak through props. [React client boundaries](https://react.dev/reference/rsc/use-client)
+
+A framework that supports Server Components can expose a browser-accessible endpoint even if you write no Server Functions. React fixed a critical remote code execution flaw in December 2025, then patched denial-of-service and source exposure flaws, so keep React and your framework on patched releases. Treat Server Function arguments as untrusted input and check the caller’s permission on every call. [React’s December advisory](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components) · [Follow-up fixes](https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components) · [Server Function security](https://react.dev/reference/rsc/use-server#security)
 
 <Say>“I’d trace the imports to see what ships, then inspect the response to see what the user can read. Those are separate checks.”</Say>
 
@@ -98,6 +103,8 @@ A Server Component runs in the server environment, at build or request time. Rea
 ]} />
 
 <PreviewScene />
+
+<PreviewProof />
 
 Give each public endpoint a distinct URL, a descriptive title and crawlable links. Put the social title and an accessible absolute image URL in the original head for HTML-only readers. A search engine that renders JavaScript can see more, sometimes later. A sitemap helps discovery. Structured data must describe visible content and meet the rules for the rich result you want.
 
@@ -116,7 +123,7 @@ Give each public endpoint a distinct URL, a descriptive title and crawlable link
 
 A micro-frontend gives a team a part of the user interface it can release independently. Start with modules in one application. A shared package gives two teams a build-time contract. Split at a route when separate deployment matters and a URL is a sufficient interface. A runtime remote is worth its extra failure modes when the console genuinely needs an independent release *inside* the docs page.
 
-**Check it.** Open the oldest supported host, release the new console and try its first interaction. Repeat with the remote blocked. Keep the endpoint and example readable, show a local fallback and name the team that can roll back the console. Host v12 must already know how to validate or negotiate this contract. Module Federation does not validate application props. Check shared runtime versions too. [Module Federation](https://webpack.js.org/concepts/module-federation/)
+**Check it.** Open the oldest supported host, release the new console and try its first interaction. Repeat with the remote blocked. Keep the endpoint and example readable, show a local fallback and name the team that can roll back the console. Module Federation loads modules and shares dependencies. The team still needs to check that host v12 passes the input the remote expects and that their shared runtime versions work together. [Module Federation](https://webpack.js.org/concepts/module-federation/)
 
 <Say>“I’d ask for a change the console team can ship alone and a failure the host can survive before paying for a second deployment.”</Say>
 
@@ -156,19 +163,19 @@ A micro-frontend gives a team a part of the user interface it can release indepe
 
 </RefSection>
 
-<RefSection id="tools" kicker="Checked 9 December 2026" title="Current tools">
+<RefSection id="tools" kicker="Checked 10 December 2026" title="Current tools">
 
-**Use** refers to the listed capability. For example, the State of JS survey tracks Next.js usage among respondents but does not isolate its App Router. **Unknown** means comparable data for that capability was unavailable. **Maturity** describes the listed capability. [State of JS meta-framework survey](https://2025.stateofjs.com/en-US/libraries/meta-frameworks/)
+**Use** is a judgement about adoption. Survey figures describe the people who answered each question. Product figures and release dates are indirect evidence for individual features. **Maturity** describes the listed capability. [State of JS meta-frameworks](https://2025.stateofjs.com/en-US/libraries/meta-frameworks/) · [State of React features](https://2025.stateofreact.com/en-US/features/)
 
 <Tools items={[
-  {name:'React 19 Server Components', href:'https://react.dev/reference/rsc/server-components', use:'Unknown', maturity:'Stable', role:'Keep server-side data access and heavy formatting dependencies out of the client component graph.', instead:'A static template is enough for a published document. Framework integration APIs have a different stability guarantee.'},
-  {name:'React Actions', href:'https://react.dev/blog/2024/12/05/react-19', use:'Unknown', maturity:'Stable', role:'Coordinate pending state and results for an update. An Action can run on the client or invoke a Server Function.', instead:'A native form posting to a route already meets the requirement.'},
-  {name:'React Compiler', href:'https://react.dev/blog/2025/10/07/react-compiler-1', use:'Unknown', maturity:'Stable', role:'Apply memoization at build time to avoid unnecessary React render work.', instead:'A slow quota lookup dominates. Inspect the request and data location first.'},
-  {name:'Next.js (App Router)', href:'https://nextjs.org/docs/app/getting-started/cache-components', use:'Unknown', maturity:'Stable', role:'Compose server and client components. With Cache Components enabled, mark reusable work for caching and place request-time reads behind Suspense.', instead:'A static generator can serve public docs with a simple publish and invalidation policy.'},
-  {name:'React Router framework mode', href:'https://reactrouter.com/start/framework/rendering', use:'Unknown', maturity:'Stable', role:'Use route loaders and choose SSR, prerendering or a client-rendered application. Remix v2 projects have a documented React Router v7 upgrade path.', instead:'Use library mode when only client routing is needed.'},
-  {name:'TanStack Start', href:'https://tanstack.com/blog/tanstack-start-1-0', use:'Unknown', maturity:'Stable', role:'Build a full-stack application around typed routes, SSR and server functions. Version 1.0 reached stable in October 2026.', instead:'A content site with one optional widget may need much less client-side routing.'},
-  {name:'Astro islands', href:'https://docs.astro.build/en/concepts/islands/', use:'Unknown', maturity:'Stable', role:'Hydrate an interactive client island. A deferred server island fetches its HTML separately and requires a server-capable adapter.', instead:'Use a streaming server response if both regions must travel in one document response.'},
-  {name:'Module Federation', href:'https://webpack.js.org/concepts/module-federation/', use:'Unknown', maturity:'Stable', role:'Load a separately built module at runtime and negotiate shared dependencies.', instead:'A package or independent route is simpler when the teams can integrate at build time or via a URL.'},
+  {name:'React 19 Server Components', href:'https://react.dev/reference/rsc/server-components', use:'Growing', maturity:'Stable', role:'Keep server-side data access and heavy formatting dependencies out of the client graph. Use rose from 40% to 45% among State of React respondents who answered about Server Components.', instead:'A static template is enough for a published document. Framework integration APIs have a different stability guarantee.'},
+  {name:'React Actions', href:'https://react.dev/blog/2024/12/05/react-19', use:'Growing', maturity:'Stable', role:'Coordinate pending state and results for an update. An Action can run on the client or invoke a Server Function. In State of React, 29% of respondents to the form Actions question had used them.', instead:'A native form posting to a route already meets the requirement.'},
+  {name:'React Compiler', href:'https://react.dev/blog/2025/10/07/react-compiler-1', use:'Growing', maturity:'Stable', role:'Apply memoization at build time. The compiler reached 1.0 in October 2025. As an adoption signal, 48% of State of React respondents to the version question used React 19 most often, a product figure for React as a whole.', instead:'A slow quota lookup dominates. Inspect the request and data location first.'},
+  {name:'Next.js (App Router)', href:'https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents', use:'Standard', maturity:'Stable', role:'Compose server and client components. Cache Components lets you mark reusable work and put request-time reads behind Suspense. State of JS reports 59% use for Next.js as a whole.', instead:'A static generator can serve public docs with a simple publish and invalidation policy.'},
+  {name:'React Router framework mode', href:'https://reactrouter.com/start/framework/rendering', use:'Growing', maturity:'Stable', role:'Use route loaders and choose SSR, prerendering or client rendering. State of React reports 72% use for React Router as a whole, including its use as a routing library.', instead:'Use library mode when only client routing is needed.'},
+  {name:'TanStack Start', href:'https://tanstack.com/blog/tanstack-start-1-0', use:'New', maturity:'Stable', role:'Build a full-stack app with typed routes, SSR and server functions. TanStack Start appears as a write-in in State of JS, so the label uses its 13 October 2026 stable release.', instead:'A content site with one optional widget may need much less client-side routing.'},
+  {name:'Astro islands', href:'https://docs.astro.build/en/guides/server-islands/', use:'Growing', maturity:'Stable', role:'Hydrate a client island or defer a server island fetched through a server adapter. State of JS usage for Astro overall rose from 23% to 27%.', instead:'Use a streaming server response if both regions must travel in one document response.'},
+  {name:'Module Federation', href:'https://webpack.js.org/concepts/module-federation/', use:'Growing', maturity:'Stable', role:'Load separately built modules and share dependencies. The project lists production users and integrations across bundlers. State of JS measures webpack overall at 87%.', instead:'A package or independent route is simpler when the teams can integrate at build time or via a URL.'},
 ]} />
 </RefSection>
 
@@ -216,14 +223,17 @@ Trace first bytes at the origin and again at the browser. A proxy may buffer the
 </Drill>
 </RefSection>
 
-<RefSection id="sources" kicker="Checked 9 December 2026" title="Follow the evidence">
+<RefSection id="sources" kicker="Checked 10 December 2026" title="Follow the evidence">
 
 The uploads reference, quota and release versions are worked examples. The delivery comparison states its cache, schema and JavaScript assumptions alongside the controls.
 
 - [Rendering on the web](https://web.dev/articles/rendering-on-the-web) · [Cloudflare Worker placement](https://developers.cloudflare.com/workers/configuration/placement/)
 - [React streaming and fallbacks](https://react.dev/reference/react-dom/server/renderToPipeableStream) · [Client hydration](https://react.dev/reference/react-dom/client/hydrateRoot) · [Client module boundaries](https://react.dev/reference/rsc/use-client) · [Server-only imports](https://nextjs.org/docs/app/getting-started/server-and-client-components#preventing-environment-poisoning)
-- [Next.js Cache Components](https://nextjs.org/docs/app/getting-started/cache-components) · [Upgrade from Remix v2](https://reactrouter.com/upgrading/remix) · [Astro deferred server islands](https://docs.astro.build/en/guides/server-islands/)
+- [Next.js Cache Components](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents) · [React Router v8 upgrade](https://reactrouter.com/upgrading/v7) · [Astro deferred server islands](https://docs.astro.build/en/guides/server-islands/)
 - [Open Graph metadata](https://ogp.me/) · [JavaScript search basics](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) · [Structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) · [Building a sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
-- [Module Federation concepts](https://webpack.js.org/concepts/module-federation/)
+- [Module Federation concepts](https://webpack.js.org/concepts/module-federation/) · [Project adoption examples](https://github.com/module-federation/module-federation-examples#companies-using-module-federation) · [Integrations](https://module-federation.io/integrations/index.html)
+- [State of React version usage](https://2025.stateofreact.com/en-US/usage/#react_version) · [React Router product usage](https://2025.stateofreact.com/en-US/libraries/) · [State of JS build tools](https://2025.stateofjs.com/en-US/libraries/build-tools/)
+- [React security advisories](https://github.com/react/react/security/advisories) · [Next.js December RSC advisory](https://nextjs.org/blog/CVE-2025-66478) · [Next.js January follow-up](https://github.com/vercel/next.js/security/advisories/GHSA-h25m-26qc-wcjf)
+- [Navigation Timing](https://www.w3.org/TR/navigation-timing-2/) · [Paint Timing](https://www.w3.org/TR/paint-timing/) · [HTML parser](https://html.spec.whatwg.org/multipage/dynamic-markup-insertion.html#dom-domparser-parsefromstring) · [Fetch cache modes](https://fetch.spec.whatwg.org/#concept-request-cache-mode)
 
 </RefSection>

@@ -96,7 +96,7 @@ const captions = [
             <path d="m159 223 124-22 70 7-30-85-22-61-63-8q-32-4-52 3l-38 13Z" fill="url(#dl-dots)" color="var(--blue)" opacity=".55"/>
             <path d="M314 63q18 1 36-6l44-16-1 5-47 17-29 4Z" class="red"/>
             <path d="m318 65 52 140m-46-141 50 138" fill="none" stroke="var(--navy)" opacity=".5"/>
-            <g transform="matrix(.98,-.21,.25,.95,62,111)">
+            <g class="browser-copy" transform="matrix(.98,-.21,.25,.95,62,111)">
               <text y="0" class="mono" font-size="15">/docs/uploads</text>
               <path d="M0 9h206" class="detail"/>
               <g class="load-shell"><text y="56" class="display" font-size="32">Loading…</text></g>
@@ -116,7 +116,7 @@ const captions = [
               </g>
             </g>
             <path d="M22 250h53" stroke="var(--red)" stroke-width="5"/>
-            <text x="22" y="272" fill="var(--stock)" class="mono" font-size="18">BROWSER / CLIENT-RENDERED COPY</text>
+            <text x="22" y="272" fill="var(--stock)" class="mono browser-label" font-size="18">BROWSER / CLIENT-RENDERED COPY</text>
           </g>
         </g>
       </svg>
@@ -132,6 +132,7 @@ const captions = [
 
 <style>
   .print-floor {
+    --build-travel: 290px; --request-travel: 270px;
     --p: 1; --navy: #172739; --stock: #f6eacb; --blue: #2a55c2; --red: #ef7255;
     --cache: clamp(0, calc((var(--p) - .025) / .145), 1);
     --copy-out: clamp(0, calc((var(--p) - .28) / .17), 1);
@@ -157,9 +158,9 @@ const captions = [
   .cache-copy { opacity: clamp(0, calc(var(--copy-out) * 8), 1); }
   .build-copy {
     opacity: clamp(0, calc(var(--p) * 80), 1);
-    transform: translate(calc(-48px + 143px * var(--cache) + 290px * var(--copy-out)), calc(30px - 55px * var(--cache) + 14px * var(--copy-out)));
+    transform: translate(calc(-48px + 143px * var(--cache) + var(--build-travel) * var(--copy-out)), calc(30px - 55px * var(--cache) + 14px * var(--copy-out)));
   }
-  .request-copy { opacity: clamp(0, calc(var(--press) * 4), 1); transform: translate(calc(-45px + 270px * var(--press)), calc(23px - 35px * var(--press))); }
+  .request-copy { opacity: clamp(0, calc(var(--press) * 4), 1); transform: translate(calc(-45px + var(--request-travel) * var(--press)), calc(23px - 35px * var(--press))); }
   .build-status { opacity: clamp(0, calc((.26 - var(--p)) * 120), 1); }
   .request-status { opacity: clamp(0, calc((var(--p) - .26) * 120), 1); }
   .endpoint-ink { clip-path: inset(0 calc((1 - var(--client)) * 100%) 0 0); transform-box: fill-box; }
@@ -173,7 +174,12 @@ const captions = [
   .entry.red b { color: #a63228; } .entry.navy b { color: var(--navy); }
   .entry span { margin-top: .14rem; font: 540 clamp(.71rem, 1.06vw, .84rem)/1.25 var(--font-code); }
   @media (max-width: 45rem) {
-    .print-floor { grid-template-columns: minmax(0, 1fr); }
+    .print-floor { --build-travel: 60px; --request-travel: 205px; grid-template-columns: minmax(0, 1fr); }
+    /* The camera can crop a sheet edge during the pan. Reveal the next label once it fits. */
+    .shop :is(text,use) { opacity:clamp(0,calc((.48 - var(--pan)) * 20),1); }
+    .shop .status text, .shop > text:last-child { opacity:clamp(0,calc((.08 - var(--pan)) * 18),1); }
+    .reader .browser-label { opacity:clamp(0,calc((var(--pan) - .8) * 12),1); }
+    .reader .browser-copy { opacity:clamp(0,calc((var(--pan) - .56) * 12),1); }
     .ledger { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .2rem .45rem; padding: .48rem .6rem .65rem; border: 0; }
     .ledger-head { grid-column: 1/-1; margin: 0; font-size: .73rem; }
     .entry { padding: .35rem 0 0; align-content: start; }
