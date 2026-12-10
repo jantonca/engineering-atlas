@@ -1,0 +1,12 @@
+---
+interface Props { transform?: string; slow?: boolean }
+const { transform, slow } = Astro.props;
+---
+<g transform={transform}>
+  <path d="M0 2L12 0 19 4 27 1 35 4 44 0 56 2H71V14a6 6 0 0 0 0 12v12H0V26a6 6 0 0 0 0-12Z" fill={slow ? 'var(--stock)' : 'var(--seat-light)'} stroke={slow ? 'var(--stock-edge)' : 'var(--seat-dark)'} stroke-width="1.4"/>
+  <path d="M49 6v26" stroke="var(--stage-black)" opacity=".55" stroke-dasharray="2 3"/>
+  <path d="M11 11h28m-28 7h22m-22 7h15" stroke="var(--stage-black)" stroke-width="1.7" opacity=".55"/>
+  {slow
+    ? <path d="M60 13l5 9H55Z" fill="var(--brass-shadow)"/>
+    : <circle cx="60" cy="18" r="4.5" fill="var(--seat-dark)"/>}
+</g>
