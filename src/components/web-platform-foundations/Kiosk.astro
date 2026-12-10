@@ -1,0 +1,110 @@
+---
+import { central } from './departures';
+interface Props { modern?: boolean }
+const { modern = false } = Astro.props;
+const id = modern ? 'touch' : 'keypad';
+const departures = [central, { time: '08:57', platform: '4' }];
+const directions = 'Use the east stairs for platforms 2 and 4.';
+---
+<div class:list={['kiosk', {modern}]}>
+  <h4>{modern ? 'Modern kiosk' : 'Oldest supported kiosk'}</h4>
+  <div class="cabinet">
+    <svg class="shell" viewBox="0 0 240 266" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id={id+'-case'} x2=".46" y2="1"><stop stop-color="#697d70"/><stop offset=".16" stop-color="#495f53"/><stop offset="1" stop-color="#293d34"/></linearGradient>
+        <linearGradient id={id+'-pedestal'} x2="1" y2="0"><stop stop-color="#21372e"/><stop offset=".2" stop-color="#698073"/><stop offset=".25" stop-color="#4b6256"/><stop offset="1" stop-color="#263d32"/></linearGradient>
+      </defs>
+      <ellipse cx="123" cy="246" rx="107" ry="17" fill="#132d2355"/>
+      <path d="M82 181h68v62H82Z" fill={`url(#${id}-pedestal)`} stroke="#283c33" stroke-width="2"/>
+      <path d="M44 240l39-14h66l49 14v8H44Z" fill="#273c32" stroke="#192c24" stroke-width="2"/>
+      <path d="M44 240l39-14h66l49 14-40 8H44Z" fill="#52695c" stroke="#819386"/>
+      {modern ? <>
+        <path d="M4 18L18 5h203l14 14-3 168-14 14H4Z" fill="#182923" stroke="#4c685a" stroke-width="2"/>
+        <rect x="4" y="18" width="214" height="183" rx="12" fill={`url(#${id}-case)`} stroke="#9caea2" stroke-width="2"/>
+        <path d="M18 23h185M223 32l8-6" stroke="#c5d4c5" opacity=".7"/>
+        <path d="M84 190h58" stroke="#142821" stroke-width="4" stroke-linecap="round"/>
+      </> : <>
+        <path d="M5 21L20 5h198l17 18-3 169-13 18H5Z" fill="#22332b" stroke="#5e7768" stroke-width="2"/>
+        <path d="M5 21l15-16h198l17 18-16 15Z" fill="#81968a" stroke="#acbdb2"/>
+        <rect x="5" y="21" width="214" height="189" rx="7" fill={`url(#${id}-case)`} stroke="#9caea2" stroke-width="2"/>
+        <path d="M12 27h196" stroke="#c8d3c7" opacity=".68"/>
+        <rect x="72" y="164" width="81" height="37" rx="4" fill="#172d24" stroke="#86988a"/>
+        {[0,1,2].flatMap(row => [0,1,2,3].map(col => <rect x={79+col*18} y={169+row*10} width="13" height="6" rx="1" fill={row===2&&col===3?'#e0ba73':'#829b8a'} />))}
+        <path d="M24 173h32m-32 7h32m-32 7h32m-32 7h32" stroke="#a6b1a4" opacity=".65"/>
+        <circle cx="189" cy="185" r="5" fill="#ffcd82" stroke="#314f41" stroke-width="2"/>
+      </>}
+    </svg>
+    <div class="screen">
+      <b class="destination">{central.destination}</b>
+      <div class="search"><span>Search</span><code>GET</code></div>
+      <div class="receipt">
+        <ol class="departures" aria-label="Departure times">
+          {departures.map(train => <li><time>{train.time}</time><span>Plat. {train.platform}</span></li>)}
+        </ol>
+        <div class="directions">
+          <span class="inline-detail">{directions}</span>
+          {modern && <>
+            <button class="more" type="button" popovertarget="central-directions">Directions ↗</button>
+            <div class="popup" id="central-directions" aria-labelledby="central-directions-title" popover>
+              <b id="central-directions-title">Find your platform</b><p>{directions}</p>
+              <button type="button" popovertarget="central-directions" popovertargetaction="hide" autofocus>Close directions</button>
+            </div>
+          </>}
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="status"><span class="baseline">✓ Times and inline directions</span>{modern && <span class="enhanced">✓ Two columns · popover</span>}</p>
+</div>
+<style>
+  .kiosk { min-width:0; }
+  h4 { display:grid; place-items:center; min-height:2.2em; margin:0 .2rem .3rem; text-wrap:balance; text-align:center; font:670 clamp(.88rem,1.45vw,1.28rem)/1.1 var(--font-display); }
+  .cabinet { position:relative; height:clamp(16rem,33vh,16.5rem); }
+  .shell { position:absolute; inset:0; width:100%; height:100%; }
+  .screen { position:absolute; inset:10% 13% 38% 7%; padding:.36rem .75rem; overflow:clip; color:#f0e4c4; background:linear-gradient(150deg,#26382e,#14231e); border:1px solid #9eb2a2; border-radius:.35rem; box-shadow:inset 0 0 .55rem #0009,0 0 0 2px #182b22; line-height:1.12; }
+  .modern .screen { top:10.5%; bottom:32%; container:touch-screen / inline-size; }
+  .modern .destination { margin-bottom:.3rem; }
+  .destination { display:block; margin-bottom:.22rem; color:#f8e8be; font:680 clamp(1rem,2.2vw,1.65rem)/1.1 var(--font-display); }
+  .departures { display:grid; gap:2px; margin:0; padding:0; list-style:none; }
+  .departures li { display:flex; align-items:baseline; gap:.22rem .6rem; flex-wrap:wrap; justify-content:space-between; padding:.2rem 0; border-top:1px solid #7f9180; }
+  time,.search code { color:#ffda92; font:620 clamp(.88rem,1.75vw,1.2rem)/1 var(--font-code); }
+  li span,.directions { font-size:clamp(.72rem,1.2vw,.88rem); }
+  .directions { min-height:2.4em; margin-top:.16rem; }
+  .status { margin:-.1rem 0 0; text-align:center; color:var(--good); font:660 clamp(.75rem,1.35vw,.99rem)/1.15 var(--font-display); }
+  .search, .more, .popup { display:none; }
+  .search { justify-content:space-between; gap:.35em; flex-wrap:wrap; padding:.5rem 0; border-block:1px solid #8c9e8c; font-size:.82rem; }
+  .enhanced { display:none; }
+  .more,.popup button { min-height:2.5rem; padding:.12rem 0; color:inherit; border:0; background:none; text-decoration:underline; text-underline-offset:.18em; font:650 .86rem/1.15 var(--font-display); cursor:pointer; }
+  .more { color:#ffda92; }
+  .more:focus-visible { outline:2px solid #ffda92; outline-offset:2px; }
+  .popup { position:fixed; inset:0; width:min(21rem,calc(100% - 3rem)); height:fit-content; margin:auto; padding:1rem 1.25rem; background:var(--sheet); color:var(--ink); border:1px solid var(--ink-3); border-top:4px solid var(--write); box-shadow:0 .5rem 3rem #0006; }
+  .popup::backdrop { background:#0005; }
+  .popup b { font:680 1.4rem/1.2 var(--font-display); }
+  .popup p { margin:.55rem 0 .3rem; }
+  .popup button { color:var(--read); }
+  :global(.playing[data-step="0"]) .search { display:flex; }
+  :global(.playing:is([data-phase="0"],[data-phase="1"])) :is(.receipt,.status) { visibility:hidden; }
+  @supports selector(:popover-open) {
+    .modern .more, .popup:popover-open { display:block; }
+    .modern .inline-detail { display:none; }
+    :global(.playing:is([data-step="0"],[data-step="1"])) .modern .inline-detail { display:inline; }
+    :global(.playing:is([data-step="0"],[data-step="1"])) .modern .more { display:none; }
+  }
+  @container touch-screen (min-width:5.7rem) {
+    .departures { grid-template-columns:1fr 1fr; gap:.36rem; }
+    .departures li { display:grid; }
+    :global(.playing:is([data-step="0"],[data-step="1"])) .departures { grid-template-columns:1fr; gap:2px; }
+    :global(.playing:is([data-step="0"],[data-step="1"])) .departures li { display:flex; }
+  }
+  @supports (container-type:inline-size) and selector(:popover-open) {
+    .modern .baseline { display:none; }
+    .modern .enhanced { display:inline; }
+    :global(.playing:is([data-step="0"],[data-step="1"])) .modern .baseline { display:inline; }
+    :global(.playing:is([data-step="0"],[data-step="1"])) .modern .enhanced { display:none; }
+  }
+  @media(max-width:40rem) {
+    .screen { inset-inline:7% 12%; padding-inline:.75rem; }
+    .modern .screen { inset-inline:6% 12%; }
+    .departures li { gap:.13rem .3rem; }
+  }
+</style>

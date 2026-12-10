@@ -1,0 +1,49 @@
+---
+interface Props { prefix: string }
+const { prefix } = Astro.props;
+---
+<defs>
+  <linearGradient id={prefix+'-steel'} x2="0" y2="1">
+    <stop stop-color="#60736a"/><stop offset=".16" stop-color="#3b4d45"/><stop offset="1" stop-color="#202d29"/>
+  </linearGradient>
+  <linearGradient id={prefix+'-brass'} x2="0" y2="1">
+    <stop stop-color="#ffe0a2"/><stop offset=".46" stop-color="#dbab63"/><stop offset="1" stop-color="#ab7943"/>
+  </linearGradient>
+  <g id={prefix+'-wheel'}>
+    <circle cy="-1" r="7" fill="#151e1b" stroke="#86948a" stroke-width="1.4"/>
+    <path d="M-4 -1H4M0 -5V3" stroke="#5e7065" stroke-width="1.4"/>
+    <circle cy="-1" r="2" fill="#e1c494"/>
+  </g>
+  <g id={prefix+'-car'}>
+    <path d="M-28 -30l9-8h47l8 8v22L27 0h-55Z" fill="#1a2b25"/>
+    <path d="M-28 -30l9-8h47l8 8H27Z" fill="#748479"/>
+    <rect x="-28" y="-30" width="55" height="24" rx="3" fill={`url(#${prefix}-steel)`} stroke="#84958b"/>
+    <path d="M-25 -27h49M-25 -10h49" stroke="#c39960" stroke-width="1"/>
+    <use href={`#${prefix}-wheel`} x="-18"/><use href={`#${prefix}-wheel`} x="18"/>
+  </g>
+  <g id={prefix+'-engine'}>
+    <path d="M-64-57l10-9h38l10 9v17h62l10-5 8 11v26L65 0H-64Z" fill="#15221e"/>
+    <path d="M-64-57l10-9h38l10 9H-64M-17-40l10-10h58l15 5-10 5Z" fill="#82938a"/>
+    <path d="M-64-57h47v17h73Q66-40 66-30v24H-64Z" fill={`url(#${prefix}-steel)`} stroke="#82968b" stroke-width="1.4"/>
+    <path d="M35-41v-14h-5v-6h22v6h-5v14M-64-56h47" fill="#2c3d35" stroke="#bdb08a" stroke-width="1.3"/>
+    <path d="M-54-50h25v13h-25Z" fill="#162622" stroke="#9ab4a0"/>
+    <path d="M-51-47h17l-8 7h-9Z" fill="#8da69b" opacity=".7"/>
+    <path d="M-63-12H63" stroke="#dcb674" stroke-width="3"/>
+    <path d="M66-18l13 12H66" fill="#b88b54" stroke="#e9c089"/>
+    <circle cx="66" cy="-30" r="5" fill="#ffd084" stroke="#fff2c4"/>
+    <use href={`#${prefix}-wheel`} x="-47"/><use href={`#${prefix}-wheel`} x="-19"/><use href={`#${prefix}-wheel`} x="38"/>
+    <path d="M-47 1h28" stroke="#a3aaa0" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <g id={prefix+'-person'}>
+    <ellipse cy="1" rx="24" ry="5" fill="#0d161555"/>
+    <path d="M-10-21l-4 20h-8m26-19L9-1h9" stroke="#27362f" stroke-width="6" stroke-linecap="round" fill="none"/>
+    <path d="M-10-21q-6-3-3-21 3-12 13-11 13 1 14 14l2 18q-12 5-26 0Z" fill="#af764b" stroke="#533e32" stroke-width="2"/>
+    <path d="M-6-45l-4 18m9-20 4 18" stroke="#efd59e" stroke-width="2"/>
+    <circle cx="-1" cy="-60" r="10" fill="#cb9270" stroke="#754d38" stroke-width="1.3"/>
+    <path d="M-12-62q-1-12 11-12 12 1 11 12H-16" fill="#344a40" stroke="#91a898" stroke-width="1.5"/>
+    <path d="M6-35l11-3v-17" fill="none" stroke="#a56e47" stroke-width="5" stroke-linecap="round"/>
+    <path d="M18-55v-17" stroke="#6d573f" stroke-width="3"/>
+    <rect x="5" y="-92" width="28" height="25" rx="3" fill="#f3e1b9" stroke="#836e4e" stroke-width="2"/>
+    <text x="19" y="-73" text-anchor="middle" font-size="20" fill="#293733">S</text>
+  </g>
+</defs>

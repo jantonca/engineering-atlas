@@ -1,0 +1,15 @@
+/* Surfaces are painted props, with the same palette in either page theme. */
+.railway-drawing {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background:
+    radial-gradient(ellipse at 50% 15%, color-mix(in srgb, var(--private) 10%, transparent), transparent 65%),
+    radial-gradient(var(--line) .8px, transparent .8px) 0 0 / 13px 13px,
+    var(--sheet);
+}
+
+.railway-drawing > svg { display:block; width:100%; height:auto; margin-inline:auto; }
+.railway-drawing svg text { font-family:var(--font-display); font-weight:680; }
+.railway-drawing svg .value { font-family:var(--font-code); font-weight:600; }

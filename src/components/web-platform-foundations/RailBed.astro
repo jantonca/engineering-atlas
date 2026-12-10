@@ -1,0 +1,12 @@
+---
+interface Props { path: string; sleepers?: boolean }
+const { path, sleepers = true } = Astro.props;
+---
+<g fill="none" stroke-linejoin="round">
+  <use href={path} stroke="#192921" stroke-opacity=".21" stroke-width="26" transform="translate(0 5)"/>
+  {sleepers && <use href={path} stroke="#705746" stroke-width="28" stroke-dasharray="4 10"/>}
+  <use href={path} transform="translate(0 7)" stroke="#2f3f38" stroke-width="5"/>
+  <use href={path} transform="translate(0 -7)" stroke="#2f3f38" stroke-width="5"/>
+  <use href={path} transform="translate(0 5.5)" stroke="#a0aaa1" stroke-width="1.5"/>
+  <use href={path} transform="translate(0 -8.5)" stroke="#a0aaa1" stroke-width="1.5"/>
+</g>

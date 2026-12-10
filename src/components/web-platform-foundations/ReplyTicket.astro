@@ -1,0 +1,10 @@
+---
+interface Props { number: number; minutes: string }
+const { number, minutes } = Astro.props;
+---
+<path d="M-32-17h66v8a7 7 0 0 0 0 14v12h-66V5a7 7 0 0 0 0-14Z" transform="translate(2 3)" fill="#695343"/>
+<path d="M-32-17h66v8a7 7 0 0 0 0 14v12h-66V5a7 7 0 0 0 0-14Z" fill="#f5dfad" stroke="#846b4e"/>
+<path d="M-12-16v32" stroke="#8f7356" stroke-dasharray="1 2"/>
+{Array.from({length:4},(_, hole) => <circle cx="-22" cy={-10+hole*7} r="1.45" fill="#7e674e"/>)}
+<text x="-6" y="-1" class="value" font-size="12" fill="#2d3025">#{number}</text>
+<text x="-6" y="12" class="value" font-size="10" fill="#4c3d2d">{minutes}</text>
