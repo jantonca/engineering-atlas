@@ -1,0 +1,212 @@
+---
+import DecisionScene from './DecisionScene.astro';
+
+const captions = [
+  'The brief arrives. A thin system slice sets the ground rules. The brief carries the owner’s signed $500 example.',
+  'Everything goes in the repo file. Unused instructions take up room on the tape and push the brief to the right.',
+  'Procedures become skills. The tape keeps short descriptions until the agent needs the release checklist and loads its full instructions.',
+  'A subagent searches. Its raw results stay on its own tape. Only the summary joins the brief and the repo conventions.',
+];
+const skills = [
+  { name: 'Release checklist', description: 'Verify a release', body: 'Run the refund boundary check. Save the result.' },
+  { name: 'Migration notes', description: 'Check old callers', body: 'Inspect legacy adapters. Record dynamic callers.' },
+];
+const summary = ['3 callers', 'file refs', '1 dynamic import'];
+---
+<DecisionScene title="What does the agent carry into the task?" captions={captions} phases={[0, .25, .5, .62, .75, .85, .96]}>
+  <div class="context-tape">
+    <section class="main-tape" aria-label="Agent context window">
+      <div class="tape-label"><strong>Agent context window</strong><span>Illustrative widths</span></div>
+      <div class="tape">
+        <div class="system">System</div>
+        <div class="repo-file">
+          <strong>AGENTS.md</strong>
+          <div class="repo-expanded">
+            <span class="unused">Style guide <small>unused here</small></span>
+            <span>Release checklist</span>
+            <span class="unused">Onboarding notes <small>unused here</small></span>
+            <span class="unused">Old migration notes <small>unused here</small></span>
+          </div>
+          <div class="repo-short"><code>pnpm check</code><span>Money in cents</span></div>
+        </div>
+        <div class="brief"><strong>Allow exactly $500</strong><span>Signed by policy owner</span></div>
+        <div class="skill-tags">
+          {skills.map((skill, i) => (
+            <div class:list={['tag', { release: i === 0 }]}>
+              <span>{skill.name} · {skill.description}</span>
+              {i === 0 && <small class="loaded-body">{skill.body}</small>}
+            </div>
+          ))}
+        </div>
+        <div class="summary"><strong>Search summary</strong><span>{summary.map((line, i) => <>{i > 0 && <br />}{line}</>)}</span></div>
+      </div>
+      <div class="readouts">
+        <p><span>Cost <small>relative to start</small></span><strong class="cost"><span class="cost-start">1.0×</span><span class="cost-long">≈1.2×</span><span class="cost-skills">1.05×</span><span class="cost-loaded">1.10×</span><span class="cost-final">1.06×</span></strong></p>
+        <p><span>Refund case</span><strong class="signed">✓ $500 signed</strong></p>
+      </div>
+      <p class="context-study"><a href="https://arxiv.org/abs/2602.11988">In one study</a>, repo context files raised inference cost by over 20% on average without a general gain in success.</p>
+    </section>
+
+    <div class="side-tapes">
+      <section class="shelf">
+        <h4>Skills shelf</h4>
+        <p class="shelf-empty">No procedures on the shelf yet.</p>
+        <div class="skill-bodies">
+          {skills.map((skill, i) => (
+            <div class:list={['skill-card', { release: i === 0 }]}>
+              <strong>{skill.name}</strong>
+              <span>{skill.body}</span>
+              {i === 0 && <small class="load-label">↑ Loaded on demand</small>}
+            </div>
+          ))}
+        </div>
+      </section>
+      <section class="subagent">
+        <h4>Subagent</h4>
+        <div class="search-tape">
+          <p class="idle">Waiting for a search</p>
+          <div class="search-output">
+            <div class="file-chips"><span>refund.ts</span><span>routes.ts</span><span>plugin.ts</span><span>money.ts</span><span>refund.test.ts</span></div>
+            <code>42: requestRefund</code>
+            <code>77: refunds.create</code>
+            <code>18: import(…)</code>
+          </div>
+          <p class="sent">↑ Summary sent to main tape</p>
+        </div>
+      </section>
+    </div>
+    <span class="in-flight" aria-hidden="true">{summary.join(' · ')}</span>
+  </div>
+</DecisionScene>
+
+<style>
+  .context-tape {
+    --ink-file: var(--write);
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(11rem, 1fr);
+    gap: .9rem;
+    position: relative;
+    font: 500 .85rem/1.3 var(--font-code);
+  }
+  .main-tape, .side-tapes { min-width: 0; }
+  .tape-label { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; margin-bottom: .38rem; }
+  .tape-label span, .readouts small { color: var(--ink-2); font-size: .75rem; }
+  .tape {
+    display: flex;
+    align-items: stretch;
+    min-height: 10rem;
+    padding: 1.1rem .25rem .25rem;
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: .5rem;
+    background: var(--raised);
+  }
+  .tape::before, .search-tape::before {
+    content: '';
+    position: absolute;
+    inset: .22rem .25rem auto;
+    height: .65rem;
+    background: repeating-linear-gradient(90deg, var(--ink-3) 0 1px, transparent 1px 10%) top / 100% 100% no-repeat,
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 2%) top / 100% 45% no-repeat;
+  }
+  .tape > div { min-width: 0; box-sizing: border-box; overflow-wrap: anywhere; }
+  .system, .repo-file, .brief, .summary {
+    display: grid;
+    align-content: center;
+    gap: .35rem;
+    padding: .38rem;
+    border-radius: .25rem;
+    border: 1px solid var(--tone);
+    background: color-mix(in srgb, var(--tone) 9%, var(--sheet));
+  }
+  .system { --tone: var(--ink-3); flex: 0 0 6%; place-items: center; writing-mode: vertical-rl; padding: .15rem; }
+  .repo-file { --tone: var(--write); flex: 0 0 16%; }
+  .repo-expanded { display: none; grid-template-columns: 1fr 1fr; gap: .2rem; }
+  .repo-expanded > span, .tag { padding: .22rem .28rem; border-radius: .2rem; background: var(--sheet); }
+  .repo-expanded small { display: block; font-size: .72rem; color: var(--ink-2); }
+  .repo-expanded > .unused { background: repeating-linear-gradient(-45deg, var(--sheet) 0 4px, var(--raised) 4px 7px); }
+  .repo-short, .brief, .summary { font-size: .79rem; }
+  .repo-short { display: grid; gap: .35rem; }
+  .repo-short code { justify-self: start; color: var(--ink-file); padding: 0; background: none; font-size: inherit; }
+  .brief { --tone: var(--private); flex: 0 0 20%; }
+  .brief strong { color: var(--private); }
+  .summary { --tone: var(--read); flex: 0 0 16%; }
+  .summary strong { color: var(--read); }
+  .skill-tags { flex: 0 0 16%; display: grid; align-content: center; gap: .2rem; padding: .15rem; border: 1px dashed var(--live); border-radius: .28rem; }
+  .tag { font-size: .73rem; line-height: 1.2; }
+  .loaded-body { display: none; padding-top: .35rem; color: var(--ink-2); font-size: inherit; }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; margin-top: .55rem; }
+  .readouts p { display: grid; gap: .1rem; border-left: 2px solid var(--line); padding-left: .55rem; margin: 0; text-wrap: wrap; }
+  .readouts small { font-family: system-ui, sans-serif; }
+  .readouts strong { font-size: 1rem; }
+  .signed { color: var(--good); }
+  :where(.cost > span:not(.cost-final)), .idle, .shelf-empty, .load-label, .search-output, .in-flight { display: none; }
+  .context-study { margin: .55rem 0 0; color: var(--ink-2); font: 500 .85rem/1.35 var(--font-body, system-ui); }
+  .side-tapes { display: grid; gap: .55rem; align-content: start; }
+  .shelf, .subagent { min-width: 0; border: 1px solid var(--line); border-radius: .45rem; background: var(--sheet); padding: .55rem; }
+  .side-tapes h4 { margin: 0 0 .32rem; font: 650 1rem/1.1 var(--font-display); }
+  .skill-bodies { display: grid; gap: .32rem; }
+  .skill-card { border-left: 2px solid var(--live); background: var(--faint); padding: .26rem .36rem; }
+  .skill-card span { display: block; font-size: .74rem; color: var(--ink-2); }
+  .load-label { color: var(--live); }
+  .search-tape { position: relative; min-height: 5.3rem; padding: .92rem .32rem .25rem; border-radius: .25rem; background: var(--raised); }
+  .search-tape p { margin: 0; }
+  .search-output, .file-chips { gap: .16rem; font-size: .71rem; }
+  .file-chips { display: flex; flex-wrap: wrap; }
+  .search-output span, .search-output code { background: var(--sheet); padding: .08rem .17rem; }
+  .search-output code { font-size: inherit; overflow-wrap: anywhere; }
+  .sent { display: block; color: var(--read); font-size: .78rem; }
+  .in-flight {
+    position: absolute;
+    z-index: 1;
+    --trip: clamp(0, (var(--progress) - .85) / .11, 1);
+    left: calc(87% - 36% * var(--trip));
+    top: calc(87% - 53% * var(--trip));
+    translate: -50% -50%;
+    width: max-content;
+    max-width: 9.4rem;
+    padding: .36rem;
+    border: 1px solid var(--read);
+    border-radius: .25rem;
+    background: var(--sheet);
+    color: var(--read);
+    box-shadow: 0 .3rem .8rem var(--line);
+  }
+
+  :global(.playing[data-phase="0"]) :is(.repo-file, .skill-tags, .summary, .skill-bodies, .sent, .cost-final),
+  :global(.playing[data-phase="1"]) :is(.repo-short, .skill-tags, .summary, .skill-bodies, .sent, .cost-final),
+  :global(.playing:is([data-phase="2"], [data-phase="3"], [data-phase="4"], [data-phase="5"])) :is(.summary, .sent, .cost-final) { display: none; }
+  :global(.playing:is([data-phase="0"], [data-phase="1"])) .shelf-empty,
+  :global(.playing:is([data-phase="0"], [data-phase="1"], [data-phase="2"], [data-phase="3"])) .idle,
+  :global(.playing[data-phase="0"]) .cost-start,
+  :global(.playing[data-phase="1"]) .cost-long { display: block; }
+  :global(.playing:is([data-phase="2"], [data-phase="4"], [data-phase="5"])) .cost-skills,
+  :global(.playing[data-phase="3"]) :is(.cost-loaded, .loaded-body, .load-label),
+  :global(.playing[data-phase="5"]) .in-flight { display: block; }
+  :global(.playing[data-phase="4"]) .search-output { display: grid; }
+  :global(.playing[data-phase="1"]) .repo-expanded { display: grid; }
+  :global(.playing[data-phase="1"]) .repo-file { flex-basis: clamp(34%, calc(34% + (var(--progress) - .25) * 190%), 69%); }
+  :global(.playing[data-phase="2"]) .skill-tags { flex-basis: 38%; }
+  :global(.playing[data-phase="3"]) .skill-tags { flex-basis: 48%; }
+  :global(.playing[data-phase="3"]) .tag.release { border: 1px solid var(--live); }
+  :global(.playing[data-phase="0"]) .context-study { visibility: hidden; }
+
+  @media (max-width: 43rem) {
+    .context-tape { display: block; font-size: .8rem; }
+    .tape { min-height: 9.5rem; }
+    .tape-label span { font-size: .7rem; }
+    .system { flex-basis: 6%; }
+    .repo-file { flex-basis: 21%; }
+    .repo-file > strong { font-size: .75rem; white-space: nowrap; }
+    .summary { flex-basis: 21%; }
+    .skill-tags { flex-basis: 22%; }
+    .repo-file, .brief, .summary { padding-inline: .23rem; }
+    .brief, .summary, .tag { font: 500 .76rem/1.2 system-ui, sans-serif; }
+    .repo-expanded { grid-template-columns: 1fr; gap: .12rem; font-size: .71rem; }
+    .repo-expanded > span { padding: .08rem .18rem; }
+    .repo-expanded small { display: inline; font-size: inherit; }
+    .side-tapes { grid-template-columns: 1.05fr 1fr; margin-top: .45rem; }
+    .shelf { min-height: 11.65rem; }
+    .in-flight { left: calc(76% - 1% * var(--trip)); top: calc(86% - 62% * var(--trip)); max-width: 7rem; }
+  }
+</style>

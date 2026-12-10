@@ -31,9 +31,9 @@ const routes = [
         <use href="#access-text" />
       </g>
       {routes.map((route, i) =>
-        <g class={`flight flight-${route.id}`} data-beat={i} style={`--tone:var(--${route.tone});--beat:${i}`}>
+        <g class={`flight flight-${route.id}`} data-beat={i} style={`--tone:var(--${route.tone})`}>
           <use href={`#access-${route.id}`} class="signal" />
-          <g class="packet" style={`offset-path:url(#access-${route.id})`}>
+          <g class="packet" visibility="hidden" data-marker={`#access-${route.id}`} data-from={i / 4} data-to={i / 4 + .2} data-draw="--travel">
             {route.id === 'text' ? <g class="payload">
               <rect x="-9" y="-7" width="18" height="14" rx="2" />
               <path d="M-5 -2h9m-9 4h6" />
@@ -123,13 +123,13 @@ const routes = [
   .conduits { stroke-dasharray: 3 3; }
   .signal { stroke: var(--tone); stroke-width: 2; }
   .flight { --travel: 1; }
-  .packet { opacity: 0; offset-distance: calc(var(--travel) * 100%); offset-rotate: 0deg; }
+  .packet { opacity: 0; }
   .payload { fill: var(--tone); stroke: var(--paper); stroke-width: 1.5; stroke-linejoin: round; }
   .payload path + path, .payload rect + path { fill: none; }
   .sandbox { position: absolute; inset: 0 67.5% 57% 1%; border: 1.5px dashed var(--bad); border-radius: .9rem; background: color-mix(in srgb, var(--bad) 4%, var(--paper)); }
   .sandbox span { position: absolute; top: .5rem; left: .6rem; font: 550 clamp(.72rem, 1.1vw, .9rem)/1.1 var(--font-code); color: var(--bad); }
-  .station { --size: clamp(3.8rem, 10vw, 6.25rem); position: absolute; width: var(--size); height: 0; color: var(--ink); }
-  .station svg { position: absolute; width: 100%; height: auto; translate: -50% -50%; overflow: visible; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
+  .station { --size: clamp(3.8rem, 10vw, 6.25rem); position: absolute; width: 0; height: 0; color: var(--ink); }
+  .station svg { position: absolute; width: var(--size); height: auto; translate: -50% -50%; overflow: visible; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; }
   .shell { left: 15.5%; top: 20%; color: var(--bad); }
   .connector { left: 42%; top: 49.67%; color: var(--write); }
   .repo { left: 84.67%; top: 20%; color: var(--read); }
@@ -167,11 +167,10 @@ const routes = [
     --p: var(--progress, 0);
     --gate-open: calc(clamp(0, (var(--p) - .31) * 16, 1) - clamp(0, (var(--p) - .50) * 16, 1));
   }
-  :global(.decision-scene.playing) .flight { --travel: clamp(0, calc((4 * var(--p) - var(--beat)) * 1.25), 1); }
   :global(.decision-scene.playing) .signal { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--travel)); }
   :global(.decision-scene.playing) .flight.current .packet { opacity: 1; }
-  :global(.decision-scene.playing) .topology:has(.flight-denied.pending) .revised { display: none; }
-  :global(.decision-scene.playing) .topology:has(.flight-denied.pending) .initial { display: inline; }
+  :global(.decision-scene.playing:is([data-step="0"], [data-step="1"])) .revised { display: none; }
+  :global(.decision-scene.playing:is([data-step="0"], [data-step="1"])) .initial { display: inline; }
   :global(.decision-scene.playing) .posted { opacity: calc(clamp(0, (var(--p) - .445) * 40, 1) - clamp(0, (var(--p) - .50) * 40, 1)); }
   :global(.decision-scene.playing) .wall-stop { opacity: clamp(0, calc((var(--p) - .195) * 60), 1); }
   :global(.decision-scene.playing) .rejected { opacity: clamp(0, calc((var(--p) - .70) * 50), 1); }

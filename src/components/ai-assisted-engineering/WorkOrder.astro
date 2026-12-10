@@ -27,10 +27,8 @@ const captions = [
         <use href="#refund-original" class="origin" />
         <use href="#refund-candidate" class="candidate" />
       </g>
-      <g class="riders">
-        <circle class="reference-dot" r="5" />
-        <rect class="patch-dot" x="-5" y="-5" width="10" height="10" />
-      </g>
+      <circle class="rider reference-dot" r="8" visibility="hidden" data-marker="#refund-original" data-from=".26" data-to=".885" data-draw="--original-draw" />
+      <rect class="rider patch-dot" x="-4" y="-4" width="8" height="8" visibility="hidden" data-marker="#refund-candidate" data-from=".50" data-to=".786" data-draw="--patch-draw" />
     </svg>
 
     <div class="station inventory" data-beat="0">
@@ -93,14 +91,12 @@ const captions = [
   .traces use { stroke-dasharray: 1; }
   .traces .callers { stroke-dashoffset: calc(1 - var(--file-draw)); }
   .traces .brief { stroke-dashoffset: calc(1 - var(--brief-draw)); }
-  .traces .origin { stroke-dashoffset: calc(1 - var(--original-draw)); }
-  .traces .candidate { stroke-dashoffset: calc(1 - var(--patch-draw)); }
-  .riders { display: none; }
-  @supports (offset-path: url("#refund-original")) {
-    :global(.decision-scene.playing) .riders { display: block; }
-    .reference-dot { fill: var(--private); offset-path: url("#refund-original"); offset-distance: calc(100% * var(--original-draw)); }
-    .patch-dot { fill: var(--write); offset-path: url("#refund-candidate"); offset-distance: calc(100% * var(--patch-draw)); }
-  }
+  :global(.decision-scene.playing) .traces .origin { stroke-dashoffset: calc(1 - var(--original-draw)); }
+  :global(.decision-scene.playing) .traces .candidate { stroke-dashoffset: calc(1 - var(--patch-draw)); }
+  .rider { display: none; stroke: var(--paper); stroke-width: 1.5; }
+  :global(.decision-scene.playing) .rider { display: block; }
+  .reference-dot { fill: var(--private); }
+  .patch-dot { fill: var(--write); }
   .station { position: absolute; display: grid; justify-items: center; align-content: end; width: max-content; transform: translate(-50%, -50%); }
   .station strong { margin-top: .15rem; color: var(--ink); font: 650 clamp(.94rem, 2.2vw, 1.6rem)/1.12 var(--font-display); letter-spacing: -.035em; }
   .station small { margin-top: .26rem; color: var(--ink-2); font: 500 clamp(.78rem, 1.25vw, .95rem)/1.18 var(--font-code); }
@@ -134,8 +130,6 @@ const captions = [
   :global(.decision-scene.playing) .handoff {
     --file-draw: clamp(0, calc(var(--progress) * 3.8), 1);
     --brief-draw: clamp(0, calc((var(--progress) - .25) * 4), 1);
-    --original-draw: clamp(0, calc((var(--progress) - .26) * 1.6), 1);
-    --patch-draw: clamp(0, calc((var(--progress) - .50) * 3.5), 1);
     --scan: clamp(0, calc((var(--progress) - .886) * 16), 1);
   }
   :global(.decision-scene.playing) .patch .plus i { transform: scaleX(var(--patch-draw)); }

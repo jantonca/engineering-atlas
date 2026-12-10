@@ -3,8 +3,8 @@
 interface Tool {
   name: string;
   href: string;
-  use: 'Standard' | 'Growing' | 'New' | 'Unknown' | `${number}% surveyed`;
-  maturity: 'Stable' | 'Experimental' | 'Draft' | 'Retired' | 'Unknown';
+  use: 'Standard' | 'Growing' | 'New';
+  maturity: 'Stable' | 'Experimental' | 'Draft' | 'Retired';
   role: string;
   instead: string;
 }

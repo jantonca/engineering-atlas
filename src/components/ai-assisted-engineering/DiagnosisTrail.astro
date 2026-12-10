@@ -1,0 +1,195 @@
+---
+import DecisionScene from './DecisionScene.astro';
+
+const stations = ['Reproduce', 'Predict', 'Inspect evidence', 'Explain cause', 'Verify fix'];
+const captions = [
+  'Assisted patch. The engineer reproduces the bug. The assistant inspects the evidence, explains the cause and verifies the patch.',
+  'Recall check. The engineer can explain the patch they shipped. That answer shows what they remember about this case.',
+  'Change the case. With the assistant closed, the engineer gets stuck at the evidence. Can they tell whether two refunds were sent?',
+  'Coached practice. The assistant explains the API on a practice case. On the next case, the engineer finds two submissions and verifies that one refund is recorded.',
+];
+const quiz = { points: 27, gap: 4.15, participants: 52 };
+---
+<DecisionScene title="Can they diagnose it without the assistant?" captions={captions}>
+  <div class="diagnosis">
+    <div class="case">
+      <p class="shipment"><strong>Patch shipped ✓</strong></p>
+      <p class="question"><span>Recall: tests this patch</span><strong>Explain the patch you shipped.</strong></p>
+      <p class="symptom"><span>Transfer: tests a new case</span><strong>The refund shows twice after a slow network</strong></p>
+    </div>
+
+    <div class="trail">
+      <ol class="stations" aria-label="Diagnosis trail">
+        {stations.map((station, i) => (
+          <li>
+            <div class="block">
+              <span>{station}</span>
+              {i === 3 && <b class="recall" aria-label="Recall passed">✓</b>}
+              {i === 2 && <b class="stuck">✕ stuck here</b>}
+            </div>
+            <div class="pillar" aria-hidden="true"></div>
+          </li>
+        ))}
+      </ol>
+      <div class="scaffold"><span>Assistant</span></div>
+    </div>
+
+    <div class="coaching">
+      <p class="side-card"><span>Assistant</span><strong>Explains the API</strong></p>
+      <p class="unaided">✓ Diagnosed unaided</p>
+    </div>
+
+    <div class="quiz">
+      <div>
+        <p><a href="https://arxiv.org/html/2601.20245v3">Immediate quiz, {quiz.points} points</a></p>
+        <p>The assisted group averaged <strong>{quiz.gap} points lower</strong> (<i>n</i> = {quiz.participants}). The time difference was inconclusive.</p>
+      </div>
+      <div class="scale" aria-hidden="true">
+        <div class="axis"><span style={`--gap:${quiz.gap / quiz.points * 100}%`}></span></div>
+        <div class="ticks"><span>0</span><span>{quiz.points} points</span></div>
+      </div>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .diagnosis { position: relative; }
+  .case { display: grid; align-items: start; min-height: 4.5rem; }
+  .case p, .side-card, .unaided { margin: 0; }
+  .shipment, .question, .symptom {
+    justify-self: start;
+    padding: .55rem .8rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--tone);
+    border-radius: .2rem;
+    background: var(--sheet);
+  }
+  .case span, .side-card span {
+    display: block;
+    color: var(--tone);
+    font: 550 .76rem/1.2 var(--font-code);
+  }
+  .case strong { font: 650 clamp(.95rem, 1.55vw, 1.3rem)/1.15 var(--font-display); }
+  .shipment { --tone: var(--good); display: none; color: var(--good); }
+  .question { --tone: var(--private); display: none; }
+  .symptom { --tone: var(--bad); }
+  .trail { position: relative; isolation: isolate; }
+  .stations {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: clamp(.35rem, 2vw, 1.8rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 2px solid var(--ink-3);
+  }
+  .stations li { display: grid; grid-template-rows: 3.2rem 4.9rem; position: relative; }
+  .stations li + li::before {
+    content: '→';
+    position: absolute;
+    z-index: -1;
+    left: calc(clamp(.35rem, 2vw, 1.8rem) / -2);
+    top: 1.6rem;
+    translate: -50% -50%;
+    color: var(--ink-3);
+    font-size: 1.25rem;
+  }
+  .block {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-content: center;
+    padding-inline: .14rem;
+    border: 1px solid var(--ink-3);
+    border-top: 3px solid var(--read);
+    border-radius: .28rem;
+    background: var(--sheet);
+    box-shadow: 0 .22rem 0 var(--line);
+    text-align: center;
+    font: 650 clamp(.72rem, 1.5vw, 1.2rem)/1.05 var(--font-display);
+    transform-origin: 45% 80%;
+  }
+  .pillar {
+    width: 23%;
+    height: 100%;
+    margin-inline: auto;
+    background: var(--read);
+    transform-origin: bottom;
+  }
+  .scaffold {
+    position: absolute;
+    z-index: -1;
+    inset: 3.2rem 0 2px 40%;
+    display: none;
+    place-items: end center;
+    padding: .25rem;
+    color: var(--private);
+    border: 2px dotted var(--private);
+    border-bottom: 0;
+    background: radial-gradient(color-mix(in srgb, var(--private) 45%, transparent) 1px, transparent 1px) 0 0 / 8px 8px;
+  }
+  .scaffold span { padding: .1rem .4rem; background: var(--paper); font: 600 .82rem/1.2 var(--font-code); }
+  .recall, .stuck {
+    display: none;
+    position: absolute;
+    top: calc(100% + .38rem);
+    left: 50%;
+    translate: -50% 0;
+    text-align: center;
+    width: max-content;
+    padding: .18rem .3rem;
+    border: 1px solid currentColor;
+    border-radius: .2rem;
+    background: var(--paper);
+    font: 650 .76rem/1.05 var(--font-code);
+  }
+  .recall { color: var(--good); }
+  .stuck { color: var(--bad); }
+  .coaching { display: flex; align-items: center; justify-content: space-between; gap: .45rem; min-height: 3.9rem; }
+  .side-card { --tone: var(--private); padding: .32rem .5rem; border-left: 2px solid var(--private); background: var(--sheet); }
+  .unaided { color: var(--good); font-weight: 700; }
+  .quiz {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    gap: .55rem 1.2rem;
+    align-items: center;
+    padding: .7rem .85rem;
+    border: 1px solid var(--line);
+    border-radius: .35rem;
+    background: var(--raised);
+    color: var(--ink-2);
+    font-size: .84rem;
+    line-height: 1.35;
+  }
+  .quiz p { margin: 0; }
+  .quiz a { color: var(--ink); font-weight: 700; }
+  .axis { border: 1px solid var(--ink-3); height: .78rem; background: var(--sheet); }
+  .axis span { display: block; width: var(--gap); height: 100%; background: var(--private); }
+  .ticks { display: flex; justify-content: space-between; margin-top: .14rem; font: 500 .75rem/1.2 var(--font-code); }
+
+  :global(.playing) :is(.block, .pillar) { transition: transform .42s var(--ease-out); }
+  :global(.playing) :is(.scaffold, .coaching) { transition: opacity .36s ease; }
+  :global(.playing:is([data-step="0"], [data-step="1"], [data-step="2"])) .stations li:not(:first-child) .pillar { transform: scaleY(0); }
+  :global(.playing:is([data-step="0"], [data-step="1"], [data-step="2"])) .scaffold { display: grid; }
+  :global(.playing:is([data-step="0"], [data-step="1"])) .symptom { display: none; }
+  :global(.playing[data-step="0"]) .shipment,
+  :global(.playing[data-step="1"]) :is(.question, .recall),
+  :global(.playing[data-step="2"]) .stuck { display: block; }
+  :global(.playing:is([data-step="0"], [data-step="1"], [data-step="2"])) .coaching { visibility: hidden; opacity: 0; }
+  :global(.playing[data-step="2"]) .scaffold { opacity: 0; visibility: hidden; }
+  :global(.playing[data-step="2"]) .stations li:not(:first-child) .block {
+    transform: translateY(2.2rem) rotate(-12deg);
+    border-top-color: var(--ink-3);
+  }
+  :global(.playing[data-step="2"]) .stations li:nth-child(even) .block { transform: translateY(2.5rem) rotate(8deg); }
+  :global(.playing[data-step="2"]) .stations li + li::before { opacity: .35; }
+  :global(.playing[data-step="2"]) .stations li:nth-child(3) .block { border-color: var(--bad); }
+
+  @media (max-width: 38rem) {
+    .case { min-height: 4.65rem; }
+    .stations li + li::before { font-size: .68rem; }
+    .stuck { font-size: .69rem; }
+    .side-card, .unaided { font-size: .82rem; }
+    .quiz { grid-template-columns: 1fr; }
+  }
+</style>
