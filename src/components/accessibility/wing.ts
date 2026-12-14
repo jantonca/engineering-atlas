@@ -102,22 +102,36 @@ function processStrip(small: boolean) {
     'Keys + screen reader',
     'Disabled visitors',
   ];
-  return `<g data-process opacity="1" transform="translate(${small ? '28 361' : '84 405'})">
-    <path d="${small ? 'M0 0V135' : 'M0 0H717.5'}" stroke="url(#plate)" stroke-width="4"/>
+  if (small) {
+    // Read across each pair. The brass pins sit on the frames, clear of the lettering.
+    const plates = labels.map((label, index) => {
+      const second = index % 2 === 1;
+      const width = second ? 140 : 144;
+      return `<g transform="translate(${second ? 152 : 0} ${Math.floor(index / 2) * 54})">
+        ${second ? '' : '<path d="M140 0h18" stroke="url(#plate)" stroke-width="5"/>'}
+        <rect y="-22" width="${width}" height="44" rx="6" fill="#0e202b" stroke="#deb975"/>
+        <circle cx="12" cy="-20" r="6" fill="url(#knob)" stroke="#ffed9d"/>
+        <circle data-checkpoint cx="12" cy="-20" r="4.5" fill="#89ffde" stroke="#083327"/>
+        <text x="${width / 2}" y="5" text-anchor="middle" fill="#fff6db">${label}</text>
+      </g>`;
+    });
+    return `<g data-process transform="translate(39 375)" font-size="14" font-weight="650"
+      style="font-family:var(--font-display); font-variation-settings:'wdth' 80">${plates.join('')}</g>`;
+  }
+  return `<g data-process opacity="1" transform="translate(84 405)">
+    <path d="M0 0H717.5" stroke="url(#plate)" stroke-width="4"/>
     ${labels
       .map(
-        (label, index) => `<g transform="translate(${small ? '0 ' + 27 * index : 143.5 * index + ' 0'})">
+        (label, index) => `<g transform="translate(${143.5 * index} 0)">
       <circle r="8" fill="url(#knob)" stroke="#ffed9d"/>
       <circle data-checkpoint r="6" fill="#89ffde" stroke="#083327"/>
-      <rect x="${small ? 18 : -69}" y="${small ? -12 : 15}" width="${small ? 226 : 138}" height="${small ? 24 : 54}"
-        fill="#0e202b" rx="5" stroke="#deb975"/>
-      <text x="${small ? 131 : 0}" y="${small ? 5 : 48}" text-anchor="middle" font-size="${small ? 14 : 15}"
-        font-weight="650" fill="#fff6db">${
-          small || index < 2
-            ? label
-            : `<tspan x="0" y="38">${label.slice(0, label.lastIndexOf(' '))}</tspan>
+      <rect x="-69" y="15" width="138" height="54" fill="#0e202b" rx="5" stroke="#deb975"/>
+      <text y="48" text-anchor="middle" font-size="15" font-weight="650" fill="#fff6db">${
+        index < 2
+          ? label
+          : `<tspan x="0" y="38">${label.slice(0, label.lastIndexOf(' '))}</tspan>
            <tspan x="0" y="57">${label.slice(label.lastIndexOf(' ') + 1)}</tspan>`
-        }</text>
+      }</text>
     </g>`,
       )
       .join('')}

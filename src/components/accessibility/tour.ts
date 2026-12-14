@@ -86,12 +86,12 @@ function animate(svg: SVGSVGElement) {
     if (progress === last) return;
     last = progress;
     const lit = 1 - cue(progress, timeline.fade) + cue(progress, timeline.arrive);
-    const label = pass > 0.5 ? (small ? 172 : 258) : small ? 116 : 194;
+    const label = pass > 0.5 ? (small ? 184 : 258) : small ? 128 : 194;
     const span = (1 - select) * start * lit * label + select * 102 * scale * (1 - wander);
     shine(
       point,
       Math.max(38, span),
-      (small ? 46 : 60) * (1 - select) + 48 * scale * select,
+      (small ? 50 : 60) * (1 - select) + 48 * scale * select,
       0.14 + 0.86 * lit - 0.48 * wander,
       0.28 * Math.sin(Math.PI * pass),
     );

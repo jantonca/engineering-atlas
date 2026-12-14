@@ -2,7 +2,8 @@ import { easeInOut, lerp } from '../../scripts/scenes';
 import { cue, parts, printer, route, set, spring, torch, write } from './scene';
 
 const timeline = {
-  fold: [0.87, 1],
+  slideLeft: [0.78, 0.88],
+  slideDown: [0.87, 1],
   blueprint: [1, 1.18],
   underline: [1.04, 1.4],
   circle: [1.4, 1.83],
@@ -12,6 +13,9 @@ const timeline = {
   fix: [2.76, 2.83],
   off: [2.77, 2.88],
   torch: [3, 3.08],
+  slideUp: [3, 3.08],
+  slideRight: [3.07, 3.15],
+  mobileSpeech: [3.15, 3.22],
   remove: [3.22, 3.39],
   banner: [3.55, 3.77],
   listen: [4, 4.43],
@@ -100,16 +104,17 @@ export function inspectionMotion(svg: SVGSVGElement) {
     set(obj.comment, 'transform', `translate(0 ${cardY}) rotate(${-4 * comment})`);
     set(obj.comment, 'opacity', phase('visit') * (1 - phase('stack')));
     if (small) {
-      // Fold up the rail just enough to make room for the two inspection tools.
-      const tool = phase('fold') - phase('torch');
-      set(obj.process, 'transform', `translate(28 ${361 + 60 * tool}) scale(1 ${1 - 0.13 * tool})`);
+      // Move around the grille, then clear the paper's path before printing.
+      const left = easeInOut(phase('slideLeft') - phase('slideRight'));
+      const down = easeInOut(phase('slideDown') - phase('slideUp'));
+      set(obj.process, 'transform', `translate(${39 - 33 * left} ${375 + 68 * down})`);
       // The visitor card borrows this space only after every label has cleared.
-      set(obj.process, 'opacity', 1 - 0.28 * tool - phase('railAway') + phase('process'));
+      set(obj.process, 'opacity', 1 - 0.28 * down - phase('railAway') + phase('process'));
     } else set(obj.process, 'opacity', phase('process'));
     const complete = [1, ink, +(step >= 2), phase('fix'), phase('listen'), phase('visit')];
     checkpoints.forEach((lamp, index) => set(lamp, 'opacity', complete[index]));
     const words = ['Search rooms, edit text', 'Remove, button', 'Book tour, button'];
-    if (step === 3) speak(words[banner > 0.5 ? 2 : remove > 0.5 ? 1 : 0], phase('torch'));
+    if (step === 3) speak(words[banner > 0.5 ? 2 : remove > 0.5 ? 1 : 0], phase(small ? 'mobileSpeech' : 'torch'));
     else if (step === 4) speak('c   l   o', phase('listen'));
     else if (step === 5) speak('Time ran out.', phase('visit'));
     else speak('', 0);

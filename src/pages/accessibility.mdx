@@ -152,11 +152,15 @@ Start with a labelled `<select>` for a straightforward choice. For styling a sin
 [behind preferences](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Experimental_features). Keep the native
 fallback. Checked 14 December 2026.
 
-For this searchable picker, label the combobox, link it to the listbox with `aria-controls` and reflect
-visibility in `aria-expanded`. Escape dismisses. Enter accepts. Test past the seventh card, then filter again.
-Does the active ID still resolve to the right option?
+Label the combobox, link the listbox with `aria-controls` and reflect visibility in `aria-expanded`.
+Escape dismisses. Enter accepts.
 
-[W3C combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) · On 14 December 2026, axe flagged
+Only seven options are mounted. On each, expose its position in the filtered list and the total.
+For the tower clock, `aria-posinset="10"` and `aria-setsize="38"` supply “10 of 38”.
+Filter again and check both numbers and the active ID.
+
+[W3C combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) ·
+[W3C listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) · On 14 December 2026, axe flagged
 the missing ID in an isolated example. A scan before the list changes can miss it.
 
 <Say topic="Option selection">“I keep focus in the input, point aria-activedescendant at a mounted option with a stable ID,

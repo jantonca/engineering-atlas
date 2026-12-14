@@ -40,18 +40,20 @@ function lectern(x: number, y: number, width: number, height: number, labelSize:
 
 export function gallery(small: boolean) {
   const [width, height, floor] = small ? [370, 420, 190] : [840, 720, 363];
-  const [orreryX, orreryY] = small ? [59, 188] : [148, 329];
-  const [birdX, birdY] = small ? [185, 116] : [422, 322];
-  const [musicX, musicY] = small ? [304, 230] : [704, 362];
-  const [signX, signY] = small ? [74, 277] : [131, 534];
-  const [leverX, leverY] = small ? [189, 289] : [327, 546];
+  const [orreryX, orreryY] = small ? [65, 188] : [148, 329];
+  const [birdX, birdY] = small ? [185, 110] : [422, 322];
+  const [musicX, musicY] = small ? [299, 223] : [704, 362];
+  const [signX, signY] = small ? [69, 277] : [131, 534];
+  const [leverX, leverY] = small ? [201, 289] : [327, 546];
   const [wandX, wandY] = small ? [324, 339] : [740, 514];
   const [dialogY, dialogScale] = small ? [185, 0.94] : [297, 1.38];
   const birdScale = small ? 0.35 : 0.96;
   const labelSize = small ? 13 : 19,
-    labelHeight = small ? 38 : 50;
-  const signWidth = small ? 108 : 182,
-    removeWidth = small ? 164 : 245;
+    labelHeight = small ? 42 : 50;
+  const signWidth = small ? 120 : 182,
+    removeWidth = small ? 176 : 245,
+    switchWidth = small ? 124 : signWidth,
+    musicWidth = small ? 130 : signWidth;
   const removeY = birdY + (small ? 32 : 54);
   const studs = small
     ? [
@@ -102,14 +104,14 @@ export function gallery(small: boolean) {
       )}
     </g>
     ${plinth(orreryX, orreryY, signWidth + 8, small ? 58 : 116)}
-    <g transform="translate(${orreryX} ${orreryY}) scale(${small ? 0.29 : 0.91})">${orrery()}</g>
+    <g transform="translate(${small ? 56 : orreryX} ${orreryY}) scale(${small ? 0.26 : 0.91})">${orrery()}</g>
     ${plate(orreryX - signWidth / 2, orreryY + (small ? 10 : 27), signWidth, labelHeight, 'Orrery Room', labelSize)}
-    ${plinth(musicX, musicY, signWidth + 4, small ? 65 : 114)}
-    <g transform="translate(${musicX} ${musicY}) scale(${small ? 0.32 : 0.85})">${box()}</g>
+    ${plinth(musicX, musicY, musicWidth + 4, small ? 65 : 114)}
+    <g transform="translate(${musicX} ${musicY}) scale(${small ? 0.28 : 0.85})">${box()}</g>
     ${plate(
-      musicX - (small ? 60 : 91),
+      musicX - musicWidth / 2,
       musicY + (small ? 13 : 22),
-      small ? 120 : signWidth,
+      musicWidth,
       labelHeight,
       'Music Box Room',
       labelSize,
@@ -118,7 +120,7 @@ export function gallery(small: boolean) {
     ${lectern(signX, signY, signWidth, labelHeight, labelSize)}
     <g transform="translate(${leverX} ${leverY})">
       <g transform="scale(${small ? 0.31 : 0.55})">${lever(false)}</g>
-      ${plate(-signWidth / 2, 2, signWidth, labelHeight, 'Step-free only', labelSize)}
+      ${plate(-switchWidth / 2, 2, switchWidth, labelHeight, 'Step-free only', labelSize)}
     </g>
     <path data-search d="${search}" fill="none"/>
     <path data-skip d="M${signX} ${signY}${skip}L${birdX} ${removeY}" fill="none"/>

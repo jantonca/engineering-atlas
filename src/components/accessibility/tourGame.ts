@@ -83,9 +83,10 @@ export function tourGame(root: HTMLElement) {
   let opener: HTMLButtonElement;
   let next: HTMLElement;
   let lastControl: HTMLElement;
+  let tabOrigin: Element | null = null;
   let awaitingLoss = false;
   let stepFree = false;
-  let timer = 0;
+  let searchTimer = 0;
   let relightTimer = 0;
   lantern(panel);
   lantern(dialog);
@@ -109,13 +110,17 @@ export function tourGame(root: HTMLElement) {
 
   function announce(message: string, transcript = message) {
     if (!fixed.checked) return;
+    clearTimeout(searchTimer);
     write(status, message);
+    // A late count must not replace the modal's own instructions.
+    if (dialog.open) return;
     speak(transcript);
     record('the audio guide reads the status');
   }
 
   function updateRooms() {
-    clearTimeout(timer);
+    // A new result supersedes the pending count. Moving focus does not.
+    clearTimeout(searchTimer);
     const query = search.value.trim().toLowerCase();
     const count = rooms.filter(
       (room, index) => (!stepFree || index % 2 === 0) && room.toLowerCase().includes(query),
@@ -168,25 +173,27 @@ export function tourGame(root: HTMLElement) {
   search.addEventListener('input', () => {
     const result = updateRooms();
     speak(search.value || 'Search rooms, edit text');
-    timer = window.setTimeout(
+    searchTimer = window.setTimeout(
       () => announce(result + (search.value ? ' match “' + search.value + '”' : '')),
       450,
     );
   });
 
+  root.addEventListener('pointerdown', () => { tabOrigin = null; });
   root.addEventListener('focusin', (event) => {
     const target = event.target as HTMLElement;
+    const tabbed = tabOrigin !== null && event.relatedTarget === tabOrigin;
+    tabOrigin = null;
     if (!panel.contains(target) && !dialog.contains(target)) return;
     if (!target.hasAttribute('data-press')) lastControl = target;
-    clearTimeout(timer);
     const first = list.querySelector('button') ?? book;
     if (
-      broken.checked &&
+      tabbed && broken.checked &&
       ((target === first && event.relatedTarget === search) ||
         (target === search && event.relatedTarget === first))
     )
       record('a switch the keyboard can’t reach');
-    if (target === filter) record('the keyboard reaches the switch');
+    if (tabbed && target === filter) record('the keyboard reaches the switch');
 
     const name = target.textContent?.trim().replace(/\s+/g, ' ') ?? '';
     if (target === filter) speak('Step-free only, toggle button, ' + (stepFree ? 'pressed' : 'not pressed'));
@@ -268,6 +275,7 @@ export function tourGame(root: HTMLElement) {
   const outside = () => (fixed.checked ? fixed : broken);
   const choices = [get('[data-cancel]'), get('[data-confirm]')];
   function advance(reverse: boolean) {
+    tabOrigin = document.activeElement;
     const stops = dialog.open
       ? choices
       : [...panel.querySelectorAll<HTMLElement>('input,button')].filter(
@@ -323,15 +331,20 @@ export function tourGame(root: HTMLElement) {
             : event.key;
     const cap = keys.find((key) => key.dataset.press === command && dialog.contains(key) === dialog.open);
     if (cap) cap.classList.add('is-down');
-    if (event.key === 'Tab' && dialog.open) {
-      event.preventDefault();
-      advance(event.shiftKey);
+    if (event.key === 'Tab') {
+      if (dialog.open) {
+        event.preventDefault();
+        advance(event.shiftKey);
+      } else tabOrigin = target;
     } else if (event.key === 'Escape' && !dialog.open) {
       event.preventDefault();
       outside().focus();
     }
   });
-  const release = () => keys.forEach((key) => key.classList.remove('is-down'));
+  const release = () => {
+    tabOrigin = null;
+    keys.forEach((key) => key.classList.remove('is-down'));
+  };
   window.addEventListener('keyup', release);
   window.addEventListener('blur', release);
   reset();

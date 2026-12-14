@@ -132,6 +132,12 @@
 .tour-game .choices { display: flex; gap: .9rem; margin: 1.5rem 0; }
 .tour-game .choices button { flex: 1; }
 .tour-game .choices [data-confirm] { background: #88223a; }
+/* Keep the moving beam and its shadow behind control faces, even mid-sweep. */
+.gallery-game :is(.room-query, [data-filter], [data-remove], .book-row, [data-relight]),
+.tour-game dialog :is(.choices, .keypad) {
+  position: relative;
+  z-index: 4;
+}
 .tour-game .torch-cast {
   position: absolute; inset: 0; overflow: hidden; z-index: 3; pointer-events: none; opacity: 0;
 }
