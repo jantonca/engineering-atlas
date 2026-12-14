@@ -23,10 +23,11 @@ const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
   <header data-rise>
     <p class="eyebrow">Try it · Keyboard walk</p>
     <h2 id="game-title">Tour by <em>torchlight</em></h2>
-    <p>Use the keys to switch on Step-free only, remove Automata Hall, then book.
+    <p data-fallback>The keyboard game needs JavaScript. The five illustrated walkthroughs above cover the same checks.</p>
+    <p data-play hidden>Use the keys to switch on Step-free only, remove Automata Hall, then book.
       Try both builds. If a step fails, keep going.</p>
   </header>
-  <div class="console">
+  <div class="console" data-play hidden>
     <fieldset class="sx-ctl builds">
       <legend class="visually-hidden">Choose a build</legend>
       {['Broken','Fixed'].map((label,index)=>
@@ -37,7 +38,7 @@ const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
     </fieldset>
     <button class="restart" type="button" data-restart>Start over</button>
   </div>
-  <div class="workbench">
+  <div class="workbench" data-play hidden>
     <div class="play-area">
       <section class="gallery-game" aria-label="Plan your visit">
         <div class="working">
@@ -117,5 +118,8 @@ const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
 </section>
 <script>
   import { tourGame } from './tourGame';
-  tourGame(document.querySelector<HTMLElement>('.tour-game')!);
+  const game = document.querySelector<HTMLElement>('.tour-game')!;
+  tourGame(game);
+  game.querySelector<HTMLElement>('[data-fallback]')!.hidden = true;
+  for (const part of game.querySelectorAll<HTMLElement>('[data-play]')) part.hidden = false;
 </script>

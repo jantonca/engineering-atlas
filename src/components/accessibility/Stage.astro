@@ -36,20 +36,28 @@ const { scene, title, steps, length } = Astro.props;
   .ticks { display: none; margin-top: .75rem; gap: .35rem; }
   .ticks span { width: 1.25rem; height: .2rem; background: var(--line); border-radius: .25rem; }
   .ticks [aria-current] { background: var(--ink); }
-  :global(:root.motion) .ticks { display: flex; }
-  :global(:root.motion) .stage { grid-template-rows: minmax(0,1fr) auto; }
-  :global(:root.motion) .composition {
+  :global(:root.motion) .track:not([data-still]) .ticks { display: flex; }
+  :global(:root.motion) .track:not([data-still]) .stage { grid-template-rows: minmax(0,1fr) auto; }
+  :global(:root.motion) .track:not([data-still]) .composition {
     container-type: size;
     display: grid;
     place-items: center;
     width: min(100%,74rem);
   }
-  :global(:root.motion) .composition :global(svg[data-landscape]),
-  :global(:root.motion) .composition :global(svg[data-portrait]) {
+  :global(:root.motion) .track:not([data-still]) .composition :global(svg) {
     width: min(100%, 100cqh * var(--art-ratio));
   }
+  :global(:root.motion) .track[data-still] { height: auto; }
+  .track[data-still] .stage { position: relative; top: auto; height: auto; padding-block: 2rem; }
+  .track[data-still] .beats > li {
+    grid-area: auto;
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+  .track[data-still] .beats > li + li { margin-top: .6rem; }
   @media (max-width: 40rem) {
-    .composition, :global(:root.motion) .composition { width: min(100vw - 1rem, 35.9rem); }
+    .composition, :global(:root.motion) .track:not([data-still]) .composition { width: min(100vw - 1rem, 35.9rem); }
     figcaption { margin-top: .8rem; padding-top: .75rem; }
   }
 </style>

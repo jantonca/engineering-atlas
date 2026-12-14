@@ -20,6 +20,23 @@ function entrance(x: number, y: number, small: boolean) {
   </g>`;
 }
 
+function lostTorch(x: number, y: number, small: boolean) {
+  // The extinguished torch marks the old row, without lighting a new target.
+  return `<g data-lost opacity="0" transform="translate(${x} ${y}) scale(${small ? 1 : 1.42})">
+    <g transform="translate(-60 1) rotate(-52)">
+      <rect x="-23" y="-7" width="37" height="14" rx="4" fill="url(#walnut)" stroke="#cfaa6b"/>
+      <path d="M-18-6V6M2-6V6" stroke="url(#metal)" stroke-width="4"/>
+      <path d="M7-7L19-13H26V13H19L7 7Z" fill="url(#metal)" stroke="#b8904b"/>
+      <ellipse cx="26" rx="5" ry="13" fill="#081421" stroke="#d8b777" stroke-width="2"/>
+      <path d="M26-9Q22-5 24 3" stroke="#798997" stroke-width="2" fill="none"/>
+    </g>
+    <path d="M-34 0L-20-20H81Q86-20 86-15V15Q86 20 81 20H-20Z" fill="#20191a"
+      stroke="url(#gilt)" stroke-width="2"/>
+    <circle cx="-20" r="3" fill="url(#knob)"/>
+    <text x="32" y="6" text-anchor="middle" font-size="17" font-weight="650" fill="var(--ivory)">Next Tab: ?</text>
+  </g>`;
+}
+
 function stop(index: number, positions: number[][], small: boolean) {
   const [x, y] = positions[index];
   // Start in the final layout. The animation moves both successors back to their original bays.
@@ -86,7 +103,6 @@ export function tourHall(small: boolean) {
     [mapX, mapY] = positions[2];
   const [centre, dialogY, scale] = small ? [185, 245, 1] : [520, 257, 1.26];
   const [entryX, entryY] = small ? [42, 43] : [83, 63];
-  const [skipX, skipY] = small ? [159, 42] : [260, 63];
   const choiceY = dialogY + 25 * scale;
   const opener = `${openerX} ${openerY}`;
   const remove = `${centre + 57 * scale} ${choiceY}`;
@@ -101,20 +117,19 @@ export function tourHall(small: boolean) {
     <rect width="100%" height="100%" fill="var(--ambient)" opacity=".26"/>
     <rect data-night width="100%" height="100%" fill="#01030b" opacity="0"/>
     ${entrance(entryX, entryY, small)}
-    <g data-skip-link opacity="0">
-      ${plate(skipX - (small ? 72 : 98), skipY - 21, small ? 144 : 196, 42, 'Skip to content', small ? 15 : 19)}
-    </g>
+    ${lostTorch(openerX, openerY + (small ? 91 : 103), small)}
     <path data-exit d="M${openerX} ${base}q${small ? '98 -112 -15 -273' : '-200 -190 35 -456'}" fill="none"/>
     <path data-cancel d="M${opener}L${centre - 57 * scale} ${choiceY}" fill="none"/>
     <path data-return d="M${remove}L${opener}" fill="none"/>
     <path data-next d="M${remove}${next} ${opener}" fill="none"/>
-    <path data-skip d="M${entryX} ${entryY}L${skipX} ${skipY}" fill="none"/>
     <path data-map-slide d="M0 0l${(openerX - mapX) * 1.12} ${(openerY - mapY) * 1.12}" fill="none"/>
     <path data-music-slide d="M0 0h${(mapX - positions[3][0]) * 1.12}" fill="none"/>
     ${alcove(centre, dialogY, scale, small ? 382 : 414, small ? 0.5 : 1.09)}
     ${emptyTour(insetX, insetY, small)}
     ${beam(-14, 566, small ? 114 : 220, [openerX, openerY, small ? 154 : 214, small ? 66 : 88])}
     ${guide(small, 620, 'Remove Map Room, button')}
+    <path data-silence d="${small ? 'M61 579H238' : 'M322 561H814'}" opacity="0" stroke="#604b40"
+      stroke-width="${small ? 2 : 3}" stroke-linecap="round" stroke-dasharray="${small ? '0 7' : '0 11'}"/>
   `,
   );
 }

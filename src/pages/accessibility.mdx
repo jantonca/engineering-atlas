@@ -118,7 +118,8 @@ Call `focus()` after the DOM update. In a framework, wait for the render to comm
 non-blocking help. It won’t implement menu keys for you.
 
 [W3C modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) ·
-[HTML dialog](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) · Checked in
+[HTML dialog](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) ·
+[Focus navigation](https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation) · Checked in
 Chrome on 14 December 2026.
 
 <Say topic="Dialog focus">“I choose a focus target for each way the dialog can close, then move focus once the
@@ -371,25 +372,25 @@ may also need a description of the action.
 <RefSection id="quiz" kicker="Test yourself" title="Defend the booking flow">
 
 <Drill n="01" question="Does the filter still work after a refresh?"
-  constraint="The switch looks on, but the list contains every room.">
+  constraint="The switch looks on, but the list contains every room. What evidence would change your diagnosis?">
   <p>Compare the pressed state, visible switch and results after a keyboard toggle and a refresh.
     Drive all three from the same value. If they agree locally, check which filter the request sent.</p>
 </Drill>
 
 <Drill n="02" question="Where does focus go after Remove?"
-  constraint="A visitor deletes their only stop. The server might reject the change.">
+  constraint="The server may reject removal of the only stop. Which response would make you move focus elsewhere?">
   <p>On success, focus the updated empty-tour heading after rendering it. If another row survives,
     focus its next action. On rejection, keep a retry path inside the dialog.</p>
 </Drill>
 
 <Drill n="03" question="Why does the tenth result go silent?"
-  constraint="The input keeps focus. Only seven options are mounted.">
+  constraint="The input keeps focus. Seven options are mounted. What evidence would rule out a missing option?">
   <p>Check the active ID after every arrow press. Does it identify the right mounted option?
     If it does, inspect the combobox relationship and listen in the reported browser and reader.</p>
 </Drill>
 
 <Drill n="04" question="Would you release after a clean scan?"
-  constraint="The booking expires while a visitor listens to the available times.">
+  constraint="The booking expires as a visitor hears the available times. What evidence would change your decision?">
   <p>Hold the affected task. Check whether visitors can extend the limit and whether they hear the warning
     in time. Repeat the booking with affected users before relying on the change.</p>
 </Drill>

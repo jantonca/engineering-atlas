@@ -12,8 +12,8 @@ import { tourHall } from './tourHall';
     {start: .29, title: 'Escape keeps the stop.', result: 'pass',
       note: 'The doors open. The browser can return focus to the same Remove button because it still exists.'},
     {start: .40, title: 'Confirm and lose your place.', result: 'fail',
-      note: 'The row disappears before the dialog closes. Chrome reports body as active. ' +
-        'Here the first page control we reach by tabbing is the skip link.'},
+      note: 'The opener is gone. Chrome reports body as active. The next Tab depends on the browser and page order. ' +
+        'Choose where the visitor should continue.'},
     {start: .73, title: 'Choose what comes next.', result: 'pass',
       note: 'Replay with a focus target. After the update, focus Remove Map Room. When the last stop goes, ' +
         'focus the updated tour heading instead.'},

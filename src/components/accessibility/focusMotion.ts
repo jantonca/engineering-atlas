@@ -18,7 +18,9 @@ const timeline = {
   closeGap: [3.26, 3.44],
   flicker: [3.26, 3.34],
   entrance: [3.3, 3.36],
-  skip: [3.47, 3.5],
+  lost: [3.36, 3.44],
+  blankRibbon: [3.34, 3.5],
+  dots: [3.5, 3.54],
   reset: [4, 4.09],
   replay: [4.02, 4.14],
   choose: [4.12, 4.21],
@@ -40,19 +42,12 @@ export function focusMotion(svg: SVGSVGElement) {
     'confirm',
     'return',
     'next',
-    'skip',
+    'lost',
     'empty',
     'entrance',
-    'skip-link',
+    'silence',
   ]);
-  const [exit, cancel, confirm, miss, next, skip] = [
-    obj.exit,
-    obj.cancel,
-    obj.confirm,
-    obj.return,
-    obj.next,
-    obj.skip,
-  ].map(route);
+  const [exit, cancel, confirm, miss, next] = [obj.exit, obj.cancel, obj.confirm, obj.return, obj.next].map(route);
   const stops = svg.querySelectorAll('[data-stop]');
   const marble = stops[1].querySelector('[data-base]')!;
   const slides = [route(obj['map-slide']), route(obj['music-slide'])];
@@ -92,34 +87,29 @@ export function focusMotion(svg: SVGSVGElement) {
     set(obj.empty, 'opacity', move('inset'));
     set(obj.night, 'opacity', 0.94 * phase('flicker') * (1 - reset));
     set(obj.entrance, 'opacity', phase('entrance') * (1 - reset));
-    // Use the same threshold for paper, type and plaque. Scroll can stop at any pixel.
-    const showLink = phase('skip') >= 0.5 && step === 3;
-    set(obj['skip-link'], 'opacity', +showLink);
+    set(obj.lost, 'opacity', move('lost') * (1 - reset));
+    set(obj.silence, 'opacity', step === 3 ? 0.53 * phase('dots') : 0);
 
     const inside = move('cancel') - move('restore') + move('returnInside');
     const returning = move('miss'),
       leave = move('next');
     const choice = step === 4 ? move('choose') : move('confirm');
     const flash = phase('flicker');
-    const entrance = move('skip');
     const target = leave
       ? next(leave)
       : step === 4
         ? confirm(choice)
-        : entrance
-          ? skip(entrance)
-          : returning
-            ? miss(returning)
-            : choice
-              ? confirm(choice)
-              : cancel(inside);
+        : returning
+          ? miss(returning)
+          : choice
+            ? confirm(choice)
+            : cancel(inside);
     const dialog = inside - (step === 4 ? leave : returning);
-    const light = step === 4 ? reset : (1 - flash) * (0.68 + 0.32 * Math.cos(flash * 6 * Math.PI)) + entrance;
+    const light = step === 4 ? reset : (1 - flash) * (0.68 + 0.32 * Math.cos(flash * 6 * Math.PI));
     const span = lerp(width, 102 * scale, dialog);
     const tall = lerp(height, 48 * scale, dialog);
-    const atSkip = step === 3 && entrance > 0;
     const reach = Math.sin(Math.PI * (inside + choice + returning + leave));
-    shine(target, span, atSkip ? 52 : tall, light, 0.24 * Math.abs(reach));
+    shine(target, span, tall, light, 0.24 * Math.abs(reach));
 
     const opener = 'Remove Automata Hall, button';
     const cancelLine = 'Remove Automata Hall? Cancel';
@@ -127,8 +117,7 @@ export function focusMotion(svg: SVGSVGElement) {
     if (step === 1) speak(cancelLine, inside);
     if (step === 2) speak(opener, 1 - inside);
     if (step === 3) {
-      if (showLink) speak('Skip to content, link');
-      else if (returning) speak('', 0);
+      if (returning) speak('', move('blankRibbon'));
       else speak(choice ? 'Remove, button' : cancelLine, inside);
     }
     if (step === 4) {

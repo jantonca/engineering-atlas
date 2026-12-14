@@ -46,23 +46,25 @@ export function composition<T extends unknown[]>(
 ) {
   const art = root.querySelector<HTMLElement>('.composition')!;
   const views = [...art.querySelectorAll<SVGSVGElement>(':scope > svg')];
-  const select = () => views.find((svg) => svg.clientWidth)!;
   const renderers = new Map<SVGSVGElement, (...args: T) => void>();
-  let view = select(),
-    render = mount(view),
-    last: T;
-  renderers.set(view, render);
-  new ResizeObserver(() => {
-    const next = select();
-    if (!next || next === view) return;
-    view = next;
+  let last: T;
+  let render: ((...args: T) => void) | undefined;
+  function select() {
+    // During zoom both views can briefly have zero width. Replay the latest frame once one fits.
+    const view = views.find((svg) => svg.clientWidth);
+    if (!view) {
+      render = undefined;
+      return;
+    }
     render = renderers.get(view) ?? mount(view);
     renderers.set(view, render);
     if (last) render(...last);
-  }).observe(art);
+  }
+  select();
+  new ResizeObserver(select).observe(art);
   return (...args: T) => {
     last = args;
-    render(...args);
+    render?.(...args);
   };
 }
 
@@ -79,8 +81,10 @@ export function museumScene(
     render(starts.length - 1, 1);
     return;
   }
+  // Leave room for the longest caption and a legible drawing, including in the taller portrait layout.
+  const short = matchMedia('(height < 38rem), (width <= 40rem) and (height < 45rem)');
   let previous = -1;
-  scrollScene(track, (progress) => {
+  function paint(progress: number) {
     const step = starts.findLastIndex((start) => progress >= start);
     if (previous !== step) {
       track.dataset.step = String(step);
@@ -90,6 +94,15 @@ export function museumScene(
       previous = step;
     }
     render(step, part(progress, starts[step], starts[step + 1] ?? 1));
+  }
+  function layout() {
+    track.toggleAttribute('data-still', short.matches);
+    if (short.matches) paint(1);
+  }
+  layout();
+  short.addEventListener('change', layout);
+  scrollScene(track, (progress) => {
+    if (!short.matches) paint(progress);
   });
 }
 
