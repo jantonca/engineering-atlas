@@ -1,6 +1,6 @@
 import { easeInOut, lerp } from '../../scripts/scenes';
-import { catalogue } from './cardIndex';
-import { cue, parts, printer, route, set, spring, torch, write } from './scene';
+import { cardNumber, cardOutline, catalogue, lastMatch, projectCards } from './cardIndex';
+import { cue, parts, printer, route, set, spring, write } from './scene';
 
 const timeline = {
   type: [0, 0.39],
@@ -35,48 +35,22 @@ function roller(svg: SVGSVGElement) {
     const state = [rotation, lift, open, discard, removed].join('/');
     if (previous === state) return;
     previous = state;
-    const count = cards.length;
-    const front = Math.round(rotation);
     spokes.forEach((wheel) => set(wheel, 'transform', `rotate(${rotation * 26.47})`));
-    // SVG paints in DOM order. Project onto seven permanent layers, back to front.
-    cards
-      .map((_, slot) => {
-        // Slots turn edge-on at the back. Rebind only the slot crossing that seam.
-        const relative = ((slot - (front % count) + count + 3) % count) - 3;
-        const absolute = front + relative;
-        const index = absolute < 0 ? ((absolute % count) + count) % count : absolute;
-        // Seven positions wrap just beyond the visible half-cylinder.
-        // The sign change in cos(angle) flips the outer leaf past the tangent.
-        const angle = ((relative + front - rotation) * Math.PI) / 6.8;
-        const depth = Math.cos(angle);
-        const centre = relative === 0;
-        const raised = centre ? lift : 0;
-        const size = 0.59 + 0.39 * depth + raised * 0.07;
-        const falling = centre && discard < 1;
-        const y = Math.sin(angle) * 103 - 6 * raised + (falling ? discard ** 2 * 110 : 0);
-        const stretch = depth * size * (centre ? 1 : 0.83);
-        const opacity = centre && removed ? 0 : (0.58 + 0.42 * depth) * open;
-        const tilt = Math.sin(angle) * 10;
-        return { tilt, depth, index, centre, opacity, falling, y, size, stretch };
-      })
-      .sort((left, right) => left.depth - right.depth)
-      .forEach(({ tilt, depth, index, centre, opacity, falling, y, size, stretch }, layer) => {
+    projectCards(rotation, lift, open, discard, removed)
+      .forEach(({ index, opacity, transform, tilt, readable }, layer) => {
         const card = cards[layer];
-        set(card, 'opacity', opacity * (falling ? 1 - discard : 1));
-        set(card, 'transform', `translate(0 ${y * open}) skewX(${tilt}) scale(${size} ${stretch * open})`);
+        set(card, 'opacity', opacity);
+        set(card, 'transform', transform);
         const [id, title] = catalogue[index];
         set(card, 'data-object', 'obj-' + id);
-        if (layer !== count - 1) {
-          // The far edge recedes toward the axle. Exchange it with the near edge over the top.
-          const top = 110 + tilt * 1.35,
-            bottom = 110 - tilt * 1.35;
-          set(leaves[layer], 'd', `M-${top} -32H${top}L${bottom} 32H-${bottom}Z`);
+        if (layer !== cards.length - 1) {
+          set(leaves[layer], 'd', cardOutline(tilt));
           return;
         }
-        set(copy, 'opacity', +(centre && depth > 0.98 && open > 0.92));
+        set(copy, 'opacity', +readable);
         const initial = rotation < -0.5;
         write(name, initial ? ['Music box, 1883', 'Typewriter', 'Globe', 'Steam engine'][index % 4] : title);
-        write(number, initial ? '1,200 objects' : `obj-${id}   ·   ${index + 1} of 38`);
+        write(number, initial ? '1,200 objects' : cardNumber(index));
       });
   };
 }
@@ -105,8 +79,6 @@ export function indexMotion(svg: SVGSVGElement) {
   const fly = route(obj.flight),
     rotate = roller(svg),
     speak = printer(svg);
-  const shine = torch(svg);
-  shine(new DOMPoint(input.e, input.f), 290 * scale, 61 * scale);
   return (step: number, time: number) => {
     const progress = step + time;
     const phase = (name: keyof typeof timeline) => cue(progress, timeline[name]);
@@ -117,7 +89,7 @@ export function indexMotion(svg: SVGSVGElement) {
       easeInOut(phase('close')) +
       easeInOut(phase('resume'));
     set(obj.closed, 'opacity', Math.max(0, 1 - open * 3));
-    const arrow = phase('arrows') * 9;
+    const arrow = phase('arrows') * lastMatch;
     const offset = Math.floor(arrow) + easeInOut(arrow % 1);
     const spin = 7 * easeInOut(phase('spin'));
     const rotation = spin - 7 + offset;

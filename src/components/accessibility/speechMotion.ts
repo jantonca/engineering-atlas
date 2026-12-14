@@ -1,5 +1,7 @@
 import { easeInOut, part } from '../../scripts/scenes';
-import { cue, parts, route, set, spring, torch, write } from './scene';
+import { cue, parts, route, set, spring, write } from './scene';
+import { failure } from './listeningDesk';
+import { searchRank } from './wall';
 
 const timeline = {
   type: [0.04, 0.6],
@@ -15,7 +17,6 @@ const timeline = {
   urgent: [4.74, 4.89],
   retreat: [4.46, 4.64],
 } as const;
-const failure = 'Couldn’t save your tour. Try again.';
 
 export function speechMotion(svg: SVGSVGElement) {
   const obj = parts(svg, [
@@ -38,10 +39,8 @@ export function speechMotion(svg: SVGSVGElement) {
   const pieces = svg.querySelectorAll('[data-piece]');
   const bladePath = route(obj.snip);
   const small = svg.hasAttribute('data-portrait');
-  const scale = small ? 1 : 1.5;
   const path = obj['ribbon-path'] as SVGPathElement;
   const length = path.getTotalLength();
-  torch(svg)(new DOMPoint(small ? 185 : 323, small ? 115 : 65), 308 * scale, 56 * scale);
 
   return (step: number, time: number) => {
     const progress = step + time;
@@ -53,7 +52,7 @@ export function speechMotion(svg: SVGSVGElement) {
     write(obj.typed, 'clo'.slice(0, letters));
     write(obj.count, count + ' rooms');
     results.forEach((frame, index) => {
-      const rank = (index * 7) % 24;
+      const rank = searchRank(index);
       const crossing = matches.findLastIndex((total) => rank < total);
       const turned = crossing === 3 ? 0 : part(typing, crossing, crossing + 0.84);
       set(frame, 'transform', `scale(${Math.cos((turned * Math.PI) / 2).toFixed(3)} 1)`);

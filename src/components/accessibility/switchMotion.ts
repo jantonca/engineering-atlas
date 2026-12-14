@@ -46,8 +46,7 @@ export function switchMotion(svg: SVGSVGElement) {
     'cloth',
     'plain',
     'aria',
-    'role',
-    'native',
+    'button',
     'tab',
     'keys',
     'enter',
@@ -73,9 +72,9 @@ export function switchMotion(svg: SVGSVGElement) {
     set(obj.cloth, 'transform', `translate(${-slide * width} ${74 * slide ** 2}) skewY(${-20 * slide})`);
     set(obj.plain, 'opacity', +(step < 3));
     set(obj.aria, 'opacity', +(step === 3));
-    set(obj.native, 'opacity', +(step >= 3));
-    write(obj.role, step === 3 ? 'Button' : 'Toggle button');
-    const reveal = step === 1 ? cue(time, timeline.engrave) : step >= 3 ? cue(time, timeline.patch) : 1;
+    // Both versions expose the same pressed button. Only the native one handles the keys here.
+    set(obj.button, 'opacity', +(step >= 3));
+    const reveal = step === 1 ? cue(time, timeline.engrave) : step === 3 ? cue(time, timeline.patch) : 1;
     const edge = (width * Math.floor(reveal * 28)) / 28;
     set(obj.letters, 'width', edge);
     set(obj.sweep, 'opacity', 0.63 * Math.sin(Math.PI * reveal));

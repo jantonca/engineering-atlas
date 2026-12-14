@@ -3,6 +3,8 @@ import { beam, hall, plate } from './objects';
 import { wall } from './wall';
 import { wand } from './audioGuide';
 
+export const failure = 'Couldn’t save your tour. Try again.';
+
 function scissors(scale: number) {
   return `<g data-scissors opacity="0">
     <g transform="scale(${scale})">
@@ -35,7 +37,7 @@ function paper(small: boolean) {
   const reach = small ? 51 : 77;
   return `<g transform="translate(${x} ${y})" fill="#302118" font-weight="650" font-size="${size}">
     <path d="M${origin - x} ${depth}${curl}" fill="none" stroke="url(#paper)" stroke-width="${2 * half}"/>
-    <g data-slip>
+    <g data-slip opacity="0">
       <rect x="${end - x}" y="${-half}" width="${width}" height="${half * 2}" fill="url(#paper)"/>
       <path d="M${end - x + 1} -${half}q-25-9-14 ${half * 2 + 4}l14-4" fill="url(#paper)"/>
       <text data-speech text-anchor="middle" dy=".35em" x="${small ? 7 : 8}"/>
@@ -60,8 +62,8 @@ function paper(small: boolean) {
         )
         .join('')}
     </g>
-    <path data-ribbon-path d="${path}" fill="none" stroke="url(#paper)" stroke-width="${2 * half}" opacity="0"/>
-    <text data-alert font-size="${small ? 15 : 26}" text-anchor="middle" x="7" dy=".35em"/>
+    <path data-ribbon-path d="${path}" fill="none" stroke="url(#paper)" stroke-width="${2 * half}"/>
+    <text data-alert font-size="${small ? 15 : 26}" text-anchor="middle" x="7" dy=".35em">${failure}</text>
     <path data-snip d="M${small ? -135 : -192} ${small ? 193 : 221}Q0 123 0 ${reach}" fill="none"/>
     ${scissors(small ? 0.72 : 1.16)}
   </g>`;
@@ -80,15 +82,16 @@ export function listeningDesk(small: boolean) {
       ${plate(-149, -23, 298, 46)}
       <text class="inscription engraved" font-size="16" x="-132" y="6">Search rooms</text>
       <rect x="-11" y="-17" width="75" height="34" rx="3" fill="#142437"/>
-      <text data-typed x="26" y="6" text-anchor="middle" font-size="19" font-weight="700" fill="#fff"/>
-      <text data-count class="inscription engraved" font-size="15" x="102" y="5" text-anchor="middle"/>
+      <text data-typed x="26" y="6" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">clo</text>
+      <text data-count class="inscription engraved" font-size="15" x="102" y="5" text-anchor="middle">2 rooms</text>
     </g>
-    ${beam(-12, 495, small ? 151 : 251)}
+    ${beam(-12, 495, small ? 151 : 251, [inputX, inputY, 308 * scale, 56 * scale])}
     <g transform="translate(${inputX} ${tagY}) scale(${scale})">
       <g data-region>
         <path d="M-155-28H153L160-21V27H-155Z" fill="#071c2a" stroke="url(#gilt)" stroke-width="4"/>
-        <text data-live class="code" fill="#ffe2a0" font-size="14" text-anchor="middle" y="-5"/>
-        <text data-message fill="#fff7df" font-weight="650" font-size="15" text-anchor="middle" y="17"/>
+        <text data-live class="code" fill="#ffe2a0" font-size="14" text-anchor="middle" y="-5">role="alert"</text>
+        <text data-message fill="#fff7df" font-weight="650" font-size="15" text-anchor="middle" y="17"
+          >${failure}</text>
       </g>
     </g>
     ${wand(small ? 332 : 848, small ? 539 : 269, small ? 0.38 : 1.58)}

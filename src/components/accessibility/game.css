@@ -110,6 +110,7 @@
 .tour-game .listening p { font-size: .99rem; font-weight: 620; line-height: 1.2; margin: .1rem 0 1rem; }
 .tour-game .loss-speech { display: none; }
 .tour-game [data-heard], .tour-game [data-dialog-speech], .tour-game .loss-speech {
+  overflow-wrap: anywhere;
   background: linear-gradient(100deg,#f4cc84,#fffbe8 14%,#fff6d2 85%,#d5a766);
   color: #22191b; padding: .8rem; font-weight: 600; min-height: 5rem;
   border-radius: 4px 18px 5px 8px; line-height: 1.25;
@@ -150,7 +151,7 @@
   .tour-game .ray { transition: transform .22s var(--ease-out); }
 }
 @media (max-width: 61rem) {
-  .tour-game .workbench { grid-template-columns: 1fr; gap: 1.4rem; }
+  .tour-game .workbench { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; }
   .tour-game .switch-slot svg { width: 3rem; }
   /* In one column the readout can be below the fold when the dialog closes. */
   .gallery-game .recovery:has(button[hidden]) { padding-bottom: 1.5rem; }

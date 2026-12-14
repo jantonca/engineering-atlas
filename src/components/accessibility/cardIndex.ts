@@ -19,7 +19,53 @@ export const catalogue = [
   ['0786', 'Alarm clock'],
 ];
 
-function card(chosen = false) {
+// The last beat follows nine arrow presses from the first result.
+export const lastMatch = 9;
+
+export function projectCards(rotation: number, lift = 1, open = 1, discard = 1, removed = false) {
+  const count = 7;
+  const front = Math.round(rotation);
+  // SVG paints in DOM order. Project onto seven permanent layers, back to front.
+  return Array.from({ length: count }, (_, slot) => {
+    // Slots turn edge-on at the back. Rebind only the slot crossing that seam.
+    const relative = ((slot - (front % count) + count + 3) % count) - 3;
+    const absolute = front + relative;
+    const index = absolute < 0 ? ((absolute % count) + count) % count : absolute;
+    // Seven positions wrap just beyond the visible half-cylinder.
+    // The sign change in cos(angle) flips the outer leaf past the tangent.
+    const angle = ((relative + front - rotation) * Math.PI) / 6.8;
+    const depth = Math.cos(angle);
+    const centre = relative === 0;
+    const raised = centre ? lift : 0;
+    const size = 0.59 + 0.39 * depth + raised * 0.07;
+    const falling = centre && discard < 1;
+    const y = Math.sin(angle) * 103 - 6 * raised + (falling ? discard ** 2 * 110 : 0);
+    const stretch = depth * size * (centre ? 1 : 0.83);
+    const opacity = centre && removed ? 0 : (0.58 + 0.42 * depth) * open;
+    const tilt = Math.sin(angle) * 10;
+    return {
+      index,
+      opacity: opacity * (falling ? 1 - discard : 1),
+      transform: `translate(0 ${y * open}) skewX(${tilt}) scale(${size} ${stretch * open})`,
+      depth,
+      tilt,
+      readable: centre && depth > 0.98 && open > 0.92,
+    };
+  }).sort((left, right) => left.depth - right.depth);
+}
+
+// The far edge recedes toward the axle. Exchange it with the near edge over the top.
+export function cardOutline(tilt: number) {
+  const top = 110 + tilt * 1.35,
+    bottom = 110 - tilt * 1.35;
+  return `M-${top} -32H${top}L${bottom} 32H-${bottom}Z`;
+}
+
+export function cardNumber(index: number) {
+  return `obj-${catalogue[index][0]}   ·   ${index + 1} of 38`;
+}
+
+function card(index: number, chosen = false) {
   return `<rect x="-109" y="-27" width="221" height="65" rx="6" fill="#1d0f15" opacity=".58"/>
     <path d="M-110 30V-27Q-110-32-104-32H104Q110-32 110-26V32H-108Z"
       stroke="#a9723e" fill="url(#paper)"/>
@@ -28,17 +74,17 @@ function card(chosen = false) {
     <path d="M-87-31V31" stroke="#b22b27" opacity=".54"/>
     ${[-1, 1].map((side) => `<circle cx="${side * 97}" cy="-5" r="4" fill="#3e3027" stroke="#ffd889"/>`).join('')}
     <g data-copy text-anchor="middle" fill="#29171e">
-      <text data-title font-size="16" y="1" font-weight="700">Mantel clock, 1790</text>
-      <text data-number font-size="13" y="23" font-weight="650">${chosen ? 'Added to tour' : '1 of 38'}</text>
+      <text data-title font-size="16" y="1" font-weight="700">${catalogue[index][1]}</text>
+      <text data-number font-size="13" y="23" font-weight="650">${chosen ? 'Added to tour' : cardNumber(index)}</text>
     </g>`;
 }
 
 // The six cards behind the front one expose just their punched, ruled edges.
 // Keep type on the front layer so Chrome doesn't reshape text on every turn.
-function cardBack() {
+function cardBack(tilt: number) {
   return `<path d="M-151 0H151" stroke="#482818" stroke-width="10"/>
     <path d="M-151-2H151" stroke="url(#metal)" stroke-width="6"/>
-    <path data-leaf fill="url(#paper)" stroke="#9f6528" stroke-width="2"/>
+    <path data-leaf d="${cardOutline(tilt)}" fill="url(#paper)" stroke="#9f6528" stroke-width="2"/>
     <path d="M-91-20H91M-94 8H94M-91 24H91M-76-31V31" stroke="#845840" opacity=".66"/>
     <path d="M-92-5h.1M92-5h.1" stroke="#3e3027" stroke-linecap="round" stroke-width="9"/>`;
 }
@@ -67,7 +113,7 @@ function wheel(side: number) {
 function mountWindow(small: boolean) {
   const ghostX = small ? 113 : 341;
   const ghostY = small ? -134 : -115;
-  return `<g data-window opacity="0">
+  return `<g data-window opacity="1">
     <path d="M-108-112H-122V102H-107M108-112H122V102H107" fill="none" stroke="#3a1508" stroke-width="10"/>
     <path d="M-108-112H-122V102H-107M108-112H122V102H107" fill="none" stroke="url(#plate)" stroke-width="6"/>
     ${plate(-95, -154, 132, 37, '7 mounted', 16)}
@@ -78,7 +124,7 @@ function mountWindow(small: boolean) {
         <rect x="-56" y="-19" width="108" height="35" rx="4" opacity=".68"/>
         <rect x="-51" y="-13" width="108" height="35" rx="4"/>
       </g>
-      <text data-ghost class="code" font-size="15" fill="#ffebc7" text-anchor="middle" y="10">…</text>
+      <text data-ghost class="code" font-size="15" fill="#ffebc7" text-anchor="middle" y="10">obj-${catalogue[0][0]}</text>
     </g>
     <path data-thread fill="none" stroke="#ffcd77" stroke-dasharray="3 2" stroke-linecap="round"
       stroke-width="3" data-x="${ghostX}" data-y="${ghostY + 22}"/>
@@ -87,7 +133,7 @@ function mountWindow(small: boolean) {
 
 function arm() {
   return `<g transform="translate(149 46)">
-    <g data-pointer>
+    <g data-pointer transform="rotate(41)">
       <path d="M0-14L-52-11L-80 0L-52 14H0Z" fill="#422014" stroke="#25151a" stroke-width="3"/>
       <path d="M0-16L-53-12L-80 0L-53 10L0 13Z" fill="url(#metal)" stroke="var(--rim)" stroke-width="2"/>
       <path d="M-79 0L-54-10V8Z" fill="#bf2430"/>
@@ -103,6 +149,12 @@ function arm() {
 }
 
 function drum(small: boolean) {
+  const layers = projectCards(lastMatch);
+  const cards = layers.map(({ index, opacity, transform, tilt }, layer) =>
+    `<g data-slot="${layer}" data-object="obj-${catalogue[index][0]}" opacity="${opacity}" transform="${transform}">
+      ${layer === layers.length - 1 ? card(index) : cardBack(tilt)}
+    </g>`,
+  );
   return `<ellipse cy="140" rx="208" ry="56" fill="url(#shadow)"/>
     <rect x="-133" y="-102" width="266" height="208" fill="url(#walnut)" stroke="#2c111b" stroke-width="6"/>
     <path d="M-125-70H125M-125-63H125M-125 72H125M-125 78H125" stroke="url(#plate)" stroke-width="2"/>
@@ -111,7 +163,7 @@ function drum(small: boolean) {
       <path d="M-126-47H126V45H-126Z" fill="url(#walnut)" stroke="url(#metal)" stroke-width="3"/>
       ${plate(-85, -23, 170, 46, 'List closed', 18)}
     </g>
-    <g data-drum>${repeat(7, (index) => `<g data-slot="${index}">${index === 6 ? card() : cardBack()}</g>`)}</g>
+    <g data-drum>${cards.join('')}</g>
     <path d="M-165 106H162L174 130V146H-175V130Z" fill="url(#walnut)" stroke="#45211a" stroke-width="3"/>
     <path d="M-171 112H170M-172 144H172" stroke="url(#plate)" stroke-width="3"/>
     ${mountWindow(small)}
@@ -120,7 +172,8 @@ function drum(small: boolean) {
     <g data-tag>
       <path d="M143 8L151 109" stroke="url(#metal)" stroke-width="4"/>
       ${plate(-145, 107, 290, 37)}
-      <text data-reference class="code engraved" y="130" font-size="13" text-anchor="middle"/>
+      <text data-reference class="code engraved" y="130" font-size="13" text-anchor="middle"
+        >✓ aria-activedescendant="obj-${catalogue[lastMatch][0]}"</text>
     </g>`;
 }
 
@@ -153,23 +206,23 @@ export function cardIndex(small: boolean) {
     <rect width="100%" height="100%" fill="var(--ambient)" opacity=".55"/>
     <g transform="translate(${x} ${y}) scale(${scale})">${drum(small)}</g>
     <g data-input transform="translate(${x} ${knobY}) scale(${scale})">${input()}</g>
-    ${beam(-18, 613, small ? 113 : 190)}
+    ${beam(-18, 613, small ? 113 : 190, [x, knobY, 290 * scale, 61 * scale])}
     <g transform="translate(${clipX} ${clipY}) scale(${clipScale})">
       <ellipse cy="48" rx="169" ry="42" fill="url(#shadow)"/>
       <path d="M-125-80H130V52H-125Z" fill="#30121b"/>
       <rect x="-130" y="-85" width="256" height="132" rx="9" fill="url(#walnut)" stroke="url(#plate)" stroke-width="3"/>
       <rect x="-116" y="-38" width="232" height="76" rx="4" fill="#201c24" stroke="#f4c879" stroke-dasharray="4 3"/>
       <text y="-57" class="inscription" font-size="17" text-anchor="middle" fill="var(--ivory)">Your tour</text>
-      <text data-vacant y="5" font-size="15" text-anchor="middle" fill="var(--ivory)">Empty</text>
+      <text data-vacant opacity="0" y="5" font-size="15" text-anchor="middle" fill="var(--ivory)">Empty</text>
     </g>
     <path data-flight d="M${x} ${y - scale * 6}${arc} ${clipX} ${clipY}" fill="none"/>
-    <g data-chosen transform="translate(${clipX} ${clipY}) scale(${clipScale})">${card(true)}</g>
+    <g data-chosen transform="translate(${clipX} ${clipY}) scale(${clipScale})">${card(0, true)}</g>
     <g transform="translate(${clipX} ${clipY}) scale(${clipScale})">
       <path d="M-31-47H31V-27H-31Z" stroke="#5b311c" stroke-width="2" fill="url(#metal)"/>
       <path d="M-34-27H34" stroke="url(#plate)" stroke-width="6"/>
       <circle cy="-39" r="5" fill="url(#knob)"/>
     </g>
-    ${guide(small, 620, 'Tower clock, 1862, 10 of 38')}
+    ${guide(small, 620, `${catalogue[lastMatch][1]}, ${lastMatch + 1} of 38`)}
   `,
   );
 }

@@ -107,10 +107,10 @@ export function tourGame(root: HTMLElement) {
     write(get('[data-stops]'), count + (count === 1 ? ' stop' : ' stops'));
   }
 
-  function announce(message: string) {
+  function announce(message: string, transcript = message) {
     if (!fixed.checked) return;
     write(status, message);
-    speak(message);
+    speak(transcript);
     record('the audio guide reads the status');
   }
 
@@ -224,7 +224,9 @@ export function tourGame(root: HTMLElement) {
     if (fixed.checked) {
       next.focus();
       if (document.activeElement === next) record('focus stays in the tour after Remove');
-      announce(room + ' removed. ' + heard.textContent);
+      // Focus already exposes the next control. Only the simulation combines the two events.
+      const message = room + ' removed.';
+      announce(message, message + ' ' + heard.textContent);
     } else checkLoss();
   });
 

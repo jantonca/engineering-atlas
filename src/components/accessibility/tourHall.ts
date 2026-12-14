@@ -20,7 +20,11 @@ function entrance(x: number, y: number, small: boolean) {
   </g>`;
 }
 
-function stop(index: number, x: number, y: number, small: boolean) {
+function stop(index: number, positions: number[][], small: boolean) {
+  const [x, y] = positions[index];
+  // Start in the final layout. The animation moves both successors back to their original bays.
+  const [finalX, finalY] = positions[index > 1 ? index - 1 : index];
+  const removed = index === 1;
   const width = small ? 144 : 204,
     height = small ? 56 : 78;
   const name = ['Orrery Room', 'Automata Hall', 'Map Room', 'Music Box Room'][index];
@@ -34,11 +38,11 @@ function stop(index: number, x: number, y: number, small: boolean) {
       <text y="${small ? 14 : 20}">${name}</text>
     </g>
   </g>`;
-  return `<g data-stop="${index}">
-    <g data-base>${plinth(x, base, width + 6, height + 25)}
+  return `<g data-stop="${index}" transform="translate(${finalX - x} ${finalY - y})">
+    <g data-base opacity="${removed ? 0 : 1}">${plinth(x, base, width + 6, height + 25)}
       ${stud(x, y + height / 2 + 29)}
     </g>
-    <g ${index === 1 ? 'data-exhibit' : ''} transform="translate(${x} ${base})">
+    <g ${removed ? 'data-exhibit opacity="0"' : ''} transform="translate(${x} ${base})">
       <g transform="scale(${scale})">${exhibit}</g>
       ${remove}
     </g>
@@ -93,7 +97,7 @@ export function tourHall(small: boolean) {
     small ? 'tour-p' : 'tour-l',
     `
     ${hall(width, 620, small ? 343 : 295, small ? 21 : 36)}
-    ${positions.map(([x, y], index) => stop(index, x, y, small)).join('')}
+    ${positions.map((_, index) => stop(index, positions, small)).join('')}
     <rect width="100%" height="100%" fill="var(--ambient)" opacity=".26"/>
     <rect data-night width="100%" height="100%" fill="#01030b" opacity="0"/>
     ${entrance(entryX, entryY, small)}
@@ -109,8 +113,8 @@ export function tourHall(small: boolean) {
     <path data-music-slide d="M0 0h${(mapX - positions[3][0]) * 1.12}" fill="none"/>
     ${alcove(centre, dialogY, scale, small ? 382 : 414, small ? 0.5 : 1.09)}
     ${emptyTour(insetX, insetY, small)}
-    ${beam(-14, 566, small ? 114 : 220)}
-    ${guide(small, 620, 'My tour is empty, heading level 2')}
+    ${beam(-14, 566, small ? 114 : 220, [openerX, openerY, small ? 154 : 214, small ? 66 : 88])}
+    ${guide(small, 620, 'Remove Map Room, button')}
   `,
   );
 }

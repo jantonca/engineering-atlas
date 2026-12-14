@@ -83,8 +83,8 @@ reported zero violations in the broken game panel on 14 December 2026.
 [Generic role](https://www.w3.org/TR/wai-aria-1.2/#generic) ·
 [HTML buttons](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element)
 
-<Say>“I start with a native button so the browser handles focus and keys, then add ARIA for the toggle state
-HTML doesn’t express.”</Say>
+<Say topic="Native controls">“I start with a native button so the browser handles focus and keys, then add ARIA
+for the toggle state HTML doesn’t express.”</Say>
 
 <SceneHead id="focus" n="02" topic="Focus" title="Choose where focus lands." accent="focus lands." />
 
@@ -121,8 +121,8 @@ non-blocking help. It won’t implement menu keys for you.
 [HTML dialog](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) · Checked in
 Chrome on 14 December 2026.
 
-<Say>“I choose a focus target for each way the dialog can close, then move focus once the updated list is in the
-DOM.”</Say>
+<Say topic="Dialog focus">“I choose a focus target for each way the dialog can close, then move focus once the
+updated list is in the DOM.”</Say>
 
 <SceneHead id="selection" n="03" topic="Selection" title="Separate pointing from choosing." accent="choosing." />
 
@@ -159,8 +159,8 @@ Does the active ID still resolve to the right option?
 [W3C combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) · On 14 December 2026, axe flagged
 the missing ID in an isolated example. A scan before the list changes can miss it.
 
-<Say>“I keep focus in the input, point aria-activedescendant at a mounted option with a stable ID, and commit
-the choice on Enter or a click.”</Say>
+<Say topic="Option selection">“I keep focus in the input, point aria-activedescendant at a mounted option with a stable ID,
+and commit the choice on Enter or a click.”</Say>
 
 <SceneHead id="announce" n="04" topic="Announcements" title="Say the result once." accent="once." />
 
@@ -185,7 +185,8 @@ Keep focus where the visitor acted. Speech varies by browser, screen reader and 
 [Live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions) ·
 [Guide 03 on late responses](/web-platform-foundations/#out-of-order)
 
-<Say>“I leave focus in the search field and announce the settled count once through an existing status region.”</Say>
+<Say topic="Announcements">“I leave focus in the search field and announce the settled count once through
+an existing status region.”</Say>
 
 <SceneHead id="release" n="05" topic="Evidence" title="What did the scan miss?" accent="scan miss?" />
 
@@ -225,8 +226,8 @@ as a minimum.
 [Playwright accessibility tests](https://playwright.dev/docs/accessibility-testing) ·
 [Guide 07 on test boundaries](/testing-and-quality/#boundary)
 
-<Say>“I run scans in CI for each state. I also test the keyboard path, listen to the announcements
-and watch disabled visitors complete the booking.”</Say>
+<Say topic="Release evidence">“I run scans in CI for each state. I also test the keyboard path, listen to the
+announcements and watch disabled visitors complete the booking.”</Say>
 
 <TourGame />
 
@@ -297,7 +298,7 @@ the share of teams using a tool. **Maturity** is a judgement about the listed fe
     instead: 'One form control is unavailable. Use disabled.'},
   {name: 'popover', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover',
     use: 'Standard', maturity: 'Stable',
-    role: 'Show non-modal help. Basic support spans browsers since 2024.',
+    role: 'Show non-modal help. All three browser engines supported basic popovers by 2024.',
     instead: 'The person must decide first. Use a modal dialog.'},
   {name: 'command + commandfor', href: 'https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/command',
     use: 'Growing', maturity: 'Stable',
@@ -305,7 +306,9 @@ the share of teams using a tool. **Maturity** is a judgement about the listed fe
     instead: 'Older browsers matter. Keep a tested script fallback.'},
 ]} />
 
-An `auto` popover closes on an outside click. A `manual` one needs explicit dismissal.
+Tapping outside an `auto` popover dismisses it. [Safari 18.3](https://webkit.org/blog/16439/webkit-features-in-safari-18-3/)
+fixed this on iOS and iPadOS, bringing popovers to [Baseline in January 2025](https://web.dev/blog/popover-baseline).
+A `manual` popover needs explicit dismissal.
 A `hint` can leave an auto popover open. [Check hint support separately](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover#browser_compatibility).
 
 **Automated checks.** Weekly npm downloads were 127.8M for axe-core, 66.0M for the JSX plugin,

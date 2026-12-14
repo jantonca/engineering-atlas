@@ -58,6 +58,14 @@
 .museum [data-beam] { opacity: .68; }
 .museum [data-dim] { pointer-events: none; }
 
+/* Keep the statement readable even before the scroll highlights each word. */
+:root.motion .museum.opening ~ .reveal .statement span {
+  opacity: calc(.56 + .44 * var(--lit, 0));
+}
+:root.motion .museum.opening ~ .reveal .statement [class*="mark-"] {
+  opacity: calc(.8 + .2 * var(--lit, 0));
+}
+
 /* Reuse the studio's first-view observer. Put the space outside the observed
    heading so the light arrives with its words, rather than above the fold. */
 .museum.opening ~ .scene-head {
@@ -83,7 +91,8 @@
     pointer-events: none;
     top: -5rem;
     left: -6rem;
-    width: min(26rem, 92vw);
+    /* Leave room for the final 36% of travel inside the heading. */
+    width: min(26rem, 92vw, (100% + 6rem) / 1.36);
     height: 13rem;
     background: radial-gradient(ellipse, light-dark(#ffb84c52, #ffc45638), transparent 68%);
     animation: museum-arrival .38s var(--ease-out) both;
@@ -107,3 +116,4 @@
 .opening ~ .ref .tools .label,
 .opening ~ .ref .tools .t-instead span,
 .opening ~ .ref .drill .constraint span { font-size: .75rem; }
+.opening ~ .ref .tools .label.caution { color: color-mix(in srgb, var(--write) 88%, var(--ink)); }

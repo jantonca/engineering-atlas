@@ -33,7 +33,7 @@ function inscription(width: number, height: number, small: boolean) {
     ${values
       .map(
         (value, index) => `<text x="${x}" y="${line * (index + 0.5)}" dy=".35em"
-      ${index === 2 && attrs === 'data-native' ? 'data-state' : ''}>${value}</text>`,
+      ${index === 2 && attrs === 'data-button' ? 'data-state' : ''}>${value}</text>`,
       )
       .join('')}</g>`;
   return `${plate(-width / 2, 0, width, height)}
@@ -50,7 +50,7 @@ function inscription(width: number, height: number, small: boolean) {
           .join('')}
       </g>
       ${rows(['—', 'generic', '—'], 'data-plain opacity="0"')}
-      ${rows(['Step-free only', '<tspan data-role>Toggle button</tspan>', 'Pressed'], 'data-native')}
+      ${rows(['Step-free only', 'Button', 'Pressed'], 'data-button')}
       <path data-sweep d="M-20 0H9L-9 ${height}H-38Z" fill="#fff" opacity="0"/>
     </g>
     <g data-cloth opacity="0">
@@ -140,7 +140,7 @@ export function cabinet(small: boolean) {
     </g>
     ${plate(firstX - signWidth / 2, firstY - signHeight / 2, signWidth, signHeight, 'Search rooms', small ? 13 : 18)}
     ${plate(lastX - signWidth / 2, lastY - signHeight / 2, signWidth, signHeight, 'Orrery Room', small ? 13 : 18)}
-    ${beam(small ? -20 : 20, height + 20, small ? 115 : 195)}
+    ${beam(small ? -20 : 20, height + 20, small ? 115 : 195, [targetX, targetY, small ? 240 : 360, small ? 180 : 276])}
     ${tag(small)}
     <g data-tab opacity="0">${key(small ? 44 : 220, small ? 212 : 359, 'Tab', small ? 0.68 : 1)}</g>
     <g data-keys>

@@ -1,4 +1,5 @@
 import { beats, motion, part, scrollScene } from '../../scripts/scenes';
+import { beamTransform } from './objects';
 
 export function set(node: Element, attr: string, value: string | number) {
   if (node.getAttribute(attr) !== String(value)) node.setAttribute(attr, String(value));
@@ -31,14 +32,8 @@ export function torch(svg: SVGSVGElement) {
   const originX = Number(light.dataset.x),
     originY = Number(light.dataset.y);
   return ({ x, y }: DOMPoint, width: number, height: number, alpha = 1, stretch = 0) => {
-    const angle = (Math.atan2(y - originY, x - originX) * 180) / Math.PI;
-    const length = Math.hypot(x - originX, y - originY) / 100;
     set(light, 'opacity', alpha);
-    set(
-      beam,
-      'transform',
-      `translate(${originX} ${originY}) rotate(${angle}) scale(${length} ${1 + stretch})`,
-    );
+    set(beam, 'transform', beamTransform(originX, originY, x, y, stretch));
     set(pool, 'transform', `translate(${x} ${y}) `);
     set(ring, 'transform', `scale(${width / 100} ${height / 50})`);
   };

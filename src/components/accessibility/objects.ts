@@ -90,12 +90,21 @@ export function stud(x: number, y: number) {
   </g>`;
 }
 
-export function beam(x: number, y: number, radius: number) {
-  return `<g data-light data-x="${x}" data-y="${y}" opacity="0">
-    <g data-beam><path d="M0-5L100 -${radius * 0.58}V${radius * 0.58}L0 5Z" fill="url(#beam)"/></g>
-    <g data-pool>
+export function beamTransform(originX: number, originY: number, x: number, y: number, stretch = 0) {
+  const angle = (Math.atan2(y - originY, x - originX) * 180) / Math.PI;
+  const length = Math.hypot(x - originX, y - originY) / 100;
+  return `translate(${originX} ${originY}) rotate(${angle}) scale(${length} ${1 + stretch})`;
+}
+
+export function beam(x: number, y: number, radius: number, target?: [number, number, number, number]) {
+  const [cx, cy, width, height] = target ?? [0, 0, 100, 50];
+  return `<g data-light data-x="${x}" data-y="${y}" opacity="${target ? 1 : 0}">
+    <g data-beam transform="${beamTransform(x, y, cx, cy)}">
+      <path d="M0-5L100 -${radius * 0.58}V${radius * 0.58}L0 5Z" fill="url(#beam)"/>
+    </g>
+    <g data-pool transform="translate(${cx} ${cy})">
       <circle r="${radius}" fill="url(#light)" opacity=".78"/>
-      <g data-ring fill="none">
+      <g data-ring fill="none" transform="scale(${width / 100} ${height / 50})">
         <rect x="-50" y="-25" width="100" height="50" rx="9" stroke="#8a420c" stroke-width="6"/>
         <rect x="-50" y="-25" width="100" height="50" rx="9" stroke="var(--halo)" stroke-width="3"/>
       </g>

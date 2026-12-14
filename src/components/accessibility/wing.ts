@@ -35,7 +35,7 @@ function tag(index: number, x: number, y: number, small: boolean) {
     <path d="${outline}" fill="url(#leather)" stroke="#c2915e" stroke-width="2"/>
     <path d="${outline}" fill="url(#grain)" opacity=".53"/>
     <path data-unseen d="${outline}" fill="#0c0814" opacity=".61"/>
-    <g data-found opacity="0">
+    <g data-found>
       <path d="${outline}" fill="url(#verified)" stroke="#89ffde" stroke-width="4"/>
       <path d="M26-56l7 7 14-16" stroke="#97ffe1" stroke-width="6" fill="none"/>
     </g>
@@ -182,7 +182,7 @@ export function wing(small: boolean) {
     <g transform="translate(${deskX} ${deskY}) scale(${small ? 0.84 : 1.5})">
       ${blueprint()}
     </g>
-    <path data-circle d="M${firstX + radiusX} ${firstY}a${radiusX} ${radiusY} 0 1 1 -${2 * radiusX} 0
+    <path data-circle opacity="0" d="M${firstX + radiusX} ${firstY}a${radiusX} ${radiusY} 0 1 1 -${2 * radiusX} 0
       a${radiusX} ${radiusY} 0 1 1 ${2 * radiusX} 0" fill="none" stroke="#ff936e" stroke-width="4"/>
     <path data-check d="M${deskX - 85} ${deskY + 19}h170L${firstX + radiusX} ${firstY}" fill="none"/>
     ${pen()}
