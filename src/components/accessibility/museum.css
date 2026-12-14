@@ -52,11 +52,6 @@
 @media (max-width: 56rem) {
   .visit-counts .figure:last-child { grid-column: 1 / -1; }
 }
-.opening ~ .map-section {
-  width: min(100% - 2 * var(--gutter), var(--page-max));
-  margin: 6rem auto 2rem;
-}
-.opening ~ .map-section h2 { margin-bottom: 1rem; }
 
 .museum [data-ring] rect { vector-effect: non-scaling-stroke; }
 .museum [data-pool] > circle { opacity: .5; }
@@ -67,16 +62,22 @@
    heading so the light arrives with its words, rather than above the fold. */
 .museum.opening ~ .scene-head {
   position: relative;
-  margin-top: clamp(7rem, 18vh, 13rem);
+  margin-top: clamp(5rem, 13vh, 10rem);
   padding-top: 0;
   scroll-margin-top: 2rem;
 }
 @media (prefers-reduced-motion: no-preference) {
   /* The heading stays in place. Only the incoming light travels. */
-  :root.motion .opening ~ .scene-head[data-rise] { translate: none; transition: opacity .38s var(--ease-out); }
+  :root.motion .opening ~ .scene-head[data-rise],
+  :root.motion .tour-game > header[data-rise] {
+    position: relative;
+    translate: none;
+    transition: opacity .38s var(--ease-out);
+  }
   :root.motion .museum .beats > li { transition: none; }
   :root.motion .museum .beats > li.is-on { transition: opacity .2s var(--ease-out); }
-  :root.motion .opening ~ .scene-head.is-in::before {
+  :root.motion .opening ~ .scene-head.is-in::before,
+  :root.motion .tour-game > header.is-in::before {
     content: '';
     position: absolute;
     pointer-events: none;
@@ -101,3 +102,8 @@
   color: var(--ink-2);
 }
 .museum-criteria summary { cursor: pointer; color: var(--ink); font-weight: 650; }
+
+/* Keep the shared reference labels at the same readable size as the museum captions. */
+.opening ~ .ref .tools .label,
+.opening ~ .ref .tools .t-instead span,
+.opening ~ .ref .drill .constraint span { font-size: .75rem; }

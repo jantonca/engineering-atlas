@@ -67,14 +67,18 @@ export function tourGame(root: HTMLElement) {
   const fixed = get<HTMLInputElement>('input[value="Fixed"]');
   const filter = get<HTMLButtonElement>('button[data-filter]');
   const imitation = get('div[data-filter]');
-  const search = get<HTMLInputElement>('[data-search]');
+  const search = get<HTMLInputElement>('#visit-query');
   const book = get('.book');
   const relight = get('[data-relight]');
   const status = get('[data-status]');
   const heard = get('[data-heard]');
   const list = get('.tour-list');
   const original = [...list.children];
-  const found = new Set<string>();
+  const faults = get('[data-found-list]');
+  const fixes = get('[data-fixed-list]');
+  const working = get('.working');
+  const recovery = get('.recovery');
+  const output = get('[data-dialog-speech]');
   const completed = new Set<string>();
   let opener: HTMLButtonElement;
   let next: HTMLElement;
@@ -82,19 +86,32 @@ export function tourGame(root: HTMLElement) {
   let awaitingLoss = false;
   let stepFree = false;
   let timer = 0;
+  let relightTimer = 0;
   lantern(panel);
   lantern(dialog);
 
-  function find(problem: string) {
-    if (found.has(problem)) return;
-    found.add(problem);
-    get('[data-found-list]').append(el('li', 'finding', 'Found: ' + problem));
+  function record(message: string) {
+    const findings = fixed.checked ? fixes : faults;
+    const line = (fixed.checked ? 'Fixed: ' : 'Found: ') + message;
+    if (![...findings.children].some((item) => item.textContent === line))
+      findings.append(el('li', 'finding', line));
+  }
+
+  function speak(message: string) {
+    write(heard, message);
+    if (dialog.open) write(output, message);
+  }
+
+  function countStops() {
+    const count = list.children.length;
+    write(get('[data-stops]'), count + (count === 1 ? ' stop' : ' stops'));
   }
 
   function announce(message: string) {
     if (!fixed.checked) return;
     write(status, message);
-    write(heard, message);
+    speak(message);
+    record('the audio guide reads the status');
   }
 
   function updateRooms() {
@@ -104,7 +121,7 @@ export function tourGame(root: HTMLElement) {
       (room, index) => (!stepFree || index % 2 === 0) && room.toLowerCase().includes(query),
     ).length;
     const result = count + (count === 1 ? ' room' : ' rooms');
-    write(get('[data-room-count]'), result);
+    write(get('[data-room-count]'), result + (count === 1 ? ' matches' : ' match'));
     return result;
   }
 
@@ -120,12 +137,18 @@ export function tourGame(root: HTMLElement) {
 
   function reset() {
     awaitingLoss = false;
-    get('.recovery').hidden = true;
-    get('.working').hidden = false;
+    clearTimeout(relightTimer);
+    recovery.hidden = true;
+    working.inert = false;
+    relight.hidden = true;
+    faults.hidden = fixed.checked;
+    fixes.hidden = broken.checked;
+    write(get('[data-feedback-title]'), fixed.checked ? 'What you verified' : 'What you found');
     list.replaceChildren(...original);
+    countStops();
     write(get('h4'), 'My tour');
     write(status, '');
-    write(heard, 'Start with Tab.');
+    speak('Start with Tab.');
     search.value = '';
     imitation.hidden = fixed.checked;
     filter.hidden = broken.checked;
@@ -135,8 +158,8 @@ export function tourGame(root: HTMLElement) {
   root.querySelectorAll('[name=tour-build]').forEach((build) => build.addEventListener('change', reset));
   get('[data-restart]').addEventListener('click', () => {
     completed.clear();
-    found.clear();
-    get('[data-found-list]').replaceChildren();
+    faults.replaceChildren();
+    fixes.replaceChildren();
     get('[data-scan-result]').hidden = true;
     broken.checked = true;
     reset();
@@ -144,7 +167,7 @@ export function tourGame(root: HTMLElement) {
   });
   search.addEventListener('input', () => {
     const result = updateRooms();
-    write(heard, search.value || 'Search rooms, edit text');
+    speak(search.value || 'Search rooms, edit text');
     timer = window.setTimeout(
       () => announce(result + (search.value ? ' match “' + search.value + '”' : '')),
       450,
@@ -162,14 +185,14 @@ export function tourGame(root: HTMLElement) {
       ((target === first && event.relatedTarget === search) ||
         (target === search && event.relatedTarget === first))
     )
-      find('a switch the keyboard can’t reach');
+      record('a switch the keyboard can’t reach');
+    if (target === filter) record('the keyboard reaches the switch');
 
     const name = target.textContent?.trim().replace(/\s+/g, ' ') ?? '';
-    if (target === filter)
-      write(heard, 'Step-free only, toggle button, ' + (stepFree ? 'pressed' : 'not pressed'));
-    else if (target === search) write(heard, search.labels![0].textContent!.trim() + ', edit text');
-    else if (target.matches('h4')) write(heard, name + ', heading level 4');
-    else if (target.matches('button')) write(heard, name + ', button');
+    if (target === filter) speak('Step-free only, toggle button, ' + (stepFree ? 'pressed' : 'not pressed'));
+    else if (target === search) speak(search.labels![0].textContent!.trim() + ', edit text');
+    else if (target.matches('h4')) speak(name + ', heading level 4');
+    else if (target.matches('button')) speak(name + ', button');
   });
   for (const node of [filter, imitation])
     node.addEventListener('click', () => {
@@ -185,9 +208,9 @@ export function tourGame(root: HTMLElement) {
     next = buttons[index + 1] ?? buttons[index - 1] ?? get('h4');
     write(get('#visit-confirm span'), button.dataset.remove!);
     // Some pointer users open the dialog without focusing its button first.
-    button.focus();
+    button.focus({ preventScroll: true });
     dialog.showModal();
-    write(heard, get('#visit-confirm').textContent + ', dialog. Cancel, button');
+    speak(get('#visit-confirm').textContent + ' Dialog. Cancel, button');
   });
   get('[data-cancel]').addEventListener('click', () => dialog.close());
   get('[data-confirm]').addEventListener('click', () => {
@@ -195,10 +218,12 @@ export function tourGame(root: HTMLElement) {
     const room = opener.dataset.remove!;
     awaitingLoss = broken.checked;
     opener.closest('li')!.remove();
+    countStops();
     if (!list.children.length) write(get('h4'), 'My tour is empty');
     dialog.close();
     if (fixed.checked) {
       next.focus();
+      if (document.activeElement === next) record('focus stays in the tour after Remove');
       announce(room + ' removed. ' + heard.textContent);
     } else checkLoss();
   });
@@ -209,14 +234,23 @@ export function tourGame(root: HTMLElement) {
   function checkLoss() {
     if (!awaitingLoss || dialog.open || document.activeElement !== document.body) return;
     awaitingLoss = false;
-    find('focus lost after Remove');
-    get('.working').hidden = true;
-    get('.recovery').hidden = false;
-    relight.focus();
+    record('focus lost after Remove');
+    const name = document.activeElement.localName;
+    speak(name);
+    write(get('.loss-speech span'), name);
+    working.inert = true;
+    recovery.hidden = false;
+    relight.hidden = true;
+    // Leave the observed body state visible for a full reading pause.
+    relightTimer = window.setTimeout(() => {
+      relight.hidden = false;
+      // Never steal focus back from a reader who already moved on.
+      if (document.activeElement === document.body && document.hasFocus()) relight.focus();
+    }, 1400);
   }
   relight.addEventListener('click', () => {
-    get('.working').hidden = false;
-    get('.recovery').hidden = true;
+    working.inert = false;
+    recovery.hidden = true;
     next.focus();
   });
   book.addEventListener('click', () => {
@@ -234,7 +268,9 @@ export function tourGame(root: HTMLElement) {
   function advance(reverse: boolean) {
     const stops = dialog.open
       ? choices
-      : [...panel.querySelectorAll<HTMLElement>('input,button')].filter((node) => !node.closest('[hidden]'));
+      : [...panel.querySelectorAll<HTMLElement>('input,button')].filter(
+          (node) => !node.closest('[hidden],[inert]'),
+        );
     // The empty-state heading can receive programmatic focus between the filters and Book.
     if (document.activeElement === get('h4')) {
       (reverse ? (fixed.checked ? filter : search) : book).focus();

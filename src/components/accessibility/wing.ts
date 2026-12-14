@@ -102,16 +102,22 @@ function processStrip(small: boolean) {
     'Keys + screen reader',
     'Disabled visitors',
   ];
-  return `<g data-process opacity="0" transform="translate(${small ? '28 360' : '95 419'})">
-    <path d="${small ? 'M0 0V137' : 'M0 0H850'}" stroke="url(#plate)" stroke-width="4"/>
+  return `<g data-process opacity="1" transform="translate(${small ? '28 361' : '84 405'})">
+    <path d="${small ? 'M0 0V135' : 'M0 0H717.5'}" stroke="url(#plate)" stroke-width="4"/>
     ${labels
       .map(
-        (label, index) => `<g transform="translate(${small ? '0 ' + 27 * index : 170 * index + ' 0'})">
+        (label, index) => `<g transform="translate(${small ? '0 ' + 27 * index : 143.5 * index + ' 0'})">
       <circle r="8" fill="url(#knob)" stroke="#ffed9d"/>
-      <rect x="${small ? 18 : -83}" y="${small ? -12 : 15}" width="${small ? 226 : 166}" height="${small ? 24 : 42}"
+      <circle data-checkpoint r="6" fill="#89ffde" stroke="#083327"/>
+      <rect x="${small ? 18 : -69}" y="${small ? -12 : 15}" width="${small ? 226 : 138}" height="${small ? 24 : 54}"
         fill="#0e202b" rx="5" stroke="#deb975"/>
-      <text x="${small ? 131 : 0}" y="${small ? 5 : 42}" text-anchor="middle" font-size="${small ? 14 : 16}"
-        font-weight="650" fill="#fff6db">${label}</text>
+      <text x="${small ? 131 : 0}" y="${small ? 5 : 48}" text-anchor="middle" font-size="${small ? 14 : 15}"
+        font-weight="650" fill="#fff6db">${
+          small || index < 2
+            ? label
+            : `<tspan x="0" y="38">${label.slice(0, label.lastIndexOf(' '))}</tspan>
+           <tspan x="0" y="57">${label.slice(label.lastIndexOf(' ') + 1)}</tspan>`
+        }</text>
     </g>`,
       )
       .join('')}
@@ -126,7 +132,7 @@ export function wing(small: boolean) {
       : [88 + index * 144, 191],
   );
   const [firstX, firstY] = positions[0];
-  const [deskX, deskY] = small ? [185, 420] : [465, 408];
+  const [deskX, deskY] = small ? [185, 374] : [465, 408];
   const [radiusX, radiusY] = small ? [41, 59] : [69, 101];
   const rail = small ? 8 : 26;
   return drawing(
@@ -157,7 +163,7 @@ export function wing(small: boolean) {
     ${positions.map(([x, y]) => stud(x, y + (small ? 67 : 126))).join('')}
     <path data-scan d="M-65 ${rail}h${width + 130}" fill="none"/>
     ${lamp(small)}
-    <g transform="translate(${deskX} ${deskY}) scale(${small ? 1 : 1.5})">
+    <g transform="translate(${deskX} ${deskY}) scale(${small ? 0.84 : 1.5})">
       <g data-counter opacity="0">
         ${plate(-145, -37, 290, 74)}
         <text data-scope class="inscription engraved" font-size="18" text-anchor="middle" y="-9"/>
@@ -173,7 +179,7 @@ export function wing(small: boolean) {
         <path d="M-113 25H113" stroke="#9f7353"/>
       </g>
     </g>
-    <g transform="translate(${deskX} ${deskY}) scale(${small ? 1 : 1.5})">
+    <g transform="translate(${deskX} ${deskY}) scale(${small ? 0.84 : 1.5})">
       ${blueprint()}
     </g>
     <path data-circle d="M${firstX + radiusX} ${firstY}a${radiusX} ${radiusY} 0 1 1 -${2 * radiusX} 0

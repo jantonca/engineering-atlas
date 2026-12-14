@@ -43,10 +43,11 @@ const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
         <div class="working">
           <h3>Plan your visit</h3>
           <div class="game-search">
-            <label data-target>
-              <span>Search rooms</span>
-              <input type="search" autocomplete="off" placeholder="Try clo" data-search/>
-            </label>
+            <div class="room-query" data-target>
+              <label for="visit-query">Search rooms</label>
+              <input type="search" id="visit-query" autocomplete="off" placeholder="Try clo"/>
+              <span data-room-count>24 rooms match</span>
+            </div>
             <div class="switch-slot" data-target>
               <svg aria-hidden="true" viewBox="-100 -166 206 175" set:html={icon(lever(false))}/>
               <div data-filter>Step-free only <span aria-hidden="true">Off</span></div>
@@ -57,7 +58,7 @@ const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
           </div>
           <div class="display-case">
             <h4 tabindex="-1">My tour</h4>
-            <span data-room-count>24 rooms</span>
+            <span data-stops>4 stops</span>
           </div>
           <ol class="tour-list">
             {rooms.map(([name,art])=>(
@@ -78,7 +79,8 @@ const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
           <h3>The torch went out</h3>
           <p>The opener disappeared. This demo gives you a way back.
             A real page won’t do that for you unless the team builds it.</p>
-          <button type="button" data-relight data-target>Relight the torch</button>
+          <button type="button" data-relight data-target hidden>Relight the torch</button>
+            <div class="loss-speech" aria-hidden="true">Audio guide · <span></span></div>
         </div>
         <div class="torch-cast" aria-hidden="true"><div class="ray"></div><div class="pool"></div></div>
         <div class="visually-hidden" data-status role="status"></div>
@@ -93,8 +95,9 @@ const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
         <p>Simulated screen-reader output</p>
         <div data-heard>Start with Tab.</div>
       </div>
-      <h3>What you found</h3>
+      <h3 data-feedback-title>What you found</h3>
       <ul data-found-list aria-live="polite"></ul>
+      <ul data-fixed-list aria-live="polite" hidden></ul>
       <p data-scan-result hidden>axe: 0 violations in both builds</p>
       <p class="game-hint">Tab moves forward. Shift+Tab goes back. Escape closes the dialog or leaves the gallery.</p>
     </aside>
@@ -105,6 +108,7 @@ const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
       <button type="button" data-cancel autofocus>Cancel</button>
       <button type="button" data-confirm>Remove</button>
     </div>
+    <div data-dialog-speech aria-hidden="true"></div>
     <div class="keypad" role="group" aria-label="Dialog keys">
       {pads.map(label=><button tabindex="-1" type="button" data-press={label}>{label}</button>)}
     </div>

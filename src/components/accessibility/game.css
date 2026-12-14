@@ -1,6 +1,6 @@
 .tour-game {
   width: min(100% - 2 * var(--gutter), 70rem);
-  margin: 8rem auto 4rem;
+  margin: 6rem auto 4rem;
   scroll-margin-top: 1rem;
   --brass: linear-gradient(115deg,#dda354,#ffedab 40%,#de9f50 79%,#ffdb87);
   --steel: linear-gradient(#25404a,#0c1b27);
@@ -38,13 +38,13 @@
   letter-spacing: -.035em; margin: 0 0 .9rem;
 }
 .gallery-game .game-search { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.gallery-game label { font: 650 1rem/1.3 var(--font-display); display: grid; gap: .35rem; }
+.gallery-game .room-query { font: 650 1rem/1.3 var(--font-display); display: grid; gap: .35rem; }
 .gallery-game [type=search] {
   background: #fff4d9; border: 2px solid #b88544; border-radius: .42rem;
   padding: .65rem .75rem; color: #171a22; width: 100%; font-size: 1rem;
 }
 .gallery-game [type=search]::placeholder { color: #62574b; opacity: 1; }
-.gallery-game .switch-slot { display: flex; align-items: end; gap: .45rem; }
+.gallery-game .switch-slot { margin-bottom: 1.45rem; display: flex; align-items: end; gap: .45rem; }
 .gallery-game .switch-slot svg { width: 4.8rem; }
 .gallery-game [data-filter], .gallery-game [data-remove], .gallery-game .book, .gallery-game [data-relight] {
   padding: .7rem .38rem; color: #20130e; background: var(--brass); border: 1px solid #70441f;
@@ -59,7 +59,8 @@
   border-top: 1px solid #c39862; margin-top: 1.35rem; padding-top: .8rem;
 }
 .gallery-game h4 { font: 650 1.2rem/1.25 var(--font-display); color: #fff4da; }
-.gallery-game [data-room-count] { font-size: .96rem; font-variant-numeric: tabular-nums; }
+.gallery-game [data-room-count] { font-size: .85rem; font-weight: 500; }
+.gallery-game [data-stops] { font-size: .96rem; font-variant-numeric: tabular-nums; }
 .gallery-game .tour-list {
   display: grid; grid-template-columns: repeat(4,1fr); gap: .9rem; list-style: none;
   margin: .65rem 0 0; padding: 0; min-height: 10.3rem;
@@ -78,7 +79,12 @@
 .gallery-game .book-row { display: flex; align-items: center; margin-top: 1.4rem; gap: 1rem; }
 .gallery-game .book { background: #275853; color: #fffae9; padding-inline: 1.5rem; white-space: nowrap; }
 .gallery-game .book-row p { font-size: 1rem; line-height: 1.25; color: #fff5dd; }
-.gallery-game .recovery { display: grid; align-content: center; justify-items: start; gap: 1rem; min-height: 22rem; }
+.gallery-game .working[inert] { opacity: .07; min-height: 19rem; }
+.gallery-game .recovery {
+  position: absolute; inset: 6px; border-radius: .65rem; padding: 1.5rem;
+  display: grid; align-content: center; justify-items: start; gap: 1rem; background: #030914cc;
+}
+.gallery-game .recovery:has(button[hidden]) { padding-bottom: 5.5rem; }
 .gallery-game .recovery p { max-width: 30rem; }
 .gallery-game [data-relight] { padding-inline: 1rem; }
 .tour-game .keypad { margin-top: 1rem; display: grid; grid-template-columns: .8fr 1.4fr 1fr 1fr .75fr; gap: .6rem; }
@@ -102,7 +108,8 @@
 }
 .tour-game .listening svg { float: right; width: 4.1rem; }
 .tour-game .listening p { font-size: .99rem; font-weight: 620; line-height: 1.2; margin: .1rem 0 1rem; }
-.tour-game [data-heard] {
+.tour-game .loss-speech { display: none; }
+.tour-game [data-heard], .tour-game [data-dialog-speech], .tour-game .loss-speech {
   background: linear-gradient(100deg,#f4cc84,#fffbe8 14%,#fff6d2 85%,#d5a766);
   color: #22191b; padding: .8rem; font-weight: 600; min-height: 5rem;
   border-radius: 4px 18px 5px 8px; line-height: 1.25;
@@ -110,6 +117,10 @@
 .tour-game .readouts h3 { margin: 1.2rem 0 .6rem; font-size: 1.18rem; }
 .tour-game .readouts ul { list-style: none; padding: 0; display: grid; gap: .65rem; }
 .tour-game .readouts li { color: var(--fail); font-weight: 600; }
+.tour-game [data-fixed-list] li { color: var(--pass); }
+.tour-game [data-dialog-speech] {
+  position: relative; z-index: 4; font-size: 1rem; min-height: 5.6rem;
+}
 .tour-game .game-hint { color: var(--ink-2); font-size: .97rem; margin-top: 1rem; }
 .tour-game [data-scan-result] { font-weight: 700; padding-block: .8rem; color: var(--pass); }
 .tour-game dialog {
@@ -141,6 +152,9 @@
 @media (max-width: 61rem) {
   .tour-game .workbench { grid-template-columns: 1fr; gap: 1.4rem; }
   .tour-game .switch-slot svg { width: 3rem; }
+  /* In one column the readout can be below the fold when the dialog closes. */
+  .gallery-game .recovery:has(button[hidden]) { padding-bottom: 1.5rem; }
+  .gallery-game [data-relight][hidden] + .loss-speech { display: block; min-height: 0; }
 }
 @media (max-width: 40rem) {
   .tour-game { width: calc(100% - 1.5rem); }

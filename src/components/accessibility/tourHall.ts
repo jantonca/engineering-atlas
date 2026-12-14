@@ -55,6 +55,8 @@ function emptyTour(x: number, y: number, small: boolean) {
       <path d="M-70-10L-46-27H46L70-10M-46-27V-60H46V-27M-22-27V-60M22-27V-60"
         fill="#15232d" stroke="#b5965d" stroke-width="2"/>
       ${[-32, 0, 32].map((offset) => `<ellipse cx="${offset}" cy="-18" rx="7" ry="3" fill="url(#metal)"/>`).join('')}
+      <ellipse cy="26" rx="76" ry="34" fill="url(#light)"/>
+      <rect x="-74" y="2" width="148" height="48" fill="none" rx="6" stroke="var(--halo)" stroke-width="3"/>
       ${plate(-70, 6, 140, 40, 'My tour is empty', 14)}
       <text y="77" class="code" fill="var(--ivory)" font-size="14">tabindex="-1"</text>
     </g>
@@ -105,7 +107,6 @@ export function tourHall(small: boolean) {
     <path data-skip d="M${entryX} ${entryY}L${skipX} ${skipY}" fill="none"/>
     <path data-map-slide d="M0 0l${(openerX - mapX) * 1.12} ${(openerY - mapY) * 1.12}" fill="none"/>
     <path data-music-slide d="M0 0h${(mapX - positions[3][0]) * 1.12}" fill="none"/>
-    <path data-heading d="M${opener}L${insetX} ${insetY + (small ? 26 : 36.4)}" fill="none"/>
     ${alcove(centre, dialogY, scale, small ? 382 : 414, small ? 0.5 : 1.09)}
     ${emptyTour(insetX, insetY, small)}
     ${beam(-14, 566, small ? 114 : 220)}

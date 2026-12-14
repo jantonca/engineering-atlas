@@ -26,11 +26,11 @@ function scissors(scale: number) {
 }
 
 function paper(small: boolean) {
-  const [x, y, end, origin, depth] = small ? [178, 276, 28, 269, 139] : [337, 422, 54, 825, -153];
+  const [x, y, end, origin, depth] = small ? [178, 316, 28, 323, 196] : [337, 422, 54, 763, -146];
   const half = small ? 29 : 47;
   const width = small ? 314 : 584;
   const size = small ? 16 : 28;
-  const curl = small ? 'Q177 102 151 0' : 'Q440 0 288 0';
+  const curl = small ? 'C109 157 188 59 151 0' : 'Q430 0 288 0';
   const path = `M${origin - x} ${depth}${curl}H${end - x}`;
   const reach = small ? 51 : 77;
   return `<g transform="translate(${x} ${y})" fill="#302118" font-weight="650" font-size="${size}">
@@ -91,7 +91,7 @@ export function listeningDesk(small: boolean) {
         <text data-message fill="#fff7df" font-weight="650" font-size="15" text-anchor="middle" y="17"/>
       </g>
     </g>
-    ${wand(small ? 271 : 848, small ? 415 : 269, small ? 0.96 : 1.58)}
+    ${wand(small ? 332 : 848, small ? 539 : 269, small ? 0.38 : 1.58)}
     ${paper(small)}
   `,
   );

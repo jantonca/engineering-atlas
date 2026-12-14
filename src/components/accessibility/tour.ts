@@ -32,6 +32,7 @@ const stops = [
 
 function animate(svg: SVGSVGElement) {
   const obj = parts(svg, [
+    'ring',
     'search',
     'skip',
     'cancel',
@@ -94,6 +95,8 @@ function animate(svg: SVGSVGElement) {
       0.14 + 0.86 * lit - 0.48 * wander,
       0.28 * Math.sin(Math.PI * pass),
     );
+    // A resting focus ring belongs on a control, never on the entrance stud.
+    set(obj.ring, 'opacity', +(start === 1 && (pass === 0 || pass === 1) && !wander));
     const close = spring(cue(progress, timeline.doorsClose)) * (1 - easeInOut(cue(progress, timeline.open)));
     doors(close, cue(progress, timeline.glint), spring(cue(progress, timeline.drop)));
     const lift = easeInOut(cue(progress, timeline.lift));

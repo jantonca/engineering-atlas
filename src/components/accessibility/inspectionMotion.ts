@@ -2,6 +2,7 @@ import { easeInOut, lerp } from '../../scripts/scenes';
 import { cue, parts, printer, route, set, spring, torch, write } from './scene';
 
 const timeline = {
+  fold: [0.87, 1],
   blueprint: [1, 1.18],
   underline: [1.04, 1.4],
   circle: [1.4, 1.83],
@@ -14,6 +15,7 @@ const timeline = {
   remove: [3.22, 3.39],
   banner: [3.55, 3.77],
   listen: [4, 4.43],
+  railAway: [4.86, 5],
   visit: [5, 5.22],
   stack: [5.44, 5.56],
   process: [5.56, 5.81],
@@ -36,6 +38,7 @@ export function inspectionMotion(svg: SVGSVGElement) {
     'process',
     'ring',
   ]);
+  const checkpoints = svg.querySelectorAll('[data-checkpoint]');
   const legends = svg.querySelectorAll('[data-legend]');
   const marks = svg.querySelectorAll('[data-found]');
   const flares = svg.querySelectorAll('[data-flare]');
@@ -93,9 +96,18 @@ export function inspectionMotion(svg: SVGSVGElement) {
       set(legends[index], 'opacity', index < 2 || found[index] ? 1 : 0.84 - 0.31 * light);
     });
     const comment = spring(phase('visit'));
-    set(obj.comment, 'transform', `translate(0 ${(1 - comment) * 72}) rotate(${-4 * comment})`);
+    const cardY = (small ? 54 : 0) + (1 - comment) * 72;
+    set(obj.comment, 'transform', `translate(0 ${cardY}) rotate(${-4 * comment})`);
     set(obj.comment, 'opacity', phase('visit') * (1 - phase('stack')));
-    set(obj.process, 'opacity', phase('process'));
+    if (small) {
+      // Fold up the rail just enough to make room for the two inspection tools.
+      const tool = phase('fold') - phase('torch');
+      set(obj.process, 'transform', `translate(28 ${361 + 60 * tool}) scale(1 ${1 - 0.13 * tool})`);
+      // The visitor card borrows this space only after every label has cleared.
+      set(obj.process, 'opacity', 1 - 0.28 * tool - phase('railAway') + phase('process'));
+    } else set(obj.process, 'opacity', phase('process'));
+    const complete = [1, ink, +(step >= 2), phase('fix'), phase('listen'), phase('visit')];
+    checkpoints.forEach((lamp, index) => set(lamp, 'opacity', complete[index]));
     const words = ['Search rooms, edit text', 'Remove, button', 'Book tour, button'];
     if (step === 3) speak(words[banner > 0.5 ? 2 : remove > 0.5 ? 1 : 0], phase('torch'));
     else if (step === 4) speak('c   l   o', phase('listen'));
