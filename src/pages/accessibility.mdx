@@ -1,13 +1,13 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Accessibility
 description: Design and verify focus, widget state and announcements across DOM updates. Decide what a passing accessibility scan establishes.
 lede: A dialog passes an automated scan. Confirming the action removes its opener. Where does the next keystroke go?
 number: '08'
 cover: { art: focus }
 nav:
-  - { id: map, label: Map }
   - { id: controls, n: '1', label: Semantics }
+  - { id: map, label: Map }
   - { id: focus, n: '2', label: Focus }
   - { id: selection, n: '3', label: Selection }
   - { id: release, n: '4', label: Release }
@@ -28,6 +28,46 @@ import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
 import questions from '../lessons/accessibility/quiz.json';
 
+import Switch from '../components/accessibility/Switch.astro';
+import Hero from '../components/accessibility/Hero.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
+
+<Hero />
+
+<SceneHead id="controls" n="01" topic="Semantics" title="Start with a native control." accent="native control." />
+
+<Reveal text="The scan found nothing. The keyboard never reached the switch." marks={{ scan: 'private', keyboard: 'write', never: 'bad' }} />
+
+<div class="visit-counts">
+<Figures items={[
+  { value: 0, label: 'violations in the automated scan', kind: 'good' },
+  { value: 1, label: 'switch the keyboard cannot reach', kind: 'write' },
+  { value: 12, label: 'of 24 rooms are step-free', kind: 'read' },
+]} />
+</div>
+
+<Predict id="switch" question={'“Step-free only” is a styled div with a click handler. You add role="button" and tabindex="0". Does it now work as a toggle with the keyboard alone?'} options={[
+  { label: 'Yes, Tab reaches it and it has a button role.', why: 'The role tells assistive software what to expect. The browser still has no instruction to click this div on Space or Enter.' },
+  { label: 'Only if we also handle Space and Enter and update aria-pressed.', right: true, why: 'A custom toggle needs both key actions and a way to expose the new setting after each change.' },
+  { label: 'No, only a native button can work.', why: 'A custom control can do the same job if you implement its focus, keys and state.' },
+]} />
+
+<Switch />
+
+A native `<button>` supplies focus, a role and keyboard activation. Inside a form, use `type="button"` for a filter so it won’t submit the form. Keep the label stable and set `aria-pressed` from the same value that filters the rooms.
+
+**Check it** with a browser test. Find the button by role and name. Press Space, then Enter. After each key, check both the pressed state and which rooms appear.
+
+The museum is fictional. An [axe-core](https://github.com/dequelabs/axe-core) scan of this filter example in Chrome found zero violations on 14 December 2026.
+
+[W3C button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) · [Generic role](https://www.w3.org/TR/wai-aria-1.2/#generic) · [HTML buttons](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element)
+
+<Say>“I start with a native button so the browser handles focus and keys, then add ARIA for the toggle state HTML doesn’t express.”</Say>
+
 <section id="map" class="map-section" aria-labelledby="map-title">
   <h2 id="map-title">Accessibility design review</h2>
   <SceneIndex label="Accessibility review topics" stops={[
@@ -38,7 +78,7 @@ import questions from '../lessons/accessibility/quiz.json';
   ]} />
 </section>
 
-<Chapter id="controls" n="1" topic="Control semantics" question="A filter works by mouse. How would you verify its contract with assistive technology?" title="Check the rendered state and the tree.">
+<Chapter id="control-example" n="1" topic="Control semantics" question="A filter works by mouse. How would you verify its contract with assistive technology?" title="Check the rendered state and the tree.">
   <Fragment slot="answer">Activate the filter twice. Compare the accessible name and pressed state with the result set after each change.</Fragment>
   <ControlTree />
   <Fragment slot="after">

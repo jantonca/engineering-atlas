@@ -1,0 +1,74 @@
+---
+import Stage from './Stage.astro';
+import { cabinet } from './vitrine';
+---
+<Stage scene="controls" title="Which version of Step-free only works with the keyboard?" length={320}
+  steps={[
+    {start: 0, title: 'A mouse click works.', note: 'The lever flips on, the lamp glows and the wall shows just the 12 step-free rooms.'},
+    {start: .14, title: 'Look under the cloth.', note: 'The plaque models the accessibility tree. “Step-free only” is readable text, but the generic div has no button name or pressed state.'},
+    {start: .31, title: 'Tab skips the switch.', note: 'Focus jumps from Search rooms to Clock Room. A click handler alone leaves the div out of the tab order.', result: 'fail'},
+    {start: .5, title: 'Space does nothing.', note: 'Adding tabindex="0" creates a Tab stop. ARIA describes a pressed button. Neither makes Space activate the div, so the same 12 rooms stay on view.', result: 'fail'},
+    {start: .7, title: 'Use a native button.', note: 'Space switches the filter off. All 24 rooms return. Enter switches it on again. One value drives the lever, the pressed state and the 12 rooms.', result: 'pass'},
+  ]}>
+  <svg data-landscape viewBox="0 0 1040 570" style="--art-ratio:1040/570" aria-hidden="true" set:html={cabinet(false)}/>
+  <svg data-portrait viewBox="0 0 370 550" style="--art-ratio:370/550" aria-hidden="true" set:html={cabinet(true)}/>
+</Stage>
+
+<script>
+  import { easeInOut, part } from '../../scripts/scenes';
+  import { museumScene, parts, route, set, spring, torch, write } from './scene';
+
+  const press = (t: number) => part(t,0,.24)*(1-spring(part(t,.4,1)));
+
+  museumScene(document.querySelector<HTMLElement>('[data-museum-scene="controls"]')!, svg => {
+    const obj = parts(svg, ['walk','arm','on','jewel','state','letters','sweep','cloth','fields','plain',
+      'aria','native','tab','keys','enter','focus']);
+    const keys = [...svg.querySelectorAll('[data-key]')];
+    const cards = [...svg.querySelectorAll('[data-card]')];
+    const width = (obj.letters as SVGRectElement).width.baseVal.value;
+    const walk = route(obj.walk);
+    const shine = torch(svg);
+
+    return (step,t) => {
+      const slide = step === 0 ? 0 : step === 1 ? easeInOut(part(t,0,.6)) : 1;
+      set(obj.cloth,'opacity',1-part(slide,.61,1));
+      set(obj.cloth,'transform',`translate(${-slide*width} ${74*slide**2}) skewY(${-20*slide})`);
+      set(obj.fields,'opacity',step === 3 ? 0 : .82);
+      set(obj.plain,'opacity',+(step < 3));
+      set(obj.aria,'opacity',+(step === 3));
+      set(obj.native,'opacity',+(step === 4));
+      const reveal = step === 1 ? part(t,.11,.7) : step >= 3 ? part(t,0,.26) : 1;
+      const edge = width*Math.floor(reveal*28)/28;
+      set(obj.letters,'width',edge);
+      set(obj.sweep,'opacity',.63*Math.sin(Math.PI*reveal));
+      set(obj.sweep,'transform',`translate(${edge-width/2} 0)`);
+
+      const tab = step === 2 ? part(t,.25,.67) : 0;
+      const land = step === 3 ? part(t,.06,.44) : 1;
+      const position = step === 2 ? easeInOut(tab) : 1-.5*spring(land);
+      shine(walk(position), .28*Math.abs(Math.sin(Math.PI*(tab+land))),step < 2 ? 0 : 1);
+      set(obj.focus,'opacity',step >= 3 ? part(land,.4,.63) : 0);
+      set(obj.tab,'opacity',+(step === 2));
+      set(obj.keys,'opacity',+(step >= 3));
+      set(obj.enter,'opacity',+(step === 4));
+      const space = step === 3 ? part(t,.46,.92) : part(t,.21,.48);
+      const enter = part(t,.58,.85);
+      [part(t,.16,.52),space,enter].forEach((time,i) => set(keys[i],'transform',`translate(0 ${13*press(time)})`));
+
+      // Space activates on release, Enter on keydown. Keep the click handler in all builds.
+      const off = step === 4 ? part(t,.32,.48) : 0;
+      const back = step === 4 ? part(t,.6,.76) : 0;
+      const on = step === 0 ? spring(part(t,.04,.48)) : 1-spring(off)+spring(back);
+      const pressed = on >= .5;
+      set(obj.arm,'transform',`rotate(${-43+86*on})`);
+      set(obj.jewel,'opacity',+pressed);
+      write(obj.on,pressed?'On':'Off');
+      write(obj.state,pressed?'Pressed':'Not pressed');
+      const flip = step === 0 ? part(t,.1,.64) : step === 4 ? 1-part(t,.34,.51)+part(t,.62,.83) : 1;
+      cards.forEach((card,i) => {
+        const angle = part(flip,i*.05,i*.05+.45)*Math.PI/2;
+        set(card,'transform',`scale(${Math.cos(angle).toFixed(3)} 1)`);
+      });
+    };
+  });
+</script>
