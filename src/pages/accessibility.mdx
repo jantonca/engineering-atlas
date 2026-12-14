@@ -1,15 +1,17 @@
 ---
 layout: ../layouts/Lesson.astro
 title: Accessibility
-description: Design and verify focus, widget state and announcements across DOM updates. Decide what a passing accessibility scan establishes.
+description: >-
+  Design and verify focus, widget state and announcements across DOM updates. Decide what a passing
+  accessibility scan establishes.
 lede: A dialog passes an automated scan. Confirming the action removes its opener. Where does the next keystroke go?
 number: '08'
 cover: { art: focus }
 nav:
   - { id: controls, n: '1', label: Semantics }
-  - { id: map, label: Map }
   - { id: focus, n: '2', label: Focus }
   - { id: selection, n: '3', label: Selection }
+  - { id: map, label: Map }
   - { id: release, n: '4', label: Release }
   - { id: review, label: Quick review }
   - { id: quiz, label: Test yourself }
@@ -28,6 +30,8 @@ import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
 import questions from '../lessons/accessibility/quiz.json';
 
+import Focus from '../components/accessibility/Focus.astro';
+import Selection from '../components/accessibility/Selection.astro';
 import Switch from '../components/accessibility/Switch.astro';
 import Hero from '../components/accessibility/Hero.astro';
 import SceneHead from '../components/lesson/SceneHead.astro';
@@ -40,7 +44,8 @@ import Say from '../components/lesson/Say.astro';
 
 <SceneHead id="controls" n="01" topic="Semantics" title="Start with a native control." accent="native control." />
 
-<Reveal text="The scan found nothing. The keyboard never reached the switch." marks={{ scan: 'private', keyboard: 'write', never: 'bad' }} />
+<Reveal text="The scan found nothing. The keyboard never reached the switch."
+  marks={{ scan: 'private', keyboard: 'write', never: 'bad' }} />
 
 <div class="visit-counts">
 <Figures items={[
@@ -50,23 +55,117 @@ import Say from '../components/lesson/Say.astro';
 ]} />
 </div>
 
-<Predict id="switch" question={'“Step-free only” is a styled div with a click handler. You add role="button" and tabindex="0". Does it now work as a toggle with the keyboard alone?'} options={[
-  { label: 'Yes, Tab reaches it and it has a button role.', why: 'The role tells assistive software what to expect. The browser still has no instruction to click this div on Space or Enter.' },
-  { label: 'Only if we also handle Space and Enter and update aria-pressed.', right: true, why: 'A custom toggle needs both key actions and a way to expose the new setting after each change.' },
-  { label: 'No, only a native button can work.', why: 'A custom control can do the same job if you implement its focus, keys and state.' },
+<Predict id="switch"
+  question={'“Step-free only” is a styled div with a click handler. You add role="button" and ' +
+    'tabindex="0". Does it now work as a toggle with the keyboard alone?'}
+  options={[
+  {
+    label: 'Yes, Tab reaches it and it has a button role.',
+    why: 'The role describes the control. The browser still has no instruction to click this div on Space or Enter.',
+  },
+  {
+    label: 'Only if we also handle Space and Enter and update aria-pressed.', right: true,
+    why: 'A custom toggle needs both key actions and a way to expose the new setting after each change.',
+  },
+  {
+    label: 'No, only a native button can work.',
+    why: 'A custom control can do the same job if you implement its focus, keys and state.',
+  },
 ]} />
 
 <Switch />
 
-A native `<button>` supplies focus, a role and keyboard activation. Inside a form, use `type="button"` for a filter so it won’t submit the form. Keep the label stable and set `aria-pressed` from the same value that filters the rooms.
+A native `<button>` supplies focus, a role and keyboard activation. Inside a form, use `type="button"` for a
+filter so it won’t submit the form. Keep the label stable and set `aria-pressed` from the same value that
+filters the rooms.
 
-**Check it** with a browser test. Find the button by role and name. Press Space, then Enter. After each key, check both the pressed state and which rooms appear.
+**Check it** with a browser test. Find the button by role and name. Press Space, then Enter. After each key,
+check both the pressed state and which rooms appear.
 
-The museum is fictional. An [axe-core](https://github.com/dequelabs/axe-core) scan of this filter example in Chrome found zero violations on 14 December 2026.
+The museum and the speech on its ribbon are simulations. An [axe-core](https://github.com/dequelabs/axe-core)
+scan of this filter example in Chrome found zero violations on 14 December 2026.
 
-[W3C button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) · [Generic role](https://www.w3.org/TR/wai-aria-1.2/#generic) · [HTML buttons](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element)
+[W3C button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) ·
+[Generic role](https://www.w3.org/TR/wai-aria-1.2/#generic) ·
+[HTML buttons](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element)
 
-<Say>“I start with a native button so the browser handles focus and keys, then add ARIA for the toggle state HTML doesn’t express.”</Say>
+<Say>“I start with a native button so the browser handles focus and keys, then add ARIA for the toggle state
+HTML doesn’t express.”</Say>
+
+<SceneHead id="focus" n="02" topic="Focus" title="Choose where focus lands." accent="focus lands." />
+
+<Predict id="remove"
+  question={'Confirming removes the Automata Hall row before the dialog closes. With no focus code, what ' +
+    'did Chrome report as active in this example?'}
+  options={[
+  {
+    label: 'The Remove button that opened the dialog.',
+    why: 'The browser tries to restore focus to the opener. That button has already left the document.',
+  },
+  {
+    label: 'The page body.', right: true,
+    why: 'Here document.activeElement returns body. Where Tab goes next can vary with browser and page order.',
+  },
+  {
+    label: 'Remove Map Room, in the next row.',
+    why: 'That would keep the visitor in the list. The browser needs the app to pick that target.',
+  },
+]} />
+
+<Focus />
+
+Give the `<dialog>` a name and plan each exit. **Cancel** returns to the opener. **Success** moves to the next
+action or, for an empty list, a heading with `tabindex="-1"`. **Failure** keeps the dialog open with an error
+and a way to retry.
+
+Call `focus()` after the DOM update. In a framework, wait for the render to commit. A
+[popover](https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute) suits
+non-blocking help. It won’t implement menu keys for you.
+
+[W3C modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) ·
+[HTML dialog](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) · Checked in
+Chrome on 14 December 2026.
+
+<Say>“I choose a focus target for each way the dialog can close, then move focus once the updated list is in the
+DOM.”</Say>
+
+<SceneHead id="selection" n="03" topic="Selection" title="Separate pointing from choosing." accent="choosing." />
+
+<Predict id="active"
+  question={'Arrow Down highlights an option in our editable combobox. How can a screen reader follow ' +
+    'it? Consider what happens to typing.'}
+  options={[
+  {
+    label: 'Read the highlight class.',
+    why: 'The class can change the paint without exposing which option is active.',
+  },
+  {
+    label: 'Point aria-activedescendant on the input at the option’s ID.', right: true,
+    why: 'The input keeps DOM focus for typing. The ID tells assistive technology which option to follow.',
+  },
+  {
+    label: 'Move DOM focus to the option itself.', right: true,
+    why: 'That can work in a listbox. Here it takes focus out of the text input, so typing needs extra handling.',
+  },
+]} />
+
+<Selection />
+
+Start with a labelled `<select>` for a straightforward choice. For styling a single dropdown,
+`appearance: base-select` shipped in [Chrome 135](https://developer.chrome.com/blog/a-customizable-select) and
+[Safari 27](https://webkit.org/blog/18325/webkit-features-for-safari-27-0/). In Firefox, it’s still
+[behind preferences](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Experimental_features). Keep the native
+fallback. Checked 14 December 2026.
+
+For this searchable picker, label the combobox, link it to the listbox with `aria-controls` and reflect
+visibility in `aria-expanded`. Escape dismisses. Enter accepts. Test past the seventh card, then filter again.
+Does the active ID still resolve to the right option?
+
+[W3C combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) · On 14 December 2026, axe flagged
+the missing ID in an isolated example. A scan before the list changes can miss it.
+
+<Say>“I keep focus in the input, point aria-activedescendant at a mounted option with a stable ID, and commit
+the choice on Enter or a click.”</Say>
 
 <section id="map" class="map-section" aria-labelledby="map-title">
   <h2 id="map-title">Accessibility design review</h2>
@@ -88,7 +187,7 @@ The museum is fictional. An [axe-core](https://github.com/dequelabs/axe-core) sc
   </Fragment>
 </Chapter>
 
-<Chapter id="focus" n="2" topic="Modal lifecycle" question="What happens to focus when the action that opened a modal disappears?" title="Choose a return target for each outcome.">
+<Chapter id="focus-example" n="2" topic="Modal lifecycle" question="What happens to focus when the action that opened a modal disappears?" title="Choose a return target for each outcome.">
   <Fragment slot="answer">Cancel a deletion with Escape. Then confirm one, and finally delete the last view. Watch the focus indicator at each exit.</Fragment>
   <FocusReturn />
   <Fragment slot="after">
@@ -100,7 +199,7 @@ The museum is fictional. An [axe-core](https://github.com/dequelabs/axe-core) sc
   </Fragment>
 </Chapter>
 
-<Chapter id="selection" n="3" topic="Composite controls" question="Does moving through a dropdown change the saved value?" title="Separate focus, active option and selection.">
+<Chapter id="selection-example" n="3" topic="Composite controls" question="Does moving through a dropdown change the saved value?" title="Separate focus, active option and selection.">
   <Fragment slot="answer">This picker commits on Enter. Read the state after Arrow down, then compare the Escape and Enter paths.</Fragment>
   <ComboboxTrace />
   <Fragment slot="after">

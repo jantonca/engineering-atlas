@@ -1,4 +1,5 @@
 .museum {
+  --ambient: light-dark(#12243938, #020717b8);
   --plaster: light-dark(#b2c9c6, #1b3545);
   --sky: light-dark(#fff9da, #496273);
   --recess: light-dark(#799797, #081724);
@@ -56,3 +57,36 @@
   margin: 6rem auto 2rem;
 }
 .opening ~ .map-section h2 { margin-bottom: 1rem; }
+
+.museum [data-ring] rect { vector-effect: non-scaling-stroke; }
+.museum [data-pool] > circle { opacity: .5; }
+.museum [data-beam] { opacity: .68; }
+.museum [data-dim] { pointer-events: none; }
+
+/* Reuse the studio's first-view observer. Put the space outside the observed
+   heading so the light arrives with its words, rather than above the fold. */
+.museum.opening ~ .scene-head {
+  position: relative;
+  margin-top: clamp(7rem, 18vh, 13rem);
+  padding-top: 0;
+  scroll-margin-top: 2rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root.motion .opening ~ .scene-head[data-rise] { transition-duration: .38s; }
+  :root.motion .opening ~ .scene-head.is-in::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: -5rem;
+    left: -6rem;
+    width: min(26rem, 92vw);
+    height: 13rem;
+    background: radial-gradient(ellipse, light-dark(#ffb84c52, #ffc45638), transparent 68%);
+    animation: museum-arrival .38s var(--ease-out) both;
+  }
+}
+@keyframes museum-arrival {
+  from { transform: translate(-20%, -25%); opacity: 0; }
+  34% { opacity: 1; }
+  to { transform: translate(36%, 19%); opacity: 0; }
+}

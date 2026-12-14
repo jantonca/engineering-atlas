@@ -1,0 +1,31 @@
+---
+import Stage from './Stage.astro';
+import { tourHall } from './tourHall';
+---
+<Stage scene="focus" title="Where does focus go when the dialog closes?" length={320}
+  steps={[
+    {start: 0, title: 'Remove Automata Hall.',
+      note: 'The visitor opens the dialog from the songbird’s Remove button. Remember where the torch starts.'},
+    {start: .12, title: 'Open with showModal().',
+      note: 'The rest of the page becomes inert. Tab stays in the dialog. We put initial focus on Cancel ' +
+        'so a second Enter won’t delete the stop.'},
+    {start: .29, title: 'Escape keeps the stop.', result: 'pass',
+      note: 'The doors open. The browser can return focus to the same Remove button because it still exists.'},
+    {start: .43, title: 'Confirm and lose your place.', result: 'fail',
+      note: 'The row disappears before the dialog closes. Chrome reports body as active. ' +
+        'Here the first page control we reach by tabbing is the skip link.'},
+    {start: .7, title: 'Choose what comes next.', result: 'pass',
+      note: 'Replay with a focus target. After the update, focus Remove Map Room. When the last stop goes, ' +
+        'focus the updated tour heading instead.'},
+  ]}>
+  <svg data-landscape viewBox="0 0 1040 620" style="--art-ratio:1040/620"
+    aria-hidden="true" set:html={tourHall(false)}/>
+  <svg data-portrait viewBox="0 0 370 620" style="--art-ratio:370/620"
+    aria-hidden="true" set:html={tourHall(true)}/>
+</Stage>
+
+<script>
+  import { museumScene } from './scene';
+  import { focusMotion } from './focusMotion';
+  museumScene(document.querySelector<HTMLElement>('[data-museum-scene="focus"]')!, focusMotion);
+</script>
