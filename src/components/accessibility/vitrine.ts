@@ -1,30 +1,7 @@
+import { wall } from './wall';
 import { guide } from './audioGuide';
 import { drawing } from './materials';
-import { beam, hall, lever, plate, plinth, repeat, stud } from './objects';
-
-// Twelve miniature paintings stay on the wall. The other twelve turn edge-on.
-function wall(small: boolean) {
-  return repeat(24, (index) => {
-    const row = Math.floor(index / 12),
-      col = index % 12;
-    const x = small ? 31 + 28 * col : 125 + 68 * (col % 3) + row * 654;
-    const y = small ? 20 + 31 * row : 65 + 65 * Math.floor(col / 3);
-    const paint = ['#ac402d', '#156263', '#364d71', '#8a3c52'][index % 4];
-    const turns = (index + row) % 2 === 0;
-    return `<g transform="translate(${x} ${y}) scale(${small ? 0.47 : 1})">
-      <rect x="-25" y="-29" width="50" height="60" rx="4" fill="var(--recess)" opacity=".72"/>
-      <g ${turns ? 'data-card transform="scale(0 1)"' : ''}>
-        <rect x="-24" y="-29" width="48" height="58" rx="2" fill="url(#gilt)" stroke="#382114" stroke-width="2"/>
-        <rect x="-20" y="-25" width="40" height="50" fill="var(--ivory)" stroke="#9e5928"/>
-        <rect x="-16" y="-21" width="32" height="32" fill="${paint}"/>
-        <circle cx="${(index % 3) * 7 - 7}" cy="-10" r="6" fill="#ffe58d"/>
-        <path d="M-16 0l${(index % 4) * 3 + 5}-9L16 6V11H-16Z" fill="#67af9a"/>
-        <path d="M-16 9L6-3L16 3V11H-16Z" fill="#102c38"/>
-        <path d="M-12 16h24m-19 4H7" stroke="#88603f" stroke-width="2"/>
-      </g>
-    </g>`;
-  });
-}
+import { beam, hall, lever, plate, plinth, stud } from './objects';
 
 function glass(width: number, height: number) {
   return `<g transform="translate(${-width / 2} ${-height})">

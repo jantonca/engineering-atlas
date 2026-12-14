@@ -36,9 +36,11 @@ function card(chosen = false) {
 // The six cards behind the front one expose just their punched, ruled edges.
 // Keep type on the front layer so Chrome doesn't reshape text on every turn.
 function cardBack() {
-  return `<rect x="-110" y="-32" width="220" height="64" rx="5" fill="url(#paper)" stroke="#a9723e"/>
-    <path d="M-98-21H98M-98 9H98M-98 26H98M-87-31V31" stroke="#91665e" opacity=".58"/>
-    <path d="M-97-5h.1M97-5h.1" stroke="#3e3027" stroke-linecap="round" stroke-width="8"/>`;
+  return `<path d="M-151 0H151" stroke="#482818" stroke-width="10"/>
+    <path d="M-151-2H151" stroke="url(#metal)" stroke-width="6"/>
+    <path data-leaf fill="url(#paper)" stroke="#9f6528" stroke-width="2"/>
+    <path d="M-91-20H91M-94 8H94M-91 24H91M-76-31V31" stroke="#845840" opacity=".66"/>
+    <path d="M-92-5h.1M92-5h.1" stroke="#3e3027" stroke-linecap="round" stroke-width="9"/>`;
 }
 
 function wheel(side: number) {
@@ -49,6 +51,11 @@ function wheel(side: number) {
     <g stroke="url(#plate)" stroke-width="3">
       ${repeat(13, (index) => `<path d="M13 ${(index - 6) * 15}l14 -2"/>`)}
     </g>
+    <g transform="scale(.19 1)">
+      <g data-spokes stroke="url(#metal)" stroke-width="11">
+        ${repeat(5, (index) => `<path transform="rotate(${index * 36})" d="M0-95V95"/>`)}
+      </g>
+    </g>
     <path d="M9-19H37V19H9Q-1 0 9-19" fill="url(#metal)" stroke="#67421e"/>
     <ellipse cx="37" rx="6" ry="19" fill="url(#plate)"/>
     <path d="M-31 119L-7-4Q10-32 23-3L37 119Z" fill="url(#metal)" stroke="#592516"/>
@@ -57,7 +64,45 @@ function wheel(side: number) {
   </g>`;
 }
 
-function drum() {
+function mountWindow(small: boolean) {
+  const ghostX = small ? 113 : 341;
+  const ghostY = small ? -134 : -115;
+  return `<g data-window opacity="0">
+    <path d="M-108-112H-122V102H-107M108-112H122V102H107" fill="none" stroke="#3a1508" stroke-width="10"/>
+    <path d="M-108-112H-122V102H-107M108-112H122V102H107" fill="none" stroke="url(#plate)" stroke-width="6"/>
+    ${plate(-95, -154, 132, 37, '7 mounted', 16)}
+    <path d="M-29-118V-111H-122" fill="none" stroke="var(--rim)" stroke-width="3"/>
+    <g transform="translate(${ghostX} ${ghostY})">
+      <g fill="#121927" stroke="#ddd8c8" stroke-width="1.8" stroke-dasharray="5 4">
+        <rect x="-61" y="-25" width="108" height="35" rx="4" opacity=".4"/>
+        <rect x="-56" y="-19" width="108" height="35" rx="4" opacity=".68"/>
+        <rect x="-51" y="-13" width="108" height="35" rx="4"/>
+      </g>
+      <text data-ghost class="code" font-size="15" fill="#ffebc7" text-anchor="middle" y="10">…</text>
+    </g>
+    <path data-thread fill="none" stroke="#ffcd77" stroke-dasharray="3 2" stroke-linecap="round"
+      stroke-width="3" data-x="${ghostX}" data-y="${ghostY + 22}"/>
+  </g>`;
+}
+
+function arm() {
+  return `<g transform="translate(149 46)">
+    <g data-pointer>
+      <path d="M0-14L-52-11L-80 0L-52 14H0Z" fill="#422014" stroke="#25151a" stroke-width="3"/>
+      <path d="M0-16L-53-12L-80 0L-53 10L0 13Z" fill="url(#metal)" stroke="var(--rim)" stroke-width="2"/>
+      <path d="M-79 0L-54-10V8Z" fill="#bf2430"/>
+      <path d="M-50-3H-21" stroke="#412119" stroke-width="7"/>
+      <path d="M-47-2H-20" stroke="#ffec98" stroke-width="2"/>
+      <circle cx="-53" cy="-2" r="5" fill="url(#knob)"/>
+    </g>
+    <circle cy="3" r="25" fill="#281314" stroke="#461b14" stroke-width="3"/>
+    <circle r="24" fill="url(#metal)" stroke="var(--rim)" stroke-width="2"/>
+    <circle r="18" fill="url(#knob)" stroke="#492a1a" stroke-width="3"/>
+    <path d="M-6 6L6 -6" stroke="#4c2418" stroke-width="4"/>
+  </g>`;
+}
+
+function drum(small: boolean) {
   return `<ellipse cy="140" rx="208" ry="56" fill="url(#shadow)"/>
     <rect x="-133" y="-102" width="266" height="208" fill="url(#walnut)" stroke="#2c111b" stroke-width="6"/>
     <path d="M-125-70H125M-125-63H125M-125 72H125M-125 78H125" stroke="url(#plate)" stroke-width="2"/>
@@ -67,17 +112,10 @@ function drum() {
       ${plate(-85, -23, 170, 46, 'List closed', 18)}
     </g>
     <g data-drum>${repeat(7, (index) => `<g data-slot="${index}">${index === 6 ? card() : cardBack()}</g>`)}</g>
-    <g transform="translate(146 -6)">
-      <g data-pointer>
-        <path d="M10-11H-16L-51 0L-16 11H10Z" fill="url(#plate)" stroke="#512316" stroke-width="2"/>
-        <path d="M-47 0L-18-7V7Z" fill="#ad273b"/>
-        <path d="M-29-5L-14-9H4" stroke="var(--ivory)" stroke-width="2"/>
-      </g>
-      <circle r="12" fill="url(#knob)" stroke="#492a1a" stroke-width="2"/>
-      <path d="M-4 4L4 -4" stroke="#4c2418" stroke-width="3"/>
-    </g>
     <path d="M-165 106H162L174 130V146H-175V130Z" fill="url(#walnut)" stroke="#45211a" stroke-width="3"/>
     <path d="M-171 112H170M-172 144H172" stroke="url(#plate)" stroke-width="3"/>
+    ${mountWindow(small)}
+    ${arm()}
     <text data-total y="131" class="inscription" font-size="17" fill="var(--ivory)" text-anchor="middle"/>
     <g data-tag>
       <path d="M143 8L151 109" stroke="url(#metal)" stroke-width="4"/>
@@ -104,8 +142,8 @@ function input() {
 }
 
 export function cardIndex(small: boolean) {
-  const [width, x, y, scale] = small ? [370, 185, 126, 1] : [1040, 312, 164, 1.3];
-  const [clipX, clipY, clipScale] = small ? [149, 482, 1] : [794, 260, 1.52];
+  const [width, x, y, scale] = small ? [370, 185, 157, 0.96] : [1040, 312, 209, 1.2];
+  const [clipX, clipY, clipScale] = small ? [148, 492, 1] : [794, 260, 1.52];
   const knobY = y + 184 * scale;
   const arc = small ? 'Q282 224' : 'Q633 42';
   return drawing(
@@ -113,7 +151,7 @@ export function cardIndex(small: boolean) {
     `
     ${hall(width, 620, small ? 196 : 274, small ? 20 : 45)}
     <rect width="100%" height="100%" fill="var(--ambient)" opacity=".55"/>
-    <g transform="translate(${x} ${y}) scale(${scale})">${drum()}</g>
+    <g transform="translate(${x} ${y}) scale(${scale})">${drum(small)}</g>
     <g data-input transform="translate(${x} ${knobY}) scale(${scale})">${input()}</g>
     ${beam(-18, 613, small ? 113 : 190)}
     <g transform="translate(${clipX} ${clipY}) scale(${clipScale})">

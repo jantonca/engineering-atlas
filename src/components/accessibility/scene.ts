@@ -100,6 +100,7 @@ export function museumScene(
 
 export function animateAlcove(svg: SVGSVGElement) {
   const { doors, dialog, dim, barrier } = parts(svg, ['doors', 'dialog', 'dim', 'barrier']);
+  const prompt = dialog.querySelector('[data-prompt]')!;
   const leaves = svg.querySelectorAll('[data-hinge]');
   const glints = svg.querySelectorAll('[data-glint]');
   const strands = svg.querySelectorAll('[data-rope] path');
@@ -108,6 +109,8 @@ export function animateAlcove(svg: SVGSVGElement) {
     const visible = Math.min(1, close * 5);
     set(doors, 'opacity', visible);
     set(dialog, 'opacity', visible);
+    // Get the opaque paper over the underlying plaques before any new type appears.
+    set(prompt, 'opacity', Math.max(0, Math.min(1, close * 8 - 1.6)));
     for (const door of leaves)
       set(door, 'transform', `skewY(${22 * (1 - close)}) scale(${0.04 + 0.96 * close} 1)`);
     for (const streak of glints) {

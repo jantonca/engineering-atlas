@@ -32,7 +32,7 @@ export function alcove(x: number, y: number, scale: number, ropeY: number, ropeS
       </g>
       <rect x="-124" y="-73" width="248" height="153" rx="9" fill="#0008"/>
       <rect x="-124" y="-79" width="248" height="151" rx="7" fill="url(#paper)" stroke="url(#metal)" stroke-width="2"/>
-      <g font-weight="700" text-anchor="middle" fill="#302118" font-size="19">
+      <g data-prompt font-weight="700" text-anchor="middle" fill="#302118" font-size="19">
         <text y="-44">Remove Automata Hall</text>
         <text y="-20">from your tour?</text>
         ${['Cancel', 'Remove']

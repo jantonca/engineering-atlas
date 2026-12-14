@@ -1,0 +1,28 @@
+---
+import Stage from './Stage.astro';
+import { listeningDesk } from './listeningDesk';
+---
+<Stage scene="announce" title="What reaches the listener while a search changes?" length={290}
+  steps={[
+    {start: 0, title: 'The wall changes in silence.', result: 'fail',
+      note: 'The visitor hears c, l, o. The list shrinks from 24 rooms to two, with no result count on the ribbon.'},
+    {start: .19, title: 'The region arrives too late.', result: 'fail',
+      note: 'A status region appears with “2 rooms” already inside. Some screen readers miss that first message.'},
+    {start: .33, title: 'The voice falls behind.', result: 'warn',
+      note: 'Now the region exists before typing. Sending a count on every key can queue stale results or skip updates.'},
+    {start: .54, title: 'Wait for the last result.', result: 'pass',
+      note: 'Leave focus in Search rooms. After typing pauses and the latest result arrives, update the status once.'},
+    {start: .74, title: 'An urgent save failure.', result: 'pass',
+      note: 'A polite status waits for a pause. An alert can interrupt speech. Reserve it for action the visitor ' +
+        'needs to take now, such as retrying before the booking expires.'},
+  ]}>
+  <svg data-landscape viewBox="0 0 1040 620" style="--art-ratio:1040/620"
+    aria-hidden="true" set:html={listeningDesk(false)}/>
+  <svg data-portrait viewBox="0 0 370 620" style="--art-ratio:370/620"
+    aria-hidden="true" set:html={listeningDesk(true)}/>
+</Stage>
+<script>
+  import { museumScene } from './scene';
+  import { speechMotion } from './speechMotion';
+  museumScene(document.querySelector<HTMLElement>('[data-museum-scene="announce"]')!,speechMotion);
+</script>

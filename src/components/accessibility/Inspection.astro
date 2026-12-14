@@ -1,0 +1,30 @@
+---
+import Stage from './Stage.astro';
+import { wing } from './wing';
+---
+<Stage scene="release" title="What did each check find before opening day?" length={320}
+  steps={[
+    {start: 0, title: 'Seven defects in the new wing.',
+      note: 'Each tag marks one problem. Watch which ones come to light as the team checks the booking page.'},
+    {start: .1, title: 'Lint catches the missing alt.',
+      note: 'The map image in the source has no alt attribute. The editor can flag that before the page even runs.'},
+    {start: .22, title: 'Scan each open state.',
+      note: 'In this example axe catches the missing alt and ordinary text at 3.2 to 1 on gilt. ' +
+        'Fix both and scan again. Five tags stay dark.'},
+    {start: .51, title: 'Walk the keyboard path.',
+      note: 'Tab skips the switch. Removing a stop loses focus. A sticky banner completely hides the focused Book button.'},
+    {start: .7, title: 'Listen to the search.',
+      note: 'The screen reader echoes the letters. It never announces how many rooms match.'},
+    {start: .81, title: 'Invite disabled visitors to try it.',
+      note: 'A visitor using a screen reader runs out of booking time. Build each check into the release process.'},
+  ]}>
+  <svg data-landscape viewBox="0 0 1040 620" style="--art-ratio:1040/620"
+    aria-hidden="true" set:html={wing(false)}/>
+  <svg data-portrait viewBox="0 0 370 620" style="--art-ratio:370/620"
+    aria-hidden="true" set:html={wing(true)}/>
+</Stage>
+<script>
+  import { museumScene } from './scene';
+  import { inspectionMotion } from './inspectionMotion';
+  museumScene(document.querySelector<HTMLElement>('[data-museum-scene="release"]')!,inspectionMotion);
+</script>

@@ -72,7 +72,10 @@
   scroll-margin-top: 2rem;
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root.motion .opening ~ .scene-head[data-rise] { transition-duration: .38s; }
+  /* The heading stays in place. Only the incoming light travels. */
+  :root.motion .opening ~ .scene-head[data-rise] { translate: none; transition: opacity .38s var(--ease-out); }
+  :root.motion .museum .beats > li { transition: none; }
+  :root.motion .museum .beats > li.is-on { transition: opacity .2s var(--ease-out); }
   :root.motion .opening ~ .scene-head.is-in::before {
     content: '';
     position: absolute;
@@ -90,3 +93,11 @@
   34% { opacity: 1; }
   to { transform: translate(36%, 19%); opacity: 0; }
 }
+
+.museum-criteria {
+  width: min(100% - var(--gutter) * 2, var(--measure));
+  margin: 1.25rem auto;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.museum-criteria summary { cursor: pointer; color: var(--ink); font-weight: 650; }

@@ -34,25 +34,29 @@ function stop(index: number, x: number, y: number, small: boolean) {
       <text y="${small ? 14 : 20}">${name}</text>
     </g>
   </g>`;
-  return `${plinth(x, base, width + 6, height + 25)}
+  return `<g data-stop="${index}">
+    <g data-base>${plinth(x, base, width + 6, height + 25)}
+      ${stud(x, y + height / 2 + 29)}
+    </g>
     <g ${index === 1 ? 'data-exhibit' : ''} transform="translate(${x} ${base})">
       <g transform="scale(${scale})">${exhibit}</g>
       ${remove}
     </g>
-    ${stud(x, y + height / 2 + 29)}`;
+    </g>`;
 }
 
-function emptyTour(x: number, y: number, scale: number) {
-  return `<g data-empty>
-    <rect width="100%" height="100%" fill="#020817" fill-opacity=".76"/>
-    <g transform="translate(${x} ${y}) scale(${scale})" text-anchor="middle">
-      <rect x="-166" y="-125" width="332" height="250" rx="14" fill="url(#walnut)" stroke="url(#gilt)"
-        stroke-width="6"/>
-      <rect x="-151" y="-110" width="302" height="220" rx="6" fill="url(#paper)" stroke="#402411"/>
-      <path d="M-126-51H126M-126 49H126" stroke="#753813" stroke-width="2"/>
-      <text class="inscription engraved" font-size="15" y="-72">After the last stop</text>
-      ${plate(-127, -28, 254, 56, 'My tour is empty', 24)}
-      <text class="code engraved" font-size="17" y="84">tabindex="-1"</text>
+function emptyTour(x: number, y: number, small: boolean) {
+  // The fourth bay is now clear. It holds a separate, opaque miniature of the empty hall.
+  return `<g transform="translate(${x} ${y}) scale(${small ? 1 : 1.4})">
+    <g data-empty text-anchor="middle">
+      <rect x="-82" y="-101" width="164" height="202" rx="9" fill="#20181b" stroke="url(#gilt)" stroke-width="6"/>
+      <rect x="-75" y="-94" width="150" height="188" rx="4" fill="#19313a" stroke="var(--rim)"/>
+      <text y="-72" class="inscription" font-size="14" fill="var(--ivory)">Last stop gone</text>
+      <path d="M-70-10L-46-27H46L70-10M-46-27V-60H46V-27M-22-27V-60M22-27V-60"
+        fill="#15232d" stroke="#b5965d" stroke-width="2"/>
+      ${[-32, 0, 32].map((offset) => `<ellipse cx="${offset}" cy="-18" rx="7" ry="3" fill="url(#metal)"/>`).join('')}
+      ${plate(-70, 6, 140, 40, 'My tour is empty', 14)}
+      <text y="77" class="code" fill="var(--ivory)" font-size="14">tabindex="-1"</text>
     </g>
   </g>`;
 }
@@ -80,15 +84,16 @@ export function tourHall(small: boolean) {
   const choiceY = dialogY + 25 * scale;
   const opener = `${openerX} ${openerY}`;
   const remove = `${centre + 57 * scale} ${choiceY}`;
-  const insetY = small ? 269 : 251;
+  const [insetX, insetY] = small ? [271, 386] : [896, 219];
   const base = openerY - (small ? 39 : 50);
-  const next = small ? 'Q310 339 89 436' : 'Q534 497 645 374';
+  const next = small ? 'Q314 265' : 'Q534 475';
   return drawing(
     small ? 'tour-p' : 'tour-l',
     `
     ${hall(width, 620, small ? 343 : 295, small ? 21 : 36)}
     ${positions.map(([x, y], index) => stop(index, x, y, small)).join('')}
     <rect width="100%" height="100%" fill="var(--ambient)" opacity=".26"/>
+    <rect data-night width="100%" height="100%" fill="#01030b" opacity="0"/>
     ${entrance(entryX, entryY, small)}
     <g data-skip-link opacity="0">
       ${plate(skipX - (small ? 72 : 98), skipY - 21, small ? 144 : 196, 42, 'Skip to content', small ? 15 : 19)}
@@ -96,11 +101,13 @@ export function tourHall(small: boolean) {
     <path data-exit d="M${openerX} ${base}q${small ? '98 -112 -15 -273' : '-200 -190 35 -456'}" fill="none"/>
     <path data-cancel d="M${opener}L${centre - 57 * scale} ${choiceY}" fill="none"/>
     <path data-return d="M${remove}L${opener}" fill="none"/>
-    <path data-next d="M${remove}${next}" fill="none"/>
+    <path data-next d="M${remove}${next} ${opener}" fill="none"/>
     <path data-skip d="M${entryX} ${entryY}L${skipX} ${skipY}" fill="none"/>
-    <path data-heading d="M${mapX} ${mapY}L${centre} ${insetY}" fill="none"/>
+    <path data-map-slide d="M0 0l${(openerX - mapX) * 1.12} ${(openerY - mapY) * 1.12}" fill="none"/>
+    <path data-music-slide d="M0 0h${(mapX - positions[3][0]) * 1.12}" fill="none"/>
+    <path data-heading d="M${opener}L${insetX} ${insetY + (small ? 26 : 36.4)}" fill="none"/>
     ${alcove(centre, dialogY, scale, small ? 382 : 414, small ? 0.5 : 1.09)}
-    ${emptyTour(centre, insetY, small ? 1 : 1.5)}
+    ${emptyTour(insetX, insetY, small)}
     ${beam(-14, 566, small ? 114 : 220)}
     ${guide(small, 620, 'My tour is empty, heading level 2')}
   `,

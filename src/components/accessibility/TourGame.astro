@@ -1,0 +1,117 @@
+---
+import '../../styles/sim.css';
+import './museum.css';
+import './game.css';
+import { drawing } from './materials';
+import { bird, box, orrery } from './exhibits';
+import { plan } from './gallery';
+import { lever } from './objects';
+import { wand } from './audioGuide';
+
+const rooms = [
+  ['Orrery Room',orrery()],
+  ['Automata Hall',bird()],
+  ['Map Room',plan(-124,-228,2)],
+  ['Music Box Room',box()],
+];
+const pads=['Tab','Shift+Tab','Space','Enter','Esc'];
+// Reuse one set of museum finishes across the miniature exhibits.
+const icon=(markup:string)=>markup.replaceAll('url(#','url(#game-');
+---
+<section class="tour-game museum" id="torchlight" aria-labelledby="game-title">
+  <svg width="0" height="0" aria-hidden="true" class="finishes" set:html={drawing('game','')}/>
+  <header data-rise>
+    <p class="eyebrow">Try it · Keyboard walk</p>
+    <h2 id="game-title">Tour by <em>torchlight</em></h2>
+    <p>Use the keys to switch on Step-free only, remove Automata Hall, then book.
+      Try both builds. If a step fails, keep going.</p>
+  </header>
+  <div class="console">
+    <fieldset class="sx-ctl builds">
+      <legend class="visually-hidden">Choose a build</legend>
+      {['Broken','Fixed'].map((label,index)=>
+        <label>
+          <input type="radio" name="tour-build" value={label} checked={index===0}/>
+          <span>{label} build</span>
+        </label>)}
+    </fieldset>
+    <button class="restart" type="button" data-restart>Start over</button>
+  </div>
+  <div class="workbench">
+    <div class="play-area">
+      <section class="gallery-game" aria-label="Plan your visit">
+        <div class="working">
+          <h3>Plan your visit</h3>
+          <div class="game-search">
+            <label data-target>
+              <span>Search rooms</span>
+              <input type="search" autocomplete="off" placeholder="Try clo" data-search/>
+            </label>
+            <div class="switch-slot" data-target>
+              <svg aria-hidden="true" viewBox="-100 -166 206 175" set:html={icon(lever(false))}/>
+              <div data-filter>Step-free only <span aria-hidden="true">Off</span></div>
+              <button type="button" data-filter hidden aria-pressed="false">
+                Step-free only <span aria-hidden="true">Off</span>
+              </button>
+            </div>
+          </div>
+          <div class="display-case">
+            <h4 tabindex="-1">My tour</h4>
+            <span data-room-count>24 rooms</span>
+          </div>
+          <ol class="tour-list">
+            {rooms.map(([name,art])=>(
+              <li data-target>
+                <svg aria-hidden="true" viewBox="-145 -300 290 310" set:html={icon(art)}/>
+                <button type="button" data-remove={name}>
+                  <span>Remove</span> {name}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <div class="book-row">
+            <button data-target type="button" class="book">Book tour</button>
+            <p data-result></p>
+          </div>
+        </div>
+        <div class="recovery" hidden>
+          <h3>The torch went out</h3>
+          <p>The opener disappeared. This demo gives you a way back.
+            A real page won’t do that for you unless the team builds it.</p>
+          <button type="button" data-relight data-target>Relight the torch</button>
+        </div>
+        <div class="torch-cast" aria-hidden="true"><div class="ray"></div><div class="pool"></div></div>
+        <div class="visually-hidden" data-status role="status"></div>
+      </section>
+      <div class="keypad" role="group" aria-label="On-screen keys">
+        {pads.map(label=><button type="button" data-press={label}>{label}</button>)}
+      </div>
+    </div>
+    <aside class="readouts" aria-label="Tour feedback">
+      <div class="listening">
+        <svg aria-hidden="true" viewBox="-115 -80 195 302" set:html={icon(wand(0,0,1))}/>
+        <p>Simulated screen-reader output</p>
+        <div data-heard>Start with Tab.</div>
+      </div>
+      <h3>What you found</h3>
+      <ul data-found-list aria-live="polite"></ul>
+      <p data-scan-result hidden>axe: 0 violations in both builds</p>
+      <p class="game-hint">Tab moves forward. Shift+Tab goes back. Escape closes the dialog or leaves the gallery.</p>
+    </aside>
+  </div>
+  <dialog aria-labelledby="visit-confirm">
+    <h3 id="visit-confirm">Remove <span></span> from your tour?</h3>
+    <div class="choices">
+      <button type="button" data-cancel autofocus>Cancel</button>
+      <button type="button" data-confirm>Remove</button>
+    </div>
+    <div class="keypad" role="group" aria-label="Dialog keys">
+      {pads.map(label=><button tabindex="-1" type="button" data-press={label}>{label}</button>)}
+    </div>
+    <div class="torch-cast" aria-hidden="true"><div class="ray"></div><div class="pool"></div></div>
+  </dialog>
+</section>
+<script>
+  import { tourGame } from './tourGame';
+  tourGame(document.querySelector<HTMLElement>('.tour-game')!);
+</script>

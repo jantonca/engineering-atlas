@@ -10,7 +10,7 @@ const timeline = {
   patch: [0, 0.26],
   dim: [0, 0.16],
   tab: [0.16, 0.52],
-  pass: [0.25, 0.72],
+  pass: [0.21, 0.54],
   land: [0.06, 0.44],
   speak: [0.12, 0.43],
   blocked: [0.46, 0.95],
@@ -34,6 +34,7 @@ function press(time: number) {
 
 export function switchMotion(svg: SVGSVGElement) {
   const obj = parts(svg, [
+    'ring',
     'walk',
     'land',
     'arm',
@@ -98,6 +99,8 @@ export function switchMotion(svg: SVGSVGElement) {
       dim * light,
       0.28 * Math.sin(Math.PI * (pass + 1 - land)),
     );
+    // The beam travels between studs. The outline belongs only to a resting control.
+    set(obj.ring, 'opacity', +(pass === 0 || pass === 1) * +(land === 0 || land === 1));
     set(obj.tab, 'opacity', +(step === 2));
     set(obj.keys, 'opacity', +(step >= 3));
     set(obj.enter, 'opacity', +(step === 4));

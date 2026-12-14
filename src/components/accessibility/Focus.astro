@@ -11,10 +11,10 @@ import { tourHall } from './tourHall';
         'so a second Enter won’t delete the stop.'},
     {start: .29, title: 'Escape keeps the stop.', result: 'pass',
       note: 'The doors open. The browser can return focus to the same Remove button because it still exists.'},
-    {start: .43, title: 'Confirm and lose your place.', result: 'fail',
+    {start: .40, title: 'Confirm and lose your place.', result: 'fail',
       note: 'The row disappears before the dialog closes. Chrome reports body as active. ' +
         'Here the first page control we reach by tabbing is the skip link.'},
-    {start: .7, title: 'Choose what comes next.', result: 'pass',
+    {start: .73, title: 'Choose what comes next.', result: 'pass',
       note: 'Replay with a focus target. After the update, focus Remove Map Room. When the last stop goes, ' +
         'focus the updated tour heading instead.'},
   ]}>

@@ -11,8 +11,9 @@ nav:
   - { id: controls, n: '1', label: Semantics }
   - { id: focus, n: '2', label: Focus }
   - { id: selection, n: '3', label: Selection }
-  - { id: map, label: Map }
-  - { id: release, n: '4', label: Release }
+  - { id: announce, n: '4', label: Speech }
+  - { id: release, n: '5', label: Evidence }
+  - { id: torchlight, label: Game }
   - { id: review, label: Quick review }
   - { id: quiz, label: Test yourself }
 ---
@@ -30,6 +31,9 @@ import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
 import questions from '../lessons/accessibility/quiz.json';
 
+import Announcements from '../components/accessibility/Announcements.astro';
+import TourGame from '../components/accessibility/TourGame.astro';
+import Inspection from '../components/accessibility/Inspection.astro';
 import Focus from '../components/accessibility/Focus.astro';
 import Selection from '../components/accessibility/Selection.astro';
 import Switch from '../components/accessibility/Switch.astro';
@@ -167,6 +171,72 @@ the missing ID in an isolated example. A scan before the list changes can miss i
 <Say>“I keep focus in the input, point aria-activedescendant at a mounted option with a stable ID, and commit
 the choice on Enter or a click.”</Say>
 
+<SceneHead id="announce" n="04" topic="Announcements" title="Say the result once." accent="once." />
+
+<Predict id="listen"
+  question={'With character echo on, a visitor types “clo” in Search rooms. The page only replaces the list, ' +
+    'cutting 24 rooms to two. What can the visitor count on hearing?'}
+  options={[
+    {label:'“2 rooms” because the list changed.',
+      why:'The visitor may hear the count if the app announces it. Replacing the list alone gives no such guarantee.'},
+    {label:'The letters they typed.', right:true,
+      why:'The input keeps focus. Character echo speaks the keys. A count elsewhere needs its own announcement.'},
+    {label:'Every room as it appears.',
+      why:'A visitor can explore the updated list. Changing it doesn’t ask a screen reader to read every row.'},
+  ]} />
+
+<Announcements />
+
+Put an empty `role="status"` region on the page before the change. Update its text once the result settles.
+Keep focus where the visitor acted. Speech varies by browser, screen reader and settings.
+
+[WCAG status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) ·
+[Live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions) ·
+[Guide 03 on late responses](/web-platform-foundations/#out-of-order)
+
+<Say>“I leave focus in the search field and announce the settled count once through an existing status region.”</Say>
+
+<SceneHead id="release" n="05" topic="Evidence" title="What did the scan miss?" accent="scan miss?" />
+
+<Predict id="audit"
+  question="Playwright and axe run on every pull request. The report shows zero violations. What does that prove?"
+  options={[
+    {label:'The page meets WCAG 2.2 AA.',
+      why:'A clean report covers only automated checks. People still need to judge whether the journey works.'},
+    {label:'Axe reported no violations in the states it scanned.',right:true,
+      why:'That is useful evidence for those rules and states. Check any items marked for manual review too.'},
+    {label:'Nothing useful.',
+      why:'A repeatable scan can catch regressions such as an image losing its alt attribute.'},
+  ]} />
+
+<Inspection />
+
+Set a target such as **WCAG 2.2 AA**. In this example, check that a banner never completely hides focus
+and that pointer targets meet the 24 CSS pixel minimum or an exception, such as sufficient spacing.
+
+<details class="museum-criteria">
+  <summary>What else changed in WCAG 2.2?</summary>
+  <p>At A and AA, also check Consistent Help, Dragging Movements, Redundant Entry and Accessible
+  Authentication (Minimum). AAA adds Focus Not Obscured (Enhanced), Focus Appearance and Accessible
+  Authentication (Enhanced). WCAG 2.2 removed Parsing.</p>
+</details>
+
+[WCAG 2.2 changes](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/) ·
+[WCAG 3 remains a working draft](https://www.w3.org/standards/history/wcag-3.0/).
+Checked 14 December 2026.
+
+Check the service and jurisdiction. [European Accessibility Act](https://eur-lex.europa.eu/eli/dir/2019/882/oj)
+measures have applied to covered services since 28 June 2025. In Australia, check the Commission’s
+[guidance on the Disability Discrimination Act](https://humanrights.gov.au/?a=68431).
+
+[Playwright accessibility tests](https://playwright.dev/docs/accessibility-testing) ·
+[Guide 07 on test boundaries](/testing-and-quality/#boundary)
+
+<Say>“I run scans in CI for each state. I also test the keyboard path, listen to the announcements
+and watch disabled visitors complete the booking.”</Say>
+
+<TourGame />
+
 <section id="map" class="map-section" aria-labelledby="map-title">
   <h2 id="map-title">Accessibility design review</h2>
   <SceneIndex label="Accessibility review topics" stops={[
@@ -209,7 +279,7 @@ the choice on Enter or a click.”</Say>
   </Fragment>
 </Chapter>
 
-<Chapter id="release" n="4" topic="Release evidence" question="The rule scan passed. What would still block release?" title="Test the transition between states.">
+<Chapter id="release-example" n="4" topic="Release evidence" question="The rule scan passed. What would still block release?" title="Test the transition between states.">
   <Fragment slot="answer">Both findings below come from the same build. Decide which user task each one covers.</Fragment>
   <ReleaseProof />
   <Fragment slot="after">
