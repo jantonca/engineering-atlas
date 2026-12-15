@@ -1,11 +1,12 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Web security and privacy
-description: Trace how web systems enforce permissions, render untrusted input, verify dependencies and limit data exports.
-lede: You revoked access. Why does the download link still work? Trace which service handles each request and which credential it accepts.
+description: Follow a guest note through the Kestrel Hotel’s React apps. Decide where to check markup, access, dependencies and data exports.
+lede: Every guest had a valid key. The wrong doors still opened.
 number: '09'
 cover: { art: sequence }
 nav:
+  - { id: scripts, n: '1', label: Injected content }
   - { id: map, label: Map }
   - { id: access, n: '1', label: Access }
   - { id: captions, n: '2', label: Rendering }
@@ -27,6 +28,62 @@ import { Content as Tools } from '../lessons/security/tools.md';
 import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
 import questions from '../lessons/security/quiz.json';
+
+import Hero from '../components/security/Hero.astro';
+import Scripts from '../components/security/Scripts.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
+
+<Hero />
+
+<SceneHead id="scripts" n="01" topic="Injected content" title="Show guest notes as text by default." accent="as text by default." />
+
+<Reveal length="138vh" text="The note was only text until the page asked the browser to parse it."
+  marks={{ text: 'read', parse: 'write' }} />
+
+<div class="desk-counts">
+<Figures items={[
+  { value: 1, label: 'note field shown as HTML', kind: 'write' },
+  { value: 0, label: 'lines of the injected script written by the team' },
+  { value: 1, label: 'front-desk session exposed', kind: 'read' },
+]} />
+</div>
+
+<Predict id="scripts"
+  question="React escapes strings. The desk uses dangerouslySetInnerHTML for old notes with bold text and links. Can an unfiltered guest note run script?"
+  options={[
+    { label: 'No. React escapes everything it renders.',
+      why: 'React displays string children as text. This prop sends the string to the browser’s HTML parser.' },
+    { label: 'Yes. An event handler in the HTML can run.', right: true,
+      why: 'An image can fail to load. Without a policy blocking inline handlers, its error handler can run in the desk app.' },
+    { label: 'Removing <script> tags would prevent it.',
+      why: 'By default, scripts inserted with innerHTML are inert. Removing them leaves event handlers such as onerror intact.' },
+  ]} />
+
+<Scripts />
+
+An **HTML sink** is an API that parses a string as markup. Map structured text to known components.
+For imported HTML, use a maintained sanitizer such as [DOMPurify](https://github.com/cure53/DOMPurify)
+and validate link destinations. React blocks `javascript:` in ordinary `href` props. Check server output,
+Markdown renderers and third-party widgets separately.
+
+Start CSP in report-only mode, then enforce it. Give approved scripts an unpredictable **nonce** per response.
+Never reuse it from cached HTML. A nonce can authorise a script element, never an inline handler.
+Injected links and forms can still appear.
+
+Enforce `require-trusted-types-for 'script'` and restrict policy names with `trusted-types`. Review what
+each policy returns. The type alone says nothing about the sanitizer.
+
+**Check it** in every view with the test note `Late arrival <img src=x onerror="…">` (handler omitted).
+Assert that the image and handler are absent from rich text, no handler runs and the fixed views produce
+no CSP violations. Test a deliberate violation separately to confirm reporting works.
+
+Checked 16 December 2026 · [React](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [URL handling](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) · [HTML](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) · [CSP](https://www.w3.org/TR/CSP3/) · [Trusted Types](https://www.w3.org/TR/trusted-types/)
+
+<Say>“I keep guest text out of HTML sinks, sanitize the few places that need markup, and add a nonce-based CSP and Trusted Types so that a sink I missed fails closed.”</Say>
 
 <section id="map" class="map-section" aria-labelledby="map-title">
   <h2 id="map-title">Security design review</h2>

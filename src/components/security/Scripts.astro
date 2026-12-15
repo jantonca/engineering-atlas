@@ -1,0 +1,30 @@
+---
+import Stage from './Stage.astro';
+import { desk, plan } from './desk';
+
+const views = [false,true].map(small => ({ small, ...plan(small) }));
+---
+<Stage scene="scripts" title="What happens to the guest note from room 412?" length={320}
+  steps={[
+    { start: 0, title: 'As text, a tag is just characters.', result: 'allow',
+      note: 'React puts the note from 412 on the board as a text child. Even the angle brackets appear.' },
+    { start: .15, title: 'Raw HTML creates an image.', result: 'deny',
+      note: 'The image fails. Its error handler runs in the desk app and reads the access token in localStorage. This is cross-site scripting (XSS).' },
+    { start: .4, title: 'Sanitize before insertion.', result: 'allow',
+      note: 'Only <b>, <i> and HTTPS links survive the press. It discards the image and handler. The desk styles the remaining text in bold.' },
+    { start: .59, title: 'CSP stops the script. The injected markup is still there.', result: 'allow',
+      note: 'An older view skips the press. The desk’s nonce-based Content Security Policy blocks the handler and sends a configured report.' },
+    { start: .78, title: 'Enforce Trusted Types.', result: 'allow',
+      note: 'With enforcement and no default policy, innerHTML throws a TypeError. The desk’s only policy sanitizes the note and returns TrustedHTML.' },
+  ]}>
+  {views.map(({small,w,h}) =>
+    <svg data-portrait={small ? '' : undefined} data-landscape={!small ? '' : undefined}
+      viewBox={`0 0 ${w} ${h}`} style={`--ratio:${w}/${h}`} aria-hidden="true" set:html={desk(small)} />
+  )}
+</Stage>
+
+<script>
+  import { hotelScene } from './scene';
+  import { deskMotion } from './deskMotion';
+  hotelScene(document.querySelector<HTMLElement>('[data-hotel-scene="scripts"]')!, deskMotion);
+</script>
