@@ -53,18 +53,21 @@ function roof(small: boolean) {
 
 // The same oblique projection carries through every floor slab and its fascia.
 function shell(x: number, y: number, w: number, h: number, dx: number, dock: boolean) {
-  const dy = Math.round(dx * 0.32),
-    lip = dx > 50 ? 10 : 6;
+  const inset = dx * 0.58,
+    lip = dx > 50 ? 17 : 9;
   return `<g transform="translate(${x} ${y})">
     <path d="M0 0h${w}v${h}H0Z" fill="${dock ? 'var(--outer)' : 'url(#panel)'}"/>
     <path d="M0 0h${w}v${h}H0Z" fill="url(#depth)"/>
-    <path d="M0 0l${dx * 0.42} ${dy}v${h - 2 * dy}L0 ${h}Z" fill="var(--shadow)"/>
-    <path d="M0 ${h - lip}l${dx * 0.42} -${dy * 0.82}h${w - dx * 0.42}v${dy * 0.82}Z" fill="url(#chips)"/>
-    <path d="M-5 0h${w + 10}v${lip}H-5Z" fill="url(#gilt)"/>
-    <path d="M-5 0h${w + 10}l${dx} -${dy}v${lip}l-${dx} ${dy}v-${lip}" stroke="var(--rim)" fill="var(--outer)"/>
-    <path d="M0 0v${h}M${w} 0v${h}" stroke="url(#edge)" stroke-width="${lip * 0.95}"/>
-    <path d="M-4 ${h - lip}h${w + 8}v${lip}H-4Z" fill="var(--stucco)"/>
-    <path d="M-4 ${h - lip}h${w + 8}" stroke="var(--rim)" stroke-width="2"/>
+    <path d="M0 0H${w}v${h}H0Z" fill="var(--shade)"/>
+    <path d="M0 0l${inset} ${lip}v${h - 3 * lip}L0 ${h}Z" fill="#120f21" opacity=".64"/>
+    <path d="M0 ${h}l${inset} -${2 * lip}H${w}v${2 * lip}Z" fill="url(#chips)"/>
+    <path d="M0 ${h}l${inset} -${2 * lip}H${w}v${2 * lip}Z" fill="var(--shade)"/>
+    <path d="M0 ${h}l${inset} -${2 * lip}H${w}" stroke="var(--stone)" stroke-width="3" fill="none"/>
+    <path d="M-6 0h${w + 12}v${lip}H-6Z" fill="url(#wood)" stroke="var(--etch)" stroke-width="2"/>
+    <path d="M-7 0h${w + 14}l${dx} -${dx * 0.32}v${lip}l-${dx} ${dx * 0.32}v-${lip}" stroke="var(--brass)" fill="var(--recess)"/>
+    <path d="M-6 0h${w + 12}M-6 ${lip * 0.8}h${w + 12}" stroke="url(#gilt)" stroke-width="4"/>
+    <path d="M0 0v${h}M${w} 0v${h}" stroke="url(#edge)" stroke-width="${lip * 0.6}"/>
+    <path d="M-4 ${h}h${w + 8}v${lip * 0.7}H-4Z" fill="url(#wood)" stroke="var(--brass)"/>
   </g>`;
 }
 
@@ -80,24 +83,26 @@ function dock(small: boolean) {
       <path d="${repeat(9, (i) => `M${i * 20} ${137 - i * 14}h28v13h-28Z`)}" fill="var(--recess)" stroke="var(--stone)" stroke-width="2"/>
       <path d="M6 137V88L180-28V25M52 57v48M110 19v43" fill="none" stroke="url(#gold)" stroke-width="5"/>
     </g>
-    <g transform="translate(${small ? 453 : 594} 144) scale(${small ? 1.24 : 1})">${crate(false)}</g>
-    ${small ? '' : `<g transform="translate(112 145) scale(.9)">${crate(false)}</g>`}
-    <g transform="translate(${small ? 96 : 253} 150) scale(${small ? 1.24 : 1.05})">${crate(true)}</g>
+    <g transform="translate(${small ? 408 : 532} 113) scale(${small ? 1.05 : 0.9})">${crate(false)}</g>
+    ${small ? '' : `<g transform="translate(112 132) scale(.9)">${crate(false)}</g>`}
+    <g transform="translate(${small ? 96 : 253} 132) scale(${small ? 1.24 : 1.05})">${crate(true)}</g>
   </g>`;
 }
 
 function chute(small: boolean) {
-  const [x, y, end, w] = small ? [319, 199, 419, 39] : [759, 317, 566, 62];
+  const [x, y, end, w] = small ? [319, 204, 429, 39] : [763, 325, 593, 60];
   return `<g transform="translate(${x} ${y})">
-    <rect x="${-w / 2}" width="${w}" height="${end - y}" rx="5" fill="#0b2634" stroke="url(#gold)" stroke-width="7"/>
-    <rect x="${-w / 2}" width="${w}" height="${end - y}" fill="url(#frost)" opacity=".33"/>
-    ${[0, 0.27, 0.67, 1].map((p) => `<rect x="${-w * 0.62}" y="${p * (end - y)}" width="${w * 1.24}" height="12" fill="url(#gilt)"/>`).join('')}
+    <rect x="${-w / 2}" width="${w}" height="${end - y}" fill="url(#gold)" stroke="var(--etch)" stroke-width="4"/>
+    <rect x="${-w * 0.27}" width="${w * 0.54}" height="${end - y}" fill="#271422" stroke="var(--rim)" stroke-width="2"/>
+    <path d="M${-w * 0.18} 0v${end - y}" stroke="#bddfe8" stroke-width="5" opacity=".23"/>
+    ${[0, 0.29, 0.69, 1].map((p) => `<rect x="${-w * 0.6}" y="${p * (end - y)}" width="${w * 1.2}" height="13" rx="4" fill="url(#gilt)"/>`).join('')}
+    <path d="M${-w * 0.57} ${end - y + 12}h${w * 1.14}l8 16h-${w * 1.14 + 16}Z" fill="#211622" stroke="url(#edge)" stroke-width="4"/>
     <path d="M${-w * 0.68} 0h${w * 1.36}l-5-21h${-w * 1.36}Z" fill="url(#edge)"/>
     <path d="M${-w * 0.52}-10h${w}" stroke="#16131e" stroke-width="5"/>
   </g>
   ${repeat(3, (i) => {
-    const X = x - (i * 1.13 + 0.1) * w,
-      Y = end + w * (0.87 + i * 0.09);
+    const X = x + ((small ? 0.26 : 0.73) - i * 1.14) * w,
+      Y = small ? 451 : 620;
     return `<path data-post="" fill="none" d="M${x} ${y - 10}V${end}Q${x} ${end + 20} ${X} ${Y}"/>
       <g data-mail="" transform="translate(${X} ${Y})">
       <g transform="scale(${w / 60})">
@@ -110,20 +115,23 @@ function chute(small: boolean) {
 }
 
 export function cutaway(small: boolean) {
-  const [w, h, x, r, d, y, base] = small ? [370, 480, 13, 317, 33, 65, 465] : [900, 660, 66, 754, 78, 109, 632];
+  const [w, h, x, r, d, y, base] = small
+    ? [370, 480, 13, 309, 43, 65, 453]
+    : [900, 660, 66, 736, 123, 109, 607];
   const dy = d * 0.32,
     lobbyY = small ? 162 : 258,
     dockY = small ? 371 : 464;
   const roomScale = small ? 0.59 : 1;
   const hookScale = small ? 1.09 : 0.83;
   const hook = `${x + (394 - 38 * hookScale) * roomScale} ${lobbyY + (78 + 4 * hookScale) * roomScale}`;
-  const street = small ? '24 248' : '39 400';
+  const street = small ? '40 231' : '118 372';
   const slot = small ? '135 203' : '274 328';
-  const thread = small ? 'M65 402L119 417 209 353V315' : 'M319 526L412 578 597 420V323';
+  const thread = small ? 'M65 383L119 417 209 353V315' : 'M319 507L412 578 597 420V323';
   return drawing(
     small ? 'kp' : 'kl',
     `
     ${city(w, h, small)}
+    <g transform="${small ? 'translate(0 13) skewY(-3.5)' : 'translate(0 37) skewY(-5)'}">
     <path d="M${x} ${y}l${d} -${dy}H${r + d}l-${d} ${dy}Z" fill="var(--stone)"/>
     <g transform="translate(${r} ${y}) skewY(-17)">
       <rect width="${d}" height="${base - y}" fill="var(--outer)"/>
@@ -136,9 +144,11 @@ export function cutaway(small: boolean) {
       </g>`,
       )}
     </g>
+    <path d="M${r} ${y}l${d} -${dy}v${base - y}l-${d} ${dy}Z" fill="#0d0a23" opacity=".36"/>
     ${roof(small)}
     ${shell(x, y, r - x, lobbyY - y, d, false)}
     <ellipse cx="${small ? 205 : 505}" cy="${small ? 113 : 185}" rx="${small ? 121 : 228}" ry="${small ? 53 : 97}" fill="url(#light)" opacity=".29"/>
+    <ellipse cx="${small ? 163 : 410}" cy="${y}" rx="${small ? 142 : 287}" ry="${small ? 39 : 68}" fill="url(#neon)" opacity=".52"/>
     ${corridor(small)}
     ${shell(x, lobbyY, r - x, (small ? 279 : dockY) - lobbyY, d, false)}
     <ellipse cx="${small ? 120 : 271}" cy="${small ? 227 : 372}" rx="${small ? 112 : 237}" ry="${small ? 73 : 133}" fill="url(#light)" opacity=".44"/>
@@ -151,10 +161,11 @@ export function cutaway(small: boolean) {
     <g data-tip="" transform="translate(${small ? 209 : 597} ${small ? 315 : 323})">
       <circle r="21" fill="url(#neon)"/><circle r="5" fill="#ffcf61"/>
     </g>
+    <path d="M${small ? 185 : 581} ${base + 6}h${small ? 145 : 185}l${d * 0.51} -${d * 0.18}v${small ? 46 : 86}H${small ? 162 : 530}Z" fill="var(--outer)"/>
     ${chute(small)}
-    <path data-slide="" d="M${small ? '43 263' : '101 429'}Q${small ? '48 170' : '110 292'} ${slot}" fill="none"/>
+    <path data-slide="" d="M${small ? '112 249' : '231 411'}Q${small ? '74 224' : '146 359'} ${slot}" fill="none"/>
     <path data-climb="" d="M${slot}Q${small ? '163 244' : '345 410'} ${hook}" fill="none"/>
-    <path data-exit="" d="M${hook}q0 -${small ? 16 : 29} -${small ? 38 : 66} -${small ? 19 : 33}Q${small ? '114 172 49 229' : '202 268 115 366'}L${street}" fill="none"/>
+    <path data-exit="" d="M${hook}q0 -${small ? 16 : 29} -${small ? 38 : 66} -${small ? 19 : 33}Q${small ? '114 177 63 217' : '202 268 164 346'}L${street}" fill="none"/>
     <g data-slip="" opacity="0">${note(small ? 62 : 106, small ? 36 : 63)}</g>
     <g data-scrap="" font-size="${small ? 16 : 24}" fill="var(--cream)" opacity="0">
       ${[...'arrival'].map((l) => `<text>${l}</text>`).join('')}
@@ -163,10 +174,10 @@ export function cutaway(small: boolean) {
       <g transform="scale(${roomScale * hookScale})">${card()}</g>
     </g>
     <g data-thief="" transform="translate(${street})">
-      <g transform="translate(${small ? 26 : 42} 0)">
+      <g transform="translate(${small ? 23 : 38} 0)">
       <ellipse rx="${small ? 50 : 92}" ry="${small ? 49 : 80}" fill="url(#light)" opacity=".67"/>
-      <g transform="scale(${small ? -0.48 : -0.8} ${small ? 0.48 : 0.8})">${hand()}</g></g>
+      <g transform="scale(${small ? -0.42 : -0.8} ${small ? 0.42 : 0.8})">${hand()}</g></g>
     </g>
-    <g data-focus="" opacity="0"><ellipse rx="${small ? 89 : 175}" ry="${small ? 73 : 132}" fill="url(#light)"/></g>`,
+    <g data-focus="" opacity="0"><ellipse rx="${small ? 89 : 175}" ry="${small ? 73 : 132}" fill="url(#light)"/></g></g>`,
   );
 }

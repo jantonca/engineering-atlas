@@ -11,11 +11,11 @@ const views = [false,true].map(small => ({ small, ...plan(small) }));
     { start: .15, title: 'Raw HTML creates an image.', result: 'deny',
       note: 'The image fails. Its error handler runs in the desk app and reads the access token in localStorage. This is cross-site scripting (XSS).' },
     { start: .4, title: 'Sanitize before insertion.', result: 'allow',
-      note: 'Only <b>, <i> and HTTPS links survive the press. It discards the image and handler. The desk styles the remaining text in bold.' },
+      note: 'The press allows <b>, <i> and HTTPS links. It keeps the bold greeting and discards the image and its handler.' },
     { start: .59, title: 'CSP stops the script. The injected markup is still there.', result: 'allow',
-      note: 'An older view skips the press. The desk’s nonce-based Content Security Policy blocks the handler and sends a configured report.' },
+      note: 'An old view skips the press. Content Security Policy lets the clock script run with its nonce, blocks the handler and reports the violation.' },
     { start: .78, title: 'Enforce Trusted Types.', result: 'allow',
-      note: 'With enforcement and no default policy, innerHTML throws a TypeError. The desk’s only policy sanitizes the note and returns TrustedHTML.' },
+      note: 'Without a default policy, a string at innerHTML throws a TypeError. Only the desk’s sanitizer policy can issue TrustedHTML here.' },
   ]}>
   {views.map(({small,w,h}) =>
     <svg data-portrait={small ? '' : undefined} data-landscape={!small ? '' : undefined}

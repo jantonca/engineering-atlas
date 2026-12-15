@@ -1,0 +1,26 @@
+---
+import Stage from './Stage.astro';
+import { hall } from './hall';
+---
+<Stage scene="access" title="Who is allowed through the door of room 413?" length={320}
+  steps={[
+    { start: 0, title: 'Your own room opens.', result: 'allow',
+      note: 'The guest in 412 requests booking 48211. The API sees a valid session. This successful request tells us little about authorization.' },
+    { start: .18, title: 'Signed in is not allowed in.', result: 'deny',
+      note: 'Change the number to 48212. The same band opens 413. The API checked the session but returned someone else’s invoice.' },
+    { start: .38, title: 'Hiding the lift button leaves the stairs.', result: 'warning',
+      note: 'The guest can still ask directly. A random booking ID makes guessing harder. Anyone who learns it can still reach the invoice here.' },
+    { start: .59, title: 'Ask the register.', result: 'allow',
+      note: 'The server looks up the requested booking for the guest identified by the session. Booking 48212 belongs to someone else. The API returns 404.' },
+    { start: .79, title: 'One policy guards every door.', result: 'allow',
+      note: 'Test a second guest’s wristband against the booking, invoice PDF, export and support tool. All four routes deny access.' },
+  ]}>
+  <svg data-landscape viewBox="0 0 1020 550" style="--ratio:1020/550" aria-hidden="true" set:html={hall(false)} />
+  <svg data-portrait viewBox="0 0 370 596" style="--ratio:370/596" aria-hidden="true" set:html={hall(true)} />
+</Stage>
+
+<script>
+  import { hotelScene } from './scene';
+  import { hallMotion } from './hallMotion';
+  hotelScene(document.querySelector<HTMLElement>('[data-hotel-scene="access"]')!, hallMotion);
+</script>

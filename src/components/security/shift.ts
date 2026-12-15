@@ -71,11 +71,7 @@ function night(svg: SVGSVGElement) {
         ` rotate(${15 * Math.sin(ascend * Math.PI * 6)}) scale(${Math.max(0.82, spring(u(1.78, 2.51)))})`,
     );
     fingers(u(2.1, 3.3), u(2.45, 5.12), u(1.78, 2.32));
-    move(
-      'access',
-      at(leave ? thief.x : origin.x, leave ? thief.y : origin.y) +
-        ` rotate(${leave * -17})`,
-    );
+    move('access', at(leave ? thief.x : origin.x, leave ? thief.y : origin.y) + ` rotate(${leave * -17})`);
     move('arm', `rotate(${57 - 68 * spring(u(5.25, 6.12))})`);
     fade('unlocked', u(5.89, 6.25));
     const open = spring(u(6.18, 7.54));
@@ -162,35 +158,4 @@ export function shift(root: HTMLElement) {
     visible = entry.isIntersecting;
     sync();
   }).observe(root);
-}
-
-export function passLight(root: HTMLElement, head: HTMLElement) {
-  if (!motion()) return;
-  const light = root.querySelector<HTMLElement>('.handoff')!;
-  // Start at the actual wrist, even if the reader paused before the tap.
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry.isIntersecting) return;
-      const lamp = [...root.querySelectorAll('[data-band]')].find((el) => el.getBoundingClientRect().width);
-      if (!lamp) return;
-      const band = lamp.getBoundingClientRect();
-      const box = root.getBoundingClientRect();
-      const target = head.querySelector('b')!.getBoundingClientRect();
-      const x = band.left + band.width / 2 - box.left,
-        y = band.top + band.height / 2 - box.top;
-      const dx = target.left + target.width / 2 - box.left,
-        dy = target.top + target.height / 2 - box.top;
-      light.animate(
-        [
-          { transform: `translate(${x}px,${y}px)`, opacity: 1 },
-          { transform: `translate(${dx}px,${dy}px)`, opacity: 0.93, offset: 0.83 },
-          { transform: `translate(${dx}px,${dy}px) scale(2)`, opacity: 0 },
-        ],
-        { duration: 380, easing: 'cubic-bezier(.3,.15,.22,1)' },
-      );
-      observer.disconnect();
-    },
-    { rootMargin: '0px 0px -10% 0px' },
-  );
-  observer.observe(head);
 }

@@ -24,14 +24,17 @@ import { cutaway } from './cutaway';
     <p role="status"></p>
     <a href="#scripts">Follow the note <span aria-hidden="true">↓</span></a>
   </div>
-  <span aria-hidden="true" class="handoff"></span>
 </header>
 
 <script>
-  import { shift, passLight } from './shift';
+  import { shift } from './shift';
+  import { passLight } from './passLight';
   const root = document.querySelector<HTMLElement>('.kestrel')!;
   shift(root);
-  passLight(root, document.querySelector<HTMLElement>('#scripts')!);
+  for (const head of document.querySelectorAll<HTMLElement>('.lesson > .scene-head')) {
+    const source = head.id === 'scripts' ? root : head.previousElementSibling;
+    if (source instanceof HTMLElement) passLight(source, head);
+  }
 </script>
 
 <style>
@@ -79,17 +82,6 @@ import { cutaway } from './cutaway';
   [role=status]:not(:empty) + a:not(:focus-visible) { position: absolute; clip-path: inset(50%); }
   .controls:has(a:focus-visible) [role=status] { position: absolute; clip-path: inset(50%); }
   a { flex-basis: 100%; min-height: 1.4em; }
-  .handoff {
-    position: absolute;
-    z-index: 2;
-    top: -4rem;
-    left: -4rem;
-    width: 8rem;
-    height: 8rem;
-    background: radial-gradient(circle, #f7fff9 3%, var(--secret) 6%, #32ebc973 15%, transparent 65%);
-    pointer-events: none;
-    opacity: 0;
-  }
   @media (max-width: 64rem) {
     .kestrel { width: min(100% - 2 * var(--gutter), 48rem); grid-template-columns: 100%; gap: .9rem; }
     .art { grid-area: auto; }

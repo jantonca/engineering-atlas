@@ -65,14 +65,14 @@ export function card() {
 }
 
 // The first card can move independently in the cutaway.
-export function hooks(moving = false) {
+export function hooks(moving = false, both = false) {
   return `<path d="M-88-49H88V45H-88Z" fill="url(#panel)" stroke="url(#edge)" stroke-width="5"/>
     <rect x="-80" y="-39" width="160" height="76" fill="url(#wood)" stroke="#30151a" stroke-width="3"/>
     ${[-38, 38]
       .map(
         (x, i) => `<g transform="translate(${x} 4)">
       <ellipse rx="56" ry="45" fill="url(#pulse)" opacity=".44"/>
-      ${!i && moving ? '' : card()}
+      ${moving && (!i || both) ? '' : card()}
       <path d="M0-32v15" stroke="url(#gold)" stroke-width="6"/>${screw(0, -18)}
     </g>`,
       )

@@ -6,43 +6,61 @@ export function press() {
     <path d="M-105 108L-90 90H110l-11 18v39h-204Z" fill="url(#emerald)" stroke="var(--etch)" stroke-width="3"/>
     <path d="M-77 88V-94Q-77-145 0-145T77-94V88" stroke="#29181a" fill="none" stroke-width="38"/>
     <path d="M-77 88V-94Q-77-145 0-145T77-94V88" stroke="url(#gold)" fill="none" stroke-width="32"/>
-    <rect x="-85" y="-124" width="170" height="59" rx="14" fill="url(#emerald)" stroke="url(#edge)" stroke-width="4"/>
-    <text y="-88" font-size="23" fill="var(--cream)">Sanitizer</text>
-    ${screw(-73, -96)}${screw(73, -96)}
-    <path fill="url(#gold)" d="M-21-68h42v63h-42Z"/>
-    <path d="${repeat(7, (i) => `M-21 ${i * 8 - 63}l42 5`)}" stroke="var(--etch)" stroke-width="3"/>
-    <g data-die="">
+    <g data-die=""><path fill="url(#gold)" d="M-21-68h42v65h-42Z"/>
+    <path d="${repeat(8, (i) => `M-21 ${i * 8 - 63}l42 5`)}" stroke="var(--etch)" stroke-width="3"/>
       <path d="M-57-56h114v47H-57Z" fill="url(#gold)" stroke="var(--bronze)" stroke-width="3"/>
       <rect x="-55" y="-54" width="110" height="46" fill="url(#brush)"/>
       <path d="M-62-13h124v12H-62Z" fill="url(#gilt)"/>
       ${fan(0, -15, 1.1)}
     </g>
+    <rect x="-85" y="-124" width="170" height="59" rx="14" fill="url(#emerald)" stroke="url(#edge)" stroke-width="4"/>
+    <text y="-88" font-size="23" fill="var(--cream)">Sanitizer</text>
+    ${screw(-73, -96)}${screw(73, -96)}
     <path d="M-94 54l14-16h170l8 16Z" fill="url(#gold)"/>
-    <path d="M-100 54h200v61h-200Z" fill="url(#emerald)" stroke="url(#gilt)" stroke-width="4"/>
-    <g font-size="21" fill="#ffebba"><text class="code" y="89">b  i  a https:</text></g>
-    <path fill="#211822" stroke="url(#gold)" stroke-width="4" d="M-103 150l14-44H90l14 44Z"/>
-    <g data-waste="" transform="translate(0 123)">
+    <path d="M-100 54h200v116h-200Z" fill="url(#emerald)" stroke="url(#gilt)" stroke-width="4"/>
+    <g font-size="21" fill="#ffebba"><text class="code" y="151">b  i  a https:</text></g>
+    <path fill="#211822" stroke="url(#gold)" stroke-width="4" d="M-103 115l14-60H90l14 60Z"/>
+    <g data-waste="" transform="translate(0 86)">
         <g transform="translate(-39 0) scale(.49) rotate(-14)">${picture()}</g>
         <g transform="translate(36 2) scale(.57) rotate(12)">${hand()}</g>
       </g>
-    <path d="M-105 145h210v14H-105Z" fill="url(#gilt)" stroke="#4c2616" stroke-width="2"/>`;
+    <path d="M-105 111h210v12H-105Z" fill="url(#gilt)" stroke="#4c2616" stroke-width="2"/>`;
 }
 
 // Upper face of the slot is at the origin. The accepted card disappears
 // behind the lip, and the type of the API stays legible below it.
 export function slot() {
-  return `${shadow(6, 46, 137, 24)}
-    <path fill="var(--bronze)" d="M102 6l14-18v66l-14 13Z"/>
-    <path d="M-108 7l13-26h208L102 7Z" fill="url(#gold)" stroke="var(--rim)" stroke-width="2"/>
-    <path d="M-87 1l6-13H94L87 1Z" fill="#160e19"/>
-    <g data-shutter="">
-      <path d="M-88 2l6-15H96L88 2Z" stroke="var(--rim)" fill="url(#gold)" stroke-width="2"/>
-      <path d="${repeat(12, (i) => `M${i * 14 - 78} 2l7-15`)}" stroke="#81512e" stroke-width="2"/>
+  return `${shadow(0, 52, 148, 24)}
+    <path d="M-119-24l14-11h226v83l-13 10h-227Z" fill="url(#edge)" stroke="#4e240e" stroke-width="3"/>
+    <rect x="-117" y="-23" width="226" height="81" rx="4" fill="url(#gold)"/>
+    <rect x="-105" y="-18" width="203" height="34" rx="4" fill="#100b16" stroke="var(--rim)" stroke-width="2"/>
+    <rect x="-116" y="18" width="224" height="39" fill="url(#brush)"/>
+    <g font-size="23" fill="#291728"><text class="code" x="-3" y="45">innerHTML</text></g>
+    ${screw(-94, 38)}${screw(87, 38)}
+    <clipPath id="rails"><rect x="-105" y="-18" width="203" height="34"/></clipPath>
+    <g clip-path="url(#rails)">
+      <g data-shutter="">
+        <rect x="-105" y="-18" width="203" height="34" fill="url(#gilt)"/>
+        <path d="${repeat(14, (i) => `M${i * 15 - 103} -18v34`)}" stroke="#69351a" stroke-width="2"/>
+        <rect x="80" y="-18" width="18" height="34" fill="url(#gold)"/>
+      </g>
+    </g>`;
+}
+
+// The approved script has its own moving escapement. The nonce is riveted to it.
+export function clock() {
+  return `${shadow(0, 51, 118, 17)}
+    <path d="M-99 50V-21Q-99-60-55-60H46Q95-60 95-15V50Z" fill="url(#panel)" stroke="url(#gold)" stroke-width="6"/>
+    <circle cx="-45" cy="-6" r="42" fill="url(#emerald)" stroke="url(#edge)" stroke-width="5"/>
+    <g transform="translate(-45 -6)">
+      <circle r="35" fill="none" stroke="var(--rim)" stroke-width="6" stroke-dasharray="2 16.33"/>
+      <g data-tick=""><path d="M-16 8L0 0V-28" stroke="white" stroke-width="5" fill="none"/></g>
+      ${screw(0, 0, 6)}
     </g>
-    <rect x="-108" y="7" width="210" height="62" rx="3" fill="url(#gold)" stroke="#481d15" stroke-width="2"/>
-    <rect x="-107" y="9" width="208" height="58" fill="url(#brush)"/>
-    <g font-size="23" fill="var(--etch)"><text class="code" y="45">innerHTML</text></g>
-    ${screw(-92, 38, 6)}${screw(85, 38, 6)}`;
+    <circle cx="48" cy="-5" r="39" fill="url(#wood)" stroke="url(#gold)" stroke-width="5"/>
+    ${fan(48, 10, 1.1)}
+    <g transform="translate(48 -5) scale(.82)"><g data-nonce="">${coin()}</g></g>
+    <path d="M-107 43H104V57H-107Z" fill="url(#gilt)"/>`;
 }
 
 export function bell() {

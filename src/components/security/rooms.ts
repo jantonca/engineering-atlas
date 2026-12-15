@@ -36,7 +36,7 @@ function door(n: number) {
 }
 
 // Local origin is the foot of the guest. The reader is 46 units to the right.
-function guest() {
+export function guest() {
   return `${shadow(0, 1, 43, 8)}
     <path fill="#111627" d="M-14-47h28L8-7l14 3v4H-2L-5-32-12-4l9 4h-22l6-8z"/>
     <path fill="#db8757" d="M-10-85v-26h18l6 17-9 1v12Z"/>
@@ -62,7 +62,7 @@ function lift() {
     ${fan(-22, -36, 0.54)}${fan(22, -36, 0.54)}
     <path d="M-29-96a29 29 0 1 1 58 0Z" fill="#201e29" stroke="var(--brass)" stroke-width="3"/>
     ${repeat(9, (i) => `<path d="M0-121v5" stroke="var(--cream)" stroke-width="2" transform="rotate(${i * 19 - 76} 0 -97)"/>`)}
-    <g transform="translate(0 -97)"><path data-dial="" fill="#ff8360" d="M-3 0L0-23 3 0Z"/></g>`;
+    <circle cy="-103" r="66" fill="url(#light)" opacity=".76"/><g transform="translate(0 -97)"><path data-dial="" fill="#ff8360" d="M-3 0L0-23 3 0Z"/></g>`;
 }
 
 export function corridor(small: boolean) {
@@ -79,14 +79,24 @@ export function corridor(small: boolean) {
 
 export function lobby(x: number, y: number, s: number, hookScale: number) {
   return `<g transform="translate(${x} ${y}) scale(${s})">
-    ${glass(12, 19, 78, 150)}
-    <rect x="13" y="71" width="76" height="96" fill="var(--city)"/>
+    <ellipse cx="58" cy="95" rx="97" ry="120" fill="url(#light)" opacity=".45"/>
+    ${glass(12, 19, 88, 150)}
+    <rect x="13" y="71" width="85" height="96" fill="url(#sky)"/>
+    <path d="M15 139h16v-26h27v20h19V98h21v71H15Z" fill="var(--city)"/>
+    <path d="M18 153h73M32 139h25" stroke="var(--window)" stroke-dasharray="5 6" stroke-width="6"/>
+    <path d="M8 70h96v100H8Z" fill="none" stroke="url(#edge)" stroke-width="6"/>
+    <path d="M9 169h99l-10 10H0Z" fill="url(#gold)"/>
     <path d="M13 72h76l-16 13H13Z" fill="#13202e"/>
     ${shadow(210, 132, 128, 40)}
-    <g transform="translate(116 56)">
+    <g transform="translate(108 56)">
       <path d="M14-11h176v25H14Z" fill="url(#edge)"/><path d="M25-6h152" stroke="black" stroke-width="5"/>
       ${felt(184, 94, 8)}
-      <path d="${repeat(3, (i) => `M24 ${26 + i * 20}h${92 - i * 20}`)}" stroke="#f6e6bc" stroke-width="6" stroke-dasharray="6 3"/>
+      <text x="92" y="50" font-size="31" fill="#fff4de">Welcome</text>
+    </g>
+    <g transform="translate(300 119)">
+      <ellipse cy="-28" rx="128" ry="99" fill="url(#light)" opacity=".87"/>
+      <path d="M0 0v-50M-18 0h36" stroke="url(#gold)" stroke-width="6"/>
+      <path d="M-15-40l6-22h18l6 22Z" fill="#fff3a2" stroke="var(--brass)" stroke-width="3"/>
     </g>
     <g transform="translate(394 78) scale(${hookScale})">${hooks(true)}</g>
     ${shadow(263, 187, 225, 21)}
@@ -143,5 +153,5 @@ export function crate(active: boolean) {
     <path d="M10-74q10-21 17 9" fill="none" stroke="#693d1f" stroke-width="3"/>
     <rect x="-9" y="-71" width="70" height="71" rx="4" fill="url(#bone)" stroke="#93571e" stroke-width="2"/>
     <path d="M-1-68v66M54-68v66" stroke="url(#gold)" stroke-width="6"/>
-    <text x="26" y="-26" fill="var(--etch)" font-size="23">09</text>`;
+    <path d="M8-48h36M8-39h26M8-30h29" stroke="#633c27" stroke-width="4" opacity=".7"/>`;
 }
