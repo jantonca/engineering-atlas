@@ -1,3 +1,4 @@
+import { savedCount, savedStacks, midnight } from './orders';
 import { repeat } from './materials';
 import { shadow } from './objects';
 
@@ -54,7 +55,7 @@ export function dibber(small: boolean) {
 export function mismatches(small: boolean, game = false) {
   const left = small ? 65 : 649,
     y = small ? 478 : 409;
-  return `${repeat(3, (i) => {
+  return `${repeat(midnight, (i) => {
     const x = left + i * (small ? 124 : 165);
     return `<path data-route="bad${i}" d="M${small ? 181 : 913} ${small ? 442 : 282}Q${x} ${y - 54} ${x} ${y}" fill="none"/>
     <g data-bad visibility="hidden" transform="translate(${x} ${y})">
@@ -80,13 +81,13 @@ export function drawer(small: boolean) {
     ${shadow(-14, 76, 272, 22)}
     <path d="M-207-60H244L212 27H-244Z" fill="#271718" stroke="url(#plank)" stroke-width="9"/>
     ${repeat(
-      4,
+      savedStacks.length,
       (i) => `<g transform="translate(${i * 109 - 159} 0)">
-      ${repeat(10, (j) => `<path d="M-46 0V-70h92V0Z" transform="translate(${-j * 2.5} ${j * 9.2})" fill="url(#stock)" stroke="#6f442a" stroke-width="2"/>`)}
+      ${repeat(savedStacks[i], (j) => `<path d="M-46 0V-70h92V0Z" transform="translate(${-j * 2.5} ${j * 9.2})" fill="url(#stock)" stroke="#6f442a" stroke-width="2"/>`)}
      </g>`,
     )}
     ${repeat(
-      3,
+      midnight,
       (i) => `<g transform="translate(${-149 + i * 127} 0)">
      <g data-replay-fail visibility="hidden">
        <path d="M-51 19V-62H51V19Z" fill="url(#stock)" stroke="#723314" stroke-width="3"/>
@@ -96,10 +97,10 @@ export function drawer(small: boolean) {
     <path d="M-245 25H215L245-60V1L215 88H-245Z" fill="url(#wash)" stroke="#43271a" stroke-width="4"/>
     <path d="M-245 25H215L245-60M215 25V88" fill="none" stroke="#eaac71" stroke-width="5"/>
     <path d="M-224 36H191V78H-224Z" fill="#0e3633" stroke="url(#lip)" stroke-width="4"/>
-    <text x="-116" y="65" font-size="21" fill="#fff2bb">40 saved orders</text>
-    <text data-replay x="78" y="65" font-size="21" fill="#fff2bb">40 ✓</text>
+    <text x="-116" y="65" font-size="21" fill="#fff2bb">${savedCount} saved orders</text>
+    <text data-replay x="78" y="65" font-size="21" fill="#fff2bb">${savedCount} ✓</text>
     <g data-rejected visibility="hidden">
-      <text x="105" y="65" font-size="21" fill="#ffbba0">3</text>
+      <text x="105" y="65" font-size="21" fill="#ffbba0">${midnight}</text>
       <path d="M122 50l14 14M136 50L122 64" stroke="#ff9a79" stroke-width="4" stroke-linecap="round"/>
     </g>
   </g>
@@ -116,11 +117,13 @@ export function drawer(small: boolean) {
   </g></g>
  </g>
  ${repeat(
-   4,
-   (
-     i,
-   ) => `<path data-route="saved${i}" d="M${small ? 56 + i * 80 : 110 + i * 100} ${small ? 462 : 430}Q${small ? 180 : 464} ${small ? 446 : 249} ${small ? 181 : 913} ${small ? 418 : 248}" fill="none"/>
+   savedStacks.length,
+   (i) => {
+     const x = small ? 56 + i * 80 : 110 + i * 100;
+     const route = small ? `M${x} 462Q180 446 181 418` : `M${x} 430C${x} 347 500 349 781 349Q913 349 913 223`;
+     return `<path data-route="saved${i}" d="${route}" fill="none"/>
  <g data-saved visibility="hidden"><path d="M-32-14H32V14H-32Z" fill="#ffefc6" stroke="#7b441f" stroke-width="2"/>
- <text y="6" font-size="15" fill="#342316">9 Apr</text></g>`,
+ <text y="6" font-size="15" fill="#342316">9 Apr</text></g>`;
+   },
  )}`;
 }

@@ -1,6 +1,6 @@
 import { gradient, down, repeat } from './materials';
 import { crystalEdge, pots, shadow } from './objects';
-import { balance } from './balance';
+import { balance, forecastChanges } from './balance';
 
 function windowLight() {
   return `<g>
@@ -63,7 +63,7 @@ export function calendar(small: boolean) {
     <text data-period y="-31" font-size="22" fill="var(--pencil)">Forecast</text>
     <path d="M-100-21H100" stroke="#583323" stroke-width="2" stroke-dasharray="6 4"/>
     <g data-sheet fill="#472316">
-      <text data-date y="21" font-size="47">6–20</text>
+      <text data-date y="21" font-size="47">${forecastChanges}</text>
       <text data-unit y="48" font-size="22">Changes</text>
     </g>
     <g data-tear opacity="0">

@@ -1,4 +1,4 @@
-import { balance } from './balance';
+import { balance, copiesRange, feedRange } from './balance';
 import { repeat } from './materials';
 import { shadow } from './objects';
 
@@ -71,6 +71,6 @@ export function pan(small: boolean, left: boolean) {
     ${shadow(0, 0, x, 13)}
     <path d="M-${small ? 57 : 94} 14h${small ? 114 : 188}v${small ? 42 : 57}h-${small ? 114 : 188}Z" fill="#0b383c" rx="7"/>
     <text data-pan-name y="${small ? 29 : 35}" font-size="${small ? 16 : 22}" fill="#fff8d8">${left ? 'Three copies' : 'One feed'}</text>
-    <text data-days y="${small ? 51 : 65}" font-size="${small ? 23 : 32}" fill="#ffe495">${left ? '24–80' : '42–56'}</text>
+    <text data-days y="${small ? 51 : 65}" font-size="${small ? 23 : 32}" fill="#ffe495">${left ? copiesRange : feedRange}</text>
     ${[-1, 1].map((d) => `<circle cx="${d * (x - 32)}" cy="${depth * 0.43}" r="${small ? 2.6 : 4}" fill="url(#cast)" stroke="#9b631d"/>`).join('')}`;
 }

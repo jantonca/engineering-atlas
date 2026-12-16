@@ -1,6 +1,8 @@
 import { pin, shadow } from './objects';
 
 export function proposal(small: boolean) {
+  const halfWidths = small ? [42, 51, 51] : [43, 46, 46];
+  const centres = small ? [-91, 8, 115] : [-98, -2, 96];
   return `<g transform="${small ? 'translate(86 87) scale(.63)' : 'translate(174 122)'}">
     <path d="M-135-128H138V281H-135Z" fill="url(#wash)" stroke="var(--knot)" stroke-width="14"/>
     <path d="M-131-108H133M-131 268H133M-125 252L114-85" stroke="url(#plank)" stroke-width="19"/>
@@ -22,10 +24,10 @@ export function proposal(small: boolean) {
       ${pin(-6, -72)}
       ${['Web', 'Trade', 'Store']
         .map(
-          (name, i) => `<g transform="translate(${i * 84 - 87} 71)">
+          (name, i) => `<g transform="translate(${centres[i]} 71)">
         <g clip-path="url(#comment-edge)"><g data-comment>
          <path d="M0 0q-21 12 1 43Q19 22 0 0" stroke="#ffd695" stroke-width="4" fill="none"/>
-         <path d="M-39 46L-18 25H18L39 46V118H-39Z" fill="url(#stock)" stroke="#71371d" stroke-width="3"/>
+         <path d="M-${halfWidths[i]} 46L-18 25H18L${halfWidths[i]} 46V118H-${halfWidths[i]}Z" fill="url(#stock)" stroke="#71371d" stroke-width="3"/>
          <circle cy="39" r="5" fill="#431e16"/>
          <text y="73" fill="#321b12" font-size="20">${name}</text>
          <text y="106" fill="${i === 2 ? '#9a2419' : '#104d36'}" font-size="34">${i === 2 ? '✕' : '✓'}</text>
@@ -67,7 +69,7 @@ export function supplier(small: boolean) {
 
 const recordLines = [
   ['Cache feed + date', 'Q167 344 204 338', 'Q474 338 508 367'],
-  ['Head of dispatch', 'C173 335 176 157 158 129', 'C268 298 354 208 291 173'],
+  ['Head of dispatch', 'C213 330 193 277 193 210V153Q193 124 158 129', 'C268 298 354 208 291 173'],
   ['Live or supplier', 'Q179 413 207 465', 'C528 522 663 504 798 437'],
   ['Support old apps', 'Q169 279 190 232', 'Q520 309 488 265'],
   ['Offline fails?', 'C200 352 375 401 370 232Q373 75 357 68', 'C608 519 787 500 789 320Q790 114 931 117'],

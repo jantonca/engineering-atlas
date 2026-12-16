@@ -1,5 +1,5 @@
-import { matches, midnight, savedCount, checkedOrders } from './orders';
-import { part, easeInOut } from '../../scripts/scenes';
+import { matches, midnight, savedCount, savedStacks, checkedOrders, legacy, replayTotal } from './orders';
+import { part, easeInOut, easeOut } from '../../scripts/scenes';
 import { at, rig, set, show, spring, write } from './scene';
 
 export function migrate(svg: SVGSVGElement) {
@@ -41,7 +41,8 @@ export function migrate(svg: SVGSVGElement) {
     replay = get('replay'),
     saved = all('saved');
   const rack = get('devices'),
-    quiet = get('quiet'),
+    quiet = all('quiet'),
+    exception = get('exception'),
     versions = all('app'),
     lights = all('online');
   const routes = (key: string) => all(key).map((_, i) => path(key + i));
@@ -64,8 +65,10 @@ export function migrate(svg: SVGSVGElement) {
       return { position: route(fraction), visible: fraction > 0 };
     });
     const replayPositions = checks.map((route, i) => {
-      const fraction = part(f * 10 - i * 0.12, 0, 9.64);
-      return { position: route((fraction * 10) % 1), visible: fraction > 0 && fraction < 1 };
+      // Start with the stack nearest the slot so tickets don't overtake one another.
+      const delay = (checks.length - 1 - i) * 0.012;
+      const fraction = part(f - delay, 0, 1 - (checks.length - 1) * 0.012);
+      return { position: route((fraction * savedStacks[i]) % 1), visible: fraction > 0 && fraction < 1 };
     });
     const contact = spring(p(0.09, 0.36));
     set(tray, 'transform', at(0, 425 * slide(1, 1.17)));
@@ -90,24 +93,35 @@ export function migrate(svg: SVGSVGElement) {
       set(ticks[i], 'transform', `scale(${spring(p(0.66 + i * 0.055, 0.83 + i * 0.055))})`);
     });
 
-    const switchAt = [2.02, 2.33, 3.79];
-    const retireAt = [4.15, 4.25, 4.69];
+    // Matching ordinary orders doesn't cover heated vans. Trade stays local until decision 4.
+    const tie = p(2, 2.24);
+    show(exception, tie > 0);
+    set(exception, 'transform', `rotate(${12 * Math.sin(12 * tie) * (1 - tie) ** 2}) scale(${easeOut(tie)})`);
 
     levers.forEach((lever, i) => {
-      const t = switchAt[i],
-        flip = spring(p(t, t + (i === 2 ? 0.1 : 0.26))),
-        active = flip > 0.55;
+      const trade = i === 1;
+      const flip = trade ? 0 : spring(i === 0 ? p(2.02, 2.28) : p(3.79, 3.89));
+      const active = flip > 0.55;
       set(lever, 'transform', `rotate(${-41 + 82 * flip})`);
       write(sources[i], active ? 'Feed' : 'Local');
-      set(paper[i], 'fill', active ? '#c8c6bd' : 'url(#stock)');
-      const remove = slide(retireAt[i], retireAt[i] + 0.14);
-      set(old[i], 'transform', at(-48 * remove, (small ? 560 : 480) * remove) + ` rotate(${remove * -33})`);
-      set(tacks[i], 'transform', at(0, -172 * slide(retireAt[i] - 0.04, retireAt[i])));
-      show(old[i], remove < 1);
+      set(paper[i], 'opacity', active ? 1 : 0);
+      const lastRead = i === 0 ? 4.14 : 4.34;
+      const retire = i === 0 ? 4.49 : 4.69;
+      const remove = trade ? 0 : slide(retire, retire + 0.14);
+      if (!trade) {
+        const days = Math.floor(p(lastRead, lastRead + 0.23) * 14);
+        write(quiet[i], days ? `${days} ${days === 1 ? 'day' : 'days'}` : 'Hold');
+        // In the stacked view, clear the shelf before falling past trade’s calendar.
+        const drop = small ? at(-160 * remove, 115 * remove ** 2) : at(-48 * remove, 480 * remove);
+        set(old[i], 'transform', drop + ` rotate(${remove * -33})`);
+        const unpin = slide(retire - 0.04, retire);
+        set(tacks[i], 'transform', small ? at(-102 * unpin, -30 * unpin) : at(0, -172 * unpin));
+        show(old[i], remove < 1);
+      }
       const count = Math.round(matches[i] * pass);
       const actual = count + (i === 2 ? Math.floor(bad) : 0);
       const early = 1 + Math.floor((matches[i] - 1) * p(0, 1.27));
-      const number = beat < 4 ? Math.max(early, actual) : checkedOrders(i) * (1 - p(4, i === 2 ? 4.34 : 4.14));
+      const number = beat < 4 || trade ? Math.max(early, actual) : checkedOrders(i) * (1 - p(4, lastRead));
       write(reads[i], String(Math.ceil(number)));
       write(next[i], String(Math.max(0, Math.ceil(number) - 1)));
       set(counters[i], 'transform', at(0, -30 * (Math.ceil(number) - number)));
@@ -121,7 +135,7 @@ export function migrate(svg: SVGSVGElement) {
       write(answers[i * 2], remove > 0.5 ? '—' : '9 Apr');
       show(orders[i], pass > 0 && pass < 1);
       set(orders[i], 'transform', slotPositions[i]);
-      const status = i === 2 && fix ? (beat >= 3.78 ? 'Replay · 40 ✓' : 'Store time') : `${count} ✓`;
+      const status = i === 2 && fix ? (beat >= 3.78 ? replayTotal : 'Store time') : `${count} ✓`;
       // Keep the failure strokes separate. Changing the cross glyph here forced expensive font fallback.
       if (i === 2) {
         const failed = bad >= 1 && !fix;
@@ -166,11 +180,11 @@ export function migrate(svg: SVGSVGElement) {
       set(ticket, 'transform', at(0, 100 * (1 - extend)));
     });
     set(drawer, 'transform', at(0, 340 * (1 - slide(3.16, 3.32) + slide(4, 4.15))));
-    // Four stacks of ten tickets, played through the same lookup on each run.
+    // Both runs use the same saved tickets.
     const checked = Math.floor(f * savedCount);
     show(rejected, f === 1 && !rerun);
     set(replay, 'x', f === 1 && !rerun ? 50 : 78);
-    write(replay, f === 1 ? (rerun ? '40 ✓' : '37 ✓') : `Replay · ${checked}`);
+    write(replay, f === 1 ? `${rerun ? savedCount : savedCount - midnight} ✓` : `Replay · ${checked}`);
     saved.forEach((ticket, i) => {
       set(ticket, 'transform', replayPositions[i].position);
       show(ticket, replayPositions[i].visible);
@@ -178,12 +192,11 @@ export function migrate(svg: SVGSVGElement) {
 
     set(rack, 'transform', at(0, 340 * ((small ? 1 : 1 - slide(1, 1.19) + slide(3, 3.12)) - slide(4.04, 4.16))));
     versions.forEach((version, i) => {
-      const turn = i < 4 ? 1 : p(4.15 + (i - 4) * 0.09, 4.23 + (i - 4) * 0.09);
+      const update = i - (versions.length - legacy);
+      const turn = update < 0 ? 1 : p(4.15 + update * 0.09, 4.23 + update * 0.09);
       set(version, 'transform', at(0, -7 * Math.sin(turn * Math.PI)));
       write(version, turn >= 0.5 ? 'v4.3' : 'v4.2');
       show(lights[i], turn >= 0.5);
     });
-    const days = Math.floor(p(4.34, 4.57) * 14);
-    write(quiet, beat < 4.34 ? 'Hold' : `${days} ${days === 1 ? 'day' : 'days'}`);
   };
 }

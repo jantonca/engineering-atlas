@@ -1,14 +1,15 @@
 ---
 import Stage from './Stage.astro';
 import { packing } from './packing';
+import { savedCount } from './orders';
 ---
-<Stage scene="migration" draw={packing} title="Three apps move their date lookups to the feed while still taking orders"
+<Stage scene="migration" draw={packing} title="Web and kiosks switch to the feed. Trade keeps its copy under an exception for heated vans. See the next decision."
   steps={[
     {start:0,result:'safe',title:'Give each app one lookup.',note:'A codemod joins five identical calls. The kiosk owner reviews two edits an agent proposes.'},
-    {start:.18,result:'warn',title:'Run a shadow read.',note:'The local date still wins. Web and trade match. Three kiosk orders differ after midnight.'},
-    {start:.39,result:'safe',title:'Switch web, then trade.',note:'At 00:30 on 8 April in the yard (UTC+1), UTC still says the 7th. Same-day orders miss the hold.'},
-    {start:.56,result:'safe',title:'Protect the evidence.',note:'Reject the passing edit. Three saved promises fail. Store time fixes all 40. Switch current kiosks.'},
-    {start:.81,result:'safe',title:'Wait for the last reader.',note:'Update both v4.2 kiosks to v4.3. Retire the copy after 14 days without a read.'},
+    {start:.18,result:'warn',title:'Run a shadow read.',note:'The local date still wins. Web and trade match on these orders. Three kiosk orders differ after midnight.'},
+    {start:.39,result:'safe',title:'Switch web only.',note:'Trade needs a heated-van exception. Kiosks stay locked. At 00:30 on 8 April in the yard (UTC+1), UTC still says the 7th.'},
+    {start:.56,result:'safe',title:'Protect the evidence.',note:`Reject the passing edit. Three saved promises fail. Store time fixes all ${savedCount}. Switch current kiosks.`},
+    {start:.81,result:'safe',title:'Wait for the last reader.',note:'Update both v4.2 kiosks to v4.3. After 14 days without reads, remove the web and kiosk copies. Trade stays local.'},
   ]} />
 <script>
   import { nurseryScene } from './scene';

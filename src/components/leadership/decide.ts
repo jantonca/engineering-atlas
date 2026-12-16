@@ -44,7 +44,7 @@ export function decide(svg: SVGSVGElement) {
     comments.forEach((tag, i) => {
       const swing = spring(p(0.17 + i * 0.12, 0.54 + i * 0.12));
       show(tag, swing > 0);
-      set(tag, 'transform', at(0, -133 * (1 - swing)) + `rotate(${(1 - swing) * 19 + (i - 1) * 3})`);
+      set(tag, 'transform', at(0, -133 * (1 - swing)) + `rotate(${(1 - swing) * 19 + (i - 1) * (small ? 1 : 2)})`);
     });
     const sag = rise(1, 1.25),
       gust = p(1, 1.35);

@@ -1,6 +1,6 @@
 import { drawing, repeat } from './materials';
 import { shed } from './shed';
-import { bench } from './lookup';
+import { bench, exception } from './lookup';
 import { dibber, drawer, mismatches } from './propagation';
 import { pipe } from './copper';
 import { devices as deviceCount, legacy } from './orders';
@@ -42,6 +42,7 @@ export function packing(small: boolean, game = false) {
    )}
    ${small ? '' : pipe('M0 53H1080')}
    ${repeat(3, (i) => bench(small, i, game))}
+   ${game ? '' : exception(small)}
    ${devices(small, game)}
    ${mismatches(small, game)}
    ${game ? '' : drawer(small)}

@@ -33,10 +33,10 @@ function outlets(small: boolean) {
 
 export function yardSale(small: boolean) {
   const line = small
-    ? 'M219 82H208Q191 82 191 99V261Q191 271 202 271Q211 271 211 289V300'
+    ? 'M219 82Q202 82 202 99V260Q202 271 211 271V300'
     : 'M407 125H372Q345 125 345 154V170Q345 192 365 192H468Q487 192 487 215V315Q487 332 522 332Q543 332 543 356V367';
   const ticket = small ? 'M281 261Q281 282 290 286H296' : 'M641 311Q641 355 660 355H665';
-  const branches = small ? 'M191 220H59V268M140 220V268' : 'M345 163V320H113V375M237 317V375';
+  const branches = small ? 'M202 220H59V268M140 220V268' : 'M345 163V320H113V375M237 317V375';
   return drawing(
     small ? 'sale-p' : 'sale-w',
     `
@@ -47,7 +47,7 @@ export function yardSale(small: boolean) {
   ${wifi(small)}
   <g data-lines visibility="hidden" fill="none" stroke="#efc065" stroke-width="4">
     <path data-cable pathLength="1" stroke-dasharray="1"/>
-    <path data-wires pathLength="1" stroke-dasharray="1" d="${small ? 'M219 82H191V206H59V268M140 220V268' : 'M407 125H345V317H113V375M237 317V375'}"/>
+    <path data-wires pathLength="1" stroke-dasharray="1" d="${small ? 'M219 82H202V206H59V268M140 220V268' : 'M407 125H345V317H113V375M237 317V375'}"/>
   </g>
   <g data-bypass>${pipe(branches)}${joint(small ? 140 : 237, small ? 220 : 317)}</g>
   ${outlets(small)}

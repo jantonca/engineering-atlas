@@ -35,8 +35,7 @@ export function kiosk(small: boolean) {
     <path d="M-72 21H39L-72 60Z" fill="#8ffff8" opacity=".14"/>
     <text y="41" fill="#a8e6d6" font-size="20">Kiosk</text>
     <g data-ready visibility="hidden"><use href="#sprig" transform="translate(0 100) scale(.95)"/>
-      <path d="M-43 118H43" stroke="#ffdc8a" stroke-width="24" stroke-linecap="round"/>
-      <text y="125" fill="#342019" font-size="20">Order</text></g>
+      <text y="125" fill="#c3f8d7" font-size="20">Taking orders</text></g>
     <g data-wait visibility="hidden" fill="#ffd592" font-size="20">
       <text y="74">Waiting for</text><text y="98">calendar…</text>
       <path data-spinner d="M-12 121a12 12 0 1 1 12 12" fill="none" stroke="#ffd076" stroke-width="5"/>

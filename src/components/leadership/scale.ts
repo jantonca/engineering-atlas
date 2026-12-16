@@ -1,4 +1,4 @@
-import { balance, build, columns, pilot, support } from './balance';
+import { balance, build, columns, high, low, pilot, support } from './balance';
 import { beam, pan, pedestal } from './brass';
 import { drawing, gradient, repeat } from './materials';
 import { shadow, tray } from './objects';
@@ -28,18 +28,18 @@ function disc(w: number, h: number, name = '', font = 18, vertical = false) {
 }
 
 function weights(small: boolean, left: boolean) {
-  const { pan, disc: height, foot } = balance(small);
+  const { pan, disc: height, foot, upperScale } = balance(small);
   const pitch = small ? 40 : 88;
   const x = left ? 0 : pan * 0.251;
   const width = left ? pitch - 1 : pitch * 1.72;
   const id = left ? 'single' : 'wide';
-  const count = left ? 4 : 1;
+  const count = left ? columns.length : 1;
   return `<defs><g id="${id}">${disc(width, height)}</g></defs>
     <g transform="translate(${x} 0)"><g data-stack>
     ${left ? '' : `<g data-support>${disc(small ? 88 : pitch * 2, foot, `Support · ${support}`, small ? 13 : 22)}</g>`}
-    ${repeat(12, (i) => {
+    ${repeat(high, (i) => {
       const base = left && !i ? 0 : foot + (i - (left ? 1 : 0)) * height;
-      return `<g data-row transform="translate(0 ${-base})" visibility="${i < 6 ? 'visible' : 'hidden'}">
+      return `<g data-row transform="translate(0 ${-base})" visibility="${i < low ? 'visible' : 'hidden'}">
        ${repeat(
          count,
          (j) => `<g transform="translate(${left ? (j - 1.5) * pitch : 0} 0)">
@@ -49,12 +49,12 @@ function weights(small: boolean, left: boolean) {
     })}
     <path data-fall visibility="hidden" d="${repeat(count, (j) => `M${left ? (j - 1.5) * pitch : 0} -5v-${small ? 15 : 25}m-7 10v7m15-13v8`)}"
       fill="none" stroke="#ffe1a2" stroke-width="2.5" stroke-linecap="round"/>
-    <g transform="translate(0 ${-foot - (left ? 5 : 6) * height}) scale(1 ${small ? 0.51 : 0.82})"><g data-range>
+    <g transform="translate(0 ${-foot - (low - (left ? 1 : 0)) * height}) scale(1 ${upperScale})"><g data-range>
       ${repeat(
         count,
         (j) => `<g transform="translate(${left ? (j - 1.5) * pitch : 0} 0)">
-        <path d="M-${width / 2} 0v-${14 * height}q${width / 2} -7 ${width} 0V0" stroke="#fff2b5" stroke-width="2.5" stroke-dasharray="6 4" fill="#f992541c"/>
-        <path d="${repeat(6, (k) => `M-${width / 2} -${(k + 1) * height * 2}q${width / 2} 4 ${width} 0`)}" stroke="#ffdfa8" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
+        <path d="M-${width / 2} 0v-${(high - low) * height}q${width / 2} -7 ${width} 0V0" stroke="#fff2b5" stroke-width="2.5" stroke-dasharray="6 4" fill="#f992541c"/>
+        <path d="${repeat((high - low) / 2 - 1, (k) => `M-${width / 2} -${(k + 1) * height * 2}q${width / 2} 4 ${width} 0`)}" stroke="#ffdfa8" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
       </g>`,
       )}
     </g></g>
