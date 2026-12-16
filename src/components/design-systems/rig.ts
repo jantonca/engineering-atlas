@@ -24,15 +24,15 @@ function morning(small: boolean) {
   const w = small ? 380 : 1080,
     h = small ? 534 : 520;
   const profile = small ? '275 127' : '516 129';
-  const save = small ? 'M85 190C103 261 256 251 275 192' : 'M155 352C171 472 506 339 516 215';
+  const save = small ? 'M85 151C103 261 256 251 275 192' : 'M155 290.36C171 472 506 339 516 215';
   const read = small
     ? 'M275 192Q342 278 196 324'
     : 'M516 215H566Q590 215 590 191V123Q590 63 669 63Q793 63 801 204';
   const route = save + read;
-  return `<defs>${gradient('morning', ['#79bfda', '#ffe4a8', '#ffaf6a'], down)}</defs>
+  return `<defs>${gradient('morning', ['var(--dawn)', 'var(--east)', 'var(--haze)'], down)}</defs>
  <g data-yard>
   <rect width="${w}" height="${h - 137}" fill="url(#morning)"/>
-  <circle cx="${w - 34}" cy="58" r="47" fill="#fffaeb"/>
+  <circle cx="${w - 34}" cy="86" r="47" fill="var(--sun)"/>
   <path d="M0 ${h - 235}${repeat(8, () => `l${w / 8}-55v55`)}V${h - 124}H0Z" fill="var(--ridge)"/>
   <path d="M0 ${h - 162}H${w}" stroke="#e4e8c3" stroke-width="8" stroke-dasharray="27 13"/>
   <path d="M0 ${h - 135}H${w}V${h}H0Z" fill="url(#floor)"/>
@@ -56,10 +56,6 @@ function morning(small: boolean) {
   </g>
   <path data-route="save" d="${save}" fill="none"/><path data-route="read" d="${read}" fill="none"/><path d="${route}" stroke="#16313d" stroke-width="7" fill="none"/>
   <path d="${route}" stroke="#73f5d8" stroke-width="3" stroke-dasharray="7 6" fill="none"/>
-  <g data-value transform="translate(${small ? '196 324' : '801 204'})">
-   <path d="M-27-22H22L27-15V22H-27Z" fill="#004f49" stroke="#a9f8cd" stroke-width="2"/>
-   <text y="5" font-size="15" fill="white">On</text>
-  </g>
   <g data-walker transform="translate(${small ? '338 464' : '1024 414'})">${driver()}</g>
  </g>`;
 }
@@ -69,9 +65,9 @@ export function testRig(small: boolean) {
   return drawing(
     small ? 'rig-p' : 'rig-w',
     finishes +
-      workshop(small) +
       `
   <g data-bench visibility="hidden">
+   ${workshop(small)}
    <g transform="translate(${x} ${y}) scale(${s})">
     ${fixture()}
     ${housing()}
@@ -82,6 +78,11 @@ export function testRig(small: boolean) {
    <g data-comparison>${comparison()}</g>
   </g>
   ${morning(small)}
-  <g data-handset transform="translate(${phoneX} ${phoneY}) scale(${s})">${handset()}</g>`,
+  <g data-handset transform="translate(${phoneX} ${phoneY}) scale(${s})">${handset()}</g>
+    <g data-value transform="translate(${small ? '196 324' : '801 204'})">
+   <path d="M-27-22H22L27-15V22H-27Z" fill="#004f49" stroke="#a9f8cd" stroke-width="2"/>
+   <text y="5" font-size="15" fill="white">On</text>
+  </g>
+`,
   );
 }

@@ -46,9 +46,9 @@ export function testCycle(svg: SVGSVGElement) {
     const e = (a: number, z: number) => easeInOut(part(b, a, z));
     const swap = e(2, 2.18),
       native = e(3, 3.23),
-      morning = e(4, 4.2);
+      morning = part(b, 3.96, 4.24) ** 2 * (3 - 2 * part(b, 3.96, 4.24));
     show(bench, morning < 1);
-    set(bench, 'transform', at(-morning * 1120, 0));
+    set(bench, 'transform', at(-morning * (small ? 380 : 1080), 0));
     const cardX = small ? 190 : 831 - 76 * native,
       cardY = small ? 427 : 256;
     const cardScale = small ? 1 : 1.02;
@@ -142,14 +142,17 @@ export function testCycle(svg: SVGSVGElement) {
     set(
       phone,
       'transform',
-      at(sx + (phoneX - sx) * morning, sy + (phoneY - sy) * morning - 420 * (1 - native)) + ` scale(${s})`,
+      at(
+        sx + (phoneX - sx) * morning,
+        sy + (phoneY - sy) * morning - 38 * Math.sin(morning * Math.PI) - 420 * (1 - native),
+      ) + ` scale(${s})`,
     );
     show(yard, morning > 0);
-    set(yard, 'transform', at(1110 * (1 - morning), 0));
-    set(value, 'transform', b < 4.45 ? save(e(4.19, 4.39)) : read(e(4.45, 4.68)));
-    show(value, b >= 4.18);
+    set(yard, 'transform', at((small ? 380 : 1080) * (1 - morning), 0));
+    set(value, 'transform', b < 4.48 ? save(e(4.24, 4.39)) : read(e(4.48, 4.64)));
+    show(value, b >= 4.24);
     show(profile, b >= 4.39);
-    const walk = e(4.57, 4.86),
+    const walk = e(4.61, 4.84),
       stride = Math.sin(walk * Math.PI * 6);
     set(
       walker,
@@ -157,7 +160,7 @@ export function testCycle(svg: SVGSVGElement) {
       at((small ? 270 : 905) + walk * (small ? 68 : 119), (small ? 464 : 414) - Math.abs(stride) * 4),
     );
     legs.forEach((leg, i) => set(leg, 'transform', `rotate(${(i ? 1 : -1) * (11 + stride * 19)} 0 -33)`));
-    set(latch, 'd', `M-14-8V-27a14 14 0 0 1 28 0v${19 * e(4.7, 4.82)}`);
-    show(locked, b >= 4.82);
+    set(latch, 'd', `M-14-8V-27a14 14 0 0 1 28 0v${19 * e(4.66, 4.77)}`);
+    show(locked, b >= 4.77);
   };
 }

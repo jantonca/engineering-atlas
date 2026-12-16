@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { act, start, outcome, teams, type Action } from './night.ts';
+test('a clean panel, then identical screenshots and four silent failures', () => {
+  const initial = start('change');
+  const screenshots = act(initial, 'screens');
+  assert.equal(initial.found.length, 0);
+  assert.ok(outcome(initial).every((b) => b.lamp === 'off'));
+  assert.equal(outcome(screenshots).filter((b) => b.lamp === 'pass').length, 20);
+  for (const n of [initial, screenshots]) {
+    const result = act(n, 'break');
+    const bays = outcome(result);
+    assert.equal(bays.filter((b) => b.failed).length, 16);
+    assert.deepEqual(
+      teams.filter((_, i) => bays[i].open).map((t) => t.name),
+      ['Portal', 'Dealer', 'App', 'Arc'],
+    );
+    assert.equal(teams.filter((t) => t.eligible).length, 19);
+    assert.equal(result.found.length, n.found.length + 2);
+    assert.equal(act(result, 'screens'), result);
+  }
+});
+test('publish is additive, pilot + 5 + 14 move all 20', () => {
+  const initial = start('add');
+  assert.equal(act(initial, 'remove'), initial);
+  let n = act(initial, 'publish');
+  assert.ok(outcome(n).every((b) => !b.failed && !b.open && !b.moved));
+  n = act(n, 'rewrite');
+  assert.equal(outcome(n).filter((b) => b.wired).length, 16);
+  for (let i = 0; i < 4; i++) n = act(n, 'pair');
+  assert.equal(act(n, 'pair'), n);
+  for (const [a, count] of [
+    ['pilot', 1],
+    ['five', 6],
+    ['rest', 20],
+  ] as const) {
+    n = act(n, a);
+    assert.equal(outcome(n).filter((b) => b.moved).length, count);
+  }
+  assert.ok(act(n, 'remove').found.every((s) => s.startsWith('✓')));
+});
+test('early removal finds every unmoved caller for all edits and subsets of batches', () => {
+  const batches: Action[] = ['pilot', 'five', 'rest'];
+  for (let paired = 0; paired <= 4; paired++)
+    for (const rewrite of [true, false])
+      for (let mask = 0; mask < 8; mask++) {
+        let n = act(start('add'), 'publish');
+        // Exercise delivering compatibility first and editing later, in reverse order.
+        for (let j = 2; j >= 0; j--) if (mask & (1 << j)) n = act(n, batches[j]);
+        assert.equal(n.found.filter((s) => s.includes('without a pilot')).length, Number(mask >= 2));
+        for (let j = 0; j < paired; j++) n = act(n, 'pair');
+        if (rewrite) n = act(n, 'rewrite');
+        const result = act(n, 'remove');
+        const bays = outcome(result);
+        const direct = rewrite ? (mask & 2 ? 2 : 0) + (mask & 4 ? 14 : 0) : 0;
+        const safe = (paired > 0 && mask & 1 ? 1 : 0) + (mask & 2 ? Math.max(0, paired - 1) : 0);
+        assert.equal(bays.filter((b) => b.open).length, 4 - safe);
+        assert.equal(bays.filter((b) => b.failed).length, 16 - direct);
+        assert.equal(
+          result.found.some((s) => s.includes('0 calls')),
+          safe + direct === 20,
+        );
+      }
+});

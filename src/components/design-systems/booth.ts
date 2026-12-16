@@ -4,12 +4,12 @@ import { amber } from './palette';
 import { finishes } from './cars';
 
 function panel() {
-  const shell = 'M18 106L337 80L331 162Q318 181 273 181H34Q11 168 18 106Z';
+  const shell = 'M18 106L337 80L310 271Q307 297 282 297H66Q37 297 34 266Z';
   const edges = [
-    ['reset', 264, 45, '#665e59'],
-    ['ds', 213, 51, '#204ba4'],
-    ['brand', 168, 45, '#12604d'],
-    ['app', 125, 43, '#06504d'],
+    ['reset', 38, 6, '#cf905a', 71],
+    ['ds', 15, 23, '#204ba4', 131],
+    ['brand', 4, 11, '#12604d', 204],
+    ['app', 0, 4, '#64fbe6', 277],
   ] as const;
   return `<defs>
     ${gradient('lustre', ['#ffffff70', '#ffffff00', '#ffffff35', '#0c092255'], down)}
@@ -31,38 +31,50 @@ function panel() {
   <path d="${shell}" fill="url(#vantry)"/>
   <g clip-path="url(#skin)">
     <g clip-path="url(#spray)">
-      <rect data-enamel width="350" height="183" fill="url(#nivrelle)"/>
-      <rect data-wet width="350" height="183" fill="url(#nivrelle)" clip-path="url(#peel)"/>
-      <path data-base d="M15 151L345 104V189H15Z" fill="url(#vantry)" visibility="hidden"/>
+      <rect data-enamel width="350" height="301" fill="url(#nivrelle)"/>
+      <rect data-wet width="350" height="301" fill="url(#nivrelle)" clip-path="url(#peel)"/>
+      <path data-base d="M15 151L345 104V301H15Z" fill="url(#vantry)" visibility="hidden"/>
     </g>
     <path d="M0 141L360 103L311 128L15 157Z" fill="url(#lustre)"/>
     <path d="M10 143L348 104M9 112L338 85" stroke="#e6fffb" stroke-width="2" opacity=".66"/>
-    <rect width="350" height="176" fill="url(#grit)"/>
+    <rect width="350" height="301" fill="url(#grit)"/>
   </g>
   <path d="M46 103L23 93Q-7 91 3 75Q9 68 37 70L57 78L53 94L65 104Z" fill="url(#rubber)" stroke="#0a1921" stroke-width="2"/>
   <path d="M2 83Q-2 69 29 70L47 74L41 80Z" fill="url(#steel)"/>
   <ellipse cx="275" cy="111" rx="35" ry="10" fill="#13121d" opacity=".72" transform="rotate(-6 275 111)"/>
   <path d="M246 110l62-7-5 10-55 5Z" fill="url(#steel)" stroke="#132134" stroke-width="2"/>
   <path d="M248 110l55-6" stroke="#fff" stroke-width="2"/>
+  <path d="M35 260L314 231L307 276L51 292Z" fill="url(#lustre)"/>
+  <path d="M38 264L310 236" stroke="#ffffff75" stroke-width="2"/>
   <g data-layers>
+    <path d="M26 224L327 169L312 301L295 311H57L32 286Z" fill="url(#rubber)" stroke="url(#edge)" stroke-width="3"/>
+    <path d="M26 224L327 169L312 301L295 311H57L32 286Z" fill="url(#brush)"/>
+    <path d="M29 268L323 214" stroke="url(#steel)" stroke-width="8"/>
    ${edges
-     .map(([name, y, h, colour], i) => {
-       const x = 45 - i * 7,
-         right = 308 + i * 8;
-       return `<g data-coat transform="translate(0 ${y})" data-y="${y}">
-       <path d="M${x - 7} 0${i === 3 ? 'H131l52 27' : ''}H${right + 8}L${right} ${h}H${x}Z" fill="${colour}" ${i === 2 ? 'data-brand-paint' : ''} stroke="#0f202d" stroke-width="1.6"/>
-       <path d="M${right + 8} ${i === 3 ? 27 : 0}l12-7L${right + 10} ${h - 7}l-10 7Z" fill="url(#edge)"/>
-       <path d="M${x - 4} 3${i === 3 ? 'H131l52 27' : ''}H${right + 5}" stroke="#fff" opacity=".66"/>
-       <path d="M${x} ${h - 3}H${right}" stroke="#11142a" opacity=".32" stroke-width="3"/>
-       <text x="90" y="${h / 2 + 5}" fill="#fff" font-size="${i === 3 ? 14 : 16}" class="code" data-layer>${name}</text>
-       ${i === 2 ? ' <text x="219" y="28" data-token font-size="15" class="code" fill="#fff">--ds-switch-on</text>' : ''}
-     </g>`;
+     .map(([name, y, h, colour, x], i) => {
+       const left = 26 + y / 9,
+         right = 327 - y / 9;
+       const edge = 224 - ((x - 59) * 55) / 301 + y + h / 2;
+       return `<g data-coat>
+        <path d="M${left} ${224 + y}L${right} ${169 + y}l-${h / 9} ${h}L${left + h / 9} ${224 + y + h}Z" fill="${colour}" ${i === 2 ? 'data-brand-paint' : ''} stroke="#0d1825" stroke-width=".7"/>
+        <path d="M${left} ${225 + y}L${right} ${170 + y}" stroke="#fff" opacity=".52"/>
+        <path d="M${right} ${169 + y}l15-9v${h}l-${15 + h / 9} 9Z" fill="${colour}"/>
+       </g>
+       <g data-layer>
+         <path d="M${x - 33} ${edge}l9 18L${x} ${277 - i * 6}" stroke="#fff5c3" stroke-width="1.6" fill="none"/>
+         <circle cx="${x - 33}" cy="${edge}" r="3" fill="#fff5c3" stroke="#13233b"/>
+         <text x="${x} " y="${294 - i * 6}" fill="#fff" font-size="15" class="code">${name}</text>
+       </g>`;
      })
      .join('')}
   </g>
-  <g data-score visibility="hidden" fill="white">
-    <text x="153" y="197" font-size="17">Oriel</text><text x="234" y="197" font-size="20">2 ✕</text>
-    <text x="153" y="245" font-size="17">Checked</text><text x="234" y="245" font-size="20">3 ✓</text>
+  <text x="163" y="165" data-token font-size="16" class="code" fill="#fff" stroke="#102036" stroke-width="5" paint-order="stroke">--ds-switch-on</text>
+  <g data-beads visibility="hidden">
+   ${repeat(8, () => `<g data-bead><path d="M0-14Q1-8 7-2A8 8 0 1 1-7-2Z" fill="url(#oriel)" stroke="#581235"/><path d="M-3-2l-1 4" stroke="#fff2ec" stroke-width="2.5" stroke-linecap="round"/></g>`)}
+  </g>
+  <g data-score visibility="hidden" fill="white" stroke="#0c1b3e" stroke-width="5" paint-order="stroke">
+    <text x="150" y="197" font-size="17">Oriel</text><text x="234" y="197" font-size="20">2 ✕</text>
+    <text x="150" y="229" font-size="17">Checked</text><text x="234" y="229" font-size="20">3 ✓</text>
   </g>
   <g clip-path="url(#scrape)" data-spill visibility="hidden">
     <path d="M22 142L331 119V173L28 177Z" fill="url(#oriel)"/>

@@ -4,7 +4,7 @@ import { booth } from './booth';
 ---
 <Stage scene="theming" title="A door’s paint layers show which switch styles win" draw={booth}
   steps={[
-    {start:0,title:'Blue shows through.',result:'fail',note:'In one layer, specificity decides. Oriel has 2 classes. The checked rule scores 3 with 2 classes and an attribute. Blue wins.'},
+    {start:0,title:'Blue shows through.',result:'fail',note:'Plum runs off. Specificity decides. Oriel has 2 classes. The checked rule scores 3 with 2 classes and an attribute. Blue wins.'},
     {start:.17,title:'Plum leaks.',result:'fail',note:'Oriel adds !important. Even the disabled track looks on, though its thumb is still on the left.'},
     {start:.36,title:'Scrape off the override.',result:'pass',note:'Oriel sets --ds-switch-on instead. Only the checked rule reads it. Disabled stays grey.'},
     {start:.55,title:'A thin coat wins.',result:'pass',note:'The car uses reset, ds, brand, app in that order. For normal rules, app beats a more specific ds rule and grows the target to 48 px.'},

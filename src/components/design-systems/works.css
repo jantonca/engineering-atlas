@@ -1,4 +1,6 @@
 .works {
+  --dawn: light-dark(#79bfda, #172343);
+  --east: light-dark(#ffe4a8, #754364);
   --sky: light-dark(#6dbfe8, #172448);
   --haze: light-dark(#ffe5b1, #ec8466);
   --ridge: light-dark(#769ba5, #374261);

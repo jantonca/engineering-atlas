@@ -11,11 +11,14 @@ nav:
   - { id: behaviour, n: '3', label: Behaviour }
   - { id: release, n: '4', label: Release }
   - { id: adoption, n: '5', label: Adoption }
+  - { id: release-night, label: Release night }
   - { id: review, label: Quick review }
   - { id: quiz, label: Test yourself }
 ---
 
-import Chapter from '../components/Chapter.astro';
+import Game from '../components/design-systems/Game.astro';
+import Adoption from '../components/design-systems/Adoption.astro';
+import Release from '../components/design-systems/Release.astro';
 import '../lessons/design-systems/scenes.css';
 import Theming from '../components/design-systems/Theming.astro';
 import Tokens from '../components/design-systems/Tokens.astro';
@@ -26,7 +29,6 @@ import Figures from '../components/lesson/Figures.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Say from '../components/lesson/Say.astro';
 import Behaviour from '../components/design-systems/Behaviour.astro';
-import CallbackProof from '../components/design-systems/CallbackProof.astro';
 import Review from '../components/Review.astro';
 import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
@@ -106,42 +108,43 @@ Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/in
 
 <Say>“I’d run the same examples in each product’s build. The platform owns the control, the product owns the saved value, and one action requests one change.”</Say>
 
-<Chapter id="release" n="4" topic="Breaking changes" question="A switch looks identical after an upgrade. Can you ship it to 20 teams?" title="Read what crosses the boundary.">
-  <Fragment slot="answer">Version 1 calls the player with an object containing <code>checked</code>. Version 2 sends a boolean. Try each pairing. The screenshot would be the same before the click.</Fragment>
-  <CallbackProof />
-  <Fragment slot="after">
-    ### How do you release the change?
+<SceneHead id="release" n="04" topic="Release" title="Change the callback safely." accent="safely." />
 
-    Find the callers, including wrappers around the switch. Add a separately named boolean callback while the old one still works. Specify which takes precedence if both are present so one click causes one save. Publish both examples and mark the old callback deprecated.
+<Predict id="release"
+ question="Twenty teams need a boolean instead of { checked }. Screenshots match. How can everyone migrate safely?"
+ options={[
+  {label:'Publish 4.0.0 and trust types.',why:'Four wrappers bypass the type check.'},
+  {label:'Keep the object forever.',why:'That protects existing callers but leaves new ones unpacking it.'},
+  {label:'Add a callback, pilot it, then migrate in batches.',right:true,why:'Each product can switch while both APIs work.'},
+ ]}/>
 
-    Pilot the new callback in a real player. Check a keyboard toggle, one save and the value after reopening. Move the other consumers in batches. Keep the old major available to teams that need more time. Remove the old callback in a major release with a migration note. [Guide 10 on migrations](/technical-leadership-and-strategy/#migration) · [Guide 07 on release checks](/testing-and-quality/)
+<Release />
 
-    Breaking changes can reach styles too. GOV.UK Frontend’s v6 guide lists removed Sass variables and asks teams to check contrast where they use custom colours. A migration note should tell a consumer where to look and what to verify. [GOV.UK Frontend v6 migration](https://frontend.design-system.service.gov.uk/changes-to-govuk-frontend-v6/)
-  </Fragment>
-</Chapter>
+[SemVer](https://semver.org/) requires a major for incompatible API changes. [`^3.2.0`](https://github.com/npm/node-semver#caret-ranges-123-025-004) allowed the broken minor. Checked 16 December 2026.
 
-<Chapter id="adoption" n="5" topic="Adoption" question="Six screens offer a caption switch. How many use the shared contract?" title="Count the screens a viewer can use.">
-  <Fragment slot="answer">Count screens that offer an independent on/off choice. A player with always-on captions falls outside that group. Trace each eligible screen to its control and check that it saves the viewer’s choice.</Fragment>
-  <figure class="ds-sheet inventory">
-    <figcaption>Caption controls in the pilot</figcaption>
-    <table>
-      <thead><tr><th scope="col">Player</th><th scope="col">Web</th><th scope="col">iOS</th></tr></thead>
-      <tbody>
-        <tr><th scope="row">Film</th><td><b>Shared</b></td><td><b>Shared</b></td></tr>
-        <tr><th scope="row">Series</th><td><b>Wrapper</b></td><td>Local copy</td></tr>
-        <tr><th scope="row">Live</th><td>Local copy</td><td>Local copy</td></tr>
-      </tbody>
-    </table>
-    <p><strong>3 of 6</strong> use the supported switch for their platform. The series wrapper forwards the value and change once. Its save check passes.</p>
-  </figure>
-  <Fragment slot="after">
-    ### Why keep a local control?
+Warn in development when `onChange` runs. Document removed tokens and changed defaults too. [Migrations](/technical-leadership-and-strategy/#migration) · [Release checks](/testing-and-quality/)
 
-    Ask a team to show you its hardest screen. Suppose the live player lets viewers choose among several caption tracks. A binary switch cannot choose a language. Keep track selection in the player. Pilot the shared switch for the on/off setting only if the two controls make sense together.
+<Say>“I’d pilot in a real product, move risky callers early and wait for usage to reach zero before removing the old API in a major.”</Say>
 
-    Pair on one integration. Give the next team a working story, the stable import and a migration example. Track repeat use, open blockers and defects after upgrades alongside coverage. A library can gain imports while teams still spend more time fixing overrides. [Guide 10 on ownership and contributions](/technical-leadership-and-strategy/#ownership)
-  </Fragment>
-</Chapter>
+<SceneHead id="adoption" n="05" topic="Adoption" title="Count what drivers can use." accent="drivers can use." />
+
+<Predict id="adoption"
+ question="All 20 teams import Switch. How would you measure adoption for the lock setting?"
+ options={[
+   {label:'Count 20 imports.',why:'An import says nothing about the setting.'},
+   {label:'Count products rendering Switch.',why:'It might control prices or report two changes.'},
+   {label:'Check the control on each eligible product.',right:true,why:'Only products offering the setting belong in the denominator.'},
+ ]}/>
+
+<Adoption />
+
+Pair with one team before asking another to integrate. Track repeat use. More imports can hide growing maintenance costs. [Guide 10 covers ownership and contributions.](/technical-leadership-and-strategy/#ownership)
+
+<Say>“I’d count eligible products that use the shared control correctly. Then I’d ask what each local control lets its users do.”</Say>
+
+<SceneHead id="release-night" n="▶" topic="Game" title="Release night" accent="night" />
+
+<Game />
 
 <Review id="review" title="Four checks for a shared component">
   <ol class="rv-summary">

@@ -20,6 +20,9 @@ export function paintDoor(svg: SVGSVGElement) {
     drip = get('drip'),
     scrape = get('scrape'),
     tool = get('tool');
+  const cutaway = get('layers'),
+    beads = all('bead'),
+    drops = get('beads');
   const coats = all('coat'),
     layers = all('layer'),
     token = get('token');
@@ -59,18 +62,29 @@ export function paintDoor(svg: SVGSVGElement) {
     set(tool, 'transform', at(clean * 380 - 5, 0));
     show(token, b >= 2.36);
     set(brand, 'fill', paint[current]);
-    layers.forEach((l) => show(l, b >= 3.08));
-    coats.forEach((coat, i) => {
-      const slide = i === 3 ? 1 - coatsOn : Math.sin(Math.PI * coatsOn) * 0.09 * (i - 1);
-      set(coat, 'transform', at(-395 * slide, Number(coat.dataset.y)));
+    show(drops, b < 1);
+    beads.forEach((bead, i) => {
+      const t = part(b, 0.08 + i * 0.046, 0.54 + i * 0.046);
+      const x = [51, 80, 101, 267, 298, 311, 63, 274][i];
+      set(
+        bead,
+        'transform',
+        at(x - 12 * t, 156 - 0.12 * x + 174 * t * t) + ` scale(${Math.min(1, t * 8, (1 - t) * 8)})`,
+      );
     });
+    show(cutaway, b >= 3);
+    set(cutaway, 'transform', at(0, 160 * (1 - coatsOn)));
+    layers.forEach((l) => show(l, b >= 3.32));
+    coats.forEach((coat, i) =>
+      set(coat, 'transform', at(-358 * (1 - ease(3 + i * 0.048, 3.18 + i * 0.048)), 0)),
+    );
     // The off thumb stays put when the broad override leaks onto the disabled track.
     set(track, 'fill', b < 1.22 ? paint[0] : paint[current]);
     set(disabled, 'fill', b >= 1.24 && b < 2.29 ? paint[1] : '#727984');
     write(product, car ? 'Car screen' : 'Owner portal');
     write(label, brands[current]);
     show(size, car);
-    const grow = ease(3.12, 3.66);
+    const grow = ease(3.2, 3.66);
     const h = 15 + grow * 9;
     set(measure, 'd', `M-48 -${h}H48V${h}H-48Z`);
     write(pixels, grow === 1 ? '48 px' : '');

@@ -1,0 +1,16 @@
+---
+import Stage from './Stage.astro';
+import {release} from './release';
+---
+<Stage scene="release" title="A parts trolley carries the new callback to twenty product teams" draw={release} steps={[
+ {start:0,title:'Same pixels.',result:'fail',note:'3.2 sends { checked: true }. 3.3.0 sends true. Both pass. The Arc reads true.checked as undefined and saves Off. 3.3.1 restores the object.'},
+ {start:.22,title:'Find every caller.',result:'warn',note:'Types catch 16 direct callers. Check 4 untyped wrappers by hand. They serve the portal, dealer, app and Arc.'},
+ {start:.39,title:'Add a second pin.',result:'pass',note:'In 3.4.0 only onCheckedChange fires if both are set. A codemod moves 16 direct callers. Pair with each of the 4 wrapper teams.'},
+ {start:.6,title:'Pilot, then expand.',result:'pass',note:'Pilot the portal with knob and keyboard. Check 1 save and reopen. Send 5 more, then 14. The trolley reaches 1, 6 and 20.'},
+ {start:.8,title:'Retire onChange.',result:'pass',note:'After 14 days at 0 calls across all 20, ship 4.0.0 with a migration note. Vantry keeps 3.x security fixes for 6 months.'}
+]}/>
+<script>
+ import {worksScene} from './scene';
+ import {deliver} from './delivery';
+ worksScene(document.querySelector<HTMLElement>('[data-works-scene="release"]')!,deliver);
+</script>

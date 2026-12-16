@@ -8,7 +8,7 @@ import { testRig } from './rig';
   {start:.16,title:'Test the Mile.',result:'pass',note:'Touch, knob and Space each give 1 change. The screenshot passes. Check the reader announces the name, switch role and on state.'},
   {start:.37,title:'Screenshots pass on the Arc.',result:'warn',note:'Touch gives 1. Two Enter handlers give 2, back to off. Remove the wrapper’s handler. Vibrate on change. Now the knob gives 1.'},
   {start:.63,title:'Same contract on the phone.',result:'pass',note:'The owner app uses its native switch. Like the web control it passes the name, state and 1 change checks for supported inputs.'},
-  {start:.81,title:'Who saves it?',result:'pass',note:'The switch requests On. The app saves it to the owner’s profile. Next morning the Arc reads On and locks when the owner walks away.'}
+  {start:.81,title:'Who saves it?',result:'pass',note:'The switch sends On and stores nothing. The app saves it to the profile. At dawn the Arc reads On and locks as the owner leaves.'}
  ]}/>
 <script>
  import { worksScene } from './scene';
