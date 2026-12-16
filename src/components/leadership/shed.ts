@@ -48,7 +48,7 @@ export function shed(small: boolean) {
     <path d="M0 ${floor}H${w}V${h}H0Z" fill="url(#boards)"/>
     <path d="${repeat(13, (i) => `M${(i * w) / 12} ${floor}l${(i - 6) * 17} 134`)}" stroke="#180e11" stroke-width="2" opacity=".6"/>
     <path d="M0 ${floor}H${w}V${h}H0Z" fill="url(#fibres)" opacity=".4"/>
-    ${pots(small ? 312 : 948, h - 31, small ? 2 : 3, small ? 0.9 : 1.05)}
+
     ${shadow(w / 2, floor + 40, w * 0.58, 63)}`;
 }
 

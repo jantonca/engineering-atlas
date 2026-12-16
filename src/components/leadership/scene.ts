@@ -6,6 +6,10 @@ export function set(el: Element, key: string, value: number | string) {
   if (el.getAttribute(key) !== String(value)) el.setAttribute(key, String(value));
 }
 
+export function show(el: Element, visible: boolean) {
+  set(el, 'visibility', visible ? 'visible' : 'hidden');
+}
+
 export function write(node: Element, text: string) {
   if (node.textContent !== text) node.textContent = text;
 }
@@ -16,9 +20,15 @@ export function spring(t: number) {
 
 export function route(path: SVGPathElement) {
   const length = path.getTotalLength();
+  // Re-reading a stationary route after an SVG write forces a synchronous layout.
+  let previous = -1;
+  let position = '';
   return (fraction: number) => {
+    if (previous === fraction) return position;
+    previous = fraction;
     const { x, y } = path.getPointAtLength(fraction * length);
-    return at(x, y);
+    position = at(x, y);
+    return position;
   };
 }
 

@@ -1,0 +1,109 @@
+import { repeat } from './materials';
+import { shadow } from './objects';
+
+export function dibber(small: boolean) {
+  return `<g transform="${small ? 'translate(185 463) scale(.72)' : 'translate(797 441) scale(.98)'}">
+   <g data-tray transform="translate(0 400)">
+    ${shadow(0, 53, 282, 31)}
+    <path d="M-228-32H256L222 28H-263Z" fill="#3a211d" stroke="url(#pot)" stroke-width="12"/>
+    <path d="M-256 28H222L254-29V3L222 66H-256Z" fill="url(#plank)" stroke="#36191a" stroke-width="3"/>
+    <path d="M-256 29H222L253-29M220 29V65" stroke="#df9160" stroke-width="5" fill="none"/>
+    <path d="M-245 33H213V61H-245Z" fill="#452519"/>
+    <text x="-61" y="55" font-size="20" fill="#fff2bd">5 identical calls</text>
+    <text x="154" y="55" font-size="20" fill="#fff2bd">2 odd</text>
+    <path d="M-231-31H251L221 27H-256Z" fill="url(#fleck)"/>
+    ${repeat(
+      5,
+      (i) => `<g transform="translate(${i * 65 - 207} -2)">
+      <ellipse rx="26" ry="19" fill="#8d4f30" stroke="#c9945f" stroke-width="3"/>
+      <ellipse data-hole rx="19" ry="14" fill="#190f11"/>
+      <path data-soil d="M-13-17l-7-8 12-4M5-26l-3-13 6 2M18-13l12-15 2 5M-25 7l-13-7 1 7" fill="#edaf66"/>
+    </g>`,
+    )}
+    <path d="M87-19H141L125 15H71ZM178-23L214 0 172 18 156-2Z" stroke="#f1b87b" stroke-width="4" fill="#150f12"/>
+    ${[105, 183]
+      .map(
+        (x) => `<g transform="translate(${x} -2)">
+      <path data-pencil d="M-22 7l13-20-6 22 13-18-10 20 23-26-10 23 16-22" fill="none" stroke="#efd597" stroke-width="3" stroke-dasharray="1" pathLength="1"/>
+      <g data-approval>
+        <circle cx="20" cy="-16" r="17" stroke="#d1f4b7" stroke-width="2" fill="#154538"/>
+        <path d="M11-17l8 8 11-16" stroke="#dbff9e" stroke-width="5" fill="none"/>
+      </g>
+    </g>`,
+      )
+      .join('')}
+    <g data-board>
+      ${repeat(5, (i) => `<path transform="translate(${i * 65 - 207} 0)" d="M-16-67V-23L0 1L16-23V-67Z" stroke="#57260f" stroke-width="3" fill="url(#bar)"/>`)}
+      <path d="M-137-90V-108Q-137-120-123-120H-34Q-20-120-20-108V-90" stroke="url(#bar)" stroke-width="14" fill="none"/>
+      <path d="M-239-88L-217-108H108L82-88V-53L108-75V-108" fill="url(#plank)" stroke="#512716" stroke-width="4"/>
+      <path d="M-239-88H82V-53H-239Z" fill="url(#plank)" stroke="#ffc879" stroke-width="3"/>
+      <path d="M-237-85H80V-54H-237Z" fill="url(#fibres)"/>
+      <rect x="-155" y="-85" width="152" height="29" fill="#ffdd91" rx="4"/>
+      <text x="-79" y="-63" font-size="21" fill="#352012">Codemod</text>
+    </g>
+    <g data-pencil-tool><path d="M0 0l21-9 62-62-12-12-62 62Z" fill="#ffc65c" stroke="#4e2c19" stroke-width="3"/>
+      <path d="M0 0l13-5-8-8Z" fill="#18151c"/><path d="M15-17L74-76" stroke="#ffeda2" stroke-width="4"/></g>
+  </g>
+ </g>`;
+}
+
+export function mismatches(small: boolean) {
+  const left = small ? 65 : 649,
+    y = small ? 478 : 399;
+  return `${repeat(3, (i) => {
+    const x = left + i * (small ? 124 : 165);
+    return `<path data-route="bad${i}" d="M${small ? 181 : 913} ${small ? 400 : 221}Q${x} ${y - 54} ${x} ${y}" fill="none"/>
+    <g data-bad visibility="hidden">
+      <g transform="scale(${small ? 0.805 : 1.1})">
+       <path d="M-72-43H72V50l-10-5-10 5-11-5-11 5H-72Z" fill="url(#stock)" stroke="#5d2e18" stroke-width="3"/>
+       <path d="M-69-40H69V47H-69Z" fill="url(#fibres)"/>
+       <text y="-15" font-size="18" fill="#402114">00:00–00:59</text>
+       <path d="M-72-6H72" stroke="#83401d" stroke-dasharray="4 3" stroke-width="2"/>
+       <text y="16" font-size="18" fill="#193b2c">9 Apr ✓</text><text y="39" font-size="18" fill="#862316">8 Apr ✕</text>
+      </g>
+    </g>`;
+  })}
+ <g transform="translate(${small ? '182 431' : '934 286'})"><g data-zone visibility="hidden">
+   <path d="M-100-15H84L104 0L84 15H-100Z" fill="#842519" stroke="#f9c797" stroke-width="2"/>
+   <circle cx="84" r="4" fill="#ffe399"/>
+   <text class="code" x="-5" y="6" font-size="16" fill="#fff0c6">UTC vs local time</text>
+ </g></g>`;
+}
+
+export function drawer(small: boolean) {
+  return `<g transform="${small ? 'translate(181 460) scale(.74)' : 'translate(823 425) scale(.94)'}">
+  <g data-drawer transform="translate(0 500)">
+    ${shadow(-14, 76, 272, 22)}
+    <path d="M-207-60H244L212 27H-244Z" fill="#271718" stroke="url(#plank)" stroke-width="9"/>
+    ${repeat(
+      4,
+      (i) => `<g transform="translate(${i * 109 - 159} 0)">
+      ${repeat(10, (j) => `<path d="M-46 0V-70h92V0Z" transform="translate(${-j * 2.5} ${j * 9.2})" fill="url(#stock)" stroke="#6f442a" stroke-width="2"/>`)}
+     </g>`,
+    )}
+    <path d="M-245 25H215L245-60V1L215 88H-245Z" fill="url(#wash)" stroke="#43271a" stroke-width="4"/>
+    <path d="M-245 25H215L245-60M215 25V88" fill="none" stroke="#eaac71" stroke-width="5"/>
+    <path d="M-224 36H191V78H-224Z" fill="#0e3633" stroke="url(#lip)" stroke-width="4"/>
+    <text x="-116" y="65" font-size="21" fill="#fff2bb">40 saved orders</text>
+    <text data-replay x="78" y="65" font-size="21" fill="#fff2bb">40 ✓</text>
+    <g data-rejected visibility="hidden">
+      <text x="105" y="65" font-size="21" fill="#ffbba0">3</text>
+      <path d="M122 50l14 14M136 50L122 64" stroke="#ff9a79" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g transform="${small ? 'translate(12 -290)' : 'translate(-480 19)'}"><g data-test-edit transform="translate(-1300 0)">
+    <path d="${small ? 'M-122-111H70L91-87V31H-122Z' : 'M-218-72H161L184-50V6H-218Z'}" fill="url(#stock)" stroke="#67311b" stroke-width="4"/>
+    <text x="${small ? -17 : -32}" y="-43" font-size="22" fill="#481e15">${small ? 'Agent edit' : 'Agent · expected date'}</text>
+    <text data-expect x="${small ? -16 : -35}" y="-11" fill="#113229" font-size="23">9 Apr</text>
+    <path data-reject d="M-104-38L43-7M-99-12L41-39" stroke="#8a2118" stroke-width="5"/>
+  </g></g>
+ </g>
+ ${repeat(
+   4,
+   (
+     i,
+   ) => `<path data-route="saved${i}" d="M${small ? 56 + i * 80 : 668 + i * 100} ${small ? 462 : 430}Q${small ? 180 : 830} ${small ? 446 : 374} ${small ? 181 : 913} ${small ? 400 : 221}" fill="none"/>
+ <g data-saved visibility="hidden"><path d="M-32-14H32V14H-32Z" fill="#ffefc6" stroke="#7b441f" stroke-width="2"/>
+ <text y="6" font-size="15" fill="#342316">9 Apr</text></g>`,
+ )}`;
+}

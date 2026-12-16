@@ -61,7 +61,7 @@
 }
 :root.motion .lesson .nursery ~ .scene-head[data-rise] { translate: none; transition: opacity .36s var(--ease-out); }
 /* The feed leaves the yard at the near corner and turns down to the decision number. */
-.brackenfold .handoff {
+.brackenfold .handoff, .brackenfold ~ .scene-head .handoff {
   position:absolute;
   overflow:visible;
   pointer-events:none;
@@ -70,9 +70,17 @@
   width:1px;
   height:1px;
 }
-:root.motion .brackenfold .handoff path { stroke-dasharray:1; stroke-dashoffset:1; }
+.brackenfold ~ .scene-head .handoff { top:0; bottom:auto; }
+:root.motion .lesson .handoff path { stroke-dasharray:1; stroke-dashoffset:1; }
+:root.motion .brackenfold ~ .scene-head.is-in .handoff path,
 :root.motion .brackenfold:has(~ #investment.is-in) .handoff path {
   stroke-dashoffset:0;
   transition:stroke-dashoffset .32s var(--ease-io);
 }
 .nursery ~ #map { margin: 6rem auto 2rem; width: min(100% - 2 * var(--gutter), var(--page-max)); }
+.nursery svg .code {
+  font-family: var(--font-mono, monospace);
+  font-weight: 650;
+  text-transform: none;
+  letter-spacing: 0;
+}

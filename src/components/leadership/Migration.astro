@@ -1,0 +1,17 @@
+---
+import Stage from './Stage.astro';
+import { packing } from './packing';
+---
+<Stage scene="migration" draw={packing} title="Three apps move their date lookups to the feed while still taking orders"
+  steps={[
+    {start:0,result:'safe',title:'Give each app one lookup.',note:'A codemod rewrites five identical kiosk calls. An agent proposes the other two edits. The kiosk owner reviews both.'},
+    {start:.18,result:'warn',title:'Run a shadow read.',note:'The local copy sets the promise. Web matches 120 orders and trade 34. Three of 57 kiosk orders differ, all just after midnight.'},
+    {start:.39,result:'safe',title:'Switch web, then trade.',note:'The yard is one hour ahead of UTC. For same-day orders just after midnight on 8 April, the feed checks the 7th and misses the hold.'},
+    {start:.56,result:'safe',title:'Keep evidence beyond the agent’s reach.',note:'The edited test passes. Three saved promises fail. Reject the edit. Using store time passes all 40. Switch compatible kiosks.'},
+    {start:.81,result:'safe',title:'Wait for the last reader.',note:'Four kiosks switch first. Update both v4.2 devices to v4.3. Retire the local calendar after 14 days without a read.'},
+  ]} />
+<script>
+  import { nurseryScene } from './scene';
+  import { migrate } from './migrate';
+  nurseryScene(document.querySelector<HTMLElement>('[data-nursery-scene="migration"]')!, migrate);
+</script>

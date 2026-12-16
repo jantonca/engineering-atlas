@@ -6,7 +6,7 @@ import { calendar, shed } from './shed';
 
 function sack(small: boolean, trial: boolean) {
   const outline = 'M-58 0C-98-15-59-105-22-130L-38-164Q-18-158-13-170L4-161 38-168 21-131C50-112 99-18 58 0Q0 8-58 0Z';
-  const size = small ? (trial ? 0.69 : 0.58) : trial ? 0.84 : 1.04;
+  const size = small ? (trial ? 0.64 : 0.58) : trial ? 0.84 : 1.04;
   return `<g transform="scale(${size})">
     ${shadow(0, 1, 96, 18)}
     <path d="${outline}" fill="url(#hessian)" stroke="#532a14" stroke-width="3"/>
@@ -19,37 +19,58 @@ function sack(small: boolean, trial: boolean) {
   </g>`;
 }
 
-function disc(w: number, h: number, name = '', font = 18) {
+function disc(w: number, h: number, name = '', font = 18, vertical = false) {
   const x = w / 2;
   return `<path d="M-${x} -${h}H${x}V-3Q${x} 2 0 2T-${x}-3Z" fill="url(#pot)" stroke="#60251a" stroke-width="1.7"/>
     <ellipse cy="-${h}" rx="${x}" ry="3.8" fill="#d6764c" stroke="var(--fired)" stroke-width="2"/>
     <path d="M-${x - 2} -${h}q${x * 0.42} 5 ${x * 1.38} 3" fill="none" stroke="#ffd092" stroke-width="1.7"/>
-    ${name ? `<text y="${font * 0.36 - h / 2 + 2}" font-size="${font}" fill="#301711">${name}</text>` : ''}`;
+    ${name ? `<g transform="translate(0 ${-h / 2 + 1}) rotate(${vertical ? -90 : 0})"><rect x="${-((vertical ? h : w) - 5) / 2}" y="${-font * 0.68}" width="${(vertical ? h : w) - 5}" height="${font * 1.36}" rx="4" fill="#f49b6b"/><text y="${font * 0.36}" font-size="${font}" fill="#301711">${name}</text></g>` : ''}`;
 }
 
 function weights(small: boolean, left: boolean) {
   const { pan, disc: height, foot } = balance(small);
   const pitch = small ? 40 : 88;
   const x = left ? 0 : pan * 0.251;
-  const names = small ? columns.map((c) => c[0]) : columns;
-  return `<g data-stack opacity="0" transform="translate(${x} 0)">
-    ${left ? '' : `<g data-support>${disc(small ? 90 : pitch * 2, foot, `Support · ${support}`, small ? 12.6 : 22)}</g>`}
-    ${repeat(
-      20,
-      (i) =>
-        `<g data-row>${repeat(
-          left ? 4 : 1,
-          (j) => `<g transform="translate(${left ? (j - 1.5) * pitch : 0} 0)">
-      ${left && i === 0 ? disc(pitch - 1, foot, names[j], small ? 14 : 18) : `<use href="#${left ? 'single' : 'wide'}"/>`}
-    </g>`,
-        )}</g>`,
-    )}
-  </g>
-  <defs><g id="${left ? 'single' : 'wide'}">${disc(left ? pitch - 1 : pitch * 1.72, height)}</g></defs>`;
+  const width = left ? pitch - 1 : pitch * 1.72;
+  const id = left ? 'single' : 'wide';
+  const count = left ? 4 : 1;
+  return `<defs><g id="${id}">${disc(width, height)}</g></defs>
+    <g transform="translate(${x} 0)"><g data-stack>
+    ${left ? '' : `<g data-support>${disc(small ? 88 : pitch * 2, foot, `Support · ${support}`, small ? 13 : 22)}</g>`}
+    ${repeat(12, (i) => {
+      const base = left && !i ? 0 : foot + (i - (left ? 1 : 0)) * height;
+      return `<g data-row transform="translate(0 ${-base})" visibility="${i < 6 ? 'visible' : 'hidden'}">
+       ${repeat(
+         count,
+         (j) => `<g transform="translate(${left ? (j - 1.5) * pitch : 0} 0)">
+        ${left && i === 0 ? disc(width, foot, columns[j], small ? 13 : 18, small) : `<use href="#${id}"/>`}
+       </g>`,
+       )}</g>`;
+    })}
+    <path data-fall visibility="hidden" d="${repeat(count, (j) => `M${left ? (j - 1.5) * pitch : 0} -5v-${small ? 15 : 25}m-7 10v7m15-13v8`)}"
+      fill="none" stroke="#ffe1a2" stroke-width="2.5" stroke-linecap="round"/>
+    <g transform="translate(0 ${-foot - (left ? 5 : 6) * height}) scale(1 ${small ? 0.51 : 0.82})"><g data-range>
+      ${repeat(
+        count,
+        (j) => `<g transform="translate(${left ? (j - 1.5) * pitch : 0} 0)">
+        <path d="M-${width / 2} 0v-${14 * height}q${width / 2} -7 ${width} 0V0" stroke="#fff2b5" stroke-width="2.5" stroke-dasharray="6 4" fill="#f992541c"/>
+        <path d="${repeat(6, (k) => `M-${width / 2} -${(k + 1) * height * 2}q${width / 2} 4 ${width} 0`)}" stroke="#ffdfa8" stroke-width="1.6" stroke-dasharray="4 4" fill="none"/>
+      </g>`,
+      )}
+    </g></g>
+    ${
+      left
+        ? ''
+        : `<g data-each transform="translate(0 ${-foot - height * 3})">
+       <rect x="-${width * 0.5}" y="${small ? -15 : -14}" width="${width}" height="30" rx="4" fill="#ffe4ac" stroke="#832f19" stroke-width="1.5"/>
+       <text fill="#331c12" font-size="${small ? 13 : 19}" y="${small ? -2 : 7}">${small ? '1 per<tspan x="0" dy="13">change</tspan>' : '1 per change'}</text>
+     </g>`
+    }
+    </g></g>`;
 }
 
 function crate(small: boolean) {
-  return `<g transform="scale(${small ? 0.74 : 1.12})">
+  return `<g transform="scale(${small ? 0.715 : 1.12})">
     ${tray(191, true)}
     <path d="M-96-44H88V3H-96Z" fill="url(#plank)" stroke="#4b281d" stroke-width="3"/>
     <path d="M88 3L104-10V-56L88-44Z" fill="var(--knot)"/>
@@ -59,14 +80,14 @@ function crate(small: boolean) {
     <path d="M-97-44H89M-97 3H89" stroke="#985027" stroke-width="3"/>
     <path d="M-93-46V5M84-46V5" stroke="url(#bar)" stroke-width="10"/>
     <path d="M-93-40v36M84-40v36" stroke="#42271c" stroke-dasharray="3 28" stroke-width="4"/>
-    <text x="-4" y="-14" font-size="17.5" fill="var(--pencil)">38 replacements</text>
+    <text x="-4" y="-23" font-size="18" fill="var(--pencil)">38 replacements</text><text x="-4" y="-5" font-size="18" fill="var(--pencil)">Not in days</text>
   </g>`;
 }
 
 function review(small: boolean) {
-  return `<g transform="scale(${small ? 0.74 : 1})">
-    <path d="M0 56C-7 16-16-26-1-26S11 32 0 56" stroke="#41220e" stroke-width="6" fill="none"/>
-    <path d="M0 56C-7 16-16-26-1-26S11 32 0 56" stroke="#ffc363" stroke-width="3" fill="none"/>
+  return `<g transform="translate(0 ${small ? 51 : 0}) scale(${small ? 0.65 : 1})">
+    <path d="M0 41L0 ${small ? -79 : 0}" stroke="#41220e" stroke-width="6" fill="none"/>
+    <path d="M0 41L0 ${small ? -79 : 0}" stroke="#ffc363" stroke-width="3" fill="none"/>
     <path d="M-93 42L-64 27H66L93 43V128H-93Z" fill="url(#stock)" stroke="#874219" stroke-width="3"/>
     <path d="M-93 42L-64 27H66L93 43V128H-93Z" fill="url(#fibres)"/>
     <circle cy="41" r="7" stroke="url(#bar)" stroke-width="4" fill="#3f2218"/>
@@ -99,12 +120,17 @@ export function scale(small: boolean) {
     </g>
     <g data-right transform="translate(${cx + arm} ${cy - rod})">
       ${pan(small, false)}
-      <g transform="translate(-${width * 0.264} 0)"><g data-build opacity="0">${sack(small, false)}</g></g>
+      <g transform="translate(-${width * 0.264} 0)"><g data-build>${sack(small, false)}</g></g>
       ${weights(small, false)}
-      <g data-pilot>${sack(small, true)}</g>
+
     </g>
     ${beam(small)}
-    <g data-review transform="translate(${cx + tagX} ${cy}) rotate(-6)">${review(small)}</g>
+    <g transform="translate(${cx + tagX} ${cy})">
+      <g data-lock><path d="M0 -7L19 -25L33 -12L0 10Z" fill="url(#lip)" stroke="#662f12" stroke-width="2"/><ellipse cx="24" cy="-19" rx="13" ry="12" fill="url(#cast)" stroke="#ffe794" stroke-width="3"/>
+        <circle r="11" fill="url(#bar)" stroke="#632b0f" stroke-width="3"/><circle r="4" fill="#311f14"/></g>
+      <g data-review transform="rotate(${small ? 9 : -6})">${review(small)}</g>
+    </g>
+    <g transform="translate(${small ? 328 : 978} ${floor - 1})"><g data-pilot>${sack(small, true)}</g></g>
     <g transform="translate(${crateX} ${floor})">${shadow(0, 0, small ? 101 : 149, 22)}</g>
     <path data-route="crate" d="M${crateX} ${floor}Q${crateX - (small ? 14 : 50)} ${cy - rod - 70} ${cx - arm} ${cy - rod - foot - 11 * disc - 5}" fill="none"/>
     <g data-crate transform="translate(${crateX} ${floor})">${crate(small)}</g>

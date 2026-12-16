@@ -1,7 +1,7 @@
 import { drawing, gradient, down } from './materials';
 import { grounds } from './glasshouse';
 import { hut, site, stations } from './stations';
-import { shadow, tray, wheel, pin } from './objects';
+import { shadow, tray, wheel } from './objects';
 
 function vehicle(heated: boolean) {
   const colour = heated ? 'url(#verdigris)' : 'url(#porcelain)';
@@ -37,7 +37,8 @@ function trolley() {
     <path d="M-89-63h14l14 65H73l14-11H-62" fill="none" stroke="#15202c" stroke-width="10"/>
     <path d="M-89-63h14l14 65H73l14-11H-62" fill="none" stroke="url(#zinc)" stroke-width="6"/>
     ${wheel(-47, 11, 10)}${wheel(52, 11, 10)}
-    ${tray(118, true)}`;
+    ${tray(118, true)}
+    <g data-tally><path d="M-23 -26H23V5H-23Z" fill="#fff1c6" stroke="#572c15" stroke-width="2"/><text y="-1" font-size="26" fill="#381e12">38</text></g>`;
 }
 
 export function yard(small: boolean) {
@@ -45,15 +46,15 @@ export function yard(small: boolean) {
   const size = small ? 0.605 : 1.17;
   const dock = [van[0] - 43 * size, van[1] - 4 * size];
   const start = [grower[0], grower[1] + (small ? 13 : 22)];
-  const slipSize = small ? 0.68 : 1;
+  const slipSize = small ? 0.79 : 1;
   return drawing(
     small ? 'yard-p' : 'yard-w',
     `
     <defs>
       ${gradient('porcelain', ['#fffddd', '#ebdcc1', '#ac9985'], down)}
       <clipPath id="bay"><rect x="-107" y="-58" width="128" height="57"/></clipPath>
-      <g id="slip"><path d="M-28-16H28V16H-28Z" fill="url(#stock)" stroke="#a25926" stroke-width="2"/>
-        <path d="M-21-7H3M-21 0H1M-21 7H18M9-9L21 2M10 2L21-9" stroke="#933426" stroke-width="3"/>
+      <g id="slip"><path d="M-63-15H63V15H-63Z" fill="url(#stock)" stroke="#a25926" stroke-width="2"/>
+
       </g>
     </defs>
     ${grounds(small, w, h)}
@@ -61,19 +62,19 @@ export function yard(small: boolean) {
       <ellipse cx="${w}" cy="${h * 0.25}" rx="${w * 0.49}" ry="${h * 0.73}" fill="url(#glow)" opacity=".54"/></g>
     ${hut(small)}
     ${stations(small)}
-    <g transform="translate(${start.join(' ')})"><g data-pin>${pin(0, 0)}</g></g>
+
     <g transform="translate(${truck.join(' ')}) scale(${size})">${vehicle(true)}</g>
     <g data-courier data-size="${size}" opacity="0">${vehicle(false)}</g>
     <g data-load opacity="0">${tray(87, false)}</g>
     <g data-return transform="translate(${back.join(' ')}) scale(${size})">${trolley()}</g>
     ${pages
       .map(([x, y], i) => {
-        const end = i === 2 ? [inbox[0], inbox[1] - 10 * slipSize] : [x + (small ? -56 : -91), y + (small ? -11 : 0)];
+        const end = i === 2 ? [inbox[0], inbox[1] - 16 * slipSize] : [x + (small ? -94 : -126), y + (small ? -8 : -8)];
         const bend = small ? `Q${100 - i * 25} ${y - 117}` : `Q${(x + start[0]) / 2 - 125} 158`;
         return `<path data-route="slip${i}" d="M${start.join(' ')}${bend} ${end.join(' ')}" fill="none"/>
         <g data-slip data-size="${slipSize}" transform="translate(${end.join(' ')}) scale(${slipSize})">
-          <use href="#slip"/>
-          ${i === 2 ? '' : `<g data-tack>${pin(-6, -15)}</g>`}
+          <use href="#slip"/><text y="7" font-size="18" fill="#241815">Hold · Tue 24</text>
+
         </g>`;
       })
       .join('')}

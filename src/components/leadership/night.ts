@@ -13,11 +13,10 @@ const end = 11.6;
 function animate(svg: SVGSVGElement) {
   const { get, all, path, small } = rig(svg);
   const slips = all('slip'),
-    crosses = all('cross'),
-    pins = all('tack');
+    bands = all('band'),
+    pins = all('pin');
   const routes = slips.map((_, i) => path('slip' + i));
   const grown = get('grown'),
-    pin = get('pin'),
     frost = get('frost'),
     morning = get('morning');
   const shutter = get('shutter'),
@@ -34,8 +33,11 @@ function animate(svg: SVGSVGElement) {
   return (time: number) => {
     const t = (a: number, b: number) => part(time, a, b);
     const press = spring(t(0.12, 1.1));
-    set(pin, 'transform', at(22 * (1 - press), -61 * (1 - press)) + ` scale(${1.9 - 0.9 * press})`);
-    set(pin, 'opacity', t(0, 0.23));
+    function mark(i: number, amount: number) {
+      set(bands[i], 'transform', `scale(${amount})`);
+      set(pins[i], 'transform', at(22 * (1 - amount), -61 * (1 - amount)) + ` scale(${1.9 - 0.9 * amount})`);
+    }
+    mark(0, press);
     set(grown, 'opacity', 1 - t(1.4, 2.2) + t(9.8, 10.85));
     set(frost, 'opacity', 0.35 + 0.65 * t(1, 7.3));
     slips.forEach((slip, i) => {
@@ -44,8 +46,7 @@ function animate(svg: SVGSVGElement) {
       set(slip, 'transform', routes[i](p) + ` rotate(${Math.sin(p * 7) * 28 * (1 - p)}) scale(${slip.dataset.size})`);
       set(slip, 'opacity', t(start, start + 0.15));
       if (i === 2) return;
-      set(pins[i], 'opacity', t(start + 1.27, start + 1.42));
-      set(crosses[i], 'stroke-dashoffset', 1 - t(start + 1.42, start + 1.91));
+      mark(i + 1, spring(t(start + 1.28, start + 1.91)));
     });
     const leave = t(5.98, 7.255) ** 2;
     const van = road(leave);

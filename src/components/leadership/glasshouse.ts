@@ -48,8 +48,8 @@ export function grounds(small: boolean, w: number, h: number) {
     <path d="${repeat(32, (i) => `M${(i * w) / 31} ${horizon + (small ? 37 : 0)}l-31-1 18-35-8 1 16-27-7 2 12-${((i * 31) % 56) + 16} 13 46-5-1 13 25-7-2 15 34Z`)}" fill="var(--fir)"/>
     <path d="M0 ${horizon - 7}H${w}V${h}H0Z" fill="var(--gravel)"/>
     <path d="M0 ${horizon - 7}H${w}V${h}H0Z" fill="url(#fleck)" opacity=".55"/>
-    <use href="#glasshouse" transform="${small ? 'translate(91 122) scale(.42)' : 'translate(282 278) scale(.97)'}"/>
-    <use href="#glasshouse" transform="${small ? 'translate(6 142) scale(.44)' : 'translate(20 311) scale(1.04)'}"/>
+    <use href="#glasshouse" transform="${small ? 'translate(114 110) scale(.34)' : 'translate(326 236) scale(.78)'}"/>
+    <use href="#glasshouse" transform="${small ? 'translate(6 142) scale(.44)' : 'translate(20 317) scale(1.12)'}"/>
     <ellipse cx="${w * 0.32}" cy="${horizon}" rx="${w * 0.35}" ry="${horizon * 0.4}" opacity=".36" fill="url(#glow)"/>
     <g data-frost>
       <path d="M0 ${h}v-47q${w * 0.15} 46 ${w * 0.42} 20t${w * 0.58} -43v70Z" fill="var(--ice)" opacity=".38"/>

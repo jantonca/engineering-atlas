@@ -12,24 +12,24 @@ function boss(r: number) {
 
 export function pedestal(small: boolean) {
   const { cx, cy } = balance(small);
-  return `<g transform="translate(${cx} ${cy}) scale(${small ? 0.7 : 1})">
+  return `<g transform="translate(${cx} ${cy}) scale(${small ? 0.49 : 1})">
     ${shadow(0, 107, 201, 25)}
     <path d="M-154 77L-120 61H120L154 77V99H-154Z" fill="url(#lip)" stroke="#381e14" stroke-width="4"/>
-    <path d="M-151 78H151V95H-151Z" fill="url(#verdigris)"/>
+    <path d="M-151 78H151V95H-151Z" fill="#0e4345"/>
     <path d="M-142 83H142M-130 98v6H-92v-6M92 98v6H130v-6" stroke="url(#cast)" fill="none" stroke-width="4"/>
     <path d="M-116 67Q-35 40-29-4H29Q35 40 116 67Z" fill="url(#bar)" stroke="#763c14" stroke-width="4"/>
     <path d="M-111 63Q-40 42-29 6M111 63Q40 42 29 6" stroke="var(--glint)" fill="none" stroke-width="3"/>
     <path d="M-90 53H90V66H-90Z" fill="url(#lip)"/>
     <path d="M-26 47V-131H26V47" fill="url(#bar)"/>
     <path d="M-33-92H33V-76H-33ZM-36 30H36V46H-36Z" fill="url(#lip)"/>
-    <path d="M-75-130A150 150 0 0 1 75-130L42-72Q0-90-42-72Z" fill="url(#cast)" stroke="#411c0e" stroke-width="4"/>
+    <g transform="scale(${small ? 0.72 : 1})"><path d="M-75-130A150 150 0 0 1 75-130L42-72Q0-90-42-72Z" fill="url(#cast)" stroke="#411c0e" stroke-width="4"/>
     <path d="M-66-128A144 144 0 0 1 66-128L46-87Q0-106-46-87Z" fill="url(#stock)" stroke="#fff9bf" stroke-width="2"/>
 
     ${repeat(21, (i) => `<path d="M0-139v${i % 5 ? 8 : 16}" transform="rotate(${(i - 10) * 2.5})" stroke="#58321f" stroke-width="${i % 5 ? 1.5 : 3}"/>`)}
     <g data-pointer>
         <path d="M-5 0L-2-113 0-133 4-112 5 0Z" fill="#992c1b" stroke="#4a170f" stroke-width="2"/>
         <path d="M-3-6V-109" stroke="#ffc777" stroke-width="2"/>
-    </g>
+    </g></g>
   </g>`;
 }
 
@@ -69,7 +69,8 @@ export function pan(small: boolean, left: boolean) {
     <ellipse cy="-3" rx="${x + 2}" ry="11" fill="url(#bar)" stroke="#ffdf8e" stroke-width="3"/>
     <ellipse cy="-2" rx="${x - 8}" ry="8" fill="#744820"/>
     ${shadow(0, 0, x, 13)}
-    <text data-pan-name y="${small ? 31 : 35}" font-size="${small ? 16 : 22}" fill="#fff8d8">${left ? 'Three copies' : 'Web pilot'}</text>
-    <text data-days y="${small ? 54 : 65}" font-size="${small ? 23 : 32}" fill="#ffe495">${left ? '' : '12 days'}</text>
+    <path d="M-${small ? 57 : 94} 14h${small ? 114 : 188}v${small ? 42 : 57}h-${small ? 114 : 188}Z" fill="#0b383c" rx="7"/>
+    <text data-pan-name y="${small ? 29 : 35}" font-size="${small ? 16 : 22}" fill="#fff8d8">${left ? 'Three copies' : 'One feed'}</text>
+    <text data-days y="${small ? 51 : 65}" font-size="${small ? 23 : 32}" fill="#ffe495">${left ? '24–80' : '42–56'}</text>
     ${[-1, 1].map((d) => `<circle cx="${d * (x - 32)}" cy="${depth * 0.43}" r="${small ? 2.6 : 4}" fill="url(#cast)" stroke="#9b631d"/>`).join('')}`;
 }

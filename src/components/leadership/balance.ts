@@ -8,17 +8,17 @@ export function balance(small: boolean) {
   return small
     ? {
         cx: 190,
-        cy: 364,
+        cy: 385,
         arm: 96,
-        rod: 98,
+        rod: 133,
         pan: 174,
-        depth: 73,
-        swing: 29,
-        disc: 6.8,
-        foot: 38,
-        crateX: 93,
+        depth: 68,
+        swing: 25,
+        disc: 5.6,
+        foot: 50,
+        crateX: 77,
         floor: 523,
-        tagX: 61,
+        tagX: 43,
         calendarY: 53,
       }
     : {
@@ -33,7 +33,7 @@ export function balance(small: boolean) {
         foot: 42,
         crateX: 167,
         floor: 495,
-        tagX: 141,
+        tagX: 251,
         calendarY: 89,
       };
 }
