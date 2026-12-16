@@ -1,33 +1,34 @@
+import { stations } from './orders';
 import { repeat } from './materials';
 import { pin, shadow } from './objects';
 import { pipe, joint } from './copper';
 
-export function bench(small: boolean, i: number) {
+export function bench(small: boolean, i: number, game = false) {
   const x = small ? 181 : 211 + i * 351,
     y = small ? 76 + 140 * i : 160;
   const s = small ? 0.77 : 1;
   const calendarX = small ? -128 : -154;
   const leverX = small ? 131 : -136;
-  const name = ['Web', 'Trade', 'Kiosks'][i];
+  const name = stations[i];
   return `<g transform="translate(${x} ${y})">
     ${small ? pipe('M166 -80V80M166 16H84') + joint(166, 16, true) : pipe('M103 -107V-11H75') + joint(103, -107, true)}
     <g transform="translate(${calendarX} ${small ? 0 : -10}) scale(${small ? 0.83 : 0.9})">
-      <g data-local visibility="hidden">
+      <g data-local visibility="${game ? 'visible' : 'hidden'}">
         <path d="M-47-52H49V80H-47Z" fill="#1d1417" stroke="#583428" stroke-width="3"/>
         <path d="M-50-59H45V68H-50Z" fill="url(#stock)"/>
         <path data-paper d="M-50-59H45V68H-50Z" fill="#d1cfbc"/>
         <path d="M-50-59H45V68H-50Z" fill="url(#fibres)"/>
-        ${pin(-7, -50)}
+        <g data-tack>${pin(-7, -50)}</g>
         <g fill="#2f1d12">
           <text x="-2" y="-23" font-size="18">8 Apr</text>
           <path d="M-43-16H38V7H-43Z" fill="#bdeeef"/>
-          <text x="-2" y="2" font-size="17">Hold</text>
+          <text ${i === 2 ? 'data-quiet' : ''} x="-2" y="2" font-size="17">Hold</text>
           <text x="-2" y="26" font-size="16">Reads</text>
         </g>
         <rect x="-38" y="30" width="72" height="32" rx="5" fill="#2c2521"/>
         <svg x="-37" y="31" width="70" height="30" overflow="hidden">
           <g data-counter fill="#fff1cb" font-size="23">
-            <text data-read x="35" y="23">0</text><text data-roll x="35" y="53">0</text>
+            <text data-read x="35" y="23">${game ? '—' : 0}</text><text data-roll x="35" y="53">0</text>
           </g>
         </svg>
       </g>
@@ -35,7 +36,7 @@ export function bench(small: boolean, i: number) {
     <g transform="translate(${leverX} ${small ? 2 : 115}) scale(${small ? 0.69 : 0.82})">
       <path d="M-54 15V-45Q0-91 54-45V15Z" fill="#0b312f" stroke="url(#bar)" stroke-width="5"/>
       <path d="M-39-35Q0-69 39-35" stroke="#fcdfa6" fill="none" stroke-width="5" stroke-dasharray="2 5"/>
-      <g data-lever transform="rotate(41)">
+      <g data-lever transform="rotate(${game ? -41 : 41})">
         <path d="M-6 3L-9-50H9L6 3" fill="url(#bar)" stroke="#401f12" stroke-width="2"/>
         <circle cy="-56" r="14" fill="url(#cast)" stroke="#613118" stroke-width="3"/>
         <ellipse cy="-61" rx="8" ry="4" fill="#fff8b8"/>
@@ -43,7 +44,7 @@ export function bench(small: boolean, i: number) {
       <circle r="15" fill="url(#lip)" stroke="#532917" stroke-width="3"/>
       <circle r="7" fill="#302123"/>
       <path d="M-49 18H49V53H-49Z" stroke="url(#lip)" stroke-width="3" fill="#0a3231"/>
-      <text data-source fill="#fff0bc" y="43" font-size="21">Feed</text>
+      <text data-source fill="#fff0bc" y="43" font-size="21">${game ? 'Local' : 'Feed'}</text>
       ${
         i === 2
           ? `<g data-lockout transform="translate(1500 0)">
@@ -64,7 +65,7 @@ export function bench(small: boolean, i: number) {
       <text y="-48" font-size="23" fill="#fff0ba">${name}</text>
       <path d="M-93-39H93V11H-93Z" fill="#0a1b20" stroke="#b38555" stroke-width="2"/>
       <clipPath id="display${i}"><rect x="-93" y="-39" width="186" height="50"/></clipPath>
-      <g clip-path="url(#display${i})"><g data-compare>
+      <g clip-path="url(#display${i})"><g data-compare visibility="${game ? 'hidden' : 'visible'}">
         ${['Local', 'Feed']
           .map(
             (side, j) => `<g transform="translate(${j ? 46 : -46} 0)">
@@ -75,7 +76,7 @@ export function bench(small: boolean, i: number) {
           .join('')}
         <path d="M0-37V10" stroke="#91603f" stroke-width="2"/>
       </g></g>
-      <text data-totals y="36" font-size="21" fill="#d8ffc9">${['120 ✓', '34 ✓', 'Replay · 40 ✓'][i]}</text>
+      <text data-totals y="36" font-size="21" fill="#d8ffc9">${game ? 'Ready' : ['120 ✓', '34 ✓', 'Replay · 40 ✓'][i]}</text>
       ${
         i === 2
           ? `<g data-differences visibility="hidden">

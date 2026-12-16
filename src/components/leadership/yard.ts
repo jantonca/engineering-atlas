@@ -3,7 +3,7 @@ import { grounds } from './glasshouse';
 import { hut, site, stations } from './stations';
 import { shadow, tray, wheel } from './objects';
 
-function vehicle(heated: boolean) {
+export function vehicle(heated: boolean) {
   const colour = heated ? 'url(#verdigris)' : 'url(#porcelain)';
   return `${shadow(1, 38, 161, 21)}
     <path d="M-110-64H22L51-76H-83Z" fill="var(--ice)"/>

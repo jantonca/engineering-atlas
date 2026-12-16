@@ -9,14 +9,19 @@ nav:
   - { id: investment, n: '1', label: Investment }
   - { id: decision, n: '2', label: Decision }
   - { id: migration, n: '3', label: Migration }
-  - { id: map, label: Returns policy }
   - { id: ownership, n: '4', label: Ownership }
+  - { id: growth, n: '5', label: Growth }
+  - { id: frost-week, label: Frost week }
+  - { id: map, label: Returns policy }
   - { id: review, label: Quick review }
   - { id: quiz, label: Test yourself }
 ---
 
 import Chapter from '../components/Chapter.astro';
 import SceneIndex from '../components/SceneIndex.astro';
+import Ownership from '../components/leadership/Ownership.astro';
+import FrostWeek from '../components/leadership/FrostWeek.astro';
+import Growth from '../components/leadership/Growth.astro';
 import Migration from '../components/leadership/Migration.astro';
 import Decision from '../components/leadership/Decision.astro';
 import Review from '../components/Review.astro';
@@ -106,6 +111,44 @@ Use deterministic edits for equivalent calls. Review small batches of [agent pro
 
 <Say>“I compare both answers on real orders, switch one reader at a time and retire the old path once nothing reads it.”</Say>
 
+<SceneHead id="ownership" n="04" topic="Ownership" title="Give an exception an end." accent="an end." />
+
+<Predict id="ownership" question="The feed grounds heated vans in light frost. Should trade keep its own calendar?"
+  options={[
+    {label:'No. Make everyone use the feed.',why:'A missing case would delay safe deliveries.'},
+    {label:'Yes. Let trade decide indefinitely.',why:'Nobody has to check whether the gap still exists.'},
+    {label:'Yes. Name an owner, a promise, a review date and a closing test.',right:true,why:'Trade can deliver while platform learns how to support the route.'},
+  ]} />
+
+<Ownership />
+
+Earn adoption by helping teams ship. Publish support terms and let teams contribute [cases the platform missed](/design-systems/).
+
+If the trial fails, record the failing order, who still owns the exception and when you’ll test again.
+
+<Say>“I allow an exception for a real constraint. I agree what must still hold and who can close it on what evidence.”</Say>
+
+<SceneHead id="growth" n="05" topic="Growth" title="Give someone room to decide." accent="room to decide." />
+
+<Predict id="growth" question="Mira wants to grow into a senior role. Where would you start?"
+  options={[
+    {label:'A leadership course.',why:'Mira still needs a decision to practise on.'},
+    {label:'Shadowing every meeting.',why:'Watching gives you little evidence of their judgement.'},
+    {label:'Ownership of a trial, with feedback and credit.',right:true,why:'Mira can show how they handle risk.'},
+  ]} />
+
+<Growth />
+
+Mentoring offers advice. Sponsorship puts Mira forward for visible work. I’d use a [career ladder](https://handbook.gitlab.com/handbook/people-group/competencies/) to agree what wider impact looks like.
+
+[StaffEng describes four staff roles](https://staffeng.com/guides/staff-archetypes/). Sources checked 16 December 2026.
+
+<Say>“I agree what they decide, review privately, credit them publicly and widen the next decision.”</Say>
+
+<SceneHead id="frost-week" n="✳" topic="Try it" title="Frost week" accent="week" />
+
+<FrostWeek />
+
 <section id="map" class="map-section" aria-labelledby="map-title">
   <h2 id="map-title">The returns policy</h2>
   <p>A shop cuts its return window to 14 days. Two storefronts make the change. The kiosk still prints 30. How would you get three teams to keep one promise?</p>
@@ -126,31 +169,6 @@ Use deterministic edits for equivalent calls. Review small batches of [agent pro
     Sample receipts against the policy that applied **on the sale date**. Count wrong deadlines per 1,000 receipts and track disputes at the returns desk. Three copies create a maintenance cost. The rate of broken promises tells you how much that cost matters to customers.
 
     Ask each team how long the last two changes took. Add hosting, support and the feature you would delay. If the forecast is uncertain, cap the first investment at one storefront. Agree on a review date and a reason to stop before funding the rest.
-  </Fragment>
-</Chapter>
-
-<Chapter id="ownership" n="4" topic="Ownership" question="Should the kiosk team be allowed to stay local?" title="Give the exception an owner and an end.">
-  <Fragment slot="answer">A store must sell through a network outage. Record what the kiosk team can do differently, which promise still holds and who decides when the exception can close.</Fragment>
-
-  <figure class="policy-exception">
-    <figcaption>Platform exception · Offline kiosks</figcaption>
-    <dl>
-      <div><dt>Kiosk team owns the local rule</dt><dd>Update it before each policy change. Save the deadline at sale time. Handle incorrect receipts and alert the returns lead.</dd></div>
-      <div><dt>Platform team owns the feed</dt><dd>Publish effective dates, keep the previous format readable and page its on-call engineer when updates stop.</dd></div>
-    </dl>
-    <p class="stub">Review after the next policy change. Test a disconnected till with the manual rule disabled. A saved copy of the feed must produce the right deadline on both sides of the change. The returns lead closes the exception when the trial passes, or records what failed and sets the next review.</p>
-  </figure>
-
-  <Fragment slot="after">
-    **If the saved policy expires mid-outage**, a supervisor can authorise a deadline and record it with the sale. Store operations must agree to honour that promise. Exercise this fallback before removing the manual rule.
-
-    ### How do you earn adoption without authority?
-
-    Pair with the first team on a real release. Agree on what support they can expect. Here, platform handles urgent feed failures on call and reviews ordinary schema proposals within two working days. Storefront teams can contribute a new policy case with an example receipt and a compatibility test. Platform owns the final schema decision.
-
-    ### How do you help another engineer grow?
-
-    Let the kiosk engineer lead the offline trial and present its results. Agree together on the decision they own. Review their reasoning in private before the meeting and credit their work in the decision record. At the next review, ask what they would change and which decision they are ready to own next.
   </Fragment>
 </Chapter>
 

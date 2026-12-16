@@ -1,0 +1,17 @@
+---
+import Stage from './Stage.astro';
+import { bay } from './loadingBay';
+---
+<Stage scene="ownership" draw={bay} title="Trade tests a heated van exception against three hold nights"
+  steps={[
+    {start:0,result:'warn',title:'One hold stops everyone.',note:'Trade’s heated van can safely deliver at 07:00 down to −2 °C. The feed has no such case.'},
+    {start:.2,result:'safe',title:'Tie conditions to the exception.',note:'Trade keeps its calendar and saves the promised date on each order. The van leaves.'},
+    {start:.4,result:'safe',title:'Promise support.',note:'Ten minutes of failed health checks page the on-call engineer. Platform also promises a review within two working days.'},
+    {start:.6,result:'safe',title:'Make it easy to contribute.',note:'Trade’s lead and Mira submit the case. Platform decides the schema and pairs with trade on release.'},
+    {start:.8,result:'safe',title:'Test before closing.',note:'The dates agree on three hold nights before 30 April. The head of dispatch closes the exception.'},
+  ]} />
+<script>
+  import { nurseryScene } from './scene';
+  import { dispatch } from './dispatch';
+  nurseryScene(document.querySelector<HTMLElement>('[data-nursery-scene="ownership"]')!, dispatch);
+</script>

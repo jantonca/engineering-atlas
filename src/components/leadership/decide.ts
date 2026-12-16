@@ -18,6 +18,7 @@ export function decide(svg: SVGSVGElement) {
     spin = get('spinner'),
     ready = get('ready'),
     sold = get('sold'),
+    flag = get('flag'),
     queue = all('person');
   const publish = path('publish'),
     supplierVersion = get('publish');
@@ -42,8 +43,8 @@ export function decide(svg: SVGSVGElement) {
     set(card, 'transform', at(0, -271 * (1 - pin)) + ` rotate(${(1 - pin) * -11})`);
     comments.forEach((tag, i) => {
       const swing = spring(p(0.17 + i * 0.12, 0.54 + i * 0.12));
-      show(tag, swing > 0 && beat < 4.25);
-      set(tag, 'transform', at(0, -133 * (1 - swing + rise(4, 4.25))) + `rotate(${(1 - swing) * 19 + (i - 1) * 3})`);
+      show(tag, swing > 0);
+      set(tag, 'transform', at(0, -133 * (1 - swing)) + `rotate(${(1 - swing) * 19 + (i - 1) * 3})`);
     });
     const sag = rise(1, 1.25),
       gust = p(1, 1.35);
@@ -56,13 +57,14 @@ export function decide(svg: SVGSVGElement) {
     set(
       cable,
       'd',
-      small ? `M219 82Q${222 - 153 * sag} ${98 + 319 * sag} 271 181` : `M407 125Q535 ${172 + 367 * sag} 671 150`,
+      small ? `M219 82Q${222 - 153 * sag} ${98 + 319 * sag} 281 150` : `M407 125Q535 ${172 + 367 * sag} 642 150`,
     );
     for (const wire of [cable, wires]) set(wire, 'stroke-dashoffset', 1 - p(0.12, 0.52) + p(2, 2.17));
     show(ready, beat < 1.14);
     show(wait, beat >= 1.14 && beat < 2.4);
     set(spin, 'transform', `rotate(${p(1.14, 2.4) * 1080} 0 121)`);
-    show(sold, beat >= 2.4);
+    show(sold, beat >= 2.4 && beat < 2.84);
+    show(flag, beat >= 2.84);
     queue.forEach((person, i) => {
       const enter = rise(1 + i * 0.1, 1.29 + i * 0.11),
         leave = rise(2.4 + i * 0.05, 2.71 + i * 0.05);
@@ -72,7 +74,7 @@ export function decide(svg: SVGSVGElement) {
         person,
         'transform',
         at(
-          x + (small ? -430 : 462) * (1 - enter) + (small ? 452 : -1180) * leave,
+          x + (small ? -430 : 462) * (1 - enter) + (small ? 452 : 441) * leave,
           (small ? 476 : 459) + i * 7 - 5 * Math.abs(stride),
         ) + ` scale(${small ? -0.69 : 0.88} ${small ? 0.69 : 0.88})`,
       );
@@ -86,20 +88,18 @@ export function decide(svg: SVGSVGElement) {
       show(capsules[i], f > 0 && f < 1);
       set(capsules[i], 'transform', feed(f));
     });
-    set(lid, 'transform', `rotate(${-48 * (p(2.18, 2.26) - p(2.29, 2.36) + p(2.73, 2.8) - p(2.84, 2.89))} 57 -8)`);
+    set(lid, 'transform', `rotate(${29 * (p(2.18, 2.26) - p(2.29, 2.36) + p(2.73, 2.8) - p(2.84, 2.89))} 57 -8)`);
     write(version, v15 === 1 ? 'v15' : v14 === 1 ? 'v14' : '—');
     const sale = rise(2.4, 2.55);
     show(promise, sale > 0);
     set(promise, 'transform', issue(sale) + ` scale(${small ? 0.68 : 0.88})`);
-    set(box, 'transform', at(0, (1 - rise(3, 3.21)) * 320));
-    test.forEach((ticket, i) =>
-      set(ticket, 'transform', at(0, -80 * (1 - spring(p(3.2 + i * 0.31, 3.48 + i * 0.31))))),
-    );
-    set(missing, 'transform', at(0, (1 - rise(3.60, 3.81)) * 298));
-    set(stake, 'transform', at(0, -610 * (1 - rise(4, 4.23))));
+    set(box, 'transform', at(0, (1 - rise(3, 3.21)) * 400));
+    test.forEach((ticket, i) => set(ticket, 'transform', at(0, 104 * (1 - rise(3.16 + i * 0.32, 3.34 + i * 0.32)))));
+    set(missing, 'transform', at(0, (1 - rise(3.6, 3.81)) * 298));
+    set(stake, 'transform', at(0, 351 * (1 - rise(4, 4.23))));
     entries.forEach((line, i) => {
-      const t = p(4.2 + i * 0.08, 4.36 + i * 0.08);
-      set(line, 'transform', at(-282 * (1 - Math.min(1, t * 2)), 0));
+      const t = p(4.1 + i * 0.05, 4.39 + i * 0.09);
+      set(line, 'transform', at(-840 * (1 - Math.min(1, t * 2)), 0));
       set(threads[i], 'stroke-dashoffset', 1 - t);
     });
   };

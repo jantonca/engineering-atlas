@@ -4,11 +4,11 @@ import { yardSale } from './yardSale';
 ---
 <Stage scene="decision" draw={yardSale} title="Testing a live service, a versioned feed and a supplier against a yard outage"
   steps={[
-    {start:0,result:'warn',title:'Invite objections early.',note:'Web and trade back a live lookup. Store objects. The head of dispatch owns the delivery promise and decides on Friday.'},
+    {start:0,result:'warn',title:'Invite objections early.',note:'Web and trade want live lookups. Store objects. The head of dispatch decides on Friday.'},
     {start:.17,result:'failed',title:'Try a sale offline.',note:'The yard loses Wi-Fi. A live lookup leaves the customer waiting. Three more join the queue.'},
-    {start:.34,result:'safe',title:'Keep the last valid copy.',note:'Cache v14 before disconnecting. Save 8 April with the order. When Wi-Fi returns, v15 adds a hold on the 8th. Flag the order for dispatch.'},
-    {start:.59,result:'failed',title:'Give the supplier the same test.',note:'Sell offline under v14, publish v15, then ask what the customer saw. The trial returns 9 April. The original promise was the 8th.'},
-    {start:.79,result:'safe',title:'Record the trade-off.',note:'Platform must publish early and support older readers. Reconsider if offline reads fail or the supplier can recover the original promise.'},
+    {start:.34,result:'safe',title:'Keep the last valid copy.',note:'Sell offline on v14. Save 8 April. When v15 adds a hold on the 8th, flag the order for dispatch.'},
+    {start:.59,result:'failed',title:'Give the supplier the same test.',note:'Sell offline, then publish v15. The trial returns 9 April. The customer saw the 8th.'},
+    {start:.79,result:'safe',title:'Record the trade-off.',note:'Publish early and support older readers. Revisit if offline reads fail or the supplier saves dates.'},
   ]} />
 <script>
   import { nurseryScene } from './scene';
