@@ -13,13 +13,16 @@ The rules for the page are in [lesson-pattern.md](lesson-pattern.md). The prompt
 
 ## 1. Set up
 
-Branch each guide from the previous guide's branch until those branches merge, so it gets the latest script and shared parts.
+Branch each guide from `origin/main` once the previous guides have merged. While an earlier guide is still open, branch from its branch instead, so the new guide gets the latest script and shared parts.
 
 ```sh
-git worktree add /private/tmp/atlas-guide-NN -b atlas/guide-NN-studio <previous guide branch>
-(cd /private/tmp/atlas-guide-NN && pnpm install --frozen-lockfile)
+git fetch origin
+git worktree add /private/tmp/atlas-guide-NN -b atlas/guide-NN-studio origin/main
+(cd /private/tmp/atlas-guide-NN && git branch --unset-upstream && pnpm install --frozen-lockfile)
 mkdir -p /private/tmp/atlas-guide-NN-run
 ```
+
+Branching from `origin/main` makes it the upstream. Unset it, so that a plain `git push` cannot reach `main`.
 
 Read `AGENTS.md`, [lesson-pattern.md](lesson-pattern.md), the topic and the guide template in [plan.md](plan.md), guide 01 and the current guide page.
 
@@ -28,6 +31,11 @@ Read `AGENTS.md`, [lesson-pattern.md](lesson-pattern.md), the topic and the guid
 Write `design-brief.md` in the run folder, with the sections in [prompts/design-brief.md](prompts/design-brief.md). The brief fixes the world, the case and its numbers, the hero, each decision's prediction and beats, the game, the art direction and the mobile compositions. It leaves the drawing and the motion to Codex.
 
 **Fact-check the brief before you send it.** Codex has found teaching errors in every brief so far. Guide 08: a generic `div` given an accessible name, a promised next Tab stop, and an alert that always interrupts speech. Guide 09: a nonce renewed nightly instead of for each response, a refresh token drawn opening a door, and a field count that mixed guest data with diagnostics. Check each claim about what a feature prevents, guarantees or requires against a primary source, or mark it as uncertain.
+
+The errors keep coming, one or two per review round. Guide 10: orders called plants, a cost claim that was false at two changes, a migration said to validate single files when it validated groups, the MADR name and an old Mermaid version. Guide 11: a rotary knob in the pilot check of a website, an `!important` rule drawn as if it changed only one state when it matched every track, removing a callback said to save Off when the old handler simply never runs, "zero calls for 14 days" as the only test before removal (a caller that passes both callbacks never calls the old one but still fails to build), a patch release where the SemVer FAQ recommends a minor, and a promise that Enter activates a switch (Enter is optional). Check every number with arithmetic, and every tool name and version against its own page.
+
+- **Write story continuity into the brief.** Give each object's state at the end of every scene, and check that the next scene starts from it. Guide 10 removed an object in decision 3 and kept it in decision 4.
+- **Check the world's names.** Search the names of fictional brands and products: guide 11's first car brand belonged to a real maker, and its replacement was close to a hotel in guide 09.
 
 Then fill [build-lesson.md](prompts/build-lesson.md) and [review-lesson.md](prompts/review-lesson.md) and save them as `prompt.md` and `review-prompt.md` in the run folder. Put a phase header above the build prompt: it names the brief, says that the work comes in phases, and asks for the foundations, the hero and decision 1 only. Add "check against the design brief" to the review prompt. The script fills the fix prompt.
 
@@ -63,6 +71,13 @@ Do not trust the report. Open the page in Chrome DevTools and check it against t
 - Set `document.documentElement.style.scrollBehavior = 'auto'`. Define a helper that scrolls a scene to progress `p`: the track's top minus the stage's sticky top, plus (track height − stage height) × `p`. Wait 1.5 s before each screenshot. Each emulation change reloads the page and removes the helper. Check the scene attribute Codex used (`data-museum-scene` in guide 08, `data-hotel-scene` in guide 09).
 - Sample each beat at its start, middle and end. The beat's key picture must appear early in its caption and be complete before 90 % of its window.
 - Play the game with `press_key` (Tab, Shift+Tab, Space, Enter, Escape) in both builds. Check `document.activeElement` after each step.
+- Check that the caption carries what the picture shows: with reduced motion or a screen reader, a fact drawn only on an object is lost. The caption's heading must match its text.
+- Check that counters and states come from one source. Guide 11's trolley read 6 while 12 bays showed success. Hold each exact number long enough to read, and make the final value match the caption by the end of the beat.
+- Check what each mark means. Guide 11 showed a green ✓ on a product whose build passed but whose lock was broken.
+- Look for control-like shapes that do nothing, such as a pill-shaped status label. Give the phone its own budget of objects for each beat.
+- Check the position of the right answer in each prediction. In guide 11 it was always the third.
+- Try to break the game: run the steps out of order and skip checks. Guide 11's game first allowed a win without testing the new callback. Keep the game rules in a pure module with a small `node --test` file (see `week.test.ts` in guide 10 and `night.test.ts` in guide 11); no package script runs it.
+- On the phone, press each game control and check that its result is on screen at the same time.
 - Look for: a picture that runs behind its caption, a mechanism told in the caption but not shown, labels in bars under the stage instead of on objects, labels that overlap, a focal object that is too small, empty halves in phone compositions, stages of different sizes, and text below the contrast or size minimum.
 - Screenshots cannot show the motion between sections. Ask Codex for frame samples of each hand-off (snap, size jump, double animation, longest frame), and say that you did not judge it by eye.
 
@@ -74,7 +89,9 @@ Write the notes for the next phase in the style of the earlier runs: what works,
 - It marks items as done that the page does not show. In every note, ask it to look at both sizes, quote what it sees, and report one line per note: done, partly done (with what is missing) or not done.
 - Its reviews are sharp, including on the brief itself. Act on them, and add the brief's mistakes to section 2.
 - Prose grows phase by phase. Count the words after phase 2 and give a budget for each decision.
-- Sandbox limits: the reviewer cannot save screenshots, and Codex often cannot stop the servers it starts. After each step, check for servers on other ports (a production preview on 4361) and for temporary copies of the repository in `/private/tmp`.
+- Sandbox limits: the reviewer cannot save screenshots, and Codex often cannot stop the servers it starts. In guides 10 and 11, reviewers left a copy of the repository (`/private/tmp/atlas11-check.*`, up to 659 MB) and a production preview on 4361 in most rounds.
+- Clean up after every step. List new folders with `find /private/tmp -maxdepth 1 -newer <a file from the previous step> -type d`. Check when each one was created (`stat -f %SB`) and which folder each server runs from (`lsof -p <pid> -a -d cwd`). Stop a server by its pid, and remove a copy only when this step created it. Leave folders from earlier sessions alone, even when their dates changed.
+- Its frame timings differ between sessions: two sessions reported 9 ms and 17.5 ms for the same guide 10 page. Measure the timing yourself.
 
 ## 6. Review and fix
 
@@ -91,7 +108,7 @@ After the last fix round, check the result yourself on the production build (`pn
 
 - `pnpm check`, `pnpm build` and `git diff --check`
 - the anchors that other guides link to, and no references to removed files
-- frame timing with 4× CPU throttling for each scene
+- frame timing with 4× CPU throttling for each scene and each hand-off between scenes, measured by you
 - the fixes from the last round, at both sizes
 - the fairness of each prediction and the most important factual claims
 
@@ -99,4 +116,4 @@ Stop the servers you started. The worktree lives in `/private/tmp`, which macOS 
 
 ## 8. Accept
 
-Open the page and study one decision as a learner would. If it is good, ask the owner before you push the branch or open a PR into the previous guide's branch. Remove the worktree after the merge.
+Open the page and study one decision as a learner would. If it is good, ask the owner before you push the branch or open a PR into `main` (or into the previous guide's branch while that is still open). Remove the worktree after the merge.
