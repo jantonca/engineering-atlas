@@ -154,10 +154,10 @@ export function desk(small: boolean) {
     <path data-inlet="" d="M${rawX} ${rawY}Q${small ? '160 530' : '132 508'} ${pressAt}" fill="none"/>
     <path data-outlet="" d="M${pressAt}C${small ? '80 363 33 325 51 211Q57 129' : '361 304 204 172 301 111Q356 56'} ${end}" fill="none"/>
     <clipPath id="feed"><rect data-mask="" x="-86" y="-34" width="172" height="68"/></clipPath>
-    <g data-note="" opacity="0">
+    <g data-note="" transform="translate(${rawX} ${rawY})">
       <g transform="scale(${slotScale})" clip-path="url(#feed)"><g data-written="">${note(158, 60, 'Late arrival')}</g>
         <g data-folded="" opacity="0">${note(158, 60)}</g>
-        <g data-pin=""><circle cy="-26" r="8" fill="url(#edge)"/><circle cy="-27" r="4" fill="white"/></g>
+        <g data-pin="" opacity="0"><circle cy="-26" r="8" fill="url(#edge)"/><circle cy="-27" r="4" fill="white"/></g>
       </g>
     </g>
     <g data-inside="" opacity="0">${note(small ? 95 : 143, small ? 42 : 62)}</g>

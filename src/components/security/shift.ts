@@ -2,7 +2,7 @@ import { easeInOut, motion, part } from '../../scripts/scenes';
 import { at, clockwork, composition, pathSampler, rig, set, spring } from './scene';
 
 const scenes = [
-  [0, 'A guest note turns into a moving hand.'],
+  [0, 'The desk loads a page. A guest note turns into a moving hand.'],
   [2.5, 'The hand lifts a key card off its hook.'],
   [5.2, 'The wristband from 412 opens 413.'],
   [7.56, 'A crate reaches the office keys.'],

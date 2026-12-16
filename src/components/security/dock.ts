@@ -150,10 +150,10 @@ function sealed() {
   <path d="M-132-96L-101-128H151V47L121 79H-132Z" fill="#80471d" stroke="var(--etch)" stroke-width="4"/>
   <path d="M-132-96L-101-128H151L121-96Z" fill="#ffd895" stroke="#92511d" stroke-width="3"/>
   <path d="M-125-90H116V71H-125Z" fill="#17141b"/>
-  <g data-hidden-hand="">
+  <g data-hidden-hand="" transform="translate(0 6)">
     <g transform="translate(2 -10) scale(.94)">${hand()}</g>
   </g>
-  <g data-slat="">
+  <g data-slat="" transform="translate(0 -27)">
    <path d="M-132-98H122V-32H-132Z" fill="url(#bone)" stroke="#a45329" stroke-width="3"/>
    <path d="M-125-89H117M-126-38H120" stroke="#ffebad" stroke-width="3"/>
    <g font-size="19"><text y="-60" class="code" fill="#2c161b">quillon-dates</text></g>
@@ -192,6 +192,7 @@ export function dock(small: boolean) {
   return drawing(
     small ? 'dock-p' : 'dock-l',
     `
+  <g data-dock="" opacity="0">
   <rect width="${w}" height="${h}" fill="url(#wood)"/>
   <rect width="${w}" height="${h}" fill="url(#depth)"/>
   <rect y="${h - 144}" width="${w}" height="170" fill="url(#chips)"/>
@@ -240,6 +241,7 @@ export function dock(small: boolean) {
       <path d="M-49-59V52M45-59V52" stroke="url(#gold)" stroke-width="14"/>
     </g></g>
     <g data-barrier="" transform="translate(${small ? '289 345' : '830 426'}) scale(${small ? 0.7 : 1.12})">${gate()}</g>
+  </g>
   </g>
   <g data-zoom="">
     <rect width="${w}" height="${h}" fill="url(#panel)"/>

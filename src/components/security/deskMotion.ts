@@ -115,6 +115,7 @@ export function deskMotion(svg: SVGSVGElement) {
     fade('stamp', +(t >= 4));
     fade('token', u(0.07, 0.21) * (1 - u(4, 4.09)));
     fade('nonce', u(3, 3.14));
+    fade('engraving', u(3, 3.14));
     move('nonce', at(0, -63 * (1 - spring(u(3, 3.24)))));
 
     move('tick', `rotate(${u(0, 3) * 360 + u(3, 4) * 720})`);

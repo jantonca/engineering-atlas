@@ -41,13 +41,13 @@ export function drawer() {
 export function packet() {
   return `${shadow(0, 122, 143, 26)}
    <path d="M-123-84L-10-154L126-84V91H-123Z" fill="url(#bone)" stroke="#975427" stroke-width="3"/>
-   <g data-gusset="">
+   <g data-gusset="" transform="translate(0 85) scale(1 .13) translate(0 -85)">
     <path d="M-124 83H123L136 72V107L120 120H-124Z" fill="#975227"/>
     ${repeat(4, (i) => `<path d="M-120 ${94 + i * 7}H119l14-12" fill="none" stroke="#fed082" stroke-width="4"/>`)}
    </g>
    <path d="M-123-84H122L136-94V73L121 88H-123Z" fill="url(#bone)" stroke="#b77741" stroke-width="3"/>
    <path d="M-123-83L0-1L122-83M-123 85L0-4L122 85" fill="none" stroke="#984822" stroke-width="3"/>
-   <g data-evidence="">
+   <g data-evidence="" opacity="0">
     <path d="M-107 28V-105H109V28Z" fill="#fff7dd" stroke="#af6032" stroke-width="2"/>
     <g fill="var(--personal)" font-size="18">
       <text class="code" y="-78">/bookings/48212</text>
@@ -134,7 +134,7 @@ export function box(i: number) {
   <rect x="-49" y="-43" width="94" height="23" rx="5" fill="#0b101b" stroke="url(#gilt)" stroke-width="4"/>
   <g fill="white" font-size="19"><text x="-2" y="17">${a}</text><text x="-2" y="41">${b}</text></g>
   <path d="M-72 80H67L78 69V82L67 93H-72Z" fill="url(#gilt)"/>${screw(-2, 59, 6)}
-  <g data-arrived${i}="" transform="translate(-1 -38)">
+  <g data-arrived${i}="" opacity="${i === 2 ? 1 : 0}" transform="translate(-1 -38)">
     <ellipse rx="82" ry="55" fill="url(#light)"/>
     <path d="M-38-30H38V6H-38Z" fill="#fff5d2" stroke="#87411d" stroke-width="2"/>
     <path d="M-38-30L0-5L38-30" fill="none" stroke="#ab581b" stroke-width="3"/>

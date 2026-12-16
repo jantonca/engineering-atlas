@@ -69,6 +69,8 @@ export function composition(root: HTMLElement, mount: (svg: SVGSVGElement) => (p
 }
 
 export function hotelScene(root: HTMLElement, mount: (svg: SVGSVGElement) => (beat: number) => void) {
+  // The inline SVG already shows the last beat, including without JavaScript.
+  if (!motion()) return;
   const captions = root.querySelector<HTMLElement>('.beats')!;
   const starts = [...captions.querySelectorAll('li')].map((item) => Number(item.dataset.start));
   const show = beats(captions, starts);
@@ -87,7 +89,6 @@ export function hotelScene(root: HTMLElement, mount: (svg: SVGSVGElement) => (be
     }
     render(step + part(p, starts[step], starts[step + 1] ?? 1));
   }
-  if (!motion()) return paint(1);
   function fit() {
     root.toggleAttribute('data-still', short.matches);
     if (short.matches) paint(1);

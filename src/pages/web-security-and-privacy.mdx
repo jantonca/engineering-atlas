@@ -59,7 +59,7 @@ import Say from '../components/lesson/Say.astro';
 
 An **HTML sink** parses markup. Prefer structured components. For legacy HTML, use [DOMPurify](https://github.com/cure53/DOMPurify) and validate links. React 19 blocks `javascript:` in ordinary `href` props. Check Markdown, server output and widgets separately.
 
-Trial CSP in report-only mode before enforcing it. Give approved scripts a fresh, unpredictable **nonce** per response. Never cache it. With a nonce source, supporting browsers ignore `'unsafe-inline'` in that directive. Injected forms can still appear.
+Trial CSP in report-only mode before enforcing it. For each response, generate a fresh **nonce** from at least 128 cryptographically random bits. Match it in the policy and on approved scripts. Never reuse it in cached HTML. With a nonce source, supporting browsers ignore `'unsafe-inline'` in that directive. Injected forms can still appear.
 
 Enforce `require-trusted-types-for 'script'`. Restrict `trusted-types` policy names and audit each sanitizer.
 
@@ -79,9 +79,9 @@ Check every view with `<b>Late arrival</b> <img src=x onerror="…">`. Expect no
 
 <Keys />
 
-A **backend for frontend** handles authorization code flow with PKCE. OpenID Connect supplies the ID token for sign-in. The API checks the access token. Issue an opaque `__Host-session` cookie with `Secure`, `HttpOnly`, `SameSite=Lax` and `Path=/`. Omit `Domain`. Revoke sessions on logout.
+A **backend for frontend** handles authorization code flow with PKCE. OpenID Connect supplies the ID token for sign-in. The API checks the access token. The Kestrel issues an opaque `__Host-session` cookie with `Secure`, `HttpOnly`, `SameSite=Strict` and `Path=/`. Omit `Domain`. Revoke sessions on logout.
 
-Lax permits top-level cross-site GETs. Keep GET read-only. Sibling subdomains can be same-site, so check the origin on writes.
+Relax to `Lax` only if, for example, guests following an email link must arrive signed in on the first cross-site GET. Keep GET read-only. Sibling subdomains can be same-site, so check the origin on writes.
 
 Check a signed-out session against a protected route. Expect refusal. See [API composition](/backend-api-and-cloud-basics/#composition).
 
@@ -128,11 +128,11 @@ Scope queries to the session’s user and tenant. Deny by default. Return `403` 
 <SceneHead id="sharing" n="05" topic="Personal data" title="Choose what leaves the hotel." accent="leaves the hotel." />
 
 <Predict id="sharing"
-  question="The tracker masks email in its dashboard. Did the vendor receive it?"
+  question="The tracker masks email in its dashboard. How would you check whether the browser sent it?"
   options={[
-    { label: 'No. The address is hidden.', why: 'A display mask can hide a stored value.' },
-    { label: 'Inspect the outgoing payload.', right: true, why: 'A capture of the outgoing request shows exactly what left the browser.' },
-    { label: 'The contract proves it was filtered.', why: 'Contracts limit use. They cannot filter a payload.' },
+    { label: 'Look for a mask on the dashboard.', why: 'A display mask can hide a stored value.' },
+    { label: 'Inspect the outgoing payload.', right: true, why: 'Inspect the request body and URL. Confirm delivery separately with the tracker.' },
+    { label: 'Check the vendor agreement.', why: 'Contracts limit use. They cannot filter a payload.' },
   ]} />
 
 <Sharing />
@@ -193,8 +193,8 @@ Check what leaves the browser before and after consent changes. Get legal advice
   {name:'DOMPurify', href:'https://github.com/cure53/DOMPurify', use:'Standard', maturity:'Stable',
    role:'Maintained HTML sanitizer recommended by OWASP. Over 114 million weekly npm downloads.',
    instead:'The note only needs text. Skip the HTML parser.'},
-  {name:'Element.setHTML()', href:'https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTML', use:'New', maturity:'Experimental',
-   role:'A browser API that sanitizes before insertion. Support is still limited.',
+  {name:'Element.setHTML()', href:'https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTML', use:'New', maturity:'Stable',
+   role:'Sanitizes HTML before insertion. The standard API ships in Chrome and Firefox. Safari still lacks support.',
    instead:'You need one policy across older browsers. Use a maintained sanitizer such as DOMPurify.'},
   {name:'OAuth 2.0', href:'https://www.rfc-editor.org/rfc/rfc6749.html', use:'Standard', maturity:'Stable',
    role:'Delegate API access. Published RFC with broad provider support. Follow RFC 9700 for security.',
@@ -286,9 +286,9 @@ Treat the reply like another guest note. Render it as text. If the assistant ask
 
 Checked 16 December 2026. The Kestrel, its packages and the guest records are fictional. The three-day hold and 30-day retention period are hotel policies.
 
-**Rendering** · [React](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [URL handling](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) · [HTML](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) · [CSP](https://www.w3.org/TR/CSP3/) · [Trusted Types](https://www.w3.org/TR/trusted-types/) · [Browser coverage](https://web.dev/blog/baseline-digest-feb-2026) · [CSP support](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) · [XSS prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) · [CSP deployment](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
+**Rendering** · [setHTML compatibility](https://github.com/mdn/browser-compat-data/blob/main/api/Element.json#L11630-L11673) · [Handler attributes](https://html.spec.whatwg.org/multipage/webappapis.html#event-handlers) · [React](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [URL handling](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) · [HTML](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) · [CSP](https://www.w3.org/TR/CSP3/) · [Trusted Types](https://www.w3.org/TR/trusted-types/) · [Browser coverage](https://web.dev/blog/baseline-digest-feb-2026) · [CSP support](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) · [XSS prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) · [CSP deployment](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
 
-**Sessions** · [Browser apps](https://www.rfc-editor.org/rfc/rfc10017.html) · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html) · [Cookies](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis) · [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [Passkeys](https://www.w3.org/TR/webauthn-3/) · [One-time codes](https://pages.nist.gov/800-63-4/sp800-63b.html) · [OAuth security](https://www.rfc-editor.org/rfc/rfc9700.html) · [Certified providers](https://openid.net/certification/certified-openid-providers-profiles/) · [FIDO index](https://fidoalliance.org/passkey-index-2026/) · [Session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+**Sessions** · [Refresh tokens](https://www.rfc-editor.org/rfc/rfc6749.html#section-1.5) · [Browser apps](https://www.rfc-editor.org/rfc/rfc10017.html) · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html) · [Cookies](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis) · [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [Passkeys](https://www.w3.org/TR/webauthn-3/) · [One-time codes](https://pages.nist.gov/800-63-4/sp800-63b.html) · [OAuth security](https://www.rfc-editor.org/rfc/rfc9700.html) · [Certified providers](https://openid.net/certification/certified-openid-providers-profiles/) · [FIDO index](https://fidoalliance.org/passkey-index-2026/) · [Session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 
 **Weekly npm downloads** · [DOMPurify](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/dompurify) · [Auth0](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@auth0/auth0-react) · Clerk [June](https://api.npmjs.org/downloads/point/2026-06-09:2026-06-15/@clerk/react) and [December](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@clerk/react) · Better Auth [June](https://api.npmjs.org/downloads/point/2026-06-09:2026-06-15/better-auth) and [December](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/better-auth)
 
@@ -296,6 +296,6 @@ Checked 16 December 2026. The Kestrel, its packages and the guest records are fi
 
 **Packages** · [Browser incident](https://github.com/advisories/GHSA-4x49-vf9v-38px) · [Analysis](https://www.aikido.dev/blog/npm-debug-and-chalk-packages-compromised) · [Provenance](https://docs.npmjs.com/generating-provenance-statements/) · [Trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [Availability](https://github.blog/changelog/2023-09-26-npm-provenance-general-availability/) · [Publishing data](https://github.com/orgs/community/discussions/215216) · [Socket usage](https://socket.dev/blog/series-c)
 
-**Personal data and AI** · [SDK payloads](https://docs.sentry.io/platforms/javascript/guides/react/data-management/data-collected/) · [Replay defaults](https://docs.sentry.io/platforms/javascript/session-replay/privacy/) · [OpenTelemetry](https://opentelemetry.io/docs/security/handling-sensitive-data/) · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · [OWASP GenAI release](https://genai.owasp.org/2026/09/01/owasp-genai-security-project-unveils-2026-top-10-for-llm-applications-new-agent-control-standard-and-sponsors-as-community-tops-30000-members/)
+**Personal data and AI** · [Request failures](https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch) · [SDK payloads](https://docs.sentry.io/platforms/javascript/guides/react/data-management/data-collected/) · [Replay defaults](https://docs.sentry.io/platforms/javascript/session-replay/privacy/) · [OpenTelemetry](https://opentelemetry.io/docs/security/handling-sensitive-data/) · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · [OWASP GenAI release](https://genai.owasp.org/2026/09/01/owasp-genai-security-project-unveils-2026-top-10-for-llm-applications-new-agent-control-standard-and-sponsors-as-community-tops-30000-members/)
 
 </RefSection>

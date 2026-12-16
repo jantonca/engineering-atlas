@@ -15,13 +15,13 @@ function entrance(fake: boolean) {
     ${
       fake
         ? ''
-        : `<g data-intruder="" transform="translate(-20 153) scale(1.4)">
+        : `<g data-intruder="" opacity="0" transform="translate(-20 153) scale(1.4)">
       <path d="M-25 0V-61Q0-91 25-61V0Z" fill="#202037"/>
       <circle cy="-88" r="23" fill="#19172d"/><path d="M-24-90H24" stroke="#ff5353" stroke-width="8"/>
       ${signal(false)}</g>
       <g data-real="" transform="translate(-24 156) scale(1.44)">${guest().replace('data-arm', 'data-sleeve')}</g>`
     }
-    <g transform="translate(-94 -82)"><g ${fake ? '' : 'data-open=""'}>${panel(160, 246)}</g></g>
+    <g transform="translate(-94 -82)"><g ${fake ? '' : 'data-open="" transform="skewY(-14) scale(.12 1)"'}>${panel(160, 246)}</g></g>
     <g transform="translate(117 29) scale(.79)">${lock()}
       <g transform="translate(0 -30)" data-${fake ? 'wrong' : 'right'}="">${signal(!fake)}</g>
     </g>
@@ -43,7 +43,7 @@ export function impostor(small: boolean) {
     <g transform="translate(${left} ${top}) scale(${k})">${entrance(true)}</g>
     <g transform="translate(${right} ${bottom}) scale(${k})">${entrance(false)}</g>
     <g transform="translate(${left} ${top}) scale(${k})">
-      <g data-typing="">
+      <g data-typing="" opacity="0">
         <g transform="translate(-140 176) scale(1.6)">${guest().replace('data-arm', 'data-sleeve')}</g>
         <path d="M-76 103H97V183H-76Z" fill="url(#panel)" stroke="url(#gold)" stroke-width="5"/>
         <rect x="-62" y="15" width="142" height="88" rx="9" fill="var(--personal)" stroke="url(#gold)" stroke-width="4"/>
@@ -56,13 +56,13 @@ export function impostor(small: boolean) {
       </g>
     </g>
     <path data-relay="" d="M${small ? '191 185Q312 197 312 244V377Q312 411 264 429' : '266 288C401 562 837 541 878 240'}" fill="none"/>
-    <g data-code=""><g transform="scale(${small ? 0.73 : 1.22})">
+    <g data-code="" opacity="0"><g transform="scale(${small ? 0.73 : 1.22})">
       <rect x="-67" y="-38" width="134" height="76" rx="5" stroke="var(--rim)" stroke-width="3" fill="url(#amber)"/>
       <text y="-7" font-size="24" fill="#371423">••••••</text>
       <text y="21" font-size="26" fill="#371423">639 201</text>
     </g></g>
     <path data-offer="" fill="none" d="M${small ? '72 472L227 441' : '595 345L804 247'}"/>
-    <g data-key=""><g transform="scale(${small ? 0.75 : 1.21})">
+    <g data-key="" opacity="0"><g transform="scale(${small ? 0.75 : 1.21})">
       <path d="M-33-9H70V9H61V22H45V10H30V20H16V9H-33Z" fill="url(#gilt)" stroke="#673316" stroke-width="3"/>
       <circle cx="-49" r="31" fill="url(#gold)" stroke="#593412" stroke-width="3"/>
       <circle cx="-49" r="22" fill="url(#emerald)"/>${fan(-49, 10, 0.53)}

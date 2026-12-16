@@ -101,6 +101,7 @@ export function hall(small: boolean) {
   return drawing(
     small ? 'hp' : 'hl',
     `
+    <g data-corridor="" opacity="0">
     <rect width="${w}" height="${h}" fill="url(#panel)"/>
     <path d="M0 0H${w}V${h}H0Z" fill="url(#depth)"/>
     ${
@@ -191,6 +192,7 @@ export function hall(small: boolean) {
           <text y="23" font-size="28" fill="#ffceaf">404</text>
         </g>
       </g>
+    </g>
     </g>
     <g data-audit="">${checkpoint(small)}</g>`,
   );

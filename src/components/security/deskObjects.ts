@@ -20,7 +20,7 @@ export function press() {
     <path d="M-100 54h200v116h-200Z" fill="url(#emerald)" stroke="url(#gilt)" stroke-width="4"/>
     <g font-size="21" fill="#ffebba"><text class="code" y="151">b  i  a https:</text></g>
     <path fill="#211822" stroke="url(#gold)" stroke-width="4" d="M-103 115l14-60H90l14 60Z"/>
-    <g data-waste="" transform="translate(0 86)">
+    <g data-waste="" transform="translate(0 85)">
         <g transform="translate(-39 0) scale(.49) rotate(-14)">${picture()}</g>
         <g transform="translate(36 2) scale(.57) rotate(12)">${hand()}</g>
       </g>
@@ -60,7 +60,12 @@ export function clock() {
     <circle cx="48" cy="-5" r="39" fill="url(#wood)" stroke="url(#gold)" stroke-width="5"/>
     ${fan(48, 10, 1.1)}
     <g transform="translate(48 -5) scale(.82)"><g data-nonce="">${coin()}</g></g>
-    <path d="M-107 43H104V57H-107Z" fill="url(#gilt)"/>`;
+    <path d="M-107 43H104V57H-107Z" fill="url(#gilt)"/>
+    <g data-engraving="">
+      <rect x="-100" y="39" width="197" height="29" rx="6" stroke="#744218" stroke-width="2" fill="url(#gilt)"/>
+      ${screw(-89,53,5)}${screw(86,53,5)}
+      <text y="60" font-size="17" fill="#301914">New per response</text>
+    </g>`;
 }
 
 export function bell() {
@@ -92,6 +97,8 @@ export function coin() {
   return `<circle r="56" fill="url(#edge)" stroke="#5e2c17" stroke-width="3"/>
     <circle r="50" stroke="#65320d" stroke-width="3" stroke-dasharray="2 3" fill="url(#gold)"/>
     <circle r="45" fill="url(#brush)" stroke="#fff0b9" stroke-width="2"/>
-    <text y="-3" font-size="19" fill="var(--etch)">Nonce</text>
-    <text y="20" font-size="21" fill="var(--etch)">7429</text>`;
+    <g fill="#301914" font-size="19">
+      <text y="-4" class="code">nonce-</text>
+      <text data-nonce-value="" y="19" class="code">9fQ2…</text>
+    </g>`;
 }

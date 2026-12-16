@@ -4,6 +4,8 @@ import { at, clockwork, rig, set, spring } from './scene';
 export function wristMotion(svg: SVGSVGElement) {
   const { get, move, fade, path, small } = rig(svg);
   const steal = path('steal'),
+    renew = path('renew'),
+    issue = path('issue'),
     store = path('store'),
     steer = path('steer');
   const flight = path('flight'),
@@ -14,17 +16,40 @@ export function wristMotion(svg: SVGSVGElement) {
   return (t: number) => {
     const u = (a: number, b: number) => part(t, a, b);
     const e = (a: number, b: number) => easeInOut(u(a, b));
-    const grab = e(0.015, 0.24);
-    const pair = t < 1 ? steal(grab) : store(e(1.02, 1.22));
+    // Stolen copies have different destinations. Only access cards reach the API.
+    const grab = e(0.015, 0.23);
+    const access = steal(grab);
+    const exchange = e(0.19, 0.43);
+    const refresh = renew(exchange);
+    const issued = e(0.56, 0.8);
+    const replacement = issue(issued);
+    const door = spring(u(0.2, 0.32)) - e(0.48, 0.59) + spring(u(0.77, 0.89)) - e(1, 1.12);
+    fade('exchange', 1 - u(1, 1.065));
+    move('borrowed', at(access.x, access.y) + ` rotate(${-12 * grab}) scale(${k})`);
+    fade('borrowed', u(0.015, 0.05) * (1 - u(0.46, 0.54)));
+    move(
+      'renewal',
+      at(refresh.x, refresh.y) +
+        ` rotate(${(small ? -8 : 18) * Math.sin(exchange * Math.PI)}) scale(${k * (1 + 0.4 * part(exchange, 0.5, 1))})`,
+    );
+    fade('renewal', u(0.19, 0.22));
+    move('roller', `rotate(${u(0.4, 0.65) * 360})`);
+    move(
+      'replacement',
+      at(replacement.x, replacement.y) + ` rotate(${-9 * issued}) scale(${k * (1 + 0.4 * (1 - issued))})`,
+    );
+    fade('replacement', u(0.52, 0.59));
+    fade('freshTag', u(0.78, 0.86));
+    move('apiDoor', `skewY(${-12 * door}) scale(${1 - 0.8 * door} 1)`);
+    fade('apiLight', u(0.19, 0.23) - u(0.48, 0.52) + u(0.77, 0.81));
+    fade('base', u(1, 1.07));
+    const pair = store(e(1.02, 1.22));
     const swivel = e(1.23, 1.49);
     fade('board', 1 - u(1, 1.08));
     fade('vault', u(1, 1.05));
     move('safe', `skewY(${-14 * (1 - swivel)}) scale(${0.18 + 0.82 * swivel} 1)`);
-    move(
-      'pair',
-      at(pair.x, pair.y) + ` rotate(${grab * 82 * (1 - e(1, 1.17))}) scale(${small ? 0.63 : 1.03})`,
-    );
-    fade('pair', 1 - u(1.23, 1.36));
+    move('pair', at(pair.x, pair.y) + ` scale(${small ? 0.63 : 1.03})`);
+    fade('pair', u(1, 1.02) * (1 - u(1.23, 1.36)));
     fade('away', u(0.01, 0.15) * (1 - u(1, 1.08)));
     fade('street', 1 - u(3, 3.06));
     fade('shop', u(3, 3.06));
@@ -41,8 +66,9 @@ export function wristMotion(svg: SVGSVGElement) {
     move('elbow', `rotate(${-7 - 33 * p})`);
     move('clasp', at(-pull, pull * 0.22));
     const reach = e(1, 1.23);
-    const hx = Math.min(pair.x + (small ? 56 : 94), (small ? 318 : 610) - 230 * u(1, 1.105)),
-      hy = pair.y + 16 + 65 * grab;
+    const held = t < 1 ? access : pair;
+    const hx = Math.min(held.x + (small ? 56 : 94), (small ? 318 : 610) - 230 * u(1, 1.105)),
+      hy = held.y + 16 + 65 * grab;
     const grip = e(2, 2.08);
     const hx2 = arm.x - k * (157 + pull + (small ? 2 : 57) * grip),
       hy2 = arm.y + pull * 0.2 - 79 * grip;
@@ -67,10 +93,12 @@ export function wristMotion(svg: SVGSVGElement) {
     set(get('seam'), 'd', ribbon);
     fade('posting', u(3.025, 3.065));
     move('form', at(post.x, post.y) + ` rotate(${-12 * (1 - e(3, 3.24))})`);
-    fade('lax', u(3.26, 3.34));
+    fade('cookieTag', u(3.26, 3.34));
     fade('denied', u(3.285, 3.33));
 
-    fade('fake', u(4, 4.04));
+    const reveal = u(4, 4.04);
+    fade('lobby', Number(reveal < 1));
+    fade('fake', reveal);
     const sent = e(4.17, 4.39);
     fade('typed', u(4.05, 4.135));
     move('typed', `translate(${-42 * (1 - e(4.05, 4.15))} 0) scale(${0.25 + 0.75 * e(4.05, 4.15)} 1)`);

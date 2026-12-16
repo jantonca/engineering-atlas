@@ -74,7 +74,9 @@ export function dockMotion(svg: SVGSVGElement) {
     move('date', `rotate(${15 * (1 - spring(u(3.13, 3.52)))} -69 -93)`);
     fade('straps', u(3.1, 3.19));
     move('straps', `translate(0 -68) scale(1 ${spring(u(3.1, 3.33))}) translate(0 68)`);
-    fade('zoom', u(4, 4.06));
+    const reveal = u(4, 4.06);
+    fade('dock', Number(reveal < 1));
+    fade('zoom', reveal);
     move('seal', at(0, -75 * (1 - spring(u(4, 4.23)))));
     move('slat', at(0, -27 * spring(u(4.15, 4.45))));
     move('hiddenHand', at(-43 * (1 - e(4.17, 4.49)), 6));

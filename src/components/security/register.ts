@@ -13,6 +13,7 @@ function checkpoints(small: boolean) {
 export function checkpoint(small: boolean) {
   const [w, h] = small ? [370, 596] : [1020, 550];
   const doors = checkpoints(small);
+  const last = doors[doors.length - 1];
   return `<rect width="${w}" height="${h}" fill="url(#panel)"/>
     <rect width="${w}" height="${h}" fill="url(#depth)"/>
     <path d="M0 ${h - 75}h${w}v75H0Z" fill="url(#chips)"/>
@@ -54,5 +55,5 @@ export function checkpoint(small: boolean) {
         return `<path data-test${i}="" d="M${from}${curve} ${tx} ${ty}" fill="none"/>`;
       })
       .join('')}
-    <g data-testband=""><g transform="scale(${small ? 0.62 : 1})">${band()}</g></g>`;
+    <g data-testband="" transform="translate(${last.tx} ${last.ty})"><g transform="scale(${small ? 0.62 : 1})">${band()}</g></g>`;
 }

@@ -54,12 +54,18 @@ export function note(w: number, h: number, label = '') {
   </g>`;
 }
 
-export function card() {
+export function card(refresh = false) {
   return `<g transform="translate(-30 -21)">
     <rect x="2" y="4" width="60" height="42" rx="5" fill="#08363c"/>
-    <rect width="60" height="42" rx="5" fill="#095057" stroke="var(--secret)" stroke-width="2"/>
+    <rect width="60" height="42" rx="5" fill="${refresh ? '#852e23' : '#095057'}" stroke="${refresh ? '#ffd588' : 'var(--secret)'}" stroke-width="2"/>
+    ${
+      refresh
+        ? `<path fill="#ffce73" d="M2 9h56v6H2Z"/><path d="M38 28a9 9 0 1 0-3 7M31 27l8 2 2-8" fill="none" stroke="#ffedb5" stroke-width="3"/>`
+        : `
     <path fill="var(--secret)" d="M2 9h56v6H2zM24 27h25v3h-4v4h-4v-4H24z"/>
     <circle cx="19" cy="28" r="5" fill="none" stroke="var(--secret)" stroke-width="3"/>
+    `
+    }
     <circle cx="30" cy="4" r="2.5" fill="var(--etch)"/>
   </g>`;
 }
@@ -72,7 +78,7 @@ export function hooks(moving = false, both = false) {
       .map(
         (x, i) => `<g transform="translate(${x} 4)">
       <ellipse rx="56" ry="45" fill="url(#pulse)" opacity=".44"/>
-      ${moving && (!i || both) ? '' : card()}
+      ${moving && (!i || both) ? '' : card(i === 1)}
       <path d="M0-32v15" stroke="url(#gold)" stroke-width="6"/>${screw(0, -18)}
     </g>`,
       )
@@ -98,7 +104,7 @@ export function hand() {
     ${[47, 38, 32, 26]
       .map(
         (w, i) => `<g transform="translate(11 ${i * 11 - 19})">
-      <g data-finger="">
+      <g data-finger="" transform="rotate(${i * 4})">
         <rect x="-4" y="-5" width="${w}" height="10" rx="5" fill="url(#bone)"/>
         <path d="M${w * 0.5}-5v10" stroke="#935328" stroke-width="3"/>
         ${screw(0, 0, 4)}

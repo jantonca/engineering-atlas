@@ -1,6 +1,7 @@
 import { drawing, repeat } from './materials';
 import { card, fan, glass, hand, hooks, screw, shadow } from './objects';
 import { signal } from './hardware';
+import { issuer, intake, outlet, slotY } from './issuer';
 import { impostor } from './impostor';
 
 function arm(small: boolean) {
@@ -65,19 +66,27 @@ function windowView() {
     )}
     <path d="M-105-101V101H105" stroke="#391827" stroke-width="8" fill="none"/>
     <path d="M-104 61H105v47H-104Z" fill="var(--outer)"/>
-    <path d="M18 90V-53H88V90Z" fill="url(#panel)" stroke="url(#gold)" stroke-width="5"/>
+    <path d="M12 96V-57H95V96Z" fill="url(#window)" stroke="url(#gold)" stroke-width="5"/>
+    <path d="M14 94L58 15L92 78V94Z" fill="#9c213d"/>
+    <g transform="translate(13 -56)"><g data-api-door="">
+      <rect width="80" height="150" fill="url(#panel)" stroke="url(#edge)" stroke-width="4"/>
+      <rect x="8" y="8" width="64" height="132" fill="url(#wood)" stroke="#ffd384" stroke-width="2"/>
+      ${fan(40, 60, 1)}${screw(62, 85, 7)}
+    </g></g>
+    <rect x="13" y="-94" width="82" height="34" rx="7" fill="url(#emerald)" stroke="url(#edge)" stroke-width="3"/>
+    <text x="54" y="-69" font-size="24" fill="white">API</text>
     <g data-away="">
       <path d="M-80 107L-79 30Q-85-2-51-4L-35-4L-23 44L-22 105Z" fill="#143050" stroke="#131427" stroke-width="4"/>
       <path d="M-61 0V-21L-72-33Q-74-59-41-56L-33-37L-26-28L-33-24L-34-11H-45V2Z" fill="#f9b477"/>
       <path d="M-66-17Q-107-67-44-65L-23-48H-55V-38Q-67-44-62-30Z" fill="#211630"/>
       <path d="M-67-55Q-64-82-32-72L-16-59Z" fill="#a73138"/>
       <path d="M-87-52l74-9M-69 0L-40 5" stroke="#ec7f40" stroke-width="9"/>
-      <rect x="36" y="-33" width="41" height="103" rx="8" fill="#172034" stroke="url(#gold)" stroke-width="5"/>
+      <rect x="63" y="0" width="43" height="75" rx="9" fill="#172034" stroke="url(#gold)" stroke-width="5"/>
+      <path d="M72 59h25" stroke="url(#gilt)" stroke-width="6"/>
       <path d="M-59 22L-29 55L2 28" fill="none" stroke="#080f20" stroke-width="26" stroke-linecap="round"/>
       <path d="M-59 22L-29 55L2 28" fill="none" stroke="#38618a" stroke-width="19" stroke-linecap="round"/>
       <path d="M-3 28L12 16" stroke="#ffc08a" stroke-width="15" stroke-linecap="round"/>
-      <g transform="translate(56 -9) scale(.73)">${signal(true)}</g>
-      <g transform="translate(56 41) scale(.73)">${signal(true)}</g>
+      <g data-api-light="" transform="translate(84 25) scale(.78)">${signal(true)}</g>
     </g>
     <path d="M-120 109h240l9 13h-258Z" fill="url(#gilt)"/>`;
 }
@@ -101,14 +110,30 @@ function reader() {
     </g>`;
 }
 
+function timerTag(refresh: boolean, small: boolean) {
+  // On the phone, leave the right edge clear for the trip down to the issuer.
+  const [x, y] = small ? [refresh ? 5 : -96, 111] : [refresh ? 52 : -52, 95];
+  return `<path d="M${refresh ? 38 : -38} 25L${x} ${y - 20}" stroke="#fff1c2" stroke-width="3"/>
+    <g transform="translate(${x} ${y}) rotate(${refresh ? 5 : -6})">
+      <path d="M-47-21L-25-35H25L47-21V32H-47Z" fill="url(#bone)" stroke="var(--bronze)" stroke-width="2"/>
+      ${screw(0, -25, 4)}
+      <text font-size="16" fill="var(--personal)" y="0">${refresh ? 'Refresh' : 'Access'}</text>
+      <text font-size="20" fill="var(--personal)" y="22">${refresh ? '30 days' : '60 min'}</text>
+    </g>`;
+}
+
 export function wrist(small: boolean) {
   const [w, h, k] = small ? [370, 596, 0.73] : [1020, 550, 1.25];
   const windowX = small ? 92 : 163,
     y = small ? 107 : 173;
-  const hooksX = small ? 256 : 524,
+  const hooksX = small ? 256 : 473,
     hooksY = small ? 125 : 151;
   const safeX = small ? 255 : 844,
     safeY = small ? 114 : 152;
+  const hookScale = small ? 0.94 : 1.23;
+  const [machineX, machineY, machineScale] = small ? [172, 402, 1.08] : [800, 298, 1.17];
+  const api = `${windowX + 25 * k} ${y + 14 * k}`;
+  const mouthY = machineY + slotY * machineScale;
   const rx = small ? 235 : 757,
     ry = small ? 478 : 418;
   const x = small ? 182 : 443,
@@ -119,27 +144,18 @@ export function wrist(small: boolean) {
     small ? 'wp' : 'wl',
     `
     <linearGradient id="skin" x2="0" y2="1"><stop stop-color="#ffd29b"/><stop offset=".53" stop-color="#db895d"/><stop offset="1" stop-color="#883b2b"/></linearGradient>
+    <g data-lobby="" opacity="0">
     <rect width="${w}" height="${h}" fill="url(#panel)"/>
     <rect width="${w}" height="${h}" fill="url(#depth)"/>
-    ${!small ? glass(324, 12, 48, 213) + glass(640, 12, 41, 213) + glass(400, 48, 210, 174) : ''}
+    ${!small ? glass(345, 12, 254, 213) + glass(650, 12, 298, 213) : ''}
     <rect y="${small ? 220 : 304}" width="${w}" height="365" fill="url(#chips)" stroke="url(#gilt)" stroke-width="12"/>
     <rect width="${w}" height="${h}" fill="var(--shade)"/>
     <g data-street="" transform="translate(${windowX} ${y}) scale(${k})">${windowView()}</g>
-    <g data-board="" transform="translate(${hooksX} ${hooksY}) scale(${small ? 0.94 : 1.37})">
+    <g data-board="" transform="translate(${hooksX} ${hooksY}) scale(${hookScale})">
       <rect x="-86" y="-96" width="172" height="48" fill="url(#emerald)" stroke="url(#edge)" stroke-width="4"/>
       <g font-size="19"><text class="code" y="-68" fill="white">localStorage</text></g>
       ${hooks()}
-      ${repeat(
-        2,
-        (i) => `<g transform="translate(${i ? 1 : -1} 25)">
-        <path d="M${i ? 38 : -38} 0L${i ? 52 : -52} 52" stroke="#fff1c2" stroke-width="3"/>
-        <g transform="translate(${i ? 51 : -51} 70) rotate(${i ? 5 : -6})">
-          <path d="M-47-21L-25-35H25L47-21V32H-47Z" fill="url(#bone)" stroke="var(--bronze)" stroke-width="2"/>
-          ${screw(0, -25, 4)}
-          <text font-size="16" fill="var(--personal)" y="0">${i ? 'Refresh' : 'Access'}</text>
-          <text font-size="20" fill="var(--personal)" y="22">${i ? '30 days' : '60 min'}</text>
-        </g></g>`,
-      )}
+      ${timerTag(false, small)}${timerTag(true, small)}
     </g>
     <g data-vault="" transform="translate(${safeX} ${safeY}) scale(${k})">
       ${safe()}
@@ -152,10 +168,25 @@ export function wrist(small: boolean) {
       <rect x="-81" y="4" width="72" height="26" rx="8" fill="url(#gold)"/><path d="M-74 17H-16" stroke="black" stroke-width="9"/>
     </g>
     <g data-base=""><g transform="translate(${rx} ${ry}) scale(${small ? 0.91 : 1.22})">${reader()}</g></g>
-    <path data-steal="" fill="none" d="M${hooksX} ${hooksY}Q${small ? '192 114' : '333 117'} ${windowX + 10 * k} ${y + 3 * k}"/>
-    <path data-store="" fill="none" d="M${windowX + 10 * k} ${y + 3 * k}Q${small ? '177 72' : '441 40'} ${safeX + 9} ${safeY}"/>
+    <g data-exchange="">
+      <g transform="translate(${machineX} ${machineY}) scale(${machineScale})">${issuer()}</g>
+      <path data-steal="" fill="none" d="M${hooksX - 38 * hookScale} ${hooksY + 4 * hookScale}Q${small ? '155 49' : '317 58'} ${api}"/>
+      <path data-renew="" fill="none" d="M${hooksX + 38 * hookScale} ${hooksY + 4 * hookScale}C${small ? '338 126 337 149 337 211V261Q337 308 264 306T120 308Q84 311' : '687 120 573 237'} ${machineX + intake * machineScale} ${mouthY}"/>
+      <path data-issue="" fill="none" d="M${machineX + outlet * machineScale} ${mouthY}C${small ? '240 255 48 350 56 231Q61 156' : '898 85 651 88 646 251S188 531'} ${api}"/>
+      <g data-borrowed="">${card()}</g>
+      <g data-renewal="">${card(true)}</g>
+      <g data-replacement="">${card()}</g>
+      <g transform="translate(${windowX + 14 * k} ${y + 77 * k}) scale(${k})">
+        <g data-fresh-tag="">
+          <path d="M0-38L-19-12" stroke="url(#gold)" stroke-width="4"/>
+          <path d="M-78-17H53L74 0L53 17H-78Z" fill="url(#bone)" stroke="#78371a" stroke-width="2"/>
+          <text x="-7" font-size="19" y="7" fill="#301626">New access</text>
+        </g>
+      </g>
+    </g>
+    <path data-store="" fill="none" d="M${hooksX} ${hooksY}Q${small ? '190 265' : '642 305'} ${safeX + 9} ${safeY}"/>
     <g data-pair="">
-      ${[-1, 1].map((d) => `<g transform="translate(${d * 36} 0)">${card()}</g>`).join('')}
+      ${[-1, 1].map((d) => `<g transform="translate(${d * 36} 0)">${card(d === 1)}</g>`).join('')}
     </g>
     <path data-steer="" fill="none" d="M${x} ${ay}Q${small ? '213 279' : '603 264'} ${endX} ${endY}"/>
     <g data-arm=""><g transform="scale(${small ? 0.74 : 0.93})">${arm(small)}</g></g>
@@ -174,11 +205,12 @@ export function wrist(small: boolean) {
         <path d="M-50-24H50V24H-50Z" fill="url(#amber)" stroke="#6c3214" stroke-width="2"/>
         <g font-size="23"><text class="code" y="8" fill="#201122">POST</text></g>
       </g></g>
-      <g data-lax="" transform="translate(${small ? 175 : 427} ${small ? 406 : 506})">
+      <g data-cookie-tag="" transform="translate(${small ? 175 : 427} ${small ? 398 : 500})">
         <path d="M-57-47L-63 0" stroke="var(--secret)" stroke-width="5"/>
-        <rect width="165" x="-82" height="38" rx="7" fill="url(#bone)" stroke="url(#gold)" stroke-width="3"/>
-        <g font-size="18"><text y="25" class="code" fill="var(--personal)">SameSite=Lax</text></g>
+        <rect width="186" x="-93" height="38" rx="7" fill="url(#bone)" stroke="url(#gold)" stroke-width="3"/>
+        <g font-size="18"><text y="25" class="code" fill="var(--personal)">SameSite=Strict</text></g>
       </g>
+    </g>
     </g>
     <g data-fake="">${impostor(small)}</g>`,
   );

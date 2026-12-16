@@ -104,7 +104,7 @@ function chute(small: boolean) {
     const X = x + ((small ? 0.26 : 0.73) - i * 1.14) * w,
       Y = small ? 451 : 620;
     return `<path data-post="" fill="none" d="M${x} ${y - 10}V${end}Q${x} ${end + 20} ${X} ${Y}"/>
-      <g data-mail="" transform="translate(${X} ${Y})">
+      <g data-mail="" transform="translate(${X} ${Y}) rotate(${Math.sin(18) * 10 + i * 4})">
       <g transform="scale(${w / 60})">
         <rect x="-29" y="-16" width="60" height="39" rx="4" fill="#8c4628"/>
         <rect x="-30" y="-19" width="60" height="38" rx="4" fill="var(--cream)" stroke="#ab7846"/>

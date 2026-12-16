@@ -91,11 +91,11 @@ export function mail(small: boolean) {
       .join('')}
     <path data-dispatch="" d="M${sx} ${sy + 66 * k}Q${small ? '260 246' : '719 244'} ${mx} ${my}" fill="none"/>
     <g data-parcel=""><g transform="translate(${sx} ${sy}) scale(${k})">${packet()}</g></g>
-    <g data-vendor=""><g transform="translate(${small ? '272 148' : '501 174'}) scale(${small ? 0.744 : 0.84})">${cabinet()}</g></g>
-    <g data-form=""><g transform="translate(${fx} ${fy}) scale(${k})">${report()}</g></g>
-    <path data-feed="" d="M${fx} ${fy+24}Q${small ? '227 229' : '530 300'} ${mx} ${my}" fill="none"/>
-    <g data-stub=""><g transform="scale(${k})">${slip()}</g></g>
-    <g data-expire="">
+    <g data-vendor="" opacity="0"><g transform="translate(${small ? '272 148' : '501 174'}) scale(${small ? 0.744 : 0.84})">${cabinet()}</g></g>
+    <g data-form="" opacity="0"><g transform="translate(${fx} ${fy}) scale(${k})">${report()}</g></g>
+    <path data-feed="" d="M${fx} ${fy + 24}Q${small ? '227 229' : '530 300'} ${mx} ${my}" fill="none"/>
+    <g data-stub="" opacity="0"><g transform="scale(${k})">${slip()}</g></g>
+    <g data-expire="" opacity="0">
       ${[small ? '270 124' : '511 171', small ? '77 423' : '380 354'].map((p, i) => `<g transform="translate(${p}) scale(${small ? 0.745 : 0.94})">${shredder(i)}</g>`).join('')}
     </g>
     <g data-stop="" transform="translate(${small ? '222 278' : '737 144'})">
@@ -103,7 +103,7 @@ export function mail(small: boolean) {
       <text x="-10" y="6" font-size="17" class="invoice-line" fill="var(--personal)">Nut allergy</text>
       <g transform="translate(56 0)">${signal(false)}</g>
     </g>
-    <g data-going="">
+    <g data-going="" opacity="0">
       <g transform="scale(${small ? 0.71 : 1.05})">
         <g data-folds="">
           <path d="M-41 0H40V26H-41Z" fill="#985337"/>

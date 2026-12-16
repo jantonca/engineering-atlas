@@ -4,14 +4,14 @@ import { wrist } from './wrist';
 ---
 <Stage scene="keys" title="Which secrets leave the hotel?"
   steps={[
-    { start: 0, title: 'Two portable keys.', result: 'deny',
-      note: 'Script can copy both tokens from localStorage. Here the access token lasts 60 minutes. The refresh token can obtain new ones for up to 30 days.' },
+    { start: 0, title: 'Two stolen cards.', result: 'deny',
+      note: 'The access token opens the API for 60 minutes. For up to 30 days, the refresh token can get a new one from the authorization server.' },
     { start: .19, title: 'Script can’t read an HttpOnly cookie.', result: 'allow',
       note: 'Both tokens stay in the server safe. The browser gets a session wristband. The hand pulls at the clasp but can’t take it away.' },
     { start: .39, title: 'The hand can steer the arm.', result: 'warning',
       note: 'Script on the open desk page can still send requests. The browser presents the cookie and the server sees the manager.' },
     { start: .57, title: 'A cross-site POST arrives alone.', result: 'allow',
-      note: 'Another site submits a form. Explicit SameSite=Lax keeps the session cookie off the request. The desk also checks Origin.' },
+      note: 'Another site submits a form. SameSite=Strict keeps the session cookie off the request. The desk also checks Origin.' },
     { start: .77, title: 'A passkey belongs to the real hotel.', result: 'allow',
       note: 'A lookalike can relay a password and a fresh six-digit code. On this unrelated domain the browser won’t offer the Kestrel’s passkey.' },
   ]}>

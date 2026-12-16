@@ -9,22 +9,25 @@ function inspectNote(value: string) {
   const doc = new DOMParser().parseFromString(`<template>${source}</template>`, 'text/html');
   const content = doc.querySelector('template')!.content;
   const removed = new Set<string>();
-  let active = false;
+  // Only the exercise's missing asset can fail here. Never load a URL or
+  // interpret the handler body. The image chip uses an ellipsis as a stand-in.
+  const failedImage = [...content.querySelectorAll('img[src="x"][onerror]')].some(
+    (image) =>
+      !image.hasAttribute('srcset') && !image.closest('picture') && !!image.getAttribute('onerror')?.trim(),
+  );
   for (const node of content.querySelectorAll('*')) {
     if (!['b', 'i', 'a'].includes(node.localName)) removed.add(node.localName);
     for (const attr of node.attributes) {
-      const handler = /^on[a-z]/i.test(attr.localName);
       const url =
         ['href', 'src', 'action', 'formaction'].includes(attr.localName) &&
         /^javascript:/i.test(attr.value.replace(/[\t\n\r]/g, '').trim());
-      if (handler || url) active = true;
       if (url) removed.add('javascript: URL');
       else if (node.localName !== 'a' || attr.name !== 'href' || !/^https:\/\//i.test(attr.value))
         removed.add(attr.name);
     }
   }
   return {
-    active,
+    failedImage,
     text: content.textContent?.trim() || '',
     bold: !!content.querySelector('b'),
     removed: [...removed].join(', '),
@@ -43,7 +46,7 @@ function fresh() {
     response: '',
     deadline: 0,
     used: false,
-    active: false,
+    failedImage: false,
     log: new Set<string>(),
   };
 }
@@ -171,25 +174,31 @@ export function playRoom(root: HTMLElement) {
     state.preview = scan.text;
     state.bold = scan.bold;
     state.sent = note.value.trim() ? 'Delivered to the desk.' : 'Add a message first.';
-    if (fixed && scan.removed) state.sent = 'Removed ' + scan.removed + '.';
-    if (scan.active) {
-      state.active = true;
+    // A new attempt replaces the last result, including any card in the
+    // pocket. The build's night log keeps the discoveries across attempts.
+    state.failedImage = scan.failedImage;
+    state.deadline = 0;
+    state.used = false;
+    state.key = '';
+    if (scan.removed) {
+      state.sent = scan.failedImage ? '' : 'Unsafe markup: would need review.';
+      if (fixed) state.sent += (state.sent ? ' ' : '') + 'Removed ' + scan.removed + '.';
+    }
+    if (scan.failedImage) {
       record('the note ran on the desk screen', 'the note stayed text');
       if (!fixed) {
         state.sent = 'The simulated desk ran the note. An access card fell into your pocket.';
         state.deadline = Date.now() + 60 * 60 * 1000;
-        state.used = false;
-        state.key = '';
       }
     }
     paint(true);
   });
   get('[data-use]').addEventListener('click', () => {
-    if (!state.active) state.key = 'Empty pocket. Try the image in a note first.';
+    if (!state.failedImage) state.key = 'Empty pocket. Try the image in a note first.';
     else if (!fixed && state.deadline <= Date.now()) state.key = '401 · Token expired.';
     else {
       state.key = fixed
-        ? 'HttpOnly cookie: nothing to copy.'
+        ? 'HttpOnly keeps the session cookie out of script. The desk uses SameSite=Strict.'
         : '200 · Guest list · 412 — You · 413 — Ada Chen';
       state.used = !fixed;
       record('a stolen token works elsewhere', 'nothing to steal');

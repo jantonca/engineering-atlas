@@ -46,7 +46,9 @@ export function hallMotion(svg: SVGSVGElement) {
     fade('packet', u(3, 3.02) * (1 - u(3.22, 3.25)));
     fade('no', u(3.205, 3.25));
     fade('refused', u(3.205, 3.25));
-    fade('audit', u(4, 4.04));
+    const reveal = u(4, 4.04);
+    fade('corridor', Number(reveal < 1));
+    fade('audit', reveal);
     const round = u(4.055, 4.78);
     const f = Math.min(3, Math.floor(round * 4));
     const pos = taps[f](easeInOut(part(round * 4 - f, 0, 0.73)));

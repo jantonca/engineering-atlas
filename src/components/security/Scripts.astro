@@ -12,8 +12,8 @@ const views = [false,true].map(small => ({ small, ...plan(small) }));
       note: 'The image fails. Its error handler runs in the desk app and reads the access token in localStorage. This is cross-site scripting (XSS).' },
     { start: .4, title: 'Sanitize before insertion.', result: 'allow',
       note: 'The press allows <b>, <i> and HTTPS links. It keeps the bold greeting and discards the image and its handler.' },
-    { start: .59, title: 'CSP stops the script. The injected markup is still there.', result: 'allow',
-      note: 'An old view skips the press. Content Security Policy lets the clock script run with its nonce, blocks the handler and reports the violation.' },
+    { start: .59, title: 'CSP blocks the handler.', result: 'allow',
+      note: 'The clock script carries this response’s nonce. The handler cannot use it. Content Security Policy reports the violation. The image stays.' },
     { start: .78, title: 'Enforce Trusted Types.', result: 'allow',
       note: 'Without a default policy, a string at innerHTML throws a TypeError. Only the desk’s sanitizer policy can issue TrustedHTML here.' },
   ]}>
@@ -26,5 +26,10 @@ const views = [false,true].map(small => ({ small, ...plan(small) }));
 <script>
   import { hotelScene } from './scene';
   import { deskMotion } from './deskMotion';
-  hotelScene(document.querySelector<HTMLElement>('[data-hotel-scene="scripts"]')!, deskMotion);
+  const desk = document.querySelector<HTMLElement>('[data-hotel-scene="scripts"]')!;
+  // One illustrative value per page load, shared across layouts and scroll positions.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  const prefix = btoa(String.fromCharCode(...bytes)).slice(0, 4);
+  for (const value of desk.querySelectorAll('[data-nonce-value]')) value.textContent = prefix + '…';
+  hotelScene(desk, deskMotion);
 </script>
