@@ -10,7 +10,7 @@ import { amber, blue, copied, contrast, graphite, paper } from './palette';
     {start:.16, title:'Headlights on.', result:'fail',
       note:`Night flips focus to amber.300 (${amber}). The Mile gets ${contrast(amber,graphite)}. The Wren’s ring is hard to track at ${contrast(copied,graphite)}.`},
     {start:.37, title:'One edit, 16 screens.', result:'pass',
-      note:`Day returns. In preview, blue.600 (${blue}) feeds focus, then switch.focus. The Mile gets ${contrast(blue,paper)}. The Wren stays at ${contrast(copied,paper)}.`},
+      note:`Day returns. In preview, blue.600 feeds focus, then switch.focus. The Mile gets ${blue} (${contrast(blue,paper)}). The Wren keeps ${copied} (${contrast(copied,paper)}).`},
     {start:.61, title:'One source, two files.', result:'pass',
       note:'The press stamps both modes of focus. The portal and cars get tokens.css. The owner app gets tokens.ts.'},
     {start:.80, title:'Link the design and the Wren.', result:'pass',

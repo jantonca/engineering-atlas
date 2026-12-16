@@ -107,6 +107,6 @@ export const signals: Record<Lamp, [string, string]> = {
   direct: ['#83d3ff', 'M-4-5V5H0A5 5 0 0 0 0-5Z'],
   shipped: ['#ffbd4f', 'M-7 6L0-7L7 6ZM0-2V1M0 2V4'],
   wrapper: ['#ffd264', 'M-6-5L-3 5 0-1 3 5 6-5'],
-  wired: ['#66f8e5', 'M-5-5v5H5V-5M0 0V6'],
+  wired: ['#90caff', 'M-5-5v5H5V-5M0 0V6'],
   waiting: ['#ffc86c', 'M0-6V1M0 3V6'],
 };

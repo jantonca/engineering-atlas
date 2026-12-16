@@ -44,8 +44,13 @@ test('publish is additive, pilot + 5 + 14 move all 20', () => {
   }
   assert.ok(n.found.includes('✓ Portal · pointer, keyboard, one save, reopened On'));
   assert.equal(act(n, 'remove'), n);
+  assert.equal(act(n, 'verify'), n);
   n = act(n, 'observe');
   assert.match(n.found.at(-1)!, /20 products reported 0 old calls for 14 days/);
+  assert.equal(act(n, 'remove'), n);
+  n = act(n, 'verify');
+  assert.match(n.found.at(-1)!, /0 onChange references · All 20 products build against 4\.0\.0/);
+  assert.equal(act(n, 'verify'), n);
   const done = act(n, 'remove');
   assert.ok(done.found.every((s) => s.startsWith('✓')));
   assert.match(done.found.at(-1)!, /4.0.0 removed onChange after 14 days at 0 calls/);
@@ -67,6 +72,8 @@ test('a pilot on the old handler must be repeated after pairing, then observed',
   assert.equal(act(n, 'remove'), n);
   n = act(n, 'observe');
   assert.equal(act(n, 'observe'), n);
+  assert.ok(!available(n, 'remove'));
+  n = act(n, 'verify');
   assert.ok(available(n, 'remove'));
   assert.equal(act(n, 'remove').actions.at(-1), 'remove');
 });
@@ -81,6 +88,7 @@ test('early removal finds every unmoved caller for all edits and subsets of batc
         assert.equal(n.found.filter((s) => s.includes('without a pilot')).length, Number(mask >= 2));
         for (let j = 0; j < paired; j++) n = act(n, 'pair');
         if (rewrite) n = act(n, 'rewrite');
+        assert.equal(act(n, 'verify'), n);
         const result = act(n, 'remove');
         const bays = outcome(result);
         const direct = rewrite ? (mask & 2 ? 2 : 0) + (mask & 4 ? 14 : 0) : 0;

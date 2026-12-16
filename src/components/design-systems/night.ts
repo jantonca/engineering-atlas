@@ -20,10 +20,11 @@ export type Action =
   | 'five'
   | 'rest'
   | 'observe'
+  | 'verify'
   | 'remove';
 export const controls: Record<Plan, Action[]> = {
   change: ['screens', 'break'],
-  add: ['publish', 'rewrite', 'pair', 'pilot', 'five', 'rest', 'observe', 'remove'],
+  add: ['publish', 'rewrite', 'pair', 'pilot', 'five', 'rest', 'observe', 'verify', 'remove'],
 };
 export const titles: Record<Action, string> = {
   screens: 'Run screenshot tests',
@@ -35,6 +36,7 @@ export const titles: Record<Action, string> = {
   five: 'Send to the next 5',
   rest: 'Send to the last 14',
   observe: `Check ${observationDays} days of calls`,
+  verify: 'Search & build',
   remove: 'Remove onChange',
 };
 export function start(plan: Plan) {
@@ -49,8 +51,10 @@ export function available(n: Night, a: Action) {
   // Pairing starts with the portal. Rewiring it cannot retroactively test the new handler.
   if (a === 'pilot') return !did('pilot') || (n.paired > 0 && !n.pilotPassed);
   if (a === 'observe') return !did(a) && n.pilotPassed && outcome(n).every((b) => b.moved);
+  // A caller that passes both props can still depend on the silent one.
+  if (a === 'verify') return did('observe') && !did(a);
   // Leave the early-removal failure playable. A clean release needs evidence.
-  if (a === 'remove') return did('observe') || outcome(n).some((b) => !b.moved);
+  if (a === 'remove') return did('verify') || outcome(n).some((b) => !b.moved);
   return !did(a);
 }
 export type Lamp = 'off' | 'pass' | 'shipped' | 'fail' | 'direct' | 'wrapper' | 'wired' | 'waiting';
@@ -111,6 +115,7 @@ export function act(n: Night, a: Action): Night {
     );
   }
   if (a === 'observe') add(`✓ All ${teams.length} products reported 0 old calls for ${observationDays} days`);
+  if (a === 'verify') add(`✓ 0 onChange references · All ${teams.length} products build against 4.0.0`);
   if (a === 'remove' || a === 'break') {
     const failed = bays.filter((t) => t.failed).length;
     const affected = teams.filter((_, i) => bays[i].open || bays[i].unsaved);
@@ -123,7 +128,7 @@ export function act(n: Night, a: Action): Night {
           : `✕ ${names} · No handler ran. Off wasn’t saved. The lock stays On.`,
       );
     }
-    if (a === 'remove' && n.actions.includes('observe'))
+    if (a === 'remove' && n.actions.includes('verify'))
       add(`✓ 4.0.0 removed onChange after ${observationDays} days at 0 calls`);
   }
   return next;

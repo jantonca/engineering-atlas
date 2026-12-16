@@ -121,9 +121,9 @@ Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/in
 
 [SemVer](https://semver.org/) requires a major for incompatible API changes. [`^3.2.0`](https://github.com/npm/node-semver#caret-ranges-123-025-004) allowed the broken minor. [SemVer FAQ on accidental breaks](https://semver.org/#what-do-i-do-if-i-accidentally-release-a-backward-incompatible-change-as-a-minor-version) · Checked 17 December 2026.
 
-Warn in development when `onChange` runs. Document removed tokens and changed defaults too. [Migrations and codemods](/technical-leadership-and-strategy/#migration) · [Release checks](/testing-and-quality/#release) · [Delivery](/delivery-and-developer-experience/#rollout)
+Warn in development when `onChange` runs. A caller passing both props can log zero calls and still [fail a TypeScript build](https://www.typescriptlang.org/docs/handbook/jsx.html#attribute-type-checking) after removal. Document removed tokens and changed defaults too. [Migrations and codemods](/technical-leadership-and-strategy/#migration) · [Release checks](/testing-and-quality/#release) · [Delivery](/delivery-and-developer-experience/#rollout)
 
-<Say>“I’d pilot in a real product, move risky callers early and wait for usage to reach zero before removing the old API in a major.”</Say>
+<Say>“I’d pilot in a real product, migrate risky callers early and check calls, source and builds before shipping a major.”</Say>
 
 <SceneHead id="adoption" n="05" topic="Adoption" title="Count what drivers can use." accent="drivers can use." />
 
@@ -297,7 +297,7 @@ I’d share the examples and keep native controls. **I’d share the view too** 
 </Drill>
 <Drill n="03" question="Can you remove the old callback?" constraint="Zero calls for 14 days across 20 teams. What evidence would change your answer?">
 
-I’d ship a major after checking that every supported build reports calls. **I’d wait** if an offline fleet had missed the measurement window.
+I’d confirm every supported build reported zero calls for 14 days. A caller can still pass both props. I’d search all 20 products for remaining `onChange` props on Switch and build each against 4.0.0. **I’d wait** for zero references, 20 passing builds and reports from any offline fleet.
 
 </Drill>
 <Drill n="04" question="Would you push adoption past 16 of 19?" constraint="Three screens also fold mirrors. What evidence would change your answer?">

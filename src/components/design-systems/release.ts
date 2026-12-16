@@ -2,6 +2,7 @@ import { drawing, repeat } from './materials';
 import { line, station } from './line';
 import { modulePart, pool } from './objects';
 import { driver } from './cars';
+import { observationDays, teams } from './night';
 
 function bench(small: boolean, upper: boolean) {
   return small ? `translate(298 ${upper ? 134 : 391})` : `translate(${upper ? 293 : 782} 387)`;
@@ -88,7 +89,7 @@ function pins(small: boolean) {
    <text y="17" font-size="13" class="code" ${i ? 'textLength="114" lengthAdjust="spacingAndGlyphs"' : ''} fill="${i ? '#a5ffdb' : '#ffd78b'}">${i ? 'onCheckedChange' : 'onChange'}</text>
   </g>`,
   )}
-  <text y="21" data-retired fill="#b1ffde" font-size="14">0 calls · 14 days</text>
+  <text y="21" data-retired fill="#b1ffde" font-size="14">0 calls · ${observationDays} days</text>
  </g>
  </g>`;
 }
@@ -161,13 +162,23 @@ function logbook(small: boolean) {
  <g data-record>
    <defs><clipPath id="drum"><rect x="-23" y="-89" width="46" height="37"/></clipPath></defs>
    <path d="M-58-86H56V-52H-58Z" fill="#091728"/>
-   <g clip-path="url(#drum)"><g data-drum>${repeat(21, (i) => `<text y="${-60 - i * 40}" font-size="26" fill="#adffdb">${i}</text>`)}</g></g>
-   <text y="-30" font-size="15">Old calls</text>
-   <text data-days y="-5" font-size="18">14 days</text>
+   <g transform="translate(-34 0)" clip-path="url(#drum)"><g data-drum>${repeat(teams.length + 1, (i) => `<text y="${-60 - i * 40}" font-size="26" fill="#adffdb">${i}</text>`)}</g></g>
+   <text x="18" y="-64" font-size="14">Old calls</text>
+   <text data-days y="-31" font-size="18">${observationDays} days</text>
+   <g data-checks>
+     <rect x="-58" y="-23" width="116" height="46" rx="5" fill="#091728" stroke="url(#edge)" stroke-width="2"/>
+     <path d="M-41-6l6 6M-40-10a5 5 0 1 1-10 0a5 5 0 1 1 10 0" stroke="#b9dfff" stroke-width="2.5" fill="none"/>
+     <text x="10" y="-4" font-size="13">0 references</text>
+     <circle cx="-43" cy="10" r="9" stroke="url(#steel)" stroke-width="2" fill="#354151"/>
+     <g data-passed transform="translate(-43 10)">
+       <circle r="8" fill="#68ffbf"/><path d="M-5 0l4 4 6-8" stroke="#102230" stroke-width="2.5" fill="none"/>
+     </g>
+     <text data-builds x="10" y="16" font-size="15" fill="#adffdb">${teams.length} builds</text>
+   </g>
    <g data-note>
-    <path d="M-61 1H45L58 13V88H-61Z" fill="var(--kraft)" stroke="#382e2a"/>
-    <path d="M46 2V14H58" fill="#ae7442"/>
-    <g fill="#342c2b" font-size="14"><text y="27">Migration</text><text y="49">3.x security</text><text y="70">6 months</text></g>
+    <path d="M-61 29H45L58 41V88H-61Z" fill="var(--kraft)" stroke="#382e2a"/>
+    <path d="M46 30V42H58" fill="#ae7442"/>
+    <g fill="#342c2b" font-size="14"><text y="46">Migration</text><text y="63">3.x security</text><text y="80">6 months</text></g>
    </g>
  </g>
  </g></g>`;

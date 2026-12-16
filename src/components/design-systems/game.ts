@@ -24,6 +24,7 @@ function meter(n: Night, bays: ReturnType<typeof outcome>, days: number) {
   const moved = bays.filter((b) => b.moved).length;
   if (failed || open || unsaved)
     return ['Build failures', String(failed), open ? '⚠ ' + open + ' shipped' : unsaved + ' unsaved'];
+  if (n.actions.includes('verify')) return ['0 references', String(teams.length), 'Builds ✓'];
   if (n.actions.includes('observe')) return ['0 old calls', String(days), 'Days'];
   if (moved === teams.length)
     return [n.pilotPassed ? 'Check calls' : 'Retest portal', String(moved), 'Migrated'];
@@ -88,7 +89,7 @@ export function startGame(root: HTMLElement) {
       const open = bays.filter((b) => b.open).length;
       const unsaved = bays.some((b) => b.unsaved);
       move(at, did('break') ? open : bays.filter((b) => b.sent).length, load);
-      bays.forEach((b, i) => light(i, b.lamp, b.open));
+      bays.forEach((b, i) => light(i, b.lamp, Number(b.open)));
       faults.forEach(({ group, cross, label }, i) => {
         show(group, bays[i].open || bays[i].unsaved);
         set(cross, 'display', bays[i].open ? 'inline' : 'none');

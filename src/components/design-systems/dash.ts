@@ -35,18 +35,7 @@ export function dashboard(small: boolean, wren: boolean) {
     trim = wren ? 'var(--nivrelle)' : 'var(--vantry)';
   const ringH = small ? 34 : 48;
   const bottom = small ? 34 : 47;
-  const source = wren
-    ? `<g transform="translate(${small ? 57 : 66} ${small ? -36 : -63}) rotate(3)">
-    <g data-new visibility="hidden" transform="translate(-111 6)">
-      <rect x="-49" y="-21" width="98" height="43" fill="${blue}" stroke="#8facdb" stroke-width="2"/>
-      <text y="5" class="code" font-size="${small ? 14 : 16}" fill="white">${blue}</text>
-    </g>
-    <g data-copy visibility="hidden">
-      <rect x="-49" y="-21" width="98" height="43" fill="${copied}" stroke="#90b6ec" stroke-width="2"/>
-      <text y="5" class="code" font-size="${small ? 14 : 16}" fill="white">${copied}</text>
-      <path d="M-60-4l13-20 12 5-16 24M38 19l17-25 8 7-14 24Z" fill="#ffdd94" opacity=".84"/>
-    </g></g>`
-    : '';
+  const chip = wren ? copied : blue;
   return `<g data-console transform="translate(${x} ${y})" data-x="${x}" data-y="${y}">
     ${pool(0, h + 9, w * 1.21, small ? 17 : 37)}
     <path d="M-${w} -${h - 10}l15-14H${w - 25}q20 0 31 19l6 ${h * 2 - 30} -16 35H-${w - 15}q-20-6-20-29Z"
@@ -58,7 +47,13 @@ export function dashboard(small: boolean, wren: boolean) {
       <rect x="-${sw / 2 + 4}" y="-${sh / 2 + 4}" width="${sw + 8}" height="${sh + 8}" rx="12" fill="#060e1b" stroke="#818ea1" stroke-width="1.8"/>
       <rect data-surface x="-${sw / 2}" y="-${sh / 2}" width="${sw}" height="${sh}" rx="9" fill="${graphite}"/>
       <text data-model x="${small ? -54 : -58}" y="${small ? -30 : -56}" font-size="${name}" fill="currentColor">${models[wren ? 2 : 0]}</text>
-      ${source}
+      <g transform="translate(${small ? 55 : 66} ${small ? -36 : -63}) rotate(${wren ? 3 : 0})">
+        <g ${wren ? 'data-copy' : 'data-new'} visibility="hidden">
+          <rect x="-49" y="${small ? -14 : -21}" width="98" height="${small ? 28 : 43}" fill="${chip}" stroke="#90b6ec" stroke-width="2"/>
+          <text y="5" class="code" font-size="${small ? 14 : 16}" fill="white">${chip}</text>
+          ${wren ? `<path transform="scale(1 ${small ? 0.7 : 1})" d="M-60-4l13-20 12 5-16 24M38 19l17-25 8 7-14 24Z" fill="#ffdd94" opacity=".84"/>` : ''}
+        </g>
+      </g>
       <path d="M-${sw / 2 - 8} -${sh / 2 - 2}h${sw - 12}l-6 7H-${sw / 2 - 7}Z" fill="#bce4ff" opacity=".18"/>
       <rect data-ring x="-${ringWidth / 2}" y="-${ringH / 2}" width="${ringWidth}" height="${ringH}" fill="none" rx="${small ? 5 : 9}" stroke="${amber}" stroke-width="${small ? 4 : 6}"/>
       ${setting(wren, small)}

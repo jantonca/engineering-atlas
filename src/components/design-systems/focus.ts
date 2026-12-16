@@ -18,8 +18,7 @@ export function focus(svg: SVGSVGElement) {
     consoles = all('console'),
     screens = all('mini'),
     fleet = get('fleet'),
-    newChip = get('new'),
-    model = all('model')[1];
+    newChip = get('new');
   const coin = get('flip'),
     colour = get('face-colour'),
     mode = get('mode'),
@@ -118,14 +117,8 @@ export function focus(svg: SVGSVGElement) {
       set(screen, 'transform', at(0, -12 * Math.sin(Math.PI * ripple)));
     });
     const compare = ease(2.23, 2.39) * (1 - ease(3, 3.095));
-    show(model, compare < 0.5);
-    show(newChip, compare >= 0.5);
-    set(
-      newChip,
-      'transform',
-      at(small ? -111 : -132, small ? 6 : 7) + ` scale(${Math.max(0.02, compare * 2 - 1)} 1)`,
-    );
-    set(model, 'transform', `scale(${Math.max(0.02, 1 - compare * 2)} 1)`);
+    show(newChip, compare > 0);
+    set(newChip, 'transform', `scale(${compare} 1)`);
     show(delivery, output > 0 && exit < 1);
     set(delivery, 'transform', at(0, exit * 550));
     set(channels, 'stroke-dashoffset', 1 - ease(3.5, 3.67));
