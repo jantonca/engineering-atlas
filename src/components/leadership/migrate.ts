@@ -26,7 +26,7 @@ export function migrate(svg: SVGSVGElement) {
     mismatch = all('bad'),
     bell = get('bell'),
     lock = get('lockout'),
-    zone = get('zone');
+    trace = all('trace');
   const old = all('local'),
     paper = all('paper'),
     levers = all('lever'),
@@ -61,7 +61,7 @@ export function migrate(svg: SVGSVGElement) {
     const order = pass * 4;
     const slotPositions = slots.map((route) => route(order % 1));
     const misses = failures.map((route, i) => {
-      const fraction = part(bad - i, 0, 1) * (1 - slide(3, 3.13));
+      const fraction = part(bad - i, 0, 1);
       return { position: route(fraction), visible: fraction > 0 };
     });
     const replayPositions = checks.map((route, i) => {
@@ -146,19 +146,20 @@ export function migrate(svg: SVGSVGElement) {
       write(totals[i], beat < 1 ? 'Lookup' : status);
     });
 
+    const flip = (i: number) => Math.cos(Math.PI * slide(2 + i * 0.04, 2.16 + i * 0.04));
     mismatch.forEach((ticket, i) => {
-      set(ticket, 'transform', misses[i].position);
-      show(ticket, misses[i].visible);
+      const face = flip(i);
+      set(ticket, 'transform', misses[i].position + ` scale(1 ${Math.max(0, face)})`);
+      show(ticket, misses[i].visible && face > 0);
+    });
+    trace.forEach((ticket, i) => {
+      const back = -flip(i);
+      show(ticket, back > 0 && beat < 3.13);
+      set(ticket, 'transform', at(0, 180 * slide(3, 3.13)) + ` scale(1 ${Math.max(0, back)})`);
     });
     set(bell, 'transform', `rotate(${Math.sin(bad * Math.PI * 4) * 29})`);
     set(lock, 'transform', `scale(${spring(p(1.45, 1.64)) * (1 - slide(3.72, 3.8))})`);
     show(lock, beat > 1.45 && beat < 3.8);
-    show(zone, beat > 2 && beat < 3.1);
-    set(
-      zone,
-      'transform',
-      at(280 * (1 - slide(2, 2.2) + slide(3, 3.1)), 0) + `rotate(${12 * (1 - spring(p(2, 2.38)))})`,
-    );
 
     const replaced = beat >= 3.135;
     set(edit, 'transform', at((small ? -550 : 690) * (1 - slide(3, 3.1) + slide(4, 4.13)), 0));

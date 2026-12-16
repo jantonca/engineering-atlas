@@ -98,12 +98,13 @@ export function growerHut(small: boolean) {
 
 export function submission(small: boolean) {
   const end = small ? [101.5, 161.7] : [134, 269];
-  return `<path data-route="post" d="M${small ? '158 409Q105 381 102 292' : '682 343C516 495 192 469 134 395'}L${end[0]} ${end[1]}" fill="none"/>
+  const paper = 'M-136-129H136V0H-136Z';
+  return `<path data-route="post" d="M${small ? '126 409Q102 381 102 292' : '682 343C516 495 192 469 134 395'}L${end[0]} ${end[1]}" fill="none"/>
    <clipPath id="entry"><path d="M0 ${end[1]}H1080V534H0Z"/></clipPath>
    <g clip-path="url(#entry)"><g data-mail visibility="hidden"><g transform="scale(${small ? 0.555 : 0.815})">
-     <path d="M-115-129H115V0H-115Z" fill="url(#stock)" stroke="#542812" stroke-width="4"/>
-     <path d="M-115-129H115V0H-115Z" fill="url(#fibres)"/>
-     <path d="M-115-129H115V-94H-115Z" fill="#144436"/>
+     <path d="${paper}" fill="url(#stock)" stroke="#542812" stroke-width="4"/>
+     <path d="${paper}" fill="url(#fibres)"/>
+     <path d="M-136-129H136V-94H-136Z" fill="#144436"/>
      <g font-size="23" fill="#331a12"><text y="-104" fill="#fffbd6">Heated van</text>
        <text y="-68">3 example orders</text><text y="-41">Compatibility test</text><text y="-12">Trade + Mira</text></g>
    </g></g></g>`;

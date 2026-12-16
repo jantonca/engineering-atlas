@@ -78,7 +78,7 @@ For a 12-day pilot, build a versioned feed and connect the web shop. If the engi
 
 <Decision />
 
-Use a [C4 context diagram](https://github.com/simonbrowndotje/c4model/blob/master/diagrams/01-system-context.md) to find everyone affected. Invite their hardest cases in a [request for comments (RFC)](https://github.com/reactjs/rfcs) while the choice is open.
+Start a [C4 context diagram](https://c4model.com/diagrams/system-context) with the people and systems that directly use or depend on the calendar. Ask teams for their hardest cases in a [request for comments (RFC)](https://github.com/reactjs/rfcs) while the choice is open.
 
 **Build or buy?** Run the same offline order through both options. Include fees, integration, support and the cost of moving away. Buy if the supplier can honour the promise at lower lifetime cost. Otherwise, consider owning just the date rule.
 
@@ -192,7 +192,7 @@ A **shadow read** computes both dates while the old one still serves the custome
     role:'Sketch a boundary together. The editor package had 2.04 million weekly downloads. Its 0.18.1 patch shipped on 21 April 2026.',
     instead:'Reviewers need line-by-line changes. Keep diagram text in Git.'},
   {name:'Technology Radar',href:'https://www.thoughtworks.com/radar',use:'Growing',maturity:'Stable',
-    role:'Thoughtworks published volume 35 in November 2026. Use its rings to explain which tools your teams have tried.',
+    role:'Thoughtworks published volume 35 in November 2026. Use each ring to show what your team recommends. Explain why in the entry.',
     instead:'A team needs approval to ship. Test the constraint locally.'},
   {name:'Strangler fig',href:'https://martinfowler.com/bliki/StranglerFigApplication.html',use:'Standard',maturity:'Stable',
     role:'Replace one route at a time. Fowler updated the pattern in 2024. AWS also documents it.',

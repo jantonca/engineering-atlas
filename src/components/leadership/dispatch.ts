@@ -63,7 +63,8 @@ export function dispatch(svg: SVGSVGElement) {
     move('alarm', `rotate(${21 * Math.sin(22 * ring) * (1 - ring)})`);
     show(get('ring'), ring > 0 && ring < 1);
     set(get('oncall'), 'opacity', step(2.39, 2.46) - step(3, 3.11));
-    move('mail', card);
+    // Turn the card edge-on just enough to fit through the brass slot.
+    move('mail', card + ` scale(${1 - 0.19 * slide(3.63, 3.69)} 1)`);
     show(get('mail'), p > 3 && p < 3.745);
     pages.forEach((sheet, i) => {
       const turn = i === 0 ? 0 : step(3.742 + 0.042 * (2 - i), 3.8 + 0.042 * (2 - i));

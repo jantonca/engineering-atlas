@@ -52,14 +52,42 @@ export function dibber(small: boolean) {
  </g>`;
 }
 
+// Turn the three tickets over to trace one of the orders through both lookups.
+const trace = [
+  ['Order time', '23:30 UTC', '00:30 store'],
+  ['Order date', '7 Apr · clear', '8 Apr · hold'],
+  ['Delivery', '8 Apr hold ✕', '9 Apr ✓'],
+];
+
+function ticketBack(i: number) {
+  const [heading, utc, store] = trace[i];
+  const shape = 'M-72-58H72V58l-12-5-12 5-12-5-12 5H-72Z';
+  const arrows = 'M-86-4H-66l-6-6m6 6-6 6M-86 32H-66l-6-6m6 6-6 6';
+  return `<g data-trace visibility="hidden" font-size="18">
+    <path d="${shape}" fill="url(#stock)" stroke="#5d2e18" stroke-width="3"/>
+    <path d="${shape}" fill="url(#fibres)"/>
+    <path d="M-71-57H71V-24H-71Z" fill="#17433e"/>
+    <text y="-34" fill="#fff3cc">${heading}</text>
+    <path d="M-64 14H64" stroke="#9a663f" stroke-dasharray="5 4" stroke-width="2"/>
+    ${i === 1 ? '<path d="M-70 17H70V46H-70Z" fill="#bde8f1"/>' : ''}
+    <text y="2" fill="#842519">${utc}</text>
+    <text y="38" fill="#104432">${store}</text>
+    ${i === 0 ? '' : `<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="${arrows}" stroke="#fff0b9" stroke-width="7"/>
+      <path d="${arrows}" stroke="#502714" stroke-width="3.5"/>
+    </g>`}
+  </g>`;
+}
+
 export function mismatches(small: boolean, game = false) {
-  const left = small ? 65 : 649,
-    y = small ? 478 : 409;
-  return `${repeat(midnight, (i) => {
-    const x = left + i * (small ? 124 : 165);
+  const centre = (i: number) => small ? 65 + i * 124 : 649 + i * 165;
+  const y = small ? 478 : 409;
+  const scale = small ? 0.805 : 1.1;
+  const tickets = repeat(midnight, (i) => {
+    const x = centre(i);
     return `<path data-route="bad${i}" d="M${small ? 181 : 913} ${small ? 442 : 282}Q${x} ${y - 54} ${x} ${y}" fill="none"/>
     <g data-bad visibility="hidden" transform="translate(${x} ${y})">
-      <g transform="scale(${small ? 0.805 : 1.1})">
+      <g transform="scale(${scale})">
        <path d="M-72-43H72V50l-10-5-10 5-11-5-11 5H-72Z" fill="url(#stock)" stroke="#5d2e18" stroke-width="3"/>
        <path d="M-69-40H69V47H-69Z" fill="url(#fibres)"/>
        <text y="-15" font-size="18" fill="#402114">00:00–00:59</text>
@@ -67,12 +95,11 @@ export function mismatches(small: boolean, game = false) {
        <text ${game ? 'data-expected' : ''} y="16" font-size="18" fill="#193b2c">9 Apr ✓</text><text y="39" font-size="18" fill="#862316">${game ? 'Hold · ' : ''}8 Apr ✕</text>
       </g>
     </g>`;
-  })}
- <g transform="translate(${small ? '182 431' : '934 286'})"><g data-zone visibility="hidden">
-   <path d="M-100-15H84L104 0L84 15H-100Z" fill="#842519" stroke="#f9c797" stroke-width="2"/>
-   <circle cx="84" r="4" fill="#ffe399"/>
-   <text class="code" x="-5" y="6" font-size="16" fill="#fff0c6">UTC vs local time</text>
- </g></g>`;
+  });
+  if (game) return tickets;
+  return tickets + repeat(trace.length, (i) =>
+    `<g transform="translate(${centre(i)} ${y}) scale(${scale})">${ticketBack(i)}</g>`,
+  );
 }
 
 export function drawer(small: boolean) {
