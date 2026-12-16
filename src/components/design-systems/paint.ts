@@ -27,8 +27,7 @@ export function paintDoor(svg: SVGSVGElement) {
     layers = all('layer'),
     token = get('token');
   const product = get('product'),
-    track = get('track'),
-    disabled = get('disabled'),
+    monitor = get('monitor'),
     size = get('size'),
     measure = get('measure'),
     pixels = get('pixels'),
@@ -78,9 +77,8 @@ export function paintDoor(svg: SVGSVGElement) {
     coats.forEach((coat, i) =>
       set(coat, 'transform', at(-358 * (1 - ease(3 + i * 0.048, 3.18 + i * 0.048)), 0)),
     );
-    // The off thumb stays put when the broad override leaks onto the disabled track.
-    set(track, 'fill', b < 1.22 ? paint[0] : paint[current]);
-    set(disabled, 'fill', b >= 1.24 && b < 2.29 ? paint[1] : '#727984');
+    set(monitor, 'data-brand', brands[current]);
+    set(monitor, 'data-rule', b < 1.2 ? 'normal' : b < 2.29 ? 'important' : 'token');
     write(product, car ? 'Car screen' : 'Owner portal');
     write(label, brands[current]);
     show(size, car);

@@ -46,8 +46,8 @@ function bay(small: boolean, i: number, game: boolean) {
    ${
      game && t.wrapper
        ? `<g data-fault visibility="hidden" transform="translate(${small ? '28 1' : '0 -25'})">
-   <circle cy="2" r="7" fill="#390b1b"/>
-   <path d="M-4-2L4 6M-4 6L4-2" stroke="#ff645b" stroke-width="3.5"/>
+   <g data-cross><circle cy="2" r="7" fill="#390b1b"/>
+   <path d="M-4-2L4 6M-4 6L4-2" stroke="#ff645b" stroke-width="3.5"/></g>
    <text x="${small ? -66 : 0}" y="${small ? 4 : -24}" font-size="${small ? 14 : 16}" fill="#ff9484" stroke="#260e1a" stroke-width="5" paint-order="stroke">Off</text>
    </g>`
        : ''

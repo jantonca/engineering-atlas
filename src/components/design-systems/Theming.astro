@@ -4,9 +4,9 @@ import { booth } from './booth';
 ---
 <Stage scene="theming" title="A door’s paint layers show which switch styles win" draw={booth}
   steps={[
-    {start:0,title:'Blue shows through.',result:'fail',note:'Plum runs off. Specificity decides. Oriel has 2 classes. The checked rule scores 3 with 2 classes and an attribute. Blue wins.'},
-    {start:.17,title:'Plum leaks.',result:'fail',note:'Oriel adds !important. Even the disabled track looks on, though its thumb is still on the left.'},
-    {start:.36,title:'Scrape off the override.',result:'pass',note:'Oriel sets --ds-switch-on instead. Only the checked rule reads it. Disabled stays grey.'},
+    {start:0,title:'Blue shows through.',result:'fail',note:'Oriel’s brand attribute and track class score 2. The checked rule wins with 3 (2 classes and an attribute). On stays blue.'},
+    {start:.17,title:'Plum leaks.',result:'fail',note:'Oriel adds !important. All 3 tracks turn plum. Off and Disabled look on, though both thumbs stay left.'},
+    {start:.36,title:'Scrape off the override.',result:'pass',note:'Oriel sets --ds-switch-on instead. Only the checked rule reads it. Off and Disabled turn grey again.'},
     {start:.55,title:'A thin coat wins.',result:'pass',note:'The car uses reset, ds, brand, app in that order. For normal rules, app beats a more specific ds rule and grows the target to 48 px.'},
     {start:.77,title:'One portal, three brands.',result:'pass',note:'Changing data-brand cycles through Vantry, Oriel and Nivrelle. The same switch keeps its focus ring and disabled state.'},
   ]}/>
@@ -15,3 +15,22 @@ import { booth } from './booth';
   import { paintDoor } from './paint';
   worksScene(document.querySelector<HTMLElement>('[data-works-scene="theming"]')!, paintDoor);
 </script>
+
+<style is:global>
+  /* Let the browser resolve the contest. :where() keeps scene state out of the count. */
+  :where(.works [data-monitor]) .ds-switch[data-state="checked"] .ds-switch__track {
+    fill: var(--ds-switch-on, var(--base-on));
+  }
+  :where(.works [data-monitor]) .ds-switch[data-state="unchecked"] .ds-switch__track,
+  :where(.works [data-monitor]) .ds-switch[data-disabled] .ds-switch__track {
+    fill: #727984;
+  }
+  :where(.works [data-rule="normal"])[data-brand="oriel"] .ds-switch__track {
+    fill: #922964;
+  }
+  :where(.works [data-rule="important"])[data-brand="oriel"] .ds-switch__track {
+    fill: #922964 !important;
+  }
+  :where(.works [data-rule="token"])[data-brand="oriel"] { --ds-switch-on: #922964; }
+  :where(.works [data-rule="token"])[data-brand="nivrelle"] { --ds-switch-on: #12604d; }
+</style>

@@ -1,6 +1,6 @@
 import { drawing, repeat, gradient, slant, down } from './materials';
 import { workshop, pool } from './objects';
-import { amber } from './palette';
+import { amber, blue } from './palette';
 import { finishes } from './cars';
 
 function panel() {
@@ -101,7 +101,7 @@ function panel() {
 
 function monitor(small: boolean) {
   const h = small ? 169 : 323;
-  return `<g transform="translate(${small ? '190 328' : '856 62'}) scale(${small ? 1 : 1.14})">
+  return `<g data-monitor data-brand="nivrelle" data-rule="token" style="--base-on:${blue}" transform="translate(${small ? '190 328' : '856 62'}) scale(${small ? 1 : 1.14})">
  ${pool(0, h + 22, 175, 16)}
  <path d="M-35 ${h}v19H-88l-12 8H100L87 ${h + 19}H35V${h}" fill="url(#steel)" stroke="#121825" stroke-width="3"/>
  <rect x="-175" width="350" height="${h}" rx="14" fill="url(#rubber)" stroke="url(#edge)" stroke-width="6"/>
@@ -112,9 +112,12 @@ function monitor(small: boolean) {
  <path d="M-142 49H142" stroke="url(#edge)"/>
  ${['On', 'Off', 'Disabled']
    .map(
-     (name, i) => `<g transform="translate(${small ? (i - 1) * 99 : 51} ${small ? 97 : 103 + i * 74})">
+     (
+       name,
+       i,
+     ) => `<g class="ds-switch" data-state="${i ? 'unchecked' : 'checked'}" ${i === 2 ? 'data-disabled' : ''} transform="translate(${small ? (i - 1) * 99 : 51} ${small ? 97 : 103 + i * 74})">
    ${i === 0 ? `<rect data-target x="-42" y="-20" width="84" height="40" fill="none" rx="9" stroke="${amber}" stroke-width="3"/>` : ''}
-   <rect ${i === 0 ? 'data-track' : i === 2 ? 'data-disabled' : ''} x="-32" y="-15" width="64" height="30" rx="15" fill="${i ? '#727984' : '#12604d'}"/>
+   <rect class="ds-switch__track" x="-32" y="-15" width="64" height="30" rx="15" fill="${i ? '#727984' : '#12604d'}"/>
    <circle cx="${i ? -16 : 16}" r="11" fill="#fff"/>
    ${i === 2 ? '<path d="M6-2v-3a5 5 0 0 1 10 0v3M4-2H18V8H4Z" stroke="white" stroke-width="2" fill="none"/>' : ''}
    <text x="${small ? 0 : -139}" y="${small ? 46 : 7}" font-size="${small ? 14 : 20}" fill="#fff">${name}</text>

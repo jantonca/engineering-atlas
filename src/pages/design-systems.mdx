@@ -53,8 +53,8 @@ Vantry Motor Group, its brands, models, people and figures are fictional.
   question="Two rings match by day. The Mile’s focus token has an amber Night value. The Wren copied the blue hex. Headlights switch both screens to Night. What changes?"
   options={[
     { label: 'Both turn amber.', why: 'The Wren has no link to the Night value. Equal colours can come from different sources.' },
-    { label: 'Both stay blue until a rebuild.', why: 'The Mile already has both values. It can switch modes at runtime.' },
     { label: 'Only the Mile turns amber.', right: true, why: 'The Wren keeps the same blue. It is harder to see on a dark screen.' },
+    { label: 'Both stay blue until a rebuild.', why: 'The Mile already has both values. It can switch modes at runtime.' },
   ]} />
 
 <Tokens />
@@ -74,12 +74,14 @@ One theme may need only CSS. Generate files when platforms must agree. Each team
 <Predict id="theming"
   question="Oriel wants plum when the switch is on. Its rule loses. How can it keep the library’s disabled styling and future fixes?"
   options={[
-    { label: 'Force the track with !important.', why: 'That also beats the normal disabled rule.' },
-    { label: 'Copy the switch.', why: 'Oriel would have to port each fix.' },
     { label: 'Set the on token under Oriel’s root.', right: true, why: 'The library still decides when to use it.' },
+    { label: 'Force the track with !important.', why: 'That paints Off and Disabled plum too.' },
+    { label: 'Copy the switch.', why: 'Oriel would have to port each fix.' },
   ]} />
 
 <Theming />
+
+`[data-brand="oriel"] .ds-switch__track` matches every track under Oriel’s root. The library targets On with `.ds-switch[data-state="checked"] .ds-switch__track`.
 
 Within the same origin, normal unlayered rules beat layered ones. Put third-party CSS in a layer too. For important declarations the [order reverses](https://www.w3.org/TR/css-cascade-5/#layering). [Guide 03 covers the cascade.](/web-platform-foundations/#tools)
 
@@ -111,8 +113,8 @@ Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/in
  question="Twenty teams need a boolean instead of { checked }. Screenshots match. How can everyone migrate safely?"
  options={[
   {label:'Publish 4.0.0 and trust types.',why:'Four wrappers bypass the type check.'},
-  {label:'Keep the object forever.',why:'That protects existing callers but leaves new ones unpacking it.'},
   {label:'Add a callback, pilot it, then migrate in batches.',right:true,why:'Each product can switch while both APIs work.'},
+  {label:'Keep the object forever.',why:'That protects existing callers but leaves new ones unpacking it.'},
  ]}/>
 
 <Release />
@@ -128,9 +130,9 @@ Warn in development when `onChange` runs. Document removed tokens and changed de
 <Predict id="adoption"
  question="All 20 teams import Switch. How would you measure adoption for the lock setting?"
  options={[
+   {label:'Check the control on each eligible product.',right:true,why:'Only products offering the setting belong in the denominator.'},
    {label:'Count 20 imports.',why:'An import says nothing about the setting.'},
    {label:'Count products rendering Switch.',why:'It might control prices or report two changes.'},
-   {label:'Check the control on each eligible product.',right:true,why:'Only products offering the setting belong in the denominator.'},
  ]}/>
 
 <Adoption />
@@ -153,7 +155,13 @@ Pair with one team before asking another to integrate. Track repeat use. More im
 
 ### Key terms
 
-A **token** names a design decision. An **alias** points to another token. A **controlled switch** displays the value its caller supplies. A **wrapper** adapts the shared API to a product.
+A **token** names a design decision. A **semantic token** names its job, such as focus. An **alias** points to another token. A **mode** selects a set of values, such as Night.
+
+The **Design Tokens Community Group (DTCG)** publishes a format for exchanging tokens. A **cascade layer** groups CSS rules so you can set their priority.
+
+A **controlled switch** displays the value its caller supplies. A **wrapper** adapts the shared API to a product.
+
+**Semantic versioning (SemVer)** uses major versions for breaking changes, minor versions for compatible features and patches for compatible fixes. A **codemod** automates a repeated code change.
 
 ### How would you bring a reluctant team on board?
 
@@ -169,7 +177,7 @@ I’d ask them to show me their hardest screen and offer to do the first integra
 
 <RefSection id="tools" kicker="Current tools" title="What do you need to share?">
 
-**Use** is my judgement from platform coverage, integrations and [npm downloads](https://github.com/npm/registry/blob/main/docs/download-counts.md) for 8–14 December 2026. Downloads include automation. Team adoption is unknown. **Maturity** is my assessment of each named feature from its release or support record. Checked 16 December 2026.
+**Use** is my judgement from platform coverage, integrations and [npm downloads](https://github.com/npm/registry/blob/main/docs/download-counts.md) for the week of 8–14 December 2026. Downloads include automation. Team adoption is unknown. **Maturity** is my assessment of each named feature from its release or support record. Checked 16 December 2026.
 
 <details class="works-tools">
 <summary>Design files and component code</summary>
@@ -182,7 +190,7 @@ I’d ask them to show me their hardest screen and offer to do the first integra
   role:'Inspect aliases down to the raw value. Full and Dev seats include inspection on paid plans.',
   instead:'You need the actual import and props. Map the component.'},
  {name:'Code Connect',href:'https://developers.figma.com/docs/code-connect/',use:'Growing',maturity:'Stable',
-  role:'Use a Full or Dev seat on Professional or above. Professional allows one active library and framework. Map props with the CLI. The CLI had 2.49M downloads.',
+  role:'Use a Full or Dev seat on Professional or above. Professional allows one active library and framework. Map props with the CLI. The CLI had 2.49M weekly downloads.',
   instead:'The API is unsettled. Link to a maintained example first.'},
  {name:'Figma MCP server',href:'https://developers.figma.com/docs/figma-mcp-server/',use:'Growing',maturity:'Stable',
   role:'Read designs from a coding assistant. Remote access includes limited Starter calls. Desktop access includes Professional Full and Dev seats.',
@@ -199,14 +207,14 @@ I’d ask them to show me their hardest screen and offer to do the first integra
  {name:'DTCG 2025.10',href:'https://www.designtokens.org/tr/2025.10/format/',use:'Growing',maturity:'Stable',
   role:'Exchange typed JSON and aliases. The first stable community report shipped on 28 October 2025. Tool support varies.',
   instead:'An importer loses a type. Test a round trip first.'},
- {name:'Style Dictionary 5.8.0',href:'https://github.com/style-dictionary/style-dictionary/releases/tag/v5.8.0',use:'Standard',maturity:'Stable',
-  role:'Generate CSS and platform files. The package had 3.58M downloads. Support for DTCG 2025.10 is partial.',
+ {name:'Style Dictionary 5.8.1',href:'https://github.com/style-dictionary/style-dictionary/releases/tag/v5.8.1',use:'Standard',maturity:'Stable',
+  role:'Generate CSS and platform files. The package had 3.58M weekly downloads. Support for DTCG 2025.10 is partial. Checked 17 December 2026.',
   instead:'One platform can read your source directly.'},
  {name:'Tokens Studio',href:'https://docs.tokens.studio/token-storage/remote/',use:'Growing',maturity:'Stable',
   role:'Author tokens on the platform or in Figma. The plugin supports GitHub and GitLab push and pull.',
   instead:'The design file is the only consumer. Keep variables there.'},
  {name:'Tailwind CSS 4.3.5',href:'https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5',use:'Standard',maturity:'Stable',
-  role:'Expose tokens through @theme to generate utilities. Tailwind had over 201M downloads.',
+  role:'Expose tokens through @theme to generate utilities. Tailwind had over 201M weekly downloads.',
   instead:'You need a runtime value without a utility. Use a custom property.'},
  {name:'Cascade layers',href:'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer',use:'Standard',maturity:'Stable',
   role:'Order normal overrides across packages. Cross-browser support since March 2022.',
@@ -224,22 +232,22 @@ I’d ask them to show me their hardest screen and offer to do the first integra
 
 <Tools items={[
  {name:'Radix Switch',href:'https://www.radix-ui.com/primitives/docs/components/switch',use:'Standard',maturity:'Stable',
-  role:'Style an unstyled button with the switch role. The switch package had 69.89M downloads.',
+  role:'Style an unstyled button with the switch role. The switch package had 69.89M weekly downloads.',
   instead:'You want a checkbox input under the styling.'},
  {name:'React Aria Switch',href:'https://react-aria.adobe.com/Switch',use:'Standard',maturity:'Stable',
-  role:'A checkbox input carries the switch role. React Aria Components had 8.99M downloads.',
+  role:'A checkbox input carries the switch role. React Aria Components had 8.99M weekly downloads.',
   instead:'Native checkbox semantics already fit the task.'},
  {name:'Base UI 1.9.0',href:'https://base-ui.com/react/components/switch',use:'Growing',maturity:'Stable',
-  role:'The root defaults to a span with the switch role. The React package had 35.48M downloads.',
+  role:'The root defaults to a span with the switch role. The React package had 35.48M weekly downloads.',
   instead:'Your existing primitive already passes the contract.'},
  {name:'shadcn/ui',href:'https://ui.shadcn.com/docs/components/radix/switch',use:'Standard',maturity:'Stable',
-  role:'Edit the installed source. The Radix and Base UI variants inherit switch semantics. The CLI had 19.08M downloads.',
+  role:'Edit the installed source. The Radix and Base UI variants inherit switch semantics. The CLI had 19.08M weekly downloads.',
   instead:'You need one centrally maintained implementation.'},
  {name:'Storybook 11.0.6',href:'https://github.com/storybookjs/storybook/releases/tag/v11.0.6',use:'Standard',maturity:'Stable',
-  role:'Exercise states in isolation. Storybook 11 recommends CSF 4 for stories. The package had 42.58M downloads.',
+  role:'Exercise states in isolation. Storybook 11 recommends CSF 4 for stories. The package had 42.58M weekly downloads.',
   instead:'You need to prove a saved value survives reopening the product.'},
  {name:'Chromatic',href:'https://www.chromatic.com/docs/interactions/',use:'Standard',maturity:'Stable',
-  role:'Run story interactions and review visual differences against a baseline. The CLI had 12.08M downloads.',
+  role:'Run story interactions and review visual differences against a baseline. The CLI had 12.08M weekly downloads.',
   instead:'You need to hear what a screen reader announces.'}
 ]}/>
 
@@ -251,7 +259,7 @@ Switch implementations in [Radix](https://github.com/radix-ui/primitives/blob/ma
 
 <Tools items={[
  {name:'React Native 0.89.1',href:'https://github.com/facebook/react-native/releases/tag/v0.89.1',use:'Standard',maturity:'Stable',
-  role:'The native Switch defaults to the switch role. Supply value and handle onValueChange. React Native had 23.15M downloads.',
+  role:'The native Switch defaults to the switch role. Supply value and handle onValueChange. React Native had 23.15M weekly downloads.',
   instead:'The same web form must ship unchanged.'},
  {name:'Android WebView',href:'https://developer.android.com/develop/ui/views/layout/webapps/webview',use:'Standard',maturity:'Stable',
   role:'Embed an existing web screen with the Android SDK.',

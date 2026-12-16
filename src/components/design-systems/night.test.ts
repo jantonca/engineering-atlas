@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { act, start, outcome, teams, type Action } from './night.ts';
+import { act, available, start, outcome, teams, type Action } from './night.ts';
 test('a clean panel, then identical screenshots and four silent failures', () => {
   const initial = start('change');
   const screenshots = act(initial, 'screens');
@@ -13,6 +13,8 @@ test('a clean panel, then identical screenshots and four silent failures', () =>
     assert.equal(bays.filter((b) => b.failed).length, 16);
     assert.equal(bays.filter((b) => b.lamp === 'shipped').length, 4);
     assert.ok(bays.every((b) => b.lamp !== 'pass'));
+    assert.ok(bays.every((b) => !b.unsaved));
+    assert.match(result.found.at(-1)!, /4 products saved the lock as off/);
     assert.deepEqual(
       teams.filter((_, i) => bays[i].open).map((t) => t.name),
       ['Portal', 'Dealer', 'App', 'Arc'],
@@ -36,11 +38,37 @@ test('publish is additive, pilot + 5 + 14 move all 20', () => {
     ['five', 6],
     ['rest', 20],
   ] as const) {
+    assert.equal(act(n, 'observe'), n);
     n = act(n, a);
     assert.equal(outcome(n).filter((b) => b.moved).length, count);
   }
   assert.ok(n.found.includes('✓ Portal · pointer, keyboard, one save, reopened On'));
-  assert.ok(act(n, 'remove').found.every((s) => s.startsWith('✓')));
+  assert.equal(act(n, 'remove'), n);
+  n = act(n, 'observe');
+  assert.match(n.found.at(-1)!, /20 products reported 0 old calls for 14 days/);
+  const done = act(n, 'remove');
+  assert.ok(done.found.every((s) => s.startsWith('✓')));
+  assert.match(done.found.at(-1)!, /4.0.0 removed onChange after 14 days at 0 calls/);
+  assert.equal(act(done, 'pilot'), done);
+});
+test('a pilot on the old handler must be repeated after pairing, then observed', () => {
+  let n = act(act(start('add'), 'publish'), 'pilot');
+  assert.equal(n.pilotPassed, false);
+  assert.equal(act(n, 'pilot'), n);
+  for (const a of ['five', 'rest', 'rewrite', 'pair', 'pair', 'pair', 'pair'] as const) n = act(n, a);
+  assert.equal(n.found.filter((s) => s.includes('without a pilot')).length, 1);
+  assert.ok(outcome(n).every((b) => b.moved));
+  assert.equal(act(n, 'remove'), n);
+  assert.equal(act(n, 'observe'), n);
+  n = act(n, 'pilot');
+  assert.ok(n.pilotPassed);
+  assert.equal(outcome(n).filter((b) => b.sent).length, 20);
+  assert.equal(act(n, 'pilot'), n);
+  assert.equal(act(n, 'remove'), n);
+  n = act(n, 'observe');
+  assert.equal(act(n, 'observe'), n);
+  assert.ok(available(n, 'remove'));
+  assert.equal(act(n, 'remove').actions.at(-1), 'remove');
 });
 test('early removal finds every unmoved caller for all edits and subsets of batches', () => {
   const batches: Action[] = ['pilot', 'five', 'rest'];
@@ -57,12 +85,21 @@ test('early removal finds every unmoved caller for all edits and subsets of batc
         const bays = outcome(result);
         const direct = rewrite ? (mask & 2 ? 2 : 0) + (mask & 4 ? 14 : 0) : 0;
         const safe = (paired > 0 && mask & 1 ? 1 : 0) + (mask & 2 ? Math.max(0, paired - 1) : 0);
-        assert.equal(bays.filter((b) => b.open).length, 4 - safe);
-        assert.ok(bays.every((b) => b.open === (b.lamp === 'shipped') && b.moved === (b.lamp === 'pass')));
+        assert.equal(bays.filter((b) => b.unsaved).length, 4 - safe);
+        assert.ok(
+          bays.every(
+            (b) => !b.open && b.unsaved === (b.lamp === 'shipped') && b.moved === (b.lamp === 'pass'),
+          ),
+        );
         assert.equal(bays.filter((b) => b.failed).length, 16 - direct);
+        assert.equal(result.actions.includes('remove'), safe + direct < 20);
         assert.equal(
-          result.found.some((s) => s.includes('0 calls')),
-          safe + direct === 20,
+          result.found.some((s) => s.includes('0 calls') || s.includes('saved the lock as off')),
+          false,
+        );
+        assert.equal(
+          result.found.some((s) => s.includes('lock stays On')),
+          safe < 4,
         );
       }
 });
