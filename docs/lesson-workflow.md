@@ -1,54 +1,102 @@
 # Lesson workflow
 
-How the remaining guides move to the design of guide 01, one guide at a time and in study order. Codex does the heavy work: building, reviewing and fixing. Claude Code starts the run and does a short final check, so a second model looks at the result before you do.
+How each guide moves to the design of guide 01, one guide at a time and in study order. Claude Code directs the art and judges each phase. Codex builds, reviews and fixes. You accept the result.
 
 | Role | Who | Does |
 |---|---|---|
-| Builder | Codex, `gpt-6.2-astra` at `xhigh` | Builds the guide in its own worktree, then fixes the review findings in the same session. |
-| Reviewer | Codex, a fresh session each round | Reviews with `atlas-review` and its own browser. Reports findings and saves screenshots. Does not edit. |
-| Final check | Claude Code | Prepares the prompts, runs the loop, and checks the result briefly before it reaches you. |
-| Owner | You | Accepts the page and approves merges. |
+| Art director | Claude Code | Writes the design brief, checks each phase in a browser, writes notes for the next phase and does the final check. |
+| Builder | Codex, `gpt-6.3-astra` at `xhigh` | Draws, animates and builds the guide in its own worktree, one phase at a time, in one session. Fixes the review findings in the same session. |
+| Reviewer | Codex, a fresh session each round | Reviews with `atlas-review` and its own browser. Reports findings. Does not edit. |
+| Owner | You | Accepts the page and approves pushes and merges. |
 
-The rules for the page are in [lesson-pattern.md](lesson-pattern.md). The prompts are in [prompts/](prompts/). [scripts/codex-lesson.sh](../scripts/codex-lesson.sh) runs the Codex steps with the right settings.
-
-The base branch holds the accepted guide 01: `atlas/lesson-01-redesign` until PR #4 merges, then `complete-study-guides`.
+The rules for the page are in [lesson-pattern.md](lesson-pattern.md). The prompts are in [prompts/](prompts/). [scripts/codex-lesson.sh](../scripts/codex-lesson.sh) runs every Codex step with the right settings.
 
 ## 1. Set up
 
+Branch each guide from the previous guide's branch until those branches merge, so it gets the latest script and shared parts.
+
 ```sh
-git worktree add /private/tmp/atlas-guide-NN -b atlas/guide-NN-studio <base>
+git worktree add /private/tmp/atlas-guide-NN -b atlas/guide-NN-studio <previous guide branch>
 (cd /private/tmp/atlas-guide-NN && pnpm install --frozen-lockfile)
 mkdir -p /private/tmp/atlas-guide-NN-run
 ```
 
-Fill the placeholders in [build-lesson.md](prompts/build-lesson.md) and [review-lesson.md](prompts/review-lesson.md), and save them as `prompt.md` and `review-prompt.md` in the run folder. The fix prompt is filled by the script.
+Read `AGENTS.md`, [lesson-pattern.md](lesson-pattern.md), the topic and the guide template in [plan.md](plan.md), guide 01 and the current guide page.
 
-## 2. Run the Codex loop
+## 2. Write the design brief
+
+Write `design-brief.md` in the run folder, with the sections in [prompts/design-brief.md](prompts/design-brief.md). The brief fixes the world, the case and its numbers, the hero, each decision's prediction and beats, the game, the art direction and the mobile compositions. It leaves the drawing and the motion to Codex.
+
+**Fact-check the brief before you send it.** Codex has found teaching errors in every brief so far. Guide 08: a generic `div` given an accessible name, a promised next Tab stop, and an alert that always interrupts speech. Guide 09: a nonce renewed nightly instead of for each response, a refresh token drawn opening a door, and a field count that mixed guest data with diagnostics. Check each claim about what a feature prevents, guarantees or requires against a primary source, or mark it as uncertain.
+
+Then fill [build-lesson.md](prompts/build-lesson.md) and [review-lesson.md](prompts/review-lesson.md) and save them as `prompt.md` and `review-prompt.md` in the run folder. Put a phase header above the build prompt: it names the brief, says that the work comes in phases, and asks for the foundations, the hero and decision 1 only. Add "check against the design brief" to the review prompt. The script fills the fix prompt.
+
+## 3. Build in phases
+
+Run every step in the background with this environment. `CODEX_BIN` points to a Codex CLI new enough for the model; the one on `PATH` may be too old.
 
 ```sh
-scripts/codex-lesson.sh loop NN
+cd /private/tmp/atlas-guide-NN && CODEX_BIN=<path to codex> CODEX_MODEL=gpt-6.3-astra CODEX_EFFORT=xhigh \
+  scripts/codex-lesson.sh <step> NN ...
 ```
 
-The loop builds the guide, then reviews and fixes it until the review says **Ready**, with three fix rounds at most. It commits each build and fix round, because Git is read-only inside the Codex sandbox. It stops any dev server Codex leaves running, and it stops with an error if the reviewer changed files. The steps also run one at a time: `build`, `review` and `fix`. If a run is interrupted, for example when the laptop sleeps, `resume` continues the build in the same Codex session.
+| Phase | Step | Scope |
+|---|---|---|
+| 1 | `build NN` | Foundations, the hero and decision 1 |
+| 2 | `direct NN /abs/path/notes-phase2.md "<commit message>"` | Notes on phase 1, then decisions 2 and 3 |
+| 3 | `direct NN /abs/path/notes-phase3.md "<commit message>"` | Notes, then decisions 4 and 5 and the game |
+| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections and removal of the old guide |
 
-The worktree lives in `/private/tmp`, which macOS empties on restart. Commit unfinished work before a long break.
+`direct` resumes the builder's session with your notes and commits the result. The script changes into the worktree, so give the notes file as an absolute path. If a run is interrupted, for example when the laptop sleeps, `resume` continues the build in the same session. Use `xhigh` from the start: at `high`, Codex skipped parts of the brief.
 
-Settings, all in the script:
+The script commits each step, because Git is read-only inside the Codex sandbox. It stops any dev server on port 4360, and the `review` step fails if the reviewer changed files. Its settings:
 
 - `sandbox_mode=workspace-write` with network access, so the dev server can open its port.
 - `approval_policy=never`, because `codex exec` cannot show approval requests. Only the Chrome tools are approved without asking, and they use a temporary profile with no logins.
-- `model_reasoning_effort=xhigh`. The project's `.codex/config.toml` sets `high`, so the script overrides it.
+- `model_reasoning_effort` from `CODEX_EFFORT`. The project's `.codex/config.toml` sets `high`, so the script overrides it.
 
-## 3. Final check
+## 4. Judge each phase yourself
 
-Claude Code reads `review.md` and the build and fix reports, and looks at the screenshots in `shots/`. Then it checks what a second model adds most:
+Do not trust the report. Open the page in Chrome DevTools and check it against the brief, beat by beat.
 
-- the fairness of each prediction
-- the most important factual claims
-- whether the guide is visual and fun, with its own main picture
+- Desktop at 1512×749 in the dark theme. Phone with `emulate` at 390×844 with mobile and touch, in the light theme. Also reduced motion, and 320×225 for 400 % zoom.
+- Set `document.documentElement.style.scrollBehavior = 'auto'`. Define a helper that scrolls a scene to progress `p`: the track's top minus the stage's sticky top, plus (track height − stage height) × `p`. Wait 1.5 s before each screenshot. Each emulation change reloads the page and removes the helper. Check the scene attribute Codex used (`data-museum-scene` in guide 08, `data-hotel-scene` in guide 09).
+- Sample each beat at its start, middle and end. The beat's key picture must appear early in its caption and be complete before 90 % of its window.
+- Play the game with `press_key` (Tab, Shift+Tab, Space, Enter, Escape) in both builds. Check `document.activeElement` after each step.
+- Look for: a picture that runs behind its caption, a mechanism told in the caption but not shown, labels in bars under the stage instead of on objects, labels that overlap, a focal object that is too small, empty halves in phone compositions, stages of different sizes, and text below the contrast or size minimum.
+- Screenshots cannot show the motion between sections. Ask Codex for frame samples of each hand-off (snap, size jump, double animation, longest frame), and say that you did not judge it by eye.
 
-Findings go back through `scripts/codex-lesson.sh fix NN` and `review NN`.
+Write the notes for the next phase in the style of the earlier runs: what works, then numbered fixes with what you saw and the change you want, then the next phase's scope, then the checks.
 
-## 4. Accept
+## 5. What we have learned about Codex
 
-Open the page and study one decision as a learner would. If it is good, push the branch and open a PR into the base branch. Then remove the worktree.
+- Its SVG and motion work is excellent when the brief gives objects, compositions, beats and numbers and leaves the drawing to it.
+- It marks items as done that the page does not show. In every note, ask it to look at both sizes, quote what it sees, and report one line per note: done, partly done (with what is missing) or not done.
+- Its reviews are sharp, including on the brief itself. Act on them, and add the brief's mistakes to section 2.
+- Prose grows phase by phase. Count the words after phase 2 and give a budget for each decision.
+- Sandbox limits: the reviewer cannot save screenshots, and Codex often cannot stop the servers it starts. After each step, check for servers on other ports (a production preview on 4361) and for temporary copies of the repository in `/private/tmp`.
+
+## 6. Review and fix
+
+```sh
+scripts/codex-lesson.sh review NN
+scripts/codex-lesson.sh fix NN <round>
+```
+
+Run up to three rounds. Each review overwrites `review.md`, so copy it first. When a finding needs a design decision, or comes from the brief, append an "Art director note" to `review.md` before the fix round. The `loop` step runs build, review and fix without art direction; use it only for small changes.
+
+## 7. Final check
+
+After the last fix round, check the result yourself on the production build (`pnpm build`, then `pnpm exec astro preview`):
+
+- `pnpm check`, `pnpm build` and `git diff --check`
+- the anchors that other guides link to, and no references to removed files
+- frame timing with 4× CPU throttling for each scene
+- the fixes from the last round, at both sizes
+- the fairness of each prediction and the most important factual claims
+
+Stop the servers you started. The worktree lives in `/private/tmp`, which macOS empties on restart, so commit unfinished work before a long break.
+
+## 8. Accept
+
+Open the page and study one decision as a learner would. If it is good, ask the owner before you push the branch or open a PR into the previous guide's branch. Remove the worktree after the merge.

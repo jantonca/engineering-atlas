@@ -1,0 +1,25 @@
+---
+import Stage from './Stage.astro';
+import { mail } from './mail';
+---
+<Stage scene="sharing" title="What leaves the hotel, and how long does it stay?"
+  steps={[
+    { start: 0, title: 'An error sends the whole card.', result: 'deny',
+      note: 'The tracker gets Ada’s email in the URL, her request body in a custom breadcrumb and a replay of the unmasked form.' },
+    { start: .19, title: 'The dashboard hides the email.', result: 'deny',
+      note: 'Here the mask slides on after collection. The error tracker still has a complete copy.' },
+    { start: .36, title: 'Tear off only what the tracker needs.', result: 'allow',
+      note: 'The SDK sends four diagnostics and no guest fields. Check replay and product analytics separately.' },
+    { start: .62, title: 'Give every copy a deadline.', result: 'allow',
+      note: 'The Kestrel deletes diagnostic events after 30 days, including the vendor’s copies. Keep required booking records for their legal retention period.' },
+    { start: .82, title: 'The model is another recipient.', result: 'allow',
+      note: 'Send only the booking ID and screened message. Hold back health details, even in free text. Set a retention limit with the provider.' },
+  ]}>
+  <svg data-landscape viewBox="0 0 1020 550" style="--ratio:1020/550" aria-hidden="true" set:html={mail(false)} />
+  <svg data-portrait viewBox="0 0 370 596" style="--ratio:370/596" aria-hidden="true" set:html={mail(true)} />
+</Stage>
+<script>
+  import { hotelScene } from './scene';
+  import { mailMotion } from './mailMotion';
+  hotelScene(document.querySelector<HTMLElement>('[data-hotel-scene="sharing"]')!, mailMotion);
+</script>

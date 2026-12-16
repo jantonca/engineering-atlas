@@ -1,0 +1,120 @@
+/* House materials shared by the cutaway and the close-ups. */
+.hotel {
+  --shade: light-dark(#3326400d, #100c28a6);
+  --dusk: light-dark(#65b7cf, #10172f);
+  --horizon: light-dark(#ffebbd, #6c5271);
+  --city: light-dark(#528495, #15253b);
+  --stucco: light-dark(#efc894, #a05c47);
+  --outer: light-dark(#8d7868, #25304b);
+  --recess: light-dark(#71665b, #1a1625);
+  --walnut: light-dark(#be7045, #793c2f);
+  --burl: light-dark(#7c3923, #38191e);
+  --glass: light-dark(#96d4d3, #407384);
+  --window: light-dark(#fffce0, #ffbb59);
+  --stone: light-dark(#e8cba2, #94716a);
+  --shadow: light-dark(#35121c88, #070714ee);
+  --brass: light-dark(#d39540, #ebab55);
+  --bronze: light-dark(#83401c, #713217);
+  --rim: light-dark(#fff8ca, #ffeda4);
+  --enamel: light-dark(#247562, #144542);
+  --etch: light-dark(#341b16, #2b1713);
+  --felt: light-dark(#192127, #0d141a);
+  --cream: light-dark(#fff9e7, #fff1cd);
+  --guest: light-dark(#ffc154, #ffb333);
+  --secret: light-dark(#20dcc1, #47ffda);
+  --allow: light-dark(#107044, #7df1ac);
+  --deny: light-dark(#b32033, #ff8076);
+  --warning: light-dark(#834600, #ffc559);
+  --personal: light-dark(#213f72, #193762);
+}
+
+.hotel .art { container-type: inline-size; margin: 0; }
+.hotel .art > svg { display: block; width: 100%; height: auto; }
+.hotel .art > [data-portrait] { display: none; }
+@container (width < 36rem) {
+  .hotel .art > [data-landscape] { display: none; }
+  .hotel .art > [data-portrait] { display: block; }
+}
+.hotel svg text {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-variation-settings: 'wdth' 75;
+  font-weight: 760;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+  text-anchor: middle;
+}
+.hotel svg .code {
+  font: 500 1em var(--font-code);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.hotel svg .note-script {
+  font: italic 400 1em var(--font-serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (min-width: 56.01rem) {
+  .desk-counts .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 56rem) {
+  .desk-counts .figure:last-child { grid-column: 1 / -1; }
+}
+:root.motion .lesson > .hotel ~ .reveal .statement span { opacity: calc(.56 + .44 * var(--lit, 0)); }
+:root.motion .lesson > .hotel ~ .reveal .statement [class*="mark-"] { opacity: calc(.8 + .2 * var(--lit, 0)); }
+.lesson > .hotel ~ .scene-head {
+  padding-top: 0;
+  margin-top: clamp(5rem, 13vh, 10rem);
+  scroll-margin-top: 2rem;
+}
+:root.motion .lesson > .hotel ~ .scene-head[data-rise] {
+  translate: none;
+  transition: opacity .38s var(--ease-out);
+}
+
+.hotel ~ p code { overflow-wrap: anywhere; }
+.kestrel ~ .ref :is(.labels .label, .t-instead span, .constraint span) { font-size: .75rem; }
+@media (max-width: 56rem) {
+  .kestrel ~ #tools td:nth-child(2)::before { content: "Use · "; }
+  .kestrel ~ #tools td:nth-child(3)::before { content: "Maturity · "; }
+}
+
+.hotel svg .invoice-line { text-transform: none; letter-spacing: .01em; }
+
+.kestrel ~ .say:has(+ .scene-head) { position: relative; }
+.kestrel ~ :is(.say,.room-game) .relay {
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  transform: translate(-50%,-50%);
+  width: 2.5rem;
+  height: .75rem;
+  border: 1px solid #ce9842;
+  border-radius: .3rem;
+  background: linear-gradient(90deg,#21493f,#075747,#19352e);
+}
+.kestrel ~ :is(.say,.room-game) .relay::before {
+  content: "";
+  display: block;
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  margin: auto;
+  background: white;
+  box-shadow: 0 0 .75rem .22rem #32ebc9;
+}
+.kestrel ~ .room-game .relay { top:calc(100% + 1rem); }
+.kestrel ~ #review .eyebrow { width:fit-content; }
+:root.motion .kestrel ~ #review .ref-head[data-rise] { translate:none; }
+.kestrel .handoff, .kestrel ~ :is(.say,.room-game) .handoff {
+    position: absolute;
+    z-index: 2;
+    top: -4rem;
+    left: -4rem;
+    width: 8rem;
+    height: 8rem;
+    background: radial-gradient(circle, #f7fff9 3%, var(--secret, #47ffda) 6%, #32ebc973 15%, transparent 65%);
+    pointer-events: none;
+    opacity: 0;
+  }

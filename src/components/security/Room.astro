@@ -1,0 +1,108 @@
+---
+import '../../styles/sim.css';
+import { roomView } from './roomView';
+---
+<section class="hotel room-game" aria-labelledby="room-412">
+  <p data-fallback>This simulated app needs JavaScript. The scenes above cover all three checks.</p>
+  <div data-game hidden>
+    <p>Simulated app: nothing you type runs on this page.</p>
+    <p>Here, only the image at <code>src=x</code> fails. Try its error handler, check your pocket and request booking 48212.</p>
+    <div class="console">
+      <figure aria-hidden="true">
+        <svg viewBox="0 0 400 450" set:html={roomView}/>
+        <figcaption></figcaption>
+      </figure>
+      <div class="attempts">
+        <div class="switcher">
+          <fieldset class="sx-ctl">
+            <legend class="visually-hidden">Choose a build</legend>
+            {['Broken', 'Fixed'].map((label, i) =>
+              <label><input type="radio" name="hotel-build" value={label} checked={i===0} /><span>{label} build</span></label>
+            )}
+          </fieldset>
+          <button type="button" data-reset>Start over</button>
+        </div>
+        <form data-note>
+          <label for="hotel-note">1 · Leave a note</label>
+          <textarea id="hotel-note" aria-describedby="hotel-note-error" rows="2" maxlength="512" spellcheck="false" placeholder="Message for the front desk"></textarea>
+          <div class="chips">
+            <button type="button" data-chip="plain">Late arrival</button>
+            <button type="button" data-chip="bold">Bold text</button>
+            <button type="button" data-chip="image">Image + handler</button>
+          </div>
+          <button class="pill-button">Send to the desk</button>
+          <p id="hotel-note-error" role="alert"></p>
+          <div role="status"><strong data-preview></strong><p data-sent></p></div>
+        </form>
+        <section class="pocket">
+          <h3>2 · Check your pocket</h3>
+          <button class="pill-button" type="button" data-use>Use it at another door</button>
+          <p role="status" data-key></p>
+          <span hidden data-clock></span>
+        </section>
+        <form data-request>
+          <label for="hotel-path">3 · Ask for a booking</label>
+          <div class="line">
+            <input id="hotel-path" type="text" value="GET /api/bookings/48211" maxlength="70" spellcheck="false" autocomplete="off" />
+            <button class="pill-button">Send</button>
+          </div>
+          <p data-response role="status"></p>
+        </form>
+      </div>
+    </div>
+    <section class="findings">
+      <h3>Night log</h3>
+      <ul data-found aria-live="polite"></ul>
+    </section>
+    <p class="exit"><kbd>Esc</kbd> leaves the app. <kbd>Tab</kbd> moves through and out.</p>
+  </div>
+</section>
+
+<script>
+  import { playRoom } from './roomGame';
+  playRoom(document.querySelector<HTMLElement>('.room-game')!);
+</script>
+<style>
+  .room-game { width:min(100% - 2 * var(--gutter),72rem); margin:1.5rem auto 4rem; position:relative; }
+  .room-game p { margin:0; }
+  .switcher,.line,.chips,fieldset { display:flex; align-items:center; }
+  .switcher { flex-wrap:wrap; justify-content:space-between; gap:.6rem; }
+  fieldset { border-radius:3rem; background:var(--line); padding:.25rem; }
+  fieldset label { position:relative; cursor:pointer; }
+  fieldset input { position:absolute; width:1px; height:1px; opacity:0; }
+  fieldset span, .chips button, [data-reset] { display:block; padding:.65rem .95rem; font:650 .93rem/1.3 var(--font-body); border-radius:2rem; }
+  fieldset input:checked+span { background:var(--ink); color:var(--paper); }
+  .room-game :is(button,textarea,input):focus-visible, fieldset input:focus-visible+span { outline:3px solid var(--read); outline-offset:4px; }
+  .room-game fieldset input:focus-visible { outline:0; }
+  .chips button,[data-reset] { background:var(--paper); color:var(--ink); border:1px solid var(--ink-2); cursor:pointer; }
+  .chips button:hover,[data-reset]:hover { background:var(--line); }
+  .console { margin-top:1.3rem; display:grid; grid-template-columns:minmax(0,1.19fr) minmax(0,1fr); gap:1.5rem 2.2rem; border-block:2px solid var(--ink); padding:1.8rem 0; }
+  form,.pocket,.findings { display:grid; min-width:0; align-content:start; gap:.55rem; overflow-wrap:anywhere; }
+  .console figure { margin:0; position:sticky; top:calc(var(--localnav-h) + 1rem); align-self:start; }
+  .console svg { display:block; width:100%; border-radius:1.1rem; }
+  figcaption { display:none; }
+  .attempts { display:grid; align-content:center; gap:1rem; }
+  .pocket { border-block:1px solid var(--line); padding:.85rem 0; }
+  #hotel-path { font-size:.96rem; }
+  form label,h3 { font:720 1.55rem/1.1 var(--font-display); margin:0; letter-spacing:-.025em; }
+  textarea,.line input { width:100%; min-width:0; padding:.85rem .72rem; background:var(--paper); color:var(--ink); border:1px solid var(--ink-2); font:1rem/1.55 var(--font-code); border-radius:.55rem; }
+  textarea { resize:vertical; }
+  .chips,.line { flex-wrap:wrap; gap:.5rem; }
+  .line input { flex:1 1 17rem; }
+  .pill-button { justify-self:start; }
+  [role=status] { font-size:1rem; line-height:1.4; }
+  [role=status]:empty,.room-game p:empty { display:none; }
+  #hotel-note-error { color:var(--deny); font-weight:650; }
+  #hotel-note-error:not(:empty) + [role=status] { display:none; }
+  [data-clock] { font:650 1rem/1.35 var(--font-code); }
+  [data-preview] { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .findings { padding-top:1rem; }
+  ul { margin:0; padding-inline-start:1.2rem; }
+  ul[data-fixed] { color:var(--allow); }
+  .room-game .exit { margin-top:.9rem; font-size:var(--text-small); color:var(--ink-2); }
+  @media(max-width:48rem) {
+    .console { grid-template-columns:minmax(0,1fr); gap:2rem; }
+    .console figure { width:100%; max-width:28rem; position:static; margin:auto; }
+    figcaption:not(:empty) { display:block; margin-top:.8rem; font-size:1rem; line-height:1.45; overflow-wrap:anywhere; }
+  }
+</style>

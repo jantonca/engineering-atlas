@@ -1,0 +1,25 @@
+---
+import Stage from './Stage.astro';
+import { dock } from './dock';
+---
+<Stage scene="packages" title="Which code gets the keys to the back office or to room 412?"
+  steps={[
+    { start: 0, title: 'One patch brings three new packages.', result: 'allow',
+      note: 'Read the lockfile diff. Under quillon-dates, tint-mixer brings a new install script.' },
+    { start: .17, title: 'At install, code runs in CI.', result: 'deny',
+      note: 'The script steals a publish token to spread through npm, as Shai-Hulud did in September 2025.' },
+    { start: .42, title: 'Shipped code runs in the guest’s browser.', result: 'deny',
+      note: 'A dependency wraps fetch to swap the guest’s wallet address for an attacker’s. Think chalk and debug, 8 September 2025.' },
+    { start: .62, title: 'Close the dock.', result: 'allow',
+      note: 'Hold new releases before resolution. Freeze the reviewed lockfile. Allow only necessary scripts and keep secrets out of reach.' },
+    { start: .82, title: 'A valid seal can cover a harmful change.', result: 'warning',
+      note: 'Provenance identifies the source and build. Trusted publishing gives the workflow short-lived credentials.' },
+  ]}>
+  <svg data-landscape viewBox="0 0 1020 550" style="--ratio:1020/550" aria-hidden="true" set:html={dock(false)} />
+  <svg data-portrait viewBox="0 0 370 596" style="--ratio:370/596" aria-hidden="true" set:html={dock(true)} />
+</Stage>
+<script>
+  import { hotelScene } from './scene';
+  import { dockMotion } from './dockMotion';
+  hotelScene(document.querySelector<HTMLElement>('[data-hotel-scene="packages"]')!, dockMotion);
+</script>

@@ -8,14 +8,13 @@ import BoxOffice from './monitoring/BoxOffice.astro';
 import DepartureBoard from './delivery/DepartureBoard.astro';
 import SwitchCutaway from './design-systems/SwitchCutaway.astro';
 import PolicyPress from './leadership/PolicyPress.astro';
-import DownloadSequence from './security/DownloadSequence.astro';
 import SystemCover from './system-design/SystemCover.astro';
 
 const covers = {
   fossil: FossilPlate, till: CheckoutTill,
   specimen: SpecimenPlate, harbour: HarbourChart, darkroom: ContactSheet, boxoffice: BoxOffice,
   system: SystemCover,
-  sequence: DownloadSequence, press: PolicyPress, cutaway: SwitchCutaway, departure: DepartureBoard,
+  press: PolicyPress, cutaway: SwitchCutaway, departure: DepartureBoard,
 };
 interface Props {
   title: string;
@@ -57,7 +56,6 @@ const CoverArt = example && covers[example.art];
   .cover-departure { --swash: #f5c880; }
   .cover-cutaway { --swash: #c9e59b; }
   .cover-press { --swash: #f0ae83; }
-  .cover-sequence { --swash: #a8cfd0; }
   .folio {
     display: flex;
     align-items: baseline;

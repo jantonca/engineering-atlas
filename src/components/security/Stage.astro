@@ -1,0 +1,55 @@
+---
+import './hotel.css';
+interface Props {
+  scene: string;
+  title: string;
+  steps: { start: number; title: string; note: string; result: 'allow' | 'deny' | 'warning' }[];
+}
+const { scene, title, steps } = Astro.props;
+const marks = { allow: '✓', deny: '✕', warning: '⚠' };
+---
+<div class="hotel track" data-hotel-scene={scene}>
+  <figure class="stage" aria-label={title}>
+    <div class="art"><slot /></div>
+    <figcaption>
+      <ol class="beats">
+        {steps.map(({start, title, note, result}, i) =>
+          <li data-start={start} class:list={[{'is-on': i === steps.length-1}]}>
+            <b><span style={`color:var(--${result})`} aria-hidden="true">{marks[result]}</span> {title}</b> {note}
+          </li>)}
+      </ol>
+      <div class="ticks" aria-hidden="true">{steps.map(() => <span></span>)}</div>
+    </figcaption>
+  </figure>
+</div>
+
+<style>
+  .track { --length: 260vh; }
+  .stage { grid-template-columns: 100%; justify-items: center; }
+  .art { width: min(100%,71rem); }
+  .art :global(svg) { border-radius: 1.1rem; }
+  figcaption { width: min(100%,44rem); margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--line); }
+  .ticks { margin-top: .7rem; display: none; gap: .35rem; }
+  .ticks span { background: var(--line); width: 1.3rem; height: .21rem; border-radius: .25rem; }
+  .ticks [aria-current] { background: var(--ink); }
+  :global(:root.motion) .track:not([data-still]) .ticks { display: flex; }
+  :global(:root.motion) .track:not([data-still]) .stage { grid-template-rows: minmax(0,1fr) auto; }
+  :global(:root.motion) .track:not([data-still]) .art {
+    container-type: size;
+    display: grid;
+    place-items: center;
+  }
+  :global(:root.motion) .track:not([data-still]) .art :global(svg) { width: min(100%, 100cqh * var(--ratio)); }
+  :global(:root.motion) .track:not([data-still]) .beats > li { min-height: 3lh; }
+  :global(:root.motion) .beats > li { transition: none; translate: none; }
+  :global(:root.motion) .beats > li.is-on { transition: opacity .16s var(--ease-out); }
+  :global(:root.motion) .track[data-still] { height: auto; }
+  .track[data-still] .stage { position: relative; top: auto; height: auto; padding-block: 2rem; }
+  .track[data-still] .beats li { grid-area: auto; opacity: 1; translate: none; }
+  .track[data-still] .beats li + li { margin-top: .6rem; }
+  @media (max-width: 40rem) {
+    :global(:root.motion) .track:not([data-still]) .beats > li { min-height: 5lh; }
+    .art { width: min(100vw - 1rem,35.9rem); }
+    figcaption { margin-top: .65rem; padding-top: .65rem; }
+  }
+</style>

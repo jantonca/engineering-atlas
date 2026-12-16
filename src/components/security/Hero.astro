@@ -1,0 +1,114 @@
+---
+import './hotel.css';
+import { cutaway } from './cutaway';
+---
+<header class="hotel kestrel" id="top">
+  <div class="opening" data-rise>
+    <p class="eyebrow">Guide <b>09</b> · Web security and privacy</p>
+    <h1>Every guest had a valid key. <em>The wrong doors still opened.</em></h1>
+    <p class="lede">The Kestrel’s guest app checks every sign-in. When the desk loads a page, a guest’s note runs as code.
+      Upstairs, one guest reads another’s invoice. At the dock, a crate opens itself.
+      Which check belonged at which door?</p>
+  </div>
+  <figure class="art">
+    <svg data-landscape viewBox="0 0 900 660" aria-hidden="true" set:html={cutaway(false)} />
+    <svg data-portrait viewBox="0 0 370 480" aria-hidden="true" set:html={cutaway(true)} />
+    <figcaption class="visually-hidden">A cutaway of the nine-storey Kestrel Hotel. A guest note on
+      the letter board becomes a wind-up hand. It lifts a key card and passes it out the window.
+      Upstairs the guest in 412 opens 413 with their wristband. A thread runs from an open crate up the
+      stairs to the office keys. Three envelopes fall through the mail chute to the street.</figcaption>
+  </figure>
+  <div class="controls">
+    <button hidden class="pill-button" type="button" data-play>Start the night shift</button>
+    <button hidden type="button" data-idle>Pause idle motion</button>
+    <p role="status"></p>
+    <a href="#scripts">Follow the note <span aria-hidden="true">↓</span></a>
+  </div>
+</header>
+
+<script>
+  import { shift } from './shift';
+  import { passLight } from './passLight';
+  const root = document.querySelector<HTMLElement>('.kestrel')!;
+  shift(root);
+  for (const head of document.querySelectorAll<HTMLElement>('.lesson > .scene-head')) {
+    const source = head.id === 'scripts' ? root : head.previousElementSibling;
+    if (source instanceof HTMLElement) passLight(source, head);
+  }
+  passLight(document.querySelector<HTMLElement>('.room-game')!, document.querySelector<HTMLElement>('#review')!);
+</script>
+
+<style>
+  .kestrel {
+    position: relative;
+    display: grid;
+    width: min(100% - var(--gutter), 96rem);
+    min-height: calc(100svh - var(--header-h) - var(--localnav-h));
+    grid-template-columns: 1fr min(60%, max(36rem, (100svh - 8.5rem) * 900/660));
+    padding-block: .8rem;
+    margin: auto;
+    align-content: center;
+    gap: 0 2%;
+  }
+  .opening, .controls { padding-left: 2.2vw; }
+  .opening { align-self: end; }
+  h1 {
+    font: 710 clamp(3.4rem,min(5.7vw,10.25svh),6rem)/.92 var(--font-display);
+    font-variation-settings: 'wdth' 84;
+    margin: .9rem 0 1.15rem;
+    letter-spacing: -.05em;
+  }
+  em {
+    display: block;
+    margin-top: .12em;
+    font: italic 400 1.01em/.94 var(--font-serif);
+    letter-spacing: -.026em;
+    background: linear-gradient(110deg, var(--read) 5%, var(--write) 80%);
+    background-clip: text;
+    color: transparent;
+    padding: 0 .08em .08em 0;
+  }
+  .lede { max-width: 27rem; color: var(--ink-2); font-size: clamp(1rem, min(1.32vw, 2.37svh), 1.25rem); line-height: 1.48; }
+  .art { grid-area: 1/2/3; align-self: center; }
+  svg { border-radius: 1.4rem; }
+  .controls { align-self: start; margin-top: 1.4rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; }
+  button[hidden] { display: none; }
+  .pill-button { min-width: 11rem; justify-content: center; }
+  [data-idle], a, [role=status] { font: 500 .9rem/1.35 var(--font-body); color: var(--ink-2); }
+  [data-idle] { background: none; padding: .7rem 0; border: 0; cursor: pointer; }
+  a { text-decoration: none; }
+  [data-idle]:hover, a:hover { text-decoration: underline; }
+  [role=status] { flex-basis: 100%; min-height: 1.4em; color: var(--ink); }
+  [role=status]:empty { display: none; }
+  [role=status]:not(:empty) + a:not(:focus-visible) { position: absolute; clip-path: inset(50%); }
+  .controls:has(a:focus-visible) [role=status] { position: absolute; clip-path: inset(50%); }
+  a { flex-basis: 100%; min-height: 1.4em; }
+  @media (max-width: 64rem) {
+    .kestrel { width: min(100% - 2 * var(--gutter), 48rem); grid-template-columns: 100%; gap: .9rem; }
+    .art { grid-area: auto; }
+    .opening, .controls { padding: 0; }
+    h1 { font-size: 7vw; }
+    .lede { max-width: none; }
+    .controls { grid-row: 2; margin: 0; }
+  }
+  @media (max-width: 40rem) {
+    .kestrel { padding-block: .55rem; gap: .48rem; }
+    h1 { font-size: clamp(1.95rem,9.4vw,3.45rem); margin: .3rem 0 .45rem; }
+    em { font-size: .94em; }
+    .eyebrow { letter-spacing: .06em; flex-wrap: wrap; }
+    .lede { font-size: .94rem; line-height: 1.35; }
+    .art { justify-self: center; width: min(100% + 1.5rem, max(19rem,37.3svh)); }
+    .controls { gap: .25rem .7rem; }
+    .pill-button { min-width: 10rem; padding-inline: .8rem; }
+    a, [role=status] { font-size: .86rem; }
+  }
+  @media (forced-colors: active) { em { color: CanvasText; } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-live] :global([data-neon]) { animation: flicker 6s infinite steps(1); }
+    [data-live] :global([data-window]) { animation: window 11s infinite steps(1); }
+    [data-live] :global([data-dial]) { animation: drift 9s infinite ease-in-out alternate; }
+    @keyframes flicker { 36%, 39% { opacity: .18; } 37%, 41% { opacity: 1; } }
+    @keyframes window { 20% { opacity: .04; } 48% { opacity: 1; } }
+    @keyframes drift { from { transform: rotate(-64deg); } to { transform: rotate(65deg); } }
+  }
+</style>
