@@ -7,7 +7,7 @@ import { savedCount } from './orders';
   steps={[
     {start:0,result:'safe',title:'Give each app one lookup.',note:'A codemod joins five identical calls. The kiosk owner reviews two edits an agent proposes.'},
     {start:.18,result:'warn',title:'Run a shadow read.',note:'Serve local dates. Web and trade match. Three mismatches between 00:00 and 00:59 store time (UTC+1) block the kiosk switch.'},
-    {start:.39,result:'safe',title:'Switch web only.',note:'The feed checks 7 April (UTC, clear) and promises next-day delivery on 8 April, a hold night, but in store time the 8 April hold moves it to 9 April.'},
+    {start:.39,result:'safe',title:'Switch web. Trace the fault.',note:'At 23:30 UTC the feed reads 7 April and promises 8 April, a hold night. Store time reads 8 April, so delivery moves to 9 April.'},
     {start:.56,result:'safe',title:'Protect the evidence.',note:`Reject the passing edit. Three saved promises fail. Store time fixes all ${savedCount}. Switch current kiosks.`},
     {start:.81,result:'safe',title:'Wait for the last reader.',note:'Update both v4.2 kiosks to v4.3. After 14 days without reads, remove the web and kiosk copies. Trade stays local.'},
   ]} />
