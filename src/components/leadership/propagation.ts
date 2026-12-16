@@ -63,7 +63,7 @@ export function mismatches(small: boolean, game = false) {
        <path d="M-69-40H69V47H-69Z" fill="url(#fibres)"/>
        <text y="-15" font-size="18" fill="#402114">00:00–00:59</text>
        <path d="M-72-6H72" stroke="#83401d" stroke-dasharray="4 3" stroke-width="2"/>
-       <text y="16" font-size="18" fill="#193b2c">9 Apr ✓</text><text y="39" font-size="18" fill="#862316">${game ? 'Hold · ' : ''}8 Apr ✕</text>
+       <text ${game ? 'data-expected' : ''} y="16" font-size="18" fill="#193b2c">9 Apr ✓</text><text y="39" font-size="18" fill="#862316">${game ? 'Hold · ' : ''}8 Apr ✕</text>
       </g>
     </g>`;
   })}

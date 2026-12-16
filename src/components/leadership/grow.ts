@@ -10,8 +10,8 @@ export function grow(svg: SVGSVGElement) {
   return (p: number) => {
     const step = (a: number, b: number) => part(p, a, b);
     const widen = easeInOut(step(4, 4.41));
-    for (const [index, key] of ['trial', 'orders', 'nights', 'dispatch', 'kiosk'].entries()) {
-      const start = [0, 1, 1.1, 1.22, 4.21][index];
+    for (const [index, key] of ['trial', 'orders', 'nights', 'dispatch', 'reviewer'].entries()) {
+      const start = [0, 1, 1.1, 1.19, 1.09][index];
       const t = easeOut(step(start, start + 0.39));
       show(get(key), t > 0);
       move(
@@ -19,10 +19,19 @@ export function grow(svg: SVGSVGElement) {
         `${at((index === 2 ? 1 : -1) * (1 - t) * (small ? 106 : 262), -101 * (1 - t))} rotate(${(1 - t) * -19})`,
       );
     }
-    move('boundary', small ? at(0, 42 * (1 - widen)) : at(-216 * (1 - widen), 0));
+    const pass = easeInOut(step(4.09, 4.64));
+    show(get('handover'), p >= 1.12);
+    move(
+      'handover',
+      at(
+        small ? 10 * (1 - pass) : 59 * (1 - pass),
+        (small ? -90 : 0) * (1 - pass) - 32 * Math.sin(Math.PI * pass) - 160 * (1 - easeOut(step(1.12, 1.43))),
+      ),
+    );
+    move('boundary', small ? at(0, 60 * (1 - widen)) : at(-216 * (1 - widen), 0));
     const sag = 1 - easeInOut(step(1, 1.61));
     cord.forEach((el) =>
-      set(el, 'd', small ? `M21 258Q117 ${258 - 82 * sag} 267 258` : `M643 240Q${627 + 147 * sag} 335 612 431`),
+      set(el, 'd', small ? `M21 299Q117 ${299 - 55 * sag} 267 299` : `M643 240Q${627 + 147 * sag} 335 612 431`),
     );
     const lift = easeOut(step(2, 2.19)),
       hang = easeInOut(step(3, 3.37));

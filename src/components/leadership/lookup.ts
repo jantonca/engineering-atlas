@@ -22,7 +22,7 @@ export function bench(small: boolean, i: number, game = false) {
         <g fill="#2f1d12">
           <text x="-2" y="-23" font-size="18">8 Apr</text>
           <path d="M-43-16H38V7H-43Z" fill="#bdeeef"/>
-          <text ${i === 2 ? 'data-quiet' : ''} x="-2" y="2" font-size="17">Hold</text>
+          <text ${game || i === 2 ? 'data-quiet' : ''} x="-2" y="2" font-size="17">Hold</text>
           <text x="-2" y="26" font-size="16">Reads</text>
         </g>
         <rect x="-38" y="30" width="72" height="32" rx="5" fill="#2c2521"/>
@@ -65,7 +65,8 @@ export function bench(small: boolean, i: number, game = false) {
       <text y="-48" font-size="23" fill="#fff0ba">${name}</text>
       <path d="M-93-39H93V11H-93Z" fill="#0a1b20" stroke="#b38555" stroke-width="2"/>
       <clipPath id="display${i}"><rect x="-93" y="-39" width="186" height="50"/></clipPath>
-      <g clip-path="url(#display${i})"><g data-compare visibility="${game ? 'hidden' : 'visible'}">
+      <g clip-path="url(#display${i})">${game ? '<text data-served y="-5" font-size="24" fill="#fff0c7" visibility="hidden"></text>' : ''}
+      <g data-compare visibility="${game ? 'hidden' : 'visible'}">
         ${['Local', 'Feed']
           .map(
             (side, j) => `<g transform="translate(${j ? 46 : -46} 0)">

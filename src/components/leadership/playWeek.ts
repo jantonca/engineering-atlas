@@ -1,6 +1,7 @@
-import { el } from '../../scripts/sim';
+import { part, easeInOut } from '../../scripts/scenes';
+import { el, reducedMotion } from '../../scripts/sim';
 import { rig, show, set, write } from './scene';
-import { checkedOrders, devices, legacy, matches } from './orders';
+import { checkedOrders, devices, legacy, matches, midnight } from './orders';
 import { done, play, startWeek, type Action, type Week } from './week';
 
 function draw(svg: SVGSVGElement, week: Week) {
@@ -13,17 +14,21 @@ function draw(svg: SVGSVGElement, week: Week) {
     const waiting = i === 2 && !week.updated;
     const count = bad ? matches[i] : checkedOrders(i);
     show(all('local')[i], !removed);
-    write(all('read')[i], switched ? (waiting ? 'Live' : '0') : compared ? String(checkedOrders(i)) : '—');
+    write(all('read')[i], switched && waiting ? 'Live' : compared ? String(checkedOrders(i)) : '—');
     set(all('lever')[i], 'transform', `rotate(${switched ? 41 : -41})`);
     write(all('source')[i], switched ? 'Feed' : 'Local');
-    show(all('compare')[i], checked);
+    show(all('compare')[i], compared);
+    const served = all('served')[i];
+    show(served, switched && !compared);
+    write(served, bad ? 'Hold · 8 Apr' : '9 Apr');
     write(all('answer')[i * 2], removed ? '—' : '9 Apr');
     write(all('answer')[i * 2 + 1], bad ? '8 Apr' : '9 Apr');
-    write(all('totals')[i], checked ? `${count} ✓` : 'Ready');
-    set(all('totals')[i], 'x', bad ? -30 : 0);
+    write(all('totals')[i], compared ? `${count} ✓` : checked ? (bad ? `${midnight} orders ✕` : 'Served ✓') : 'Ready');
+    set(all('totals')[i], 'x', bad && compared ? -30 : 0);
   });
-  write(get('quiet'), week.queued ? '14 days' : 'Hold');
-  show(get('differences'), mismatch);
+
+  show(get('differences'), mismatch && kiosk.compared);
+  all('expected').forEach((text) => write(text, kiosk.compared ? '9 Apr ✓' : 'Promised'));
   all('bad').forEach((ticket) => show(ticket, mismatch));
   all('app').forEach((version, i) => {
     const old = i >= devices - legacy && !week.updated;
@@ -35,6 +40,32 @@ function draw(svg: SVGSVGElement, week: Week) {
   });
 }
 
+// A removal advances the simulation past frost week. Replay the observation
+// period on the local calendar, even when the reader skipped comparison.
+function retirement(svg: SVGSVGElement, i: number) {
+  const { all, small } = rig(svg);
+  const local = all('local')[i],
+    read = all('read')[i],
+    roll = all('roll')[i],
+    counter = all('counter')[i],
+    label = all('quiet')[i],
+    pin = all('tack')[i];
+  return (progress: number | null) => {
+    const p = progress ?? 0;
+    if (progress !== null) {
+      show(local, p < 1);
+      write(roll, '0');
+      if (p >= 0.24) write(read, '0');
+    }
+    set(counter, 'transform', `translate(0 ${p >= 0.24 ? 0 : -30 * part(p, 0, 0.24)})`);
+    const days = Math.floor(part(p, 0.24, 0.63) * 14);
+    write(label, days ? `${days} ${days === 1 ? 'day' : 'days'}` : 'Hold');
+    set(pin, 'transform', `translate(0 ${-145 * part(p, 0.77, 0.84)})`);
+    const drop = easeInOut(part(p, 0.82, 1));
+    set(local, 'transform', `translate(${-58 * drop} ${(small ? 710 : 550) * drop}) rotate(${-29 * drop})`);
+  };
+}
+
 export function frostWeek(root: HTMLElement) {
   const plans = [startWeek(), startWeek()];
   let current = 0;
@@ -42,6 +73,20 @@ export function frostWeek(root: HTMLElement) {
   const actions = root.querySelectorAll<HTMLButtonElement>('[data-action]');
   const message = root.querySelector<HTMLElement>('[role=status]')!;
   const log = root.querySelector<HTMLElement>('ul')!;
+  const views = [...root.querySelectorAll<SVGSVGElement>('.art > svg')];
+  const exits = plans[0].readers.map((_, i) => views.map((svg) => retirement(svg, i)));
+  const running = new Map<number, number>();
+  let frame = 0;
+  function progress(i: number, now: number) {
+    const start = running.get(i);
+    const p = start === undefined ? null : part(now, start, start + 1920);
+    exits[i].forEach((pose) => pose(p));
+    if (p === 1) running.delete(i);
+  }
+  function tick(now: number) {
+    running.forEach((_, i) => progress(i, now));
+    frame = running.size ? requestAnimationFrame(tick) : 0;
+  }
   function render(summary: string) {
     const week = plans[current];
     choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)));
@@ -51,7 +96,9 @@ export function frostWeek(root: HTMLElement) {
       if (action === 'replay') button.hidden = !week.readers[2].compared;
       button.setAttribute('aria-disabled', String(done(week, action, Number(button.dataset.station || 0))));
     });
-    root.querySelectorAll<SVGSVGElement>('.art > svg').forEach((svg) => draw(svg, week));
+    views.forEach((svg) => draw(svg, week));
+    exits.forEach((_, i) => progress(i, performance.now()));
+    if (!frame && running.size) frame = requestAnimationFrame(tick);
     log.replaceChildren(
       ...week.found.map(({ tone, text }) => {
         const item = el('li', tone);
@@ -67,11 +114,18 @@ export function frostWeek(root: HTMLElement) {
     if (!button || button.getAttribute('aria-disabled') === 'true') return;
     const { plan, action, station } = button.dataset;
     if (plan !== undefined) {
+      if (current === Number(plan)) return;
+      running.clear();
       current = Number(plan);
       render('');
     } else if (action) {
-      render(play(plans[current], action as Action, Number(station || 0)));
+      const i = Number(station || 0);
+      const result = play(plans[current], action as Action, i);
+      if (action === 'remove' && plans[current].readers[i].removed && !reducedMotion())
+        running.set(i, performance.now());
+      render(result);
     } else {
+      running.clear();
       plans[current] = startWeek();
       render('Plan reset.');
     }

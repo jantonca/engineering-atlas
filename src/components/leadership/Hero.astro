@@ -50,6 +50,10 @@ import { site } from './stations';
     });
     observer.observe(hero);
     observer.observe(head);
+    const review=document.querySelector<HTMLElement>('#review .ref-head')!;
+    const bend=pipe.cloneNode(true) as SVGSVGElement;
+    for(const path of bend.querySelectorAll('path'))path.setAttribute('d','M72 -91v24q0 12-12 12H25q-12 0-12 12v31');
+    review.prepend(bend);
     // Continue the same turn into the following numbers, after the interview answers.
     for (const next of document.querySelectorAll<HTMLElement>('.brackenfold ~ .say + .scene-head')) {
       const turn = pipe.cloneNode(true) as SVGSVGElement;

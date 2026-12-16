@@ -8,7 +8,7 @@ export function startWeek() {
     readers: stations.map((name) => ({ name, compared: false, switched: false, removed: false })),
     updated: false,
     fixed: false,
-    queued: false,
+
     found: [] as Finding[],
   };
 }
@@ -28,7 +28,7 @@ export function done(week: Week, action: Action, i: number) {
     case 'replay':
       return week.fixed || !station.compared;
     case 'remove':
-      return station.removed || (i === 2 && week.queued);
+      return station.removed;
   }
 }
 
@@ -44,7 +44,7 @@ export function play(week: Week, action: Action, i = 0) {
       for (const reader of week.readers) reader.switched = reader.removed = true;
       add('bad', wrong);
       add('bad', outage);
-      return `Web and trade work. ${wrong}. ${outage}.`;
+      return `Web and trade serve 9 April. ${wrong}. ${outage}.`;
     case 'compare':
       station.compared = true;
       return kiosk
@@ -72,16 +72,9 @@ export function play(week: Week, action: Action, i = 0) {
       return `Both v4.2 kiosks now run v4.3.`;
     case 'remove':
       if (!station.switched) return `Switch ${station.name.toLowerCase()} first. The app still needs this calendar.`;
-      // A frost week alone cannot prove two weeks without an old reader.
-      if (kiosk && week.updated) {
-        week.queued = true;
-        return 'Removal scheduled after 14 days with no local reads.';
-      }
+      if (kiosk && !week.updated)
+        return `${legacy} v4.2 kiosks still read this copy. Update them before starting the 14-day check.`;
       station.removed = true;
-      if (kiosk) {
-        add('bad', outage);
-        return `${outage}. They need v4.3 to read the feed.`;
-      }
-      return `${station.name} now uses only the feed.`;
+      return `${station.name} · 14 days pass with zero local reads. Old calendar removed.`;
   }
 }
