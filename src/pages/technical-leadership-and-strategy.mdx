@@ -1,138 +1,265 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Technical leadership and strategy
 description: Decide when a shared platform is worth building, how to migrate to it and who supports the teams that use it.
-lede: A shop cuts its return window to 14 days. Two storefronts make the change. The kiosk still prints 30. How would you get three teams to keep one promise?
+lede: Every team fixed its own copy. The frost still got through.
 number: '10'
-cover: { art: press }
 nav:
-  - { id: map, label: Map }
   - { id: investment, n: '1', label: Investment }
   - { id: decision, n: '2', label: Decision }
   - { id: migration, n: '3', label: Migration }
   - { id: ownership, n: '4', label: Ownership }
+  - { id: growth, n: '5', label: Growth }
+  - { id: frost-week, label: Frost week }
   - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
   - { id: quiz, label: Test yourself }
 ---
 
-import Chapter from '../components/Chapter.astro';
-import SceneIndex from '../components/SceneIndex.astro';
-import RoutingDesk from '../components/leadership/RoutingDesk.astro';
-import Review from '../components/Review.astro';
-import { Content as Tools } from '../lessons/leadership/tools.md';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import questions from '../lessons/leadership/quiz.json';
-import '../lessons/leadership/records.css';
-import Forecast from '../components/leadership/ChangeForecast.astro';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
+import Ownership from '../components/leadership/Ownership.astro';
+import FrostWeek from '../components/leadership/FrostWeek.astro';
+import Growth from '../components/leadership/Growth.astro';
+import Migration from '../components/leadership/Migration.astro';
+import Decision from '../components/leadership/Decision.astro';
+import Hero from '../components/leadership/Hero.astro';
+import Investment from '../components/leadership/Investment.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">The returns policy</h2>
-  <SceneIndex label="Returns policy decisions" stops={[
-    ['investment', 'Fund the work', 'When does a shared rule pay back?'],
-    ['decision', 'Choose a direction', 'What would change the decision?'],
-    ['migration', 'Move one reader', 'Which team can switch first?'],
-    ['ownership', 'Set the terms', 'Who answers when a receipt is wrong?'],
+<Hero />
+
+<SceneHead id="investment" n="01" topic="Investment" title="Weigh the cost of the next change." accent="the next change." />
+
+<Reveal length="138vh" text="A copy is cheap to make. Every change pays for it again."
+  marks={{ copy: 'read', change: 'write', again: 'bad' }} />
+
+<div class="nursery-counts">
+<Figures items={[
+  { value: 3, label: 'copies of the hold calendar', kind: 'read' },
+  { value: 12, label: 'changes last spring', kind: 'write' },
+  { value: 38, label: 'orders that needed replacement plants' },
+]} />
+</div>
+
+Brackenfold and its figures are fictional. A hold moves delivery to the next clear day. Kiosk updates lagged by up to two weeks. Of 46 orders delivered on hold nights, 38 needed replacements.
+
+<Predict id="investment"
+  question="At 12 changes, a shared calendar feed would cost as many engineer-days in its first season as the three copies did last spring. Should you fund it?"
+  options={[
+    { label: 'No. Equal cost means no gain.', why: 'A fresher calendar could prevent replacements. With 12 changes in the second season, the feed would also save 30 days.' },
+    { label: 'Yes. Removing duplication always saves time.', why: 'With only two changes, the copies cost eight days. The feed costs 38 in year one and eight per season after that.' },
+    { label: 'Check the forecast and the harm, then cap a pilot.', right: true, why: 'The number of changes can reverse the decision. A small trial tests the costs before all three teams commit.' },
   ]} />
-</section>
 
-<Chapter id="investment" n="1" topic="Investment" question="Would you delay feature work to remove three copies of a rule?" title="Count the cost of the next change.">
-  <Fragment slot="answer">Honour the 30-day receipts already issued. Correct the deadline on new kiosk sales. Then decide whether to fund a shared policy. The answer depends partly on how often the rule changes.</Fragment>
-  <Forecast />
-  <Fragment slot="after">
-    ### What would you measure first?
+<Investment />
 
-    Sample receipts against the policy that applied **on the sale date**. Count wrong deadlines per 1,000 receipts and track disputes at the returns desk. Three copies create a maintenance cost. The rate of broken promises tells you how much that cost matters to customers.
+**Fix the kiosk copy now.** Replace the damaged plants. Ask how many replacements and support calls a faster update could prevent.
 
-    Ask each team how long the last two changes took. Add hosting, support and the feature you would delay. If the forecast is uncertain, cap the first investment at one storefront. Agree on a review date and a reason to stop before funding the rest.
-  </Fragment>
-</Chapter>
+For a 12-day pilot, build a versioned feed and connect the web shop. If the engineer building search filters runs the pilot, that feature may wait 12 working days. After four changes, stop expanding if even one hold reached the shop late.
 
-<Chapter id="decision" n="2" topic="Decision" question="Web wants a service. Kiosk wants local rules. Who decides?" title="Find the constraint behind the objection.">
-  <Fragment slot="answer">At a disconnected till, a live lookup can block a sale. Ask the kiosk lead to demonstrate that failure. It changes what the platform must support.</Fragment>
+**Check it.** Ask each team how long its last two changes took. [Guide 12 covers DORA delivery metrics.](/delivery-and-developer-experience/)
 
-  <figure class="policy-record">
-    <figcaption>ADR 01 · Source of return deadlines <span>Pilot agreed</span></figcaption>
-    <dl>
-      <div><dt>Decision owner</dt><dd>The returns lead, after review with platform, storefront leads and store operations.</dd></div>
-      <div><dt>Choice</dt><dd>Pilot a versioned policy feed on web. Save the promised deadline with each sale.</dd></div>
-      <div><dt>Alternative</dt><dd>A shared package works offline. Each policy change still waits for three app releases.</dd></div>
-      <div><dt>Cost accepted</dt><dd>The platform team must publish rules before they take effect and support readers on older versions.</dd></div>
-      <div><dt>Revisit when</dt><dd>A pilot receipt differs from the approved policy, or a store cannot read a valid policy offline.</dd></div>
-    </dl>
-  </figure>
+<Say>“I multiply the cost per change by the expected number of changes, weigh customer harm separately and agree when to stop the pilot.”</Say>
 
-  <Fragment slot="after">
-    ### How do you settle disagreement?
+<SceneHead id="decision" n="02" topic="Decision" title="Find the case that breaks the plan." accent="breaks the plan." />
 
-    Open a short **request for comments (RFC)** while the choice is still open. Ask each affected team for its hardest case. Set a decision date and name who decides. At the deadline, record the choice, the strongest objection and the evidence that would reopen it. An **architecture decision record (ADR)** keeps that reasoning available to the next engineer. [React RFC process](https://github.com/reactjs/rfcs) · [MADR](https://adr.github.io/madr/)
+<Predict id="decision" question="The web team wants live calendar lookups. The store team objects without saying why. What do you do first?"
+  options={[
+    {label:'Choose live. Fix kiosks later.', why:'An outage could stop sales.'},
+    {label:'Let the teams vote.', why:'Two connected teams can outvote the only offline team.'},
+    {label:'Ask for a failing example. Set a deadline and name the decider.', right:true, why:'One failing order can reveal a constraint that changes the design.'},
+  ]} />
 
-    ### Would you buy the policy system?
+<Decision />
 
-    Give the vendor the same test as the internal pilot. Disconnect a till, make a sale, change the rule, then return the item. Can the store recover the original promise? Compare integration, support, fees and the cost to export policy history. Buy if the product passes and costs less over the expected lifetime. Build the small missing part if the offline guarantee is essential and the vendor cannot meet it.
-  </Fragment>
-</Chapter>
+Start a [C4 context diagram](https://c4model.com/diagrams/system-context) with the people and systems that directly use or depend on the calendar. Ask teams for their hardest cases in a [request for comments (RFC)](https://github.com/reactjs/rfcs) while the choice is open.
 
-<Chapter id="migration" n="3" topic="Migration" question="How do you move three teams while they keep shipping?" title="Switch one reader at a time.">
-  <Fragment slot="answer">Keep the receipt format stable. Give each storefront one place to look up the deadline. Behind that call, the team can compare two rule sources and choose which result to print.</Fragment>
-  <RoutingDesk />
-  <Fragment slot="after">
-    ### When can the old path go?
+**Build or buy?** Run the same offline order through both options. Include fees, integration, support and the cost of moving away. Buy if the supplier can honour the promise at lower lifetime cost. Otherwise, consider owning just the date rule.
 
-    Compare both results on the same item, market and sale time. Include the minute a rule takes effect. Investigate every unexplained difference before switching that storefront. Keep the fallback current while it can still receive sales. Remove it once the owner confirms all supported versions have moved and the agreed observation window shows no local reads. Gradual replacement buys smaller failures at the cost of running both paths. [Strangler Fig pattern](https://martinfowler.com/bliki/StranglerFigApplication.html)
+Keep the [architecture decision record (ADR)](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions). Supersede it with a new one if things change. [MADR](https://adr.github.io/madr/) provides a template.
 
-    ### Which edits can a machine make?
+<Say>“I ask for the case that breaks the design, agree who decides by when and record what would reopen it.”</Say>
 
-    Use a **codemod**, a repeatable code rewrite, for calls with the same meaning. Preview the diff and leave ambiguous calls untouched. An AI agent can propose edits for wrappers the codemod skips. Have the storefront owner review a small batch against saved receipts. A green build can still hide a change from purchase date to return date.
+<SceneHead id="migration" n="03" topic="Migration" title="Move one reader at a time." accent="at a time." />
 
-    Airbnb migrated nearly 3,500 test files in six weeks using language models and per-file validation. The task had a clear boundary. For the returns migration, keep policy fixtures independent of generated edits so an agent cannot make a wrong deadline pass by changing its expected value. [Airbnb’s migration report](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) · [Guide 02 on delegated work](/ai-assisted-engineering/) · [Guide 07 on release checks](/testing-and-quality/)
-  </Fragment>
-</Chapter>
+<Predict id="migration" question="A codemod and an agent moved all seven kiosk calls. Tests pass, but a shadow read finds different dates after midnight. Switch kiosks?"
+  options={[
+    {label:'Yes. Trust the tests.',why:'The old dates still reach customers. After the switch, three unexplained differences could become broken promises.'},
+    {label:'Wait. Replay those orders in the store’s time zone.',right:true,why:'The agreed policy decides which date is right.'},
+    {label:'Switch. Have the agent change the expected dates.',why:'Copying the new answer into the test hides errors.'},
+  ]} />
 
-<Chapter id="ownership" n="4" topic="Ownership" question="Should the kiosk team be allowed to stay local?" title="Give the exception an owner and an end.">
-  <Fragment slot="answer">A store must sell through a network outage. Record what the kiosk team can do differently, which promise still holds and who decides when the exception can close.</Fragment>
+<Migration />
 
-  <figure class="policy-exception">
-    <figcaption>Platform exception · Offline kiosks</figcaption>
-    <dl>
-      <div><dt>Kiosk team owns the local rule</dt><dd>Update it before each policy change. Save the deadline at sale time. Handle incorrect receipts and alert the returns lead.</dd></div>
-      <div><dt>Platform team owns the feed</dt><dd>Publish effective dates, keep the previous format readable and page its on-call engineer when updates stop.</dd></div>
-    </dl>
-    <p class="stub">Review after the next policy change. Test a disconnected till with the manual rule disabled. A saved copy of the feed must produce the right deadline on both sides of the change. The returns lead closes the exception when the trial passes, or records what failed and sets the next review.</p>
-  </figure>
+The [strangler fig pattern](https://martinfowler.com/bliki/StranglerFigApplication.html) replaces a system gradually behind one interface. Keep both paths current until the last reader moves. Route a failing reader back to the old path while the others keep shipping. Check orders placed during the fault before dispatch.
 
-  <Fragment slot="after">
-    **If the saved policy expires mid-outage**, a supervisor can authorise a deadline and record it with the sale. Store operations must agree to honour that promise. Exercise this fallback before removing the manual rule.
+Use deterministic edits for equivalent calls. Review small batches of [agent proposals](/ai-assisted-engineering/) against [independent checks](/testing-and-quality/). [Airbnb](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) validated individual test files. [Google](https://research.google/blog/accelerating-code-migrations-with-ai/) checked groups of related files.
 
-    ### How do you earn adoption without authority?
+<Say>“I compare both answers on real orders, switch one reader at a time and retire the old path once nothing reads it.”</Say>
 
-    Pair with the first team on a real release. Agree on what support they can expect. Here, platform handles urgent feed failures on call and reviews ordinary schema proposals within two working days. Storefront teams can contribute a new policy case with an example receipt and a compatibility test. Platform owns the final schema decision.
+<SceneHead id="ownership" n="04" topic="Ownership" title="Give an exception an end." accent="an end." />
 
-    ### How do you help another engineer grow?
+<Predict id="ownership" question="The feed grounds heated vans in light frost. Should trade keep its own calendar?"
+  options={[
+    {label:'No. Make everyone use the feed.',why:'A missing case would delay safe deliveries.'},
+    {label:'Yes. Let trade decide indefinitely.',why:'Nobody has to check whether the gap still exists.'},
+    {label:'Yes. Name an owner, a promise, a review date and a closing test.',right:true,why:'Trade can deliver while platform learns how to support the route.'},
+  ]} />
 
-    Let the kiosk engineer lead the offline trial and present its results. Agree together on the decision they own. Review their reasoning in private before the meeting and credit their work in the decision record. At the next review, ask what they would change and which decision they are ready to own next.
-  </Fragment>
-</Chapter>
+<Ownership />
 
-<Review id="review" title="Four questions before you scale">
-  <ol class="rv-summary">
-    <li>Which customer promise is broken, and what does keeping it cost today?</li>
-    <li>Who decides, whose constraint changes the design, and what would reopen the decision?</li>
-    <li>Which reader moves first, and what evidence lets you retire its old path?</li>
-    <li>Who supports the shared path, and when does each exception return for review?</li>
-  </ol>
-  <h3>Terms for a design review</h3>
-  <div class="rv-terms">
-    <div><dl><dt>Decision owner</dt><dd>The person accountable for making the call after hearing the affected teams.</dd></dl></div>
-    <div><dl><dt>Migration seam</dt><dd>A boundary where you can replace one implementation while its callers keep working.</dd></dl></div>
-    <div><dl><dt>Shadow read</dt><dd>Read from the new source for comparison while the old result still serves the customer.</dd></dl></div>
-  </div>
-  <Tools />
-</Review>
+**How do you lead without authority?** Agree on a shared outcome, such as fewer missed deliveries. Pair on the first release, publish support terms and invite contributions. [Guide 11 covers design-system contributions.](/design-systems/)
 
-<Quiz id="quiz" storageKey="technical-leadership-and-strategy">
-  <Fragment slot="title">Defend the next decision</Fragment>
-  <Fragment slot="intro">Give your answer out loud. Name one piece of evidence that would change it.</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 3 December 2026. The storefronts, costs and support agreement are illustrative.</Fragment>
-</Quiz>
+If the trial fails, record the failing order, who still owns the exception and when you’ll test again.
+
+<Say>“I allow an exception for a real constraint. I agree what must still hold and who can close it on what evidence.”</Say>
+
+<SceneHead id="growth" n="05" topic="Growth" title="Give someone room to decide." accent="room to decide." />
+
+<Predict id="growth" question="Mira wants to become a senior engineer. Which first step gives them evidence of independent judgement?"
+  options={[
+    {label:'A leadership course.',why:'Mira learns ways to weigh risks. The reviewer still needs an example of Mira applying them.'},
+    {label:'Shadowing a lead during the trial.',why:'Mira sees how a lead handles disagreement. The lead still makes the decisions.'},
+    {label:'Ownership of a trial, with feedback and credit.',right:true,why:'Mira can explain which orders they chose, why and what the trial revealed.'},
+  ]} />
+
+<Growth />
+
+Mentoring offers advice. Sponsorship puts Mira forward for visible work. I’d use a [career ladder](https://handbook.gitlab.com/handbook/people-group/competencies/) to agree what wider impact looks like.
+
+[StaffEng describes four staff roles](https://staffeng.com/guides/staff-archetypes/).
+
+<Say>“I agree what they decide, review privately, credit them publicly and widen the next decision.”</Say>
+
+<SceneHead id="frost-week" n="✳" topic="Try it" title="Frost week" accent="week" />
+
+<FrostWeek />
+
+<RefSection id="review" kicker="Quick review" title="Five decisions to defend">
+
+- **Investment.** Price the next change, count broken promises and cap the first experiment.
+- **Direction.** Find the order that divides the teams. Name the decider and deadline.
+- **Migration.** Compare dates, switch one app and watch for old readers.
+- **Ownership.** Agree who supports the exception and what closes it.
+- **Growth.** Give someone a decision, feedback and public credit.
+
+### When do you stop feature work to fix technical debt?
+
+If the rule rarely changes and the copies cause no harm, I’d ship the feature. If a stale copy is harming customers, I’d fix it first, then fund the 12-day pilot.
+
+### Key terms
+
+A **shadow read** computes both dates while the old one still serves the customer. A **seam** is the point where you can switch implementations. **Opportunity cost** is the value of the best work you give up.
+
+### What do you give up?
+
+| Choice | Choose it when | Cost to accept |
+| --- | --- | --- |
+| Buy a service | It passes the offline trial. | Fees and a way to export promises. |
+| Own the date rule | The supplier can’t preserve a sale. | Your team supports older readers. |
+| Migrate gradually | Apps release on different days. | Two paths to maintain and compare. |
+| Allow an exception | A real delivery route is missing. | A named owner must repeat the trial. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="What evidence do you need?">
+
+**Use** is my judgement from published implementations, project activity and npm downloads for 8–14 December 2026. Downloads include automation. I couldn’t verify team adoption rates. **Maturity** is my assessment of the named practice, release or publication. Checked 16 December 2026.
+
+<Tools items={[
+  {name:'ADR',href:'https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions',use:'Standard',maturity:'Stable',
+    role:'Record one choice and its consequences. Nygard published this format in 2011. Thoughtworks recommended adoption in November 2017.',
+    instead:'The choice is open. Ask for objections in an RFC.'},
+  {name:'MADR 4.0.0',href:'https://adr.github.io/madr/',use:'Growing',maturity:'Stable',
+    role:'Use Markdown Architectural Decision Records to document a choice. Version 4 shipped on 17 September 2024.',
+    instead:'A short ADR already captures the alternatives and reasons.'},
+  {name:'RFC templates',href:'https://github.com/rust-lang/rfcs',use:'Standard',maturity:'Stable',
+    role:'Rust and React publish templates for substantial changes. Ask which caller would break.',
+    instead:'One team can reverse a local choice. Use the pull request.'},
+  {name:'C4 model',href:'https://github.com/simonbrowndotje/c4model/blob/master/diagrams/index.md',use:'Standard',maturity:'Stable',
+    role:'Several drawing tools support its four views. Start with system context, then zoom into containers, components or code.',
+    instead:'The dispute is about event order. Trace a single sale.'},
+  {name:'Mermaid 12.4.1',href:'https://github.com/mermaid-js/mermaid/releases/tag/mermaid%4012.4.1',use:'Standard',maturity:'Stable',
+    role:'Review diagrams as text. GitHub renders Mermaid in Markdown. Its renderer can differ from the 1 December 2026 release.',
+    instead:'The team is still sketching alternatives together.'},
+  {name:'Excalidraw',href:'https://github.com/excalidraw/excalidraw',use:'Growing',maturity:'Stable',
+    role:'Sketch a boundary together. The editor package had 2.04 million weekly downloads. Its 0.18.1 patch shipped on 21 April 2026.',
+    instead:'Reviewers need line-by-line changes. Keep diagram text in Git.'},
+  {name:'Technology Radar',href:'https://www.thoughtworks.com/radar',use:'Growing',maturity:'Stable',
+    role:'Thoughtworks published volume 35 in November 2026. Use each ring to show what your team recommends. Explain why in the entry.',
+    instead:'A team needs approval to ship. Test the constraint locally.'},
+  {name:'Strangler fig',href:'https://martinfowler.com/bliki/StranglerFigApplication.html',use:'Standard',maturity:'Stable',
+    role:'Replace one route at a time. Fowler updated the pattern in 2024. AWS also documents it.',
+    instead:'One reversible release costs less than keeping two paths correct.'},
+  {name:'jscodeshift 17.3.0',href:'https://github.com/meta/jscodeshift',use:'Standard',maturity:'Stable',
+    role:'Run a repeatable syntax-tree rewrite across JS or TS. Meta’s toolkit had 8.38 million weekly downloads.',
+    instead:'A symbol rename is enough. Use the language service.'},
+  {name:'ast-grep 0.51.4',href:'https://ast-grep.github.io/',use:'Growing',maturity:'Stable',
+    role:'Match and rewrite a code pattern across files. Its CLI had 3.93 million weekly downloads.',
+    instead:'An alias changes the meaning. Resolve symbols or review by hand.'},
+  {name:'AI migration agents',href:'https://arxiv.org/abs/2504.09691',use:'Growing',maturity:'Experimental',
+    role:'Propose irregular edits. Google and Airbnb report large migrations with automated checks. Results depend on the task.',
+    instead:'Every call has the same meaning. Write one codemod.'},
+  {name:'StaffEng',href:'https://staffeng.com/guides/staff-archetypes/',use:'Growing',maturity:'Stable',
+    role:'Compare four roles from Larson’s interviews. Tech Lead, Architect, Solver and Right Hand describe different kinds of influence.',
+    instead:'You need promotion criteria. Use your employer’s ladder.'},
+  {name:'Career ladders',href:'https://handbook.gitlab.com/handbook/people-group/competencies/',use:'Standard',maturity:'Stable',
+    role:'GitLab and Monzo publish expectations by level. Agree what wider scope would look like on a real project.',
+    instead:'The problem is one missed handoff. Give specific feedback now.'},
+]} />
+
+</RefSection>
+
+<RefSection id="ai" kicker="What AI changes" title="Who can change the answer?">
+
+A codemod applies a deterministic rewrite. An agent can propose the odd edits. I’d keep the saved orders outside its write access and ask the owner to explain every changed promise.
+
+[Airbnb](https://airbnb.tech/infrastructure/accelerating-large-scale-test-migration-with-llms/) migrated nearly 3,500 test files in six weeks against an 18-month manual estimate. About 3% needed manual completion. In [Google’s study](https://arxiv.org/abs/2504.09691) of 39 migrations, the model generated 74.45% of code changes. Three developers estimated a 50% time saving. I wouldn’t use that estimate to promise a deadline.
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend the decision">
+
+<Drill n="01" question="Would you delay search filters?"
+  constraint="The forecast falls to six changes. The feed pilot takes 12 days. What evidence would change your priority?">
+  Fix the stale copy now. Six changes cost 24 days locally and 42 with the feed. I’d delay filters for the pilot if dispatch showed recurring losses that faster updates could prevent.
+</Drill>
+
+<Drill n="02" question="Would you buy the supplier’s service?"
+  constraint="It costs less over two seasons but returns 9 April for a saved 8 April sale. What test would change your answer?">
+  Keep control of the promise. Reconsider if the supplier can reproduce the offline sale after a calendar change, flag the hold and export the original date.
+</Drill>
+
+<Drill n="03" question="Can you remove the kiosk copy?"
+  constraint="All 57 dates match, but two kiosks still run v4.2. What evidence would change your answer?">
+  Keep the old copy. A matching test run says nothing about installed versions. Confirm all six kiosks run v4.3 and observe 14 days without local reads.
+</Drill>
+
+<Drill n="04" question="Should Mira close the exception?"
+  constraint="Two nights match. The third differs and the review date is tomorrow. What evidence would change your recommendation?">
+  Mira should present the failing order. Trade keeps ownership and sets another review. After the corrected route passes the agreed trial, recommend closure to the head of dispatch.
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the evidence">
+
+Checked 16 December 2026. The tool names link to the authors. These sources support the dates and examples.
+
+**Decisions** · [Thoughtworks ADR history](https://www.thoughtworks.com/radar/techniques/lightweight-architecture-decision-records) · [MADR release](https://github.com/adr/madr/releases/tag/4.0.0) · [React RFCs](https://github.com/reactjs/rfcs) · [Radar FAQ](https://www.thoughtworks.com/radar/faq)
+
+**Drawing** · [C4 tools](https://github.com/simonbrowndotje/c4model/blob/master/tooling/index.md) · [GitHub diagrams](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/creating-diagrams) · [Excalidraw patch](https://github.com/excalidraw/excalidraw/releases/tag/v0.18.1)
+
+**Migration** · [AWS pattern](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/strangler-fig.html) · [jscodeshift release](https://github.com/meta/jscodeshift/releases/tag/v17.3.0) · [ast-grep release](https://github.com/ast-grep/ast-grep/releases/tag/0.51.4) · [OpenRewrite recipes](https://docs.openrewrite.org/) · [Google’s validation process](https://research.google/blog/accelerating-code-migrations-with-ai/)
+
+**npm downloads** · [Excalidraw editor](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@excalidraw/excalidraw) · [jscodeshift](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/jscodeshift) · [ast-grep CLI](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@ast-grep/cli)
+
+**Scope** · [GitLab staff frontend engineer](https://handbook.gitlab.com/handbook/engineering/careers/matrix/development/dev/frontend/staff/) · [Monzo engineering framework](https://monzo.com/documents/engineering-progression-framework-v4-1.pdf)
+
+</RefSection>

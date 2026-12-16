@@ -1,0 +1,21 @@
+---
+import Stage from './Stage.astro';
+import { bay } from './loadingBay';
+
+const review = '30 April or after 3 hold nights, whichever comes first';
+const contribution = 'the heated-van case with 3 example orders and a compatibility test';
+---
+<Stage scene="ownership" draw={bay}
+  title={`Trade must review its exception on ${review}. Trade and Mira submit ${contribution}. The head of dispatch closes the exception after three matching trials.`}
+  steps={[
+    {start:0,result:'warn',title:'One hold stops everyone.',note:'Trade’s heated van can safely deliver at 07:00 down to −2 °C. The feed has no such case.'},
+    {start:.2,result:'safe',title:'Trade owns the exception.',note:`It keeps its calendar and saves each order’s promised date. Review on ${review}.`},
+    {start:.4,result:'safe',title:'Promise support.',note:'After 10 minutes of failed checks, page the on-call engineer. Platform reviews contributions within 2 working days.'},
+    {start:.6,result:'safe',title:'Platform decides the schema.',note:`Trade’s lead and Mira submit ${contribution}.`},
+    {start:.825,result:'safe',title:'Test before closing.',note:'On 10, 16 and 22 April, both calendars agree. The head of dispatch closes the exception. Trade joins the feed.'},
+  ]} />
+<script>
+  import { nurseryScene } from './scene';
+  import { dispatch } from './dispatch';
+  nurseryScene(document.querySelector<HTMLElement>('[data-nursery-scene="ownership"]')!, dispatch);
+</script>

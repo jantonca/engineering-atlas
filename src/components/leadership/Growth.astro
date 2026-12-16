@@ -1,0 +1,17 @@
+---
+import Stage from './Stage.astro';
+import { bed } from './bed';
+---
+<Stage scene="growth" draw={bed} title="Mira takes charge of the trial as the sapling loses its supports"
+ steps={[
+   {start:0,result:'safe',title:'Hand over a decision.',note:'Mira owns the heated van trial plan. It’s due before the next hold night.'},
+   {start:.2,result:'safe',title:'Agree the boundary.',note:'Mira picks orders and nights. The lead picks reviewers. The head of dispatch alone can close the exception.'},
+   {start:.4,result:'warn',title:'Review in private.',note:'Ask about midnight orders and a way back. Mira adds a test and a fallback.'},
+   {start:.6,result:'safe',title:'Give credit in public.',note:'Mira presents the evidence. Their name goes on the closing record.'},
+   {start:.8,result:'safe',title:'Widen their scope.',note:'Next time, Mira plans the kiosk switch with less help.'},
+ ]} />
+<script>
+  import { nurseryScene } from './scene';
+  import { grow } from './grow';
+  nurseryScene(document.querySelector<HTMLElement>('[data-nursery-scene="growth"]')!, grow);
+</script>

@@ -1,0 +1,59 @@
+---
+import './nursery.css';
+
+interface Props {
+  scene: string;
+  title: string;
+  steps: { start: number; title: string; note: string; result: 'safe' | 'failed' | 'warn' }[];
+  draw: (small: boolean) => string;
+}
+const {scene, title, steps, draw} = Astro.props;
+const symbols = { safe: '✓', failed: '✕', warn: '⚠' };
+---
+<div class="nursery track" data-nursery-scene={scene}>
+  <figure class="stage" aria-label={title}>
+    <div class="art">
+      <svg data-landscape viewBox="0 0 1080 520" aria-hidden="true" set:html={draw(false)}/>
+      <svg data-portrait viewBox="0 0 380 534" aria-hidden="true" set:html={draw(true)}/>
+    </div>
+    <figcaption>
+      <ol class="beats">
+        {steps.map(({start, title, note, result}, i) =>
+          <li data-start={start} class:list={[{'is-on':i===steps.length-1}]}>
+            <b><span aria-hidden="true" style={`color:var(--${result})`}>{symbols[result]}</span> {title}</b> {note}
+          </li>)}
+      </ol>
+      <div class="ticks" aria-hidden="true">{steps.map(() => <span></span>)}</div>
+    </figcaption>
+  </figure>
+</div>
+<style>
+  .track { --length: 320vh; }
+  .stage { justify-items:center; grid-template-columns:100%; }
+  .art { width:min(100%,71rem); }
+  figcaption { width:min(100%,46rem); margin-top:1rem; padding-top:.8rem; border-top:1px solid var(--line); }
+  .ticks { display:none; gap:.35rem; margin-top:.7rem; }
+  .ticks span { background:var(--line); width:1.3rem; height:.21rem; border-radius:.25rem; }
+  .ticks [aria-current] { background:var(--ink); }
+  :global(:root.motion) .track:not([data-still]) .ticks { display:flex; }
+  :global(:root.motion) .track:not([data-still]) .stage { grid-template-rows:minmax(0,1fr) auto; }
+  :global(:root.motion) .track:not([data-still]) .art {
+    container-type:size;
+    display:grid;
+    place-items:center;
+  }
+  :global(:root.motion) .track:not([data-still]) [data-landscape] { width:min(100%,100cqh * 1080/520); }
+  :global(:root.motion) .track:not([data-still]) [data-portrait] { width:min(100%,100cqh * 380/534); }
+  :global(:root.motion) .track:not([data-still]) li { min-height:3lh; }
+  :global(:root.motion) .beats > li { transition:none; translate:none; }
+  :global(:root.motion) .beats > li.is-on { transition:opacity .14s var(--ease-out); }
+  :global(:root.motion) .track[data-still] { height:auto; }
+  .track[data-still] .stage { position:relative; top:auto; height:auto; padding-block:2rem; }
+  .track[data-still] .beats li { grid-area:auto; opacity:1; translate:none; }
+  .track[data-still] .beats li + li { margin-top:.6rem; }
+  @media (width <= 40rem) {
+    :global(:root.motion) .track:not([data-still]) .beats li { min-height:5lh; }
+    .art { width:min(100vw - 1rem,35.9rem); }
+    figcaption { margin-top:.65rem; padding-top:.65rem; }
+  }
+</style>

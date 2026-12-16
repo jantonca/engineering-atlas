@@ -1,0 +1,140 @@
+---
+import './nursery.css';
+import { yard } from './yard';
+import { site } from './stations';
+---
+<header class="nursery brackenfold" id="top">
+  <div class="intro" data-rise>
+    <p class="eyebrow">Guide <b>10</b> · Technical leadership and strategy</p>
+    <h1>Every team fixed its own copy. <em>The frost still got through.</em></h1>
+    <p class="lede">Brackenfold Nursery holds tender plants on frost nights. Its web shop, yard kiosks and trade app each keep their own copy of the hold calendar. Last spring one copy fell behind. What would you fund, decide, move and hand over?</p>
+  </div>
+  <figure class="art">
+    {[false,true].map(small =>
+      <svg data-portrait={small?'':undefined} data-landscape={small?undefined:''}
+        viewBox={`0 0 ${site(small).w} ${site(small).h}`} aria-hidden="true" set:html={yard(small)} />
+    )}
+    <figcaption class="visually-hidden">The grower pins Tuesday 24 March as a hold night. Web and trade mark the hold. The kiosk update waits for the next release. A courier delivers a kiosk order on Tuesday. The seedlings come back blackened by frost.</figcaption>
+  </figure>
+  <svg aria-hidden="true" class="handoff" fill="none" stroke-linecap="round">
+    <path pathLength="1" stroke="#743b24" stroke-width="8"/>
+    <path pathLength="1" stroke="var(--copper)" stroke-width="6"/>
+    <path pathLength="1" stroke="#ffe9b4" stroke-width="1.5"/>
+  </svg>
+  <div class="controls">
+    <button type="button" class="pill-button" data-play hidden>Start the frost night</button>
+    <button type="button" data-idle hidden>Pause idle motion</button>
+    <div class="line">
+      <a href="#investment">Weigh the cost <span aria-hidden="true">↓</span></a>
+      <p role="status"></p>
+    </div>
+  </div>
+</header>
+<script>
+  import { motion } from '../../scripts/scenes';
+  import { night } from './night';
+  const hero = document.querySelector<HTMLElement>('.brackenfold')!;
+  night(hero);
+  if (motion()) {
+    const pipe = hero.querySelector<SVGSVGElement>('.handoff')!;
+    const head = document.querySelector<HTMLElement>('#investment')!;
+    const observer = new ResizeObserver(() => {
+      const base = pipe.getBoundingClientRect();
+      const yard = hero.querySelector('.art')!.getBoundingClientRect();
+      const number = head.querySelector('b')!.getBoundingClientRect();
+      const x = number.left + number.width / 2 - base.left;
+      const end = number.top - base.top - 11;
+      const start = Math.max(x+48, yard.left-base.left+36);
+      const d = `M${start} ${yard.bottom-base.top}V9q0 14-14 14H${x+14}q-14 0-14 14V${end}`;
+      for (const path of pipe.querySelectorAll('path')) path.setAttribute('d',d);
+    });
+    observer.observe(hero);
+    observer.observe(head);
+    const review=document.querySelector<HTMLElement>('#review .ref-head')!;
+    const bend=pipe.cloneNode(true) as SVGSVGElement;
+    for(const path of bend.querySelectorAll('path'))path.setAttribute('d','M72 -91v24q0 12-12 12H25q-12 0-12 12v31');
+    review.prepend(bend);
+    // Continue the same turn into the following numbers, after the interview answers.
+    for (const next of document.querySelectorAll<HTMLElement>('.brackenfold ~ .say + .scene-head')) {
+      const turn = pipe.cloneNode(true) as SVGSVGElement;
+      next.prepend(turn);
+      const layout = new ResizeObserver(() => {
+        const x = next.querySelector('b')!.offsetWidth / 2;
+        const height = parseFloat(getComputedStyle(next).marginTop);
+        const d = `M${x+64} ${10-height}v15q0 12-12 12H${x+12}q-12 0-12 12V-11`;
+        for (const path of turn.querySelectorAll('path')) path.setAttribute('d',d);
+      });
+      layout.observe(next);
+    }
+  }
+</script>
+<style>
+  .brackenfold {
+    position:relative;
+    display:grid;
+    grid-template-columns: minmax(0,1fr) min(60%, max(36rem, (100svh - 8.5rem) * 960/680));
+    width:min(100% - var(--gutter),96rem);
+    margin:auto;
+    padding-block:.8rem;
+    min-height:calc(100svh - var(--localnav-h) - var(--header-h));
+    align-content:center;
+    column-gap:2.5%;
+  }
+  .intro, .controls { padding-left:2vw; }
+  .intro { align-self:end; }
+  h1 {
+    font:710 clamp(3rem,min(5.3vw,9svh),6rem)/.94 var(--font-display);
+    font-variation-settings:'wdth' 82;
+    letter-spacing:-.048em;
+    margin:.9rem 0 1rem;
+  }
+  em {
+    display:block;
+    font:italic 400 1.04em/.94 var(--font-serif);
+    letter-spacing:-.025em;
+    padding:.09em .07em .1em 0;
+    background:linear-gradient(112deg,var(--read),var(--write) 84%);
+    background-clip:text;
+    color:transparent;
+  }
+  .lede { color:var(--ink-2); font-size:clamp(1rem,min(1.3vw,2.35svh),1.25rem); line-height:1.48; max-width:29rem; }
+  .art { grid-area:1/2/3; align-self:center; }
+  .controls { display:flex; flex-wrap:wrap; align-items:center; gap:.72rem 1rem; align-self:start; margin-top:1.35rem; }
+  button[hidden] { display:none; }
+  .pill-button { justify-content:center; min-width:11rem; }
+  [data-idle], .line { font:500 .9rem/1.3 var(--font-body); color:var(--ink-2); }
+  [data-idle] { cursor:pointer; background:none; border:0; padding:.7rem 0; }
+  .line { display:grid; flex-basis:100%; min-height:2lh; }
+  .line > * { grid-area:1/1; justify-self:start; }
+  a { text-decoration:none; }
+  [data-idle]:hover, a:hover { text-decoration:underline; }
+  .line:has(p:not(:empty)) a:not(:focus-visible) { clip-path:inset(50%); }
+  .line:focus-within p { visibility:hidden; }
+  @media (max-width:64rem) {
+    .brackenfold { grid-template-columns:100%; width:min(100% - 2 * var(--gutter),48rem); gap:1rem; }
+    .art { grid-area:auto; }
+    .intro,.controls { padding:0; }
+    h1 { font-size:7vw; }
+    .lede { max-width:none; }
+    .controls { grid-row:2; margin:0; }
+  }
+  @media (max-width:40rem) {
+    .brackenfold { gap:.22rem; padding-block:.55rem; }
+    .eyebrow { font-size:.75rem; letter-spacing:.025em; gap:.3rem; flex-wrap:wrap; }
+    h1 { font-size:clamp(1.8rem,8.2vw,3.45rem); text-wrap:wrap; font-variation-settings:"wdth" 77; margin:.3rem 0 .45rem; }
+    .lede { font-size:.94rem; line-height:1.35; }
+    .art { justify-self:center; width:min(100vw - 1rem,max(21.6rem,40svh)); }
+    .controls { gap:.15rem .8rem; }
+    .pill-button { min-width:10rem; padding-inline:.75rem; }
+    [data-idle], .line { font-size:.85rem; }
+  }
+  @media (forced-colors:active) { em { color:CanvasText; } }
+  @media (prefers-reduced-motion:no-preference) {
+    [data-live] :global(.heat) { animation:breathe 4s ease-in-out infinite alternate; }
+    [data-live] :global(.vane) { animation:turn 8s ease-in-out infinite alternate; }
+    [data-live] :global(.crystals) { animation:creep 14s ease-in-out infinite alternate; }
+    @keyframes breathe { to { opacity:.45; } }
+    @keyframes turn { 40% { transform:scaleX(.6); } 80% { transform:scaleX(.95); } }
+    @keyframes creep { from { clip-path:inset(0 48% 0 0) fill-box; } to { clip-path:inset(0) fill-box; } }
+  }
+</style>

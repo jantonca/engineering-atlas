@@ -1,0 +1,22 @@
+---
+import Stage from './Stage.astro';
+import { scale } from './scale';
+---
+<Stage scene="investment" draw={scale} title="The cost of three local calendars and one shared feed"
+  steps={[
+    { start: 0, result:'warn', title:'Every change costs four days.',
+      note:'Web and trade each spend one engineer-day. Kiosks need two for device testing. Twelve changes cost 48 days.' },
+    { start: .21, result:'warn', title:'The first season is a draw.',
+      note:'Budget 30 days for the feed, offline copy and three apps. Add six for support and one to check each update. Both pans hold 48 days.' },
+    { start: .39, result:'safe', title:'Weigh the harm separately.',
+      note:'Customers needed replacements on 38 orders. How many would a timely update have saved? The crate adds no engineering days.' },
+    { start: .60, result:'safe', title:'The build cost falls away.',
+      note:'At 12 changes next season, the copies still cost 48 days. The feed costs 18. It saves 30 days if the estimates hold.' },
+    { start: .79, result:'safe', title:'Cap the pilot.',
+      note:'This spring, six changes favour copies (24 days versus 42). Twenty favour the feed (80 versus 56). Try 12 days on web and review after four changes.' },
+  ]} />
+<script>
+  import { nurseryScene } from './scene';
+  import { weigh } from './weigh';
+  nurseryScene(document.querySelector<HTMLElement>('[data-nursery-scene="investment"]')!, weigh);
+</script>

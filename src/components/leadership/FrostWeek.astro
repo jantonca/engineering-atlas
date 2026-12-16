@@ -1,0 +1,92 @@
+---
+import '../../styles/sim.css';
+import './nursery.css';
+import {stations} from './orders';
+import {packing} from './packing';
+---
+<section hidden class="nursery week" aria-label="Frost week">
+  <p>The feed now covers heated vans. Move all three apps to the feed. Keep selling and honour each promise.</p>
+  <p class="visually-hidden">Four kiosks run v4.3. Two run v4.2. Each app starts on its local calendar.</p>
+  <div class="plans" role="group" aria-label="Migration plan">
+    <button type="button" data-plan="0" aria-pressed="true">One switch for all</button>
+    <button type="button" data-plan="1" aria-pressed="false">One reader at a time</button>
+  </div>
+  <div class="art">
+    <svg data-landscape viewBox="0 0 1080 520" aria-hidden="true" set:html={packing(false,true)}/>
+    <svg data-portrait viewBox="0 0 380 600" aria-hidden="true" set:html={packing(true,true)}/>
+  </div>
+  <div class="single" data-controls>
+    <button type="button" class="sx-btn" data-action="all">Switch all three and remove the copies</button>
+  </div>
+  <div class="readers" data-controls hidden>
+    {stations.map((name,i)=>
+      <div class="reader" role="group" aria-label={name}>
+        <strong>{name}</strong>
+        <button type="button" data-action="compare" data-station={i}>Compare</button>
+        <button type="button" data-action="switch" data-station={i}>Switch</button>
+        <button type="button" data-action="remove" data-station={i}>Remove old copy</button>
+        {i===2&&<div class="repairs">
+          <button type="button" data-action="replay" data-station={i} hidden>Replay the 3 orders</button>
+          <button type="button" data-action="update" data-station={i}>Update 2 kiosks</button>
+        </div>}
+      </div>
+    )}
+  </div>
+  <div class="result">
+    <p role="status" aria-live="polite" aria-atomic="true"></p>
+    <button type="button" data-reset>Reset</button>
+  </div>
+  <ul aria-label="Found" hidden></ul>
+</section>
+<span class="visually-hidden" tabindex="-1" id="week-end">End of Frost week</span>
+<noscript><p>Enable JavaScript to try both migration plans at the packing bench.</p></noscript>
+<script>
+  import { frostWeek } from './playWeek';
+  frostWeek(document.querySelector<HTMLElement>('.nursery.week')!);
+</script>
+<style>
+ .week { width:min(100% - 2 * var(--gutter),64rem); margin:auto; }
+ .week [hidden] { display:none; }
+ p { color:var(--ink-2); text-wrap:balance; }
+ .plans, .single, .result, .reader, .repairs { display:flex; align-items:center; gap:.45rem; }
+ .plans { margin:1.25rem auto; width:fit-content; padding:.25rem; border:1px solid var(--line); border-radius:2rem; }
+ .single { justify-content:center; }
+ .art { margin-bottom:1rem; }
+ .week button { font:650 1rem/1.2 var(--font-body); cursor:pointer; min-height:44px; padding:.6rem .95rem; border-radius:2rem; }
+ .week button:not(.sx-btn,[aria-pressed=true]) { background:transparent; color:var(--ink); border:1px solid var(--line); }
+ .week button[aria-pressed=true] { background:var(--ink); color:var(--paper); border:1px solid var(--ink); }
+ .week button[aria-pressed=false]{ border-color:transparent; }
+ .week button[aria-disabled=true] { cursor:default; color:var(--ink-2); background:color-mix(in srgb,var(--ink) 6%,var(--paper)); }
+ .week button:focus-visible { outline:3px solid var(--read); outline-offset:3px; }
+ .week button:hover:not([aria-disabled=true]) { box-shadow:0 0 0 2px var(--read); }
+ .readers { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+ .reader { flex-wrap:wrap; align-content:start; justify-content:center; }
+ strong { width:100%; text-align:center; }
+ .reader button { font-size:.9rem; padding:.45rem .6rem; }
+ .repairs { flex-wrap:wrap; justify-content:center; }
+ .result { justify-content:space-between; gap:.8rem; margin-top:1rem; border-top:1px solid var(--line); padding-block:.65rem; }
+ .result p { color:var(--ink); }
+ ul { list-style:none; margin:0; padding:0; }
+ ul::before { content:'Found'; font-weight:700; }
+ ul :global(b) { padding-right:.25rem; }
+ ul :global(.good b) {color:var(--good);}
+ ul :global(.bad b) {color:var(--bad);}
+ ul :global(.warn b) {color:var(--write);}
+ @media(width < 66rem){
+  .readers {grid-template-columns:1fr; gap:.35rem;}
+  .reader {justify-content:start;gap:.3rem;}
+  strong {width:4rem;text-align:left;}
+  .repairs {width:100%;justify-content:start; padding-left:4.3rem;}
+ }
+ @media(width <= 40rem){
+  .week {width:calc(100% - 1rem);}
+  p {font-size:.95rem;}
+  .plans {margin-block:.8rem;}
+  .art {margin-bottom:.65rem;}
+  .reader,.week button {font-size:.86rem;}
+  .week button {padding:.35rem .52rem;}
+  .reader button {padding-inline:.43rem;}
+  strong {width:3rem;}
+  .repairs {padding-left:3.3rem;}
+ }
+</style>
