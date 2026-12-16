@@ -1,5 +1,5 @@
 import { drawing, repeat } from './materials';
-import { line } from './line';
+import { line, station } from './line';
 import { modulePart, pool } from './objects';
 import { driver } from './cars';
 
@@ -94,21 +94,59 @@ function pins(small: boolean) {
 }
 
 function jig(small: boolean) {
+  // Both views index the same teeth. The first four sockets need a hand tool.
+  const start = station(small, 4);
+  const pitch = small ? 24.35 : 50;
+  const length = pitch * 15;
+  const attach = small ? `translate(143 ${start.y}) rotate(90) scale(1 -1)` : `translate(${start.x} 202)`;
   return `<g data-jig visibility="hidden">
- <g transform="${bench(small, false)}">
-  ${housing()}
-  <path d="M-50-39H49V37H-50Z" fill="#071929"/>
-  <text y="-59" font-size="16">Jig · direct</text>
-  <text data-fixed y="6" font-size="34" fill="#82fff0">16</text>
-  <text data-manual y="62" font-size="15"></text>
-  <path d="M-56 82H55" stroke="url(#hazard)" stroke-width="10"/>
- </g>
- <g data-press>
-  <path d="${small ? 'M120 132V498' : 'M265 167H1015'}" stroke="url(#steel)" stroke-width="15"/>
-  ${repeat(16, (i) => `<path d="${small ? `M118 ${132 + i * 24.35}H91` : `M${265 + i * 50} 165V143`}" stroke="#e3ab55" stroke-width="6"/>`)}
- </g>
- <g data-lead><g transform="scale(.86)">${driver()}</g><path d="M-6-37l-18-5" stroke="#ffc675" stroke-width="6"/></g>
- </g>`;
+  <g transform="${attach}">
+    <g data-press>
+      ${repeat(
+        16,
+        (i) => `<g transform="translate(${pitch * i} 0)">
+        <path d="M-8-3V-38H8V-3Z" stroke="#132137" stroke-width="2" fill="url(#steel)"/>
+        <path d="M-4-37v-11h8v11" fill="#ffbd55" stroke="#401e14" stroke-width="1.4"/>
+        <path d="M-10-29H10V-19H-10Z" fill="url(#enamel)" stroke="#0a1725"/>
+        <path d="M-5-36V-30" stroke="#fff" stroke-width="2"/>
+      </g>`,
+      )}
+      <path d="M-13-13l8-8H${length + 12}V7l-8 8H-13Z" fill="url(#edge)" stroke="#111728" stroke-width="3"/>
+      <rect x="-13" y="-13" width="${length + 20}" height="30" fill="url(#enamel)" stroke="#102438" stroke-width="2"/>
+      <path d="M-10 9H${length + 5}" stroke="url(#hazard)" stroke-width="7"/>
+      ${repeat(16, (i) => `<use href="#bolt" x="${pitch * i}" y="-4"/>`)}
+    </g>
+    ${[12, length - 12]
+      .map(
+        (x) => `<g transform="translate(${x} 31)">
+     <path d="M-7-19H7V31H-7Z" stroke="#0b1525" stroke-width="2" fill="url(#steel)"/>
+     <path d="M-14-4H14V17H-14Z" fill="url(#rubber)" stroke="url(#edge)" stroke-width="2"/>
+     <use href="#bolt" y="6"/></g>`,
+      )
+      .join('')}
+  </g>
+  <g transform="translate(${small ? '297 384' : '670 390'})">
+    ${pool(0, 64, 83, 16)}
+    <circle r="69" fill="url(#steel)" stroke="#0c1927" stroke-width="4"/>
+    <circle r="60" fill="#132237" stroke="#b7c4cb" stroke-width="2"/>
+    <path d="M-49 0A49 49 0 0 1 49 0" stroke="#a3fff1" stroke-width="6" stroke-dasharray="3 6" fill="none"/>
+    <path data-needle d="M-4 0L0-42L4 0Z" fill="#ff944a"/>
+    <circle r="6" fill="url(#steel)"/>
+    <text data-fixed y="27" font-size="16">16 direct</text>
+    <text data-manual y="43" font-size="13"></text>
+  </g>
+  <g data-lead><g transform="scale(.86)">${driver()}</g>
+   ${
+     small
+       ? `<path d="M-5-42l-18 13h-9" stroke="#ffc675" stroke-width="7" fill="none"/>
+   <path d="M-31-29l-18 4h-33v-9h-10" fill="none" stroke="#183148" stroke-width="6"/>
+   <path d="M-31-30l-18 4h-33v-9h-10" fill="none" stroke="#e9eff4" stroke-width="3"/>
+   <path d="M-33-29l-15 3" stroke="#ffae58" stroke-width="9"/>`
+       : `<path d="M-6-41l-16-8-6-14"  stroke="#ffc675" stroke-width="7" fill="none"/>
+   <path d="M-28-58v-19" stroke="#dfeefa" stroke-width="4"/>`
+   }
+  </g>
+  </g>`;
 }
 function logbook(small: boolean) {
   return `<g data-book transform="${bench(small, false)}">
@@ -118,7 +156,7 @@ function logbook(small: boolean) {
  <g data-pilot visibility="hidden">
    <text y="-65" font-size="17">Portal pilot</text>
    <path d="M-61-50H61V77H-61Z" fill="#0b1824"/>
-   ${['Knob', 'Keyboard', '1 save', 'Reopen On'].map((t, i) => `<text y="${-22 + 27 * i}" font-size="15" fill="#a8ffd9" data-proof>${t} ✓</text>`).join('')}
+   ${['Pointer', 'Keyboard', '1 save', 'Reopen On'].map((t, i) => `<text y="${-22 + 27 * i}" font-size="15" fill="#a8ffd9" data-proof>${t} ✓</text>`).join('')}
   </g>
  <g data-record>
    <defs><clipPath id="drum"><rect x="-23" y="-89" width="46" height="37"/></clipPath></defs>

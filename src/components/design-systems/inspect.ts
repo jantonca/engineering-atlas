@@ -6,12 +6,15 @@ export function inspect(svg: SVGSVGElement) {
   const through = path('through'),
     side = path('side'),
     inbox = path('inbox');
-  const imports = get('imports');
+  const imports = get('imports'),
+    sections = all('cross-section');
   const eye = get('eye'),
     readout = get('readout'),
     scan = get('sweep'),
     wave = get('wave-arm'),
     cars = all('product-cart'),
+    tax = get('tax'),
+    taxTrack = get('tax-track'),
     lid = get('lid'),
     select = get('select');
   const tray = get('tray'),
@@ -34,7 +37,12 @@ export function inspect(svg: SVGSVGElement) {
       through(middle * e(2.62, 2.74) + (1 - middle) * e(3.44, 3.58)),
     ];
     const incoming = through(middle * e(0, 0.22) + (1 - middle) * e(0.87, 1.03));
-    const proposal = inbox(e(3.49, 3.8));
+    const proposal = inbox(e(3.48, 3.81));
+    sections.forEach((section, i) => {
+      const start = i ? 2.39 : 2.07;
+      const t = e(start, start + 0.063);
+      set(section, 'transform', at(0, 6 + t * 27) + ` scale(1 ${t})`);
+    });
     const phase = b < 2.31 ? part(b, 2.07, 2.24) : b < 2.61 ? part(b, 2.386, 2.54) : part(b, 2.69, 2.87);
     set(imports, 'transform', incoming);
     show(imports, b < 1.03);
@@ -47,6 +55,8 @@ export function inspect(svg: SVGSVGElement) {
       'transform',
       `rotate(${66 * (e(1.19, 1.38) - e(1.46, 1.64)) + 27 * (e(2.65, 2.77) - e(2.89, 3.1))} -5 -55)`,
     );
+    set(tax, 'cx', 33 + 15 * e(1.18, 1.32));
+    set(taxTrack, 'fill', b < 1.25 ? '#727984' : '#057464');
     set(lid, 'transform', at(0, -53) + ` scale(1 ${1 - 0.95 * e(2.72, 2.86)})`);
     const lock = e(3, 3.13),
       fold = e(3.19, 3.34);
@@ -73,13 +83,17 @@ export function inspect(svg: SVGSVGElement) {
     set(eye, 'fill', b < 1 ? '#425060' : b < 2 || (b >= 2.62 && b < 4) ? '#ffc258' : '#70ffb3');
     set(scan, 'transform', at(156 * phase, 0));
     show(scan, phase > 0 && phase < 1);
-    const rise = e(3.42, 3.58) - e(3.94, 4.14);
+    const rise = small ? e(3.42, 3.58) - e(3.94, 4.14) : 1;
     for (const g of [tray, slot]) {
       show(g, rise > 0);
       set(g, 'transform', at(0, 174 * (1 - rise)));
     }
-    set(paper, 'transform', proposal + at(0, 174 * e(3.94, 4.14)) + ` rotate(${-15 * (1 - e(3.5, 3.74))})`);
-    show(paper, b > 3.49 && b < 4.14);
+    set(
+      paper,
+      'transform',
+      proposal + at(0, (small ? 174 : 0) * e(3.94, 4.14)) + ` rotate(${-15 * (1 - e(3.5, 3.74))})`,
+    );
+    show(paper, b > 3.48 && (!small || b < 4.14));
     const drop = e(4, 4.24);
     set(gauges, 'transform', at(179, 136 - 199 * (1 - drop)));
     needles.forEach((needle, i) =>
@@ -94,7 +108,8 @@ export function inspect(svg: SVGSVGElement) {
         set(
           pencil,
           'transform',
-          at(21 + 103 * e(when - (i ? 0.09 : 0.26), when + 0.07), i === 5 ? 84 : -54 + i * 25),
+          at(-12 + 16 * e(when - (i ? 0.09 : 0.26), when + 0.07), i === 5 ? 84 : -54 + i * 25) +
+            ' rotate(-40)',
         );
       }
     });

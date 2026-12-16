@@ -11,6 +11,8 @@ test('a clean panel, then identical screenshots and four silent failures', () =>
     const result = act(n, 'break');
     const bays = outcome(result);
     assert.equal(bays.filter((b) => b.failed).length, 16);
+    assert.equal(bays.filter((b) => b.lamp === 'shipped').length, 4);
+    assert.ok(bays.every((b) => b.lamp !== 'pass'));
     assert.deepEqual(
       teams.filter((_, i) => bays[i].open).map((t) => t.name),
       ['Portal', 'Dealer', 'App', 'Arc'],
@@ -37,6 +39,7 @@ test('publish is additive, pilot + 5 + 14 move all 20', () => {
     n = act(n, a);
     assert.equal(outcome(n).filter((b) => b.moved).length, count);
   }
+  assert.ok(n.found.includes('✓ Portal · pointer, keyboard, one save, reopened On'));
   assert.ok(act(n, 'remove').found.every((s) => s.startsWith('✓')));
 });
 test('early removal finds every unmoved caller for all edits and subsets of batches', () => {
@@ -55,6 +58,7 @@ test('early removal finds every unmoved caller for all edits and subsets of batc
         const direct = rewrite ? (mask & 2 ? 2 : 0) + (mask & 4 ? 14 : 0) : 0;
         const safe = (paired > 0 && mask & 1 ? 1 : 0) + (mask & 2 ? Math.max(0, paired - 1) : 0);
         assert.equal(bays.filter((b) => b.open).length, 4 - safe);
+        assert.ok(bays.every((b) => b.open === (b.lamp === 'shipped') && b.moved === (b.lamp === 'pass')));
         assert.equal(bays.filter((b) => b.failed).length, 16 - direct);
         assert.equal(
           result.found.some((s) => s.includes('0 calls')),

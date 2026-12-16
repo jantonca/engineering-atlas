@@ -1,6 +1,5 @@
 import { repeat } from './materials';
 import { loom, pool, brands } from './objects';
-import { car, finishes } from './cars';
 import { teams, type Lamp } from './night';
 
 export function station(small: boolean, i: number) {
@@ -44,7 +43,16 @@ function bay(small: boolean, i: number, game: boolean) {
     <path d="M0 1v5" stroke="#1b2737" stroke-width="3"/></g>`
        : ''
    }
-   ${t.name ? `<text x="${small ? 65 : 0}" y="${small ? 5 : -93}" font-size="${game&&!small?16:13}" ${game&&!small&&t.name.length>4?'textLength="44" lengthAdjust="spacingAndGlyphs"':''} stroke="#101b2c" stroke-width="4" paint-order="stroke" fill="white">${t.name}</text>` : ''}
+   ${
+     game && t.wrapper
+       ? `<g data-fault visibility="hidden" transform="translate(${small ? '28 1' : '0 -25'})">
+   <circle cy="2" r="7" fill="#390b1b"/>
+   <path d="M-4-2L4 6M-4 6L4-2" stroke="#ff645b" stroke-width="3.5"/>
+   <text x="${small ? -66 : 0}" y="${small ? 4 : -24}" font-size="${small ? 14 : 16}" fill="#ff9484" stroke="#260e1a" stroke-width="5" paint-order="stroke">Off</text>
+   </g>`
+       : ''
+   }
+   ${t.name && (!small || game || t.wrapper) ? `<text x="${small ? 65 : 0}" y="${small ? 5 : -93}" font-size="${game && !small ? 16 : 13}" ${game && !small && t.name.length > 4 ? 'textLength="44" lengthAdjust="spacingAndGlyphs"' : ''} stroke="#101b2c" stroke-width="4" paint-order="stroke" fill="white">${t.name}</text>` : ''}
  </g>`;
 }
 function trolley(small: boolean, game: boolean) {
@@ -72,7 +80,7 @@ export function line(small: boolean, game = false) {
  ${
    small
      ? ''
-     : `${finishes}
+     : `
  <path d="M0 258H1080V520H0Z" fill="url(#rubber)"/>
  <path d="M0 274H1080M0 501H1080" stroke="url(#edge)" stroke-width="9"/>
  <path d="M0 268H1080M0 507H1080" stroke="#0a1223" stroke-width="6"/>
@@ -83,7 +91,7 @@ export function line(small: boolean, game = false) {
  <path d="M158 292H938" stroke="#ffe2ad" stroke-width="5"/>
  <path d="M158 296H938L1040 488H40Z" fill="url(#light)"/>
  ${loom('M0 198Q26 198 26 233V358Q26 433 120 433H942Q1054 433 1054 341V224Q1054 205 1080 205')}
- <g ${game ? '' : 'data-dock'} transform="translate(539 440) scale(1.14)">${car(1)}</g>
+
  <path d="M0 7H1080M0 144H1080" stroke="url(#steel)" stroke-width="9"/>
  ${repeat(2, (i) => `<path d="M${i ? 1049 : 4} 0h26v136h-26Z" fill="url(#rubber)"/><path d="M${i ? 1062 : 17} 13v116" stroke="url(#hazard)" stroke-width="11"/>`)}`
  }
@@ -97,6 +105,7 @@ export const signals: Record<Lamp, [string, string]> = {
   pass: ['#68ffbf', 'M-5 0l4 4 7-9'],
   fail: ['#ff7a73', 'M-5-5L5 5M-5 5L5-5'],
   direct: ['#83d3ff', 'M-4-5V5H0A5 5 0 0 0 0-5Z'],
+  shipped: ['#ffbd4f', 'M-7 6L0-7L7 6ZM0-2V1M0 2V4'],
   wrapper: ['#ffd264', 'M-6-5L-3 5 0-1 3 5 6-5'],
   wired: ['#66f8e5', 'M-5-5v5H5V-5M0 0V6'],
   waiting: ['#ffc86c', 'M0-6V1M0 3V6'],

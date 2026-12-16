@@ -67,3 +67,17 @@
 .lesson .works.track ~ p { width:min(100% - 2 * var(--gutter),46rem); }
 .lesson .works.track ~ p + p { margin-top:.75em; }
 .lesson .works.track ~ .say { margin-top:2rem; padding-top:1.4rem; }
+
+.lesson .night + .ref { margin-top:3rem; }
+.lesson .night ~ .ref { padding-block:2.4rem; }
+.works-tools { border-top:1px solid var(--line); }
+.works-tools > summary {
+  padding-block:.7rem;
+  cursor:pointer;
+  color:var(--ink);
+  font-weight:630;
+}
+.works-tools > p { margin-block:1rem; font-size:1rem; }
+.works-tools + .lesson .night + .ref { margin-top:3rem; }
+.lesson .night ~ .ref { padding-block:2.4rem; }
+.works-tools { margin-top:0; }

@@ -34,7 +34,7 @@ function output(name: string) {
     <path d="M-70-48H60L70-38V45H-70Z" fill="url(#edge)" stroke="#152339" stroke-width="2"/>
     <rect x="-69" y="-46" width="137" height="90" fill="url(#brush)"/>
     <path d="M-66 40V-44H54" fill="none" stroke="#fff" stroke-width="2"/>
-    <rect x="-60" y="-40" width="120" height="75" fill="#f9f7e5" opacity=".74"/>
+    <rect x="-63" y="-40" width="126" height="75" fill="#f9f7e5" opacity=".74"/>
     <text y="-14" class="code" font-size="16" fill="#122134">${name}</text>
     <text y="5" font-size="16" fill="#132134">focus</text>
     <path d="M-48 19h44" stroke="${blue}" stroke-width="14"/>

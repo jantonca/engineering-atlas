@@ -1,6 +1,6 @@
 import { drawing, repeat } from './materials';
-import { brands, loom, pool, modulePart } from './objects';
-import { driver, finishes } from './cars';
+import { loom, pool, modulePart } from './objects';
+import { car, driver, finishes } from './cars';
 
 function arch() {
   return `<path d="M49 219V68L77 21H298L330 60V219" stroke="#13202e" fill="none" stroke-width="34"/>
@@ -35,7 +35,7 @@ function clipboard(small: boolean) {
     ['Wrappers', '4 ✓'],
     ['Nivrelle', '3 local'],
   ];
-  return `<g transform="translate(${small ? '190 404' : '860 260'})">
+  return `<g transform="translate(${small ? '190 404' : '860 179'})">
  ${pool(0, 106, 186, 24)}
  <path d="M-167-99L-157-109H167L174-99V113L162 122H-161L-167 118Z" fill="#563428" stroke="#2c1c22" stroke-width="3"/>
  <rect x="-168" y="-112" width="332" height="226" rx="9" fill="#ae6136" stroke="#79442e" stroke-width="3"/>
@@ -67,42 +67,75 @@ function clipboard(small: boolean) {
  </g></g>`;
 }
 
+function dashboard(x: number, y: number, brand: string) {
+  return `<g transform="translate(${x} ${y})">
+   <path d="M-24 8l3-17 4-3h35l5 5v15l-6 4h-36Z" fill="url(#${brand})" stroke="#060c1a" stroke-width="1.6"/>
+   <rect x="-20" y="-8" width="27" height="16" rx="2" fill="#121829" stroke="#beccd7"/>
+   <path d="M-16-3H2M-16 2H-8" stroke="#98ffe0" stroke-width="2"/>
+   <circle cx="0" cy="2" r="2" fill="#ffce80"/>
+   <circle cx="14" r="6" fill="url(#steel)"/><circle cx="14" r="4" fill="#0e1427"/>
+   <path d="M14-5v4" stroke="#fff"/>
+  </g>`;
+}
+function devices() {
+  return `<g transform="translate(-75 -26)">
+   <path d="M-6 9H6V22H16V25H-16V22H-6Z" fill="url(#edge)"/>
+   <rect x="-27" y="-20" width="54" height="35" rx="4" fill="#101825" stroke="url(#steel)" stroke-width="3"/>
+   <path d="M-21-14H21V9H-21Z" fill="url(#window)"/>
+   <rect x="-8" y="-7" width="20" height="10" rx="5" fill="#822567"/><circle cx="6" cy="-2" r="4" fill="#fff"/>
+ </g>
+ <g transform="translate(-17 -24) rotate(-6)">
+   <rect x="-22" y="-26" width="44" height="56" rx="5" fill="#162536" stroke="url(#edge)" stroke-width="3"/>
+   <path d="M-16-19H16V21H-16Z" fill="#f4edd6"/>
+   <path d="M-11-12H11M-11-5H5M-11 2H11" stroke="#223854" stroke-width="3"/>
+   <rect x="-7" y="8" width="18" height="9" rx="4" fill="#0b8074"/><circle cx="6" cy="12" r="3" fill="white"/>
+ </g>
+ <g transform="translate(28 -25)"><rect x="-14" y="-29" width="28" height="58" rx="7" fill="#10182a" stroke="url(#steel)" stroke-width="3"/>
+  <path d="M-5-22H5M-6 21H6" stroke="#a7bed6" stroke-width="2"/>
+  <rect x="-10" y="-5" width="20" height="11" rx="6" fill="#16aa54"/><circle cx="4" r="4" fill="#fff"/>
+ </g>
+ <g transform="translate(78 -25) scale(1.22)">${dashboard(0, 0, 'oriel')}</g>`;
+}
+// The second scan exposes the same part behind a team's extra shell.
+function scanResult(wrapped: boolean) {
+  return `<g data-cross-section transform="translate(0 33)">
+  <path d="M-106-26H104L99 20H-99Z" fill="#101b2a" stroke="url(#edge)" stroke-width="2"/>
+  <g transform="translate(-53 -1) scale(.85)">
+    ${wrapped ? '<rect x="-42" y="-29" width="83" height="50" rx="8" fill="url(#oriel)" stroke="#fface5" stroke-width="3"/>' : ''}
+    ${modulePart()}
+  </g>
+  <text x="39" y="${wrapped ? -6 : 3}" font-size="14" fill="#a3ffd1">${wrapped ? 'Wrapped ✓' : 'Switch ✓'}</text>
+  ${wrapped ? '<text x="39" y="10" font-size="13" fill="white">Arc · 1 change</text>' : ''}
+ </g>`;
+}
 function load(i: number) {
   const product =
     i === 0
       ? `<rect x="-78" y="-59" width="156" height="99" rx="8" fill="url(#rubber)" stroke="url(#steel)" stroke-width="5"/>
  <path d="M-69-49H69V30H-69Z" fill="#18273f"/>
- <text y="-23" fill="white" font-size="15">Configurator</text>
- <text y="10" fill="#ffcf74" font-size="16">Prices + tax</text>
- <path d="M-69 36H69L97 57H-97Z" fill="url(#edge)"/>`
+ <path d="M-69-49H69V-12H-69Z" fill="url(#window)"/>
+ <g transform="translate(0 -17) scale(.34)">${car(0)}</g>
+ <text x="-19" y="17" fill="#ffcf74" font-size="14">Prices + tax</text>
+ <rect data-tax-track x="24" y="3" width="33" height="17" rx="8" fill="#057464" stroke="white"/>
+ <circle data-tax cx="48" cy="11.5" r="6" fill="white"/>
+ <path d="M-69 36H69L97 57H-97Z" fill="url(#edge)" stroke="#101b2a" stroke-width="2"/>
+ <path d="M-60 41H60L69 49H-69Z" stroke="#172136" stroke-dasharray="6 2" stroke-width="3" fill="#4b586b"/>
+ <path d="M-17 51H17L21 56H-21Z" fill="#435061"/>`
       : i === 3
         ? `<g data-inside>
   <rect x="-107" y="-54" width="214" height="118" rx="12" fill="url(#rubber)" stroke="#080d18" stroke-width="3"/>
   <rect x="-97" y="-45" width="194" height="98" rx="7" fill="#102338" stroke="#ffc65c" stroke-width="3"/>
-  <text y="-21" font-size="16" fill="white">Nivrelle Wren</text>
+  <text y="-21" font-size="15" fill="white">Nivrelle Wren</text><text x="78" y="-21" font-size="18" fill="#ff8882">✕</text>
   <rect data-select x="-87" y="-8" width="44" height="53" rx="5" fill="#08715e" stroke="#90ffe3" stroke-width="2"/>
   <g fill="white" font-size="13"><text x="-65" y="23">Off</text><text x="-11" y="23">Lock</text><text x="50" y="15">Lock + fold</text><text x="50" y="33">mirrors</text></g>
  </g>
  <g data-lid transform="translate(0 -53) scale(1 .05)">
   <path d="M-111 2H111L97 108H-97Z" fill="url(#nivrelle)" stroke="#092236" stroke-width="3"/>
-  ${repeat(
-    3,
-    (j) => `<g transform="translate(${(j - 1) * 64} 54)">
-    <rect x="-29" y="-24" width="58" height="46" rx="6" fill="#161c2b" stroke="url(#steel)" stroke-width="4"/>
-    <path d="M-23-13H23M-23-6H18M-23 1H11" stroke="#9eedd8" stroke-width="3"/>
-    <circle cy="12" r="6" fill="url(#steel)"/></g>`,
-  )}
+  ${repeat(3, (j) => `<g transform="translate(${(j - 1) * 67} 54) scale(1.33)">${dashboard(0, 0, 'nivrelle')}</g>`)}
   </g>`
-        : `<rect x="-104" y="-59" width="208" height="119" rx="8" fill="url(#rubber)" stroke="url(#steel)" stroke-width="4"/>
- ${repeat(
-   i === 1 ? 12 : 4,
-   (
-     j,
-   ) => `<g transform="translate(${((j % 4) - 1.5) * 49} ${i === 1 ? Math.floor(j / 4) * 32 - 26 : -10}) scale(.68)">
- <rect x="-34" y="-26" width="67" height="44" fill="var(--${i === 1 ? brands[j < 8 ? 0 : 1] : 'oriel'})" stroke="#fbdf92" stroke-width="2"/>
- ${modulePart()}</g>`,
- )}
- ${i === 2 ? '<text y="35" font-size="16" fill="#aaffdc">Arc · 1 change ✓</text>' : ''}`;
+        : `<path d="M-104-64H104L112 0H-112Z" fill="url(#rubber)" stroke="url(#edge)" stroke-width="2"/>
+           ${i === 1 ? repeat(12, (j) => dashboard(((j % 4) - 1.5) * 52, Math.floor(j / 4) * 23 - 51, j < 8 ? 'vantry' : 'oriel')) : devices()}
+           ${scanResult(i === 2)}`;
   return `<g data-product-cart visibility="hidden">
  ${pool(0, 74, 125, 13)}
  <path d="M-113 47H101L113 59V71H-108Z" fill="url(#steel)" stroke="#122032" stroke-width="3"/>
@@ -155,22 +188,24 @@ export function inspection(small: boolean) {
  </g>
  ${arch()}
  <g transform="translate(305 231) scale(.92)">${driver()}<path data-wave-arm d="M-5-55L-30-69" stroke="#ffbd59" stroke-linecap="round" stroke-width="9"/></g>
- <g data-tray visibility="hidden">
+ </g>
+ ${clipboard(small)}
+ <g transform="${small ? 'translate(11 10)' : 'translate(574 106) scale(1.6)'}">
+ <g data-tray ${small ? 'visibility="hidden"' : ''}>
   <path d="M103 151H251L272 218H85Z" fill="url(#steel)" stroke="#161f32" stroke-width="4"/>
   <path d="M105 159H249L261 208H95Z" fill="#10192b"/>
  </g>
- <path data-route="inbox" d="M-91 206Q200-12 179 182" fill="none"/>
- <g data-proposal visibility="hidden">
+ <path data-route="inbox" d="${small ? 'M-91 206Q200-12 179 182' : 'M-160 126Q18 179 179 182'}" fill="none"/>
+ <g data-proposal ${small ? 'visibility="hidden"' : 'transform="translate(179 182)"'}>
   <path d="M-80-41H69L80-30V38H-80Z" fill="var(--kraft)" stroke="#522d23" stroke-width="2"/>
   <path d="M69-41V-30H80" fill="#9e764e"/>
   <text y="-12" font-size="15" fill="#332130">Proposal</text>
   <text y="9" font-size="13" fill="#0f554b">Segmented control</text>
  </g>
- <g data-slot visibility="hidden">
+ <g data-slot ${small ? 'visibility="hidden"' : ''}>
   <path d="M84 198H273V233H84Z" fill="url(#enamel)" stroke="url(#edge)" stroke-width="3"/>
   <text x="179" y="221" fill="#fff" font-size="15">Parts store · In</text>
  </g>
- </g>
- ${clipboard(small)}`,
+ </g>`,
   );
 }

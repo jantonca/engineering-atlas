@@ -40,7 +40,6 @@ export function railway(svg: SVGSVGElement) {
 export function deliver(svg: SVGSVGElement) {
   const { get, all, small } = rig(svg);
   const { stop, move, light, cart } = railway(svg);
-  const dock = get('dock');
   const plugs = all('plug');
   const read = get('read'),
     load = get('load'),
@@ -56,6 +55,7 @@ export function deliver(svg: SVGSVGElement) {
     search = get('search');
   const module = get('module'),
     jig = get('jig'),
+    needle = get('needle'),
     press = get('press'),
     lead = get('lead'),
     direct = get('fixed'),
@@ -84,7 +84,7 @@ export function deliver(svg: SVGSVGElement) {
     messages.forEach((m, i) => {
       const t = e(0.01 + 0.06 * i, 0.19 + 0.06 * i);
       set(m, 'transform', small ? at(298, 90 + i * 132 + 36 * t) : at(210 + i * 250, 388 + 61 * t));
-      show(m, b < 0.73 || !i);
+      show(m, b < 0.73 || (!i && b < 1.12));
     });
     const fail = e(0.22, 0.34) - e(0.68, 0.8);
     set(bolt, 'd', `M-17-5V-22a17 17 0 0 1 34 0v${17 - 18 * fail}`);
@@ -95,23 +95,33 @@ export function deliver(svg: SVGSVGElement) {
     show(off, fail > 0.6);
     set(patch, 'transform', at(small ? 296 : 514, (small ? 258 : 446) + 160 * (1 - e(0.68, 0.8))));
     show(patch, b >= 0.68 && b < 1.12);
-    if (dock) set(dock, 'transform', at(539 + 740 * (1 - e(0.94, 1.18)), 440) + ' scale(1.14)');
     slide(scope, 1 - e(1, 1.16) + e(1.93, 2.1));
     set(search, 'transform', beam);
     const seen = Math.floor(sweep) + 1;
     write(totals[0], String(Math.max(0, seen - 4)));
     write(totals[1], String(Math.min(4, seen)));
     slide(module, 1 - e(1.98, 2.15));
-    slide(jig, 1 - e(2, 2.16) + e(2.92, 3.1));
-    const depth = 1 - e(2.12, 2.26) + e(2.31, 2.42);
-    set(press, 'transform', small ? at(depth * 55, 0) : at(0, depth * 70));
-    show(press, b >= 2.06 && b < 2.43);
-    const hand = part(b, 2.38, 2.83);
+    const slideIn = 1 - e(2, 2.115) + e(2.82, 2.98);
+    show(jig, slideIn < 1);
+    set(jig, 'transform', small ? at(300 * slideIn, 0) : at(1100 * slideIn, 0));
+    const stroke = e(2.12, 2.245) - e(2.38, 2.5);
+    set(press, 'transform', at(0, (1 - stroke) * (small ? 30 : 23)));
+    set(needle, 'transform', `rotate(${-73 + 146 * stroke})`);
+    const hand = part(b, 2.34, 2.8);
     const rewired = Math.floor(4 * hand);
-    const place = station(small, Math.min(3, hand * 4));
-    show(lead, b >= 2.36 && b < 2.96);
-    set(lead, 'transform', small ? at(183, place.y + 42) : at(place.x + 27, 209));
-    write(direct, b >= 2.25 ? '16' : '0');
+    const place = station(
+      small,
+      [0, 1, 2].reduce((x, i) => x + easeInOut(part(hand, i * 0.25 + 0.19, i * 0.25 + 0.27)), 0),
+    );
+    const tap = Math.sin(Math.PI * ((hand * 4) % 1));
+    show(lead, b >= 2.29 && b <= 2.91);
+    const enter = 1 - e(2.29, 2.36) + e(2.8, 2.91);
+    set(
+      lead,
+      'transform',
+      small ? at(196 - 12 * tap, place.y + 35 - 180 * enter) : at(place.x + 28 - 320 * enter, 246 - 12 * tap),
+    );
+    write(direct, b >= 2.23 ? '16 direct' : '0 direct');
     write(manual, rewired + (rewired === 1 ? ' wrapper' : ' wrappers'));
     const sent = b < 3.09 ? 0 : b < 3.43 ? 1 : b < 3.81 ? 6 : 20;
     show(cart, b >= 2.72);
@@ -136,16 +146,16 @@ export function deliver(svg: SVGSVGElement) {
     teams.forEach((t, i) => {
       let signal: Lamp = 'off';
       if (b >= 1 && i <= sweep) signal = t.wrapper ? 'wrapper' : 'direct';
-      if (t.wrapper ? i < rewired : b >= 2.25) signal = 'wired';
+      if (t.wrapper ? i < rewired : b >= 2.23) signal = 'wired';
       if (i < sent || (sent > 0 && i <= wheels)) signal = 'pass';
-      const pressAt = t.wrapper ? 2.38 + (i + 1) * 0.1125 : 2.25;
+      const pressAt = t.wrapper ? 2.34 + (i + 1) * 0.115 : 2.23;
       const push = e(pressAt - 0.07, pressAt);
       set(plugs[i], 'transform', small ? at(18 - 9 * push, 0) : at(0, 25 - 13 * push));
       light(i, signal);
     });
     // The book moves within the second tool well.
     const base = small ? at(298, 391) : at(782, 387);
-    const turn = e(4, 4.15);
+    const turn = e(4, 4.075);
     set(book, 'transform', base + at(0, 262 * (1 - e(2.96, 3.12))));
     show(book, b >= 2.96);
     show(pilot, turn < 1);
@@ -153,14 +163,14 @@ export function deliver(svg: SVGSVGElement) {
     proof.forEach((p, i) => show(p, b > 3.08 + i * 0.043));
     show(record, turn > 0);
     set(record, 'transform', at(0, (turn - 1) * 213));
-    set(drum, 'transform', at(0, 800 * (1 - e(4.14, 4.3))));
-    const daysOff = Math.round(14 * part(b, 4.3, 4.63));
+    set(drum, 'transform', at(0, 800 * (1 - e(4.065, 4.16))));
+    const daysOff = Math.round(14 * part(b, 4.16, 4.34));
     write(days, daysOff + (daysOff === 1 ? ' day' : ' days'));
-    const drop = e(4.67, 4.82);
+    const drop = e(4.36, 4.47);
     show(old, drop < 1);
     set(old, 'transform', at(0, 5 + drop * 530) + ` rotate(${drop * 70})`);
     show(retired, drop > 0.66);
     write(version, drop > 0.66 ? '4.0.0' : '3.4.0');
-    set(note, 'transform', at(0, (1 - e(4.64, 4.82)) * 250));
+    set(note, 'transform', at(0, (1 - e(4.34, 4.47)) * 250));
   };
 }

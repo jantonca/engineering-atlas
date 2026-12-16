@@ -1,6 +1,6 @@
 import { play, el } from '../../scripts/sim';
 import { easeInOut } from '../../scripts/scenes';
-import { composition, rig, write, set } from './scene';
+import { composition, rig, write, set, show } from './scene';
 import { railway } from './delivery';
 import { act, controls, available, start, teams, outcome, type Action, type Plan } from './night';
 
@@ -17,7 +17,10 @@ export function startGame(root: HTMLElement) {
   let bays = outcome(games[selected]);
   const draw = composition(root, (svg) => {
     const { light, stop, move } = railway(svg);
-    const { get } = rig(svg);
+    const { get, all, small } = rig(svg);
+    const faults = all('fault'),
+      loop = get('loop'),
+      lock = get('failed-lock');
     const version = get('version'),
       meter = get('meter'),
       display = get('display'),
@@ -33,10 +36,15 @@ export function startGame(root: HTMLElement) {
       const moved = bays.filter((b) => b.moved).length;
       move(at, did('break') ? open : sent, load);
       bays.forEach((b, i) => light(i, b.lamp, b.open));
+      faults.forEach((fault, i) => show(fault, bays[i].open));
+      if (!small) {
+        set(loop, 'd', 'M-49-7V-34a49 49 0 0 1 98 0v' + (open ? 0 : 27));
+        show(lock, open > 0);
+      }
       write(version, did('break') ? '3.3.0' : did('remove') ? '4.0.0' : did('publish') ? '3.4.0' : '3.2');
       const data =
         failed || open
-          ? ['Build failures', String(failed), open + ' open']
+          ? ['Build failures', String(failed), open ? '⚠ ' + open + ' shipped' : '0 open']
           : did('remove')
             ? ['Old calls', '0', 'Removed ✓']
             : wired || sent
@@ -47,6 +55,7 @@ export function startGame(root: HTMLElement) {
                   ? ['Screenshots', '20', 'Passed ✓']
                   : ['Builds', '—', ''];
       [meter, display, unit].forEach((node, i) => write(node, data[i]));
+      set(unit, 'fill', open ? '#ffc16a' : 'white');
       set(display, 'fill', failed || open ? '#ff9989' : '#a0f7e4');
     };
   });

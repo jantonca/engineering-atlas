@@ -4,7 +4,6 @@ title: Design systems
 description: Follow a switch through Vantry’s car factory. Decide how teams can share design tokens and behaviour without breaking a product.
 lede: Every dashboard looked the same. Not every car locked.
 number: '11'
-cover: { art: cutaway }
 nav:
   - { id: tokens, n: '1', label: Tokens }
   - { id: theming, n: '2', label: Theming }
@@ -13,13 +12,13 @@ nav:
   - { id: adoption, n: '5', label: Adoption }
   - { id: release-night, label: Release night }
   - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
   - { id: quiz, label: Test yourself }
 ---
 
 import Game from '../components/design-systems/Game.astro';
 import Adoption from '../components/design-systems/Adoption.astro';
 import Release from '../components/design-systems/Release.astro';
-import '../lessons/design-systems/scenes.css';
 import Theming from '../components/design-systems/Theming.astro';
 import Tokens from '../components/design-systems/Tokens.astro';
 import Hero from '../components/design-systems/Hero.astro';
@@ -29,11 +28,9 @@ import Figures from '../components/lesson/Figures.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Say from '../components/lesson/Say.astro';
 import Behaviour from '../components/design-systems/Behaviour.astro';
-import Review from '../components/Review.astro';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import questions from '../lessons/design-systems/quiz.json';
-import { Content as Tools } from '../lessons/design-systems/tools.md';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
 
 <Hero />
 
@@ -84,7 +81,7 @@ One theme may need only CSS. Generate files when platforms must agree. Each team
 
 <Theming />
 
-Within the same origin, normal unlayered rules beat layered ones. Put third-party CSS in a layer too. For important declarations the [order reverses](https://www.w3.org/TR/css-cascade-5/#layering). [Guide 03 covers the platform.](/web-platform-foundations/)
+Within the same origin, normal unlayered rules beat layered ones. Put third-party CSS in a layer too. For important declarations the [order reverses](https://www.w3.org/TR/css-cascade-5/#layering). [Guide 03 covers the cascade.](/web-platform-foundations/#tools)
 
 [`@property`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) can register a colour so it interpolates. [Tailwind theme variables](https://tailwindcss.com/docs/theme) can reference the same tokens. Checked 16 December 2026.
 
@@ -102,7 +99,7 @@ Within the same origin, normal unlayered rules beat layered ones. Put third-part
 
 <Behaviour />
 
-A [button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) handles Space and Enter. [Switches](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) require Space. Enter is optional. Check [keyboard and speech](/accessibility/) on real devices.
+A [button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) handles Space and Enter. [Switches](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) require Space. Enter is optional. Check [keyboard input](/accessibility/#controls) and [screen readers](/accessibility/#announce) on real devices.
 
 Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) to count callbacks and [Chromatic snapshots](https://www.chromatic.com/docs/visual/) to compare pixels. Share tokens and props with [React Native](https://reactnative.dev/docs/switch). A WebView reuses web code but may feel unfamiliar. Checked 16 December 2026.
 
@@ -122,7 +119,7 @@ Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/in
 
 [SemVer](https://semver.org/) requires a major for incompatible API changes. [`^3.2.0`](https://github.com/npm/node-semver#caret-ranges-123-025-004) allowed the broken minor. Checked 16 December 2026.
 
-Warn in development when `onChange` runs. Document removed tokens and changed defaults too. [Migrations](/technical-leadership-and-strategy/#migration) · [Release checks](/testing-and-quality/)
+Warn in development when `onChange` runs. Document removed tokens and changed defaults too. [Migrations and codemods](/technical-leadership-and-strategy/#migration) · [Release checks](/testing-and-quality/#release) · [Delivery](/delivery-and-developer-experience/#rollout)
 
 <Say>“I’d pilot in a real product, move risky callers early and wait for usage to reach zero before removing the old API in a major.”</Say>
 
@@ -146,25 +143,171 @@ Pair with one team before asking another to integrate. Track repeat use. More im
 
 <Game />
 
-<Review id="review" title="Four checks for a shared component">
-  <ol class="rv-summary">
-    <li>Change the theme. Does the control still use the right token for its job?</li>
-    <li>Use each platform’s input. Does the same labelled setting report one new value?</li>
-    <li>Run an old consumer against the candidate. Does its saved choice survive reopening?</li>
-    <li>Trace a real screen. Does the team use the supported implementation, and what still costs them time?</li>
-  </ol>
-  <h3>Terms to keep distinct</h3>
-  <div class="rv-terms">
-    <div><dl><dt>Alias</dt><dd>A reference from one token to another. It preserves the relationship when a value changes.</dd></dl></div>
-    <div><dl><dt>Controlled component</dt><dd>The caller supplies its current state. The component reports a requested change.</dd></dl></div>
-    <div><dl><dt>Story</dt><dd>A runnable example of one component state, with a specific set of inputs.</dd></dl></div>
-  </div>
-  <Tools />
-</Review>
+<RefSection id="review" kicker="Quick review" title="What should stay the same?">
 
-<Quiz id="quiz" storageKey="design-systems">
-  <Fragment slot="title">Review a design system change</Fragment>
-  <Fragment slot="intro">Defend your decision. What evidence would change your answer?</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 3 December 2026. The player APIs and adoption counts are teaching examples.</Fragment>
-</Quiz>
+- **Tokens.** Give focus one name so a Night theme can change its colour everywhere.
+- **Theming.** Let brands set colours and leave state rules in the library.
+- **Behaviour.** Share props and examples across web and native. Test each input.
+- **Release.** Offer both callbacks, pilot one product, move five more, then fourteen.
+- **Adoption.** Pair on a real setting. Count correct uses among eligible products.
+
+### Key terms
+
+A **token** names a design decision. An **alias** points to another token. A **controlled switch** displays the value its caller supplies. A **wrapper** adapts the shared API to a product.
+
+### How would you bring a reluctant team on board?
+
+I’d ask them to show me their hardest screen and offer to do the first integration together. If the library loses a choice, I’d keep the local control and invite a proposal with a working example.
+
+| Choice | When it fits | Cost |
+| --- | --- | --- |
+| Share the web view | Both teams ship the same form. | Check focus across the app boundary. |
+| Share the contract | The phone needs a native control. | Test two implementations. |
+| Keep two callbacks | Teams upgrade separately. | Track old calls until removal. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="What do you need to share?">
+
+**Use** is my judgement from platform coverage, integrations and [npm downloads](https://github.com/npm/registry/blob/main/docs/download-counts.md) for 8–14 December 2026. Downloads include automation. Team adoption is unknown. **Maturity** is my assessment of each named feature from its release or support record. Checked 16 December 2026.
+
+<details class="works-tools">
+<summary>Design files and component code</summary>
+
+<Tools items={[
+ {name:'Figma variables',href:'https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes',use:'Standard',maturity:'Stable',
+  role:'Bind colours to roles. All plans support variables. Professional includes multiple modes.',
+  instead:'Only one website consumes the theme. Start in CSS.'},
+ {name:'Figma Dev Mode',href:'https://help.figma.com/hc/en-us/articles/27882809912471-Variables-in-Dev-Mode',use:'Standard',maturity:'Stable',
+  role:'Inspect aliases down to the raw value. Full and Dev seats include inspection on paid plans.',
+  instead:'You need the actual import and props. Map the component.'},
+ {name:'Code Connect',href:'https://developers.figma.com/docs/code-connect/',use:'Growing',maturity:'Stable',
+  role:'Use a Full or Dev seat on Professional or above. Professional allows one active library and framework. Map props with the CLI. The CLI had 2.49M downloads.',
+  instead:'The API is unsettled. Link to a maintained example first.'},
+ {name:'Figma MCP server',href:'https://developers.figma.com/docs/figma-mcp-server/',use:'Growing',maturity:'Stable',
+  role:'Read designs from a coding assistant. Remote access includes limited Starter calls. Desktop access includes Professional Full and Dev seats.',
+  instead:'The assistant lacks file access. Use a reviewed example.'}
+]}/>
+
+[Inspection](https://help.figma.com/hc/en-us/articles/22012921621015-Guide-to-inspecting) · [Server access](https://developers.figma.com/docs/figma-mcp-server/plans-access-and-permissions/). I couldn’t verify the original general availability dates for Code Connect UI or MCP design reads.
+
+</details>
+<details class="works-tools">
+<summary>Token exchange and themes</summary>
+
+<Tools items={[
+ {name:'DTCG 2025.10',href:'https://www.designtokens.org/tr/2025.10/format/',use:'Growing',maturity:'Stable',
+  role:'Exchange typed JSON and aliases. The first stable community report shipped on 28 October 2025. Tool support varies.',
+  instead:'An importer loses a type. Test a round trip first.'},
+ {name:'Style Dictionary 5.8.0',href:'https://github.com/style-dictionary/style-dictionary/releases/tag/v5.8.0',use:'Standard',maturity:'Stable',
+  role:'Generate CSS and platform files. The package had 3.58M downloads. Support for DTCG 2025.10 is partial.',
+  instead:'One platform can read your source directly.'},
+ {name:'Tokens Studio',href:'https://docs.tokens.studio/token-storage/remote/',use:'Growing',maturity:'Stable',
+  role:'Author tokens on the platform or in Figma. The plugin supports GitHub and GitLab push and pull.',
+  instead:'The design file is the only consumer. Keep variables there.'},
+ {name:'Tailwind CSS 4.3.5',href:'https://github.com/tailwindlabs/tailwindcss/releases/tag/v4.3.5',use:'Standard',maturity:'Stable',
+  role:'Expose tokens through @theme to generate utilities. Tailwind had over 201M downloads.',
+  instead:'You need a runtime value without a utility. Use a custom property.'},
+ {name:'Cascade layers',href:'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer',use:'Standard',maturity:'Stable',
+  role:'Order normal overrides across packages. Cross-browser support since March 2022.',
+  instead:'Only a value changes. Override its token.'},
+ {name:'@property',href:'https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property',use:'Growing',maturity:'Stable',
+  role:'Register syntax, inheritance and an initial value. Cross-browser support since July 2024.',
+  instead:'The property only carries text. Skip registration.'}
+]}/>
+
+[Stable report](https://www.w3.org/community/design-tokens/2025/10/28/design-tokens-specification-reaches-first-stable-version/) · [Format support](https://styledictionary.com/info/dtcg/) · [Tokens Studio platform](https://tokens.studio/) · [Plugin 2.13.5](https://github.com/tokens-studio/figma-plugin/releases/tag/2.13.5)
+
+</details>
+<details class="works-tools">
+<summary>Web controls and tests</summary>
+
+<Tools items={[
+ {name:'Radix Switch',href:'https://www.radix-ui.com/primitives/docs/components/switch',use:'Standard',maturity:'Stable',
+  role:'Style an unstyled button with the switch role. The switch package had 69.89M downloads.',
+  instead:'You want a checkbox input under the styling.'},
+ {name:'React Aria Switch',href:'https://react-aria.adobe.com/Switch',use:'Standard',maturity:'Stable',
+  role:'A checkbox input carries the switch role. React Aria Components had 8.99M downloads.',
+  instead:'Native checkbox semantics already fit the task.'},
+ {name:'Base UI 1.9.0',href:'https://base-ui.com/react/components/switch',use:'Growing',maturity:'Stable',
+  role:'The root defaults to a span with the switch role. The React package had 35.48M downloads.',
+  instead:'Your existing primitive already passes the contract.'},
+ {name:'shadcn/ui',href:'https://ui.shadcn.com/docs/components/radix/switch',use:'Standard',maturity:'Stable',
+  role:'Edit the installed source. The Radix and Base UI variants inherit switch semantics. The CLI had 19.08M downloads.',
+  instead:'You need one centrally maintained implementation.'},
+ {name:'Storybook 11.0.6',href:'https://github.com/storybookjs/storybook/releases/tag/v11.0.6',use:'Standard',maturity:'Stable',
+  role:'Exercise states in isolation. Storybook 11 recommends CSF 4 for stories. The package had 42.58M downloads.',
+  instead:'You need to prove a saved value survives reopening the product.'},
+ {name:'Chromatic',href:'https://www.chromatic.com/docs/interactions/',use:'Standard',maturity:'Stable',
+  role:'Run story interactions and review visual differences against a baseline. The CLI had 12.08M downloads.',
+  instead:'You need to hear what a screen reader announces.'}
+]}/>
+
+Switch implementations in [Radix](https://github.com/radix-ui/primitives/blob/main/packages/react/switch/src/switch.tsx), [React Aria](https://github.com/adobe/react-spectrum/blob/main/packages/react-aria/src/switch/useSwitch.ts), [Base UI](https://github.com/mui/base-ui/blob/v1.9.0/packages/react/src/switch/root/SwitchRoot.tsx) and [shadcn/ui with Base UI](https://ui.shadcn.com/docs/components/base/switch). [Storybook migration guide](https://storybook.js.org/docs/releases/migration-guide)
+
+</details>
+<details class="works-tools">
+<summary>Sharing UI with native apps</summary>
+
+<Tools items={[
+ {name:'React Native 0.89.1',href:'https://github.com/facebook/react-native/releases/tag/v0.89.1',use:'Standard',maturity:'Stable',
+  role:'The native Switch defaults to the switch role. Supply value and handle onValueChange. React Native had 23.15M downloads.',
+  instead:'The same web form must ship unchanged.'},
+ {name:'Android WebView',href:'https://developer.android.com/develop/ui/views/layout/webapps/webview',use:'Standard',maturity:'Stable',
+  role:'Embed an existing web screen with the Android SDK.',
+  instead:'Users need platform controls or deep native integration.'},
+ {name:'Compose Multiplatform',href:'https://kotlinlang.org/docs/multiplatform/supported-platforms.html',use:'Growing',maturity:'Stable',
+  role:'Share Kotlin UI across Android and iOS. Both targets are stable.',
+  instead:'Each platform needs its own UI. Share just the Kotlin logic.'}
+]}/>
+
+[Native switch source](https://github.com/facebook/react-native/blob/v0.89.1/packages/react-native/Libraries/Components/Switch/Switch.js) · [Compose 1.13.0](https://github.com/JetBrains/compose-multiplatform/releases/tag/v1.13.0)
+
+</details>
+
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="Which Switch did it import?">
+
+[Code Connect mappings through Figma MCP](https://developers.figma.com/docs/figma-mcp-server/code-connect-integration/) can give an assistant the real component and its props alongside design context. Check the import. A convincing lookalike can miss the contract.
+
+I’d have someone press the Arc knob, count callbacks, inspect the saved value and reopen the setting. The design file can’t tell us whether the car locked.
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend the decision">
+
+<Drill n="01" question="Would you change the focus colour?" constraint="The Wren scores 2.72∶1 at night. What evidence would change your answer?">
+
+I’d replace the copy with the focus token. **I’d reconsider** if the real surrounding surface differed and the indicator already passed in both modes.
+
+</Drill>
+<Drill n="02" question="Would you share the portal switch with the phone?" constraint="Both must save once. What evidence would change your answer?">
+
+I’d share the examples and keep native controls. **I’d share the view too** if a WebView passed focus, speech and save checks on the supported devices and the team needed one release.
+
+</Drill>
+<Drill n="03" question="Can you remove the old callback?" constraint="Zero calls for 14 days across 20 teams. What evidence would change your answer?">
+
+I’d ship a major after checking that every supported build reports calls. **I’d wait** if an offline fleet had missed the measurement window.
+
+</Drill>
+<Drill n="04" question="Would you push adoption past 16 of 19?" constraint="Three screens also fold mirrors. What evidence would change your answer?">
+
+I’d keep the three choices and pilot a shared segmented control. **I’d retry Switch** if drivers could set mirror folding separately and still complete the task.
+
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the contract">
+
+Checked 16 December 2026. Tool links go to project docs and releases.
+
+- **Design.** [Token format](https://www.designtokens.org/tr/2025.10/format/) · [Cascade order](https://www.w3.org/TR/css-cascade-5/#layering) · [Non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+- **Behaviour.** [Switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) · [Native switch](https://reactnative.dev/docs/switch) · [Interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing)
+- **Release.** [Semantic Versioning 2.0.0](https://semver.org/) · [npm caret ranges](https://github.com/npm/node-semver#caret-ranges-123-025-004)
+
+**Weekly npm counts** · [Code Connect](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@figma/code-connect) · [Style Dictionary](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/style-dictionary) · [Storybook](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/storybook) · [Chromatic](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/chromatic) · [Radix Switch](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@radix-ui/react-switch) · [React Aria Components](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/react-aria-components) · [Base UI](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@base-ui/react) · [shadcn](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/shadcn) · [Tailwind](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/tailwindcss) · [React Native](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/react-native)
+
+</RefSection>

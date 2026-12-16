@@ -47,7 +47,7 @@ export function available(n: Night, a: Action) {
     (n.plan === 'change' || a === 'publish' || n.actions.includes('publish'))
   );
 }
-export type Lamp = 'off' | 'pass' | 'fail' | 'direct' | 'wrapper' | 'wired' | 'waiting';
+export type Lamp = 'off' | 'pass' | 'shipped' | 'fail' | 'direct' | 'wrapper' | 'wired' | 'waiting';
 export function outcome(n: Night) {
   const did = (a: Action) => n.actions.includes(a);
   const end = did('break') || did('remove');
@@ -59,13 +59,15 @@ export function outcome(n: Night) {
     const open = end && !moved && t.wrapper;
     const lamp: Lamp = failed
       ? 'fail'
-      : end || moved || did('screens')
-        ? 'pass'
-        : wired
-          ? 'wired'
-          : sent
-            ? 'waiting'
-            : 'off';
+      : open
+        ? 'shipped'
+        : end || moved || did('screens')
+          ? 'pass'
+          : wired
+            ? 'wired'
+            : sent
+              ? 'waiting'
+              : 'off';
     return { wired, sent, moved, failed, open, lamp };
   });
 }
@@ -93,7 +95,7 @@ export function act(n: Night, a: Action): Night {
       old
         ? '⚠ ' + count + ' · ' + old + ' still on onChange'
         : a === 'pilot'
-          ? '✓ Portal · keyboard, one save, reopened On'
+          ? '✓ Portal · pointer, keyboard, one save, reopened On'
           : '✓ ' + count + ' · new callback',
     );
   }
