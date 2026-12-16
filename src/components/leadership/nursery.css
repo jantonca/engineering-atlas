@@ -60,6 +60,10 @@
   scroll-margin-top: calc(var(--localnav-h) + 2rem);
 }
 :root.motion .lesson .nursery ~ .scene-head[data-rise] { translate: none; transition: opacity .36s var(--ease-out); }
+/* Courses and shadowing help, even though only the trial shows Mira making a decision. */
+#growth + .predict .sx-choice:not([data-right]) { --bad: var(--read); }
+#growth + .predict .sx-choice:not([data-right]) .verdict b { display: none; }
+#growth + .predict .sx-choice:not([data-right]):has(input:checked) .sx-choice-main::before { content: '→ '; }
 /* The feed leaves the yard at the near corner and turns down to the decision number. */
 .brackenfold .handoff, .brackenfold ~ .scene-head .handoff, .week ~ #review .handoff {
   position:absolute;

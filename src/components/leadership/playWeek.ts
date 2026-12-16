@@ -2,12 +2,12 @@ import { part, easeInOut } from '../../scripts/scenes';
 import { el, reducedMotion } from '../../scripts/sim';
 import { rig, show, set, write } from './scene';
 import { checkedOrders, devices, legacy, matches, midnight } from './orders';
-import { done, play, startWeek, type Action, type Week } from './week';
+import { done, play, startWeek, unresolved, type Action, type Week } from './week';
 
 function draw(svg: SVGSVGElement, week: Week) {
   const { all, get } = rig(svg);
   const kiosk = week.readers[2];
-  const mismatch = (kiosk.compared || kiosk.switched) && !week.fixed;
+  const mismatch = unresolved(week);
   week.readers.forEach(({ compared, switched, removed }, i) => {
     const checked = compared || switched;
     const bad = i === 2 && mismatch;
@@ -93,7 +93,7 @@ export function frostWeek(root: HTMLElement) {
     root.querySelectorAll<HTMLElement>('[data-controls]').forEach((group, i) => (group.hidden = i !== current));
     actions.forEach((button) => {
       const action = button.dataset.action as Action;
-      if (action === 'replay') button.hidden = !week.readers[2].compared;
+      if (action === 'replay') button.hidden = !week.readers[2].compared && !week.readers[2].switched;
       button.setAttribute('aria-disabled', String(done(week, action, Number(button.dataset.station || 0))));
     });
     views.forEach((svg) => draw(svg, week));
@@ -120,8 +120,10 @@ export function frostWeek(root: HTMLElement) {
       render('');
     } else if (action) {
       const i = Number(station || 0);
-      const result = play(plans[current], action as Action, i);
-      if (action === 'remove' && plans[current].readers[i].removed && !reducedMotion())
+      const week = plans[current];
+      const result = play(week, action as Action, i);
+      // Cutting off live v4.2 readers causes an immediate outage, with no quiet period.
+      if (action === 'remove' && week.readers[i].removed && (i !== 2 || week.updated) && !reducedMotion())
         running.set(i, performance.now());
       render(result);
     } else {

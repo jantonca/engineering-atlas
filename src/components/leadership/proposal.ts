@@ -23,7 +23,7 @@ export function proposal(small: boolean) {
       ${['Web', 'Trade', 'Store']
         .map(
           (name, i) => `<g transform="translate(${i * 84 - 87} 71)">
-        <g clip-path="url(#comment-edge)"><g data-comment visibility="hidden">
+        <g clip-path="url(#comment-edge)"><g data-comment>
          <path d="M0 0q-21 12 1 43Q19 22 0 0" stroke="#ffd695" stroke-width="4" fill="none"/>
          <path d="M-39 46L-18 25H18L39 46V118H-39Z" fill="url(#stock)" stroke="#71371d" stroke-width="3"/>
          <circle cy="39" r="5" fill="#431e16"/>

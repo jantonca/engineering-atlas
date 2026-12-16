@@ -90,7 +90,7 @@ Keep the [architecture decision record (ADR)](https://cognitect.com/blog/2011/11
 
 <Predict id="migration" question="A codemod and an agent moved all seven kiosk calls. Tests pass, but a shadow read finds different dates after midnight. Switch kiosks?"
   options={[
-    {label:'Yes. Trust the tests.',why:'Passing tests leave three broken promises unexplained.'},
+    {label:'Yes. Trust the tests.',why:'The old dates still reach customers. After the switch, three unexplained differences could become broken promises.'},
     {label:'Wait. Replay those orders in the store’s time zone.',right:true,why:'The agreed policy decides which date is right.'},
     {label:'Switch. Have the agent change the expected dates.',why:'Copying the new answer into the test hides errors.'},
   ]} />
@@ -122,11 +122,11 @@ If the trial fails, record the failing order, who still owns the exception and w
 
 <SceneHead id="growth" n="05" topic="Growth" title="Give someone room to decide." accent="room to decide." />
 
-<Predict id="growth" question="Mira wants to grow into a senior role. Where would you start?"
+<Predict id="growth" question="Mira wants to become a senior engineer. Which first step gives them evidence of independent judgement?"
   options={[
-    {label:'A leadership course.',why:'Mira still needs a decision to practise on.'},
-    {label:'Shadowing every meeting.',why:'Watching gives you little evidence of their judgement.'},
-    {label:'Ownership of a trial, with feedback and credit.',right:true,why:'Mira can show how they handle risk.'},
+    {label:'A leadership course.',why:'Mira learns ways to weigh risks. The reviewer still needs an example of Mira applying them.'},
+    {label:'Shadowing a lead during the trial.',why:'Mira sees how a lead handles disagreement. The lead still makes the decisions.'},
+    {label:'Ownership of a trial, with feedback and credit.',right:true,why:'Mira can explain which orders they chose, why and what the trial revealed.'},
   ]} />
 
 <Growth />
@@ -151,7 +151,7 @@ Mentoring offers advice. Sponsorship puts Mira forward for visible work. I’d u
 
 ### When do you stop feature work to fix technical debt?
 
-I’d pause the affected release if it keeps promising unsafe deliveries. Fix the fault first. For recurring work, compare the cost of waiting until next season with the cost of delaying the feature. With two changes, a 38-day feed replaces eight days of work. Without further harm, I’d ship the feature.
+If the rule rarely changes and the copies cause no harm, I’d ship the feature. If a stale copy is harming customers, I’d fix it first, then fund the 12-day pilot.
 
 ### Key terms
 
@@ -238,7 +238,7 @@ A codemod applies a deterministic rewrite. An agent can propose the odd edits. I
 
 <Drill n="03" question="Can you remove the kiosk copy?"
   constraint="All 57 dates match, but two kiosks still run v4.2. What evidence would change your answer?">
-  Keep the old copy. A matching test run says nothing about installed versions. Confirm all six updates and observe 14 days without local reads.
+  Keep the old copy. A matching test run says nothing about installed versions. Confirm all six kiosks run v4.3 and observe 14 days without local reads.
 </Drill>
 
 <Drill n="04" question="Should Mira close the exception?"
