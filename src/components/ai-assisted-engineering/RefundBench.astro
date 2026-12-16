@@ -1,0 +1,275 @@
+---
+import '../../styles/sim.css';
+
+const limit = 3;
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const tests = [60, 499, 500, 501, 1000, 6000, null].map(amount => ({
+  amount,
+  label: amount === null ? 'Snapshot: expect whatever the patch returns' : dollars.format(amount),
+}));
+const correct = { id: 'Correct', threshold: 500, inclusive: false };
+const patches = [
+  correct,
+  { id: 'A', threshold: 500, inclusive: true },
+  { id: 'B', threshold: 5000, inclusive: false },
+  { id: 'C', threshold: 50, inclusive: false },
+];
+const rule = (patch: typeof correct) => `amount ${patch.inclusive ? '>=' : '>'} ${patch.threshold}`;
+const needsApproval = (amount: number, patch: typeof correct) => patch.inclusive ? amount >= patch.threshold : amount > patch.threshold;
+---
+<section class="refund-bench sx" data-limit={limit} aria-labelledby="bench-title">
+  <h3 id="bench-title">Keep three tests. Catch the bad patches.</h3>
+  <div class="policy-card">
+    <strong>Approval needed when amount &gt; {dollars.format(correct.threshold)}</strong>
+    <span>Expected results come from the policy</span>
+  </div>
+
+  <div class="play-controls" hidden>
+    <p class="pick-label" id="pick-label">Keep up to {limit} tests. <strong data-count>0 of {limit} kept</strong></p>
+    <div class="choices" role="group" aria-labelledby="pick-label">
+      {tests.map((test, i) => (
+        <button class:list={['test-chip', { snapshot: test.amount === null }]} type="button" data-test={i} aria-pressed="false">
+          <svg class="tick" viewBox="0 0 14 14" aria-hidden="true">
+            <rect x="1" y="1" width="12" height="12" rx="2" />
+            <path d="m3.6 7.1 2.2 2.2 4.6-4.6" />
+          </svg>{test.label}
+        </button>
+      ))}
+    </div>
+    <div class="sx-bar">
+      <button type="button" class="sx-btn" data-run disabled>Run suite</button>
+      <button type="button" class="sx-btn" data-change hidden>Change tests</button>
+      <strong class="score" role="status" aria-atomic="true"></strong>
+    </div>
+  </div>
+
+  <ul class="patches" aria-label="Candidate patches">
+    {patches.map((patch, i) => (
+      <li class:list={['patch-card', { correct: i === 0 }]} data-patch={patch.id}>
+        <strong>{patch.id}</strong>
+        {i !== 0 && <span class="face-down">Face down</span>}
+        <code data-answer={i !== 0 ? '' : undefined}>{rule(patch)}</code>
+        <span class="stamp" hidden></span>
+      </li>
+    ))}
+  </ul>
+
+  <div class="matrix">
+    <table>
+      <caption><span class="full-grid">Full grid · all test cases</span><span class="kept-grid">Suite results · kept tests</span></caption>
+      <thead>
+        <tr><th scope="col">Test / expected</th>{patches.map(patch => <th scope="col">{patch.id}</th>)}</tr>
+      </thead>
+      <tbody>
+        {tests.map((test, i) => (
+          <tr data-case={i} data-amount={test.amount ?? 'snapshot'} data-label={test.amount === null ? 'Snapshot' : test.label}>
+            <th scope="row">
+              {test.amount === null ? 'Snapshot' : test.label}
+              <small>{test.amount === null ? 'Copies patch' : needsApproval(test.amount, correct) ? 'Approval' : 'Allow'}</small>
+            </th>
+            {patches.map(patch => {
+              const caught = test.amount !== null && needsApproval(test.amount, patch) !== needsApproval(test.amount, correct);
+              return <td data-caught={String(caught)}><span aria-hidden="true">{caught ? '✕' : '✓'}</span> {caught ? 'Caught' : 'Pass'}</td>;
+            })}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <div class="traps">
+      <p data-trap="6000" hidden>$6,000 catches nothing because every version asks for approval there.</p>
+      <p data-trap="snapshot" hidden>The snapshot catches nothing because it copies the patch it is meant to check.</p>
+    </div>
+    <ul class="survivors" aria-label="Why patches survived" hidden></ul>
+  </div>
+</section>
+
+<script>
+  import { el } from '../../scripts/sim';
+
+  for (const bench of document.querySelectorAll<HTMLElement>('.refund-bench')) {
+    const controls = bench.querySelector<HTMLElement>('.play-controls')!;
+    const count = bench.querySelector<HTMLElement>('[data-count]')!;
+    const score = bench.querySelector<HTMLElement>('.score')!;
+    const buttons = [...bench.querySelectorAll<HTMLButtonElement>('[data-test]')];
+    const trapNotes = [...bench.querySelectorAll<HTMLElement>('[data-trap]')];
+    const run = bench.querySelector<HTMLButtonElement>('[data-run]')!;
+    const change = bench.querySelector<HTMLButtonElement>('[data-change]')!;
+    const survivors = bench.querySelector<HTMLElement>('.survivors')!;
+    const cards = [...bench.querySelectorAll<HTMLElement>('[data-patch]')];
+    const answers = bench.querySelectorAll<HTMLElement>('[data-answer]');
+    const rows = [...bench.querySelectorAll<HTMLTableRowElement>('[data-case]')].map(row => ({
+      row, label: row.dataset.label!,
+      caught: [...row.cells].slice(1).map(cell => cell.dataset.caught === 'true'),
+    }));
+    const limit = Number(bench.dataset.limit);
+    const kept = new Set<number>();
+    const alternatives = new Intl.ListFormat('en', { type: 'disjunction' });
+
+    function updateChoices() {
+      count.textContent = `${kept.size} of ${limit} kept`;
+      run.disabled = kept.size === 0;
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(kept.has(i)));
+        button.setAttribute('aria-disabled', String(bench.dataset.state === 'result' || (!kept.has(i) && kept.size === limit)));
+      });
+    }
+
+    function pickTests() {
+      bench.dataset.state = 'picking';
+      for (const answer of answers) answer.hidden = true;
+      for (const note of trapNotes) note.hidden = true;
+      updateChoices();
+    }
+
+    buttons.forEach((button, i) => {
+      button.addEventListener('click', () => {
+        if (button.getAttribute('aria-disabled') === 'true') return;
+        if (kept.has(i)) kept.delete(i);
+        else kept.add(i);
+        updateChoices();
+      });
+    });
+
+    run.addEventListener('click', () => {
+      const selected = rows.filter((entry, i) => {
+        entry.row.hidden = !kept.has(i);
+        return !entry.row.hidden;
+      });
+      let caught = 0;
+      const explanations: HTMLElement[] = [];
+      cards.forEach((card, i) => {
+        const stamp = card.querySelector<HTMLElement>('.stamp')!;
+        const hits = selected.filter(entry => entry.caught[i]).map(entry => entry.label);
+        stamp.hidden = false;
+        if (i === 0) {
+          stamp.textContent = hits.length ? '✕ Failed kept tests' : '✓ Passed kept tests';
+          card.dataset.outcome = hits.length ? 'survived' : 'passed';
+        } else if (hits.length) {
+          caught++;
+          card.dataset.outcome = 'caught';
+          stamp.textContent = `✕ Caught by ${hits.join(', ')}`;
+        } else {
+          card.dataset.outcome = 'survived';
+          stamp.textContent = 'Survived';
+          const examples = rows.filter(entry => entry.caught[i]).map(entry => entry.label);
+          explanations.push(el('li', '', `${card.dataset.patch} survived. A test at ${alternatives.format(examples)} would catch it.`));
+        }
+      });
+      survivors.replaceChildren(...explanations);
+      survivors.hidden = !explanations.length;
+      for (const answer of answers) answer.hidden = false;
+      for (const note of trapNotes) {
+        note.hidden = !selected.some(({ row }) => row.dataset.amount === note.dataset.trap);
+      }
+      bench.dataset.state = 'result';
+      change.hidden = false;
+      change.focus();
+      run.hidden = true;
+      score.textContent = `${caught} of ${cards.length - 1} bad patches caught`;
+      updateChoices();
+    });
+
+    change.addEventListener('click', () => {
+      pickTests();
+      score.textContent = '';
+      run.hidden = false;
+      (buttons.find((_, i) => kept.has(i)) ?? buttons[0]).focus();
+      change.hidden = true;
+    });
+
+    pickTests();
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .refund-bench { width: min(100% - 2 * var(--gutter), 54rem); margin: 2.75rem auto; padding-block: 1.35rem; border-block: 1px solid var(--line); }
+  .refund-bench [hidden] { display: none; }
+  h3 { margin: 0; font: 650 clamp(1.7rem, 3.2vw, 2.8rem)/1.06 var(--font-display); letter-spacing: -.04em; }
+  .policy-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .4rem .75rem;
+    padding: .8rem .9rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--private);
+    background: var(--sheet);
+  }
+  .policy-card span { border: 1px dashed var(--private); border-radius: .18rem; color: var(--private); padding: .22rem .38rem; font: 550 .76rem/1.25 var(--font-code); }
+  .pick-label { margin: 0 0 .5rem; color: var(--ink-2); }
+  .pick-label strong { color: var(--ink); margin-left: .35rem; font: 600 .8rem/1.1 var(--font-code); }
+  .choices { display: flex; flex-wrap: wrap; gap: .38rem; }
+  .test-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .28rem;
+    min-height: 44px;
+    padding: .3rem .56rem;
+    border-radius: .42rem;
+    border: 1px solid var(--ink-3);
+    background: var(--sheet);
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    font: 550 .82rem/1.2 var(--font-code);
+  }
+  .tick { width: .85rem; height: .85rem; flex: none; fill: none; stroke: currentColor; }
+  .tick path { visibility: hidden; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+  .test-chip[aria-pressed="true"] { border-color: var(--read); color: var(--read); background: color-mix(in srgb, var(--read) 10%, var(--sheet)); }
+  .test-chip[aria-pressed="true"] .tick path { visibility: visible; }
+  .test-chip[aria-disabled="true"] { cursor: default; }
+  .test-chip[aria-disabled="true"][aria-pressed="false"] { border-color: var(--line); color: var(--ink-3); }
+  .snapshot { border-style: dashed; }
+  .traps { color: var(--ink-2); font-size: .84rem; }
+  .traps p { margin: .45rem 0 0; }
+  .sx-bar { margin-top: .8rem; }
+  .sx-btn:disabled { opacity: .55; cursor: default; }
+  .score { font: 700 1.05rem/1.25 var(--font-display); }
+  .patches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; padding: 0; margin: 0; list-style: none; }
+  .patch-card {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    gap: .2rem;
+    padding: .55rem .65rem;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--tone, var(--write));
+    border-radius: .3rem;
+    background: var(--sheet);
+    box-shadow: 0 2px 0 var(--line);
+  }
+  .patch-card strong { color: var(--tone, var(--write)); }
+  .patch-card code, .face-down, .stamp { font: 550 .78rem/1.25 var(--font-code); }
+  .patch-card code { padding: 0; background: transparent; font-variant-ligatures: none; }
+  .patch-card.correct { --tone: var(--good); }
+  .face-down, .kept-grid { display: none; }
+  [data-state="picking"] .patch-card:not(.correct) {
+    border-top-color: var(--ink-3);
+    background: repeating-linear-gradient(-45deg, var(--sheet) 0 6px, var(--raised) 6px 8px);
+  }
+  [data-state="picking"] .stamp,
+  [data-state="picking"] .matrix, [data-state="result"] .full-grid { display: none; }
+  [data-state="picking"] .face-down, [data-state="result"] .kept-grid { display: inline; }
+  @keyframes reveal-patch { from { transform: perspective(40rem) rotateY(55deg); } }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state="result"] .patch-card:not(.correct) { animation: reveal-patch .35s var(--ease-out); }
+  }
+  .stamp { padding: .16em .26em; border: 1px solid currentColor; border-radius: .18rem; }
+  [data-outcome="passed"] .stamp { color: var(--good); }
+  [data-outcome="caught"] .stamp, [data-caught="true"] { color: var(--bad); }
+  [data-outcome="survived"] .stamp { color: var(--write); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  caption { text-align: left; padding: 0 0 .42rem; font-weight: 650; }
+  th, td { border-block: 1px solid var(--line); padding: .32rem; text-align: center; }
+  th:first-child { text-align: left; }
+  th small { display: block; color: var(--ink-2); font-weight: 400; }
+  .survivors { margin: .55rem 0 0; padding-left: 1.1rem; color: var(--ink-2); font-size: .88rem; }
+
+  @media (max-width: 38rem) {
+    .patches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    table { font-size: .72rem; }
+    th, td { padding: .3rem .15rem; }
+  }
+</style>

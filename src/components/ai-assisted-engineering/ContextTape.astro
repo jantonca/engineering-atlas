@@ -1,0 +1,349 @@
+---
+import DecisionScene from './DecisionScene.astro';
+import ContextRail from './ContextRail.astro';
+import ContextPrinter from './ContextPrinter.astro';
+
+const captions = [
+  'The brief arrives. A thin system slice sets the ground rules. The brief carries the owner’s signed $500 example.',
+  'Everything goes in the repo file. Unused instructions take up room on the tape and push the brief to the right.',
+  'Procedures become skills. The tape keeps short descriptions until the agent needs the release checklist and loads its full instructions.',
+  'A subagent searches. Its raw results stay on its own tape. Only the summary joins the brief and the repo conventions.',
+];
+const skills = [
+  { name: 'Release checklist', description: 'Verify a release', body: 'Run the refund boundary check. Save the result.' },
+  { name: 'Migration notes', description: 'Check old callers', body: 'Inspect legacy adapters. Record dynamic callers.' },
+];
+const sections = ['Style guide', 'Release checklist', 'Onboarding notes', 'Old migration notes'];
+const summary = ['3 callers', 'file refs', '1 dynamic import'];
+---
+<DecisionScene title="What does the agent carry into the task?" captions={captions} phases={[0, .25, .5, .62, .75, .85, .96]}>
+  <div class="context">
+    <div class="context-art">
+      <section class="tape" aria-label="Agent context window">
+        <div class="tape-key"><strong>Agent context window</strong><span>Illustrative widths</span></div>
+        <div class="paper"><ContextRail /></div>
+        <span class="system">System</span>
+
+        <div class="manual">
+          <div class="book">
+            <svg viewBox="0 0 200 126" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M6 19Q53 7 99 23q37-12 95-10l4 92q-52-1-98 14-48-17-98-7Z" fill="#674b36" stroke="#402f29" stroke-width="2"/>
+              <path d="M10 13Q54 7 100 21q44-14 88-9l4 87q-41 1-90 15-47-16-94-9Z" fill="#d2bfa1" stroke="#856e55" stroke-width="1.5"/>
+              <path d="M12 97q45-7 89 14 44-14 90-17m-180 7q53-6 90 12 48-15 91-15" fill="none" stroke="#a08a72"/>
+              <path d="M13 9Q61 0 100 19q34-15 68-13l20 14 3 70q-52 0-90 18-43-20-91-12Z" fill="#fffae9" stroke="#a38a6d" stroke-width="1.2"/>
+              <path d="M100 19 101 108q-9-8-14-9l2-84Z" fill="#a79578" opacity=".21"/>
+              <path d="M168 6l3 17 17-3Z" fill="#ded0b6" stroke="#bba789"/>
+              <path d="M16 12q42-6 68 5m22 4q34-11 57-11" fill="none" stroke="#fff" stroke-width="1.8"/>
+              <path d="m20 77 33 1m64 8 56-10m-54 15 37-7M29 82l33 1" fill="none" stroke="#bca98a" opacity=".53"/>
+              <path d="M100 30v77" stroke="#9b805e" stroke-width="1.2"/>
+            </svg>
+            <div class="book-copy"><strong><code>AGENTS.md</code></strong><span><code>pnpm check</code><br/>Money in cents</span></div>
+          </div>
+          <ul class="leaves">
+            {sections.map((section, i) => <li class:list={[{ unused: i !== 1 }]} style={`--leaf:${i}`}><span>{section}</span>{i !== 1 && <small>not used here</small>}</li>)}
+          </ul>
+        </div>
+
+        <span class="brief-start" aria-hidden="true"></span><span class="brief-end" aria-hidden="true"></span>
+        <div class="brief traveler">
+          <div class="signed-card">
+            <span>Allow exactly</span><strong>$500</strong>
+            <svg viewBox="0 0 62 14" aria-hidden="true"><path d="M2 11c12-3 20-12 14-10-4 1-8 11-3 11 5 0 11-9 10-6s-2 6 1 5l10-6c5-2-2 6 2 5 6-2 11-3 23-3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <small>✓ Policy owner</small>
+          </div>
+        </div>
+
+        <div class="tags">
+          {skills.map(skill => <span class="luggage">{skill.name}<span class="visually-hidden"> · {skill.description}</span></span>)}
+        </div>
+
+        <span class="summary-dock" aria-hidden="true"></span>
+        <div class="summary traveler">
+          <div class="summary-card"><strong>Search summary</strong><ul>{summary.map(line => <li>{line}</li>)}</ul></div>
+        </div>
+
+        <span class="pages-dock" aria-hidden="true"></span>
+        <div class="skill-pages traveler">
+          <div class="pages"><strong>Loaded on demand</strong><span>{skills[0].body}</span></div>
+        </div>
+      </section>
+
+      <svg class="journeys" aria-hidden="true">
+        <path data-route="brief" /><path data-route="binder" /><path data-route="summary" />
+      </svg>
+
+      <section class="shelf" aria-label="Skills shelf">
+        <strong class="object-name">Skills shelf</strong>
+        <div class="binders">
+          {skills.map((skill, i) => (
+            <div class:list={['binder', { release: i === 0 }]} title={skill.body}>
+              <span>{skill.name}</span><span class="visually-hidden"> · {skill.body}</span><i aria-hidden="true"></i>
+            </div>
+          ))}
+        </div>
+        <span class="shelf-empty">No procedures yet</span>
+        <svg viewBox="0 0 230 42" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M28 15h13l-4 23h-9Zm158 0h13l-5 23h-9Z" fill="#564659" stroke="#826984"/>
+          <path d="M5 12 25 2h199l-17 11Z" fill="#b59fb5" stroke="#705976"/>
+          <path d="M207 13l17-11v10l-17 11Z" fill="#58465d" stroke="#705976"/>
+          <path d="M5 12h202v11H5Z" fill="#846a8a" stroke="#705976"/>
+          <path d="M9 14h193m-172 4 49 1m37 0 61-1" stroke="#d7bddc" opacity=".72"/>
+          <path d="M29 24h3v12m157-12h3v12" fill="none" stroke="#aa8dab"/>
+        </svg>
+      </section>
+
+      <section class="gauge" aria-label="Cost relative to start">
+        <strong class="object-name">Cost</strong>
+        <svg viewBox="0 0 100 83" aria-hidden="true">
+          <circle cx="53" cy="44" r="36" fill="var(--raised)" stroke="var(--ink-3)" stroke-width="1.5"/>
+          <circle cx="47" cy="40" r="36" fill="var(--sheet)" stroke="var(--ink-3)" stroke-width="1.5"/>
+          <path d="M19 22a33 33 0 0 1 49-9" fill="none" stroke="var(--ink-3)" stroke-width="1.2"/>
+          <path d="M28 57a25 25 0 1 1 38 0" fill="none" stroke="var(--write)" stroke-width="1.4"/>
+          {Array.from({ length: 11 }, (_, i) => <path d={`M47 11v${i % 5 === 0 ? 7 : 3}`} transform={`rotate(${i * 26 - 130} 47 40)`} stroke="var(--ink-3)" stroke-width="1.3"/>)}
+          <path class="needle" d="M45 45 47 17l2 28Z" fill="var(--write)"/>
+          <circle cx="47" cy="40" r="3.2" fill="var(--ink)"/>
+        </svg>
+        <code class="cost-value">1.06×</code>
+        <small>relative to start</small>
+      </section>
+
+      <div class="press"><ContextPrinter /></div>
+    </div>
+    <p class="context-study"><a href="https://arxiv.org/abs/2602.11988">In one study</a>, repo context files raised inference cost by over 20% on average without a general gain in success.</p>
+  </div>
+</DecisionScene>
+
+<script>
+  import { easeInOut, easeOut, lerp, motion, part, scrollScene } from '../../scripts/scenes';
+
+  for (const art of document.querySelectorAll<HTMLElement>('.context-art')) {
+    if (!motion()) continue;
+    const track = art.closest<HTMLElement>('.decision-scene')!;
+    const paths = art.querySelector<SVGSVGElement>('.journeys')!;
+    const cost = art.querySelector<HTMLElement>('.cost-value')!;
+    const routes = [
+      { name: 'brief', from: '.brief-start', to: '.brief-end', target: '.brief', bend: 13 },
+      { name: 'binder', from: '.release', to: '.pages-dock', target: '.skill-pages', bend: -36 },
+      { name: 'summary', from: '.send-origin', to: '.summary-dock', target: '.summary', bend: 36 },
+    ].map(({ name, from, to, target, bend }) => ({
+      path: paths.querySelector<SVGPathElement>(`[data-route="${name}"]`)!,
+      source: art.querySelector<HTMLElement>(from)!,
+      destination: art.querySelector<HTMLElement>(to)!,
+      item: art.querySelector<HTMLElement>(target)!,
+      bend, length: 0,
+    }));
+    const costs = [
+      { at: 0, label: '1.0×', value: 1 },
+      { at: .25, label: '≈1.2×', value: 1.2 },
+      { at: .5, label: '1.05×', value: 1.05 },
+      { at: .62, label: '1.10×', value: 1.1 },
+      { at: .75, label: '1.05×', value: 1.05 },
+      { at: .96, label: '1.06×', value: 1.06 },
+    ];
+    let last = 1;
+    let svgToScreen: DOMMatrix | null = null;
+
+    function measure() {
+      const screen = paths.getScreenCTM();
+      if (!screen) return;
+      svgToScreen = screen;
+      const toSvg = screen.inverse();
+      const center = (element: HTMLElement) => {
+        const { left, top, width, height } = element.getBoundingClientRect();
+        return new DOMPoint(left + width / 2, top + height / 2).matrixTransform(toSvg);
+      };
+      for (const route of routes) {
+        const a = center(route.source), b = center(route.destination);
+        route.path.setAttribute('d', `M${a.x} ${a.y} C${a.x + route.bend} ${lerp(a.y, b.y, .42)} ${b.x + route.bend} ${lerp(a.y, b.y, .58)} ${b.x} ${b.y}`);
+        route.length = route.path.getTotalLength();
+      }
+    }
+
+    function render(p: number) {
+      last = p;
+      const eased = (from: number, to: number) => easeInOut(part(p, from, to));
+      const spread = eased(.25, .43) - eased(.5, .58);
+      const fan = eased(.54, .635) - eased(.675, .748);
+      const send = eased(.88, .96);
+      const i = costs.findLastIndex(entry => p >= entry.at);
+      const { at, label, value } = costs[i];
+      const needle = lerp(costs[i - 1]?.value ?? value, value, eased(at, at + .08));
+      const state = {
+        spread, fan, send, feed: easeOut(part(p, .75, .84)), tear: eased(.84, .867),
+        fold: eased(.854, .885), sent: eased(.873, .89), 'kept-print': eased(.96, 1),
+        needle: -130 + (needle - 1) * 1100,
+      };
+      for (const [key, value] of Object.entries(state)) art.style.setProperty(`--${key}`, value.toFixed(4));
+      if (cost.textContent !== label) cost.textContent = label;
+
+      const screen = svgToScreen;
+      if (!screen) return;
+      [spread, fan, send].forEach((distance, index) => {
+        const { path, length, item } = routes[index];
+        const point = path.getPointAtLength(length * distance).matrixTransform(screen);
+        item.style.setProperty('--travel', `translate3d(${point.x - screen.e}px, ${point.y - screen.f}px, 0)`);
+        item.dataset.distance = distance.toFixed(5);
+      });
+    }
+
+    measure();
+    document.fonts.ready.then(() => { measure(); render(last); });
+    const observer = new ResizeObserver(() => { measure(); render(last); });
+    observer.observe(art);
+    scrollScene(track, render);
+  }
+</script>
+
+<style>
+  .context-art { position: relative; height: 27rem; isolation: isolate; }
+  .tape { position: absolute; inset: 0; }
+  .tape-key { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; padding-inline: .65rem; }
+  .tape-key strong, .object-name { font: 650 clamp(.9rem, 1.65vw, 1.1rem)/1.1 var(--font-display); }
+  .tape-key span, .gauge small { color: var(--ink-2); font-size: .75rem; }
+  .paper { position: absolute; inset: 1.45rem 0 auto; height: 15.25rem; z-index: -2; }
+  .system { position: absolute; left: 4%; top: 7rem; writing-mode: vertical-rl; transform: rotate(180deg); padding: .75rem .25rem; border-block: 1px solid #96836e; color: #4d423c; font: 650 .78rem/1 var(--font-display); }
+  .manual, .tags, .brief-start, .brief-end, .summary-dock, .pages-dock {
+    position: absolute; left: var(--x); top: var(--y, 9.3rem); translate: -50% -50%;
+  }
+  .manual { --x: 21%; width: clamp(9.2rem, 22%, 14rem); }
+  .book { position: relative; aspect-ratio: 1.59; rotate: -4deg; z-index: 1; filter: drop-shadow(1px 5px 2px #3f2e262b); }
+  .book svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .book-copy { position: relative; margin: 0; padding: 1.65rem .92rem 1rem 1.6rem; color: #39291f; text-align: left; line-height: 1.05; }
+  .book-copy strong { display: block; color: light-dark(var(--write), #804713); margin: .18rem 0 .5rem; }
+  .book-copy span { display: block; margin-left: 33%; text-align: center; font-size: clamp(.72rem, 1.2vw, .88rem); line-height: 1.3; }
+  .book-copy code, .gauge code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+  .leaves { position: absolute; z-index: 0; inset: .42rem auto auto 88%; margin: 0; padding: 0; list-style: none; visibility: hidden; }
+  .leaves li {
+    position: absolute; top: 0; left: 0; width: clamp(8.8rem, 18vw, 11rem); box-sizing: border-box;
+    padding: .75rem; border: 1px solid #aa9376; border-radius: .12rem .55rem .14rem .12rem;
+    background: #fff7de; color: #4b3527; box-shadow: 2px 3px 0 #9a7e5e40;
+    font: 650 .78rem/1.08 var(--font-display);
+    transform: translate(calc(var(--spread) * (2.7rem + var(--leaf) * 5.5rem)), calc(var(--spread) * mod(var(--leaf), 2) * 3.9rem)) rotate(calc((var(--leaf) - 1.5) * 3deg * var(--spread)));
+  }
+  .leaves .unused { background: #e2ded3; color: #4d4744; }
+  .leaves small { display: block; width: max-content; padding: .18rem .25rem; margin: .18rem 0 -.24rem; border: 1px solid #675b55; color: #5b4f49; rotate: -5deg; font-size: .64rem; }
+  .brief-start { --x: 44%; }
+  .brief-end { --x: 85%; }
+  .summary-dock { --x: 84%; }
+  .pages-dock { --x: 82%; }
+  .traveler { position: absolute; left: 0; top: 0; translate: -50% -50%; }
+  .brief { left: 44%; top: 9.3rem; z-index: 4; }
+  .summary { left: 84%; top: 9.3rem; z-index: 5; }
+  :global(.playing) .traveler { left: 0; top: 0; transform: var(--travel); }
+  .signed-card, .summary-card, .pages {
+    position: relative; width: max-content; box-sizing: border-box; padding: .75rem;
+    border: 1px solid var(--tone); background: var(--sheet);
+    box-shadow: -3px 3px var(--paper), -4px 4px var(--tone), -6px 7px #4e392440;
+  }
+  .signed-card { --tone: var(--private); display: grid; justify-items: center; rotate: -7deg; color: var(--private); font: 700 .81rem/1 var(--font-display); }
+  :global(.playing) .signed-card { rotate: calc(-7deg + 15deg * var(--spread)); }
+  .signed-card strong { font: italic 400 clamp(1.9rem, 4vw, 3rem)/1 var(--font-serif); }
+  .signed-card svg { display: block; width: 3.3rem; height: .68rem; }
+  .signed-card small { margin-top: .23rem; font-size: .68rem; color: var(--good); }
+  .tags { --x: 63%; display: grid; gap: .3rem; }
+  .luggage {
+    position: relative; display: block; width: max-content; box-sizing: border-box; padding: .75rem .8rem .75rem 1.25rem;
+    border: 1px solid #8d6b45; border-radius: .78rem .16rem .16rem .78rem;
+    background: #f8dfaa; color: #503016; box-shadow: 2px 3px #886a4355;
+    font: 650 .84rem/1.05 var(--font-display); rotate: -5deg;
+    transform: rotate(calc(-13deg * var(--fan, 0)));
+  }
+  .luggage + .luggage { margin-left: .25rem; rotate: 5deg; background: #f2e5c9; }
+  .luggage::before { content: ''; position: absolute; left: .4rem; top: 43%; width: .36rem; aspect-ratio: 1; border: 1px solid #6e5a4c; border-radius: 50%; background: #e4cb9b; }
+  .luggage::after { content: ''; position: absolute; left: -.72rem; top: 38%; width: 1.25rem; height: .58rem; border: 1.5px solid #765435; border-radius: 60% 45%; rotate: 16deg; }
+  .summary-card { --tone: var(--read); rotate: 5deg; }
+  .summary-card strong, .pages strong { color: var(--tone); font: 700 .9rem/1.1 var(--font-display); }
+  .summary-card ul { margin: .35rem 0 0; padding-left: .95rem; font-size: .8rem; line-height: 1.2; }
+  .summary-card li::marker { color: var(--read); }
+  .skill-pages { z-index: 5; visibility: hidden; }
+  .pages { --tone: var(--write); width: min(10rem, 37vw); rotate: -5deg; font-size: .77rem; line-height: 1.2; transform: scale(calc(.66 + .34 * var(--fan))); }
+  .pages span { display: block; margin-top: .27rem; }
+  .pages { isolation: isolate; }
+  .pages::before, .pages::after {
+    content: ''; position: absolute; z-index: -1; inset: 2px; pointer-events: none;
+    border: solid var(--write); border-width: 0 1px 1px 0;
+    transform-origin: 0 100%; rotate: calc(var(--fan) * 7deg);
+  }
+  .pages::after { rotate: calc(var(--fan) * 12deg); z-index: -2; }
+  .shelf, .gauge, .press { position: absolute; top: 17.1rem; }
+  .shelf { left: 7%; width: 23%; height: 8.4rem; }
+  .shelf svg { position: absolute; inset: auto 0 0; width: 100%; height: 2.2rem; }
+  .binders { position: absolute; display: flex; align-items: end; gap: .45rem; left: 42%; bottom: 1.55rem; z-index: 1; }
+  .binder {
+    position: relative; display: grid; min-height: 2.25rem; align-content: center; padding: .45rem 1.15rem .8rem .6rem;
+    border: 1px solid #705149; border-radius: .22rem .17rem .2rem .2rem;
+    background: repeating-linear-gradient(87deg,#fff0 0 7px,#fff2 7px 8px), linear-gradient(90deg,#e1b257,#ffd994);
+    box-shadow: 5px -4px 0 #8a6a43; color: #492a16;
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    font: 650 .72rem/1 var(--font-display);
+  }
+  .binder + .binder { background: repeating-linear-gradient(87deg,#fff0 0 7px,#fff2 7px 8px), linear-gradient(90deg,#a5bcd2,#d6e4ef); color: #18354f; rotate: -5deg; box-shadow: 5px -4px 0 #6c829a; }
+  .binder i { position: absolute; left: 37%; bottom: .19rem; width: .34rem; aspect-ratio: 1; border: 1.5px solid #795b40; border-radius: 50%; }
+  :global(.playing) .binder.release { transform: translate(calc(-6px * var(--fan)), calc(5px * var(--fan))) rotate(calc(180deg + 11deg * var(--fan))); }
+  .shelf-empty { display: none; color: var(--ink-2); font-size: .81rem; }
+  .gauge { left: 42%; width: 16%; display: grid; justify-items: center; text-align: center; }
+  .gauge svg { display: block; width: 5.65rem; max-width: 100%; margin: .15rem auto; }
+  .gauge small { line-height: 1.15; }
+  .gauge code { font: 650 1.03rem/1.2 var(--font-code); }
+  .needle { transform-origin: 47px 40px; transform: rotate(calc(var(--needle, -64) * 1deg)); }
+  .press { left: 72%; width: 23%; }
+  .journeys { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; fill: none; stroke-width: 1.5; stroke-dasharray: 3 5; stroke-linecap: round; }
+  .journeys [data-route] { visibility: hidden; }
+  [data-route="brief"] { stroke: #866690; }
+  [data-route="binder"] { stroke: var(--write); }
+  [data-route="summary"] { stroke: var(--read); }
+  :global(.playing[data-step="1"]) [data-route="brief"],
+  :global(.playing[data-step="2"]) [data-route="binder"],
+  :global(.playing[data-step="3"]) [data-route="summary"] { visibility: visible; }
+  :global(.playing:is([data-step="0"], [data-step="1"])) :is(.tags, .binders),
+  :global(.playing:not([data-step="3"])) .summary,
+  :global(.playing[data-phase="4"]) .summary { visibility: hidden; }
+  :global(.playing:is([data-step="0"], [data-step="1"])) .shelf-empty { display: block; margin-top: .8rem; }
+  :global(.playing:is([data-step="1"],[data-phase="2"])) .leaves { visibility: visible; opacity: var(--spread); }
+  :global(.playing[data-step="2"]) .skill-pages { visibility: visible; opacity: var(--fan); }
+  :global(.playing[data-phase="5"]) .summary-card { scale: calc(.51 + .49 * var(--send)); rotate: calc(-13deg + 18deg * var(--send)); opacity: var(--sent); }
+  .context-study { margin: .35rem 0 0; color: var(--ink-2); font-size: .86rem; line-height: 1.35; }
+  :global(.playing[data-step="0"]) .context-study { visibility: hidden; }
+
+  @media (43rem < width < 58rem) {
+    .leaves li { --column: mod(var(--leaf), 2); --row: round(down, var(--leaf) / 2, 1); width: 8.6rem; transform: translate(calc(var(--spread) * (2rem + var(--column) * 8.4rem)), calc(var(--spread) * var(--row) * 3.9rem)) rotate(calc((var(--leaf) - 1.5) * 2deg * var(--spread))); }
+    .tags { --x: 64%; }
+    .shelf .binders { left: 20%; bottom: 1.65rem; }
+  }
+  @media (max-width: 43rem) {
+    .context-art { height: 29.75rem; }
+    .paper { height: 18.15rem; }
+    .tape-key { padding-inline: .55rem; }
+    .tape-key span { font-size: .71rem; text-align: right; }
+    .system { left: .75rem; top: 8.85rem; }
+    .manual { --x: 32%; --y: 7.5rem; width: clamp(8rem, 40%, 9rem); }
+    .book { aspect-ratio: 1.38; }
+    .book-copy { padding: 1.48rem .8rem .56rem 1.58rem; font-size: .89rem; }
+    .book-copy strong { margin-bottom: .28rem; }
+    .book-copy span { margin-left: 18%; }
+    .brief-start { --x: 72%; --y: 7.6rem; }
+    .brief-end { --x: 78%; --y: 7.65rem; }
+    .brief { left: 72%; top: 7.6rem; }
+    .tags { --x: 34%; --y: 13.7rem; gap: .26rem; }
+    .luggage { font-size: .75rem; padding-block: .75rem; padding-right: .75rem; }
+    .summary-dock, .pages-dock { --x: 73%; --y: 14.25rem; }
+    .summary { left: 73%; top: 14.25rem; }
+    .summary-card strong, .pages strong { font-size: .8rem; }
+    .summary-card ul { font-size: .75rem; }
+    .leaves { top: 58%; left: -3%; }
+    .leaves li {
+      width: 8.35rem; padding: .75rem; font-size: .73rem;
+      transform: translate(calc(var(--spread) * (1.8rem + mod(var(--leaf), 2) * 8rem)), calc(var(--spread) * (2.7rem + round(down, var(--leaf) / 2, 1) * 3.45rem))) rotate(calc((var(--leaf) - 1.5) * 2deg * var(--spread)));
+    }
+    .shelf, .gauge, .press { top: 19.45rem; }
+    .shelf { left: 3%; width: 34%; height: 9.9rem; }
+    .shelf .object-name { display: block; }
+    .binders { left: 24%; bottom: 1.27rem; gap: .43rem; }
+    .binder { padding: .48rem .52rem 1.05rem; font-size: .69rem; }
+    .shelf svg { height: 1.72rem; }
+    .gauge { left: 36%; width: 21%; }
+    .press { left: 60%; width: 37%; }
+    .gauge code { font-size: .91rem; }
+    .context-study { font-size: .8rem; }
+  }
+</style>

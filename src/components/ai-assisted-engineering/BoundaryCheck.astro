@@ -1,0 +1,81 @@
+---
+import DecisionScene from './DecisionScene.astro';
+
+const limit = 500;
+const cases = [
+  { amount: limit - 1, caption: 'Send $499 through both gates. The policy and the patch both allow it.' },
+  { amount: limit + 1, caption: 'Send $501. Both gates send it for review. The patch now has a passing test on either side of the limit.' },
+  { amount: limit, caption: 'Send exactly $500. The policy lets it through. The patch diverts it to review. This is the test the patch removed.' },
+];
+const gates = [
+  { name: 'Approved policy', rule: 'amount > 500', review: (amount: number) => amount > limit },
+  { name: 'Candidate patch', rule: 'amount ≥ 500', review: (amount: number) => amount >= limit },
+];
+---
+<DecisionScene title="Same refund. Two gates." captions={cases.map(c => c.caption)}>
+  <div class="sorters">
+    {gates.map(gate => <section class="sorter">
+      <h4>{gate.name}</h4>
+      <p class="rule">Review if <b>{gate.rule}</b></p>
+      <svg viewBox="0 0 210 160" class="chute" aria-hidden="true">
+        <path class="housing" d="M20 9h69v36L39 95v14H14V18z M121 9h69l6 9v91h-25V95l-50-50z"/>
+        <path class="mill" d="M25 19h52v24L32 87H22V23z M133 19h51l4 4v64h-10l-45-44z"/>
+        {[26,184].map(x => <g class="screws"><circle cx={x} cy="16" r="2"/><circle cx={x} cy="97" r="2"/></g>)}
+        <path class="rails" d="M89 0v43l-52 52v31m10 0v-28l58-56 58 56v28m10 0V95l-52-52V0"/>
+        <path class="centerline" d="M105 0v39m0 7-63 57v22m63-79 63 57v22"/>
+        <path class="splitter" d="M105 70l27 26H78z"/>
+        {[42,168].map(x => <g transform={`translate(${x} 0)`}>
+          <path class="tray-back" d="M-26 119l6-6h42l4 6v25h-52z"/>
+          <path class="tray-front" d="M-26 134q26 8 52 0v16q-26 8-52 0z"/>
+        </g>)}
+        {cases.map(({amount}, i) => <g data-beat={i} class="route" style={`--beat:${i};--sign:${gate.review(amount) ? 1 : -1};--tone:var(--${gate.review(amount) ? 'write' : 'live'})`}>
+          <path class="trace" d={gate.review(amount) ? 'M105 8v33l63 61v29' : 'M105 8v33l-63 61v29'} pathLength="1"/>
+          <g class="token">
+            <circle cx="105" cy="8" r="8"/><circle class="ring" cx="105" cy="8" r="4.8"/>
+          </g>
+        </g>)}
+      </svg>
+      <div class="bins"><span>Allow</span><span>Review</span></div>
+    </section>)}
+    <div class="test-feed">
+      {cases.map(({amount}, i) => <div class="test" data-beat={i} style={`--beat:${i}`}>
+        <span class="amount">${amount}</span>
+        <span>{gates[0].review(amount) === gates[1].review(amount) ? '✓ Gates agree' : '× Gates disagree'}</span>
+      </div>)}
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .sorters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem clamp(.7rem, 5vw, 4rem); max-width: 46rem; width: 100%; margin: auto; }
+  .sorter { min-width: 0; }
+  h4 { color: var(--ink); font: 640 clamp(1.05rem,2.5vw,1.65rem)/1.15 var(--font-display); }
+  .rule { margin-top: .35rem; color: var(--ink-2); font: 500 clamp(.78rem,1.4vw,1rem)/1.3 var(--font-code); }
+  .rule b { color: var(--ink); white-space: nowrap; }
+  .chute { display: block; overflow: visible; width: 100%; max-height: 23vh; margin: 1rem auto .35rem; }
+  .housing, .tray-back { fill: color-mix(in srgb,var(--private) 13%,var(--sheet)); stroke: var(--ink-3); stroke-width: 1; }
+  .mill { fill: var(--sheet); stroke: var(--line); }
+  .screws { fill: var(--ink-3); }
+  .rails { fill: none; stroke: var(--ink-3); stroke-width: 2; }
+  .centerline { fill: none; stroke: var(--ink-3); stroke-dasharray: 2 4; }
+  .splitter { fill: var(--raised); stroke: var(--ink-3); }
+  .tray-front { fill: color-mix(in srgb,var(--private) 20%,var(--sheet)); stroke: var(--ink-3); }
+  .trace { fill: none; stroke: var(--tone); stroke-width: 3; stroke-dasharray: 1; }
+  .token { fill: var(--tone); stroke: var(--paper); stroke-width: 1.5; }
+  .ring { fill: none; stroke: var(--paper); stroke-width: 1; }
+  .route { --travel: 1; --fork: clamp(0,calc((var(--travel) - .25) / .53),1); --fall: clamp(0,calc(var(--travel) / .25),1); --drop: clamp(0,calc((var(--travel) - .78) / .22),1); display: none; }
+  .route:last-child { display: inline; }
+  .route .token { transform: translate(calc(var(--sign) * var(--fork) * 63px),calc(var(--fall) * 33px + var(--fork) * 61px + var(--drop) * 29px)); }
+  .trace { stroke-dashoffset: calc(1 - var(--travel)); }
+  .bins { display: flex; justify-content: space-around; color: var(--ink-2); font: 500 .9rem var(--font-code); }
+  .test-feed { grid-column: 1/-1; display: flex; justify-content: center; gap: clamp(.65rem,3vw,2.6rem); padding-block: .7rem; border-block: 1px dashed var(--ink-3); }
+  .test { display: grid; justify-items: start; gap: .2rem; font: 500 clamp(.73rem,1.5vw,.9rem) var(--font-code); color: var(--ink-2); }
+  .amount { color: var(--ink); font: 670 clamp(1.3rem,2.5vw,2.15rem)/1 var(--font-display); letter-spacing: -.035em; }
+  .test:last-child { color: var(--bad); }
+  :global(.decision-scene.playing) .route { display: none; }
+  :global(.decision-scene.playing) .route.current { display: inline; --travel: clamp(0,calc((var(--progress,0) * 3 - var(--beat)) / .75),1); }
+  /* The verdict prints only after both tokens reach their destinations. */
+  :global(.decision-scene.playing) .test span:last-child { opacity: clamp(0, calc((var(--progress,0) * 3 - var(--beat) - .75) * 30), 1); }
+  :global(.decision-scene.playing) .test.current .amount { color: var(--private); }
+  @media(max-width: 34rem) { .sorters { column-gap: .75rem; } .chute { max-height: none; } .rule { min-height: 2.6em; } }
+</style>

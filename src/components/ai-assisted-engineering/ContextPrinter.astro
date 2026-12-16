@@ -1,0 +1,67 @@
+---
+const files = ['refund.ts', 'routes.ts', 'plugin.ts', 'money.ts', 'refund.test.ts'];
+const lines = ['42: requestRefund', '77: refunds.create', '18: import(…)'];
+---
+<section class="subagent" aria-label="Subagent">
+  <strong class="name">Subagent</strong>
+  <svg class="subagent-machine" viewBox="0 0 180 81" aria-hidden="true">
+    <defs>
+      <linearGradient id="context-printer-lid" x2=".12" y2="1">
+        <stop stop-color="#d6cdfb"/><stop offset="1" stop-color="#9384b4"/>
+      </linearGradient>
+    </defs>
+    <path d="M5 45 143 54 174 32v24l-32 23L5 68Z" fill="#332d43" stroke="#5d526f" stroke-width="1.5"/>
+    <path d="M4 32 37 6q2-2 7-2l127 7q5 1 6 5v23l-34 23L5 52Z" fill="url(#context-printer-lid)" stroke="#605472" stroke-width="1.5"/>
+    <path d="M4 32 143 41v21L5 52Z" fill="#78698f" stroke="#514761" stroke-width="1.5"/>
+    <path d="m143 41 33-24 1 22-34 23z" fill="#514764" stroke="#453a57"/>
+    <path d="M11 31 42 8l123 7" fill="none" stroke="#ede4ff" stroke-width="1.5"/>
+    <path d="m30 29 19-15 65 4-19 15Z" fill="#9e91bc" stroke="#73668e"/>
+    {Array.from({ length: 10 }, (_, i) => <path d={`m${42 + i * 5.4} ${27 + i * .34} 12-9`} stroke="#665a80" stroke-width="1.4" stroke-linecap="round"/>)}
+    <path d="m119 26 10-7 21 1-10 8z" fill="#44394f"/>
+    <path d="m130 22 11 1" stroke="#a4f3bd" stroke-width="2" stroke-linecap="round"/>
+    <path d="m18 44 110 8" stroke="#b3a6c6" stroke-width="8" stroke-linecap="round"/>
+    <path d="m18 45 110 8" stroke="#292236" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="11" cy="39" r="1.6" fill="#4d415e"/><circle cx="135" cy="48" r="1.6" fill="#4d415e"/>
+  </svg>
+  <span class="idle">Waiting for a search</span>
+  <div class="slip-slot">
+    <div class="raw-slip">
+      <div class="file-chips">{files.map(file => <code>{file}</code>)}</div>
+      {lines.map(line => <code class="grep">{line}</code>)}
+    </div>
+  </div>
+  <span class="send-origin" aria-hidden="true"></span>
+</section>
+
+<style>
+  .subagent { position: relative; }
+  .name { display: block; margin-bottom: .2rem; font: 650 clamp(.84rem, 1.65vw, 1.1rem)/1.1 var(--font-display); }
+  .subagent-machine { display: block; width: 87%; max-width: 11rem; position: relative; z-index: 1; }
+  /* The slip rotates clockwise, so its lower lines move left; the inline padding keeps them inside the clipping slot. */
+  .slip-slot { position: absolute; left: calc(7% - .6rem); top: 49%; width: 91%; overflow: hidden; z-index: 2; padding: 0 0 .4rem .6rem; }
+  .raw-slip {
+    width: max-content; max-width: 100%; box-sizing: border-box; padding: .43rem .47rem .65rem;
+    background: repeating-linear-gradient(178deg, transparent 0 9px, #82745a18 9px 10px),
+      linear-gradient(170deg,#fff7e7 15%,#eee1c9 81%,#d8c8b9);
+    color: #302829; transform: rotate(3deg); transform-origin: top left;
+    clip-path: polygon(0 0, 100% 0, 100% 98%, 95% 100%, 90% 98%, 85% 100%, 80% 98%, 75% 100%, 70% 98%, 65% 100%, 60% 98%, 55% 100%, 50% 98%, 45% 100%, 40% 98%, 35% 100%, 30% 98%, 25% 100%, 20% 98%, 15% 100%, 10% 98%, 5% 100%, 0 98%);
+  }
+  .file-chips { display: flex; flex-wrap: wrap; gap: .13rem .2rem; margin-bottom: .22rem; }
+  .raw-slip code { color: inherit; padding: 0; font: 550 .71rem/1.25 var(--font-code); background: transparent; white-space: nowrap; }
+  .raw-slip .file-chips code { background: #ded3c5; padding-inline: .12rem; }
+  .grep { display: block; }
+  .send-origin { position: absolute; left: 37%; top: 76%; }
+  .idle { display: none; font-size: .79rem; color: var(--ink-2); }
+  :global(.playing) .raw-slip { transform: translateY(calc(-105% * (1 - var(--feed)) + 10px * var(--tear))) rotate(calc(3deg + 9deg * var(--tear))) scaleY(calc(1 - .9 * var(--fold))); }
+  :global(.playing[data-step="3"]) .raw-slip { visibility: visible; }
+  :global(.playing[data-step="3"]) .raw-slip { opacity: calc(1 - var(--sent) + var(--kept-print)); }
+  :global(.playing:not([data-step="3"])) .raw-slip { visibility: hidden; }
+  :global(.playing:not([data-step="3"])) .idle { display: block; }
+  :global(.playing[data-phase="6"]) .raw-slip { transform: translateY(.2rem) rotate(5deg); }
+  @media (max-width: 43rem) {
+    .subagent-machine { width: 99%; }
+    .slip-slot { width: 104%; left: calc(4% - .6rem); top: 48%; }
+    .raw-slip { padding: .25rem .3rem .45rem; }
+    .raw-slip code { font-size: .625rem; }
+  }
+</style>

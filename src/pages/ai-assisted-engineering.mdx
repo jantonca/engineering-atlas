@@ -1,149 +1,270 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: AI-assisted engineering
-description: Decide what to delegate, enforce access boundaries and verify changes independently before release.
-lede: An agent changed the implementation and its tests. CI is green. What evidence would make you approve the change?
+description: Practice six decisions about delegating a change, setting tool permissions and proving that an AI-assisted patch works.
 number: '02'
-cover: { art: delegation }
 nav:
-  - { id: map, label: Map }
   - { id: choose-task, n: '1', label: Delegation }
   - { id: context, n: '2', label: Context }
-  - { id: limits, n: '3', label: Permissions }
+  - { id: limits, n: '3', label: Access }
   - { id: check, n: '4', label: Verification }
   - { id: learning, n: '5', label: Learning }
   - { id: measure, n: '6', label: Measurement }
-  - { id: review, label: Quick review }
+  - { id: review, label: Review }
   - { id: quiz, label: Test yourself }
 ---
 
-import Chapter from '../components/Chapter.astro';
-import SceneIndex from '../components/SceneIndex.astro';
-import TaskPlot from '../components/ai-assisted/TaskPlot.astro';
-import ContextSort from '../components/ai-assisted/ContextSort.astro';
-import ScopeSim from '../components/ai-assisted/ScopeSim.astro';
-import DiffCheck from '../components/ai-assisted/DiffCheck.astro';
-import SkillStudy from '../components/ai-assisted/SkillStudy.astro';
-import TaskTime from '../components/ai-assisted/TaskTime.astro';
-import Review from '../components/Review.astro';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import { Content as Tools } from '../lessons/ai-assisted/tools.md';
-import questions from '../lessons/ai-assisted/quiz.json';
+import Hero from '../components/ai-assisted-engineering/Hero.astro';
+import WorkOrder from '../components/ai-assisted-engineering/WorkOrder.astro';
+import ContextTape from '../components/ai-assisted-engineering/ContextTape.astro';
+import AccessPass from '../components/ai-assisted-engineering/AccessPass.astro';
+import BoundaryCheck from '../components/ai-assisted-engineering/BoundaryCheck.astro';
+import RefundBench from '../components/ai-assisted-engineering/RefundBench.astro';
+import DiagnosisTrail from '../components/ai-assisted-engineering/DiagnosisTrail.astro';
+import EffortLedger from '../components/ai-assisted-engineering/EffortLedger.astro';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Say from '../components/lesson/Say.astro';
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">AI-assisted change review</h2>
-  <SceneIndex label="Engineering decisions" stops={[
-    ['choose-task','Delegation','Can you verify the result?'],
-    ['context','Context','Which rule survives a new session?'],
-    ['limits','Permissions','Which tool can publish?'],
-    ['check','Verification','Did the tests still check the requirement?'],
-    ['learning','Learning','Who can diagnose a regression?'],
-    ['measure','Measurement','Did total engineering time fall?'],
-  ]} />
-</section>
+<Hero />
 
-<Chapter id="choose-task" n="1" topic="Delegation" question="Would you delegate a dependency migration before you have a regression suite?" title="Match autonomy to the cost of a wrong change.">
-  <Fragment slot="answer">Split the work. An agent can inventory call sites and produce a small migration diff. First establish one compatibility test at the public interface. Move the same task across the chart by changing its test coverage.</Fragment>
-  <TaskPlot />
-  <Fragment slot="after">
-    ### Decide what the agent may own
+<SceneHead id="choose-task" n="01" topic="Delegation" title="Give the agent a checkable task." accent="a checkable task." />
 
-    For a typed rename, ask for the change, a search for obsolete call sites and a successful build. For a permissions change, the team owns the access policy. An agent can draft the test matrix once a reviewer defines the allowed and denied cases. Include runtime consumers that the type checker cannot see.
+<Reveal text="Who can find the callers? Who can decide the policy? What example would catch a wrong patch?" marks={{ find: 'read', decide: 'private', catch: 'write' }} length="150vh" />
 
-    A background branch works when the brief, checks and access can travel with the task. Pair locally when the next decision depends on observing the UI or interpreting an ambiguous requirement. Keep each change small enough that a reviewer can independently explain its effect.
-  </Fragment>
-</Chapter>
+<Figures items={[
+  { value: 1, label: 'refund rule to change', kind: 'write' },
+  { value: 500, label: 'dollars in the owner’s boundary example' },
+  { value: 2, label: 'tests on the candidate receipt', kind: 'read' },
+  { value: 0, label: 'tests at the exact limit' },
+]} />
 
-<Chapter id="context" n="2" topic="Context" question="Which instructions belong in the repository, and which rules must be enforced?" title="Put the rule where it takes effect.">
-  <Fragment slot="answer">The task brief describes the intended change and an example of success. Repository instructions record conventions the agent cannot infer. A branch protection rule can reject a write even when the model ignores the instructions.</Fragment>
-  <ContextSort />
-  <Fragment slot="after">
-    ### Give the reviewer an independent reference
+<Predict id="choose-task" question="Support asks for fewer refund approvals. The existing tests and code agree on the old rule, but the owner hasn’t decided the new limit. What can you delegate now?" options={[
+  {label: 'Delegate the patch using the existing tests as the spec', why: 'Those tests can explain the old rule and guide a draft. They leave the new threshold and its boundary undecided.'},
+  {label: 'Delegate the caller inventory and get a signed boundary case', right: true, why: 'The inventory gives you file references now. The owner’s example gives the patch an acceptance check when the new rule is ready.'},
+]} />
 
-    For a refund rule, record what happens below, at and above the threshold before implementation. Link the approved policy. If a sentence has two plausible readings, ask the policy owner. A larger context window cannot resolve a missing decision.
+<WorkOrder />
 
-    A skill loads a procedure on demand. A subagent can inspect a separate concern, such as all runtime callers, in its own context. Ask it to return file references and counterexamples. Verify the reported evidence before using it. For a side task smaller than the handoff, a direct search is cheaper.
+Pair locally when the next decision depends on watching the UI or clarifying intent. Send a task to a background branch when its brief, access and acceptance case can travel together. If nobody can judge the result, keep the decision with a person.
 
-    In a study of repository tasks, context files increased inference cost by more than 20% on average without a general improvement in success. Evaluate a proposed instruction change on representative tasks, record rule violations and compare total cost. [Repository context study](https://arxiv.org/abs/2602.11988)
-  </Fragment>
-</Chapter>
+**Check it.** A typed rename may compile while a plugin still imports the old name. Load the built package through one real plugin before delegating the wider migration. [Guide 10 on migrations](/technical-leadership-and-strategy/)
 
-<Chapter id="limits" n="3" topic="Permissions" question="A shell is isolated. Can an attached GitHub tool still publish?" title="Check each tool’s effective permissions.">
-  <Fragment slot="answer">A local sandbox restricts the process inside it. A remote service call uses the permissions of its own credential. Compare repository read and write access for a task that only summarizes public issues.</Fragment>
-  <ScopeSim />
-  <Fragment slot="after">
-    ### Design the pilot around a real permission boundary
+<Say>“I can delegate the inventory today and the patch once we agree on an example that would fail under the wrong rule.”</Say>
 
-    Keep issue text and tool results untrusted. Start a summary task with a read-only token scoped to the intended repository. Restrict shell network access separately. Check what source files and logs the model provider receives. Review the destination and content before publishing a result.
+<SceneHead id="context" n="02" topic="Context" title="Carry the context the task needs." accent="the task needs." />
 
-    Test the boundary with synthetic data and an unprivileged account. Inspect denied operations and external writes in the audit log. If an unexpected write occurred, suspend the integration, revoke the affected grant and identify which data actually left. Team rollout also needs a reviewer, a permitted data policy and a defined reason to stop. [MCP specification](https://modelcontextprotocol.io/specification) · [Guide 09 on data exports](/web-security-and-privacy/#sharing)
-  </Fragment>
-</Chapter>
+<Predict id="context" question="The owner has signed the $500 example. You also have a long release checklist and a noisy search for dynamic callers. Where would you put each?" options={[
+  {label: 'Put all three in the repo instructions', why: 'The agent would see them immediately, and future tasks would carry the same search output and procedures even when they do not need them.'},
+  {label: 'Put the example in the brief and load the rest when needed', right: true, why: 'Keep the signed decision close to the task. Load the checklist as a skill and bring back the caller references from a separate search.'},
+]} />
 
-<Chapter id="check" n="4" topic="Verification" question="How can an agent weaken a test while preserving a green build?" title="Keep the acceptance case independent.">
-  <Fragment slot="answer">The policy allows a refund of exactly $500. The change moves that test to $499. Inspect the implementation and the changed assertion. Which input distinguishes the two rules?</Fragment>
-  <DiffCheck />
-  <Fragment slot="after">
-    ### Review the behavior through its real entry point
+<ContextTape />
 
-    Run the preserved boundary case against the candidate implementation, with the expected result taken from the approved policy. Then verify what the UI and API actually do at that boundary. If another service enforces the policy, exercise that service as well. A mocked response only establishes the UI’s behavior given that response.
+Keep commands and surprising conventions in the repo instructions. Use a skill for a job that comes up occasionally. If finding callers takes a wide search, ask a subagent for file references and exceptions.
 
-    Review deleted assertions, retries, new dependencies and diff outside the request. Check the published artifact for an unfamiliar package before introducing it. An AI reviewer can suggest another path to inspect. A second model reviewing the same rewritten test can repeat the first model’s assumption. [Guide 07 on test boundaries](/testing-and-quality/#boundary) · [Guide 09 on dependencies](/web-security-and-privacy/#packages)
-  </Fragment>
-</Chapter>
+**Check it.** Try the same tasks with and without a new instruction. Compare cost, missed rules and successful changes. [Repository context study](https://arxiv.org/abs/2602.11988) · [Skills](https://agentskills.io/specification) · [Subagents](https://code.claude.com/docs/en/how-claude-code-works)
 
-<Chapter id="learning" n="5" topic="Learning" question="A junior engineer ships the patch but cannot diagnose a similar failure. What do you change?" title="Assess what the engineer can transfer.">
-  <Fragment slot="answer">Use AI to explain an unfamiliar API. Then remove the assistant and change one condition. Ask the engineer to predict the result, reproduce the symptom and explain the fix. A merged PR answers a different question.</Fragment>
-  <SkillStudy />
-  <Fragment slot="after">
-    ### Use the study at its actual scope
+Enforce rules about who can publish at the destination service. [Decision 3 · Access](#limits)
 
-    The random assignment tested access to assistance during a short learning task. The usage patterns inside the assisted group were observed afterwards. Those small groups cannot establish which prompting style caused higher scores. The immediate quiz also leaves long-term retention open.
+<Say>“I keep the owner’s example in the brief and ask any subagent to return evidence I can follow back to the files.”</Say>
 
-    In pairing, change the failure mode. If the original patch handled a rejected request, make an older successful request arrive after a newer one. Ask which state update should win. Check whether the engineer can adapt the solution and explain an alternative independently. [Skill formation study](https://arxiv.org/html/2601.20245v3)
-  </Fragment>
-</Chapter>
+<SceneHead id="limits" n="03" topic="Access" title="Follow the grant to its destination." accent="its destination." />
 
-<Chapter id="measure" n="6" topic="Measurement" question="Implementation time fell. Did engineering time fall?" title="Count review and recovery in the result.">
-  <Fragment slot="answer">Compare time to an accepted change, reviewer effort, rework and production defects. Record task type and prior experience. The graph separates reported speed from measured completion time.</Fragment>
-  <TaskTime />
-  <Fragment slot="after">
-    ### Design a trial you can interpret
+<Predict id="limits" question="A pilot summarises public issues. Its shell has no network access. An attached remote tool can post comments. Does the shell restriction also block that tool?" options={[
+  {label: 'Yes, the shell covers the job', why: 'The connector sends its own request outside the shell. The repository sees its credential.'},
+  {label: 'Only the shell path is blocked', right: true, why: 'The remote tool still has a write path. Check its effective grant and the repository rules.'},
+]} />
 
-    Define eligible tasks before people choose their tools. Where practical, randomly assign comparable tasks to assisted or unassisted work. Include aborted runs and manual completion. Record developer effort separately from wall-clock time so unattended execution and queue delays remain visible.
+<AccessPass />
 
-    If random assignment is impractical, compare similar tasks within engineers and report likely selection effects. A shorter authoring phase that doubles review time can cost the team more. Break out defect severity, compute cost and time to repair. A survey can establish the team’s reported experience. It cannot establish hours saved. [METR trial](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) · [Follow-up and selection bias](https://metr.org/blog/2026-02-24-uplift-update/)
-  </Fragment>
-</Chapter>
+Start the team pilot on one repository with synthetic issues and a named reviewer. Treat issue text and tool results as untrusted input. Agree which files and logs may reach the model provider. Have a person review the content and destination before publishing.
 
-<Review id="review" title="Before you delegate a change">
-  <ol class="rv-summary">
-    <li>Write the requirement and the observation that could disprove the implementation.</li>
-    <li>Choose the smallest reviewable task. Scope repository, filesystem and remote access separately.</li>
-    <li>Compare the diff with an independent example and verify the real caller.</li>
-    <li>Measure time through acceptance and recovery. Track whether the team can still diagnose failures.</li>
-  </ol>
+**Check it.** Use a test account to confirm allowed reads and denied writes. Inspect the audit log. If the integration writes unexpectedly, pause the pilot, revoke the grant and establish what left the system. [Guide 09 on sharing data](/web-security-and-privacy/#sharing)
 
-  ### Terms worth distinguishing
+<Say>“I’d only expand the pilot after we can show what the job reads, where it sends that data and which service rejects a write.”</Say>
 
-  <div class="rv-terms">
-    <div><dl><dt>Context</dt><dd>The instructions, evidence and tool output available to the model during a task.</dd></dl></div>
-    <div><dl><dt>Tool permission</dt><dd>The operations a tool and its credential can perform on a resource.</dd></dl></div>
-    <div><dl><dt>Independent check</dt><dd>A test whose expected result comes from outside the change under review.</dd></dl></div>
-    <div><dl><dt>Selection bias</dt><dd>The people or tasks entering a comparison differ in ways that affect its result.</dd></dl></div>
-  </div>
+<SceneHead id="check" n="04" topic="Verification" title="Keep a case the patch cannot edit." accent="cannot edit." />
 
-  ### What AI changes in a review
+<Predict id="check" question="The policy allows exactly $500. The agent moved the $500 test to $499 and CI passed. What has the edited test established?" options={[
+  {label: '$499 goes through in this test', right: true, why: 'That input agrees with both candidate rules. The test cannot distinguish them.'},
+  {label: 'The limit still includes $500', why: 'The only assertion about exactly $500 disappeared when the input changed.'},
+]} />
 
-  A single task can now produce an implementation, a revised test and a review summary in one pass. Decide which evidence must come from outside that pass. If the tool can act on a remote system, review its effective permissions as part of the change.
+<BoundaryCheck />
 
-  <div id="tools"><Tools /></div>
-</Review>
+<RefundBench />
 
-<Quiz id="quiz" storageKey="ai-assisted-engineering">
-  <Fragment slot="title">Defend the engineering decision</Fragment>
-  <Fragment slot="intro">Explain the decision, its limit and how you would verify it.</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 3 December 2026. Study results describe the participants and tasks in each cited paper.</Fragment>
-</Quiz>
+**Mutation testing** runs a suite against deliberately changed code to see which changes make a test fail. [Stryker documentation](https://stryker-mutator.io/docs/)
+
+Take the expected result from the signed-off policy. Run the preserved case through the form and check the real service decision. A mocked response only shows how the UI handles that response. Read the whole diff, including deleted assertions, added retries and changes outside the brief.
+
+**Check it.** For a new dependency, inspect the published artifact. For an AI review comment, reproduce the behavior. Two reviewers reading the same edited assertion can share its mistake. [Guide 07 on test boundaries](/testing-and-quality/#boundary) · [Guide 09 on packages](/web-security-and-privacy/#packages)
+
+<Say>“I’d ask the reviewer to show the same input failing on the candidate and passing after the fix, using the policy as the source of the expected result.”</Say>
+
+<SceneHead id="learning" n="05" topic="Learning" title="Change the case. Hand over the diagnosis." accent="the diagnosis." />
+
+<Predict id="learning" question="A junior engineer can explain the patch they just shipped. Which observation directly tests whether they can use the idea on unfamiliar work?" options={[
+  {label: 'They can repeat the review summary', why: 'That checks recall of this patch. It gives them no new condition to diagnose.'},
+  {label: 'They diagnose a changed failure unaided', right: true, why: 'A different symptom requires them to predict, inspect evidence and adapt the fix.'},
+]} />
+
+<DiagnosisTrail />
+
+Use the assistant to explain an unfamiliar API. Then close it and ask the engineer which observation would disprove their diagnosis. Let them drive the reproduction and choose a repair.
+
+The study used a Python library the participants had never used. It measured learning immediately after the task. Long-term retention and the effects of different prompting styles remain open. [Skill formation study](https://arxiv.org/html/2601.20245v3)
+
+<Say>“I’d come back a week later with a different failure and ask the engineer to show me how they know the repair works.”</Say>
+
+<SceneHead id="measure" n="06" topic="Measurement" title="Count the work through acceptance." accent="through acceptance." />
+
+<Predict id="measure" question="In a volunteer pilot, engineers accept a larger share of AI suggestions and merge more PRs than the rest of the team. Both groups chose their own work. Is that enough to conclude the tool makes the team more productive?" options={[
+  {label: 'Yes. More accepted suggestions and merges establish a gain', why: 'The counts might rise because volunteers picked smaller tasks. They can also rise while review and rework consume more time.'},
+  {label: 'Compare similar work through acceptance first', right: true, why: 'Count the effort to reach an accepted change, including review, rework and abandoned attempts. Compare quality as well.'},
+]} />
+
+<EffortLedger />
+
+Define eligible tasks before assignment. Randomise assistance where practical. Otherwise match work within engineers and report the selection limits. Include abandoned runs and manual finishes. Record elapsed time separately from human effort so background execution and waiting for review stay visible.
+
+**Check it.** Track compute cost, escaped defects, severity and repair time. METR’s early-2025 trial found that 16 experienced developers took 19% longer with AI on their own repositories. METR judged its follow-up estimates unreliable because people and tasks increasingly selected out. [Original trial](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) · [Follow-up](https://metr.org/blog/2026-02-24-uplift-update/)
+
+<Say>“Before expanding, I’d agree on a quality threshold and compare effort per accepted change across similar tasks, including the ones we had to finish by hand.”</Say>
+
+<RefSection id="review" kicker="Summary" title="Six decisions to defend">
+<ol class="decisions">
+  <li><a href="#choose-task">Delegation</a><p>Give the agent a bounded patch once a person can judge the result.</p></li>
+  <li><a href="#context">Context</a><p>Keep the signed example in the brief and load supporting material as needed.</p></li>
+  <li><a href="#limits">Access</a><p>Trace every credential and every destination, including the hosted model.</p></li>
+  <li><a href="#check">Verification</a><p>Keep an independent example that can disprove the candidate.</p></li>
+  <li><a href="#learning">Learning</a><p>Change one condition and ask for an unaided diagnosis.</p></li>
+  <li><a href="#measure">Measurement</a><p>Compare similar work through acceptance, including cost and quality.</p></li>
+</ol>
+</RefSection>
+
+<RefSection id="key-terms" kicker="Vocabulary" title="Key terms">
+<dl class="terms">
+  <div><dt>Context</dt><dd>The brief, instructions, evidence and tool output available to the model for a task.</dd></div>
+  <div><dt>Effective permission</dt><dd>What a particular credential can do to a particular resource after applicable rules are enforced.</dd></div>
+  <div><dt>Independent check</dt><dd>An expected result taken from outside the patch under review.</dd></div>
+  <div><dt>Transfer</dt><dd>Using what you learned to solve a different problem unaided.</dd></div>
+  <div><dt>Selection bias</dt><dd>The people or tasks entering a comparison differ in ways that affect the outcome.</dd></div>
+  <div><dt>Inference cost</dt><dd>The cost of running the model as it reads context and produces output.</dd></div>
+</dl>
+</RefSection>
+
+<RefSection id="trade-offs" kicker="When to choose what" title="Trade-offs">
+
+| Approach | Choose it when | What can go wrong |
+|---|---|---|
+| Pair in the editor | Each step needs UI observation or product judgement. | The person can accept suggestions faster than they check them. |
+| Delegate a branch | The inputs, access and independent checks are ready. | A runtime caller can escape static checks. |
+| Keep it human-led | The team is settling policy or learning to diagnose a new failure. | A small inventory or explanation may still save time. |
+| Ask a second reviewer | You need leads on omitted paths or unfamiliar dependencies. | Shared assumptions can survive two reviews. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Checked 10 December 2026" title="Current tools">
+
+**Use** is a judgement about adoption. The survey figures describe past-year use among 12,255 people who answered the coding-agent question. They give evidence for the product as a whole. Team adoption and feature-level use are harder to measure. **Maturity** describes the specific workflow listed. [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent)
+
+<Tools items={[
+  {name: 'Claude Code', href: 'https://code.claude.com/docs/en/security', use: 'Standard', maturity: 'Stable', role: 'Work in a repo with instructions and tool permissions. Used by 65.5% of survey respondents to the coding-agent question.', instead: 'A direct search answers the question with less setup.'},
+  {name: 'GitHub Copilot', href: 'https://docs.github.com/en/copilot/concepts/copilot-surfaces/copilot-on-github', use: 'Standard', maturity: 'Stable', role: 'Pair in the IDE with agent mode or delegate a change to the cloud agent for review. Copilot overall was used by 58.7% of respondents to the coding-agent question.', instead: 'The background environment cannot reproduce the problem. Pair locally.'},
+  {name: 'Codex', href: 'https://learn.chatgpt.com/docs/agent-approvals-security', use: 'Growing', maturity: 'Stable', role: 'Run a bounded task with separate sandbox and approval settings. Used by 29.5% of respondents to the coding-agent question.', instead: 'A deterministic script already makes and checks the same change.'},
+  {name: 'Grok Build Agents Window', href: 'https://grok.com/news/cursor-is-now-grok-build', use: 'New', maturity: 'Experimental', role: 'The redesigned Agents Window launched in open beta when Cursor became Grok Build on 30 November 2026. The survey measured the earlier Cursor product at 25.5%.', instead: 'The task needs a local-only environment. Check where each agent runs.'},
+  {name: 'Gemini CLI consumer access', href: 'https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/', use: 'Growing', maturity: 'Retired', role: 'Growing describes uptake before retirement. Gemini CLI stopped serving requests for free individual, AI Pro and Ultra users on 18 June 2026. Access through Gemini Code Assist Standard and Enterprise stayed unchanged, and paid Gemini and Gemini Enterprise Agent Platform API keys still work.', instead: 'You are starting a new consumer workflow. Use Antigravity CLI.'},
+  {name: 'AGENTS.md and CLAUDE.md', href: 'https://agents.md/', use: 'Growing', maturity: 'Stable', role: 'Keep project commands and conventions in the instruction file your agent reads.', instead: 'A rule must govern every write. Enforce it at the service.'},
+  {name: 'Skills and subagents', href: 'https://agentskills.io/specification', use: 'Growing', maturity: 'Stable', role: 'Load a repeatable procedure on demand. Give a separate investigation its own context.', instead: 'A small brief or file lookup costs less than the handoff.'},
+  {name: 'Hooks and sandboxing', href: 'https://code.claude.com/docs/en/sandboxing', use: 'Growing', maturity: 'Stable', role: 'A hook runs on a configured event. A sandbox restricts what a process can reach.', instead: 'A remote tool has its own write grant. Limit that credential at the service.'},
+  {name: 'Model Context Protocol (MCP)', href: 'https://modelcontextprotocol.io/specification/2026-07-28', use: 'Growing', maturity: 'Stable', role: 'A published protocol for connecting tools and data sources to clients. Stable refers to the published revision.', instead: 'The agent can read the one file it needs locally.'},
+  {name: 'Copilot code review', href: 'https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review', use: 'Growing', maturity: 'Stable', role: 'Suggest lines to inspect in a diff. Reproduce a finding and keep a named approver.', instead: 'You need the policy owner to decide what the expected result should be.'},
+  {name: 'CodeRabbit pull request review', href: 'https://docs.coderabbit.ai/overview/architecture', use: 'Growing', maturity: 'Stable', role: 'Review a proposed change in its repository context.', instead: 'You need to run a failing example to decide whether the finding is real.'},
+  {name: 'GitHub Spec Kit', href: 'https://github.com/github/spec-kit/releases/tag/v1.0.0', use: 'Growing', maturity: 'Experimental', role: 'Keep a feature specification, plan and tasks in the repository. Experimental is a judgement about workflow changes. The 1.0 release notes quote an outside post that questions whether a 1.0 label promises stability.', instead: 'A short brief and one acceptance example describe the whole change.'},
+  {name: 'Kiro IDE specs', href: 'https://kiro.dev/docs/specs/', use: 'Growing', maturity: 'Stable', role: 'Carry requirements through design and implementation tasks in the IDE.', instead: 'The team is still deciding which problem to solve.'},
+]} />
+
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="One patch can write its own evidence">
+
+A single session can produce the implementation, revise the test and draft the review summary. Keep a source of expected behavior outside that session. Automating the write path also changes who can publish, so review each tool’s permissions alongside the diff.
+
+For interview practice, ask an assistant to change one constraint after each answer. For model behavior, see [Guide 15](/how-llms-work/). For AI in a product, see [Guide 16](/building-ai-features/).
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend the change out loud">
+<div class="drills">
+
+<Drill n="01" question="Would you delegate the migration?" constraint="Two plugins load the component by name at runtime.">
+
+Delegate the caller inventory. Build the package and load it from a plugin before accepting a bounded migration. A clean type check covers only the typed callers.
+
+**What would change your answer?** A published compatibility test for each supported plugin lets you delegate a larger batch.
+
+</Drill>
+
+<Drill n="02" question="What belongs in the agent’s brief?" constraint="The policy is signed off. The project has a long release checklist and callers spread across plugins.">
+
+Include the signed boundary example and the scope of the patch. Load the checklist as needed and ask for the caller search results with file references.
+
+**What would change your answer?** If all callers are listed in one known file, read it directly.
+
+</Drill>
+
+<Drill n="03" question="How would you introduce a read-only assistant?" constraint="It can read every repo and send excerpts to a hosted model.">
+
+Limit the grant to the intended repo. Confirm which excerpts reach the provider using synthetic data. Give the pilot a reviewer, a data policy and a stop condition.
+
+**What would change your answer?** If the data policy prohibits the provider receiving the code, choose an approved environment or keep that task out of the pilot.
+
+</Drill>
+
+<Drill n="04" question="Which result settles a disputed refund?" constraint="The code, its edited test and an automated reviewer agree on the new threshold.">
+
+Ask the policy owner for examples below, at and above the threshold. Exercise the real refund entry point with those expected results and retain the boundary check outside the agent’s edits.
+
+**What would change your answer?** A signed-off policy change could make the new behavior correct. Update the independent case from that decision.
+
+</Drill>
+
+<Drill n="05" question="Can the engineer maintain the assisted patch?" constraint="They can explain the original patch. Now a slow network lets a customer submit the refund twice.">
+
+Ask them to reproduce the duplicate, predict what the request log should show, and verify that the repair records one refund. Ask which observation would disprove their diagnosis.
+
+**What would change your answer?** If they can diagnose a changed case again after a delay, allow more independent delegation.
+
+</Drill>
+
+<Drill n="06" question="Should the pilot expand?" constraint="Volunteers merged PRs sooner, but reviewers logged more hours.">
+
+Compare similar eligible work, including reviewer time, recovery, compute and abandoned attempts. Randomise where possible. Report how selection affects the result and check defect severity.
+
+**What would change your answer?** Repeatable savings through acceptance with quality inside the agreed limit support expansion. [Guide 17 on reading an experiment](/product-experiments/)
+
+</Drill>
+
+</div>
+</RefSection>
+
+<RefSection id="sources" kicker="Checked 10 December 2026" title="Follow the evidence">
+
+The refund policy, access pass, context tape widths and costs, and effort ledger are teaching examples. The studies below measured real tasks or participants.
+
+- [Repository context files and inference cost](https://arxiv.org/abs/2602.11988)
+- [Skill formation paper, revised November 2026](https://arxiv.org/html/2601.20245v3) and [the authors’ January study summary](https://www.anthropic.com/research/AI-assistance-coding-skills)
+- [METR’s early-2025 trial](https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/) and [its follow-up on selection effects](https://metr.org/blog/2026-02-24-uplift-update/). Across 246 tasks, developers expected 24% less time and later estimated 20% less. The trial measured 19% more time. The 2026 follow-up reports a confidence interval of 2% to 39% more time for that trial.
+- [Stack Overflow’s 2026 adoption data](https://survey.stackoverflow.co/2026/ai/data/ai-code-agent), [Grok Build cloud agents](https://docs.grok.com/build/agents-window/cloud-agent), [Google’s CLI transition](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/) and [GitHub’s background agent release](https://github.blog/changelog/2025-09-25-copilot-coding-agent-is-now-generally-available/)
+- [Claude Code project memory](https://code.claude.com/docs/en/memory), [subagents](https://code.claude.com/docs/en/sub-agents), [hooks](https://code.claude.com/docs/en/hooks) and [sandboxing](https://code.claude.com/docs/en/sandboxing)
+- [Mutation testing](https://stryker-mutator.io/docs/) and [the SPACE framework for developer productivity](https://doi.org/10.1145/3454122.3454124)
+- [Codex adoption](https://openai.com/index/scaling-codex-to-enterprises-worldwide/), [Agent Skills adoption](https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation), [Copilot code review release](https://github.blog/changelog/2025-04-04-copilot-code-review-now-generally-available/), [CodeRabbit usage](https://www.coderabbit.ai/blog/coderabbit-100-million-arr), [Spec Kit release history](https://github.com/github/spec-kit/releases) and [Kiro’s general availability](https://aws.amazon.com/blogs/aws/aws-weekly-roundup-how-to-join-aws-reinvent-2025-plus-kiro-ga-and-lots-of-launches-nov-24-2025/)
+
+</RefSection>

@@ -1,0 +1,164 @@
+---
+import DecisionScene from './DecisionScene.astro';
+
+const phases = ['Draft', 'Review', 'Rework'];
+const runs = [
+  { name: 'Unassisted', id: 'manual', minutes: [40, 10, 5], radius: 81 },
+  { name: 'Assisted', id: 'assisted', minutes: [15, 25, 20], radius: 98 },
+].map(run => ({ ...run, totals: run.minutes.map((_, i) => run.minutes.slice(0, i + 1).reduce((a, b) => a + b, 0)) }));
+const limit = Math.max(...runs.map(run => run.totals[2]));
+const difference = runs[1].totals[2] - runs[0].totals[2];
+const captions = [
+  'Compare the work through the draft. The assisted draft uses 15 minutes of human effort. The unassisted one uses 40.',
+  'Count the review too. The assisted change needs another 25 minutes of review. Its initial advantage shrinks to ten minutes.',
+  'Include the fixes before acceptance. The hands cross. The assisted example finishes five minutes above the unassisted one. One pair of changes cannot establish a team-wide effect.',
+];
+
+// An open dial keeps zero distinct from sixty. Both hands use the same angular scale.
+function point(value: number, radius: number) {
+  const angle = (-225 + 270 * value / limit) * Math.PI / 180;
+  return { x: 140 + radius * Math.cos(angle), y: 133 + radius * Math.sin(angle) };
+}
+const ticks = Array.from({ length: limit + 1 }, (_, value) => {
+  const major = value % 5 === 0;
+  return { value, major, start: point(value, major ? 108 : 112), end: point(value, 116), label: point(value, 126) };
+});
+---
+<DecisionScene title="Whose change used more human time?" captions={captions}>
+  <div class="ledger" data-phases={JSON.stringify(phases)}>
+    <div class="instrument" aria-hidden="true">
+      <svg viewBox="0 0 280 254">
+        <circle class="case-edge" cx="140" cy="133" r="116"/>
+        {ticks.map(tick => <line class:list={['tick', {major: tick.major}]} x1={tick.start.x} y1={tick.start.y} x2={tick.end.x} y2={tick.end.y}/>)}
+        {ticks.filter(tick => tick.value % 15 === 0).map(tick => <text x={tick.label.x} y={tick.label.y}>{tick.value}</text>)}
+        {runs.map(run => {
+          const start = point(0, run.radius);
+          const end = point(limit, run.radius);
+          const arc = `M${start.x} ${start.y} A${run.radius} ${run.radius} 0 1 1 ${end.x} ${end.y}`;
+          return <g class={run.id} data-hand={run.id} style={`--elapsed:${run.totals[2]};--limit:${limit}`}>
+            <path class="track-arc" d={arc} />
+            <path class="ink-arc" d={arc} pathLength={limit} />
+            {run.totals.map(t => {
+              const p = point(t, run.radius);
+              return <circle class="stop" cx={p.x} cy={p.y} r="2.8"/>;
+            })}
+            <g class="hand">
+              {run.id === 'manual'
+                ? <><line x1="140" y1="143" x2="140" y2={133 - run.radius}/><circle cx="140" cy={133 - run.radius} r="4.3"/></>
+                : <path d={`M137 143 L140 ${131 - run.radius} L143 143 Z`}/>}
+            </g>
+          </g>;
+        })}
+        <circle class="hub" cx="140" cy="133" r="6"/>
+      </svg>
+      <div class="dial-unit">human<br/>minutes</div>
+    </div>
+
+    <div class="checkpoint">
+      <div class="change">
+        <span data-phase>Through acceptance</span>
+        <strong><b data-difference>{Math.abs(difference)}</b><small> min</small></strong>
+        <em data-comparison>{difference > 0 ? 'more' : 'less'} with assistance</em>
+      </div>
+    </div>
+
+    <div class="readings">
+      {runs.map(run => <div class:list={['reading', run.id]} data-run={run.id} data-totals={JSON.stringify(run.totals)}>
+        <div class="time"><b><i></i>{run.name}</b><strong><span>{run.totals[2]} min</span></strong></div>
+        <p>{run.minutes.map((t, i) => <span>{phases[i]} {t}</span>)}</p>
+      </div>)}
+    </div>
+  </div>
+</DecisionScene>
+
+<script>
+  for (const ledger of document.querySelectorAll<HTMLElement>('.ledger[data-phases]')) {
+    const track = ledger.closest<HTMLElement>('.decision-scene')!;
+    const phases: string[] = JSON.parse(ledger.dataset.phases!);
+    const runs = [...ledger.querySelectorAll<HTMLElement>('[data-run]')].map(row => ({
+      totals: JSON.parse(row.dataset.totals!) as number[],
+      number: row.querySelector<HTMLElement>('.time span')!,
+      dial: ledger.querySelector<SVGElement>(`[data-hand="${row.dataset.run}"]`)!,
+      last: -1,
+    }));
+    const phaseLabel = ledger.querySelector<HTMLElement>('[data-phase]')!;
+    const difference = ledger.querySelector<HTMLElement>('[data-difference]')!;
+    const comparison = ledger.querySelector<HTMLElement>('[data-comparison]')!;
+
+    function render() {
+      // DecisionScene publishes its sampled progress inline. Reading it here
+      // avoids another scroll listener or layout measurement for the same stage.
+      const p = track.classList.contains('playing') ? Number(track.style.getPropertyValue('--progress')) : 1;
+      const position = p * phases.length;
+      const phase = Math.min(phases.length - 1, Math.floor(position));
+      const fraction = Math.min(1, (position - phase) / .8);
+      const label = phase === phases.length - 1 && fraction === 1 ? 'Through acceptance' : phases[phase];
+      if (phaseLabel.textContent !== label) phaseLabel.textContent = label;
+      let changed = false;
+      for (const run of runs) {
+        const start = phase ? run.totals[phase - 1] : 0;
+        const tenths = Math.round(10 * (start + (run.totals[phase] - start) * fraction));
+        if (tenths === run.last) continue;
+        run.last = tenths;
+        changed = true;
+        const minutes = String(tenths / 10);
+        run.dial.style.setProperty('--elapsed', minutes);
+        run.number.textContent = minutes + ' min';
+      }
+      if (!changed) return;
+      const delta = runs[1].last - runs[0].last;
+      difference.textContent = String(Math.abs(delta) / 10);
+      comparison.textContent = delta === 0 ? 'equal effort' : delta > 0 ? 'more with assistance' : 'less with assistance';
+    }
+    render();
+    new MutationObserver(render).observe(track, { attributes: true, attributeFilter: ['style', 'class'] });
+  }
+</script>
+
+<style>
+  .ledger { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: 'clock delta' 'clock runs'; align-items: center; column-gap: clamp(1.5rem, 4vw, 3.5rem); }
+  .instrument { grid-area: clock; position: relative; width: min(100%, 22rem, 42vh); justify-self: center; }
+  .instrument svg { display: block; width: 100%; overflow: visible; }
+  .case-edge { fill: var(--sheet); stroke: var(--ink-3); stroke-width: 1; }
+  .tick { stroke: var(--ink-3); stroke-width: .7; }
+  .tick.major { stroke: var(--ink); stroke-width: 1.6; }
+  text { fill: var(--ink-2); font: 550 12px var(--font-code); text-anchor: middle; dominant-baseline: middle; }
+  .manual { --tone: var(--read); }
+  .assisted { --tone: var(--write); }
+  .instrument :is(.manual, .assisted) { color: var(--tone); }
+  .track-arc, .ink-arc { stroke-width: 5; fill: none; }
+  .track-arc { stroke: var(--line); }
+  .ink-arc { stroke: currentColor; stroke-dasharray: var(--elapsed) var(--limit); }
+  .stop { fill: var(--sheet); stroke: currentColor; stroke-width: 1.2; }
+  .hand { transform-origin: 140px 133px; transform: rotate(calc(-135deg + 270deg * var(--elapsed) / var(--limit))); }
+  .hand line { stroke: currentColor; stroke-width: 2; }
+  .hand circle { fill: var(--sheet); stroke: currentColor; stroke-width: 2.4; }
+  .hand path { fill: currentColor; stroke: var(--sheet); stroke-width: .5; }
+  .hub { fill: var(--ink); stroke: var(--sheet); stroke-width: 2; }
+  .dial-unit { position: absolute; top: 74%; width: 100%; color: var(--ink-2); text-align: center; font: 550 clamp(.75rem, 1.1vw, .94rem)/1.05 var(--font-code); }
+  .checkpoint { grid-area: delta; align-self: end; }
+  .change > span { display: block; color: var(--ink-2); font: 550 clamp(.8rem, 1.3vw, 1rem)/1.35 var(--font-code); }
+  .change > strong { display: block; white-space: nowrap; margin-block: .2rem .05rem; color: var(--ink); font: 730 clamp(3.2rem, 7vw, 6rem)/.92 var(--font-display); letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+  .change strong b { font: inherit; }
+  .change small { color: var(--ink-2); font-size: .35em; letter-spacing: -.035em; }
+  .change em { color: var(--write); font: italic 400 clamp(1.45rem, 3.5vw, 2.55rem)/1.1 var(--font-serif); }
+  .readings { grid-area: runs; align-self: start; margin-top: 1.25rem; }
+  .reading { border-top: 1px solid var(--line); padding: .65rem 0; }
+  .time { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
+  .time b { display: inline-flex; gap: .45rem; align-items: center; font: 640 clamp(1rem, 1.9vw, 1.25rem)/1.2 var(--font-display); }
+  .time i { width: .65rem; height: .65rem; border: 2px solid var(--tone); border-radius: 50%; }
+  .assisted .time i { border: 0; border-radius: 0; background: var(--tone); clip-path: polygon(50% 0,100% 100%,0 100%); }
+  .time strong { color: var(--tone); font: 600 clamp(.95rem, 1.5vw, 1.1rem) var(--font-code); white-space: nowrap; }
+  .reading p { display: flex; flex-wrap: wrap; gap: .2rem .8rem; margin-top: .35rem; color: var(--ink-2); font: 500 .78rem/1.25 var(--font-code); }
+  @media (max-width: 40rem) {
+    .ledger { grid-template-columns: 1.4fr 1fr; grid-template-areas: 'clock delta' 'runs runs'; column-gap: .7rem; }
+    .checkpoint { align-self: center; }
+    .change > strong { font-size: clamp(2.1rem, 9.2vw, 3.3rem); }
+    .change em { font-size: clamp(1.15rem, 5.1vw, 1.55rem); }
+    .readings { margin-top: .6rem; }
+    .reading { padding-block: .4rem; }
+    .reading p { margin-top: .2rem; }
+    .dial-unit { font-size: .69rem; }
+    text { font-size: 15px; }
+  }
+</style>

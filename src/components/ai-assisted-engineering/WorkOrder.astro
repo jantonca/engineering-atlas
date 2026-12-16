@@ -1,0 +1,141 @@
+---
+import DecisionScene from './DecisionScene.astro';
+
+const captions = [
+  'The agent can trace the refund form and the API to the same limit. That inventory is useful before anyone decides the new policy.',
+  'The owner decides that exactly $500 must go through. One copy goes in the brief. The reviewer keeps the original example.',
+  'The agent uses the brief to draft a patch on a task branch. The candidate sends amounts of $500 or more for approval.',
+  'The reviewer submits the original $500 case. The patch asks for approval where the owner expected an immediate refund.',
+];
+---
+<DecisionScene title="Who owns the next step?" captions={captions}>
+  <div class="handoff">
+    <svg class="branches" viewBox="0 0 1000 320" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <defs>
+        <path id="refund-callers" pathLength="1" d="M135 88 H560" />
+        <path id="refund-brief" pathLength="1" d="M305 215 H373 C441 215 406 88 496 88 H560" />
+        <path id="refund-original" pathLength="1" d="M305 215 H640 C710 215 670 148 744 148 H869" />
+        <path id="refund-candidate" pathLength="1" d="M560 88 H765 Q798 88 824 116 L869 148" />
+      </defs>
+      <g class="guides">
+        <use href="#refund-callers" /><use href="#refund-brief" />
+        <use href="#refund-original" /><use href="#refund-candidate" />
+      </g>
+      <g class="traces">
+        <use href="#refund-callers" class="callers" />
+        <use href="#refund-brief" class="brief" />
+        <use href="#refund-original" class="origin" />
+        <use href="#refund-candidate" class="candidate" />
+      </g>
+      <circle class="rider reference-dot" r="8" visibility="hidden" data-marker="#refund-original" data-from=".26" data-to=".885" data-draw="--original-draw" />
+      <rect class="rider patch-dot" x="-4" y="-4" width="8" height="8" visibility="hidden" data-marker="#refund-candidate" data-from=".50" data-to=".786" data-draw="--patch-draw" />
+    </svg>
+
+    <div class="station inventory" data-beat="0">
+      <svg class="artifact" viewBox="0 0 112 84" fill="none" aria-hidden="true">
+        <g class="back-file"><path class="paper" d="M20 11h42l10 11v42H20z"/><path d="M62 11v12h10M28 33h28m-28 9h22"/></g>
+        <g class="front-file"><path class="paper" d="M37 18h39l12 12v42H37z"/><path d="M76 18v14h12m-41 12h28m-28 9h22m-22 9h15"/></g>
+        <g class="glass"><circle cx="69" cy="48" r="15"/><path d="m80 60 12 11"/></g>
+      </svg>
+      <strong>Find callers</strong><small>Agent</small>
+    </div>
+
+    <div class="station policy" data-beat="1">
+      <div class="sample">
+        <span>$500</span><svg viewBox="0 0 70 10" aria-hidden="true"><path pathLength="1" d="M2 7 Q21 1 38 4 T68 3"/></svg>
+      </div>
+      <strong>Allow $500</strong><small>Policy owner</small>
+    </div>
+
+    <div class="station patch" data-beat="2">
+      <div class="diff-sheet" aria-hidden="true">
+        <span class="fold"></span>
+        <span class="minus">− <i></i></span>
+        <span class="plus">+ <i></i></span>
+        <span class="plus last">+ <i></i></span>
+      </div>
+      <strong>Draft patch</strong><small>Agent</small>
+    </div>
+
+    <div class="station inspect" data-beat="3">
+      <svg class="artifact" viewBox="0 0 96 84" fill="none" aria-hidden="true">
+        <path class="sample-sheet" d="m12 20 42-4 5 52-42 4z"/>
+        <path class="test-sheet" d="m32 10 36 3 12 13-4 45-49-4z"/>
+        <path class="test-detail" d="m68 14-1 12 12 1m-42 8 26 2m-26 7 19 2m-20 8 13 1"/>
+        <g class="compare-glass"><circle cx="62" cy="47" r="16"/><path d="m74 60 12 12"/><path class="unequal" d="m54 43 14 1m-15 6 14 1m-11 6 10-20"/></g>
+      </svg>
+      <strong>Run $500</strong><small>Reviewer</small>
+    </div>
+    <div class="verdict"><span>Policy · allow</span><b>Patch · review</b></div>
+  </div>
+</DecisionScene>
+
+<style>
+  .handoff {
+    --file-draw: 1;
+    --brief-draw: 1;
+    --original-draw: 1;
+    --patch-draw: 1;
+    --scan: 1;
+    position: relative;
+    height: clamp(18rem, 32vw, 21rem);
+    isolation: isolate;
+  }
+  .branches { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .branches use { stroke-linecap: round; stroke-linejoin: round; }
+  .guides { stroke: var(--line); stroke-width: 2; stroke-dasharray: .008 .015; }
+  .traces { stroke-width: 3; }
+  .callers { stroke: var(--read); }
+  .brief, .origin { stroke: var(--private); }
+  .candidate { stroke: var(--write); }
+  .traces use { stroke-dasharray: 1; }
+  .traces .callers { stroke-dashoffset: calc(1 - var(--file-draw)); }
+  .traces .brief { stroke-dashoffset: calc(1 - var(--brief-draw)); }
+  :global(.decision-scene.playing) .traces .origin { stroke-dashoffset: calc(1 - var(--original-draw)); }
+  :global(.decision-scene.playing) .traces .candidate { stroke-dashoffset: calc(1 - var(--patch-draw)); }
+  .rider { display: none; stroke: var(--paper); stroke-width: 1.5; }
+  :global(.decision-scene.playing) .rider { display: block; }
+  .reference-dot { fill: var(--private); }
+  .patch-dot { fill: var(--write); }
+  .station { position: absolute; display: grid; justify-items: center; align-content: end; width: max-content; transform: translate(-50%, -50%); }
+  .station strong { margin-top: .15rem; color: var(--ink); font: 650 clamp(.94rem, 2.2vw, 1.6rem)/1.12 var(--font-display); letter-spacing: -.035em; }
+  .station small { margin-top: .26rem; color: var(--ink-2); font: 500 clamp(.78rem, 1.25vw, .95rem)/1.18 var(--font-code); }
+  .inventory { left: 13.5%; top: 34%; color: var(--read); }
+  .policy { left: 30.5%; top: 74%; color: var(--private); }
+  .patch { left: 56%; top: 34%; color: var(--write); }
+  .inspect { left: 87%; top: 53%; color: var(--bad); }
+  .artifact { display: block; height: clamp(3.7rem, 8vw, 6rem); width: auto; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .paper, .sample-sheet, .test-sheet { fill: var(--sheet); }
+  .back-file { transform: translate(calc(-9px * var(--file-draw)), calc(-4px * var(--file-draw))) rotate(-7deg); transform-origin: center; }
+  .front-file { transform: rotate(5deg); transform-origin: center; }
+  .glass { transform: translate(calc(-9px + 9px * var(--file-draw)), calc(5px - 5px * var(--file-draw))); stroke-width: 3; fill: color-mix(in srgb, var(--read) 12%, var(--sheet)); }
+  .sample { position: relative; display: grid; place-content: center; width: clamp(4rem, 9.5vw, 6.75rem); aspect-ratio: 1.6; margin-bottom: .35rem; transform: rotate(-7deg); background: var(--sheet); border: 1.5px solid currentColor; box-shadow: -3px 3px var(--paper), -4px 4px currentColor; }
+  .sample span { font: italic 400 clamp(1.65rem, 3.5vw, 2.8rem)/1 var(--font-serif); }
+  .sample svg { width: 80%; height: .4rem; margin: 0 auto; overflow: visible; }
+  .sample path { fill: none; stroke: currentColor; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--brief-draw)); }
+  .diff-sheet { position: relative; display: grid; align-content: center; gap: .15rem; width: clamp(3.8rem, 7vw, 5.2rem); aspect-ratio: 1.15; margin-bottom: .4rem; padding: .3rem .55rem; border: 1.5px solid currentColor; background: var(--sheet); box-shadow: .23rem .23rem 0 color-mix(in srgb, var(--write) 25%, var(--paper)); transform: rotate(4deg); }
+  .diff-sheet > span:not(.fold) { display: flex; align-items: center; gap: .26rem; font: 650 .84rem/.82 var(--font-code); }
+  .diff-sheet i { display: block; width: 62%; height: 2px; background: currentColor; transform-origin: left; }
+  .diff-sheet .minus { color: var(--bad); }
+  .diff-sheet .plus { color: var(--good); }
+  .last i { width: 40%; }
+  .fold { position: absolute; top: -1px; right: -1px; width: .72rem; aspect-ratio: 1; background: linear-gradient(45deg, var(--raised) 46%, currentColor 47% 54%, var(--paper) 55%); border: solid currentColor; border-width: 0 0 1px 1px; }
+  .verdict { position: absolute; right: 1%; bottom: 2%; display: grid; gap: .15rem; padding-left: .55rem; border-left: 2px solid var(--bad); color: var(--ink-2); font: 500 clamp(.76rem,1.4vw,1rem)/1.22 var(--font-code); }
+  .verdict b { color: var(--bad); }
+  :global(.decision-scene.playing) .verdict { opacity: var(--scan); }
+  .sample-sheet { stroke: var(--private); }
+  .test-sheet, .test-detail { stroke: var(--write); }
+  .compare-glass { fill: var(--sheet); stroke-width: 3.2; transform: translate(calc(-12px + 12px * var(--scan)), calc(-6px + 6px * var(--scan))); }
+  .unequal { fill: none; stroke-width: 2.3; opacity: var(--scan); }
+  :global(.decision-scene.playing) .handoff {
+    --file-draw: clamp(0, calc(var(--progress) * 3.8), 1);
+    --brief-draw: clamp(0, calc((var(--progress) - .25) * 4), 1);
+    --scan: clamp(0, calc((var(--progress) - .886) * 16), 1);
+  }
+  :global(.decision-scene.playing) .patch .plus i { transform: scaleX(var(--patch-draw)); }
+  :global(.decision-scene.playing) .station.pending :is(.sample,.diff-sheet,.artifact) { opacity: .38; }
+  @media (max-width: 30rem) {
+    .station { max-width: 26%; text-align: center; }
+    .station small { font-size: .75rem; }
+  }
+</style>

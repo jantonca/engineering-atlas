@@ -1,0 +1,114 @@
+---
+const vents = Array.from({ length: 13 }, (_, i) => i * 8);
+const teeth = Array.from({ length: 24 }, () => 'l-5 -4 -5 4').join(' ');
+---
+<figure class="printer" id="map">
+  <svg class="machine" viewBox="0 0 490 430" aria-hidden="true">
+    <defs>
+      <linearGradient id="printer-lid" x2=".25" y2="1" gradientUnits="objectBoundingBox">
+        <stop stop-color="#d6cdfb"/><stop offset=".47" stop-color="#afa2da"/><stop offset="1" stop-color="#897cb1"/>
+      </linearGradient>
+      <linearGradient id="printer-paper" x2=".14" y2="1">
+        <stop stop-color="#8b8394"/><stop offset=".10" stop-color="#eae7dd"/><stop offset=".28" stop-color="#fffaf0"/><stop offset=".86" stop-color="#f2ecdc"/><stop offset="1" stop-color="#d2cbd0"/>
+      </linearGradient>
+      <pattern id="printer-rule" patternUnits="userSpaceOnUse" width="17" height="17">
+        <circle cx="2" cy="2" r=".9" fill="var(--ink-3)" opacity=".46"/>
+      </pattern>
+      <clipPath id="printer-mouth"><path d="M75 138h272v270H75z"/></clipPath>
+    </defs>
+    <ellipse cx="248" cy="223" rx="222" ry="140" fill="url(#printer-rule)"/>
+    <g transform="matrix(1 .15 0 1 15 -8)">
+      <path d="M47 160l302 2 73-60v45l-73 55-302-4z" fill="#332e43" stroke="#292636" stroke-width="2.5"/>
+      <path d="M44 109q0-5 5-9l70-57q4-4 12-4h280q7 0 9 6l4 51-75 63H47z" fill="url(#printer-lid)" stroke="#514765" stroke-width="2.5"/>
+      <path d="M44 107h302l3 53-302 0z" fill="#736589" stroke="#514765" stroke-width="2.5"/>
+      <path d="M346 107l74-62 4 53-75 62z" fill="#514966" stroke="#443b53" stroke-width="2"/>
+      <path d="M54 103l68-55h282" fill="none" stroke="#e6dfff" stroke-width="2" opacity=".85"/>
+      <g transform="matrix(1 0 -.92 .78 144 54)">
+        <rect width="165" height="49" rx="6" fill="#a498c4" stroke="#786b97" stroke-width="2"/>
+        {vents.map(x => <path d={`M${24+x} 10v27`} stroke="#655975" stroke-width="3" stroke-linecap="round"/>)}
+      </g>
+      <g transform="matrix(1 0 -1 .8 331 59)">
+        <rect width="44" height="25" rx="5" fill="#574b69"/><rect x="6" y="5" width="32" height="11" rx="2" fill="#30293d"/>
+        <path d="M12 10h17" stroke="var(--signal)" stroke-width="4"/>
+      </g>
+      <path d="M60 153v-23q0-8 8-8h261q8 0 9 8v22" fill="#282335" stroke="#a89cbd" stroke-width="2"/>
+      <rect x="69" y="129" width="260" height="15" rx="6" fill="#14121c"/>
+      <path d="M74 134h250" stroke="#897f94" stroke-width="2" stroke-dasharray="2 4"/>
+      <g clip-path="url(#printer-mouth)">
+        <g class="slip">
+          <path d={`M80 132h240v214q0 8 8 19l-6 5${teeth}q-11-10-11-22z`} fill="url(#printer-paper)" stroke="#99919e" stroke-width="1.1"/>
+          <foreignObject x="93" y="150" width="214" height="214">
+            <div class="print">
+              <div class="ticket-title">Refund checks</div>
+              <div class="case"><b>$499</b><span>✓ Pass</span></div>
+              <div class="case limit"><b>$500</b><span class="original">— Omitted</span><span class="probed">× Fails</span></div>
+              <div class="case"><b>$501</b><span>✓ Pass</span></div>
+              <div class="total"><span class="original">CI · 2 of 2 passed</span><span class="probed">Policy allows $500<br/>Patch asks for review</span></div>
+            </div>
+          </foreignObject>
+        </g>
+      </g>
+      <path d="M65 133h266" stroke="#2b2536" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="61" cy="115" r="2" fill="#494052"/><circle cx="333" cy="115" r="2" fill="#494052"/>
+    </g>
+  </svg>
+  <figcaption>
+    <p aria-live="polite" class="readout">CI checked $499 and $501. It skipped the exact limit.</p>
+    <button type="button" class="pill-button" hidden>Test $500 <span aria-hidden="true">↗</span></button>
+  </figcaption>
+</figure>
+
+<script>
+  import { motion, onFirstView } from '../../scripts/scenes';
+
+  for (const printer of document.querySelectorAll<HTMLElement>('.printer')) {
+    const slip = printer.querySelector<SVGGElement>('.slip')!;
+    const button = printer.querySelector('button')!;
+    const readout = printer.querySelector<HTMLElement>('.readout')!;
+    const initial = readout.textContent;
+    let feed: Animation | undefined;
+    function print() {
+      feed?.cancel();
+      if (!motion() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      // Three short advances leave time to see the rows emerge from the slot.
+      feed = slip.animate([
+        { transform: 'translateY(-205px)' }, { transform: 'translateY(-143px)', offset: .26 },
+        { transform: 'translateY(-143px)', offset: .38 }, { transform: 'translateY(-74px)', offset: .64 },
+        { transform: 'translateY(-74px)', offset: .75 }, { transform: 'translateY(0)' },
+      ], { duration: 2100, easing: 'ease-out' });
+    }
+    button.hidden = false;
+    onFirstView(printer, print);
+    button.addEventListener('click', () => {
+      const tested = printer.toggleAttribute('data-tested');
+      readout.textContent = tested ? 'At $500, the policy allows the refund. The patch sends it for review.' : initial;
+      button.textContent = tested ? 'Reprint original CI ↺' : 'Test $500 ↗';
+      print();
+    });
+  }
+</script>
+
+<style>
+  .printer { --signal: #acf1c7; width: 100%; max-width: 43rem; margin: 0 auto; }
+  .printer[data-tested] { --signal: #ffb391; }
+  .machine { display: block; width: 100%; overflow: visible; }
+  .print { color: #282235; font: 600 14px/1.2 var(--font-code); }
+  .ticket-title { padding-bottom: 8px; border-bottom: 2px solid #544b5c; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
+  .case { display: flex; justify-content: space-between; align-items: center; padding-block: 5px; border-bottom: 1px dashed #847d89; }
+  .case b { font: 680 29px/1.06 var(--font-display); letter-spacing: -.025em; }
+  .limit { color: #6c3b93; }
+  [data-tested] .limit { color: #a12f3d; }
+  .total { margin-top: 8px; font-size: 13px; }
+  .probed, [data-tested] .original { display: none; }
+  [data-tested] .probed { display: inline; }
+  figcaption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem 1rem; border-top: 1px solid var(--line); padding-top: .85rem; }
+  .readout { flex: 1 1 13rem; color: var(--ink-2); font-size: .95rem; line-height: 1.4; }
+  .pill-button { font: 600 .88rem var(--font-body); }
+  [hidden] { display: none; }
+  @media(max-width: 48rem) {
+    .printer { max-width: 28rem; }
+    .case span { font-size: 18px; }
+    .total { font-size: 15px; }
+    .machine { max-height: 40svh; }
+  }
+</style>
