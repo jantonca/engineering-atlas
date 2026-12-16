@@ -1,0 +1,27 @@
+.ds-sheet {
+  border: 1.5px solid var(--ink);
+  border-radius: 5px 8px 4px 6px;
+  background: var(--sheet);
+  color: var(--ink);
+  box-shadow: 3px 4px var(--line);
+  padding: clamp(.85rem,2.4vw,1.65rem);
+}
+.ds-options { display: flex; flex-wrap: wrap; gap: .3rem; }
+.ds-options label { position: relative; cursor: pointer; }
+.ds-options input { position: absolute; opacity: 0; }
+.ds-options span {
+  min-height: 44px; display: grid; place-content: center; padding: .35rem .8rem;
+  border: 1px solid var(--line); border-radius: 4px; font-weight: 600;
+}
+.ds-options input:checked + span { background: #d8c4ed; color: #33273d; border-color: #62526c; text-decoration: underline; text-underline-offset: .18em; }
+.ds-options input:focus-visible + span { outline: 3px solid var(--net); outline-offset: 2px; }
+.ds-note { margin-top: .85rem; color: var(--ink-2); font-size: .95rem; line-height: 1.5; }
+.ds-sheet legend { padding: 0; margin-bottom: .5rem; font: 700 clamp(1.25rem,2.4vw,1.7rem)/1.25 var(--marker); }
+.ds-sheet fieldset { padding: 0; border: 0; margin: 0; min-width: 0; }
+.inventory figcaption { font: 700 clamp(1.25rem,2.4vw,1.7rem)/1.25 var(--marker); }
+.inventory table { width: 100%; border-collapse: collapse; margin: .8rem 0; }
+.inventory :is(th,td) { border-bottom: 1px dashed var(--line); text-align: left; padding: .55rem .3rem; }
+.inventory thead th { border-bottom: 2px solid var(--ink); }
+.inventory td b { color: var(--good); }
+.inventory p { max-width: 65ch; }
+.inventory p strong { font: 700 1.35rem/1.2 var(--marker); background: var(--mint); }

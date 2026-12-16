@@ -1,0 +1,34 @@
+.fossil-study {
+  --deep: #18363b;
+  --cream: #faf0ce;
+  --copper: #f4b577;
+  --mint-paper: #d6e7cd;
+  display: grid;
+  gap: .8rem;
+  margin: 0;
+}
+.fossil-study .sx-label { margin-bottom: .4rem; }
+.fossil-switch { display: flex; flex-wrap: wrap; gap: .45rem; }
+.fossil-switch label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 44px;
+  padding: .4rem .85rem;
+  border: 1px solid var(--ink-3);
+  border-radius: 4px;
+  background: var(--sheet);
+  cursor: pointer;
+  font: 650 .96rem/1.3 var(--font-body);
+}
+.fossil-switch input { margin: 0; accent-color: #244845; }
+.fossil-switch label:has(:checked) { color: var(--deep); background: var(--mint-paper); box-shadow: inset 0 -3px var(--deep); }
+.fossil-switch label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 3px; }
+.fossil-switch input:focus-visible { outline: none; }
+.fossil-study .mount { overflow: hidden; border: 2px solid var(--deep); border-radius: 6px 4px 8px 3px; box-shadow: 3px 4px var(--line); }
+.fossil-study figcaption { max-width: 74ch; color: var(--ink-2); font-size: 1rem; }
+.fossil-study .plate-label { font: 650 .85rem/1.45 var(--font-code); }
+@media (prefers-reduced-motion: no-preference) {
+  .fossil-switch label { transition: background .18s, color .18s, box-shadow .18s; }
+}

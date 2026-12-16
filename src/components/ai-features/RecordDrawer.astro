@@ -1,0 +1,74 @@
+<figure class="archive-drawer">
+  <fieldset class="sx-ctl">
+    <legend class="sx-label">Search as</legend>
+    <div class="archive-picks">
+      <label><input type="radio" name="archive-reader" value="visitor" checked /> Visitor</label>
+      <label><input type="radio" name="archive-reader" value="registrar" /> Registrar</label>
+    </div>
+  </fieldset>
+  <div class="cabinet">
+    <div class="drawer-head"><b>Collection records</b><span>M–16</span></div>
+    <div class="folders">
+      <section class="folder catalogue">
+        <h3>Catalogue</h3>
+        <div class="leaf"><small>Public record</small><strong>Moon moth</strong><p>Specimen M–16 entered the museum collection in 1984.</p></div>
+      </section>
+      <section class="folder log">
+        <h3>Display log</h3>
+        <div class="leaf"><small>Registrar’s record</small><strong>Off display</strong><p>Today · The specimen is in conservation.</p></div>
+        <div class="shutter"><svg viewBox="0 0 28 33" aria-hidden="true"><path d="M6 14V9a8 8 0 0 1 16 0v5M2 14h24v17H2z" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M14 20v6" stroke="currentColor" stroke-width="3"/></svg><b>Staff access only</b></div>
+      </section>
+    </div>
+    <div class="drawer-foot"><span>Records sent to the model</span><b class="visitor">1 of 2</b><b class="registrar">2 of 2</b></div>
+  </div>
+  <figcaption aria-live="polite" aria-atomic="true">
+    <span class="archive-label">Assistant’s reply</span>
+    <p class="visitor">“The museum holds a moon moth. I can’t confirm whether it’s on display today.”</p>
+    <p class="registrar">“The moon moth is off display today while it’s in conservation.”</p>
+    <small class="visitor">Source · M–16 catalogue</small><small class="registrar">Source · Today’s display log, M–16</small>
+  </figcaption>
+</figure>
+<style>
+  .archive-drawer { margin:0 auto; max-width:52rem; }
+  fieldset { margin-bottom:1rem; }
+  .cabinet { background:#193f3b; color:#f4ecd4; border:2px solid #383c34; border-radius:5px; box-shadow:3px 4px var(--line); overflow:hidden; }
+  .drawer-head,.drawer-foot { display:flex; justify-content:space-between; align-items:baseline; gap:.65rem; padding:.55rem clamp(.65rem,2vw,1.3rem); }
+  .drawer-head { border-bottom:1px solid #789185; }
+  .drawer-head b { font:700 1.35rem var(--marker); }
+  .drawer-head span,.drawer-foot b,.leaf small { font:600 .85rem var(--font-code); }
+  .folders { display:grid; grid-template-columns:1fr 1fr; gap:clamp(.5rem,2vw,1.4rem); padding:1.3rem clamp(.6rem,2vw,1.3rem) 0; background:repeating-linear-gradient(0deg,#294f45 0px 3px,#2d5148 4px 5px); }
+  .folder { position:relative; min-width:0; display:flex; flex-flow:column; color:#283c34; }
+  .folder h3 { margin:0; width:fit-content; max-width:100%; padding:.35rem .9rem .2rem; border-radius:5px 12px 0 0; font:700 clamp(1.06rem,2vw,1.5rem)/1.18 var(--hand); background:#cbdba9; }
+  .log { overflow:hidden; }
+  .log h3 { background:#f1c1a2; }
+  .leaf { flex:1; padding:clamp(.65rem,2vw,1.4rem); border-top:4px double #848b72; background:repeating-linear-gradient(0deg,transparent 0 24px,#8378541c 24px 25px),#f6edce; }
+  .leaf strong { display:block; margin:.55rem 0 .28rem; font:700 clamp(1.3rem,3vw,2.1rem)/1.1 var(--marker); }
+  .leaf p { font:400 1rem/1.45 var(--font-body); }
+  .shutter { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.55rem; background:repeating-linear-gradient(145deg,#c1d0bd 0 2px,#cfdbca 2px 9px); border-radius:4px 8px 0 0; border:2px solid #8f9d8b; color:#2f453c; }
+  .shutter b { text-align:center; padding:.25rem .45rem; background:#dce6d4; border:1px solid; font:650 clamp(.85rem,2vw,1.05rem) var(--font-code); transform:rotate(-4deg); }
+  .shutter svg { width:1.8rem; }
+  .drawer-foot { position:relative; background:#163934; border-top:4px double #90a18e; }
+  .drawer-foot span { font-size:.96rem; }
+  figcaption { margin:.9rem .25rem 0; border-inline-start:4px solid var(--ink-3); padding:.2rem 1rem; }
+  figcaption p { font:400 clamp(1.2rem,2vw,1.55rem)/1.35 var(--hand); }
+  figcaption small { color:var(--ink-2); }
+  .registrar { display:none; }
+  .archive-drawer:not(:has(input[value="registrar"]:checked)) .log :is(.leaf,h3) { visibility:hidden; }
+  .archive-drawer:has(input[value="registrar"]:checked) .shutter { transform:translateY(105%); visibility:hidden; }
+  .archive-drawer:has(input[value="registrar"]:checked) .visitor { display:none; }
+  .archive-drawer:has(input[value="registrar"]:checked) .registrar { display:block; }
+  @media(prefers-reduced-motion:no-preference) {
+    .shutter { transition:transform .5s var(--ease-ink),visibility 0s .5s; }
+    .visitor,.registrar { animation:slip-in .32s var(--ease-ink); }
+  }
+  @media(max-width:32rem) {
+    .folders { grid-template-columns:1fr; gap:.65rem; }
+    .leaf p { max-width:36ch; }
+    .shutter { flex-direction:row; }
+    .leaf small { font-size:.76rem; }
+    .leaf { padding:.7rem .5rem; }
+    .folder h3 { padding-inline:.55rem; }
+    .drawer-foot { align-items:center; }
+    .drawer-foot b { white-space:nowrap; }
+  }
+</style>

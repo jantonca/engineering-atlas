@@ -1,0 +1,46 @@
+[
+  {
+    "n": "1", "href": "#tokens",
+    "question": "Two focus rings match in daylight. What evidence do you need before approving them?",
+    "points": ["Inspect the role each ring reads and its resolved value in each theme.", "Measure the visible ring against the adjacent surface."],
+    "scenario": "Both outlines use deep purple in daylight. In midnight mode one stays purple and has 1.8∶1 contrast. How would you fix it?",
+    "options": ["Increase the width of the purple outline in both themes.", "Bind the outline to the focus role and verify it against both surfaces.", "Change every use of deep purple to pale lilac."],
+    "correct": 1,
+    "why": "The focus role gives each theme control over this cue. Changing every purple surface would affect unrelated uses.",
+    "myth": "A matching screenshot in one theme says nothing about the binding in another.",
+    "answer": "Inspect the alias, check keyboard focus on the actual control and measure both pairings. If another background is supported, test it too."
+  },
+  {
+    "n": "2", "href": "#behaviour",
+    "question": "Which part of a caption switch should web and iOS share?",
+    "points": ["Agree on the label, current value and requested change.", "Exercise each platform’s input and check the resulting caption state."],
+    "scenario": "The native thumb is rounder than the web thumb. Both report the right value, but the iOS player forgets it after reopening. Where do you start?",
+    "options": ["Trace the saved setting and the value the player supplies on reopen.", "Replace the native thumb with the web drawing.", "Store a second copy of the setting inside the shared switch."],
+    "correct": 0,
+    "why": "The switch reports the requested value. The player must save it and supply it again.",
+    "myth": "Matching the shape of the controls cannot repair a missing preference.",
+    "answer": "Read the preference after toggling and again on the next launch. If persistence works, check the binding that restores the switch and caption state."
+  },
+  {
+    "n": "3", "href": "#release",
+    "question": "How would you release a callback change across twenty teams?",
+    "points": ["Inventory supported callers and wrappers, then provide a compatible transition.", "Test an old and a migrated consumer through a save and reopen."],
+    "scenario": "An old player reads value.checked. The new switch sends true. The visual baseline passes. Which result would justify the first production pilot?",
+    "options": ["A screenshot from every supported theme.", "The new switch compiles in the component library.", "The chosen callback delivers one expected value in each supported pairing, and the player restores it."],
+    "correct": 2,
+    "why": "The failure is at the API boundary. The test must observe which value the consumer saves.",
+    "myth": "A screenshot taken before the click cannot reveal a callback shape.",
+    "answer": "Keep the old entry point during the transition. Publish the new signature, exercise wrappers and verify both directions of the switch. Remove the old API only with a breaking release."
+  },
+  {
+    "n": "4", "href": "#adoption",
+    "question": "Would you count a product wrapper as adoption?",
+    "points": ["Trace the rendered control to its supported implementation.", "Check that the wrapper preserves the public interaction and state contract."],
+    "scenario": "A fourth team imports the shared switch. It renders a local copy on mobile. Its desktop wrapper fires two saves on a click. What should the adoption report count?",
+    "options": ["Both screens because the package is installed.", "Record the local copy and the broken wrapper separately. Neither meets this contract yet.", "Count desktop as fully adopted because the shared switch renders."],
+    "correct": 1,
+    "why": "The denominator is eligible screens. Importing the package or drawing its switch does not establish correct use.",
+    "myth": "A wrapper can change behaviour even when its child comes from the shared library.",
+    "answer": "Keep the failures visible. Fix the double save, then count desktop once its interaction check passes. Ask the mobile team what blocks a supported implementation."
+  }
+]

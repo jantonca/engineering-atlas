@@ -1,0 +1,31 @@
+<figure class="sec-figure exports">
+  <fieldset><legend>Where is the full URL removed?</legend>
+    <div class="choices">
+      <label><input type="radio" name="filter-location" value="dashboard" checked/>Dashboard view</label>
+      <label><input type="radio" name="filter-location" value="sdk"/>Before export</label>
+    </div>
+  </fieldset>
+  <div class="path"><div><strong>Browser SDK</strong><small>Download error</small></div>
+    <span aria-hidden="true">→</span><div><strong>Collector</strong><small>Raw event store</small></div>
+    <span aria-hidden="true">→</span><div><strong>Dashboard</strong><small>Operator view</small></div></div>
+  <div class="fields" aria-live="polite" aria-atomic="true">
+    <p class="dashboard"><strong>Collector receives</strong><code>route, status, full_url</code>The dashboard hides the URL. The collector still holds the signed query string.</p>
+    <p class="sdk"><strong>Collector receives</strong><code>route, status</code>The SDK sends a route template and status code. The signed URL stays out of this event.</p>
+  </div>
+  <figcaption>Both dashboards show the same error. Inspect the outbound event to see what crossed the boundary.</figcaption>
+</figure>
+<style>
+  .choices { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-bottom: .45rem; }
+  label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; cursor: pointer; }
+  input { accent-color: var(--blue); }
+  .path { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: center; gap: .45rem; }
+  .path div { padding: .65rem; border: 1px solid var(--line); border-block-start: 3px solid var(--blue); }
+  .path small, strong, code { display: block; }
+  .path small { color: var(--ink-2); }
+  .fields { margin-top: .8rem; border-left: 3px solid var(--line); padding: .3rem .8rem; }
+  code { font-size: 1rem; font-weight: 650; overflow-wrap: anywhere; color: var(--blue); padding-block: .3rem; }
+  .sdk, .exports:has([value=sdk]:checked) .dashboard { display: none; }
+  .exports:has([value=sdk]:checked) .sdk { display: block; }
+  @media (max-width: 36rem) { .path { grid-template-columns: 1fr; gap: 0; } .path span { justify-self: start; margin-left: .75rem; transform: rotate(90deg); } }
+  @media (prefers-reduced-motion: no-preference) { .fields p { animation: arrive .3s var(--ease-ink); } @keyframes arrive { from { opacity: .35; transform: translateX(-5px); } } }
+</style>

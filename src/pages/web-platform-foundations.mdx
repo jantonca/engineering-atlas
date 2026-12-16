@@ -1,18 +1,10 @@
 ---
 layout: ../layouts/Guide.astro
 title: Web platform foundations
-description: How the browser and JavaScript work underneath every framework.
-lede: How the browser and JavaScript work underneath every framework. Most frontend bugs start in a few places. This guide shows where, and why.
+description: Diagnose slow frames, stale responses, memory retention and runtime contract failures with browser traces.
+lede: An interaction takes 80 ms to reach the next paint. Its handler runs for 4 ms. Where does the trace tell you to look first?
 number: '03'
-cover:
-  art: frame
-  question: How does a browser draw its first frame?
-  steps:
-    - { title: Parse the source, note: HTML and CSS become trees the browser can use. }
-    - { title: Place the boxes, note: Styles and layout give each box a size and position. }
-    - { title: Show the pixels, note: Paint draws into layers. Compositing puts them on screen. }
-  link: '#render-pipeline'
-  label: Trace the five rendering steps
+cover: { art: platform }
 nav:
   - { id: map, label: Map }
   - { id: render-pipeline, n: '1', label: HTML to pixels }
@@ -29,6 +21,7 @@ nav:
 
 import Chapter from '../components/Chapter.astro';
 import BugMap from '../components/web-platform/BugMap.astro';
+import questions from '../lessons/web-platform/quiz.json';
 import BugArt from '../components/web-platform/BugArt.astro';
 import RenderPipeline from '../components/web-platform/RenderPipeline.astro';
 import EventLoopSim from '../components/web-platform/EventLoopSim.astro';
@@ -44,8 +37,8 @@ import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
 
 <section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">Where frontend bugs start</h2>
-  <p>Eight places, from the network to the screen. Each one is a chapter. Read the symptom first, then the cause. Short on time? The [quick review](#review) has one line for each chapter, the key terms, the trade-offs and the tools.</p>
+  <h2 id="map-title">Browser diagnostics</h2>
+  <p>Choose a symptom. Treat the cause as a hypothesis until you can reproduce it in a trace.</p>
   <BugMap />
 </section>
 
@@ -53,35 +46,37 @@ import QuizItem from '../components/QuizItem.astro';
   id="render-pipeline"
   n="1"
   topic="From HTML to pixels"
-  question="What does the browser do between receiving HTML and showing pixels on the screen?"
-  title="Five steps to a pixel."
+  question="A resize animation misses frames. Which work is the browser repeating?"
+  title="Trace invalidation from style to paint."
 >
   <Fragment slot="answer">
-    The browser turns the HTML into a tree of elements and the CSS into a tree of rules. It combines them, computes where every box goes, draws the pixels and puts them on screen. When a script changes the page later, the browser runs only the steps that the change needs.
+    Compare a layout change, a paint-only change and a compositor update. The useful distinction is which stages run again on every frame.
   </Fragment>
 
   <RenderPipeline />
 
   <Fragment slot="after">
+    Compare traces of the same interaction before and after the change. Layout inside a script points to a synchronous geometry read. Layout once per animation frame could instead be the expected cost of animating geometry. A transform can avoid layout, but it also leaves the original space in the document flow.
+
     ### What delays the first pixels
 
-    A stylesheet in the page's head blocks rendering by default. The browser keeps parsing the HTML while the stylesheet loads, but it does not show the first frame until it has the CSSOM. A stylesheet for another medium, such as `media="print"`, does not block the screen. The browser also does not wait for all the HTML: it can show the first frame while the rest of the page is still arriving.
+    A stylesheet in the page's head blocks rendering by default. The browser keeps parsing the HTML while the stylesheet loads, but it does not show the first frame until it has the CSSOM. A stylesheet for another medium, such as `media="print"`, does not block the screen. The first frame can appear while the rest of the HTML is still arriving.
 
-    A plain `<script>` blocks parsing. The browser stops reading the HTML until it has downloaded and run the script. With `defer`, the parser continues, and the script runs after parsing, in the order of the page. With `async`, the parser also continues, but the script runs as soon as it arrives, in any order. Module scripts are deferred by default.
+    A plain `<script>` blocks parsing. The browser stops reading the HTML until it has downloaded and run the script. External scripts with `defer` download during parsing and run afterwards in document order. External scripts with `async` also download during parsing. Each runs as soon as it is ready. Module scripts are deferred by default.
 
     ### Reading a size can force layout
 
-    A script can change the width of a box and then read a size, such as `offsetWidth`. The layout is now out of date. To give the right answer, the browser must run style and layout at once, inside the script. This is a forced layout. A change that does not affect any size or position, such as a new background colour, makes the browser run only style before the read. A loop that changes widths and reads sizes in turn runs layout on every pass. This is called layout thrashing. To avoid it, read all the sizes first, then make all the changes.
+    Suppose a script changes a box’s width and immediately reads `offsetWidth`. The browser must recalculate styles and layout before it can return the new width. This is a **forced layout**. A change that does not affect any size or position, such as a new background colour, may require the browser to recalculate styles, but it can reuse the layout. A loop that changes widths and reads sizes in turn runs layout on every pass. This is called layout thrashing. To avoid it, read all the sizes first, then make all the changes.
 
     ### Why a page jumps
 
     When an element changes size after the first paint, layout may move the content around it. If visible content moves when the user does not expect it, this is a layout shift. For example, an image without a set size takes no space until it loads, then pushes the text down. Set `width` and `height` on images, so layout can keep space for them. Cumulative Layout Shift (CLS) measures unexpected layout shifts for real users.
 
-    ### A simplified model
+    ### Trace assumptions
 
     Real browsers split these steps further and run some of them on other threads. Each scripted change in this demo triggers style calculation. Its cost depends on how many elements the change affects. A transform skips paint only when the element has its own layer. Browsers usually create one for a running transform animation, and `will-change: transform` asks for one in advance. Each layer uses memory, so add them only where they help.
 
-    Test yourself with [question 1](#qz-1): it gives you a real case to apply this to.
+    [Diagnose forced layout.](#qz-1)
 
     Sources, checked 25 November 2026: [web.dev, Rendering performance](https://web.dev/articles/rendering-performance), [MDN, How browsers work](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/How_browsers_work), [web.dev, Understanding the critical path](https://web.dev/learn/performance/understanding-the-critical-path), [web.dev, Render-blocking CSS (2014)](https://web.dev/articles/critical-rendering-path/render-blocking-css), [MDN, the script element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script), [web.dev, Avoid large, complex layouts and layout thrashing](https://web.dev/articles/avoid-large-complex-layouts-and-layout-thrashing), [web.dev, Stick to compositor-only properties](https://web.dev/articles/stick-to-compositor-only-properties-and-manage-layer-count), [web.dev, Cumulative Layout Shift](https://web.dev/articles/cls), [web.dev, Optimize CLS](https://web.dev/articles/optimize-cls).
   </Fragment>
@@ -91,16 +86,18 @@ import QuizItem from '../components/QuizItem.astro';
   id="event-loop"
   n="2"
   topic="The event loop"
-  question="What is the event loop? Why can a long task make the page feel frozen?"
-  title="One thing at a time."
+  question="The handler takes 4 ms. Why did the interaction take 80 ms?"
+  title="Measure the queue before changing the handler."
 >
   <Fragment slot="answer">
-    The main thread runs your JavaScript one task at a time. A task is one piece of work, like running a click handler. The event loop starts the next task only when the current one ends. So a tap during a long task must wait, and so does any change your code makes to the page.
+    Move the input into a running task. Separate the wait before dispatch, time in the handler and the wait for a frame. Each interval has a different cause.
   </Fragment>
 
   <EventLoopSim />
 
   <Fragment slot="after">
+    A chain of resolved promises can still delay input. The event loop drains microtasks before the next task and rendering opportunity. Yield to another task for work that needs the DOM. Move independent computation to a worker when the transfer cost is justified. [HTML event loop](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model)
+
     ### What still moves during a long task
 
     Some changes do not need the main thread. The browser scrolls the page, and runs some `transform` and `opacity` animations, on a separate compositor thread. So scrolling can often continue while a long task runs. Your click handler and the changes it makes to the page cannot.
@@ -111,11 +108,11 @@ import QuizItem from '../components/QuizItem.astro';
 
     A web worker takes the work off the main thread completely. A worker runs in a separate thread, but it cannot change the page directly. [Chapter 3](#web-workers) shows when that is worth it.
 
-    ### A simplified model
+    ### Trace assumptions
 
     In this model a frame is due every 1/60 of a second. The screen updates only between tasks, so a frame that falls due during a task waits for that task to end. Real browsers also consider the screen's refresh rate and other work.
 
-    The result shows the whole interaction: the wait in the queue, the handler, and the wait for the next screen update. Interaction to Next Paint (INP) measures the same span for real users. For one visit, INP reports about the slowest interaction. Across many visits, the 75th percentile is the value that counts.
+    The timer starts at the tap and stops when the browser shows the next frame. It includes the wait for the handler, the handler itself and the wait to draw. Interaction to Next Paint (INP) uses the same timing for real users. It usually reflects the slowest interaction in a visit. To assess many visits, use the 75th percentile.
 
     Sources, checked 23 November 2026, INP and rendering pipeline checked 25 November 2026: [web.dev, Rendering performance](https://web.dev/articles/rendering-performance), [web.dev, Optimize long tasks](https://web.dev/articles/optimize-long-tasks), [web.dev, Interaction to Next Paint](https://web.dev/articles/inp), [Long Tasks API, terminology](https://wicg.github.io/longtasks/#sec-terminology), [MDN, Scheduler.yield()](https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield), [HTML Standard, event loop processing model](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model).
   </Fragment>
@@ -125,43 +122,45 @@ import QuizItem from '../components/QuizItem.astro';
   id="web-workers"
   n="3"
   topic="Web workers"
-  question="When would you move work to a web worker?"
-  title="Heavy work, another thread."
+  question="Parsing moved to a worker. Why does typing still stall when the result arrives?"
+  title="Measure the return path."
 >
   <Fragment slot="answer">
-    A web worker runs JavaScript on a background thread. Move work there when it is heavy and does not need the page, such as parsing a big file. The main thread stays free for typing and clicks. The result comes back in a message. Ordinary objects in a message are copied, so send back only what the page needs.
+    Compare main-thread parsing with a worker that returns every row. Include message handling and rendering in the trace. A worker can improve input latency even when total completion takes longer.
   </Fragment>
 
   <WorkerSim />
 
   <Fragment slot="after">
+    Try keeping the index in the worker and returning a page of results. Measure the largest main-thread task and the time to usable results on a representative device. The change trades messaging complexity and worker memory for less work per reply.
+
     ### What a worker cannot do
 
-    A worker cannot read or change the DOM. It has no `document`. It can still use many browser features, such as `fetch()`, WebSockets and IndexedDB. So the worker does the work, and the main thread shows the result.
+    A worker cannot read or change the DOM. It has no `document`. It can still use many browser features, such as `fetch()`, WebSockets and IndexedDB. In this example, the worker parses the file and the main thread displays the rows.
 
-    The page and the worker talk with `postMessage()`. By default, the data in a message is copied, not shared. The sender writes the data into the message, and the receiver builds a new copy from it. This is called a structured clone. Most data can be copied, including a `File` or a `Blob`. Functions and DOM elements cannot: they throw a `DataCloneError`.
+    The page and worker exchange messages with `postMessage()`. By default, the receiver gets its own copy through **structured cloning**. This works with ordinary objects, a `File` or a `Blob`. Trying to send a function or DOM element throws a `DataCloneError`.
 
     A big `ArrayBuffer`, such as the bytes of a file, can be transferred instead. Transfer moves the memory to the worker without a copy. After that, the page cannot use the buffer any more: its `byteLength` is 0.
 
-    ### Worker or small pieces
+    ### When to split the work on the main thread
 
-    Both keep typing fast. Small pieces are tasks on the main thread, so they can change the DOM. But you must split the work yourself, and the main thread is still busy the whole time. A worker needs no splitting and leaves the main thread free. But it cannot touch the page, and the result must travel back in a message. The row objects in this example are copied.
+    If the work changes the DOM, split it into short tasks on the main thread. The browser can handle typing between tasks. A worker can parse the whole file while the main thread handles input. The cost comes when it sends results back. Here the browser copies each row object.
 
-    For small work, a worker can make things slower: web.dev notes that the extra messages have a cost. Choose a worker for work that is heavy, can run on its own data, and returns a small result. Examples: parsing, image processing, search indexes, compression. To draw on a canvas from a worker, use `OffscreenCanvas`. It works in all core browsers.
+    For a short task, sending the messages can cost more time than a worker saves. Workers suit jobs that take time, need no DOM access and return a small result. Examples include parsing, processing images, building a search index and compressing data. To draw on a canvas from a worker, use `OffscreenCanvas`. It works in all core browsers.
 
-    ### A web worker is not a service worker
+    ### What a service worker does
 
-    A service worker is also a worker, but it has another job. It sits between the page and the network, like a proxy. It can answer requests from a cache, for example so the site works offline.
+    A service worker can intercept a page’s network requests. For example, it can serve a saved page while the device is offline.
 
-    A service worker also runs off the main thread, but it lives differently. The browser starts it for events, such as a request, and may stop it when it has no event to handle. So it is a poor home for work that one page needs to keep, such as a parsed file the user is searching. A dedicated web worker belongs to the page that created it. The page decides when to stop it, with `terminate()`. Chapter 5 covers the HTTP cache, which works without a service worker.
+    The browser starts a service worker to handle events and may stop it when idle. A page that needs to keep a parsed file in memory while someone searches it should use a dedicated worker. A dedicated web worker belongs to the page that created it. The page decides when to stop it, with `terminate()`. Chapter 5 covers the HTTP cache, which works without a service worker.
 
-    ### A simplified model
+    ### Trace assumptions
 
-    The times in this scene are not measured. Parsing takes the same time on either thread. The 450 ms for reading all 500,000 rows on the main thread stands for a general rule: a big result costs time on the main thread when it arrives. How much depends on the data and the device. Starting a worker also costs time and memory, so the HTML Standard expects workers to be long-lived. Create one and reuse it. This model leaves the start-up out.
+    This example assumes parsing takes the same time on either thread. It allows 450 ms for the main thread to read all 500,000 rows. Actual times depend on the data and the device. Starting a worker also costs time and memory, so the HTML Standard expects workers to be long-lived. Create one and reuse it. The example leaves out that start-up cost.
 
     The scene measures the wait before each key handler starts. The user sees the letter only after the handler ends and the browser paints the next frame, as in chapter 2.
 
-    Test yourself with [question 3](#qz-3): it gives you a real case to apply this to.
+    [Diagnose a slow worker reply.](#qz-3)
 
     Sources, checked 25 November 2026: [MDN, Using web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers), [MDN, Transferable objects](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Transferable_objects), [MDN, The structured clone algorithm](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Structured_clone_algorithm), [web.dev, Use web workers to run JavaScript off the browser's main thread](https://web.dev/articles/off-main-thread), [MDN, OffscreenCanvas](https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas), [MDN, Service Worker API](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API), [Service Workers spec, lifetime](https://w3c.github.io/ServiceWorker/#service-worker-lifetime), [HTML Standard, Workers](https://html.spec.whatwg.org/multipage/workers.html#scope), [MDN, Worker.terminate()](https://developer.mozilla.org/en-US/docs/Web/API/Worker/terminate), [HTML Standard, postMessage steps](https://html.spec.whatwg.org/multipage/web-messaging.html#message-port-post-message-steps).
   </Fragment>
@@ -171,21 +170,23 @@ import QuizItem from '../components/QuizItem.astro';
   id="out-of-order"
   n="4"
   topic="Requests out of order"
-  question="Two requests finish in the wrong order, and the page shows old data. Why does this happen, and how do you prevent it?"
-  title="The last answer wins."
+  question="Cancellation is enabled. Can an old response still overwrite the current view?"
+  title="Guard the commit as well as the request."
 >
   <Fragment slot="answer">
-    Each request takes its own time on the network, and each response arrives when it is ready. If an older request is slower, its response arrives last. Without a guard, the page shows it and replaces the newer results.
+    Change the completion order of two searches. The displayed data, error and loading state should all belong to the current query.
   </Fragment>
 
   <RaceSim />
 
   <Fragment slot="after">
+    Test the case where the old fetch has already resolved but an asynchronous transformation is still running. Check the request identity immediately before writing data, error or loading state. Aborting transport saves resources. It cannot retract a state write or automatically cancel an unrelated promise.
+
     ### Ignore or cancel
 
     To ignore old responses, give each request a number. Use a response only if its number is the latest. This works for any async work, not only `fetch()`.
 
-    To cancel the old request, pass an `AbortController` signal to `fetch()`. Call `abort()` when a new search starts. The old `fetch()` then fails with an `AbortError`, and the page should not treat that as a real error. Cancelling also means the page stops waiting for data it no longer needs.
+    To cancel the old request, pass an `AbortController` signal to `fetch()`. Call `abort()` when a new search starts. Aborting a pending fetch with the default reason rejects it with an `AbortError`. Handle cancellation separately from a network failure. Cancelling also means the page stops waiting for data it no longer needs.
 
     Sources, checked 23 November 2026: [MDN, AbortController](https://developer.mozilla.org/en-US/docs/Web/API/AbortController), [MDN, fetch() exceptions](https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch#exceptions).
   </Fragment>
@@ -195,16 +196,18 @@ import QuizItem from '../components/QuizItem.astro';
   id="http-caching"
   n="5"
   topic="HTTP caching"
-  question="How does HTTP caching work? What do Cache-Control and ETag do?"
-  title="A fresh copy never asks."
+  question="A release shipped. Why is the browser still running yesterday’s JavaScript?"
+  title="Distinguish a fresh hit from revalidation."
 >
   <Fragment slot="answer">
-    The server says how long a copy of a file stays fresh. While it is fresh, the browser uses it and asks nobody. When it turns stale, the browser checks with the server first.
+    Keep the asset URL fixed. Compare a normal visit before freshness expires with a conditional request after expiry. Look for an actual network request before interpreting the ETag.
   </Fragment>
 
   <CachingSimulator />
 
   <Fragment slot="after">
+    Use content-addressed asset URLs and revalidate the HTML that points to them. Keep old assets available while old documents can still request a lazy chunk. Test a tab opened before deployment as well as a fresh navigation.
+
     ### What this model leaves out
 
     This is a normal visit with `Cache-Control: max-age=300` and an ETag. A reload is different. The browser checks the page itself with the server, even when its copy is fresh. Chrome may still use fresh copies of the page's other files, such as scripts, without asking. If the server sends no `Cache-Control`, the browser may choose a freshness time itself, so the old-file problem can happen by accident.
@@ -217,21 +220,23 @@ import QuizItem from '../components/QuizItem.astro';
   id="memory-leaks"
   n="6"
   topic="Memory leaks"
-  question="What causes memory leaks in a page that stays open for hours?"
-  title="Reachable means kept."
+  question="Heap usage rises during a long session. What would establish a leak?"
+  title="Find a retained object after teardown."
 >
   <Fragment slot="answer">
-    JavaScript frees memory by itself, but only memory that nothing can reach. The garbage collector starts at a few roots, such as the page and its active timers, and follows every reference. If a timer or a listener still points to an old view, the view stays. One small leak per click adds up over hours.
+    Repeat the same mount and unmount cycle. Compare post-collection live objects and trace a detached view back to its owner. A high allocation rate alone is insufficient evidence.
   </Fragment>
 
   <MemorySim />
 
   <Fragment slot="after">
+    Repeat the same interaction after the fix. A flat retained-view count is stronger evidence than a single lower memory reading. Check long-lived caches separately: retaining useful data by policy and retaining destroyed components need different fixes.
+
     ### What keeps memory alive
 
-    A root is something the browser keeps as long as the page is open. The global `window` object is one. Everything it can reach stays in memory, through any chain of references. A function also keeps the variables it uses, even after the code that created it has finished. This is called a closure. So a timer's function that uses a view keeps that view alive.
+    The global `window` object is one root. Objects stay in memory if a chain of references leads to them from a root. A function also keeps the variables it uses, even after the code that created it has finished. This is called a closure. So a timer's function that uses a view keeps that view alive.
 
-    The common chains in a long-lived page:
+    These can keep a closed view in memory.
 
     - An event listener on `window` or `document` that is never removed.
     - A timer from `setInterval()` that is never stopped.
@@ -241,7 +246,7 @@ import QuizItem from '../components/QuizItem.astro';
 
     ### Clean up when a view closes
 
-    Every start needs a stop. `clearInterval()` stops a timer. `removeEventListener()` removes a listener. You can also pass an `AbortSignal` in the `signal` option of `addEventListener()`. One call to `abort()` then removes every listener that uses that signal. Most frameworks give each component a cleanup step that runs when it leaves the page. Put the stops there.
+    `clearInterval()` stops a timer. `removeEventListener()` removes a listener. You can also pass an `AbortSignal` in the `signal` option of `addEventListener()`. One call to `abort()` then removes every listener that uses that signal. Most frameworks give each component a cleanup step that runs when it leaves the page. Use that step to stop the timer and remove the listeners.
 
     A cache needs a limit, for example the last 10 items. A `WeakMap` can also help. A DOM element can be a `WeakMap` key, and using it as a key does not keep it alive. When nothing else reaches the element, the collector can free it and its value. A string ticket ID cannot be a key, so a cache keyed by ticket ID needs a limit instead.
 
@@ -249,11 +254,11 @@ import QuizItem from '../components/QuizItem.astro';
 
     Use the Memory panel in Chrome DevTools. Take a heap snapshot to see which objects are still reachable after collection. Repeat the suspect action several times, such as opening and closing a ticket, then take a second snapshot. The Comparison view shows what was added between the two. Type `Detached` in the Class filter to find detached elements. Select one, and the Retainers section shows the chain that still points to it. The panel also has a Detached elements profile that lists them directly.
 
-    ### A simplified model
+    ### Trace assumptions
 
-    In this scene the collector runs after each close. Real engines decide when to collect, and code cannot start a collection. So the memory graph of a healthy page goes up and down. A leak shows as a floor that keeps rising after each collection. A detached view also keeps every element inside it, so one leaked panel can hold thousands of nodes.
+    In this scene the collector runs after each close. Real engines decide when to collect, and code cannot start a collection. So the memory graph of a healthy page goes up and down. If memory use keeps rising even after collection, look for objects that the page still holds. A detached view also keeps every element inside it, so one leaked panel can hold thousands of nodes.
 
-    Test yourself with [question 6](#qz-6): it gives you a real case to apply this to.
+    [Inspect a retaining path.](#qz-6)
 
     Sources, checked 25 November 2026: [MDN, Memory management](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management), [MDN, Closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures), [MDN, setInterval()](https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval), [MDN, clearInterval()](https://developer.mozilla.org/en-US/docs/Web/API/Window/clearInterval), [MDN, addEventListener()](https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/addEventListener), [MDN, WeakMap](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap), [Chrome for Developers, Fix memory problems](https://developer.chrome.com/docs/devtools/memory-problems), [Chrome for Developers, Record heap snapshots](https://developer.chrome.com/docs/devtools/memory-problems/heap-snapshots).
   </Fragment>
@@ -263,51 +268,29 @@ import QuizItem from '../components/QuizItem.astro';
   id="runtime-validation"
   n="7"
   topic="Types and API data"
-  question="Why can an app with correct TypeScript types still fail on an API response?"
-  title="Types end at the build."
+  question="An API adds an enum value. Should the whole page fail validation?"
+  title="Design the failure path at the data boundary."
 >
   <Fragment slot="answer">
-    TypeScript checks your code before it runs, then removes the types. The API response arrives later, while the page runs, and nothing compares it with the type. If the API sends something else, the code uses it anyway. To catch it, check the data with a schema where it enters the app.
+    Compare an additive field, an unknown status and an invalid amount. Decide which data can still be displayed and which action must be disabled.
   </Fragment>
 
   <DataSim />
 
   <Fragment slot="after">
-    ### A type is a promise, not a check
+    Use an explicit unknown state for display when the product can tolerate one. If a status controls payment, fail closed for that action. Log the schema version and failing field without copying the entire response into telemetry. Test both forward-compatible additions and incompatible changes.
 
-    TypeScript compiles your code to JavaScript, and the browser runs only the JavaScript. The compiler removes every type, every `interface` and every `as`. This is called type erasure. So a type can check how your code uses data. It cannot check the data itself.
+    ### Choose a compatibility policy
 
-    In the browser's type definitions, `res.json()` returns `Promise<any>`. So the value you get after `await` has the type `any`. `any` turns off type checking, so you can use the value as anything. `as Order` is a type assertion: it tells the compiler "trust me, this is an Order". The TypeScript handbook says there is no runtime check for a type assertion. A typed wrapper around `fetch()` that ends in `as T` does the same thing in another place.
+    Treat parsed JSON as `unknown` at the API boundary. An OpenAPI-generated type or an `as Order` assertion disappears at runtime. A string total can pass through the UI and silently turn `42.95 + 5` into the string `"42.955"`.
 
-    Bad data does not always crash. In the scene, `"42.95" + 5` joins two strings and gives `"42.955"`. A missing field gives `undefined`, which the page can show as text. A crash at least shows up in your error reports. A wrong value on the screen often does not.
+    Derive the TypeScript type from the runtime schema. A Zod object strips extra keys by default, so the provider can add a field independently. A strict object rejects that same release. An unknown enum member needs an explicit policy because it can change which actions are valid.
 
-    ### Check where data enters the app
+    ### Verify both failure modes
 
-    A schema describes the shape of the data in ordinary code. A schema library checks a value against it while the page runs. It returns the data, typed, or an error that names each field that failed. Check once, at the edge of the app. The code after that can trust the type, because something checked it.
+    Feed the client a valid order with a new optional field, then one with an invalid total. Assert that the first still renders and the second disables checkout. A schema can establish that a total is numeric. The server still owns its amount and currency.
 
-    The edges are every place where data comes from outside your code: API responses, `localStorage`, URL parameters, messages from a worker or a WebSocket, and JSON files. Inside the app, the types are enough.
-
-    Write the schema once and get the type from it, so the two cannot drift apart. In Zod, `z.infer<typeof Order>` gives the type. In Valibot, `v.InferOutput<typeof Order>` does. A schema also removes fields you did not list: by default a Zod object drops unknown keys from the result.
-
-    ### Throw, or handle the result
-
-    `Order.parse(data)` returns the data or throws an error. `Order.safeParse(data)` does not throw when the data is invalid. It returns an object with `success: true` and the data, or `success: false` and the error. One exception: a schema with an async check, such as a refinement that calls a server, needs `parseAsync()` or `safeParseAsync()`. Plain `safeParse()` throws on it. Valibot has the same pair: `v.parse()` throws a `ValiError`, and `v.safeParse()` returns a result.
-
-    Either way, decide what the page does with bad data. Show a message and a way to retry. Or show the parts you can trust, with a default for the rest. Always send the error to your error reports. The error names the field, so you can see which API change broke the page.
-
-    Zod and Valibot do the same job in different styles. [Current tools](#tools) compares them.
-
-    ### What a schema cannot do
-
-    A schema checks the shape of the data, not whether it is true. A total of `42.95` passes even if the right total is `52.95`. A schema can also be out of date, like a type. It catches only changes that break one of its rules. In the scene, the new status "returned" breaks the `z.enum()` rule, so `parse()` fails. But if the API adds a new field, such as `tax`, the check passes: a Zod object drops fields it does not list and returns success. Your code never sees `tax`, and nobody is told. To be told about new fields, use `z.strictObject()`, which fails on unknown fields. Then the page breaks on every harmless addition, so most apps accept the default.
-
-    Each check costs some time while the page runs. For a normal API response this is small. For a large response, measure it, or check it in a [web worker](#web-workers). Types generated from an OpenAPI file are still only types: they keep the code and the API description in step, but they do not check the response. And checking on the client never protects the server. The server must check everything it receives.
-
-    ### A simplified model
-
-    The scene uses Zod's real error messages. Valibot's message for the same total reads `Invalid type: Expected number but received "42.95"`. In a real app, the error would go to an error boundary or a handler that shows the message and reports the error.
-
-    Test yourself with [question 7](#qz-7): it gives you a real case to apply this to.
+    [Review an API contract change.](#qz-7)
 
     Sources, checked 26 November 2026. The Zod and Valibot messages were checked by running Zod 4.6.7 and Valibot 1.5.0, and type erasure with TypeScript 7.0.2: [TypeScript handbook, Type assertions](https://www.typescriptlang.org/docs/handbook/2/everyday-types.html#type-assertions), [TypeScript handbook, Erased types](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types), [MDN, Response.json()](https://developer.mozilla.org/en-US/docs/Web/API/Response/json), [Zod, Basic usage](https://zod.dev/basics), [Zod, Objects](https://zod.dev/api#objects), [Zod Mini](https://zod.dev/packages/mini), [Valibot, Introduction](https://valibot.dev/guides/introduction/), [Valibot, Parse data](https://valibot.dev/guides/parse-data/), [Valibot, Infer types](https://valibot.dev/guides/infer-types/), [Valibot, Comparison](https://valibot.dev/guides/comparison/), [Standard Schema](https://standardschema.dev/schema), [npm, zod](https://www.npmjs.com/package/zod), [npm, valibot](https://www.npmjs.com/package/valibot), [npm download counts, 18 to 24 November 2026](https://api.npmjs.org/downloads/point/2026-11-18:2026-11-24/zod,valibot), [Zod, Refinements](https://zod.dev/api#refinements), [npm blog, How npm download counts work (2014)](https://blog.npmjs.org/post/92574016600/numeric-precision-matters-how-npm-download-counts-work.html).
   </Fragment>
@@ -317,11 +300,11 @@ import QuizItem from '../components/QuizItem.astro';
   id="browser-support"
   n="8"
   topic="Browser support"
-  question="How do you decide which browsers to support, and what happens in older ones?"
-  title="Works everywhere, better where it can."
+  question="A feature works in current browsers. How do you decide whether checkout can depend on it?"
+  title="Test the task on the oldest supported path."
 >
   <Fragment slot="answer">
-    Start with your users, not with a list of features. Write the target down once, so every tool uses the same one. Use a feature directly only if every browser in the target has it. For the rest, make sure the core task still works without it.
+    Choose a target from actual usage and contractual support. Compare missing presentation features with a missing interaction required to submit the form.
   </Fragment>
 
   <BrowserSupport />
@@ -329,9 +312,11 @@ import QuizItem from '../components/QuizItem.astro';
   <OlderBrowser />
 
   <Fragment slot="after">
-    ### Decide with your own users
+    Verify the baseline flow before enabling the enhancement. Exercise the real browser and input method that require the fallback. A feature probe can pass while a particular subfeature or assistive-technology combination still fails.
 
-    Baseline describes browsers, not your users. In December 2024, a web.dev case study measured real visitors on three sites. Features from Baseline 2024 worked for 34%, 59% and 39% of them. Widely available features worked for 95% to 100%. So check your own analytics before you choose a target, especially for key tasks such as checkout. Supporting a browser means that its core tasks work. It does not mean that the page looks the same everywhere.
+    ### Check which browsers your users have
+
+    In December 2024, a web.dev case study measured real visitors on three sites. Features from Baseline 2024 worked for 34%, 59% and 39% of them. Widely available features worked for 95% to 100%. So check your own analytics before you choose a target, especially for key tasks such as checkout. Supporting a browser means that its core tasks work. It does not mean that the page looks the same everywhere.
 
     ### Write the target once
 
@@ -348,29 +333,29 @@ import QuizItem from '../components/QuizItem.astro';
 
     Chrome's Modern Web Guidance uses the same four kinds of fallback: none, `@supports`, a small script, or a polyfill loaded only when needed.
 
-    ### Check the feature, not the browser
+    ### Test the feature you use
 
-    In CSS, `@supports` tests one property or selector, for example `@supports selector(:has(a))` or `@supports (anchor-name: --tip)`. In JavaScript, test the API itself. MDN checks for popover with `Object.hasOwn(HTMLElement.prototype, 'popover')`. A check answers only the question you ask. `anchor-name` passes in Firefox 147, but one part of anchor positioning is still missing there. Test the part your page uses.
+    In CSS, `@supports` tests one property or selector, for example `@supports selector(:has(a))` or `@supports (anchor-name: --tip)`. In JavaScript, test the API itself. MDN checks for popover with `Object.hasOwn(HTMLElement.prototype, 'popover')`. `anchor-name` passes in Firefox 147, but one part of anchor positioning is still missing there. Test the part your page uses.
 
-    ### Semantic HTML is the base layer
+    ### Start with native HTML
 
-    Native elements bring their behaviour with them. A `<button>` works with a keyboard and a screen reader in every browser. A `<form>` with a `<label>` for each field and a submit button sends its data even when your JavaScript fails. Build the core task with these elements, then add newer features on top. This is progressive enhancement.
+    A `<button>` works with a keyboard and a screen reader in every browser. A `<form>` with a `<label>` for each field and a submit button sends its data even when your JavaScript fails. Build the core task with these elements, then add newer features on top. This is progressive enhancement.
 
     Logical properties belong in the base layer too. `margin-inline-start` means the side where a line starts, not the left side. In a right-to-left language such as Arabic, `dir="rtl"` moves it to the right with no extra CSS. Logical properties have been Widely available since March 2024.
 
-    ### A simplified model
+    ### Trace assumptions
 
-    The dates come from the web-features data behind Baseline, version 3.48.0. A Baseline year target includes every browser version that supports all the features that were Newly available at the end of that year. For 2022, that goes back to Safari 16 and Firefox 108. The chart is fixed at 27 November 2026; in reality the Widely available line moves forward every day. Baseline rates whole features. The basic `popover` attribute became Widely available on 16 October 2026, but the feature as a whole is Newly available until iOS Safari 18.3 is 30 months old. Anchor positioning counts as Limited because Firefox lacks two values of `position-visibility`. Its main properties, such as `anchor-name`, have worked in all core browsers since January 2026. The scene is drawn, not live: a page cannot switch features off in your browser.
+    The dates come from the web-features data behind Baseline, version 3.48.0. A Baseline year target includes every browser version that supports all the features that were Newly available at the end of that year. For 2022, that goes back to Safari 16 and Firefox 108. The chart is fixed at 27 November 2026; in reality the Widely available line moves forward every day. Baseline rates whole features. The basic `popover` attribute became Widely available on 16 October 2026, but the feature as a whole is Newly available until iOS Safari 18.3 is 30 months old. Anchor positioning counts as Limited because Firefox lacks two values of `position-visibility`. Its main properties, such as `anchor-name`, have worked in all core browsers since January 2026. The example simulates an older browser. Your browser keeps its usual features.
 
-    Test yourself with [question 8](#qz-8): it gives you a real case to apply this to.
+    [Choose a compatibility fallback.](#qz-8)
 
     Sources, checked 27 November 2026: [web.dev, Baseline](https://web.dev/baseline), [MDN, Baseline compatibility](https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility), [web-features 3.48.0](https://www.npmjs.com/package/web-features) via [webstatus.dev](https://webstatus.dev/features/anchor-positioning), [web.dev, Making Baseline actionable with real user data (2025)](https://web.dev/case-studies/rumvision), [browserslist, queries](https://github.com/browserslist/browserslist#queries), [browserslist changelog](https://github.com/browserslist/browserslist/blob/main/CHANGELOG.md), [MDN, CSS error handling](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Syntax/Error_handling), [MDN, @layer](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@layer), [MDN, Using the Popover API](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using), [Chrome for Developers, Cross-browser by default (2026)](https://developer.chrome.com/blog/cross-browser-by-default), [MDN, Progressive enhancement](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement), [MDN, CSS logical properties](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Logical_properties_and_values).
   </Fragment>
 </Chapter>
 
-<Review id="review" title="The whole guide on one page.">
+<Review id="review" title="Where to look when a page misbehaves">
   <Fragment slot="intro">
-    Read this before an interview or a design review. Each line links to the chapter that explains it.
+    Each summary links to the example.
   </Fragment>
 
   ### Summary
@@ -379,11 +364,11 @@ import QuizItem from '../components/QuizItem.astro';
     <li><span>The browser builds the DOM and the CSSOM, lays out the boxes, paints and composites. A later change runs only the steps it needs. [HTML to pixels](#render-pipeline)</span></li>
     <li><span>The main thread runs one task at a time, so a tap waits behind a long task. Split the work, or move it. [Event loop](#event-loop)</span></li>
     <li><span>Move heavy work that does not need the DOM to a worker, and send back only a small result. [Web workers](#web-workers)</span></li>
-    <li><span>Responses arrive in any order. Apply a response only if it belongs to the latest request; cancel old requests to save work. [Out of order](#out-of-order)</span></li>
-    <li><span>A fresh copy is used without asking the server. A stale copy is checked with the server first, usually with its ETag. [HTTP caching](#http-caching)</span></li>
+    <li><span>Responses arrive in any order. Use a response only if it belongs to the latest request. Cancel old requests to save work. [Out of order](#out-of-order)</span></li>
+    <li><span>A fresh copy is used without asking the server. When validation is required, an ETag can avoid transferring an unchanged body. [HTTP caching](#http-caching)</span></li>
     <li><span>Memory stays while anything can reach it. Stop every timer, listener and subscription you start. [Memory leaks](#memory-leaks)</span></li>
     <li><span>Types are removed at build time. Check outside data with a schema where it enters the app. [API data](#runtime-validation)</span></li>
-    <li><span>Choose a browser target from your users' data. The core task works everywhere; newer features add to it. [Browsers](#browser-support)</span></li>
+    <li><span>Choose a browser target from your users' data. Make the main task work in those browsers before adding newer features. [Browsers](#browser-support)</span></li>
   </ol>
 
   ### Key terms
@@ -421,14 +406,14 @@ import QuizItem from '../components/QuizItem.astro';
       <h4>[4 · Out of order](#out-of-order)</h4>
       <dl>
         <dt>Race condition</dt><dd>The result depends on the order in which responses arrive.</dd>
-        <dt>Request number</dt><dd>A counter that tells the page which response is the latest.</dd>
+        <dt>Request number</dt><dd>A counter that identifies the most recent request.</dd>
         <dt>AbortController</dt><dd>Cancels a <code>fetch()</code>. The cancelled call fails with an <code>AbortError</code>.</dd>
       </dl>
     </div>
     <div>
       <h4>[5 · HTTP caching](#http-caching)</h4>
       <dl>
-        <dt>Fresh and stale</dt><dd>A fresh copy is used without asking. A stale copy is checked first.</dd>
+        <dt>Fresh and stale</dt><dd>The browser can reuse a fresh copy. It normally checks a stale copy with the server first.</dd>
         <dt><code>max-age</code></dt><dd>How many seconds a copy stays fresh.</dd>
         <dt>ETag and 304</dt><dd>A version label for a file. 304 means "not changed, keep your copy".</dd>
         <dt><code>no-cache</code> and <code>no-store</code></dt><dd>Check before each use, or do not store at all.</dd>
@@ -441,7 +426,7 @@ import QuizItem from '../components/QuizItem.astro';
         <dt>Root</dt><dd>Something the page always keeps, such as <code>window</code> or an active timer.</dd>
         <dt>Closure</dt><dd>A function keeps the variables it uses alive.</dd>
         <dt>Detached element</dt><dd>Removed from the page, but still held by code.</dd>
-        <dt>Heap snapshot</dt><dd>A list of everything in memory, to compare before and after an action.</dd>
+        <dt>Heap snapshot</dt><dd>A record of objects in the JavaScript heap. Compare snapshots before and after an action.</dd>
       </dl>
     </div>
     <div>
@@ -457,7 +442,7 @@ import QuizItem from '../components/QuizItem.astro';
       <h4>[8 · Browsers](#browser-support)</h4>
       <dl>
         <dt>Core browsers</dt><dd>Chrome, Edge, Firefox and Safari, on desktop and mobile.</dd>
-        <dt>Newly and Widely available</dt><dd>In every core browser; and 30 months after that.</dd>
+        <dt>Newly and Widely available</dt><dd>A feature is Newly available when all core browsers support it. It becomes Widely available 30 months later.</dd>
         <dt>Limited availability</dt><dd>Missing from at least one core browser.</dd>
         <dt>Progressive enhancement</dt><dd>The core works everywhere. Newer features add to it.</dd>
         <dt>Feature detection</dt><dd>Testing for the feature itself, with <code>@supports</code> or a check in JavaScript.</dd>
@@ -484,26 +469,26 @@ import QuizItem from '../components/QuizItem.astro';
 
   ### Current tools <span id="tools"></span>
 
-  Two labels for each tool. **Use** says how widely teams use it: Standard, Growing or New. **Maturity** says how settled it is: Stable, Experimental, Draft or Retired. The labels are a judgement from the sources below, checked 27 November 2026.
+  Adoption describes observed use. Unknown means the cited sources give no comparable usage measure. Maturity describes the API or release status. Checked 27 November 2026.
 
   <div class="rv-table" style="--c2: 'What it is for'; --c3: 'Instead, or when not to use it'">
 
   | Tool | What it is for | Instead, or when not to use it |
   |---|---|---|
-  | MDN Web Docs <span class="rv-label">Use: Standard · Maturity: Stable</span> | The reference for every web feature, with its Baseline status. | The specifications, when you need the exact rule. |
-  | Baseline <span class="rv-label">Use: Growing · Maturity: Stable</span> | One status per feature: Limited, Newly or Widely available. Shown on MDN, Can I Use and in VS Code. | It describes browsers, not your users. Check your analytics. |
-  | Can I Use <span class="rv-label">Use: Standard · Maturity: Stable</span> | Support for each browser version, with usage share. | Baseline is faster for a yes-or-no answer. |
-  | browserslist <span class="rv-label">Use: Standard · Maturity: Stable</span> | One browser target for every build tool. Version 4.29.6. Baseline queries since 4.26. | Not needed if no tool changes your code for older browsers. |
-  | Chrome DevTools Memory panel <span class="rv-label">Use: Standard · Maturity: Stable</span> | Heap snapshots, detached elements and the chain that keeps them. | Start with the Performance panel to see whether memory grows at all. |
-  | Web workers <span class="rv-label">Use: not measured · Maturity: Stable</span> | Heavy work off the main thread. Widely available since 2018. | Small pieces on the main thread, when the work needs the DOM or is small. |
-  | Service workers <span class="rv-label">Use: Growing · Maturity: Stable</span> | Offline pages and custom caching. On 18.9% of sites in 2025, up from about 1.7% in 2022; much of the rise comes from Google Tag Manager. | The HTTP cache alone, for ordinary caching. |
-  | HTTP caching headers <span class="rv-label">Use: Standard · Maturity: Stable</span> | `Cache-Control` and `ETag` decide when a copy is reused. RFC 9111. | No alternative: a response without a policy lets the browser guess one. |
-  | TypeScript <span class="rv-label">Use: Standard · Maturity: Stable</span> | Checks your code before it runs. Version 7.0.2. | It cannot check data while the page runs. Add a schema at the edges. |
-  | Zod <span class="rv-label">Use: Standard · Maturity: Stable</span> | Schema checks with chained methods, such as `z.string().min(1)`. Version 4.6.7. Zod Mini has the same checks as separate functions, for a smaller bundle. `z.toJSONSchema()` turns a schema into JSON Schema. | Valibot, when bundle size matters most. Zod's docs suggest regular Zod unless it really does. |
-  | Valibot <span class="rv-label">Use: Growing · Maturity: Stable</span> | The same job with separate functions, such as `v.pipe(v.string(), v.minLength(1))`. Version 1.5.0. Its own comparison: 1.37 kB for a login form, against 17.7 kB with Zod. | Zod, for its larger ecosystem. Measure your own bundle before you choose for size. |
-  | Standard Schema <span class="rv-label">Use: Growing · Maturity: Stable</span> | A shared interface (V1) that Zod, Valibot and ArkType implement. tRPC, TanStack Form and React Hook Form accept any of them. | It is not a validator. You still pick a library. |
-  | Chrome DevTools for agents <span class="rv-label">Use: New · Maturity: Stable</span> | Lets a coding agent use DevTools: record a trace, take a heap snapshot. Version 1.0 since May 2026. | Do not connect it to a signed-in browser that holds sensitive data. |
-  | Modern Web Guidance <span class="rv-label">Use: New · Maturity: Stable</span> | Guides for coding agents, with Baseline data and fallbacks. Version 1.0 since November 2026. | It is Google's own tool. Check its advice against your target. |
+  | MDN Web Docs <span class="rv-label">Adoption unknown · Maturity Stable</span> | The reference for every web feature, with its Baseline status. | The specifications, when you need the exact rule. |
+  | Baseline <span class="rv-label">Adoption unknown · Maturity Stable</span> | One status per feature: Limited, Newly or Widely available. Shown on MDN, Can I Use and in VS Code. | Check your analytics to see which versions your customers use. |
+  | Can I Use <span class="rv-label">Adoption unknown · Maturity Stable</span> | Support for each browser version, with usage share. | Baseline is faster for a yes-or-no answer. |
+  | browserslist <span class="rv-label">Adoption unknown · Maturity Stable</span> | One browser target for every build tool. Version 4.29.6. Baseline queries since 4.26. | Not needed if no tool changes your code for older browsers. |
+  | Chrome DevTools Memory panel <span class="rv-label">Adoption unknown · Maturity Stable</span> | Heap snapshots, detached elements and the chain that keeps them. | Start with the Performance panel to see whether memory grows at all. |
+  | Web workers <span class="rv-label">Adoption unknown · Maturity Stable</span> | Heavy work off the main thread. Widely available since 2018. | Small pieces on the main thread, when the work needs the DOM or is small. |
+  | Service workers <span class="rv-label">Adoption Growing · Maturity Stable</span> | Offline pages and custom caching. On 18.9% of sites in 2025, up from about 1.7% in 2022; much of the rise comes from Google Tag Manager. | The HTTP cache alone, for ordinary caching. |
+  | HTTP caching headers <span class="rv-label">Adoption unknown · Maturity Stable</span> | `Cache-Control` and `ETag` decide when a copy is reused. RFC 9111. | No alternative: a response without a policy lets the browser guess one. |
+  | TypeScript <span class="rv-label">Adoption unknown · Maturity Stable</span> | Checks your code before it runs. Version 7.0.2. | It cannot check data while the page runs. Add a schema at the edges. |
+  | Zod <span class="rv-label">Adoption unknown · Maturity Stable</span> | Schema checks with chained methods, such as `z.string().min(1)`. Version 4.6.7. Zod Mini has the same checks as separate functions, for a smaller bundle. `z.toJSONSchema()` turns a schema into JSON Schema. | Valibot, when bundle size matters most. Zod recommends its regular package unless bundle size is a priority. |
+  | Valibot <span class="rv-label">Adoption unknown · Maturity Stable</span> | The same job with separate functions, such as `v.pipe(v.string(), v.minLength(1))`. Version 1.5.0. Its own comparison: 1.37 kB for a login form, against 17.7 kB with Zod. | Zod, for its larger ecosystem. Measure your own bundle before you choose for size. |
+  | Standard Schema <span class="rv-label">Adoption unknown · Maturity Stable</span> | A shared interface (V1) that Zod, Valibot and ArkType implement. tRPC, TanStack Form and React Hook Form accept any of them. | Choose a library to do the validation. |
+  | Chrome DevTools for agents <span class="rv-label">Adoption New · Maturity Stable</span> | Lets a coding agent use DevTools: record a trace, take a heap snapshot. Version 1.0 since May 2026. | Do not connect it to a signed-in browser that holds sensitive data. |
+  | Modern Web Guidance <span class="rv-label">Adoption New · Maturity Stable</span> | Guides for coding agents, with Baseline data and fallbacks. Version 1.0 since November 2026. | It is Google's own tool. Check its advice against your target. |
 
   </div>
 
@@ -511,286 +496,18 @@ import QuizItem from '../components/QuizItem.astro';
 
   ### What AI has changed
 
-  - **Agents often get browser support wrong.** Chrome's Modern Web Guidance team says coding agents rarely check the project's browser target. They rebuild built-in features in JavaScript, or use new features without a fallback. On Chrome's own tests for features that are not in every core browser, unguided models added a feature check or fallback 43% of the time, and 87% with the guidance. These are Google's numbers for Google's tool. Write your target in AGENTS.md or CLAUDE.md, and check fallbacks in review.
-  - **Agents can now see the running page.** With Chrome DevTools for agents, an agent can record a performance trace or take heap snapshots to find detached elements. It can collect the evidence from chapters 1, 2 and 6. A person still has to judge it.
+  - **Agents often get browser support wrong.** Chrome's Modern Web Guidance team says coding agents rarely check the project's browser target. They rebuild built-in features in JavaScript, or use new features without a fallback. On Chrome's own tests for features that are not in every core browser, unguided models added a feature check or fallback 43% of the time, and 87% with the guidance. The results come from Google’s tests of its own tool. Write your target in AGENTS.md or CLAUDE.md, and check fallbacks in review.
+  - **Agents can now see the running page.** With Chrome DevTools for agents, an agent can record a performance trace or take heap snapshots to find detached elements. Check its explanation against the task timings or the references keeping a detached element in memory.
   - **Model output is outside data.** JSON Schema is how many AI APIs describe structured output, and Zod 4 can produce it. A response in the right shape can still hold wrong values, so the rule from chapter 7 applies: check it where it enters the app.
   - **AI in the browser is not Baseline yet.** The Translator, Language Detector and Summarizer APIs work only in desktop Chrome 138 and later and in Edge. Treat them like any Limited feature: an extra with a fallback.
-
-  No primary source shows whether AI has changed how often teams use workers or caching, so this guide makes no claim about it.
 
   <p class="rv-sources">Sources, checked 27 November 2026: [Chrome for Developers, Cross-browser by default (2026)](https://developer.chrome.com/blog/cross-browser-by-default), [Modern Web Guidance 1.0 (2026)](https://developer.chrome.com/blog/modern-web-guidance-v1), [Chrome DevTools for agents 1.0 (2026)](https://developer.chrome.com/blog/devtools-for-agents-v1), [Get started with Chrome DevTools for agents](https://developer.chrome.com/docs/devtools/agents/get-started), [Zod, JSON Schema](https://zod.dev/json-schema), [Claude docs, Structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs), [web-features 3.48.0](https://www.npmjs.com/package/web-features), [web.dev, VS Code supports Baseline (2025)](https://web.dev/blog/baseline-vscode), [Web Almanac 2025, PWA](https://almanac.httparchive.org/en/2025/pwa), [browserslist](https://github.com/browserslist/browserslist), [Chrome for Developers, Fix memory problems](https://developer.chrome.com/docs/devtools/memory-problems), [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111), [npm registry](https://registry.npmjs.org/) for versions, [Standard Schema](https://standardschema.dev/schema), [Valibot, Comparison](https://valibot.dev/guides/comparison/), [Zod Mini](https://zod.dev/packages/mini), [npm blog, How npm download counts work (2014)](https://blog.npmjs.org/post/92574016600/numeric-precision-matters-how-npm-download-counts-work.html).</p>
 </Review>
 
 <Quiz id="quiz" storageKey="web-platform-foundations">
-  <Fragment slot="title">Eight questions.</Fragment>
-  <Fragment slot="intro">
-    These are the common interview questions for this topic. Each one starts alone. When you have your answer, check it against the key points. Then a real case tests whether you can use the idea.
-  </Fragment>
-
-  <QuizItem
-    n="1"
-    href="#render-pipeline"
-    question="What does the browser do between receiving HTML and showing pixels on the screen?"
-    scenario="A script changes the width of a box on the page. Which steps must the browser run again before the user sees the new width?"
-    options={[
-      'Only paint. The browser just draws the box again.',
-      'Only style. The width is just a new CSS value.',
-      'Style → Layout → Paint → Composite. The size changed, so positions must be computed again.',
-      'Nothing, if the box has a CSS transition on width.',
-    ]}
-    correct={2}
-    why="The script changes the box’s CSS width, so style runs first. Then layout computes the size and position of every element: a new width can move other elements too. Then paint draws the new pixels, and composite puts the frame on screen. A transition does not help: it runs layout and paint on every frame of the animation."
-    myth="Not every change costs the same. A new colour needs paint but not layout. A new width needs layout and paint. Moving an element with transform can skip both: the compositor moves a layer that is already painted."
-    evidence={{
-      question: 'Which evidence in a performance trace would show that the width change is the expensive part?',
-      answer: 'In the Chrome DevTools Performance panel, the script that sets the width is followed by Layout and Paint events. Check how long they take: being in the trace does not make them expensive. If the script reads a size, such as offsetWidth, right after it writes one, the trace shows a forced layout inside the script.',
-    }}
-    points={[
-      'HTML becomes the DOM. CSS becomes the CSSOM.',
-      'The render tree combines them. It leaves out elements with display: none.',
-      'Layout computes the size and position of each element.',
-      'Paint draws the pixels into layers. Composite puts the layers on screen.',
-      'A change to size, or to position with top or left, runs layout again. transform can skip layout and paint.',
-    ]}
-  >
-    <BugArt slot="art" art="render" />
-
-    The browser reads the HTML and builds the DOM, a tree of all the elements. It reads the CSS and builds the CSSOM, a tree of all the style rules. It combines them into the render tree. The render tree leaves out elements with `display: none`. An element with `visibility: hidden` stays in, because it still takes up space.
-
-    Next comes layout: the browser computes where each element goes and how big it is. Then paint: it draws the pixels into layers. Then composite: it puts the layers together on screen. The first pixels appear only after these steps. When a script changes sizes later, layout and paint run again.
-  </QuizItem>
-
-  <QuizItem
-    n="2"
-    href="#event-loop"
-    question="What is the event loop? Why can a long task make the page feel frozen?"
-    scenario="A click handler sorts a big list for 400 ms. The user taps “Add to cart” 100 ms after the sort starts. When can the button show “Added”?"
-    options={[
-      'After the sort ends. Then the tap handler runs, and the next frame shows the change.',
-      'At once, if the sort is in an async function.',
-      'After 50 ms, when the browser stops the long task to handle input.',
-      'At once. Taps are handled on their own thread.',
-    ]}
-    correct={0}
-    why="The main thread runs one task at a time, to the end. Nothing stops a long task early. The tap waits in a queue for 300 ms until the sort finishes, and the button cannot change in that time."
-    evidence={{
-      question: 'Which evidence in a performance trace would confirm this?',
-      answer: 'A long task on the main thread that starts before the tap and ends just before the tap handler runs. The interaction shows a long input delay, about as long as the rest of that task. The Chrome DevTools Performance panel shows both.',
-    }}
-    myth="An async function does not run in parallel. Its code still runs on the main thread. It only pauses at each await."
-    points={[
-      'The main thread takes one task from a queue and runs it to the end.',
-      'Updates your code makes appear only between tasks. Scrolling can often continue on the compositor thread.',
-      'A long task runs for more than 50 ms.',
-      'Input waits during a long task. INP measures this: 200 ms or less is good.',
-      'Fixes: split the work and yield, or move it to a web worker.',
-    ]}
-  >
-    <BugArt slot="art" art="main" />
-
-    The event loop is how the browser shares one main thread. It takes a task from a queue, for example a click handler, and runs it to the end. Between tasks it can update the screen. Then it takes the next task.
-
-    A long task runs for more than 50 ms. While it runs, clicks and key presses wait, and changes your code makes to the page wait too. The user sees a frozen page, even if scrolling still works, because the browser scrolls on a separate compositor thread. To fix it, split the work into small tasks and give the browser a turn between them. `scheduler.yield()` does this, but not every browser has it yet, so keep a `setTimeout` fallback. Or move heavy work to a web worker.
-  </QuizItem>
-
-  <QuizItem
-    n="3"
-    href="#web-workers"
-    question="When would you move work to a web worker?"
-    scenario="The user drops a 40 MB CSV file onto the page. The page parses it, and typing in the search box lags for 2 seconds. Which change helps most?"
-    options={[
-      'Make the parse function async.',
-      'Parse the file inside requestAnimationFrame.',
-      'Move the parsing and the table that shows the rows into a web worker.',
-      'Parse the file in a web worker and send the result back.',
-    ]}
-    correct={3}
-    why="A worker runs on a background thread. The parsing no longer blocks the main thread, so typing stays smooth. Send the file's bytes as a transferable ArrayBuffer: they move to the worker without a copy. The worker sends the parsed rows back in a message."
-    myth="A worker cannot change the DOM, so the table must stay on the main thread. And a message is not always a copy: a transferred ArrayBuffer moves to the worker, and the page can no longer use it."
-    evidence={{
-      question: 'Which evidence would show that parsing causes the lag?',
-      answer: 'A performance trace with one long task on the main thread that starts when the file is dropped and spends most of its time in the parse function. Key presses during that task show a long input delay.',
-    }}
-    points={[
-      'A worker runs on a background thread, beside the main thread.',
-      'It cannot touch the DOM.',
-      'Messages are copied by default. An ArrayBuffer can be transferred: moved, not copied.',
-      'Good for heavy work like parsing, image processing or search indexes.',
-      'If the work needs the DOM, split it into small tasks instead.',
-    ]}
-  >
-    <BugArt slot="art" art="worker" />
-
-    Use a worker for heavy work that does not need the DOM. Examples: parsing a big file, processing an image, building a search index. The main thread stays free for input and screen updates.
-
-    A worker is not free. It cannot change the page. Data in a message is copied by default, which is called structured cloning. For large binary data, transfer it instead: `postMessage(buffer, [buffer])` moves the `ArrayBuffer` to the worker without a copy, and the page can no longer use it. The parsed rows that come back are copied, which costs time for a big result. For small work, these costs can be larger than the gain. If the work needs the DOM, split it into small tasks on the main thread instead.
-  </QuizItem>
-
-  <QuizItem
-    n="4"
-    href="#out-of-order"
-    question="Two requests finish in the wrong order, and the page shows old data. Why does this happen, and how do you prevent it?"
-    scenario="The user types “ca” at 0 ms, and the page sends a request that takes 900 ms. At 200 ms the user types “cat”, and the page sends a request that takes 300 ms. The code shows each response when it arrives. What does the user see at the end?"
-    options={[
-      'Results for “cat”, because it was sent last.',
-      'Results for “ca”, because its response arrived last.',
-      'Results for “cat”, because the browser delivers fetch() responses in the order they were sent.',
-      'Results for “ca” first, then “cat” when the faster response is shown.',
-    ]}
-    correct={1}
-    evidence={{
-      question: 'Which evidence would confirm this diagnosis?',
-      answer: 'The start and end times of both requests in the DevTools Network panel: the older request ends after the newer one. A log of the query next to each response the page applies shows that “ca” was applied last.',
-    }}
-    why="Each response replaces the list when it arrives. The “cat” response arrives at 500 ms. The “ca” response arrives at 900 ms and replaces it. The box says “cat”, but the list is for “ca”."
-    myth="Nothing makes responses arrive in the order you sent them. Each request takes its own time."
-    points={[
-      'Responses can arrive in any order.',
-      'Use a response only if it belongs to the latest request.',
-      'Or cancel the old request with an AbortController.',
-      'A cancelled fetch() fails with an AbortError. Do not show it as an error.',
-      'Debouncing sends fewer requests, but it does not fix the order.',
-    ]}
-  >
-    <BugArt slot="art" art="order" />
-
-    Each request goes over the network on its own. A slow server, a busy network or a bigger result can make an older request finish later. If the code shows every response when it arrives, the last one to arrive wins, not the last one sent.
-
-    There are two fixes. Ignore old responses: give each request a number and use a response only if its number is the latest. Or cancel old requests: pass an `AbortController` signal to `fetch()` and call `abort()` when a new search starts. With either fix, check that the request is still the latest just before you apply its result. Debouncing, which waits until the user stops typing, sends fewer requests. It does not stop a slow one from arriving last.
-  </QuizItem>
-
-  <QuizItem
-    n="5"
-    href="#http-caching"
-    question="How does HTTP caching work? What do Cache-Control and ETag do?"
-    scenario="app.js is sent with Cache-Control: max-age=3600 and keeps the same file name. A user loaded it 10 minutes ago. You deploy a fix now. The user visits the page again (a normal visit, not a reload). Which app.js runs?"
-    options={[
-      'The old one. The browser does not ask the server at all.',
-      'The new one, because the file on the server changed.',
-      'The new one. The browser sends the ETag and gets a 200.',
-      'The old one, after the server answers 304.',
-    ]}
-    correct={0}
-    evidence={{
-      question: 'Which evidence would confirm this?',
-      answer: 'In the DevTools Network panel, app.js comes from the disk cache or memory cache, and no request reaches the server. Its stored response headers show Cache-Control: max-age=3600.',
-    }}
-    why="The copy is 600 seconds old and stays fresh for 3600 seconds. A fresh copy is used without asking the server. Every normal visit runs the old file until the copy is 3600 seconds old."
-    myth="The ETag does not help here. The browser sends it only when it checks with the server, and a fresh copy never checks."
-    points={[
-      'max-age says how many seconds a copy stays fresh.',
-      'A fresh copy is used without contacting the server.',
-      'A stale copy is checked: the browser sends If-None-Match with the ETag.',
-      '304 means no body, keep the copy. 200 means here is a new file.',
-      'Common policy: hashed file names with a long max-age, and no-cache for HTML.',
-    ]}
-  >
-    <BugArt slot="art" art="cache" />
-
-    `Cache-Control` tells the browser how long a copy stays fresh, for example `max-age=3600` for one hour. While it is fresh, the browser uses it and sends no request. After that, the copy is stale. The browser asks the server whether it changed and sends the `ETag`, a version label for the file, in `If-None-Match`. The server answers `304 Not Modified` with no body, or `200` with the new file.
-
-    A common policy: give static files a new name for each version, such as `app.3f9a.js`, and cache them for a long time. Send HTML with `no-cache`, which means the browser may store it but must check before each use. `no-store` means do not store it at all.
-  </QuizItem>
-
-  <QuizItem
-    n="6"
-    href="#memory-leaks"
-    question="What causes memory leaks in a page that stays open for hours?"
-    scenario="A dashboard stays open all day. Each time the user opens a panel, the code adds a resize listener on window. The listener's function uses the panel, to resize it. Closing the panel removes it from the page, but not the listener. What happens over the day?"
-    options={[
-      'Nothing. The garbage collector frees each panel when it leaves the page.',
-      'The browser removes the listener when the panel leaves the page.',
-      'Memory grows with every open. Each listener’s function still refers to its own panel.',
-      'Memory grows while a panel is open, then drops back when it closes.',
-    ]}
-    correct={2}
-    why="The garbage collector frees only memory that nothing can reach. window lives as long as the page and keeps every listener. Each listener's function still refers to its own panel. So every closed panel stays in memory."
-    evidence={{
-      question: 'Which evidence would confirm the leak?',
-      answer: 'Heap snapshots in the DevTools Memory panel, taken before and after opening and closing the panel several times. The number of detached elements grows with each round, and their retainers lead to the resize listener.',
-    }}
-    myth="Removing an element from the page does not free it. If any code still refers to it, it stays in memory as a detached element."
-    points={[
-      'Garbage collection frees only what nothing can reach.',
-      'Listeners, timers and subscriptions that are never removed.',
-      'Caches and maps that only grow.',
-      'Detached DOM elements still held by code.',
-      'Find them with heap snapshots in the DevTools Memory panel.',
-    ]}
-  >
-    <BugArt slot="art" art="memory" />
-
-    JavaScript frees memory by itself, but only memory that nothing can reach any more. A leak happens when something long-lived keeps a reference to something you no longer need. Common examples: an event listener or timer that is never removed, a subscription that is never closed, a cache that only grows, or a removed element that a variable still holds.
-
-    Each one is small, but the page repeats it for hours. To find them, take heap snapshots in the DevTools Memory panel before and after a repeated action, and compare. Look for detached elements. To fix them, remove listeners, timers and subscriptions when a component closes.
-  </QuizItem>
-
-  <QuizItem
-    n="7"
-    href="#runtime-validation"
-    question="Why can an app with correct TypeScript types still fail on an API response?"
-    scenario="Your type says user.address.city is a string. The API team ships a change, and some users now have no address. TypeScript showed no errors. What happens in the browser?"
-    options={[
-      'TypeScript reports a clear type error while the page runs.',
-      'The browser uses an empty string, because the type says string.',
-      'The next build fails, because the API no longer matches the type.',
-      'A TypeError when the code reads city, such as “Cannot read properties of undefined” in Chrome.',
-    ]}
-    correct={3}
-    evidence={{
-      question: 'Which evidence would confirm the cause?',
-      answer: 'The error’s stack trace points to the line that reads city. In the Network panel, the API response for an affected user has no address field, or address is null.',
-    }}
-    why="Types are removed when TypeScript compiles to JavaScript. When the response arrives, nothing checks it. The code reads address.city, but address is undefined."
-    myth="Writing “as User”, or giving fetch a typed wrapper, does not check the data. It only tells the compiler to trust you."
-    points={[
-      'Types are removed when the code is compiled.',
-      'API data arrives while the page runs, so the types never see it.',
-      '“as” only silences the compiler.',
-      'Validate data where it enters the app, with a schema.',
-      'Decide what the page shows when the data is wrong.',
-    ]}
-  >
-    <BugArt slot="art" art="data" />
-
-    TypeScript checks your code before it runs. The API response arrives later, while the page runs. By then the types are gone: TypeScript removes them when it compiles to JavaScript. So a type is a promise you make, not a check.
-
-    To make it safe, check the data where it enters the app. A schema library such as Zod or Valibot checks the response and gives you typed data, or a clear error. Then decide what the page does with bad data: show a message, use a default, or report it.
-  </QuizItem>
-
-  <QuizItem
-    n="8"
-    href="#browser-support"
-    question="How do you decide which browsers to support, and what happens in older ones?"
-    scenario="You want to use a new CSS feature. Baseline marks it “Newly available”. Some of your users have older phones that no longer get updates. What is the safest plan?"
-    options={[
-      'Use it. Newly available means every user has it.',
-      'Use it as an extra. Make sure the page still works without it.',
-      'Never use features younger than five years.',
-      'Add a polyfill for every CSS feature.',
-    ]}
-    correct={1}
-    evidence={{
-      question: 'Which evidence would you collect before you decide?',
-      answer: 'Your analytics: the share of real users on each browser and version, especially for key tasks such as checkout. Then the first browser versions that support the feature, from its Baseline status or MDN.',
-    }}
-    why="Newly available means it works in the latest version of each core browser. Users on older versions may not have it. With a fallback, they get a simpler page that still works."
-    myth="Supporting a browser does not mean it must look the same everywhere. It means the core tasks work there."
-    points={[
-      'Decide with real data: your analytics, market and customers.',
-      'Baseline: Newly available is in all core browsers. Widely available is 30 months later.',
-      'Write the target in browserslist, so your build tools share it.',
-      'Detect features, for example with @supports in CSS.',
-      'Progressive enhancement: the core works everywhere, extras where possible.',
-    ]}
-  >
-    <BugArt slot="art" art="browsers" />
-
-    Start with your users. Look at your analytics, your markets and your customers' needs, for example a company that must use an older browser. Baseline gives a shared reference. The core browsers are Chrome and Firefox on desktop and Android, Edge on desktop, and Safari on macOS and iOS. "Newly available" means a feature works in the latest version of all of them. "Widely available" means 30 months have passed since then.
-
-    Write your target in a browserslist config, so tools such as Autoprefixer and Babel use the same list. In older browsers, use progressive enhancement: build the core so it works everywhere, and add newer features only where the browser supports them. Check support with `@supports` in CSS or a feature check in JavaScript.
-  </QuizItem>
-
+  <Fragment slot="title">Diagnose the failure</Fragment>
+  <Fragment slot="intro">Predict the trace. Name one observation that would change your diagnosis.</Fragment>
+  {questions.map(({ art, answer, ...question }) => <QuizItem {...question}><BugArt slot="art" art={art} /><p>{answer}</p></QuizItem>)}
   <Fragment slot="sources">
     Sources, checked 23 November 2026, and on 25 November 2026 for transfer, Baseline and TypeScript: [HTML Standard, Transferable objects](https://html.spec.whatwg.org/multipage/structured-data.html#transferable-objects), [MDN, Critical rendering path](https://developer.mozilla.org/en-US/docs/Web/Performance/Guides/Critical_rendering_path), [web.dev, Render-tree construction, layout and paint](https://web.dev/articles/critical-rendering-path/render-tree-construction), [MDN, Using web workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers), [MDN, Memory management](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Memory_management), [Chrome DevTools, Fix memory problems](https://developer.chrome.com/docs/devtools/memory-problems), [TypeScript handbook, Erased types](https://www.typescriptlang.org/docs/handbook/2/basic-types.html#erased-types), [web.dev, Baseline](https://web.dev/baseline), [MDN, Baseline](https://developer.mozilla.org/en-US/docs/Glossary/Baseline/Compatibility), [MDN, Progressive enhancement](https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement), [browserslist](https://github.com/browserslist/browserslist). The event loop, request order and caching answers use the sources in their chapters.
   </Fragment>

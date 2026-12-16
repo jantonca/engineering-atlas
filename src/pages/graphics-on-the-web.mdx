@@ -1,0 +1,87 @@
+---
+layout: ../layouts/Guide.astro
+title: Graphics on the web
+description: Take apart a 3D fossil viewer. Trace the mesh, find a phone’s frame budget and choose a rendering path the device can run.
+lede: A museum’s ammonite looks sharp on a phone. Turn the shell and it stutters. Which detail can you keep, and which work can you cut?
+number: '18'
+cover: { art: fossil, highlight: the web }
+nav:
+  - { id: map, label: Map }
+  - { id: asset, n: '1', label: Asset }
+  - { id: frame, n: '2', label: Frame }
+  - { id: device, n: '3', label: Device }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import Chapter from '../components/Chapter.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import DetailStudy from '../components/graphics/DetailStudy.astro';
+import FrameBudget from '../components/graphics/FrameBudget.astro';
+import DevicePath from '../components/graphics/DevicePath.astro';
+import { Content as Tools } from '../lessons/graphics/tools.md';
+import questions from '../lessons/graphics/quiz.json';
+import '../styles/sim.css';
+import '../lessons/graphics/exhibit.css';
+import SceneIndex from '../components/SceneIndex.astro';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">Inside the fossil viewer</h2>
+  <SceneIndex label="Explore the viewer" stops={[
+    ['asset', 'Unpack the fossil', 'What gives the shell its shape?'],
+    ['frame', 'Catch a late frame', 'Where did the extra time go?'],
+    ['device', 'Choose a render path', 'What can this device draw?'],
+  ]} />
+</section>
+
+<Chapter id="asset" n="1" topic="The asset" question="Where can you remove detail without losing the fossil?" title="Watch the rim of the shell.">
+  <Fragment slot="answer">A mesh joins vertices into triangles. The outer triangles give the shell its outline. Switch meshes and look at the opening in each view.</Fragment>
+  <DetailStudy />
+  <Fragment slot="after">
+    **Level of detail (LOD)** means choosing a mesh for the size it occupies on screen. Use the coarse shell in the gallery. Load the fine one when the visitor opens the exhibit. A normal map can make small grooves catch the light, but the mesh still sets the outline.
+
+    **What if the first turn takes seconds to start?** Time the download, decode and upload separately. A compressed mesh can arrive sooner and still take time to unpack. A small JPEG can expand into a large GPU texture. Measure the first usable frame on the museum phone. [Khronos on mesh and texture delivery](https://www.khronos.org/news/press/khronos-ktx-2-0-textures-enable-compact-visually-rich-gltf-3d-assets)
+
+    **Could AI build the exhibit from a photo?** A model can infer a textured mesh from one image. It has to guess the hidden side. Use it for a layout mock-up. For an exhibit that visitors can inspect, check the ridges and opening against photos from other angles. [Stable Fast 3D](https://github.com/Stability-AI/stable-fast-3d)
+  </Fragment>
+</Chapter>
+
+<Chapter id="frame" n="2" topic="The frame" question="How do you keep the scene smooth on a cheap phone?" title="Change one cost at a time.">
+  <Fragment slot="answer">The CPU prepares the draw calls. The GPU turns triangles into fragments and shades them. Keep the mesh and camera fixed. Lower the render resolution and watch which timing moves.</Fragment>
+  <FrameBudget />
+  <Fragment slot="after">
+    **Why does resolution help here?** A higher render scale adds pixels on both axes. The GPU shades more fragments. Overlapping transparent surfaces can shade the same pixel several times. This is **overdraw**. In this trace the CPU time stays flat.
+
+    **What if GPU time barely changes?** Try a coarser mesh to test vertex cost. If CPU submission dominates, batch objects that share a material or draw repeated meshes as instances. Moving rendering into a worker can free the main thread for input. The GPU still has the same drawing to do. [WebGL performance practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) · [OffscreenCanvas in a worker](https://web.dev/articles/offscreen-canvas)
+
+    CPU and GPU work can overlap across frames. Time each lane separately, then check actual missed frames on a warmed-up phone. Keep labels in HTML so they stay sharp when the scene resolution drops. [Three.js on display size and drawing buffers](https://threejs.org/manual/pages/responsive.html) · [Guide 6 on recording a trace](/web-performance/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="device" n="3" topic="The device" question="What does WebGPU change compared with WebGL 2?" title="Keep the scan on the GPU.">
+  <Fragment slot="answer">The museum also has a dense point scan. A WebGPU compute pass can discard groups outside the camera’s view. A render pass draws what remains. Try the same exhibit on a device with fewer capabilities.</Fragment>
+  <DevicePath />
+  <Fragment slot="after">
+    **What changes for the renderer?** WebGL 2 draws with GLSL vertex and fragment shaders. WebGPU adds compute shaders, storage buffers and explicit pipelines. It records commands before submitting them to a queue. A compute pass can write results for a later draw. That pays off when enough work stays on the GPU to cover setup costs. [Chrome’s WebGL and WebGPU comparison](https://developer.chrome.com/docs/web-platform/webgpu/from-webgl-to-webgpu)
+
+    **Which path can this phone run?** Check for an adapter, then request a device with the features and limits the scene needs. Either step can fail. Handle device loss by releasing resources and trying a fresh device, or return to the mesh or still image. Keep the description, zoom controls and keyboard actions in HTML. [WebGPU device setup](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/data-parallel-computation) · [Guide 8 on accessible controls](/accessibility/)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Three decisions for a graphics review">
+  <ol class="rv-summary">
+    <li>Choose geometry for the closest view the visitor needs. Check the silhouette there.</li>
+    <li>Measure loading and steady motion separately. Change one cost and repeat the same camera move.</li>
+    <li>Choose a path the device can run. Keep the exhibit readable while it loads or recovers.</li>
+  </ol>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="graphics-on-the-web">
+  <Fragment slot="title">Defend the museum viewer</Fragment>
+  <Fragment slot="intro">Answer out loud. Which measurement or device constraint would change your choice?</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 5 December 2026. The shell is a teaching model. Frame times are examples, and the device selector illustrates three rendering paths.</Fragment>
+</Quiz>

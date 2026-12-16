@@ -1,0 +1,102 @@
+---
+const states = {
+  ready: { step:0, title:'Request received', note:'The registrar asks whether M–16 is on display.', next:'Search records' },
+  found: { step:1, title:'Two records found', note:'The server checked access. The catalogue and today’s display log can enter the prompt.', next:'Request a draft' },
+  drafted: { step:2, title:'Draft held for checking', note:'The draft says “off display” and cites the display log. The reader still sees no answer.', next:'Check citation' },
+  verified: { step:3, title:'Answer ready', note:'“M–16 is off display today.” The quoted entry supports the claim. The registrar can open the log.', next:'Start again' },
+  timeout: { step:2, title:'Time limit reached', note:'The model missed the five-second deadline. Offer the registrar the two source records.', next:'Start again' },
+  cancelled: { step:0, title:'Request cancelled', note:'The server signals any active work to stop. A late reply for this request is discarded.', next:'Start again' },
+};
+---
+<request-proof data-state="ready">
+  <div class="machine">
+    <div class="machine-head"><span>Registrar’s desk</span><b>Request M–16</b></div>
+    <ol class="rail" aria-label="Request stages">
+      {['Search','Draft','Verify'].map((label,i)=><li><span class="lamp" aria-hidden="true"><span>{i+1}</span></span><b>{label}</b></li>)}
+    </ol>
+    <div class="receipt" aria-live="polite" aria-atomic="true">
+      {Object.entries(states).map(([key, state])=><div data-slip={key} data-step={state.step} data-next={state.next} hidden={key!=='ready'}>
+        <small>Request status</small><strong>{state.title}</strong><p>{state.note}</p>
+      </div>)}
+    </div>
+  </div>
+  <div class="console" hidden>
+    <fieldset class="sx-ctl">
+      <legend class="sx-label">Model response</legend>
+      <div class="archive-picks">
+        <label><input type="radio" name="museum-model" value="ready" checked/> On time</label>
+        <label><input type="radio" name="museum-model" value="late"/> Late</label>
+      </div>
+    </fieldset>
+    <div class="sx-bar">
+      <button type="button" class="sx-btn" data-advance>{states.ready.next}</button>
+      <button type="button" class="cancel" disabled>Cancel request</button>
+    </div>
+  </div>
+  <noscript><p>The server searches permitted records, requests a draft and checks its citation. If the model times out, the registrar can still read the records.</p></noscript>
+</request-proof>
+<script>
+  class RequestProof extends HTMLElement {
+    connectedCallback() {
+      const advance = this.querySelector<HTMLButtonElement>('[data-advance]')!;
+      const cancel = this.querySelector<HTMLButtonElement>('.cancel')!;
+      const choices = this.querySelector<HTMLFieldSetElement>('fieldset')!;
+      this.querySelector<HTMLElement>('.console')!.hidden = false;
+      const show = (state:string) => {
+        this.dataset.state = state;
+        const current = this.querySelector<HTMLElement>(`[data-slip="${state}"]`)!;
+        const active = state === 'found' || state === 'drafted';
+        for (const slip of this.querySelectorAll<HTMLElement>('[data-slip]')) slip.hidden = slip.dataset.slip !== state;
+        this.querySelectorAll('.rail li').forEach((station,i) => {
+          if (state !== 'cancelled') station.classList.toggle('visited', i < Number(current.dataset.step));
+          station.classList.toggle('failed', state === 'timeout' && i === 1);
+        });
+        advance.textContent = current.dataset.next!;
+        cancel.disabled = !active;
+        choices.disabled = state !== 'ready';
+      };
+      advance.onclick = () => {
+        switch (this.dataset.state) {
+          case 'ready': return show('found');
+          case 'found': return show(this.querySelector('input[value="late"]:checked') ? 'timeout' : 'drafted');
+          case 'drafted': return show('verified');
+          default: return show('ready');
+        }
+      };
+      cancel.onclick = () => { show('cancelled'); advance.focus(); };
+    }
+  }
+  customElements.define('request-proof', RequestProof);
+</script>
+<style>
+  request-proof { display:block; max-width:52rem; margin:auto; }
+  .machine { border:2px solid #303e37; padding:clamp(.9rem,3vw,2rem); border-radius:.7rem .7rem .25rem .25rem; background:#dce4cc; color:#253c36; box-shadow:3px 4px var(--line); }
+  .machine-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; align-items:center; padding-bottom:.8rem; border-bottom:3px double #6c7f69; }
+  .machine-head span { font:700 1.45rem/1.2 var(--marker); }
+  .machine-head b,.receipt small { font:600 .84rem var(--font-code); }
+  .rail { list-style:none; display:grid; grid-template-columns:repeat(3,1fr); margin:1rem 0; padding:0; }
+  .rail li { position:relative; display:grid; justify-items:center; gap:.35rem; font:650 1rem var(--font-code); }
+  .rail li:not(:last-child)::before { position:absolute; content:''; inset:1.1rem -50% auto 50%; border-top:3px double #718773; }
+  .rail li:not(:last-child)::after { content:''; position:absolute; inset:1.08rem -50% auto 50%; height:3px; background:#386e59; transform:scaleX(0); transform-origin:left; }
+  .rail li.visited:has(+ .visited)::after { transform:scaleX(1); }
+  .lamp { z-index:1; display:grid; place-items:center; width:2.35rem; aspect-ratio:1; border:2px solid #566c59; border-radius:100%; color:#435848; background:#dce4cc; }
+  .visited .lamp { color:#ffefc9; background:#234d43; box-shadow:0 0 0 3px #9ab9a3; }
+  .failed .lamp { color:#fff4d9; background:#873f33; box-shadow:0 0 0 3px #d8a088; }
+  .visited .lamp > span { display:none; }
+  .visited .lamp::after { content:'✓'; }
+  .failed .lamp::after { content:'×'; }
+  .receipt { overflow:hidden; position:relative; padding:.95rem clamp(.9rem,3vw,1.7rem) 1.45rem; border-top:5px solid #354c42; background:#fff7e3; clip-path:polygon(0 0,100% 0,100% 100%,0 100%); }
+  .receipt::after { content:''; position:absolute; inset:auto 0 -1px; height:8px; background:linear-gradient(135deg,transparent 50%,#dce4cc 51%) 0 0/12px 12px repeat-x,linear-gradient(225deg,transparent 50%,#dce4cc 51%) 0 0/12px 12px repeat-x; }
+  .receipt strong { display:block; margin:.2rem 0; font:700 clamp(1.5rem,3vw,2.15rem)/1.2 var(--marker); }
+  .receipt p { max-width:58ch; line-height:1.45; }
+  .console:not([hidden]) { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:end; gap:.85rem; margin-top:1rem; }
+  .cancel { background:none; color:var(--ink); border:0; text-decoration:underline; padding:.3rem; min-height:44px; cursor:pointer; }
+  .cancel:disabled { color:var(--ink-3); text-decoration:none; cursor:default; }
+  fieldset:disabled label { cursor:default; }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-slip]:not([hidden]) { animation:feed-paper .42s cubic-bezier(.15,.72,.25,1); }
+    @keyframes feed-paper { from { transform:translateY(-1.15rem); opacity:.1; } }
+    .rail li::after { transition:transform .48s var(--ease-ink); }
+    .lamp { transition:background .3s,box-shadow .35s; }
+  }
+</style>

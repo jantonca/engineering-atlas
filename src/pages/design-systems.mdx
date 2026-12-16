@@ -1,0 +1,126 @@
+---
+layout: ../layouts/Guide.astro
+title: Design systems
+description: Follow a caption switch from design tokens to web and native controls. Test its behaviour and plan a release across 20 teams.
+lede: A viewer turns captions on. After an upgrade, the switch looks the same, but the player forgets the setting. What should a design system keep stable?
+number: '11'
+cover: { art: cutaway }
+nav:
+  - { id: map, label: Map }
+  - { id: tokens, n: '1', label: Tokens }
+  - { id: behaviour, n: '2', label: Behaviour }
+  - { id: release, n: '3', label: Release }
+  - { id: adoption, n: '4', label: Adoption }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import Chapter from '../components/Chapter.astro';
+import '../lessons/design-systems/scenes.css';
+import FocusSwatches from '../components/design-systems/FocusSwatches.astro';
+import CaptionPlayers from '../components/design-systems/CaptionPlayers.astro';
+import CallbackProof from '../components/design-systems/CallbackProof.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import questions from '../lessons/design-systems/quiz.json';
+import { Content as Tools } from '../lessons/design-systems/tools.md';
+import SceneIndex from '../components/SceneIndex.astro';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">From swatch to screen</h2>
+  <SceneIndex label="Design system decisions" stops={[
+    ['tokens', 'Name the role', 'Which colour changes with the theme?'],
+    ['behaviour', 'Share the behaviour', 'What should both players guarantee?'],
+    ['release', 'Change the API', 'Can the old player still save?'],
+    ['adoption', 'Check real use', 'Which screens use the shared control?'],
+  ]} />
+</section>
+
+<Chapter id="tokens" n="1" topic="Design tokens" question="These focus rings match in daylight. Will they still match at night?" title="Follow the name behind the colour.">
+  <Fragment slot="answer">A design token gives a design choice a name. Both switches started with the same purple. Only one reads the theme’s value for keyboard focus.</Fragment>
+  <FocusSwatches />
+  <Fragment slot="after">
+    **A palette token names a value** such as <code>purple.700</code>. **A semantic token names a job** such as <code>focus.ring</code>. The theme maps the job to a palette token. A separate focus role lets you change keyboard focus without recolouring every purple surface.
+
+    The two rings sit entirely on the surrounding surface. A focus cue that relies on this outline needs at least 3∶1 contrast with that surface. Check the actual pairing in each theme. [W3C on non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
+
+    ### Where should the value live?
+
+    Review token changes in one place, then generate the CSS custom property and the native colour resource. Each theme can supply a resolved colour for the same role. Keep the alias in the output if changing a palette value at runtime should also update that role. For a single web theme, a short CSS file may be enough. A token pipeline earns its cost when several outputs must agree. [DTCG exchange format](https://www.designtokens.org/tr/2025.10/format/) · [Style Dictionary formats](https://styledictionary.com/reference/hooks/formats/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="behaviour" n="2" topic="Component behaviour" question="What can a website and a native app share?" title="One setting, two players.">
+  <Fragment slot="answer">Share the name, the on/off value and what the viewer should see after a change. Use each platform’s own control for input, focus and assistive technology.</Fragment>
+  <CaptionPlayers />
+  <Fragment slot="after">
+    **The switch owns the interaction.** Its label stays “Show captions”. On the web, a labelled checkbox with a switch role exposes its checked state and responds to Space. On iOS, a SwiftUI Toggle can bind to the same kind of boolean. Try the native implementation with VoiceOver on a device. The handset above is a layout preview. [WAI switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) · [SwiftUI Toggle](https://developer.apple.com/documentation/swiftui/toggle)
+
+    **The player owns the preference.** Pass the current value into the switch and report each requested change once. The player saves it and supplies the value on the next visit. If saving fails, restore the saved value and tell the viewer. The shared switch needs no account or storage code.
+
+    ### What can AI infer from a design?
+
+    A design file can expose token bindings and map a drawn switch to its library component. Give a coding assistant that mapping and the installed API version. Review the import and binding, then toggle the switch and reopen settings. A screenshot alone cannot tell the assistant how the app saves a preference. [Figma Code Connect](https://developers.figma.com/docs/code-connect/) · [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) · [Guide 08 on accessibility](/accessibility/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="release" n="3" topic="Breaking changes" question="A switch looks identical after an upgrade. Can you ship it to 20 teams?" title="Read what crosses the boundary.">
+  <Fragment slot="answer">Version 1 calls the player with an object containing <code>checked</code>. Version 2 sends a boolean. Try each pairing. The screenshot would be the same before the click.</Fragment>
+  <CallbackProof />
+  <Fragment slot="after">
+    ### How do you release the change?
+
+    Find the callers, including wrappers around the switch. Add a separately named boolean callback while the old one still works. Specify which takes precedence if both are present so one click causes one save. Publish both examples and mark the old callback deprecated.
+
+    Pilot the new callback in a real player. Check a keyboard toggle, one save and the value after reopening. Move the other consumers in batches. Keep the old major available to teams that need more time. Remove the old callback in a major release with a migration note. [Guide 10 on migrations](/technical-leadership-and-strategy/#migration) · [Guide 07 on release checks](/testing-and-quality/)
+
+    Breaking changes can reach styles too. GOV.UK Frontend’s v6 guide lists removed Sass variables and asks teams to check contrast where they use custom colours. A migration note should tell a consumer where to look and what to verify. [GOV.UK Frontend v6 migration](https://frontend.design-system.service.gov.uk/changes-to-govuk-frontend-v6/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="adoption" n="4" topic="Adoption" question="Six screens offer a caption switch. How many use the shared contract?" title="Count the screens a viewer can use.">
+  <Fragment slot="answer">Count screens that offer an independent on/off choice. A player with always-on captions falls outside that group. Trace each eligible screen to its control and check that it saves the viewer’s choice.</Fragment>
+  <figure class="ds-sheet inventory">
+    <figcaption>Caption controls in the pilot</figcaption>
+    <table>
+      <thead><tr><th scope="col">Player</th><th scope="col">Web</th><th scope="col">iOS</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Film</th><td><b>Shared</b></td><td><b>Shared</b></td></tr>
+        <tr><th scope="row">Series</th><td><b>Wrapper</b></td><td>Local copy</td></tr>
+        <tr><th scope="row">Live</th><td>Local copy</td><td>Local copy</td></tr>
+      </tbody>
+    </table>
+    <p><strong>3 of 6</strong> use the supported switch for their platform. The series wrapper forwards the value and change once. Its save check passes.</p>
+  </figure>
+  <Fragment slot="after">
+    ### Why keep a local control?
+
+    Ask a team to show you its hardest screen. Suppose the live player lets viewers choose among several caption tracks. A binary switch cannot choose a language. Keep track selection in the player. Pilot the shared switch for the on/off setting only if the two controls make sense together.
+
+    Pair on one integration. Give the next team a working story, the stable import and a migration example. Track repeat use, open blockers and defects after upgrades alongside coverage. A library can gain imports while teams still spend more time fixing overrides. [Guide 10 on ownership and contributions](/technical-leadership-and-strategy/#ownership)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Four checks for a shared component">
+  <ol class="rv-summary">
+    <li>Change the theme. Does the control still use the right token for its job?</li>
+    <li>Use each platform’s input. Does the same labelled setting report one new value?</li>
+    <li>Run an old consumer against the candidate. Does its saved choice survive reopening?</li>
+    <li>Trace a real screen. Does the team use the supported implementation, and what still costs them time?</li>
+  </ol>
+  <h3>Terms to keep distinct</h3>
+  <div class="rv-terms">
+    <div><dl><dt>Alias</dt><dd>A reference from one token to another. It preserves the relationship when a value changes.</dd></dl></div>
+    <div><dl><dt>Controlled component</dt><dd>The caller supplies its current state. The component reports a requested change.</dd></dl></div>
+    <div><dl><dt>Story</dt><dd>A runnable example of one component state, with a specific set of inputs.</dd></dl></div>
+  </div>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="design-systems">
+  <Fragment slot="title">Review a design system change</Fragment>
+  <Fragment slot="intro">Defend your decision. What evidence would change your answer?</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 3 December 2026. The player APIs and adoption counts are teaching examples.</Fragment>
+</Quiz>

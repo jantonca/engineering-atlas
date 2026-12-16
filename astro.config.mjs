@@ -18,6 +18,15 @@ export default defineConfig({
       options: { experimental: { variableAxis: { wdth: [['62', '125']] } } },
     },
     {
+      // Lesson 01 redesign: a serif voice for spoken answers and accent words.
+      provider: fontProviders.google(),
+      name: 'Instrument Serif',
+      cssVariable: '--font-instrument',
+      weights: ['400'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+    },
+    {
       provider: fontProviders.google(),
       name: 'JetBrains Mono',
       cssVariable: '--font-mono',

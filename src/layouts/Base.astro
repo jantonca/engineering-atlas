@@ -7,14 +7,16 @@ import '../styles/fieldbook-paper.css';
 interface Props {
   title: string;
   description?: string;
+  /** `studio` opts a page into the redesigned look from src/styles/studio.css. */
+  look?: 'studio';
 }
 
-const { title, description } = Astro.props;
+const { title, description, look } = Astro.props;
 const pageTitle = title === 'Engineering Atlas' ? title : `${title} · Engineering Atlas`;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class={look}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,6 +43,7 @@ const pageTitle = title === 'Engineering Atlas' ? title : `${title} · Engineeri
     )}
     <Font cssVariable="--font-archivo" preload />
     <Font cssVariable="--font-mono" />
+    {look === 'studio' && <Font cssVariable="--font-instrument" />}
   </head>
   <body>
     <a href="#content" class="skip-link">Skip to content</a>

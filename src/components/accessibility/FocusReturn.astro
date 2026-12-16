@@ -1,0 +1,68 @@
+---
+const views = ['Assigned issues', 'Open reviews'];
+---
+<figure class="a11y-study" data-focus-return>
+  <h3 tabindex="-1" data-list-title>Saved views</h3>
+  <ul aria-label="Saved views">
+    {views.map(name => <li><span>{name}</span><button hidden type="button" aria-label={`Delete ${name}`} aria-haspopup="dialog" data-name={name}>Delete</button></li>)}
+  </ul>
+  <p role="status"></p>
+  <button type="button" data-reset hidden>Restore sample views</button>
+  <dialog aria-labelledby="delete-view-title">
+    <form method="dialog">
+      <h3 id="delete-view-title">Delete saved view?</h3>
+      <p data-confirm></p>
+      <div class="actions"><button value="cancel" autofocus>Cancel</button><button value="delete">Delete view</button></div>
+    </form>
+  </dialog>
+  <figcaption>Cancel returns to the opener. Confirming deletion moves focus to a remaining action, or to the list heading when the list is empty.</figcaption>
+</figure>
+<script>
+  for (const root of document.querySelectorAll('[data-focus-return]')) {
+    const dialog = root.querySelector('dialog')!;
+    const heading = root.querySelector<HTMLElement>('[data-list-title]')!;
+    const status = root.querySelector<HTMLElement>('[role=status]')!;
+    const reset = root.querySelector<HTMLButtonElement>('[data-reset]')!;
+    const actions = [...root.querySelectorAll<HTMLButtonElement>('li button')];
+    let origin: HTMLButtonElement;
+    for (const action of actions) {
+      action.hidden = false;
+      action.addEventListener('click', () => {
+        origin = action;
+        // Pointer activation in Safari need not focus the opener.
+        origin.focus({ preventScroll: true });
+        dialog.querySelector('[data-confirm]')!.textContent = origin.dataset.name!;
+        dialog.returnValue = '';
+        dialog.showModal();
+      });
+    }
+    dialog.addEventListener('close', () => {
+      if (dialog.returnValue !== 'delete') {
+        origin.focus();
+        return;
+      }
+      origin.closest('li')!.hidden = true;
+      const remaining = actions.filter(action => !action.closest('li')!.hidden);
+      status.textContent = `${origin.dataset.name} deleted. ${remaining.length} saved views remain.`;
+      reset.hidden = false;
+      (remaining[0] ?? heading).focus();
+    });
+    reset.addEventListener('click', () => {
+      for (const action of actions) action.closest('li')!.hidden = false;
+      status.textContent = 'Both sample views restored.';
+      reset.hidden = true;
+      actions[0].focus();
+    });
+  }
+</script>
+<style>
+  ul { list-style: none; padding: 0; margin: .7rem 0; }
+  li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; padding: .45rem 0; border-top: 1px solid var(--line); }
+  [role=status]:not(:empty) { margin: .5rem 0; font-weight: 550; }
+  [tabindex]:focus { outline: 3px solid var(--blue); outline-offset: 2px; }
+  dialog { width: min(22rem,calc(100% - 2rem)); max-height: 85dvh; overflow: auto; padding: 1.25rem; border: 2px solid var(--ink); border-radius: .4rem; background: var(--sheet); color: var(--ink); }
+  dialog::backdrop { background: #121f2dc4; }
+  dialog p { margin-block: .55rem 1rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .55rem; }
+  @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: open-dialog .2s var(--ease-ink); } @keyframes open-dialog { from { opacity: .3; transform: translateY(5px); } } }
+</style>

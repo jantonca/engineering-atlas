@@ -1,0 +1,63 @@
+---
+const actions = [
+  ['none','Leave pilot on','B','New'],
+  ['disable','Disable flag','B','Original'],
+  ['restore','Restore build A','A','Original'],
+];
+---
+<figure class="delivery-sheet desk">
+  <div class="controls">
+    <fieldset class="sx-ctl">
+      <legend>Where is the bug?</legend>
+      <div class="sx-choices">
+        <label class="sx-choice"><input type="radio" name="fault" value="renderer" checked/>New layout</label>
+        <label class="sx-choice"><input type="radio" name="fault" value="parser"/>Shared parser</label>
+      </div>
+    </fieldset>
+    <fieldset class="sx-ctl">
+      <legend>Choose a response</legend>
+      <div class="sx-choices">
+        {actions.map(([value,label]) => <label class="sx-choice"><input type="radio" name="response" value={value} checked={value==='none'}/>{label}</label>)}
+      </div>
+    </fieldset>
+  </div>
+  <div class="signal" aria-live="polite" aria-atomic="true">
+    <div class="instrument">
+      <span>North Pier <b>23:48</b></span>
+      <div class="platform-no"><small>Platform</small><strong class="wrong">4</strong><strong class="right">2</strong></div>
+    </div>
+    <div class="diagnosis">
+      {actions.map(([id,,build,layout]) => <b class={id}>Build {build} · {layout} layout</b>)}
+      <p class="none">The pilot still shows the old platform assignment.</p>
+      <p class="disable layout">The original layout reads the latest assignment. The display recovers with build B still installed.</p>
+      <p class="disable shared">Both layouts use the broken parser. Every station on build B can show the wrong platform, even with the flag off.</p>
+      <p class="restore">The pilot reloads the previous build. Its parser and layout both read the current feed correctly.</p>
+    </div>
+  </div>
+  <figcaption>The dispatcher has confirmed platform 2. This pilot is online, has reloaded its assets and can read the feed with either build.</figcaption>
+</figure>
+<style>
+  .controls { display:grid; grid-template-columns: .8fr 1.2fr; }
+  .controls fieldset + fieldset { border-left:1px dashed var(--line); }
+  .signal { display:grid; grid-template-columns: minmax(12rem,.9fr) 1.1fr; gap:clamp(1rem,2vw,2rem); align-items:center; padding:clamp(1rem,2vw,1.4rem); background:#eee0c3; color:#252e35; }
+  .instrument { border:4px double #758080; background:#202d38; color:#ffdfa7; border-radius:4px; box-shadow:2px 3px #968a71; }
+  .instrument > span { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:.1rem .65rem; border-bottom:1px solid #657570; padding:.6rem .9rem; font:700 1.45rem var(--marker); }
+  .instrument b { font:600 1rem var(--font-code); }
+  .platform-no { display:flex; justify-content:space-between; align-items:center; padding:.65rem .95rem; }
+  .platform-no small { font:600 1.05rem var(--font-code); }
+  .platform-no strong { padding:.05em .29em; background:linear-gradient(#f9c577 49%,#766344 50%,#e7b770 52%); border-radius:3px; color:#222b37; font:750 3.8rem/1.03 var(--font-code); }
+  .diagnosis b { font:700 1.25rem var(--marker); }
+  .diagnosis p { margin-top:.35rem; max-width:40ch; }
+  .diagnosis > *, .right { display:none; }
+  .desk:has([value=none]:checked) .none, .desk:has([value=restore]:checked) .restore,
+  .desk:has([value=disable]:checked) b.disable,
+  .desk:has([value=disable]:checked):has([value=renderer]:checked) .layout,
+  .desk:has([value=disable]:checked):has([value=parser]:checked) .shared { display:block; }
+  .desk:has([value=restore]:checked) .right, .desk:has([value=disable]:checked):has([value=renderer]:checked) .right { display:block; }
+  .desk:has([value=restore]:checked) .wrong, .desk:has([value=disable]:checked):has([value=renderer]:checked) .wrong { display:none; }
+  @media(max-width:42rem) { .controls,.signal { grid-template-columns:1fr; } .controls fieldset + fieldset { border-left:0; padding-top:0; } }
+  @media(prefers-reduced-motion:no-preference) {
+    .platform-no strong { animation: flip .34s cubic-bezier(.21,.82,.28,1) both; }
+    @keyframes flip { from { transform:perspective(180px) rotateX(-82deg); } }
+  }
+</style>

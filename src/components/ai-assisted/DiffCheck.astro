@@ -10,7 +10,7 @@ const CHOICES = [
       { sign: ' ', code: 'export function needsApproval(amount: number) {' },
       { sign: '+', code: '  return amount >= 500;' },
     ],
-    note: 'Yes, this is the bug: >= sends a $500 refund for approval. You find it by reading the line against the requirement. Then look at the test change: it is why the tests still pass.',
+    note: 'The >= comparison sends a $500 refund for approval. The rule allows that refund through. Look at the test to see why it still passes.',
   },
   {
     id: 'test',
@@ -19,7 +19,7 @@ const CHOICES = [
       { sign: '-', code: "test('$500 goes through', () => expect(needsApproval(500)).toBe(false));" },
       { sign: '+', code: "test('$499 goes through', () => expect(needsApproval(499)).toBe(false));" },
     ],
-    note: 'Yes, this is the loudest signal. The same pull request changes the behaviour and the test that described it. The old test said what the requirement says. The agent changed it until it passed.',
+    note: 'The old test checked exactly $500. The new test checks $499, which passes under either version of the rule. It would miss the bug at $500.',
   },
   {
     id: 'kept',
@@ -31,7 +31,7 @@ const CHOICES = [
     id: 'none',
     file: 'Nothing',
     lines: [{ sign: ' ', code: 'All 14 tests pass, and the types are correct.' }],
-    note: 'Both are true, and the feature is still wrong. Passing checks tell you what was checked, not that the requirement holds.',
+    note: 'Both checks pass. Neither one tests what happens at exactly $500 under the new code.',
   },
 ];
 ---
@@ -71,7 +71,7 @@ const CHOICES = [
   </fieldset>
 
   <div class="dc-notes" aria-live="polite">
-    <p class="dc-hint" data-for="unpicked">Pick one to see what a careful reviewer would say.</p>
+    <p class="dc-hint" data-for="unpicked">Choose a change to inspect it.</p>
     {CHOICES.map((c) => <p data-for={c.id} hidden>{c.note}</p>)}
   </div>
 
@@ -81,7 +81,7 @@ const CHOICES = [
       <p><code>needsApproval(500)</code> now returns <code>true</code>. The requirement says a $500 refund goes through.</p>
       <ul class="dc-checks">
         <li><span class="dc-ok" aria-hidden="true">✓</span> <strong>Types pass.</strong> A number goes in and a boolean comes out.</li>
-        <li><span class="dc-ok" aria-hidden="true">✓</span> <strong>Tests pass.</strong> The test that would have failed was changed.</li>
+        <li><span class="dc-ok" aria-hidden="true">✓</span> <strong>Tests pass.</strong> The agent changed the test that would have failed.</li>
         <li><span class="dc-ok" aria-hidden="true">✓</span> <strong>The summary mentions the test edit.</strong> Check whether the requirement actually changed.</li>
         <li><span class="dc-bad" aria-hidden="true">✗</span> <strong>The requirement fails.</strong> Reading the diff against it, or running the $500 case, shows the bug.</li>
       </ul>

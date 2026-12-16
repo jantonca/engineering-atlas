@@ -1,0 +1,23 @@
+<figure class="routes">
+  <figcaption>Two paths through a product page</figcaption>
+  <div class="path"><span>GET</span><div><b>Edge cache</b><small>Public catalog</small></div><i aria-hidden="true">→</i><div><b>Browser</b><small>Last known stock</small></div></div>
+  <div class="path write"><span>POST</span><div><b>Order API</b><small>Attempt ID</small></div><i aria-hidden="true">→</i><div><b>Inventory</b><small>Atomic reservation</small></div></div>
+  <p>Many reads can share a snapshot. Each order requires a decision against current stock.</p>
+</figure>
+<style>
+  .routes { margin: 0; padding: clamp(.85rem,2vw,1.5rem); background: #182c38; color: #eff4ef; border: 1px solid #4c6875; border-radius: .45rem; box-shadow: 3px 4px var(--line); }
+  figcaption { font: 680 clamp(1.05rem,1.8vw,1.4rem)/1.3 var(--font-body); }
+  .path { display: grid; grid-template-columns: 3.2em minmax(0,1fr) 1.2em minmax(0,1fr); align-items: center; gap: .45rem; padding: clamp(.85rem,2vw,1.3rem) 0; border-bottom: 1px solid #526973; }
+  .path span { color: #b3e1df; font: 650 .85rem var(--font-code); }
+  .write span, .write i { color: #ffd09f; }
+  b, small { display: block; }
+  b { font: 650 1rem/1.3 var(--font-body); }
+  small { color: #c6d5da; font: 500 .84rem/1.5 var(--font-code); }
+  i { color: #b3e1df; font: 600 1.3rem var(--font-body); }
+  p { margin: .8rem 0 0; color: #d8e4e7; font-size: .95rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .path i { animation: move .6s ease-out backwards; }
+    .write i { animation-delay: .35s; }
+    @keyframes move { from { opacity: 0; transform: translateX(-.65rem); } }
+  }
+</style>

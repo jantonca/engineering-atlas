@@ -1,0 +1,77 @@
+---
+// A one-tap guess before a scene plays. Committing to an answer first makes
+// the scene a check of your own model, not a show. Radio buttons and CSS only,
+// so it works without JavaScript and with the keyboard.
+import '../../styles/sim.css';
+
+interface Option { label: string; why: string; right?: boolean }
+interface Props { id: string; question: string; options: Option[] }
+const { id, question, options } = Astro.props;
+---
+<fieldset class="predict" data-rise>
+  <legend><span class="eyebrow">Predict first</span><span class="q">{question}</span></legend>
+  <div class="sx-choices">
+    {options.map((o) => (
+      <label class="sx-choice" data-right={o.right ? '' : undefined}>
+        <input type="radio" name={`predict-${id}`} />
+        <span class="sx-choice-main">{o.label}</span>
+        <span class="verdict"><b>{o.right ? 'Right.' : 'Not quite.'}</b> {o.why}</span>
+      </label>
+    ))}
+  </div>
+  <p class="hint">Pick one. The scene below shows why.</p>
+</fieldset>
+
+<style>
+  .predict {
+    width: min(100% - 2 * var(--gutter), 46rem);
+    margin: clamp(2.5rem, 6vh, 4rem) auto 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend { width: 100%; padding: 0; }
+  .q {
+    display: block;
+    margin-top: .6rem;
+    color: var(--ink);
+    font: 650 clamp(1.35rem, 1.2vw + 1rem, 1.9rem)/1.2 var(--font-display);
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+
+  .sx-choices { margin-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; align-items: start; }
+
+  /* Answers are tiles you tap; the result shows as a ring and a glyph. */
+  .sx-choice {
+    gap: .45rem;
+    padding: 1rem 1.15rem 1.1rem;
+    border-radius: 14px;
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--line);
+    color: var(--ink);
+    transition: box-shadow .2s, background-color .2s, translate .2s var(--ease-out);
+  }
+  .sx-choice::after { display: none; }
+  .sx-choice:hover { box-shadow: inset 0 0 0 1px var(--ink-3); translate: 0 -2px; }
+  .sx-choice-main { font-size: 1.125rem; font-weight: 650; font-variation-settings: 'wdth' 100; }
+  .sx-choice-main::before { content: ''; }
+
+  .verdict { display: none; color: var(--ink-2); font-size: .9375rem; line-height: 1.45; }
+  .verdict b { color: var(--ink); }
+  .sx-choice:has(input:checked) .verdict { display: block; }
+
+  /* After any answer, ring the right option, and the chosen one by result.
+     The ✓ and ✕ glyphs carry the meaning without colour. */
+  .predict:has(input:checked) .sx-choice { translate: none; }
+  .predict:has(input:checked) .sx-choice[data-right] { box-shadow: inset 0 0 0 2px var(--good); }
+  .predict:has(input:checked) .sx-choice[data-right] .sx-choice-main::before { content: '✓ '; color: var(--good); }
+  .sx-choice[data-right]:has(input:checked) { background: color-mix(in srgb, var(--good) 10%, var(--sheet)); }
+  .sx-choice:not([data-right]):has(input:checked) { box-shadow: inset 0 0 0 2px var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--sheet)); }
+  .sx-choice:not([data-right]):has(input:checked) .sx-choice-main::before { content: '✕ '; color: var(--bad); }
+
+  @media (prefers-reduced-motion: reduce) { .sx-choice, .sx-choice:hover { transition: none; translate: none; } }
+
+  .hint { margin-top: 1rem; color: var(--ink-3); font-size: .875rem; transition: opacity .3s; }
+  .predict:has(input:checked) .hint { opacity: 0; }
+</style>

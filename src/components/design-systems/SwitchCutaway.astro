@@ -1,0 +1,73 @@
+<figure class="cutaway">
+  <figcaption>Inside a focused switch</figcaption>
+  <svg viewBox="0 -22 400 244" role="img" aria-labelledby="cut-title cut-desc">
+    <title id="cut-title">Layers of a caption switch in its on state</title>
+    <desc id="cut-desc">The thumb sits at the right end of the track. A separate outline shows keyboard focus. Assembling the layers keeps the value on.</desc>
+    <defs>
+      <g id="switch-track"><rect width="175" height="79" rx="39.5"/></g>
+      <pattern id="switch-grain" patternUnits="userSpaceOnUse" width="6" height="6"><path d="m1 0-1 2m6 2L5 6" stroke="#161127" stroke-opacity=".3" stroke-width="1.2"/></pattern>
+    </defs>
+    <g class="assembly">
+      <g transform="matrix(1 -.26 .54 .6 22 169)" stroke="#201829" stroke-width="2.5">
+        <rect x="-12" y="-10" width="199" height="99" rx="48" transform="translate(0 13)" fill="#141122"/>
+        <rect x="-12" y="-10" width="199" height="99" rx="48" fill="#aa96c8"/>
+        <rect x="-12" y="-10" width="199" height="99" rx="48" fill="url(#switch-grain)"/>
+        <use href="#switch-track" fill="#83739d"/>
+      </g>
+      <g class="guides" fill="none" stroke="#bcadc9" stroke-dasharray="3 4">
+        <path d="M49 56v130m151-168v129"/>
+      </g>
+      <g class="part track">
+        <g transform="matrix(1 -.26 .54 .6 22 166)" stroke="#201829" stroke-width="2.5">
+          <use href="#switch-track" transform="translate(0 8)" fill="#6f9352"/>
+          <use href="#switch-track" fill="#c6eb92"/>
+          <path d="m31 40 9 9 19-20" fill="none" stroke="#394b31" stroke-width="5" stroke-linejoin="round"/>
+        </g>
+      </g>
+      <g class="part thumb">
+        <g transform="matrix(1 -.26 .54 .6 22 162)" stroke="#29212b" stroke-width="2.5">
+          <circle cx="136" cy="39.5" r="32" fill="#d09276"/>
+          <circle cx="136" cy="30" r="32" fill="#ffdfb3"/>
+          <path d="M113 28q2-17 21-20" fill="none" stroke="#fff8e8" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </g>
+      <g class="part ring">
+        <g transform="matrix(1 -.26 .54 .6 22 166)" fill="none">
+          <rect x="-10" y="-10" width="195" height="99" rx="49" stroke="#272038" stroke-width="8"/>
+          <rect x="-10" y="-10" width="195" height="99" rx="49" stroke="#ddbdff" stroke-width="5"/>
+        </g>
+      </g>
+      <g class="labels">
+        <g fill="none" stroke="#e6d6ee" stroke-width="1.4"><path d="M212 5l17-10h27M196 91l35-17h25M217 128l16-11h23"/></g>
+        <text x="264" y="1">Focus ring</text><text x="264" y="80">Thumb</text><text x="264" y="123">Track</text>
+      </g>
+      <g class="assembled"><path d="m218 153 20-14h16" fill="none" stroke="#e6d6ee"/><text x="262" y="146">On</text></g>
+    </g>
+  </svg>
+  <div class="base"><label><input type="checkbox" checked /> Show layers</label><p>The thumb shows the value. The ring shows focus.</p></div>
+</figure>
+<style>
+  .cutaway { color: #f8eefb; background: radial-gradient(#6e5c7d 0.7px,transparent .85px) 0 0 / 9px 9px, #322a45; border: 2px solid #282335; border-radius: 6px 9px 5px 4px; box-shadow: 3px 4px var(--line); padding: clamp(.85rem,2.5vw,1.6rem); }
+  figcaption { font: 700 clamp(1.3rem,2.4vw,1.85rem)/1.2 var(--marker); }
+  svg { display: block; width: 100%; height: auto; }
+  text { fill: #fff2df; font: 700 18px var(--font-code); }
+  .assembly { transform: translateY(-62px); }
+  .cutaway:has(:checked) .assembly { transform: translateY(0); }
+  .guides,.labels { opacity: 0; }
+  .cutaway:has(:checked) :is(.guides,.labels) { opacity: 1; }
+  .cutaway:has(:checked) .assembled { opacity: 0; }
+  .cutaway:has(:checked) .track { transform: translateY(-20px); }
+  .cutaway:has(:checked) .thumb { transform: translateY(-58px); }
+  .cutaway:has(:checked) .ring { transform: translateY(-142px); }
+  .base { border-top: 1px dashed #b19fb7; padding-top: .55rem; display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.2rem; }
+  label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; cursor: pointer; font-weight: 700; }
+  input { accent-color: #d8b4fa; width: 1.1rem; height: 1.1rem; }
+  input:focus-visible { outline-color: #f9e0a4; }
+  p { flex: 1 1 16ch; font-size: .95rem; line-height: 1.4; }
+  @media(max-width: 32rem) { text { font-size: 21px; } }
+  @media(prefers-reduced-motion: no-preference) {
+    .part,.assembly { transition: transform .72s cubic-bezier(.2,.85,.24,1.04); }
+    .labels,.guides,.assembled { transition: opacity .32s ease; }
+    @starting-style { .cutaway:has(:checked) .part { transform: translateY(0); } }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+const states = [
+  ['Open', 'Combobox', 'English', 'English'],
+  ['Arrow down', 'Combobox', 'Spanish', 'English'],
+  ['Escape', 'Combobox', 'Closed', 'English'],
+  ['Open, ↓, Enter', 'Combobox', 'Closed', 'Spanish'],
+];
+---
+<figure class="a11y-study">
+  <h3>Select-only combobox · explicit commit</h3>
+  <div class="table" tabindex="0" role="region" aria-label="Combobox keyboard trace">
+    <table><thead><tr>{['Input event','DOM focus','Active option','Saved value'].map(label => <th scope="col">{label}</th>)}</tr></thead>
+      <tbody>{states.map(([event,focus,active,value]) => <tr><th scope="row">{event}</th><td>{focus}</td><td>{active}</td><td>{value}</td></tr>)}</tbody>
+    </table>
+  </div>
+  <figcaption>Focus stays on the combobox. While the list is open, <code>aria-activedescendant</code> points to the active option. Enter commits the value. Escape discards the pending choice.</figcaption>
+</figure>
+<style>
+  .table { margin-top: .7rem; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: .48rem .5rem; text-align: start; border-bottom: 1px solid var(--line); }
+  thead th { background: var(--faint); }
+  td { font: .96rem var(--font-code); }
+  @media (max-width: 40rem) { th,td { padding: .3rem .22rem; font-size: .89rem; } }
+</style>

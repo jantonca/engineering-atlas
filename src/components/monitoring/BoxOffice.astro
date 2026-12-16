@@ -1,0 +1,63 @@
+---
+const lamps = Array.from({length: 17}, (_, i) => 28 + i * 23);
+---
+<figure class="office">
+  <svg viewBox="0 0 424 290" role="img" aria-labelledby="marquee-title marquee-desc">
+    <title id="marquee-title">Two records of one theatre booking</title>
+    <desc id="marquee-desc">The box office has a stamped order. The space for the buyer’s ticket is empty.</desc>
+    <defs>
+      <pattern id="bo-ribs" width="18" height="12" patternUnits="userSpaceOnUse">
+        <path d="M1 0v12m3-12v12" stroke="#35534e" stroke-width="1.5"/>
+      </pattern>
+      <pattern id="bo-stock" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+        <path d="M0 0v9" stroke="#b67364" stroke-width="2" opacity=".25"/>
+      </pattern>
+    </defs>
+    <rect width="424" height="290" fill="#18342f"/>
+    <rect width="424" height="290" fill="url(#bo-ribs)"/>
+    <g fill="none" stroke="#be995e" stroke-width="2">
+      <path d="m-16 40 67 32h322l67-32M-8 52l55 28h330l55-28M-8 62l51 26h338l51-26"/>
+      <path d="M10 0v266l11 12h382l11-12V0" />
+    </g>
+    <path d="M23 15h378v36l-28 18H51L23 51z" fill="#e7d5aa" stroke="#0e211e" stroke-width="4"/>
+    <path d="M35 22h354v24l-22 14H57L35 46z" fill="#293e36" stroke="#85734d" stroke-width="2"/>
+    <text x="212" y="49" text-anchor="middle" class="sign">BOX OFFICE</text>
+    {lamps.map((x,i) => <circle class="lamp" style={`--lag:${i*28}ms`} cx={x} cy={i===0||i===16?54:66} r="2.4" fill="#ffde90"/>)}
+    <path d="M41 114h149v13H41z" fill="#071e19" stroke="#6e9080" stroke-width="2"/>
+    <g transform="rotate(-5 124 189)">
+      <g class="receipt">
+        <path d="M53 119h133v129l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-9-5-12 5z" fill="#edd9af" stroke="#142d26" stroke-width="2"/>
+        <text x="68" y="150" class="record">Order 041</text>
+        <path d="M68 162h100m-100 8h66m-66 52h99" stroke="#8f795b" stroke-width="2"/>
+        <g class="stamp" fill="none" stroke="#395c48" stroke-width="2.8">
+          <rect x="65" y="180" width="109" height="31" rx="2"/>
+          <text x="120" y="202" class="paid" text-anchor="middle" stroke="none">SAVED ✓</text>
+        </g>
+      </g>
+    </g>
+    <g transform="rotate(5 292 180)">
+      <path d="M225 129h143v30q-15 3 0 15v51H225v-51q15-7 0-15z" fill="#243d36" stroke="#d9bca0" stroke-width="2.5" stroke-dasharray="6 5"/>
+      <text x="296" y="166" class="missing" text-anchor="middle">Buyer’s ticket</text>
+      <path d="M282 186h29" stroke="#edba99" stroke-width="3"/>
+      <path d="M235 201h124v14H235z" fill="url(#bo-stock)"/>
+    </g>
+  </svg>
+  <figcaption>One order saved. <b>No ticket on screen.</b></figcaption>
+</figure>
+<style>
+  .office { margin:0; overflow:hidden; border:2px solid #1e352d; border-radius:12px 12px 4px 4px; background:#18342f; box-shadow:4px 5px var(--line); }
+  svg { display:block; width:100%; height:auto; }
+  .sign { font:700 30px Georgia,serif; letter-spacing:.15em; fill:#f9df9f; }
+  .record { font:700 19px var(--font-code); fill:#35372b; }
+  .paid { font:750 21px var(--font-code); fill:#395c48; }
+  .missing { font:600 19px var(--font-body); fill:#f7e8ce; }
+  figcaption { padding:.65rem 1rem; background:#f2dfb9; color:#29362c; text-align:center; font:500 clamp(1.1rem,2vw,1.45rem)/1.3 var(--hand); border-top:3px double #89784e; }
+  @media(prefers-reduced-motion:no-preference) {
+    .lamp { animation: light .38s var(--lag) both; }
+    .receipt { animation: print .85s cubic-bezier(.2,.85,.25,1) both; }
+    .stamp { transform-origin:120px 194px; animation: stamp .32s .72s both; }
+    @keyframes light { from { opacity:.2; } }
+    @keyframes print { from { clip-path:inset(0 0 100% 0); transform:translateY(-6px); } to { clip-path:inset(0); } }
+    @keyframes stamp { from { opacity:0; transform:scale(1.3) rotate(6deg); } }
+  }
+</style>

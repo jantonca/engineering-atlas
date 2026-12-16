@@ -106,7 +106,7 @@ export const stepsFor = (s: Sim) => {
     ev.push({ t: DROP, text: `You drop orders.csv at ${ms(DROP)}. The page sends the file’s bytes to the worker. It transfers them, so nothing is copied.` });
     ev.push({ t: s.worker!.start, text: `The worker parses the file on its own thread, for ${ms(PARSE)}. The main thread stays free.` });
     ev.push({ t: k0.at, text: `You type ${letter(0)} at ${ms(k0.at)}. The main thread is free, so the key handler starts at once.` });
-    if (k1) ev.push({ t: k1.at, text: 'Every key handler during the parse starts at once.' });
+    if (k1) ev.push({ t: k1.at, text: 'Each key press can run its handler as soon as it arrives during parsing.' });
     ev.push({ t: s.worker!.end, text: s.back === 'all'
       ? `At ${ms(s.worker!.end)} the worker sends back all 500,000 rows. Row objects are copied by default: the worker writes them into the message, and the main thread builds them again. Reading them is one long task on the main thread: ${ms(COPY.all)} here.`
       : `At ${ms(s.worker!.end)} the worker sends back only the 50 rows the table shows. It keeps the rest. Reading 50 rows on the main thread takes ${ms(COPY.screen)}.` });
@@ -127,13 +127,13 @@ export const verdictFor = (s: Sim): [string, string, string, Tone] => {
   const tone: Tone = w <= 50 ? 'good' : w <= 500 ? 'warn' : 'bad';
   const unit = 'the longest wait before a key handler started';
   if (s.mode === 'block') {
-    return [ms(w), unit, `The parse ran as one long task. Every key handler during it waited until it ended, and the search box could not change. The table showed at ${ms(s.table)}.`, tone];
+    return [ms(w), unit, `The parse ran as one long task. Every key handler during it waited until it ended, and the search box could not change. The table appeared at ${ms(s.table)}.`, tone];
   }
   if (s.mode === 'pieces') {
-    return [ms(w), unit, `Each key handler waited at most for one ${ms(PIECE)} piece. The cost: you must split the parser into pieces yourself, and the main thread is still busy the whole time. The table showed at ${ms(s.table)}.`, tone];
+    return [ms(w), unit, `Each key press waited at most ${ms(PIECE)}. The parser still uses the main thread, but it yields after each piece so a waiting handler can run. The table appeared at ${ms(s.table)}.`, tone];
   }
   if (s.back === 'all') {
-    return [ms(w), unit, `Typing stayed fast while the worker parsed. But the 500,000 rows came back as a copy, and reading them was a long task on the main thread. A key handler during it had to wait. The table showed at ${ms(s.table)}.`, tone];
+    return [ms(w), unit, `Typing stayed fast while the worker parsed. But the 500,000 rows came back as a copy, and reading them was a long task on the main thread. A key handler during it had to wait. The table appeared at ${ms(s.table)}.`, tone];
   }
-  return [ms(w), unit, `The main thread stayed free, so every key handler started at once. The worker sent back only what the screen needs. The table showed at ${ms(s.table)}.`, tone];
+  return [ms(w), unit, `The main thread stayed free, so each key handler started as soon as the key was pressed. The worker sent back only what the screen needs. The table appeared at ${ms(s.table)}.`, tone];
 };

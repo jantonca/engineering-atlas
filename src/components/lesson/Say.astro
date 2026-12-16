@@ -1,0 +1,26 @@
+---
+// What a strong candidate would say out loud. The serif is the spoken voice.
+---
+<aside class="say" data-rise>
+  <p class="eyebrow">Say it in an interview</p>
+  <blockquote><slot /></blockquote>
+</aside>
+
+<style>
+  .say {
+    width: min(100% - 2 * var(--gutter), 46rem);
+    margin: clamp(3rem, 8vh, 5rem) auto 0;
+    padding: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  blockquote {
+    margin: 1rem 0 0;
+    color: var(--ink);
+    font: italic 400 clamp(1.5rem, 1.6vw + 1rem, 2.25rem)/1.25 var(--font-serif);
+    letter-spacing: -.01em;
+    text-wrap: pretty;
+  }
+
+  blockquote :global(p) { margin: 0; }
+</style>

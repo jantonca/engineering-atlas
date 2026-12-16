@@ -1,0 +1,41 @@
+---
+const views = [
+  {id:'buyer', name:'Customer receipt', endpoint:'/orders/28/receipt', fields:'total currency', rows:[['Total','12.00'],['Currency','USD']]},
+  {id:'bench', name:'Lab bench', endpoint:'/orders/28/print-spec', fields:'size finish', rows:[['Size','8 × 10 in'],['Finish','Matte']]},
+];
+---
+<figure class="lab-scene order-views">
+  <fieldset class="sx-ctl"><legend>Choose a screen</legend><div class="sx-choices">
+    {views.map(({id,name},i) => <label class="sx-choice"><input type="radio" name="order-view" value={id} checked={i===0}/>{name}</label>)}
+  </div></fieldset>
+  <div class="lab-stage proofs" aria-live="polite" aria-atomic="true">
+    {views.map(view => <div class:list={['lab-result',view.id]}>
+      <div class="requests">
+        <div><b>REST</b><code>GET {view.endpoint}</code></div>
+        <div><b>GraphQL</b><code>{'{ order(id: "28") { '+view.fields+' } }'}</code></div>
+      </div>
+      <div class="order-card">
+        <header>Order 028</header><h3>{view.name}</h3>
+        <dl>{view.rows.map(([label,value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      </div>
+    </div>)}
+  </div>
+  <figcaption>Two ways to fetch the same screen. Here REST offers a fixed view. The GraphQL client names the fields it needs.</figcaption>
+</figure>
+<style>
+  .proofs { background:var(--lab-plum); color:var(--lab-cream); }
+  .proofs .lab-result { grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); align-items:center; gap:clamp(1.2rem,4vw,4rem); }
+  .order-views:has([value=buyer]:checked) .buyer,.order-views:has([value=bench]:checked) .bench { display:grid; }
+  .requests { display:grid; gap:1rem; }
+  .requests div { padding:.2rem 0 .2rem .85rem; border-left:3px solid #e9ac93; }
+  .requests b { color:#ffd0ad; font:700 1.15rem var(--marker); }
+  code { display:block; margin-top:.3rem; font:500 clamp(.92rem,1.55vw,1.12rem)/1.5 var(--font-code); overflow-wrap:anywhere; }
+  .order-card { padding:1rem 1.2rem; background:#ffedcc; color:#452e39; box-shadow:4px 5px #241d24; transform:rotate(1deg); }
+  .bench .order-card { background:#b9ded5; transform:rotate(-1deg); }
+  .order-card header { font:650 .95rem var(--font-code); }
+  h3 { margin:.45rem 0 .6rem; font:700 clamp(1.4rem,2.5vw,2rem)/1.1 var(--marker); }
+  dl { margin:0; }
+  dl div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.3rem .8rem; padding:.4rem 0; border-top:1px dashed #81685d; }
+  dd { font-weight:750; margin:0; }
+  @media(max-width:41rem) { .proofs .lab-result { grid-template-columns:1fr; } }
+</style>

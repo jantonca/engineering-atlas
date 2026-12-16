@@ -1,0 +1,46 @@
+[
+  {
+    "n": "1", "href": "#investment",
+    "question": "Would you fund the shared rule if you expect four policy changes this year?",
+    "points": ["Compare total engineering days over the same period.", "Include the cost of wrong receipts and the feature you would delay."],
+    "scenario": "Local copies cost 12 days this year. A shared rule costs 16. Stores report frequent disputes about deadlines. What would you do before allocating the extra four days?",
+    "options": ["Fund the feed because disputes prove the local copies caused the problem.", "Keep local copies because they cost fewer engineering days.", "Check disputed receipts against the policy in force at purchase and estimate the avoidable harm."],
+    "correct": 2,
+    "why": "The labour estimate favours local copies. Disputes could change the decision if inconsistent rules caused them.",
+    "myth": "A support ticket about a deadline can also come from unclear wording or an old receipt.",
+    "answer": "Fix confirmed errors now. Sample disputed sales and estimate the support time and customer impact a shared rule could prevent. Compare that benefit with building and supporting the feed."
+  },
+  {
+    "n": "2", "href": "#decision",
+    "question": "What would change your build-or-buy recommendation?",
+    "points": ["Test an essential customer journey under a real constraint.", "Compare the full cost and the ability to leave the vendor."],
+    "scenario": "A vendor is cheaper than building. Its demo calculates today’s deadline correctly. Your stores honour the date promised at purchase. Which trial matters most?",
+    "options": ["Sell offline, change the policy, then recover the deadline promised on the original receipt.", "Fetch the latest policy from three devices at the same time.", "Ask the vendor to estimate the cost of the second year."],
+    "correct": 0,
+    "why": "This trial checks whether the product can honour an existing promise across an outage and a policy change.",
+    "myth": "An accurate current answer says little about a historical sale.",
+    "answer": "Include a store operator in the trial. If the product preserves the original promise, compare support, integration and exit costs. If it fails, price the missing capability before deciding."
+  },
+  {
+    "n": "3", "href": "#migration",
+    "question": "What evidence lets you move the app after a successful web pilot?",
+    "points": ["Compare results on sales and versions that represent the app.", "Keep a current fallback and name the owner who can switch back."],
+    "scenario": "An agent updates every app call. Tests pass. A shadow read differs on sales made just before midnight. Do you switch?",
+    "options": ["Switch after the web owner confirms web has no mismatches.", "Hold the app. Replay those sales using the agreed market time zone and effective date.", "Let the agent regenerate the expected dates from the new output."],
+    "correct": 1,
+    "why": "The mismatch is an unresolved customer promise. Replaying the boundary cases establishes which result follows the policy.",
+    "myth": "A passing web pilot cannot establish how the app interprets a sale timestamp.",
+    "answer": "Keep app receipts on the corrected local path. Ask the policy owner to confirm the effective time. Expand only after the mismatch is explained and the independent receipt checks pass."
+  },
+  {
+    "n": "4", "href": "#ownership",
+    "question": "What would let the kiosk team close its platform exception?",
+    "points": ["Give the team a measurable exit condition.", "Name who maintains the local path and who reviews the result."],
+    "scenario": "A kiosk engineer has built offline support. A connected test prints 14 days. What should the returns lead ask for at the review?",
+    "options": ["A commitment to enable the feed at the next release.", "A new exception with no end date until all stores have reliable networks.", "An offline sale using the saved feed with manual rules disabled, plus a check of the deadline on a prior sale."],
+    "correct": 2,
+    "why": "The offline requirement justified the exception. Its exit test must exercise that constraint.",
+    "myth": "A successful connected demo leaves the reason for the exception untested.",
+    "answer": "Let the kiosk engineer lead the trial. Test both sides of the rule change. Let the saved policy expire and check the agreed supervisor fallback. Close the exception when both paths keep the promise. Otherwise keep a named owner, the failing example and a new review date."
+  }
+]

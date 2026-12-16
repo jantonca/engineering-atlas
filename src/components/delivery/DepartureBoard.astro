@@ -1,0 +1,66 @@
+---
+const windows = Array.from({length: 13}, (_, i) => 23 + 32 * i);
+---
+<figure class="platform">
+  <svg viewBox="0 0 500 265" role="img" aria-labelledby="station-title station-desc">
+    <title id="station-title">The North Pier departure board</title>
+    <desc id="station-desc">The new board shows platform 4 for the 23:48 train. The dispatcher assigned platform 2.</desc>
+    <defs>
+      <pattern id="station-grain" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="2" r=".8" fill="#dad0b6" opacity=".25"/></pattern>
+      <pattern id="platform-edge" width="14" height="8" patternUnits="userSpaceOnUse"><path d="m-4 8 8-8m5 8 8-8" stroke="#d3ae6d" stroke-width="4"/></pattern>
+    </defs>
+    <rect width="500" height="265" fill="#303951"/>
+    <rect width="500" height="265" fill="url(#station-grain)"/>
+    <circle cx="443" cy="82" r="32" fill="#f0cd9b"/>
+    <path d="M0 140h44v-21h27v18h24v-32h33v20h32v24h45v-19h35v-19h30v27h53v-23h25v18h60v-29h30v22h18v-17h40v53H0z" fill="#232d42"/>
+    <g class="train">
+      <path d="M-35 176q4-16 30-17h421q30 4 63 34l18 13q4 7-6 8H-35z" fill="#b8cfcb" stroke="#1d2637" stroke-width="3"/>
+      <path d="M-35 192h508l22 14H-35z" fill="#d77655"/>
+      {windows.map(x => <rect x={x} y="168" width="23" height="16" rx="3" fill="#334957"/>)}
+      <path d="m430 168 13 3 22 16-28-4z" fill="#fcdfa9"/>
+    </g>
+    <path d="M0 217h500v48H0z" fill="#222b37"/>
+    <path d="M0 221h500" stroke="url(#platform-edge)" stroke-width="7"/>
+    <path d="m0 262 195-31m-52 34 133-34m100 34 18-34" stroke="#748084" stroke-width="2"/>
+    <path d="M0 0h500L0 42z" fill="#151d2c"/>
+    <path d="m0 49 500-47" stroke="#98aaa8" stroke-width="4"/>
+    <path d="M59 38v29m270-54v54" stroke="#161d2d" stroke-width="8"/>
+    <g transform="rotate(-2 218 101)">
+      <rect x="20" y="58" width="359" height="95" rx="5" fill="#17212b" stroke="#b9ab8c" stroke-width="3"/>
+      <text x="38" y="84" class="label">DEPARTURE</text><text x="258" y="84" class="label">PLATFORM</text>
+      <text x="37" y="111" class="destination">North Pier</text><text x="38" y="136" class="time">23:48</text>
+      <rect x="268" y="91" width="75" height="52" rx="3" fill="#f9c577"/>
+      <g class="flap"><text x="305" y="134" class="number">4</text></g>
+      <path d="M268 116h75" stroke="#514841" stroke-width="1.4"/>
+      <circle cx="28" cy="66" r="2" fill="#d9c6a3"/><circle cx="371" cy="145" r="2" fill="#d9c6a3"/>
+    </g>
+  </svg>
+  <figcaption>
+    <span>Dispatcher’s copy</span>
+    <strong>North Pier <b>→</b> Platform 2</strong>
+  </figcaption>
+</figure>
+<style>
+  .platform { margin: 0; border: 2px solid #222936; border-radius: 6px 4px 8px 4px; box-shadow: 4px 5px 0 var(--line); overflow: hidden; background: #222b37; }
+  svg { width: 100%; height: auto; display: block; }
+  .label { font: 650 17px var(--font-code); fill: #b9cdc6; letter-spacing: .02em; }
+  .destination { font: 750 27px var(--font-body); fill: #ffe7b2; }
+  .time { font: 650 21px var(--font-code); fill: #f9c577; }
+  .number { font: 800 49px var(--font-code); fill: #222b37; text-anchor: middle; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .8rem; padding: .75rem 1rem; background: #f4e4bf; color: #332e32; border-top: 2px dashed #756956; }
+  figcaption span { font: 500 1.03rem var(--hand); }
+  strong { font: 700 clamp(1.15rem,2vw,1.6rem)/1.25 var(--marker); }
+  b { color: #945127; }
+  @media(max-width:32rem) {
+    svg { width:125%; }
+    .label { font-size:19px; }
+    .destination { font-size:30px; }
+    .time { font-size:23px; }
+  }
+  @media(prefers-reduced-motion: no-preference) {
+    .train { animation: arrive 1.55s cubic-bezier(.16,.75,.22,1) both; }
+    .flap { transform-origin: 305px 117px; animation: settle .5s .45s both; }
+    @keyframes arrive { from { transform: translateX(-90%); } }
+    @keyframes settle { from { transform: scaleY(.08); opacity: .3; } 75% { transform: scaleY(1.08); } }
+  }
+</style>

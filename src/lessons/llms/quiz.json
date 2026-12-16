@@ -1,0 +1,23 @@
+[
+  {
+    "n":"1","href":"#predict","question":"Does the same answer five times make Pier A more credible?",
+    "points":["Explain what the next-token probability measures.","Name an independent source for the pier."],
+    "scenario":"At low temperature the model names Pier A on five runs. No run included a notice. What should the passenger see?",
+    "options":["Pier A, confirmed by five runs.","The pier is unconfirmed while we check the current notice.","Pier B, because the model keeps choosing A."],
+    "correct":1,"why":"The five answers share the same missing fact.","myth":"Repeatable output can still contain the same error.","answer":"Look up the sailing in the ferry office’s current record. A matching record for Pier A would justify showing it."
+  },
+  {
+    "n":"2","href":"#ground","question":"Would you retrieve notices or train on last month’s departures?",
+    "points":["Separate the changing fact from the response format.","Say how you would handle a missing record."],
+    "scenario":"Piers change daily. The crew uploads a signed notice each morning. Most notices use different wording for the same service. What should supply today’s pier?",
+    "options":["Examples of the most common pier from last month.","A higher reasoning budget.","The current notice for this service, date and time."],
+    "correct":2,"why":"Today’s assigned pier is an operational fact. Yesterday’s assignments cannot establish it.","myth":"Even a relevant-looking search result can name the wrong sailing.","answer":"Retrieve the matching notice and check the cited line. If it is missing, leave the pier unconfirmed. If the crew publishes a structured timetable, query the sailing directly."
+  },
+  {
+    "n":"3","href":"#cost","question":"Why is the longer reply still expensive on a cache hit?",
+    "points":["Identify which tokens qualify for the hit.","Check generated tokens and their rate."],
+    "scenario":"The shared prefix hits the cache. Replies grow from 250 to 1,000 tokens with the same input. At $8 per million output tokens, what changes across 1,000 replies?",
+    "options":["Output costs $6 more.","The cache covers the longer reply.","The context window grows automatically."],
+    "correct":0,"why":"750 extra tokens × 1,000 replies is 750,000 output tokens. Those cost $6.","myth":"A prompt-cache hit reuses input processing. It does not pay for output.","answer":"Check the provider’s usage breakdown. If those tokens help passengers resolve complex transfers, the extra cost may be justified. For a pier lookup, test a shorter answer."
+  }
+]

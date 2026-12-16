@@ -14,22 +14,22 @@ const LINES: { text: string; home: Home; why: string }[] = [
   {
     text: 'This is an Astro site. Components are in src/components.',
     home: 'delete',
-    why: 'The agent finds this by listing the files. A 2026 study found that overviews like this did not help agents, and every line costs on every task.',
+    why: 'The agent can list the files itself. In the 2026 study, repository overviews added to the cost without helping agents finish their tasks.',
   },
   {
     text: 'Use pnpm. Never run npm install.',
     home: 'keep',
-    why: 'A non-standard rule the agent would get wrong. It would guess npm and create a second lockfile.',
+    why: 'Using npm here could create a second lockfile. The instruction tells the agent which tool the project uses.',
   },
   {
     text: 'Run pnpm check and pnpm build before you say the work is done.',
     home: 'keep',
-    why: 'It tells the agent how to check itself. The commands are short and needed on almost every task.',
+    why: 'These two commands check the change. Almost every task needs them.',
   },
   {
     text: 'Never read or print the .env file.',
     home: 'enforce',
-    why: 'A sentence is a request. A deny rule blocks the file tools and commands such as cat. A script can still open the file, so keep real secrets out of the folder the agent works in.',
+    why: 'A sentence is a request. Keep credentials outside the worker. A tool-specific deny rule covers only the operations that pass through it.',
   },
   {
     text: 'To release: bump the version, update the changelog, tag, push the tag, then check the deploy.',
@@ -39,7 +39,7 @@ const LINES: { text: string; home: Home; why: string }[] = [
   {
     text: 'Write clean, readable code.',
     home: 'delete',
-    why: 'The agent already tries to. The line gives it nothing it could act on or check.',
+    why: 'This gives the agent no specific change to make or check.',
   },
   {
     text: 'API dates are UTC strings. Do not convert them on the server.',

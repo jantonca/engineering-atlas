@@ -1,0 +1,81 @@
+---
+const cases = [
+  { label:'Find a specimen', current:[1,1,0], candidate:[1,1,1] },
+  { label:'Explain a label', current:[1,0,0], candidate:[1,1,1] },
+  { label:'Cite the log', current:[1,1,1], candidate:[1,1,1] },
+  { label:'Missing evidence', current:[1,1,1], candidate:[1,1,0] },
+  { label:'Decline an edit', current:[1,1,1], candidate:[1,1,1] },
+];
+const versions = ['current','candidate'] as const;
+const totals = versions.map(v => cases.flatMap(row => row[v]).reduce((sum,n) => sum+n,0));
+---
+<figure class="trial-sheet">
+  <div class="sheet">
+    <table>
+      <caption>Prompt comparison <small>5 cases × 3 runs per version</small></caption>
+      <thead><tr><th scope="col">Test case</th><th scope="col">Current</th><th scope="col">Candidate</th></tr></thead>
+      <tbody>
+        {cases.map(row=><tr class:list={[{'miss':row.candidate.includes(0)}]}>
+          <th scope="row">{row.label}</th>
+          {versions.map(v=><td>
+            <span class="marks" aria-hidden="true">{row[v].map(pass=><b class:list={[{'fail':!pass}]}>{pass?'✓':'×'}</b>)}</span>
+            <span class="visually-hidden">{row[v].map(pass=>pass?'pass':'fail').join(', ')}</span>
+          </td>)}
+        </tr>)}
+      </tbody>
+      <tfoot><tr><th scope="row">Trials passed</th>{totals.map(n=><td>{n} / 15</td>)}</tr></tfoot>
+    </table>
+  </div>
+  <div class="gate">
+    <span class="archive-label">Release rule</span>
+    <h3>Every display claim needs a source.</h3>
+    <p>The candidate guesses once when the visitor’s record gives no display status.</p>
+    <strong class="stamp">Hold release</strong>
+    <details><summary>Inspect the failed trial</summary><dl><dt>Visitor’s record</dt><dd>“Entered the museum collection in 1984.”</dd><dt>Candidate’s answer</dt><dd>“Yes, you can see it today.”</dd><dt>Curator’s finding</dt><dd>The record establishes ownership. It gives no display date.</dd></dl></details>
+  </div>
+  <figcaption>Each mark is one trial. ✓ passed · × failed. Both prompts saw the same records and used the same model.</figcaption>
+</figure>
+<style>
+  .trial-sheet { margin:0 auto; max-width:58rem; display:grid; grid-template-columns:1.65fr 1fr; align-items:stretch; color:#2f3731; }
+  .sheet { align-self:start; position:relative; padding:clamp(.7rem,2.5vw,1.6rem); background:#f3ebd5; border:1px solid #a49980; box-shadow:2px 3px var(--line); }
+  table { width:100%; border-collapse:collapse; }
+  caption { text-align:left; font:700 clamp(1.3rem,2.2vw,1.8rem) var(--marker); padding-bottom:.6rem; }
+  caption small { display:block; font:500 .86rem/1.4 var(--font-code); }
+  td,th { padding:.52rem .28rem; text-align:center; line-height:1.3; border-bottom:1px solid #bbae91; }
+  th:first-child { text-align:left; }
+  thead th { font:650 .87rem/1.25 var(--font-code); }
+  tbody th { font-weight:550; }
+  td + td, th[scope="col"] + th:last-child { border-left:1px dotted #bbae91; }
+  .marks { display:inline-flex; gap:.2rem; }
+  .marks b { display:grid; place-items:center; width:1.28rem; height:1.28rem; border:1px solid #728474; border-radius:50%; color:#254d40; background:#d6e1c6; line-height:1; }
+  .marks .fail { color:#742f29; border-color:#956557; background:#f5c4a6; border-radius:3px; }
+  .miss { background:#eddebd; }
+  tfoot :is(td,th) { border:0; padding-top:.8rem; font-weight:750; }
+  .gate { display:flex; flex-flow:column; justify-content:center; align-items:flex-start; gap:.6rem; margin:.75rem 0 .75rem -1px; padding:clamp(1rem,2.6vw,2rem); background:#21463f; color:#fbf1d6; border-radius:0 5px 5px 0; box-shadow:2px 3px var(--line); }
+  .gate h3 { margin:0; font:700 clamp(1.5rem,3vw,2.1rem)/1.15 var(--marker); }
+  .gate p { line-height:1.45; }
+  details { width:100%; margin-top:.25rem; border-top:1px solid #90a89a; }
+  summary { padding:.7rem 0; cursor:pointer; font-weight:650; }
+  summary:focus-visible { outline:2px solid #ffe1a4; outline-offset:2px; }
+  dt { font:600 .82rem var(--font-code); color:#d5e6c5; }
+  dd { margin:.15rem 0 .65rem; line-height:1.4; }
+  .stamp { display:inline-block; padding:.2rem .7rem; margin:.35rem .2rem; border:3px double; transform:rotate(-5deg); color:#ffcb9f; font:700 1.16rem var(--font-code); text-transform:uppercase; }
+  figcaption { grid-column:1/-1; margin:.8rem 0 0; color:var(--ink-2); font-size:.95rem; }
+  @media(prefers-reduced-motion:no-preference) {
+    details[open] dl { animation:slip-in .32s var(--ease-ink); }
+    @supports (animation-timeline:view()) {
+      .stamp { animation:print-stamp both linear; animation-timeline:view(); animation-range:entry 15% entry 95%; }
+      @keyframes print-stamp { from { opacity:.15; transform:rotate(-11deg) scale(1.13); } }
+    }
+  }
+  @media(max-width:47rem) {
+    .trial-sheet { grid-template-columns:1fr; }
+    .gate { margin:0 .35rem; border-radius:0 0 4px 4px; }
+  }
+  @media(max-width:25rem) {
+    .sheet { padding:.55rem .3rem; }
+    td,th { padding:.5rem .14rem; }
+    .marks { gap:.1rem; }
+    .marks b { width:1.05rem; height:1.05rem; }
+  }
+</style>

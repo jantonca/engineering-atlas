@@ -1,0 +1,116 @@
+[
+  {
+    "n": "1",
+    "href": "#choose-task",
+    "question": "What should an agent own in a library migration?",
+    "scenario": "The library has breaking changes. Public typed callers compile, but two plugins load components dynamically.",
+    "options": [
+      "Delegate the entire migration and use a clean type check as the compatibility gate.",
+      "Inventory typed and dynamic callers, establish a plugin compatibility case, then delegate a bounded patch.",
+      "Keep the API unchanged by adapting return types until the static build succeeds."
+    ],
+    "correct": 1,
+    "why": "A dynamic consumer can fail after a clean type check. Preserve a test outside the migrated implementation.",
+    "myth": "A small diff can still change the public interface.",
+    "points": [
+      "Identify the runtime boundary.",
+      "Choose an independent compatibility check."
+    ],
+    "answer": "Verify one plugin import against the built package, inspect breaking changes and compare the actual return shape with the previous release."
+  },
+  {
+    "n": "2",
+    "href": "#context",
+    "question": "Where should a mandatory deployment restriction live?",
+    "scenario": "The release checklist instructs agents to use a task branch. A remote tool still accepts writes to the release branch.",
+    "options": [
+      "Move the instruction to the top of each agent’s context.",
+      "Require the agent to explain its target before every write.",
+      "Restrict writes at the repository and credential boundary. Keep the workflow in the brief."
+    ],
+    "correct": 2,
+    "why": "Repository protection applies to the write path even when an agent ignores its instructions.",
+    "myth": "A hook that only covers local shell commands cannot govern a separate remote tool.",
+    "points": [
+      "Identify each write path.",
+      "Verify effective permissions with a synthetic denied write."
+    ],
+    "answer": "Keep concise instructions for the intended workflow. Enforce restricted branch access on the repository. Confirm the same restriction applies to the remote tool’s credential."
+  },
+  {
+    "n": "3",
+    "href": "#limits",
+    "question": "What can an agent with a read-only token still expose?",
+    "scenario": "A summary job can read every repository. Its UI has no public posting action, but it sends context to a hosted model.",
+    "options": [
+      "Private contents may still reach the provider. Scope reads to the intended repo and inspect provider-bound context.",
+      "All repository data stays local because the token has no write permission.",
+      "The shell sandbox covers every external request in the job."
+    ],
+    "correct": 0,
+    "why": "Read access and destinations are separate boundaries. Removing repository writes leaves model-provider egress to review.",
+    "myth": "A read-only grant can still expose too much information.",
+    "points": [
+      "Map reads and destinations separately.",
+      "Inspect what data leaves the environment."
+    ],
+    "answer": "Use a repository-scoped token. Check data handling for the model and connected tools. Confirm the actual outbound context using synthetic input."
+  },
+  {
+    "n": "4",
+    "href": "#check",
+    "question": "Which evidence should settle a disputed boundary change?",
+    "scenario": "The implementation and its unit tests both changed the approval threshold. The automated reviewer agrees with the implementation.",
+    "options": [
+      "Approve the change when branch coverage stays constant.",
+      "Run the approved policy example through the real entry point, independent of the edited tests.",
+      "Ask another model to infer the rule from the new test and implementation."
+    ],
+    "correct": 1,
+    "why": "Both artifacts can share a mistaken interpretation. The independent case distinguishes the old contract from the new behavior.",
+    "myth": "Coverage records execution. It cannot establish the expected result.",
+    "points": [
+      "Identify the source of the rule.",
+      "Exercise below, at and above the threshold."
+    ],
+    "answer": "Check the change against the approved rule. If the requirement is ambiguous, ask its owner. Retain the agreed boundary case so future refactors exercise it."
+  },
+  {
+    "n": "5",
+    "href": "#learning",
+    "question": "How would you check whether an engineer can maintain an assisted patch?",
+    "scenario": "A new engineer can describe the implementation in the pull request. You want evidence they can diagnose a production regression.",
+    "options": [
+      "Ask them to summarize the same diff again without notes.",
+      "Count how many suggestions they accepted during implementation.",
+      "Change the failure condition and ask them to predict, reproduce and repair it independently."
+    ],
+    "correct": 2,
+    "why": "A transfer task tests whether they can use the mechanism under a new condition.",
+    "myth": "Review fluency and independent diagnosis are different outcomes.",
+    "points": [
+      "Change the case.",
+      "Check reasoning and recovery unaided."
+    ],
+    "answer": "For example, make two requests complete out of order. Ask which result should reach the UI, which observation confirms the fault and how to verify the repair."
+  },
+  {
+    "n": "6",
+    "href": "#measure",
+    "question": "What would justify expanding an AI pilot?",
+    "scenario": "PRs merged sooner, but volunteers chose their own tasks and reviewers spent longer on assisted work.",
+    "options": [
+      "Compare matched eligible tasks including review, rework, compute cost and defects. Report selection limits.",
+      "Use the median time to merge for all pilot PRs, because a median handles task differences.",
+      "Compare lines merged per hour for participating and nonparticipating engineers."
+    ],
+    "correct": 0,
+    "why": "Different task mixes or extra reviewer work can explain apparent gains. Define the comparison before assigning work.",
+    "myth": "A steady merge rate can hide more time spent diagnosing regressions.",
+    "points": [
+      "Measure total effort and quality.",
+      "Include abandoned tasks and state selection effects."
+    ],
+    "answer": "Set a quality threshold and compare similar work. Where practical, allocate assistance before work starts. Report elapsed time and human effort separately."
+  }
+]

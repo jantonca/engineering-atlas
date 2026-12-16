@@ -41,14 +41,14 @@ import '../../styles/sim.css';
     <ol class="bo-notes" aria-live="polite">
       <li data-tone="good">
         <p class="bo-note-head"><code>.plan:has(input:checked)</code></p>
-        <p data-for="current">The whole card of the chosen plan is highlighted.</p>
+        <p data-for="current">The selected plan has a highlighted card.</p>
         <p data-for="old fix"><strong><span aria-hidden="true">✓</span> Still works.</strong> The browser skips the rule with the selector it does not know. The radio button still shows the choice. Only the highlight is missing, so no fallback code is needed.</p>
       </li>
       <li data-tone="bad">
         <p class="bo-note-head"><code>&lt;p popover&gt;</code></p>
-        <p data-for="current">The help opens on top of the page, over the content below it.</p>
+        <p data-for="current">The help opens over the page.</p>
         <p data-for="old"><strong><span aria-hidden="true">✗</span> Broken.</strong> The browser ignores the popover attribute. The help text sits in the page all the time, and the button does nothing.</p>
-        <p data-for="fix"><strong><span aria-hidden="true">✓</span> Works.</strong> A feature check finds no popover support, so a small script shows and hides the text in the page instead. Not on top, but the task works.</p>
+        <p data-for="fix"><strong><span aria-hidden="true">✓</span> Works.</strong> If the browser lacks popover support, a small script makes the button show or hide the help text within the page.</p>
       </li>
     </ol>
     <figcaption class="visually-hidden">

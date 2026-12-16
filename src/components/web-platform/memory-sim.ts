@@ -109,7 +109,7 @@ export const counts = (snap: Snapshot) => {
 };
 
 const close: Record<Mode, string> = {
-  none: 'You close ticket 1. The page removes its view from the document. Nobody stops the timer, so it keeps running every second.',
+  none: 'You close ticket 1. The page removes its view from the document. Its timer keeps running every second.',
   clear: 'You close ticket 1. The page removes its view from the document. It also calls clearInterval(), so the timer stops and lets go of the view.',
   cache: 'You close ticket 1. The page removes its view from the document and stops the timer. viewCache still holds the view.',
 };
@@ -121,7 +121,7 @@ const gc: Record<Mode, string> = {
 };
 
 const last: Record<Mode, string> = {
-  none: 'You open ticket 4. Memory now holds 4 views: 1 on the page and 3 detached. Four timers still run every second, three of them for views nobody can see.',
+  none: 'You open ticket 4. Memory now holds 4 views: 1 on the page and 3 detached. Four timers still run every second, three of them for closed tickets.',
   clear: 'You open ticket 4. Memory holds 1 view: the one on the page. One timer runs.',
   cache: 'You open ticket 4. The cache holds all four views. Three are detached and one is still on the page. The cache grows with every new ticket.',
 };
@@ -145,7 +145,7 @@ export const verdictFor = (mode: Mode): [string, string, string, Tone] => {
     return ['4', unit, 'Each closed view stayed, because its timer still pointed to it. Over a day of tickets, memory and timer work keep growing until the tab is slow. Stop the timer when the view closes.', 'bad'];
   }
   if (mode === 'clear') {
-    return ['1', unit, 'Each close stopped its timer. Nothing pointed to the old views, so the collector freed them. Memory stays flat, however many tickets you open.', 'good'];
+    return ['1', unit, 'Each close stopped its timer. Nothing pointed to the old views, so the collector freed them. Only the open ticket view remains in memory.', 'good'];
   }
   return ['4', unit, 'The timers stopped, but the cache kept every view. A cache with no limit only grows, so it leaks like the timers did. Give it a limit, such as the last 10 tickets.', 'warn'];
 };

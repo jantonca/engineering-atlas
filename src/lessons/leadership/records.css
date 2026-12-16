@@ -1,0 +1,34 @@
+/* Working documents use the same warm stock as the receipts on the cover. */
+.policy-record, .policy-exception {
+  position: relative;
+  margin: 0;
+  padding: clamp(1rem,2.8vw,2rem);
+  color: #323632;
+  background: #fff3d7;
+  border: 1.5px solid #5c5449;
+  box-shadow: 3px 4px var(--line);
+}
+.policy-record { border-left: .6rem solid #446e63; }
+.policy-record figcaption, .policy-exception figcaption {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem;
+  padding-bottom: .75rem; border-bottom: 2px solid #556052;
+  font: 700 clamp(1.3rem,2.2vw,1.8rem)/1.2 var(--marker);
+}
+.policy-record figcaption span {
+  display: inline-block; border: 3px double #2a6251; border-radius: 3px; padding: .24rem .6rem;
+  transform: rotate(-4deg); color: #2a6251; font: 700 .96rem/1 var(--font-code); text-transform: uppercase;
+}
+.policy-record dl, .policy-exception dl { margin: 0; }
+.policy-record dl > div { display: grid; grid-template-columns: minmax(7.5rem,.32fr) 1fr; gap: .25rem 1rem; padding: .7rem 0; border-bottom: 1px dotted #8e8676; }
+.policy-record dl > div:last-child { border: 0; }
+.policy-record dt, .policy-exception dt { font-weight: 750; }
+.policy-record dd, .policy-exception dd { margin: 0; max-width: 65ch; }
+.policy-exception { border-radius: 4px; background: #f4d5b9; }
+.policy-exception dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.policy-exception dl > div { padding: 1rem 1rem 1rem 0; }
+.policy-exception dd { margin-top: .35rem; }
+.policy-exception .stub { position: relative; border-top: 2px dashed #795e4f; padding-top: .85rem; font-weight: 550; }
+@media(max-width:38rem) {
+  .policy-record dl > div, .policy-exception dl { grid-template-columns: 1fr; }
+  .policy-exception dl > div { padding-block: .65rem; }
+}

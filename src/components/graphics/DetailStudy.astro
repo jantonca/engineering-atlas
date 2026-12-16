@@ -1,0 +1,46 @@
+---
+const views = [
+  { title: 'Gallery view', className: 'gallery' },
+  { title: 'Close inspection', className: 'detail' },
+];
+---
+<figure class="fossil-study lod">
+  <fieldset class="sx-ctl">
+    <legend class="sx-label">Choose the mesh</legend>
+    <div class="fossil-switch">
+      <label><input name="shell-detail" type="radio" value="fine" checked /> Fine mesh</label>
+      <label><input name="shell-detail" type="radio" value="coarse" /> Coarse mesh</label>
+    </div>
+  </fieldset>
+  <div class="mount sheet">
+    {views.map(view => <div class:list={['view', view.className]}>
+      <h3>{view.title}</h3>
+      <div class="window" aria-hidden="true"><div class="pair">
+        <img src="/art/ammonite-lit.svg" alt="" width="278" height="219" loading="lazy" />
+        <img class="coarse" src="/art/ammonite-coarse.svg" alt="" width="278" height="219" loading="lazy" />
+      </div></div>
+      <p class="plate-label">{view.className === 'gallery' ? 'Thumbnail' : 'Enlarged model'}</p>
+    </div>)}
+    <div class="tally"><span>Mesh triangles</span><strong><span class="fine-note">4,074</span><span class="coarse-note">536</span></strong></div>
+  </div>
+  <figcaption aria-live="polite"><span class="fine-note">Fine triangles follow the ribs around the opening. At thumbnail size those ridges occupy only a few pixels.</span><span class="coarse-note">The coarse shell keeps its spiral in the thumbnail. Up close, its opening has eight straight sides and its ridges flatten.</span></figcaption>
+</figure>
+<style>
+  .sheet { display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); background:var(--cream); color:var(--deep); }
+  .view { display:grid; grid-template-rows:auto 1fr auto; justify-items:center; gap:.25rem; padding:1rem .6rem; }
+  h3 { font:700 clamp(1.25rem,2.5vw,1.85rem)/1.18 var(--marker); }
+  .gallery { border-right:1px dashed #797d6a; }
+  .window { display:grid; width:100%; place-items:center; min-height:8rem; }
+  .gallery .pair { width:76px; padding:.5rem; border:1px solid #677e76; box-shadow:3px 3px #b1b8a3; background:#fff7df; transform:rotate(-5deg); }
+  .pair { display:grid; place-items:center; }
+  .pair img { grid-area:1/1; width:100%; height:auto; }
+  .detail { background:radial-gradient(ellipse at center,#3d534c,#18363b 72%); color:#f8ebca; }
+  .detail .pair { width:min(82%,16rem); }
+  .coarse,.lod:has([value=coarse]:checked) .pair img:first-child { opacity:0; }
+  .lod:has([value=coarse]:checked) .coarse { opacity:1; }
+  .tally { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; background:#d7e1c6; padding:.45rem 1rem; border-top:1px solid var(--deep); font:650 .9rem var(--font-code); }
+  .tally strong { font-size:1.3rem; }
+  .coarse-note,.lod:has([value=coarse]:checked) .fine-note { display:none; }
+  .lod:has([value=coarse]:checked) .coarse-note { display:inline; }
+  @media(prefers-reduced-motion:no-preference) { .pair img { transition:opacity .42s ease; } }
+</style>

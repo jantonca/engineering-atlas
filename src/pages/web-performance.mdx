@@ -1,0 +1,129 @@
+---
+layout: ../layouts/Guide.astro
+title: Web performance
+description: Diagnose Web Vitals regressions with field cohorts, browser traces and release budgets.
+lede: Mobile LCP rose from 2.3 s to 3.4 s after a release. The image size is unchanged. Which phase regressed, and what evidence would justify a rollback?
+number: '06'
+cover: { art: express }
+nav:
+  - { id: map, label: Map }
+  - { id: evidence, n: '1', label: Field data }
+  - { id: paint, n: '2', label: LCP }
+  - { id: response, n: '3', label: INP }
+  - { id: stability, n: '4', label: CLS }
+  - { id: budgets, n: '5', label: Budgets }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import Chapter from '../components/Chapter.astro';
+import SceneIndex from '../components/SceneIndex.astro';
+import FieldSample from '../components/performance/FieldSample.astro';
+import TracePlayer from '../components/performance/TracePlayer.astro';
+import ReleaseTicket from '../components/performance/ReleaseTicket.astro';
+import ShiftProof from '../components/performance/ShiftProof.astro';
+import Review from '../components/Review.astro';
+import { Content as Tools } from '../lessons/performance/tools.md';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+import questions from '../lessons/performance/quiz.json';
+
+<section id="map" class="map-section" aria-labelledby="map-title">
+  <h2 id="map-title">Diagnose a performance regression</h2>
+  <SceneIndex label="Performance review topics" stops={[
+    ['evidence', 'Field attribution', 'Did performance or the traffic mix change?'],
+    ['paint', 'LCP breakdown', 'What delayed the largest paint?'],
+    ['response', 'Interaction latency', 'Which task held the main thread?'],
+    ['stability', 'Layout stability', 'What moved, and what caused it?'],
+    ['budgets', 'Release criteria', 'Which regression can pass a byte budget?'],
+  ]} />
+</section>
+
+<Chapter id="evidence" n="1" topic="Field evidence" question="p75 rose after deployment. How much of that change can you attribute to the release?" title="Compare equivalent traffic.">
+  <Fragment slot="answer">Start with the affected route and device class. Compare each release’s distribution and count. A percentile reports the outcome. It takes a matched comparison to investigate the cause.</Fragment>
+  <FieldSample />
+  <Fragment slot="after">
+    ### Separate a code regression from a population change
+
+    Segment real-user monitoring (RUM) by release, route, device class and navigation type. Check sample counts and the LCP element. An acquisition campaign can shift traffic towards slower devices while each device cohort stays stable. Excessive segmentation leaves too few samples to distinguish a trend from noise.
+
+    Compare concurrent rollout cohorts where possible. Reproduce the affected navigation in a lab with the same viewport, CPU, network and cache conditions on both builds. Record several runs and inspect a representative waterfall and main-thread trace. Change one variable, then confirm the improvement in the field. CrUX aggregates a rolling 28-day window. Your own release-tagged RUM can detect a change sooner. [Lab and field data](https://web.dev/articles/lab-and-field-data-differences) · [PageSpeed Insights reporting](https://developers.google.com/speed/docs/insights/v5/about)
+  </Fragment>
+</Chapter>
+
+<Chapter id="paint" n="2" topic="Largest Contentful Paint" question="Will halving the LCP image size recover the missing second?" title="Find the longest phase on the critical path.">
+  <Fragment slot="answer">Compare the original trace with a smaller file and with earlier discovery. Watch the request start and the final paint independently.</Fragment>
+  <TracePlayer kind="paint" />
+  <Fragment slot="after">
+    ### Choose a fix from the trace
+
+    For an image LCP, split the time into **TTFB**, resource load delay, transfer and element render delay. In the baseline, HTML arrives at 0.60 s. JavaScript exposes the image URL at 2.40 s. A smaller file saves 0.40 s here. Exposing the URL in the initial HTML saves 1.70 s with identical bytes.
+
+    Put the correct responsive source in server-rendered HTML when possible. A preload can help when the URL would otherwise be discovered late. Match the source and responsive selection to the eventual request so the browser can reuse it. A priority hint can change scheduling after discovery. Check for duplicate requests and slower competing resources.
+
+    If the image finishes early but paints late, inspect render-blocking CSS, main-thread work and visibility changes. Compression can shift time into render delay without advancing LCP. Verify the candidate at each viewport since a text block can replace the image as the largest eligible element. [LCP timing breakdown](https://web.dev/articles/optimize-lcp) · [Guide 04 on rendering](/rendering-and-app-architecture/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="response" n="3" topic="Interaction to Next Paint" question="A filter handler takes 60 ms. Why does its update take 360 ms to appear?" title="Measure input to presentation.">
+  <Fragment slot="answer">Input arrives during an unrelated sort. Compare reducing handler work with yielding between sort tasks. Playback runs at one eighth of normal speed.</Fragment>
+  <TracePlayer kind="response" />
+  <Fragment slot="after">
+    ### Identify work that can leave the critical path
+
+    The baseline has 260 ms of input delay, 60 ms of processing and 40 ms of presentation delay. Even a zero-cost handler would leave 300 ms. Yielding helps if the browser can handle input between chunks. If the interaction depends on the complete sort, splitting work alone cannot produce final results earlier. Paint feedback first, then measure time to the completed result separately.
+
+    Field INP reflects a near-worst interaction in a page visit. For every 50 interactions, one slowest interaction can be excluded. Visits without eligible interaction have no INP. Inspect attribution for the slow target, then reproduce that action under comparable CPU load. A page-load audit cannot confirm the latency of a later filter interaction. [INP](https://web.dev/articles/inp) · [Optimise INP](https://web.dev/articles/optimize-inp) · [Guide 03 on scheduling](/web-platform-foundations/#event-loop)
+  </Fragment>
+</Chapter>
+
+<Chapter id="stability" n="4" topic="Cumulative Layout Shift" question="The metric identifies the results panel. Did that panel cause the shift?" title="Locate the insertion above the shifted element.">
+  <Fragment slot="answer">An asynchronous banner pushes an existing panel down 80 px. Compare their geometry before and after the insertion, then reserve the banner’s space.</Fragment>
+  <ShiftProof />
+  <Fragment slot="after">
+    ### Explain the score and the trade-off
+
+    In the 400 × 400 viewport the full-width, 160 px panel moves 80 px. The union of its old and new footprints covers 60% of the viewport. The movement is 20% of the viewport’s longest side. This shift scores **0.60 × 0.20 = 0.12**. The panel is the reported source of shifted pixels. The banner insertion is the cause.
+
+    CLS is the largest sum of eligible shifts in one session window. Consecutive shifts must be less than one second apart and the window spans up to five seconds. Inspect timestamps and recent input when field CLS exceeds a short lab recording. A banner that wraps after localisation can overflow a slot sized for one line. Recheck the narrowest supported layout. [How CLS is calculated](https://web.dev/articles/cls)
+  </Fragment>
+</Chapter>
+
+<Chapter id="budgets" n="5" topic="Performance budgets" question="The bundle shrank. What would still stop the rollout?" title="Gate the interaction as well as the bytes.">
+  <Fragment slot="answer">The team sets two lab limits for one mobile profile. Compare the candidate, the split bundle and the version that also yields during sorting.</Fragment>
+  <ReleaseTicket />
+  <Fragment slot="after">
+    ### Verify the release in the field
+
+    The split bundle passes the transfer budget, while its 360 ms filter interaction exceeds the runtime budget. Pin the device profile, network, cache, dataset and action in CI. Use repeated runs and the baseline’s normal variation to choose a gate. After release, compare field p75 and sample counts in matched rollout cohorts. A passing lab median and field p75 answer different questions.
+
+    DevTools AI assistance can suggest a long task or critical resource to inspect. Ask for its timestamp and affected phase. Check the trace and rerun an isolated change before acting on the suggestion. Review the recording for sensitive data before sharing it. [Chrome DevTools AI assistance](https://developer.chrome.com/docs/devtools/ai-assistance)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Match the symptom to the evidence">
+  <Fragment slot="intro">Assess field p75 separately on mobile and desktop. For a typical Core Web Vitals assessment with data for all three metrics, each must meet its good threshold.</Fragment>
+  <div class="rv-table" style="--c2: 'Good at p75'; --c3: 'Diagnostic evidence'">
+
+| Metric | Good at p75 | Diagnostic evidence |
+|---|---|---|
+| **LCP** | ≤ 2.5 s | Identify the largest eligible element and its critical path to paint. |
+| **INP** | ≤ 200 ms | Attribute input delay, processing and presentation for the slow interaction. |
+| **CLS** | ≤ 0.1 | Inspect the largest burst of shifts and the preceding layout change. |
+
+  </div>
+  <p>Use release-tagged field data to locate a regression, a reproducible trace to test the cause, and a canary to verify the fix. <a href="https://web.dev/articles/vitals">Core Web Vitals thresholds</a></p>
+  <h3>Words to explain out loud</h3>
+  <div class="rv-terms">
+    <div><h4>Read a sample</h4><dl><dt>p75</dt><dd>At least three quarters of the measured values are at or below this value.</dd><dt>Attribution</dt><dd>Details that connect a metric to an element, interaction or phase of work.</dd></dl></div>
+    <div><h4>Read a recording</h4><dl><dt>TTFB</dt><dd>Time to First Byte. For a page navigation, the wait from the start of navigation to the first byte of the response.</dd><dt>Waterfall</dt><dd>A timeline of requests. Their start times and overlap show which resources had to wait.</dd></dl></div>
+  </div>
+  <Tools />
+</Review>
+
+<Quiz id="quiz" storageKey="web-performance">
+  <Fragment slot="title">What would you measure first?</Fragment>
+  <Fragment slot="intro">Explain your first measurement out loud. Then choose what you would do with the evidence.</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Primary sources are linked beside each metric and tool. Checked 3 December 2026. The traces, budgets and field samples are illustrative.</Fragment>
+</Quiz>

@@ -1,0 +1,78 @@
+---
+// A strip of scenario numbers. Each counts up once when it scrolls into view.
+interface Figure { value: number; label: string; kind?: 'read' | 'write' | 'live' | 'private' | 'good' }
+interface Props { items: Figure[] }
+const { items } = Astro.props;
+const format = new Intl.NumberFormat('en-US');
+---
+<dl class="figures" data-figures>
+  {items.map(({ value, label, kind }) => (
+    <div class:list={['figure', kind]} data-rise>
+      <dt>{label}</dt>
+      <dd data-count={value}>{format.format(value)}</dd>
+    </div>
+  ))}
+</dl>
+
+<script>
+  import { motion, onFirstView, easeOut } from '../../scripts/scenes';
+
+  const format = new Intl.NumberFormat('en-US');
+  for (const list of document.querySelectorAll<HTMLElement>('[data-figures]')) {
+    if (!motion()) continue;
+    const counters = [...list.querySelectorAll<HTMLElement>('[data-count]')];
+    counters.forEach((c) => (c.textContent = '0'));
+    onFirstView(list, () => {
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = easeOut(Math.min(1, (now - start) / 1400));
+        counters.forEach((c) => (c.textContent = format.format(Math.round(Number(c.dataset.count) * t))));
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+</script>
+
+<style>
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: 0 auto;
+    border-top: 1px solid var(--line);
+  }
+
+  .figure {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: .5rem;
+    padding: 1.5rem 1.5rem 1.75rem 0;
+  }
+
+  .figure + .figure { padding-inline-start: 1.5rem; border-inline-start: 1px solid var(--line); }
+
+  dd {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2.75rem, 5vw, 4.5rem);
+    font-weight: 700;
+    font-variation-settings: 'wdth' 80;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    letter-spacing: -.04em;
+  }
+
+  dt { color: var(--ink-2); font-size: .9375rem; line-height: 1.4; max-width: 15rem; }
+
+  .read dd { color: var(--read); }
+  .write dd { color: var(--write); }
+  .good dd { color: var(--good); }
+
+  @media (max-width: 56rem) {
+    .figures { grid-template-columns: 1fr 1fr; }
+    .figure + .figure:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+    .figure:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+</style>

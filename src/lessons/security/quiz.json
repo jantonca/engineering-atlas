@@ -1,0 +1,52 @@
+[
+  {
+    "n": "1",
+    "question": "A tenant removes a member. How would you prove that new downloads stop within 30 seconds?",
+    "points": ["Trace every path that can return the bytes, including CDN hits and previously issued URLs.", "Budget for grant lifetime and the time taken to propagate the permission change."],
+    "scenario": "The signing API can use a membership decision cached for 20 seconds. It issues URLs valid for 30 seconds. Storage is private and receives each download directly. What is the worst-case window after revocation?",
+    "options": ["30 seconds, because storage checks expiry on every request.", "Nearly 50 seconds, if the API issues a URL just before the stale decision expires.", "20 seconds, because the API refreshes membership then."],
+    "correct": 1,
+    "why": "A stale allow decision can issue a fresh grant. The two windows can run consecutively.",
+    "myth": "Matching URL lifetime to the revocation deadline spends the entire budget on only one part of the path.",
+    "answer": "Bound the combined delay or check current permission at a gateway before returning bytes. Test a new request near the deadline with both an existing URL and the last URL issued during propagation.",
+    "evidence": {"question": "Would the same test cover a CDN?", "answer": "Warm the object first. Repeat the request after revocation and confirm that the edge checks access before serving a hit. Record which layer answered."},
+    "href": "#access"
+  },
+  {
+    "n": "2",
+    "question": "How would you review a new rich-text renderer when the preview already uses React?",
+    "points": ["Identify every output context, including server-rendered HTML.", "Verify allowed markup and link schemes at the renderer that accepts HTML."],
+    "scenario": "The editor stores structured text. A legacy import supplies HTML. The preview is safe. Which change covers the public rendering path?",
+    "options": ["Sanitize the preview before saving its local draft.", "Enforce a nonce-based script policy and keep all imported markup.", "Map structured text to known components and sanitize imported HTML before insertion."],
+    "correct": 2,
+    "why": "The public renderer has two input contracts. Each needs an explicit path to the DOM.",
+    "myth": "A preview can render the same record safely while another consumer passes it to the HTML parser.",
+    "answer": "Trace both inputs to the published DOM. Test that supported formatting survives and disallowed attributes are removed. Check server rendering and the client update path. Enforce CSP as an additional limit on script execution.",
+    "evidence": {"question": "What changes if the HTML page is shared in a CDN cache?", "answer": "A per-response nonce must stay fresh and match the CSP header. For static scripts, consider stable hashes or external scripts under a suitable policy."},
+    "href": "#captions"
+  },
+  {
+    "n": "3",
+    "question": "What evidence could block a dependency update with valid provenance?",
+    "points": ["Inspect the artifact and the changed behaviour.", "Distinguish permissions available during install from those available in the browser."],
+    "scenario": "The updated browser library sends document titles to a vendor. The team disables telemetry in its wrapper. What would justify shipping?",
+    "options": ["A production build check covering initialisation and error paths shows that titles stay in the tenant.", "The vendor signs the same commit and the scanner has no findings.", "The test suite passes with the library mocked at the wrapper."],
+    "correct": 0,
+    "why": "The release question concerns data leaving the browser. A check on the shipped library can exercise that boundary.",
+    "myth": "A mock can confirm the setting is passed while hiding the library’s behaviour before or after configuration.",
+    "answer": "Inspect when the dependency initialises and what it sends. Exercise the production bundle with telemetry disabled, including errors. If the evidence is insufficient, hold the update or use the previous approved version.",
+    "href": "#packages"
+  },
+  {
+    "n": "4",
+    "question": "How would you verify data minimisation for browser telemetry?",
+    "points": ["Choose fields for a specific operational question.", "Inspect every export path and its raw stored event."],
+    "scenario": "A custom download-error event contains only a route template and status. A raw trace still contains the signed URL. Where do you look next?",
+    "options": ["The dashboard formatter that hides query strings.", "The SDK’s separate network instrumentation and export filters.", "The aggregate query that groups errors by route."],
+    "correct": 1,
+    "why": "Automatic spans and custom events can reach the collector through different paths.",
+    "myth": "A clean custom event cannot establish what the rest of the SDK exported.",
+    "answer": "Identify the exporter that produced the raw trace. Remove sensitive URL fields before transmission, verify both payloads, then address previously collected copies and their retention.",
+    "href": "#sharing"
+  }
+]

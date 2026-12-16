@@ -1,0 +1,108 @@
+---
+layout: ../layouts/Guide.astro
+title: Rendering and app architecture
+description: Compare prerendering, SSR and client rendering. Trace a React import boundary, inspect metadata and isolate a remote module failure.
+lede: An API reference must work from a shared link. The interactive console needs JavaScript and a private quota. Decide what to build once, what to render per request and what to ship to the browser.
+number: '04'
+cover: { art: theatre }
+nav:
+  - { id: map, label: Map }
+  - { id: first-response, n: '1', label: First response }
+  - { id: component-boundary, n: '2', label: Components }
+  - { id: link-preview, n: '3', label: Link previews }
+  - { id: release-boundary, n: '4', label: Team boundaries }
+  - { id: review, label: Quick review }
+  - { id: quiz, label: Test yourself }
+---
+
+import { Content as ReviewNotes } from '../lessons/rendering/review.md';
+import questions from '../lessons/rendering/quiz.json';
+import SceneIndex from '../components/SceneIndex.astro';
+import Chapter from '../components/Chapter.astro';
+import FirstResponse from '../components/rendering/FirstResponse.astro';
+import BoundaryProof from '../components/rendering/BoundaryProof.astro';
+import LinkProof from '../components/rendering/LinkProof.astro';
+import ReleaseTickets from '../components/rendering/ReleaseTickets.astro';
+import Review from '../components/Review.astro';
+import Quiz from '../components/Quiz.astro';
+import QuizItem from '../components/QuizItem.astro';
+
+<section class="map-section" id="map" aria-labelledby="map-title">
+  <h2 id="map-title">Four architecture decisions</h2>
+  <SceneIndex label="Architecture decisions" stops={[
+    ['first-response', 'Request waterfall', 'When can the browser display the endpoint?'],
+    ['component-boundary', 'Module boundary', 'Why did a highlighter enter the client bundle?'],
+    ['link-preview', 'Fetched HTML', 'Why does the preview show a generic title?'],
+    ['release-boundary', 'Deployment boundary', 'Can the host survive a broken remote?'],
+  ]} />
+</section>
+
+<Chapter id="first-response" n="1" topic="The first response" question="Which rendering mode would you choose for public API docs with a private console?" title="Separate the public document from the private request.">
+  <Fragment slot="answer">Freeze each trace at **First HTML**. Look for the endpoint, then count the remaining requests before the browser can display it.</Fragment>
+  <FirstResponse />
+  <Fragment slot="after">
+    ### Compare the critical paths
+
+    **Prerender** versioned docs when they change on publication. The CDN can serve the same HTML to every reader. A corrected schema needs a rebuild and cache invalidation. Check that the public URL serves the new revision.
+
+    **Server-side rendering (SSR)** suits content that depends on the request. A blocking lookup adds to time to first byte. Streaming can send the heading while a slower panel loads. Keep account-specific quota out of shared caches. For these docs, a cached public document plus an authenticated quota request preserves reuse.
+
+    **Client-side rendering (CSR)** suits an authenticated workspace with frequent navigation. On this cold load, the script must run before it requests data. A preload or a warm cache changes that sequence. Inspect the network initiator chain and disable JavaScript to see what the first response contained. [Rendering on the web](https://web.dev/articles/rendering-on-the-web) · [Guide 03 on HTTP caches](/web-platform-foundations/#http-caching)
+
+    **Edge rendering** moves compute closer to readers. Three serial calls to a distant database can erase the network gain. Compare request traces from an edge location and an origin near the database. [Worker placement](https://developers.cloudflare.com/workers/configuration/placement/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="component-boundary" n="2" topic="Component boundaries" question="The docs look the same. Why did the browser bundle grow?" title="Trace imports from the client entry.">
+  <Fragment slot="answer">The docs route imports a formatted example and an API console. Move the client boundary and watch which modules enter browser JavaScript.</Fragment>
+  <BoundaryProof />
+  <Fragment slot="after">
+    ### Follow code and data separately
+
+    A **React Server Component** runs at build time or on a server. Its output describes a component tree, including references to Client Components and their serializable props. The framework can also generate HTML for the first visit. Later navigations can request updated React data.
+
+    **Hydration** connects client code to the HTML. A console can look ready before its handlers attach. If server and client render different initial values, hydration can fail. Use the same initial props and test an interaction with a cold bundle. [React hydration](https://react.dev/reference/react-dom/client/hydrateRoot)
+
+    Put `'use client'` at the console entry. Its transitive imports join the client module graph. Server-rendered children can still pass through it. Compare both production bundles and inspect the serialized props for private fields. A **Server Function** invoked by an Action receives a network request. Check the session, permission and input again before writing. [React Server Components](https://react.dev/reference/rsc/server-components) · [Client boundaries](https://react.dev/reference/rsc/use-client) · [Actions](https://react.dev/blog/2024/12/05/react-19)
+
+    In Astro, static HTML and a single hydrated **client island** can serve this page. Hydrate on load if the console must respond immediately. A **server island** can defer private content to a separate request, at the cost of another network trip and a server adapter. [Astro islands](https://docs.astro.build/en/concepts/islands/) · [Server islands](https://docs.astro.build/en/guides/server-islands/)
+  </Fragment>
+</Chapter>
+
+<Chapter id="link-preview" n="3" topic="Search and previews" question="Two distinct URLs share the same generic preview. Where do you start?" title="Inspect the original HTTP response.">
+  <Fragment slot="answer">Switch the metadata from the initial HTML to client JavaScript. Compare what this HTML-only reader receives with what eventually appears in the browser.</Fragment>
+  <LinkProof />
+  <Fragment slot="after">
+    ### Diagnose the consumer that failed
+
+    Fetch each public URL without a session. Check status, document title, Open Graph fields and the absolute image URL. Fetch that image independently. If the HTML is correct but the card stays old, inspect the preview service’s cache. [Open Graph](https://ogp.me/)
+
+    Google can render JavaScript, but rendering can happen later. Provide distinct URLs, crawlable links, descriptive titles and useful meta descriptions. Return a real 404 for a missing endpoint. A sitemap helps discovery. Structured data should describe visible content and meet the rules for the specific rich result. The search engine decides whether to index or show it. [Google’s JavaScript search guide](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) · [Structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) · [Sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)
+  </Fragment>
+</Chapter>
+
+<Chapter id="release-boundary" n="4" topic="Team boundaries" question="Should the console team deploy independently from the docs team?" title="Test an old host against a new module.">
+  <Fragment slot="answer">Keep host v12 open. Compare a single build, a remote upgrade and a failed module request.</Fragment>
+  <ReleaseTickets />
+  <Fragment slot="after">
+    ### Pick a boundary the teams can operate
+
+    Start with modules in one app. A shared package gives reuse and build-time compatibility checks. If two teams need independent releases, a separately deployed route is a simple boundary. Agree on URLs, sign-in and navigation.
+
+    Use runtime composition when the console must appear inside the docs and needs its own release schedule. **Module Federation** loads a remote module at runtime. Document the input contract, compatible shared dependencies, failure timeout and fallback. Test the oldest supported host against the new console. Block the remote in a browser and confirm that the endpoint and sample request remain readable. [webpack Module Federation](https://webpack.js.org/concepts/module-federation/)
+
+    Look at the last delayed release. If schema changes always require coordinated edits to both apps, a second deployment pipeline adds work. First make the contract backward compatible and agree who owns failures. [Guide 01 on release decisions](/frontend-system-design/#release)
+  </Fragment>
+</Chapter>
+
+<Review id="review" title="Defend the rendering boundary.">
+  <Fragment slot="intro">Name the first useful response, the private data, the browser code and the failure fallback.</Fragment>
+  <ReviewNotes />
+</Review>
+
+<Quiz id="quiz" storageKey="rendering-and-app-architecture">
+  <Fragment slot="title">Review the architecture under failure.</Fragment>
+  <Fragment slot="intro">Explain your decision and the evidence you would collect.</Fragment>
+  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  <Fragment slot="sources">Sources checked 3 December 2026. The request traces are teaching examples.</Fragment>
+</Quiz>

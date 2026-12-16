@@ -1,0 +1,35 @@
+.harbour-scene {
+  --deep: #173f4a;
+  --foam: #afdfcc;
+  --coral: #ffad86;
+  --ticket: #fff0cf;
+  margin: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: 5px;
+  background: var(--sheet);
+  box-shadow: 3px 4px var(--line);
+  overflow: clip;
+}
+.harbour-scene figcaption { padding: .75rem clamp(.9rem, 2vw, 1.5rem); border-top: 1px dashed var(--ink-3); color: var(--ink-2); line-height: 1.45; }
+.harbour-scene .sx-ctl { padding: .9rem clamp(.9rem, 2vw, 1.5rem); }
+.harbour-scene legend { float: left; width: 100%; font: 700 1.3rem/1.25 var(--marker); }
+.harbour-scene .sx-choices { clear: both; display: flex; flex-wrap: wrap; gap: .45rem; padding-top: .55rem; margin: 0; }
+.harbour-scene .sx-choice { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--ink-3); border-radius: 3px; color: var(--ink); font-weight: 650; }
+.harbour-scene .sx-choice::after { display: none; }
+.harbour-scene .sx-choice:has(:checked) { color: var(--paper); background: var(--ink); }
+.harbour-scene .plate-label { font: 650 .94rem/1.4 var(--font-code); }
+.harbour-scene .harbour-stage { padding: clamp(1rem, 3vw, 2.1rem); color: var(--ticket); background: var(--deep); }
+
+.harbour-methods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin-bottom: 1.3rem; }
+.harbour-methods section { border-top: 2px solid var(--ink); padding-top: .85rem; }
+.fieldbook .ch-after .method-path {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: .35rem;
+  margin: .75rem 0; padding: 0; list-style: none;
+  font: 650 clamp(.9rem, 1.5vw, 1.1rem)/1.65 var(--font-code);
+}
+.method-path li { white-space: nowrap; }
+.method-path li + li::before { content: '→' / ''; margin-right: .35rem; color: var(--ink-2); }
+.method-path li:last-child { padding-right: .35rem; background: var(--note-aqua); }
+.harbour-methods section + section .method-path li:last-child { background: var(--note-pink); }
+@media (max-width: 47rem) { .harbour-methods { grid-template-columns: 1fr; } }
+@media (max-width: 38rem) { token-bill .settings { display: grid; } }

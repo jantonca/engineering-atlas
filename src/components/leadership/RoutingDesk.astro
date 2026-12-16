@@ -1,0 +1,74 @@
+---
+const phases = [
+  { id: 'before', label: 'Before', sources: 'All three read local rules.', note: 'Compare the local and shared deadlines on the same sales. Receipts still use the local result.' },
+  { id: 'pilot', label: 'Web pilot', sources: 'Web reads the shared rule. App and kiosk stay local.', note: 'Check the promised dates on real receipts. If they differ from the agreed policy, return web to its corrected local rule.' },
+  { id: 'expand', label: 'App joins', sources: 'Web and app read the shared rule. Kiosk stays local.', note: 'The kiosk must print while offline. Keep its local rule until an offline trial passes with a dated copy of the policy.' },
+];
+---
+<figure class="routing">
+  <fieldset>
+    <legend>Which rule prints the deadline?</legend>
+    <div class="phases">{phases.map(p => <label>
+      <input type="radio" name="migration-phase" value={p.id} checked={p.id === 'pilot'} />
+      <span>{p.label}</span>
+    </label>)}</div>
+  </fieldset>
+  <div class="bank" aria-hidden="true">
+    {['Web','App','Kiosk'].map(team => <div class:list={['meter',team.toLowerCase()]}>
+      <b>{team}</b>
+      <svg viewBox="0 0 140 89" fill="none">
+        <path d="M11 73a59 59 0 0 1 118 0" stroke="#314340" stroke-width="13" />
+        <path d="M12 73a58 58 0 0 1 56-58" stroke="#df9977" stroke-width="8"/>
+        <path d="M72 15a58 58 0 0 1 56 58" stroke="#78b9a6" stroke-width="8"/>
+        {[-90,-70,-50,-30,-10,10,30,50,70,90].map(angle => <path transform={`rotate(${angle} 70 73)`} d="M70 10v9" stroke="#314340" stroke-width="1.5"/>)}
+        <g class="needle">
+          <path d="m65 72 5-55 4 55z" fill="#332f31" />
+          <circle cx="70" cy="73" r="8" fill="#443733" stroke="#f9e6b4" stroke-width="2"/>
+        </g>
+      </svg>
+      <div class="poles"><span>Local</span><span>Shared</span></div>
+    </div>)}
+  </div>
+  <div class="reading" aria-live="polite" aria-atomic="true">
+    {phases.map(p => <div class={p.id}><b>{p.sources}</b><p>{p.note}</p></div>)}
+  </div>
+  <figcaption>Each dial shows the policy source for new sales. Existing receipts keep the deadline promised at purchase.</figcaption>
+</figure>
+<style>
+  .routing { --face: #fff1cb; background: #253936; border: 2px solid #233934; border-radius: 7px; color: #fff4d9; padding: clamp(.85rem,2.4vw,1.65rem); box-shadow: 3px 4px var(--line); }
+  fieldset { border: 0; margin: 0; padding: 0; }
+  legend { padding: 0; font: 700 clamp(1.3rem,2.2vw,1.65rem)/1.25 var(--marker); }
+  .phases { display: flex; flex-wrap: wrap; gap: .45rem; margin: .7rem 0 1rem; }
+  label { position: relative; cursor: pointer; }
+  label span { display: grid; place-items: center; min-height: 44px; padding: .4rem .9rem; border: 1px solid #a9b9ac; border-radius: 4px; font-weight: 650; }
+  input { position: absolute; opacity: 0; }
+  input:checked + span { background: var(--face); color: #2d3834; box-shadow: inset 0 -3px #b59055; text-decoration: underline; text-underline-offset: .18em; }
+  input:focus-visible + span { outline: 3px solid #f5bb78; outline-offset: 2px; }
+  .bank { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.35rem,1.8vw,1.4rem); }
+  .meter { min-width: 0; padding: .6rem clamp(.3rem,1.3vw,1rem); background: linear-gradient(165deg,#fff9e3,var(--face) 65%,#e8ce93); color: #303731; text-align: center; border: 2px solid #14261f; border-radius: 8% 8% 4px 4px; box-shadow: 0 3px #15251e; }
+  .meter b { font: 700 clamp(1.1rem,2.3vw,1.8rem)/1.25 var(--marker); }
+  svg { display: block; width: 100%; max-height: 8.4rem; }
+  .routing:has(input[value=pilot]:checked) .web, .routing:has(input[value=expand]:checked) :is(.web,.app) { --angle: 55deg; }
+  .needle { transform-origin: 70px 73px; transform: rotate(var(--angle,-55deg)); }
+  .poles { display: flex; justify-content: space-between; gap: .25rem; font: 650 clamp(.85rem,1.4vw,1.1rem)/1.2 var(--font-code); }
+  .reading { display: grid; margin-top: 1.15rem; }
+  .reading > div { grid-area: 1 / 1; visibility: hidden; }
+  .routing:has([value=before]:checked) .before,.routing:has([value=pilot]:checked) .pilot,.routing:has([value=expand]:checked) .expand { visibility: visible; }
+  .reading b { font-size: 1.08rem; }
+  .reading p { max-width: 65ch; margin: .3rem 0 0; }
+  figcaption { margin-top: .8rem; padding-top: .7rem; border-top: 1px dashed #98ac9b; color: #dae5d7; font-size: .95rem; }
+  @media(max-width: 38rem) {
+    .phases { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+    label span { height: 100%; padding: .4rem .2rem; text-align: center; }
+    .bank { grid-template-columns: 1fr; gap: .4rem; }
+    .meter { display: grid; grid-template-columns: minmax(0,1fr) minmax(5.5rem,8rem); align-items: center; padding: .35rem .85rem; border-radius: 4px; }
+    .meter b { grid-row: span 2; justify-self: start; }
+    svg { height: 3rem; }
+  }
+  @media(prefers-reduced-motion: no-preference) {
+    .needle { transition: transform .66s cubic-bezier(.22,.9,.28,1.12); }
+    label span { transition: background var(--motion-control), color var(--motion-control); }
+    .reading > div { opacity: 0; transition: opacity .25s ease-out; }
+    .routing:has([value=before]:checked) .before,.routing:has([value=pilot]:checked) .pilot,.routing:has([value=expand]:checked) .expand { opacity: 1; }
+  }
+</style>

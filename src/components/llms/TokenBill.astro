@@ -1,0 +1,85 @@
+---
+const rates = { input: 2, cached: .5, output: 8 };
+const shared = 6000;
+const fresh = 2000;
+const replies = 1000;
+const lengths = [250, 1000];
+// Aggregate USD for this many replies, at rates per million tokens.
+const charge = (tokens: number, rate: number) => tokens * rate * replies / 1_000_000;
+const groups = [
+  {name:'prefix', label:'Shared instructions', values:[{name:'Cache miss', value:'miss'}, {name:'Cache hit', value:'hit'}]},
+  {name:'length', label:'Reply length', values:lengths.map(n=>({name:n.toLocaleString('en-US')+' tokens', value:String(n)}))},
+];
+const items = [
+  { label:'Shared input', tokens:shared, cost:charge(shared,rates.input) },
+  { label:'New input', tokens:fresh, cost:charge(fresh,rates.input) },
+  { label:'Output', tokens:lengths[0], cost:charge(lengths[0],rates.output) },
+];
+---
+<figure class="harbour-scene">
+  <token-bill data-settings={JSON.stringify({rates, shared, fresh, replies})}>
+    <div class="settings">
+      {groups.map(g=><fieldset disabled class="sx-ctl"><legend>{g.label}</legend><div class="sx-choices">
+        {g.values.map(({name,value},i)=><label class="sx-choice"><input type="radio" name={g.name} value={value} checked={i === 0}/>{name}</label>)}
+      </div></fieldset>)}
+    </div>
+    <div class="harbour-stage ledger">
+      <div class="total">
+        <span class="plate-label">Cost for 1,000 replies</span>
+        <strong>${items.reduce((sum,item)=>sum+item.cost,0)}</strong>
+        <span>USD · example rates</span>
+      </div>
+      <dl>
+        {items.map(item=><div class="entry" style={`--part:${100*item.cost/items[0].cost}%`}>
+          <dt>{item.label} <small>{item.tokens.toLocaleString('en-US')} tokens / reply</small></dt><dd>${item.cost}</dd>
+        </div>)}
+      </dl>
+    </div>
+    <span class="visually-hidden" role="status"></span>
+  </token-bill>
+  <figcaption>One million tokens cost $2 for input, $0.50 for cached input or $8 for output at these example rates. A hit covers only the 6,000 shared tokens. This example has no cache-write fee.</figcaption>
+</figure>
+<script>
+  class TokenBill extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = 'true';
+      const {rates, shared, fresh, replies} = JSON.parse(this.dataset.settings!);
+      this.querySelectorAll('fieldset').forEach(group => { group.disabled = false; });
+      const entries = [...this.querySelectorAll<HTMLElement>('.entry')];
+      const total = this.querySelector<HTMLElement>('.total strong')!;
+      const status = this.querySelector<HTMLElement>('[role=status]')!;
+      this.addEventListener('change', () => {
+        const checked = (name: string) => this.querySelector<HTMLInputElement>(`[name="${name}"]:checked`)!.value;
+        const length = Number(checked('length'));
+        const cached = checked('prefix') === 'hit';
+        const costs = [shared * (cached ? rates.cached : rates.input), fresh * rates.input, length * rates.output];
+        entries[2].querySelector('small')!.textContent = length.toLocaleString('en-US') + ' tokens / reply';
+        entries.forEach((entry, index) => {
+          entry.querySelector('dd')!.textContent = '$' + costs[index] * replies / 1_000_000;
+          entry.style.setProperty('--part', 100 * costs[index] / (shared * rates.input) + '%');
+        });
+        total.textContent = '$' + costs.reduce((a,b)=>a+b,0) * replies / 1_000_000;
+        status.textContent = total.textContent + ' for 1,000 replies. Shared input costs ' + entries[0].querySelector('dd')!.textContent + '.';
+      });
+    }
+  }
+  customElements.define('token-bill', TokenBill);
+</script>
+<style>
+  token-bill { display:block; }
+  .settings { display:flex; flex-wrap:wrap; }
+  .ledger { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); gap:clamp(1rem,5vw,4rem); align-items:center; }
+  .total { display:grid; gap:.35rem; }
+  .total .plate-label { color:var(--foam); }
+  .total strong { font:800 clamp(3.6rem,9vw,7.5rem)/1 var(--font-body); letter-spacing:-.075em; font-variant-numeric:tabular-nums; }
+  dl { margin:0; padding:.45rem clamp(.85rem,2vw,1.5rem); background:var(--ticket); color:#183e47; border-radius:3px; box-shadow:3px 4px #0d2e39; }
+  .entry { display:grid; position:relative; grid-template-columns:1fr auto; align-items:center; gap:.6rem; padding:.7rem 0 .85rem; margin-bottom:.45rem; }
+  .entry + .entry { border-top:1px dashed #9a9f87; }
+  .entry::after { content:''; position:absolute; bottom:.1rem; left:0; height:4px; width:var(--part); background:#37766b; transition:width .42s cubic-bezier(.18,.8,.2,1); }
+  dt { font-weight:700; }
+  small { display:block; font:500 .88rem/1.4 var(--font-code); }
+  dd { margin:0; font:700 1.4rem var(--font-code); }
+  @media(max-width:38rem) { .ledger { grid-template-columns:1fr; } }
+  @media(prefers-reduced-motion:reduce) { .entry::after { transition:none; } }
+</style>

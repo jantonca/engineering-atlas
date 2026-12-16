@@ -23,7 +23,7 @@ const bands: Band[] = [
       },
       {
         n: '7',
-        symptom: 'A crash on undefined, with correct types',
+        symptom: 'The app passes type checks but crashes on missing data',
         cause: 'TypeScript checks your code before it runs. It cannot check data that arrives later.',
         href: '#runtime-validation',
         art: 'data',
@@ -51,7 +51,7 @@ const bands: Band[] = [
       {
         n: '6',
         symptom: 'The tab gets slower after hours',
-        cause: 'Something still points to memory the page no longer needs, so it is never freed.',
+        cause: 'A timer or listener can keep a closed view in memory.',
         href: '#memory-leaks',
         art: 'memory',
       },
@@ -59,7 +59,7 @@ const bands: Band[] = [
   },
   {
     name: 'Screen',
-    hint: 'Pixels appear, in every browser',
+    hint: 'The browser draws the page',
     zones: [
       {
         n: '1',

@@ -1,0 +1,83 @@
+---
+// A small browser showing the lamp page. Its slots change state through
+// data attributes: data-shell, data-price and data-stock.
+import Lamp from './Lamp.astro';
+
+interface Props { label?: string; price?: string; stock?: string; shell?: 'on' | 'off' }
+const { label = 'Product page', price = 'ready', stock = 'ready', shell = 'on' } = Astro.props;
+---
+<div class="mini" data-mini data-shell={shell} data-price={price} data-stock={stock} role="img" aria-label={label}>
+  <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>halo.shop/lamp</span><b class="loading"></b></div>
+  <p class="blank" aria-hidden="true">Waiting for the server…</p>
+  <div class="body" aria-hidden="true">
+    <div class="photo"><Lamp /></div>
+    <p class="name">Halo desk lamp</p>
+    <p class="desc">Warm light. Aluminium body.</p>
+    <div class="row">
+      <span class="slot price"><span class="v-ready">$84.00</span><span class="v-slow">Checking price…</span></span>
+      <span class="slot stock"><span class="v-ready">40 left</span><span class="v-down">Stock unknown</span></span>
+    </div>
+    <span class="buy"><span class="b-ready">Buy</span><span class="b-wait">Waiting for price</span></span>
+  </div>
+</div>
+
+<style>
+  .mini {
+    overflow: hidden;
+    border-radius: 1rem;
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--line), 0 24px 50px -30px #0009;
+  }
+
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .55rem .7rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .bar i { width: .45rem; height: .45rem; border-radius: 50%; background: var(--line); }
+  .bar span { margin-inline-start: .5rem; color: var(--ink-3); font: 500 .68rem/1 var(--font-code); }
+  .loading { position: absolute; inset: auto 0 -1px; height: 2px; background: var(--read); transform-origin: left; scale: 0 1; }
+  [data-shell='off'] .loading { animation: load 1.6s var(--ease-io) infinite; }
+  @keyframes load { from { scale: 0 1; } to { scale: 1 1; opacity: 0; } }
+
+  .mini { position: relative; }
+  .blank { position: absolute; inset: 2.2rem 0 0; display: grid; place-items: center; margin: 0; padding-inline: 1rem; color: var(--ink-3); font: 500 .75rem/1.4 var(--font-code); text-align: center; text-wrap: balance; opacity: 0; transition: opacity .3s; }
+  [data-shell='off'] .blank { opacity: 1; }
+
+  .body { display: grid; gap: .35rem; padding: .7rem; transition: opacity .35s var(--ease-out); }
+  [data-shell='off'] .body { opacity: 0; }
+
+  .photo { height: clamp(5.5rem, 14vh, 8.5rem); margin-bottom: .2rem; overflow: hidden; border-radius: .6rem; }
+  .name { color: var(--ink); font: 650 .95rem/1.2 var(--font-display); letter-spacing: -.02em; }
+  .desc { color: var(--ink-3); font-size: .75rem; line-height: 1.3; }
+  .row { display: flex; justify-content: space-between; gap: .5rem; margin-top: .25rem; }
+
+  .slot { position: relative; min-width: 4.5rem; min-height: 1.35rem; border-radius: .35rem; font: 600 .82rem/1.35rem var(--font-body); white-space: nowrap; }
+  .price { color: var(--ink); }
+  .stock { color: var(--live); font-family: var(--font-code); font-size: .75rem; text-align: end; }
+  .slot > span { display: none; }
+  [data-price='ready'] .price .v-ready, [data-price='slow'] .price .v-slow,
+  [data-stock='ready'] .stock .v-ready, [data-stock='down'] .stock .v-down { display: inline; }
+  [data-price='slow'] .price { color: var(--write); font-weight: 500; font-size: .75rem; }
+  [data-stock='down'] .stock { color: var(--bad); }
+
+  /* A pending slot keeps its space, so nothing jumps when the value arrives. */
+  [data-price='pending'] .price, [data-stock='pending'] .stock { background: var(--faint); }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-price='pending'] .price, [data-stock='pending'] .stock {
+      background: linear-gradient(90deg, var(--faint) 30%, var(--line) 50%, var(--faint) 70%) 0 0 / 300% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+    @keyframes shimmer { from { background-position: 100% 0; } to { background-position: 0 0; } }
+  }
+
+  .buy { margin-top: .35rem; padding: .5rem; border-radius: 999px; background: var(--ink); color: var(--paper); font: 600 .78rem/1 var(--font-body); text-align: center; transition: opacity .3s; }
+  .buy > span { display: none; }
+  .buy .b-ready { display: inline; }
+  :is([data-price='pending'], [data-price='slow']) .buy { opacity: .35; }
+  [data-price='slow'] .buy .b-ready { display: none; }
+  [data-price='slow'] .buy .b-wait { display: inline; }
+</style>

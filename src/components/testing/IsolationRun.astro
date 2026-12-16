@@ -1,0 +1,91 @@
+---
+import '../../styles/sim.css';
+---
+<div class="run" data-isolation>
+  <div class="controls" hidden>
+    <fieldset class="sx-ctl"><legend class="sx-label">Server fixtures</legend>
+      <label><input type="radio" name="data-set" value="shared" checked/> Shared job</label>
+      <label><input type="radio" name="data-set" value="separate"/> Separate jobs</label>
+    </fieldset>
+    <button type="button" class="sx-btn">Swap test order ⇄</button>
+  </div>
+  <div class="strip" aria-live="polite" aria-atomic="true">
+    {[['Cancel job','J-41','Cancelled','Pass'],['Read pending job','J-41','Already cancelled','Fail']].map(([name,id,outcome,result],i) =>
+      <div class="slip" data-test={i === 0 ? 'cancel' : 'read'}>
+        <span class="serial">Test <span data-position>{i + 1}</span> / Job <b data-id>{id}</b></span>
+        <strong>{name}</strong><span data-outcome>{outcome}</span>
+        <b class="stamp" data-result={result}>{result}</b>
+      </div>
+    )}
+    <p data-note>Cancellation changes J-41 on the server. The next test expects it to be pending.</p>
+  </div>
+</div>
+<script>
+  import { reducedMotion } from '../../scripts/sim';
+  for (const root of document.querySelectorAll('[data-isolation]')) {
+    const controls = root.querySelector<HTMLElement>('.controls')!;
+    const strip = root.querySelector<HTMLElement>('.strip')!;
+    const separate = controls.querySelector<HTMLInputElement>('[value="separate"]')!;
+    controls.hidden = false;
+
+    function runTests() {
+      // Both jobs are pending at the start of every run.
+      const live = new Set(['J-41', 'J-42']);
+      const slips = strip.querySelectorAll<HTMLElement>('[data-test]');
+      for (const [index, slip] of slips.entries()) {
+        const cancelling = slip.dataset.test === 'cancel';
+        const id = separate.checked && !cancelling ? 'J-42' : 'J-41';
+        const passed = cancelling ? live.delete(id) : live.has(id);
+        slip.querySelector('[data-position]')!.textContent = String(index + 1);
+        slip.querySelector('[data-id]')!.textContent = id;
+        slip.querySelector('[data-outcome]')!.textContent = cancelling ? 'Cancelled' : passed ? 'Pending' : 'Already cancelled';
+        const stamp = slip.querySelector<HTMLElement>('.stamp')!;
+        stamp.textContent = stamp.dataset.result = passed ? 'Pass' : 'Fail';
+        if (!reducedMotion()) {
+          stamp.getAnimations().forEach(animation => animation.cancel());
+          stamp.animate(
+            [{ transform: 'translateY(-4px)', opacity: .3 }, { transform: 'translateY(0)', opacity: 1 }],
+            { duration: 300, delay: index * 90, fill: 'backwards' },
+          );
+        }
+      }
+      const note = strip.querySelector('[data-note]')!;
+      if (separate.checked) note.textContent = 'Each test owns a pending job. Swap the order and both still pass.';
+      else if (slips[0].dataset.test === 'cancel') note.textContent = 'Cancellation changes J-41 on the server. The next test expects it to be pending.';
+      else note.textContent = 'Both pass in this order. The read finishes before the cancellation.';
+    }
+
+    controls.addEventListener('change', runTests);
+    controls.querySelector('button')!.addEventListener('click', () => {
+      const [first, second] = strip.querySelectorAll<HTMLElement>('[data-test]');
+      for (const slip of [first, second]) slip.getAnimations().forEach(animation => animation.cancel());
+      const before = second.getBoundingClientRect();
+      strip.prepend(second);
+      if (!reducedMotion()) {
+        const after = second.getBoundingClientRect();
+        const x = before.left - after.left;
+        const y = before.top - after.top;
+        for (const [slip, direction] of [[first, -1], [second, 1]] as const) {
+          slip.animate([{ transform: `translate(${x * direction}px, ${y * direction}px)` }, { transform: 'none' }],
+            { duration: 360, easing: 'cubic-bezier(.2,.7,.3,1)' });
+        }
+      }
+      runTests();
+    });
+  }
+</script>
+<style>
+  .run { max-width: 52rem; margin: auto; }
+  .controls:not([hidden]) { display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; margin-bottom: 1rem; align-items: end; justify-content: space-between; }
+  label { display: inline-flex; align-items: center; gap: .25rem; min-height: 44px; padding-right: .6rem; cursor: pointer; }
+  input { accent-color: var(--ink); }
+  .strip { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: .9rem; background: #234749; gap: 2px; border-radius: 7px; }
+  .slip { display: grid; position: relative; color: #223c3b; background: #f9edce; padding: 1rem 1.2rem; border-left: 3px solid #506761; min-height: 9rem; }
+  .serial { width: 100%; padding-bottom: .5rem; border-bottom: 1px dashed #807c6b; font: 500 .81rem var(--font-code); }
+  .slip strong { margin-top: .6rem; font: 700 clamp(1.15rem,2.2vw,1.55rem) var(--marker); }
+  [data-outcome] { font: 400 1.05rem var(--font-body); }
+  .stamp { justify-self: end; margin-top: .4rem; border: 1px solid; border-radius: 4px; padding: .1em .45em; font: 800 1.35rem/1 var(--font-code); text-transform: uppercase; letter-spacing: .08em; color: #275741;  }
+  .stamp[data-result='Fail'] { color: #973f31; }
+  .strip p { grid-column: 1/-1; padding: .85rem .15rem 0; color: #ffedcb; }
+  @media(max-width:35rem) { .strip { grid-template-columns:1fr; gap:.4rem; } .slip { min-height: 0; } }
+</style>

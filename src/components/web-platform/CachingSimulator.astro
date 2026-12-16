@@ -331,14 +331,14 @@ import '../../styles/sim.css';
             apply: () => {
               if (changed) {
                 showPage('v1', 'wrong', 'shows v1 · old file');
-                result.show(fmtAge(left), 'of the old file', 'The server has v2, but nobody asked it. Every visit shows v1 until the copy turns stale.', 'bad');
+                result.show(fmtAge(left), 'of the old file', 'The browser uses its fresh copy of v1. It can keep showing v1 until the copy becomes stale, even though the server has v2.', 'bad');
               } else {
                 showPage('v1', 'fresh', 'shows v1');
-                result.show('0', 'requests to the server', 'The fresh copy is also the current file. This is the fastest answer possible.', 'good');
+                result.show('0', 'requests to the server', 'The saved file matches the version on the server. The browser can use it without a network request.', 'good');
               }
             },
           },
-          { kind: 'step', text: changed ? 'The page shows v1. The server has v2, but nobody asked it.' : 'The page shows v1. Nothing went over the network.' },
+          { kind: 'step', text: changed ? 'The page shows the cached v1. The browser never requested v2.' : 'The page shows v1. Nothing went over the network.' },
         );
         return out;
       }

@@ -1,0 +1,85 @@
+<figure class="exp-scene visit">
+  <fieldset class="sx-ctl">
+    <legend class="sx-label">Randomly assign a checkout</legend>
+    <div class="exp-choices">
+      <label><input type="radio" name="assignment-unit" value="shopper" checked /> By shopper</label>
+      <label><input type="radio" name="assignment-unit" value="visit" /> By visit</label>
+    </div>
+  </fieldset>
+  <div class="board journey">
+    <div class="pass">
+      <span class="eyebrow">Shopper 041</span>
+      <strong>Return visit</strong>
+      <span>Same account<br/>Same basket</span>
+      <i aria-hidden="true"></i>
+    </div>
+    <div class="route">
+      <svg viewBox="0 0 440 164" role="img" aria-labelledby="visit-title visit-desc">
+        <title id="visit-title">Checkout on the first and second visit</title>
+        <desc id="visit-desc">The shopper starts in B. The selected assignment rule determines which route is highlighted on their return.</desc>
+        <defs><pattern id="visit-grid" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#a6bacd" opacity=".28"/></pattern></defs>
+        <rect width="440" height="164" rx="4" fill="url(#visit-grid)"/>
+        <g class="visit-head" fill="#fff5d8" font-family="var(--font-code)" font-size="19"><text x="12" y="24">First visit</text><text x="300" y="24">Return</text></g>
+        <g fill="none" stroke="#a2adbb" stroke-width="2.5" stroke-dasharray="5 5">
+          <path d="M52 112H160C215 112 211 58 271 58H315"/>
+          <path d="M52 112H315"/>
+        </g>
+        <g fill="none" stroke-width="5" stroke-linecap="round">
+          <path class="same-line" pathLength="1" d="M52 112H315" stroke="#dce9ac"/>
+          <path class="cross-line" pathLength="1" d="M52 112H160C215 112 211 58 271 58H315" stroke="#f4b090"/>
+        </g>
+        <g stroke-width="3">
+          <circle cx="44" cy="112" r="19" fill="#dce9ac" stroke="#dce9ac"/>
+          <rect class="stop-a" x="298" y="40" width="36" height="36" rx="4" stroke="#f4b090"/>
+          <circle class="stop-b" cx="316" cy="112" r="19" stroke="#dce9ac"/>
+        </g>
+        <g font-family="var(--font-code)" font-size="22" font-weight="bold" text-anchor="middle" dominant-baseline="central">
+          <text x="44" y="112" fill="#263148">B</text><text class="letter-a" x="316" y="58">A</text><text class="letter-b" x="316" y="112">B</text>
+        </g>
+        <g class="variants" fill="#fff5d8" font-family="var(--hand)" font-size="23"><text x="348" y="65">Current</text><text x="348" y="119">Shorter</text></g>
+      </svg>
+    </div>
+  </div>
+  <figcaption aria-live="polite">
+    <span class="by-shopper">B → B. The shopper finishes in the checkout they first saw.</span>
+    <span class="by-visit">B → A in this example. A fresh draw can switch the checkout halfway through a purchase.</span>
+  </figcaption>
+</figure>
+<style>
+  .journey { display:grid; grid-template-columns:minmax(10rem,.65fr) minmax(0,1.7fr); color:var(--till-paper); background:#233e56; }
+  .pass { position:relative; display:grid; align-content:center; gap:.25rem; padding:1rem clamp(1rem,3vw,2.15rem); color:var(--till-ink); background:var(--till-green); border-inline-end:2px dashed #63756f; }
+  .pass strong { font:700 clamp(1.65rem,3.3vw,2.85rem)/1.2 var(--marker); }
+  .pass span:not(.eyebrow) { font:450 1rem/1.4 var(--font-body); }
+  .pass i { width:6.2rem; height:1rem; margin-top:.4rem; background:repeating-linear-gradient(90deg,#344535 0 3px,transparent 3px 4px,#344535 4px 5px,transparent 5px 8px,#344535 8px 10px,transparent 10px 11px); }
+  .route { padding:clamp(.4rem,1.5vw,1.1rem); align-self:center; }
+  svg { display:block; width:100%; }
+  .stop-a { fill:#233e56; } .letter-a { fill:#f4b090; }
+  .stop-b { fill:#dce9ac; } .letter-b { fill:#263148; }
+  .same-line,.cross-line { stroke-dasharray:1; }
+  .cross-line,.visit:has([value="visit"]:checked) .same-line { stroke-dashoffset:1; opacity:0; }
+  .visit:has([value="visit"]:checked) .cross-line { stroke-dashoffset:0; opacity:1; }
+  .visit:has([value="visit"]:checked) .stop-a { fill:#f4b090; }
+  .visit:has([value="visit"]:checked) .letter-a { fill:#263148; }
+  .visit:has([value="visit"]:checked) .stop-b { fill:#233e56; }
+  .visit:has([value="visit"]:checked) .letter-b { fill:#dce9ac; }
+  .by-visit,.visit:has([value="visit"]:checked) .by-shopper { display:none; }
+  .visit:has([value="visit"]:checked) .by-visit { display:inline; }
+  @media(prefers-reduced-motion:no-preference) {
+    .same-line,.cross-line { transition:stroke-dashoffset .65s var(--ease-ink),opacity .25s; }
+    .stop-a,.stop-b,.letter-a,.letter-b { transition:fill .45s; }
+  }
+  @media(max-width:44rem) {
+    .journey { grid-template-columns:1fr; }
+    .pass { grid-template-columns:1fr auto; gap:0 .5rem; border-inline-end:0; border-bottom:2px dashed #63756f; }
+    .pass strong { grid-column:1; }
+    .pass span:not(.eyebrow) { grid-column:2; grid-row:1/3; align-self:center; }
+    .pass i { display:none; }
+    .route { padding:.35rem; }
+  }
+  @media(max-width:29rem) {
+    .visit-head,.variants { font-size:26px; }
+    .pass { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .7rem; }
+    .pass .eyebrow { flex-basis:100%; }
+    .pass span:not(.eyebrow) { font-size:.94rem; }
+  }
+</style>
