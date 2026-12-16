@@ -22,17 +22,25 @@ function arm(small: boolean) {
     <path d="M-107-79C46-59 121-111 164-88L249-49Q277-36 263-13Q286 0 270 24Q277 48 245 57Q227 96 163 76L62 68H-107Z" fill="url(#skin)" stroke="#713722" stroke-width="4"/>
     <path d="M263-13L197-32M270 24L192 5M245 57L188 41" stroke="#94452c" stroke-width="5" fill="none" stroke-linecap="round"/>
     <path d="M89-18C177-66 237-96 246-62Q248-43 165-9L137 24" fill="url(#skin)" stroke="#8f482a" stroke-width="4"/>
-    </g><path d="M-104-92Q2-136 101-92Q127 0 101 92Q0 136-104 92Q-80 0-104-92" fill="url(#emerald)" stroke="#092434" stroke-width="6"/>
-    <path d="M-98-88Q0-123 95-88M-99 88Q-12 127 96 88" fill="none" stroke="var(--secret)" stroke-width="4" stroke-dasharray="9 4"/>
-    <rect x="-87" y="-75" width="176" height="145" rx="20" fill="url(#gold)" stroke="#2a141b" stroke-width="3"/>
-    <rect x="-83" y="-71" width="168" height="137" rx="17" fill="url(#brush)"/>
-    <rect x="-81" y="-27" width="164" height="44" rx="6" fill="#142831"/>
-    <g font-size="19" fill="#341805"><text y="-41" class="code">HttpOnly</text>
-      <text class="code" y="2" fill="#ccfff8">__Host-session</text><text y="49" class="code">Secure</text></g>
-    <g data-clasp="">
-      <rect x="-123" y="-58" width="39" height="116" rx="10" fill="url(#gold)" stroke="var(--etch)" stroke-width="3"/>
-      ${screw(-104, -43, 7)}${screw(-104, 43, 7)}
-      <circle cx="-104" r="43" fill="url(#pulse)"/><circle cx="-104" r="12" fill="#0f635c" stroke="white" stroke-width="3"/>
+    </g>
+    <g transform="translate(${small ? -10 : 0} 0)">
+      <path d="M-104-92Q18-136 137-92Q163 0 137 92Q18 136-104 92Q-80 0-104-92" fill="url(#emerald)" stroke="#092434" stroke-width="6"/>
+      <path d="M-98-88Q18-123 131-88M-99 88Q18 127 132 88" fill="none" stroke="var(--secret)" stroke-width="4" stroke-dasharray="9 4"/>
+      <g transform="translate(18 0)">
+        <rect x="-106" y="-82" width="212" height="160" rx="20" fill="url(#gold)" stroke="#2a141b" stroke-width="3"/>
+        <rect x="-102" y="-78" width="204" height="152" rx="17" fill="url(#brush)"/>
+        <rect x="-100" y="-36" width="200" height="62" rx="6" fill="#142831"/>
+        <g font-size="19" fill="#341805">
+          <text y="-50" class="code">HttpOnly</text>
+          <text class="code" y="2" fill="#ccfff8">__Host-session</text>
+          <text y="58" class="code">Secure</text>
+        </g>
+      </g>
+      <g data-clasp="">
+        <rect x="-123" y="-58" width="39" height="116" rx="10" fill="url(#gold)" stroke="var(--etch)" stroke-width="3"/>
+        ${screw(-104, -43, 7)}${screw(-104, 43, 7)}
+        <circle cx="-104" r="43" fill="url(#pulse)"/><circle cx="-104" r="12" fill="#0f635c" stroke="white" stroke-width="3"/>
+      </g>
     </g>`;
 }
 

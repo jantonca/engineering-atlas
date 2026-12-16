@@ -1,8 +1,8 @@
 import { part, easeInOut } from '../../scripts/scenes';
-import { at, rig, spring } from './scene';
+import { at, rig, set, spring } from './scene';
 
 export function hallMotion(svg: SVGSVGElement) {
-  const { move, fade, path, small } = rig(svg);
+  const { get, move, fade, path, small } = rig(svg);
   const route = path('route'),
     stairs = path('climb'),
     query = path('query');
@@ -26,8 +26,16 @@ export function hallMotion(svg: SVGSVGElement) {
     fade('traveler', 1 - u(1.28, 1.34) + u(2.045, 2.09) * (1 - u(2.32, 2.38)));
     fade('before', 1 - u(1.04, 1.06));
     fade('after', u(1.04, 1.06));
-    fade('request', 1 - u(1.245, 1.295));
-    move('request', `rotate(${-12 * Math.sin(Math.PI * u(1, 1.12))})`);
+    // In portrait the first tag fits beside the wrist, above the nearer door.
+    // Tuck it away on the walk past 413's number, then hang it from the coat.
+    const tuck = small ? u(1.085, 1.1) - u(1.155, 1.18) : 0;
+    fade('request', 1 - tuck - u(1.245, 1.295));
+    const swing = Math.sin(Math.PI * u(1, 1.12));
+    if (small) {
+      const beside = walk < 0.5;
+      set(get('tie'), 'd', beside ? 'M12 -9H48' : 'M-42 9L-62 67');
+      move('tag', beside ? at(75 + 6 * swing, -9) : at(-26, 67));
+    } else move('request', `rotate(${-12 * swing})`);
     fade('ownlamp', u(0.04, 0.09) * (1 - u(1, 1.08)));
     move('tap', at(tap.x, tap.y + 35));
     fade('tap', u(1.3, 1.35) * (1 - u(2, 2.08)) + u(2.34, 2.39) * (1 - u(3, 3.08)));

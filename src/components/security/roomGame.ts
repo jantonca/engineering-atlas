@@ -45,7 +45,6 @@ function fresh() {
     key: '',
     response: '',
     deadline: 0,
-    used: false,
     failedImage: false,
     log: new Set<string>(),
   };
@@ -70,7 +69,7 @@ export function playRoom(root: HTMLElement) {
 
   function tick() {
     const left = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
-    timer.hidden = !state.used;
+    timer.hidden = !state.deadline;
     timer.textContent = left
       ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} remaining`
       : 'Expired';
@@ -79,7 +78,7 @@ export function playRoom(root: HTMLElement) {
       set(token, 'opacity', 0);
     }
   }
-  function paint(animate = false) {
+  function paint(animate = false, dropCard = false) {
     stop();
     window.clearInterval(interval);
     get('[data-preview]').textContent = state.preview;
@@ -101,13 +100,14 @@ export function playRoom(root: HTMLElement) {
     const log = get('[data-found]');
     log.toggleAttribute('data-fixed', fixed);
     log.replaceChildren(...[...state.log].map((s) => el('li', '', s)));
-    const stolen = !fixed && state.deadline > Date.now();
+    const ran = !fixed && state.failedImage;
+    const stolen = state.deadline > Date.now();
     const show = (sel: string, on: boolean) => set(get(sel), 'opacity', Number(on));
     // The phone scrolls back to the illustration. Mirror the current result
     // there and leave its live region with the control for keyboard users.
     const pocket = state.view === 'pocket';
     get('figcaption').textContent = pocket ? state.key : state.view === 'desk' ? state.sent : state.response;
-    const pass = pocket && state.used && stolen,
+    const pass = pocket && stolen,
       room = state.view === '413',
       corridor = pass || room;
     show('[data-desk]', !corridor);
@@ -115,8 +115,8 @@ export function playRoom(root: HTMLElement) {
     show('[data-office]', pass);
     show('[data-pass]', pass);
     get('[data-plaque]').textContent = pass ? 'Front desk' : '413';
-    show('[data-ornament]', !stolen);
-    set(board, 'transform', at(0, stolen ? -21 : 0));
+    show('[data-ornament]', !ran);
+    set(board, 'transform', at(0, ran ? -21 : 0));
     const pose = (p: number) => {
       const open = Math.min(1, Math.max(0, (p - 0.32) * 1.6));
       const allowed = pass || !fixed;
@@ -128,9 +128,9 @@ export function playRoom(root: HTMLElement) {
         'transform',
         allowed ? `scale(${1 - 0.985 * open} 1) skewY(${open * 9})` : at(4 * Math.sin(p * 38) * (1 - p), 0),
       );
-      set(hand, 'opacity', stolen ? Math.min(1, p * 5) : 0);
-      if (stolen) fingers(p, p, Math.min(1, p * 1.9));
-      const fall = Math.max(0, (p - 0.48) / 0.52);
+      set(hand, 'opacity', ran ? Math.min(1, p * 5) : 0);
+      if (ran) fingers(p, p, Math.min(1, p * 1.9));
+      const fall = dropCard ? Math.max(0, (p - 0.48) / 0.52) : 1;
       set(token, 'opacity', stolen ? Math.min(1, fall * 4) : 0);
       set(token, 'transform', at(29 * (1 - fall), -94 * (1 - fall * fall)));
     };
@@ -198,12 +198,12 @@ export function playRoom(root: HTMLElement) {
     state.preview = scan.text;
     state.bold = scan.bold;
     state.sent = 'Delivered to the desk.';
-    // A new attempt replaces the last result, including any card in the
-    // pocket. The build's night log keeps the discoveries across attempts.
     state.failedImage = scan.failedImage;
-    state.deadline = 0;
-    state.used = false;
     state.key = '';
+    // The note controls the hand. A copied card keeps the original token's expiry.
+    const now = Date.now();
+    const hasCard = state.deadline > now;
+    const dropCard = !fixed && scan.failedImage && !hasCard;
     if (scan.removed) {
       state.sent = scan.failedImage ? '' : 'Unsafe markup: would need review.';
       if (fixed) state.sent += (state.sent ? ' ' : '') + 'Removed ' + scan.removed + '.';
@@ -211,20 +211,24 @@ export function playRoom(root: HTMLElement) {
     if (scan.failedImage) {
       record('the note ran on the desk screen', 'the note stayed text');
       if (!fixed) {
-        state.sent = 'The simulated desk ran the note. An access card fell into your pocket.';
-        state.deadline = Date.now() + 60 * 60 * 1000;
+        state.sent = dropCard
+          ? 'The simulated desk ran the note. An access card fell into your pocket.'
+          : 'The simulated desk ran the note again. The same card keeps its original expiry.';
+        if (dropCard) state.deadline = now + 60 * 60 * 1000;
       }
+    } else if (hasCard) {
+      state.sent += ' Editing the note doesn’t revoke the stolen card.';
     }
-    paint(true);
+    paint(true, dropCard);
   });
   get('[data-use]').addEventListener('click', () => {
-    if (!state.failedImage) state.key = 'Empty pocket. Try the image in a note first.';
+    const attempted = fixed ? state.failedImage : state.deadline > 0;
+    if (!attempted) state.key = 'Empty pocket. Try the image in a note first.';
     else if (!fixed && state.deadline <= Date.now()) state.key = '401 · Token expired.';
     else {
       state.key = fixed
         ? 'Empty pocket. HttpOnly keeps the session cookie out of script. The desk uses SameSite=Strict.'
         : '200 · Guest list · 412 — You · 413 — Ada Chen';
-      state.used = !fixed;
       record('a stolen token works elsewhere', 'nothing to steal');
     }
     state.view = 'pocket';

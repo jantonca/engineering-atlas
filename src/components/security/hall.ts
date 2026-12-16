@@ -28,16 +28,16 @@ function room(own: boolean) {
     <path d="M0 270L44 173H193L220 270Z" fill="#a51e39"/>
     ${glass(58, 44, 74, 95)}
     <path d="M44 34H63V149H49L54 82ZM145 34H126V149H143L133 92Z" fill="url(#emerald)"/>
-    <path d="M174 143V79M161 145H190" stroke="url(#gold)" stroke-width="6"/>
+    <path d="M174 143V${own ? 62 : 79}M161 145H190" stroke="url(#gold)" stroke-width="6"/>
     <circle cx="174" cy="80" r="80" fill="url(#light)"/>
-    <path d="M149 85l8-32h32l9 32Z" fill="#fff7bc" stroke="#e3ac4c" stroke-width="2"/>
+    <path d="M149 ${own ? 70 : 85}l8-32h32l9 32Z" fill="#fff7bc" stroke="#e3ac4c" stroke-width="2"/>
     ${
       own
         ? `<path d="M22 190H211V208H22Z M44 204V260H31V204ZM176 204H195V260H176Z" fill="url(#panel)" stroke="url(#edge)" stroke-width="4"/>
-      <path d="M103 181H133V189H103Z" fill="#13222b"/>
-      <rect x="30" y="95" width="179" height="89" rx="6" fill="#142737" stroke="url(#gold)" stroke-width="5"/>
-      <text x="119" y="131" font-size="24" fill="#fae6b5">Booking</text>
-      <text x="119" y="165" font-size="36" fill="#8ffbe5">48211</text>`
+      <path d="M103 159H133V191H103Z" fill="#13222b"/>
+      <rect x="30" y="79" width="179" height="82" rx="6" fill="#142737" stroke="url(#gold)" stroke-width="5"/>
+      <text x="119" y="111" font-size="24" fill="#fae6b5">Booking</text>
+      <text x="119" y="145" font-size="36" fill="#8ffbe5">48211</text>`
         : `<path d="M18 212L39 125H200L216 211V247H18Z" fill="#792938" stroke="#371e1f" stroke-width="3"/>
       <path d="M17 212L41 124H196L216 212Z" fill="url(#bone)"/>
       <path d="M32 129L46 92L108 96L104 135ZM110 132L113 92L177 99L186 132Z" fill="#fffbea"/>
@@ -141,11 +141,12 @@ export function hall(small: boolean) {
     <g data-stairs="" transform="translate(${small ? '306 163' : '71 409'}) scale(${small ? 0.81 : 1})">${service()}</g>
     <g data-traveler=""><g transform="translate(${small ? -32 : -56} ${small ? 45 : 69})"><g transform="scale(${small ? 0.89 : 1.41})">${guest()}</g></g>
       <g data-request="">
-        <path d="M-33 31v39" stroke="url(#gold)" stroke-width="4"/>
-        <g transform="translate(-26 ${small ? 67 : 91})">
-          <path d="M-45-16H35L47 0L35 16H-45Z" fill="url(#amber)" stroke="var(--bronze)" stroke-width="2"/>
-          <text x="-5" y="8" font-size="22" fill="#1e2032" data-before="">48211</text>
-          <text x="-5" y="8" font-size="22" fill="#1e2032" data-after="">48212</text>
+        <path data-tie="" d="M-51 9L-62 91" stroke="var(--rim)" stroke-width="3"/>
+        <g data-tag="" transform="translate(-26 91)">
+          <path d="M-47-6L-37-16H46V16H-37L-47 6Z" fill="url(#amber)" stroke="var(--bronze)" stroke-width="2"/>
+          ${screw(-36, 0, 4)}
+          <text x="5" y="8" font-size="22" fill="#1e2032" data-before="">48211</text>
+          <text x="5" y="8" font-size="22" fill="#1e2032" data-after="">48212</text>
         </g>
       </g></g>
     <g transform="translate(${small ? 69 : 120} ${small ? 197 : 369}) scale(${small ? 0.65 : 1})">
