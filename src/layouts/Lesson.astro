@@ -47,9 +47,9 @@ const next = nextGuide(frontmatter.number);
   .lesson-end .eyebrow { display: flex; }
 
   .lesson-end a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: .5em;
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
     margin-top: 1rem;
     color: var(--ink);
     font: 650 clamp(2rem, 5vw, 4rem)/1.02 var(--font-display);
@@ -59,6 +59,7 @@ const next = nextGuide(frontmatter.number);
   }
 
   .lesson-end a span {
+    margin-inline-end: .6em;
     color: var(--ink-3);
     font-family: var(--font-code);
     font-size: .45em;

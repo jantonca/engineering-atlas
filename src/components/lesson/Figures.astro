@@ -36,6 +36,7 @@ const format = new Intl.NumberFormat('en-US');
 
 <style>
   .figures {
+    container-type: inline-size;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     width: min(100% - 2 * var(--gutter), var(--page-max));
@@ -71,8 +72,12 @@ const format = new Intl.NumberFormat('en-US');
   .good dd { color: var(--good); }
 
   @media (max-width: 56rem) {
-    .figures { grid-template-columns: 1fr 1fr; }
+    .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .figure + .figure:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
     .figure:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  @container (max-width: 15rem) {
+    .figure { grid-column: 1 / -1; padding-inline: 0; }
+    .figure + .figure { padding-inline-start: 0; border-inline-start: 0; border-top: 1px solid var(--line); }
   }
 </style>

@@ -25,6 +25,8 @@ const { id, question, options } = Astro.props;
 <style>
   .predict {
     width: min(100% - 2 * var(--gutter), 46rem);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
     margin: clamp(2.5rem, 6vh, 4rem) auto 0;
     padding: 0;
     border: 0;
@@ -40,7 +42,7 @@ const { id, question, options } = Astro.props;
     text-wrap: balance;
   }
 
-  .sx-choices { margin-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; align-items: start; }
+  .sx-choices { margin-top: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: .75rem; align-items: start; }
 
   /* Answers are tiles you tap; the result shows as a ring and a glyph. */
   .sx-choice {

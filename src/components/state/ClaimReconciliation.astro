@@ -1,0 +1,127 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+import CardFace from './CardFace.astro';
+import Phone from './Phone.astro';
+
+const draft = 'Check east entrance.';
+const captions = [
+  'Desk A goes offline with v18. Operation 7 waits in its outbox. The pending claim sits above the last confirmed owner.',
+  `The operator writes “${draft}” This draft has its own place on the desk. Meanwhile, Team B claims the incident on the server.`,
+  'A reconnects and sends operation 7 with If-Match: "v18". Team B already owns v19, so the server rejects A’s write with 412 Precondition Failed.',
+  'A removes the rejected claim and fetches v19. The desk card now shows Team B. The operator’s unsent draft stays on the desk.',
+];
+---
+<DecisionScene title="Pull the failed claim. Keep the draft." captions={captions}>
+  <div class="dispatch-board recovery">
+    <div class="recovery-phone">
+      <div class="phone-picture">
+        <svg viewBox="0 0 258 160" aria-hidden="true">
+          <path d="m7 122 23-15 174-4 41 15-22 30L15 140Z" fill="#543039" opacity=".22"/>
+          <g transform="translate(3 6)"><Phone /></g>
+          <path d="M170 88h52l13 10v36h-66Z" fill="var(--blue-side)" stroke="#3a2831" stroke-width="2"/>
+          <path d="M164 94h61v37h-61Z" fill="var(--dispatch-blue)" stroke="var(--blue-side)" stroke-width="2"/>
+          <path d="M166 97h57m-56 31h55" stroke="var(--blue-edge)" stroke-width="1.5"/>
+          <path d="M171 107h15v13h-15Z" fill="var(--blue-side)" stroke="var(--blue-edge)"/>
+          <path id="phone-plug-path" d="M116 130Q148 145 173 113" fill="none"/>
+          <path class="phone-cord" d="M60 99c-65 16-36 62 41 43q50-11 72-29" fill="none" stroke="var(--bakelite)" stroke-width="4"/>
+        </svg>
+        <div class="dispatch-motion" aria-hidden="true">
+          <div class="dispatch-mover plug" data-motion-path="#phone-plug-path" data-from=".5" data-to=".61">
+            <svg viewBox="0 0 48 29">
+              <path d="m28 9 17-2v5l-17 2m0 4 17-2v5l-17 2" fill="var(--brass-edge)" stroke="var(--brass-side)"/>
+              <path d="M3 7h28l7 4v11l-7 4H3Z" fill="#774447" stroke="#3b2830" stroke-width="2"/>
+              <path d="M6 10h23m-16 3v8m5-8v8" stroke="#d88b70" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="phone-message">
+        <h4>Desk A’s phone</h4>
+        <div class="dispatch-overlap">
+          <span data-beat="0">Line unplugged</span>
+          <span data-beat="1">Line unplugged</span>
+          <span data-beat="2">Line connected</span>
+          <span data-beat="3">Line connected</span>
+        </div>
+      </div>
+    </div>
+    <div class="desk-items">
+      <div class="local-slot">
+        <svg viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true">
+          <path id="pull-claim-path" d="M104 47Q76 7 30 22" fill="none"/>
+        </svg>
+        <div class="stored-card dispatch-paper">
+          <h4>Desk card · 42</h4>
+          <div class="dispatch-overlap">
+            <div data-beat="0">Unassigned <code>v18</code></div>
+            <div data-beat="1">Unassigned <code>v18</code></div>
+            <div data-beat="2">Unassigned <code>v18</code></div>
+            <div data-beat="3"><b>Team B</b> <code>v19</code></div>
+          </div>
+        </div>
+        <div class="dispatch-motion" aria-hidden="true">
+          <div class="dispatch-mover rejected-slip" data-motion-path="#pull-claim-path" data-from=".75" data-to=".91">
+            <svg viewBox="0 0 118 76"><CardFace color="red"/><text x="12" y="33">A</text><text x="67" y="38">v18</text></svg>
+          </div>
+        </div>
+        <div class="operation dispatch-overlap">
+          <span data-beat="0">Pending · op <code>7</code></span>
+          <span data-beat="1">Pending · op <code>7</code></span>
+          <span data-beat="2">Rejected · <code>412</code></span>
+          <span data-beat="3">Pulled · <code>412</code></span>
+        </div>
+      </div>
+      <div class="draft dispatch-paper">
+        <h4>Local draft</h4>
+        <p data-beat="1">{draft}</p>
+        <small>Unsent</small>
+      </div>
+    </div>
+  </div>
+</DecisionScene>
+
+<script>
+  import { part, scrollScene } from '../../scripts/scenes';
+  import { scenePaths } from './motion';
+
+  const diagram = document.querySelector<HTMLElement>('.recovery')!;
+  const move = scenePaths(diagram);
+  const cord = diagram.querySelector('.phone-cord')!;
+  const path = diagram.querySelector<SVGPathElement>('#phone-plug-path')!;
+  const length = path.getTotalLength();
+  scrollScene(diagram.closest<HTMLElement>('.decision-scene')!, progress => {
+    move(progress);
+    const point = path.getPointAtLength(length * part(progress, .5, .61));
+    cord.setAttribute('d', `M60 99c-65 16-36 62 41 43Q${point.x - 25} 146 ${point.x} ${point.y}`);
+  });
+</script>
+
+<style>
+  .recovery { display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr); gap:clamp(.65rem,3vw,2rem); align-items:center; background:linear-gradient(156deg,var(--room-wall) 31%,var(--linoleum) 31%); }
+  .recovery-phone { min-width:0; }
+  .phone-picture { position:relative; }
+  .phone-picture > svg { width:100%; }
+  .phone-message { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:.25rem .6rem; padding:.75rem; background:var(--bakelite); color:var(--enamel); border-radius:.25rem; font-size:.9rem; }
+  .plug { --object-width:max(2.38rem,19%); --rest-x:67.05%; --rest-y:70.63%; }
+  .plug svg { transform:rotate(-8deg); transform-origin:center; }
+  .desk-items { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); gap:clamp(.55rem,2.6vw,2rem); align-items:end; }
+  .local-slot { position:relative; isolation:isolate; background:var(--dispatch-blue); border:1px solid var(--blue-side); border-radius:.32rem; box-shadow:inset 0 2px var(--blue-edge),3px 6px var(--blue-side); padding:clamp(.75rem,2vw,1.1rem) .65rem .65rem; }
+  .local-slot::before { content:""; position:absolute; inset:3.15rem .6rem auto; height:.72rem; background:var(--blue-side); border-top:2px solid var(--blue-edge); border-radius:.2rem; }
+  .local-slot > svg { position:absolute; top:0; width:100%; height:5.2rem; left:0; }
+  .stored-card { margin-top:3rem; padding:.75rem; }
+  .stored-card h4 { margin-bottom:.28rem; }
+  .rejected-slip { --object-width:clamp(2.5rem,6.5vw,5.8rem); --rest-x:15%; --rest-y:1.79rem; filter:drop-shadow(2px 4px 1px #35232a77); }
+  .rejected-slip svg { transform:rotate(calc(-4deg - 12deg * clamp(0, (var(--progress,1) - .75) * 8,1))); }
+  .rejected-slip text { font:750 24px var(--font-display); fill:var(--print); }
+  .operation { position:relative; padding:.55rem .25rem .05rem; color:var(--enamel); font:650 .88rem/1.2 var(--font-display); }
+  .operation code { color:inherit; }
+  .draft { padding:.75rem; transform:rotate(2deg); position:relative; }
+  .draft::before { content:''; position:absolute; right:.5rem; top:-.35rem; width:2rem; height:.62rem; background:linear-gradient(var(--brass-edge),var(--brass-side)); border:1px solid #715042; border-radius:.12rem; }
+  .draft p { margin:.45rem 0 .3rem; font:italic 500 clamp(1.3rem,2.7vw,2.3rem)/1.03 var(--font-serif); }
+  .draft small { font-size:.85rem; }
+  @media(max-width:44rem) {
+    .recovery { grid-template-columns:minmax(0,1fr); }
+    .recovery-phone { display:grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); align-items:center; gap:.35rem; }
+    .desk-items { margin:.35rem .15rem .45rem; }
+  }
+</style>

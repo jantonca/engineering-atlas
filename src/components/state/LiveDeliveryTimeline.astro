@@ -1,0 +1,203 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+import Tube from './Tube.astro';
+
+const end = 9;
+const commit = 3;
+const trip = 0.2;
+const budget = 0.5;
+const nextPoll = 8;
+const ack = 4;
+const arrive = (departure: number) => Number((departure + trip).toFixed(1));
+const pushArrival = arrive(commit);
+const requestArrival = arrive(nextPoll);
+const pollArrival = arrive(requestArrival);
+const ackArrival = arrive(ack);
+const x = (time: number) => 100 * time / end;
+const seconds = (time: number) => time.toFixed(1) + ' s';
+
+const push = { from: commit, to: pushArrival, label: 'Push', down: true };
+const routes = [
+  { name: 'SSE', arrival: pushArrival, legs: [push] },
+  { name: 'WebSocket', arrival: pushArrival, legs: [push, { from: ack, to: ackArrival, label: 'Ack', down: false }] },
+  { name: 'Polling', arrival: pollArrival, legs: [
+    { from: nextPoll, to: requestArrival, label: 'Read', down: false },
+    { from: requestArrival, to: pollArrival, label: 'Reply', down: true },
+  ] },
+];
+const beats = [
+  { times: [0, commit], caption: 'All three browsers start with v18, unassigned. Compare when each learns about the same change.' },
+  { times: [commit, pushArrival], caption: `At ${seconds(commit)} the service commits Team B at v19. It pushes a notice to browsers already connected by SSE or WebSocket.` },
+  { times: [pushArrival, ack, ackArrival, nextPoll], caption: `Both notices arrive at ${seconds(pushArrival)}, within the ${seconds(budget)} budget. The WebSocket browser can send an acknowledgement back on the same connection. The polling browser still shows v18.` },
+  { times: [nextPoll, pollArrival], caption: `At ${seconds(nextPoll)} the polling browser sends a read. The request goes to the service and v19 comes back.` },
+  { times: [pollArrival, end], caption: `Polling receives v19 at ${seconds(pollArrival)}, ${seconds(pollArrival - commit)} after the commit. On a separate reconnect, a browser that last saw event 118 can resume at 119 if the service retained it.` },
+];
+---
+<DecisionScene title="When does the assignment arrive?" captions={beats.map(beat => beat.caption)}>
+  <div class="delivery dispatch-board" data-times={JSON.stringify(beats.map(beat => beat.times))}>
+    <div class="chart-heading">
+      <h4>Delivery to incident desk 42</h4>
+      <span class="elapsed">Elapsed <b data-clock>{seconds(end)}</b></span>
+    </div>
+    <div class="timeline" style={`--commit:${x(commit)}%;--budget:${x(budget)}%;--poll:${x(nextPoll)}%;--time:100%`}>
+      <div class="axis" aria-label="Elapsed time from 0 to 9 seconds">
+        <div class="axis-events">
+          <span class="commit-label"><b>{seconds(commit)} commit</b><small>{seconds(budget)} budget</small></span>
+          <b class="poll-label">{seconds(nextPoll)} poll</b>
+        </div>
+        <div class="ticks">{Array.from({ length: end + 1 }, (_, tick) => <span style={`--x:${x(tick)}%`}>{tick}{tick === end ? ' s' : ''}</span>)}</div>
+      </div>
+      {routes.map(({ name, arrival, legs }, row) => (
+        <div class="lane" data-arrival={arrival}>
+          <div class="lane-heading">
+            <strong>{name}</strong>
+            <span class="result">Browser · <b class="before">v18 Unassigned</b><b class="after">v19 Team B</b></span>
+          </div>
+          <div class="trace">
+            <div class="budget-band" aria-hidden="true"></div>
+            <svg viewBox="0 0 900 64" preserveAspectRatio="none" aria-hidden="true">
+              {legs.map(({ from, to, down }, i) => {
+                const sx = from * 100;
+                const ex = to * 100;
+                const sy = down ? 10 : 54;
+                const ey = down ? 54 : 10;
+                const d = `M${sx} ${sy} C${sx + 11} ${sy},${ex - 11} ${ey},${ex} ${ey}`;
+                return <>
+                  {name === 'Polling' ? (
+                    <path d={d} fill="none" stroke="var(--brass-side)" stroke-width="7" stroke-dasharray="2 5" vector-effect="non-scaling-stroke"/>
+                  ) : <Tube d={d} />}
+                  <path id={`delivery-${row}-${i}`} d={d} fill="none" stroke="var(--enamel-edge)" stroke-width="2" opacity=".75" pathLength="1" class="journey" vector-effect="non-scaling-stroke"/>
+                </>;
+              })}
+            </svg>
+            {name === 'Polling' && (
+              <svg class="service-window" style={`--x:${x(requestArrival)}%`} viewBox="0 0 58 30" aria-hidden="true">
+                <path d="m5 5 47-3 5 5v17l-7 5H5Z" fill="var(--blue-side)" stroke="var(--blue-edge)"/>
+                <path d="M2 6h48v18H2Z" fill="var(--enamel-side)" stroke="var(--brass-side)"/>
+                <path d="M7 8h37v12H7Z" fill="var(--dispatch-blue)" stroke="var(--enamel)"/>
+                <path d="M25 8v12M8 13h36" stroke="var(--blue-edge)" opacity=".7"/>
+                <path d="M1 23h51v4H1Z" fill="var(--brass)" stroke="var(--brass-side)"/>
+                <path d="M4 23h45" stroke="var(--brass-edge)"/>
+              </svg>
+            )}
+            <div class="playhead" aria-hidden="true"></div>
+            <div class="dispatch-motion" aria-hidden="true">
+              {legs.map(({ from, to, down }, i) => (
+                <div class="dispatch-mover packet" data-from={from} data-to={to} data-path={`#delivery-${row}-${i}`}>
+                  {name === 'Polling' ? (
+                    <svg class="runner" viewBox="0 0 48 48">
+                      <ellipse cx="24" cy="44" rx="13" ry="2" fill="#3d2b38" opacity=".32"/>
+                      <path class="runner-step" d="m25 29 6 6-6 8h-6m3-14-4 7-9 3-1 4" fill="none" stroke="#392f3b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                      <path d="m18 14 12 3 1 11-10 4-7-5Z" fill="#486984" stroke="#263847" stroke-width="1.5"/>
+                      <path d="m17 18 9 2 6 5 7-2" fill="none" stroke="#8bb1bf" stroke-width="3" stroke-linecap="round"/>
+                      <path d="M31 18h12v10H31Z" fill="var(--card-stock)" stroke="var(--brass-side)"/>
+                      <circle cx="24" cy="10" r="6" fill="#db9f6f" stroke="#784733"/>
+                      <path d="M18 8v-4h11l3 6H17Z" fill="var(--blue-side)"/><path d="M20 5h8" stroke="var(--blue-edge)"/>
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 46 40" class:list={[{ up: !down }]}>
+                      <path d="M11 7h22l8 8v10l-8 8H11l-7-7V14Z" fill="var(--brass-side)" stroke="var(--blue-side)" stroke-width="1.7"/>
+                      <path d="M12 8h20l6 7v9l-6 5H12l-6-5V14Z" fill="var(--brass-edge)"/>
+                      <path d="M13 9h17v20H13Z" fill="var(--enamel)"/>
+                      <path d="M11 8v21m21-21v20" stroke="var(--alarm-red)" stroke-width="3"/>
+                      <path d="M16 14h11m-11 4h8" stroke="var(--brass-side)" stroke-width="1.5"/>
+                    </svg>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div class="lane-caption">
+            <span>{legs.map(leg => `${leg.label} ${leg.down ? '↓' : '↑'}`).join(' · ')}</span>
+            <span>Arrives <time>{seconds(arrival)}</time></span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</DecisionScene>
+
+<script>
+  import { lerp, part, scrollScene } from '../../scripts/scenes';
+  import { pathMotion } from './motion';
+
+  for (const diagram of document.querySelectorAll<HTMLElement>('.delivery')) {
+    const times: number[][] = JSON.parse(diagram.dataset.times!);
+    const end = times.at(-1)!.at(-1)!;
+    const clock = diagram.querySelector<HTMLElement>('[data-clock]')!;
+    const timeline = diagram.querySelector<HTMLElement>('.timeline')!;
+    const lanes = [...diagram.querySelectorAll<HTMLElement>('.lane')].map(lane => {
+      const legs = [...lane.querySelectorAll<HTMLElement>('.packet')].map(packet => {
+        const path = lane.querySelector<SVGPathElement>(packet.dataset.path!)!;
+        return { packet, path, move: pathMotion(packet, path), from: Number(packet.dataset.from), to: Number(packet.dataset.to) };
+      });
+      return { lane, arrival: Number(lane.dataset.arrival), legs };
+    });
+
+    scrollScene(diagram.closest<HTMLElement>('.decision-scene')!, progress => {
+      const step = Math.min(times.length - 1, Math.floor(progress * times.length));
+      const segment = times[step];
+      const position = (progress * times.length - step) * (segment.length - 1);
+      const index = Math.min(segment.length - 2, Math.floor(position));
+      const time = lerp(segment[index], segment[index + 1], position - index);
+      const stamp = (Math.floor(time * 10 + 1e-8) / 10).toFixed(1) + ' s';
+      if (clock.textContent !== stamp) clock.textContent = stamp;
+      timeline.style.setProperty('--time', `${time / end * 100}%`);
+
+      for (const { lane, arrival, legs } of lanes) {
+        lane.toggleAttribute('data-waiting', time < arrival);
+        for (const { packet, path, move, from, to } of legs) {
+          const fraction = part(time, from, to);
+          path.style.setProperty('--draw', String(fraction));
+          packet.toggleAttribute('data-travelling', time >= from && time < to + .045);
+          packet.style.setProperty('--travel', String(fraction));
+          move(fraction);
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .delivery { padding:clamp(.75rem,1.65vw,1.2rem); background:linear-gradient(140deg,var(--room-wall),var(--linoleum)); display:grid; gap:.5rem; }
+  .chart-heading,.lane-heading,.lane-caption { display:flex; justify-content:space-between; align-items:baseline; gap:.25rem .7rem; flex-wrap:wrap; }
+  .elapsed { font-size:.88rem; }
+  .elapsed b,.ticks,time { font:650 .85rem/1.2 var(--font-code); }
+  .timeline { display:grid; gap:.42rem; }
+  .axis { margin-inline:.75rem; }
+  .axis-events { position:relative; height:2.45rem; font:650 .85rem/1.07 var(--font-display); }
+  .commit-label,.poll-label { position:absolute; top:0; left:var(--commit); }
+  .commit-label small { display:block; margin-top:.23rem; font:550 .82rem/1.05 var(--font-display); }
+  .poll-label { left:var(--poll); translate:-70% 0; white-space:nowrap; }
+  .ticks { position:relative; height:1.3rem; border-top:1px solid var(--board-seam); }
+  .ticks span { position:absolute; left:var(--x); top:.2rem; translate:-50% 0; white-space:nowrap; }
+  .ticks span:first-child { translate:0 0; }
+  .ticks span:last-child { translate:-100% 0; }
+  .lane { border:1px solid var(--blue-side); border-radius:.28rem; background:var(--dispatch-blue); box-shadow:inset 0 1px var(--blue-edge),0 2px var(--blue-side); color:var(--enamel); }
+  .lane-heading,.lane-caption { padding:.23rem .75rem; }
+  .lane-heading strong { font:700 clamp(1rem,1.8vw,1.34rem)/1.1 var(--font-display); }
+  .result { font:550 clamp(.76rem,1.4vw,.95rem)/1.18 var(--font-display); }
+  .result b { padding-left:.14rem; }
+  .before,[data-waiting] .after { display:none; }
+  [data-waiting] .before { display:inline; }
+  .lane-caption { color:var(--enamel); font:600 .85rem/1.05 var(--font-display); }
+  .trace { position:relative; height:clamp(2.65rem,5.7vh,3.25rem); margin-inline:.75rem; background:repeating-linear-gradient(90deg, #a1bfca5c 0 1px, transparent 1px calc(100% / 9)),#263f56; border-inline-end:1px solid #a1bfca5c; }
+  .trace > svg:not(.service-window) { width:100%; height:100%; overflow:visible; }
+  .service-window { position:absolute; left:var(--x); top:0; translate:-50% -24%; width:2.3rem; filter:drop-shadow(1px 2px 0 #162635); }
+  .budget-band { position:absolute; inset:0 auto 0 var(--commit); width:var(--budget); background:#f5c17c55; border-inline:1px solid #e7b07565; }
+  .journey { stroke-dasharray:1; stroke-dashoffset:calc(1 - var(--draw,1)); }
+  .playhead { position:absolute; left:var(--time); inset-block:0; width:1px; background:#fff0cd; opacity:.8; }
+  .packet { --object-width:2.95rem; visibility:hidden; filter:drop-shadow(2px 2px 1px #111926ac); }
+  .packet[data-travelling] { visibility:visible; }
+  .packet svg { transform:rotate(15deg) scale(calc(1 - .15 * max(0,(var(--travel,0) - .88) / .12))); }
+  .packet svg.up { transform:rotate(-19deg) scale(calc(1 - .15 * max(0,(var(--travel,0) - .88) / .12))); }
+  .packet .runner { transform:none; }
+  .runner-step { transform-origin:24px 29px; transform:rotate(calc(sin(var(--travel,0) * 5turn)*18deg)); }
+  @media(max-width:35rem) {
+    .delivery { padding: .75rem; }
+    .trace { height:2.6rem; }
+    .lane-heading { padding:.75rem .75rem .35rem; }
+    .lane-caption { padding:.35rem .75rem .75rem; }
+    .chart-heading h4 { max-width:13ch; }
+  }
+</style>

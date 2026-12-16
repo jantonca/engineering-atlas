@@ -1,115 +1,277 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: State and real-time data
-description: Trace an incident across the URL, a query cache, a live stream and an optimistic write. Diagnose stale responses and recover after a rejected update.
-lede: Two clients claim the same incident. One goes offline. Explain which state each client can trust, how they detect stale data and what survives a rejected write.
+description: Follow incident 42 across two browsers. Decide who owns each value, when a cached copy can lie and which changes survive a reconnect.
 number: '05'
-cover: { art: studio, highlight: real-time data }
 nav:
-  - { id: map, label: Map }
   - { id: ownership, n: '1', label: Ownership }
   - { id: freshness, n: '2', label: Freshness }
   - { id: live, n: '3', label: Live updates }
   - { id: concurrent, n: '4', label: Shared edits }
   - { id: reconnect, n: '5', label: Reconnect }
-  - { id: review, label: Quick review }
+  - { id: review, label: Review }
   - { id: quiz, label: Test yourself }
 ---
 
-import Chapter from '../components/Chapter.astro';
-import DeskSheet from '../components/state/DeskSheet.astro';
+import Hero from '../components/state/Hero.astro';
+import StateOwnership from '../components/state/StateOwnership.astro';
 import CacheStrip from '../components/state/CacheStrip.astro';
-import StudioWire from '../components/state/StudioWire.astro';
-import EditSplice from '../components/state/EditSplice.astro';
-import SlotDesk from '../components/state/SlotDesk.astro';
-import Review from '../components/Review.astro';
-import { Content as ReviewNotes } from '../lessons/state/review.md';
-import { Content as Tools } from '../lessons/state/tools.md';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import questions from '../lessons/state/quiz.json';
-import SceneIndex from '../components/SceneIndex.astro';
+import LiveDeliveryTimeline from '../components/state/LiveDeliveryTimeline.astro';
+import ConcurrentEdits from '../components/state/ConcurrentEdits.astro';
+import TwoTabClaims from '../components/state/TwoTabClaims.astro';
+import ClaimReconciliation from '../components/state/ClaimReconciliation.astro';
+import DispatchDeskGame from '../components/state/DispatchDeskGame.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Say from '../components/lesson/Say.astro';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
 
-<section class="map-section" id="map" aria-labelledby="map-title">
-  <h2 id="map-title">Trace incident 42</h2>
-  <SceneIndex label="State and consistency decisions" stops={[
-    ['ownership', 'State ownership', 'What survives a link or reload?'],
-    ['freshness', 'Cache lifetime', 'Can a fresh result be wrong?'],
-    ['live', 'Delivery latency', 'How long can the browser lag?'],
-    ['concurrent', 'Concurrent writes', 'Which changes can merge?'],
-    ['reconnect', 'Reconnect', 'Which pending operation failed?'],
-  ]} />
-</section>
+<Hero />
 
-<Chapter id="ownership" n="1" topic="State ownership" question="Where do the queue filter, selection and incident owner belong?" title="Give each value one authority.">
-  <Fragment slot="answer">A shared URL should restore the same filter. A bulk selection belongs to the current tab. The service decides who owns an incident.</Fragment>
-  <DeskSheet />
-  <Fragment slot="after">
-    ### Scope, lifetime and identity
+<SceneHead id="ownership" n="01" topic="State ownership" title="Give each value a home." accent="a home." />
 
-    Put shareable view parameters in the URL so Back and reload restore them. Keep private drafts and credentials out of it. Component state suits a drawer. Lift selected incident IDs into shared client state when distant controls need them. Derive titles and counts from the query cache instead of copying them into a second store.
+<Reveal text="The link remembers the queue. The tab remembers the selection. Only the service can commit the owner of incident 42." marks={{link:'read',tab:'write',service:'live'}} length="150vh" />
 
-    Keep an unfinished edit separate from the cached record. A background refresh should update the confirmed data while preserving what the user typed. Use persistent storage such as IndexedDB if the draft must survive reload. Include account and incident identity so switching accounts never opens someone else’s draft.
-  </Fragment>
-</Chapter>
+<Figures items={[
+  {value:2,label:'teams trying to claim incident 42',kind:'write'},
+  {value:1,label:'owner allowed on the record',kind:'live'},
+  {value:18,label:'revision both teams first read'},
+  {value:19,label:'revision after the winning claim',kind:'read'},
+]} />
 
-<Chapter id="freshness" n="2" topic="Cache lifetime" question="The cache says fresh. Why does it show the wrong owner?" title="Freshness is permission to reuse a copy.">
-  <Fragment slot="answer">The browser trusts each read for 30 seconds. Inspect the state after another client writes, after expiry and after the next successful refresh.</Fragment>
-  <CacheStrip />
-  <Fragment slot="after">
-    ### Separate freshness from retention
+<Predict id="ownership" question="You filter to open incidents and select incident 42 for a bulk action. A colleague opens your link in a new browser. What should the link restore?" options={[
+  {label:'The queue filter',right:true,why:'The URL identifies a view. The colleague fetches the current queue with their own permissions.'},
+  {label:'Your bulk selection too',why:'Those checkboxes belong to your work in this tab. Sharing a view should not prepare a bulk action for another person.'},
+  {label:'The owners you saw',why:'The service can change an assignment after you copy the link. A URL for a live queue does not freeze its data.'},
+]} />
 
-    Include tenant, filters, pagination and any account-dependent input in the query key. A mutation response can supply the new version directly. If an event only says “changed”, invalidate the affected detail and related list queries. Keep the last result visible while refetching and show its age when it affects a decision.
+<StateOwnership />
 
-    A stale entry can remain useful. Evict inactive entries to bound memory and clear private caches on logout or tenant changes. A late v18 response must never replace a confirmed v19 for the same record. Cancel obsolete reads where possible and check the revision before updating the cache. Verify the list and detail views together. [TanStack Query defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) · [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
-  </Fragment>
-</Chapter>
+<p id="scope-lifetime-and-identity">A value can have several readers and one authority. Keep a drawer’s open state near the drawer. Lift selected IDs into a shared client store if distant controls need them. Read titles and counts from the query result so a refresh cannot leave a second list of titles out of date.</p>
 
-<Chapter id="live" n="3" topic="Live updates" question="Would you poll, use server-sent events or open a WebSocket?" title="Start with the delay users can tolerate.">
-  <Fragment slot="answer">The service changes the owner at 3 seconds. Compare delivery times, then inspect the interval when the client still shows the old owner.</Fragment>
-  <StudioWire />
-  <Fragment slot="after">
-    ### Delivery and recovery are separate decisions
+An unfinished edit has its own lifetime. A background refresh can update the confirmed record while preserving the text the operator typed. If a draft must survive reload, persist it under the account and incident ID.
 
-    Poll when a short delay is acceptable. In a steady 8-second interval, an update just after a poll may wait almost 8 seconds plus the request time. Pause or slow background polling and avoid overlapping reads. **Server-sent events (SSE)** suit frequent one-way notifications. A client can still write over HTTP. A **WebSocket** suits frequent messages in both directions, such as shared-editor cursor positions. Budget for open connections and reconnect bursts. [HTML event streams](https://html.spec.whatwg.org/multipage/server-sent-events.html) · [WebSocket standard](https://websockets.spec.whatwg.org/)
+**Check it.** Open the queue link in another tab, then use Back. Change accounts and check which drafts, selections and records are still visible.
 
-    Persist a cursor for the last applied event. The service needs retained history to replay from it. Deduplicate repeated events. When history expires, fetch a fresh snapshot with a matching cursor, then resume after that cursor. Taking an unrelated snapshot and subscribing “from now” can silently lose a change between the two operations.
-  </Fragment>
-</Chapter>
+<Say>“Before choosing a store, I’d ask who can change this value and which parts should survive a shared link.”</Say>
 
-<Chapter id="concurrent" n="4" topic="Concurrent edits" question="Both clients edited v18. Which writes should survive?" title="Choose a conflict rule for each field.">
-  <Fragment slot="answer">Reverse the arrival order. Compare independent inserts in a shared note with two claims for one incident.</Fragment>
-  <EditSplice />
-  <Fragment slot="after">
-    ### Preserve intent or enforce an invariant
+<SceneHead id="freshness" n="02" topic="Cache lifetime" title="A fresh copy can fall behind." accent="fall behind." />
 
-    A text CRDT stores enough identity and ordering information to merge concurrent edits. Replicas converge after receiving the same changes. Two inserts can both survive even if the resulting sentence needs review. Last-write-wins is simpler for a replaceable preference, but it can lose a concurrent change. Presence indicators may expire without changing the document. [Yjs shared types](https://docs.yjs.dev/) · [Automerge conflict rules](https://automerge.org/docs/reference/documents/conflicts/)
+<Predict id="freshness" question="The tab read v18 twelve seconds ago. Its freshness window is thirty seconds. Another team just committed v19. No event or mutation response reached this tab. Which revision can its cache still show?" options={[
+  {label:'v19 immediately',why:'A server commit cannot update a disconnected or uninformed cache by itself.'},
+  {label:'v18, marked fresh',right:true,why:'The policy allows reuse for thirty seconds. The cache has no evidence yet of the other team’s write.'},
+  {label:'No result until the next read',why:'The stored result is still available. Even after it becomes stale, the UI can keep displaying it during a refresh.'},
+]} />
 
-    An incident can have at most one owner. Atomically check that it is unassigned at the expected version and commit one assignment. With an HTTP strong ETag, a client can send `If-Match` with its write. A failed precondition returns 412. Show the current owner, then let the user decide what to do next. Verify that two simultaneous claims cannot both succeed. [HTTP If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match)
-  </Fragment>
-</Chapter>
+<CacheStrip />
 
-<Chapter id="reconnect" n="5" topic="Optimistic writes" question="The server rejects a change the browser already displayed. What now?" title="Remove the failed overlay. Keep newer work.">
-  <Fragment slot="answer">Disconnect A and queue its claim. Reconnect once after B wins and once before B writes. Compare the confirmed revision with the pending change.</Fragment>
-  <SlotDesk />
-  <Fragment slot="after">
-    ### Track operations as well as values
+Include every input that changes the result in its cache key, including tenant, filters and page. A change notification can invalidate both the incident detail and the open queue. If a mutation returns a confirmed revision, install it where it belongs. A late v18 read must never overwrite v19 for the same incident.
 
-    Store a confirmed base and a list of pending operations. The UI shows the base with those operations applied. If work must survive reload, persist the operation ID, target, expected revision and change together in an outbox. Recheck identity and permission at delivery.
+<p id="separate-freshness-from-retention">Keep freshness separate from retention. Stale data can stay visible while a read runs. Evict inactive entries to bound memory and clear account-specific data when the session changes.</p>
 
-    A timeout leaves the outcome unknown. Retry the same operation ID. The service must atomically record the committed result with the idempotency key so a lost reply cannot cause a second write. A 412 is different. Remove that operation, load the current record and reapply independent pending changes. Preserve any draft needing a decision. Restoring the whole v18 snapshot would erase B’s assignment and later local work. [Optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) · [Guide 01 on an offline editor](/frontend-system-design/#reconnect)
-  </Fragment>
-</Chapter>
+**Check it.** Delay a detail read, accept a newer assignment, then release the old response. Check the queue and the detail view together. [Query defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) · [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
 
-<Review id="review" title="Explain why two clients disagree.">
-  <Fragment slot="intro">Identify the owner, confirmed revision, pending operations and recovery path.</Fragment>
-  <ReviewNotes />
-  <Tools />
-</Review>
+<Say>“I’d pick the freshness window from how long an operator can safely act on an old assignment.”</Say>
 
-<Quiz id="quiz" storageKey="state-and-real-time-data">
-  <Fragment slot="title">Diagnose the inconsistent state.</Fragment>
-  <Fragment slot="intro">Predict what should survive each failure. Explain how you would verify it.</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 3 December 2026. The versions and timings are teaching examples.</Fragment>
-</Quiz>
+<SceneHead id="live" n="03" topic="Live delivery" title="How long can the desk lag?" accent="desk lag?" />
+
+<Predict id="live" question="A commit happens at 3 s. The next poll is at 8 s. An open push connection takes 0.2 s to deliver a notice. Which design meets a half-second update budget and lets the team keep its existing HTTP writes?" options={[
+  {label:'Keep the eight-second polling schedule',why:'The next request starts five seconds after this commit. The budget has already expired before the request leaves.'},
+  {label:'Open a WebSocket when the next poll finds a change',why:'Opening it after detection still leaves the five-second wait. An already-open WebSocket could meet the budget too.'},
+  {label:'EventSource for server-sent events',right:true,why:'The server can push a named stream of text events. A reconnect can carry the last event ID so a service with retained history can replay the gap.'},
+]} />
+
+<LiveDeliveryTimeline />
+
+<p id="delivery-and-recovery-are-separate-decisions">Polling is a reasonable choice when the interval plus request time fits the delay budget. Avoid overlapping reads and slow background polling. An open SSE connection suits one-way notifications. WebSocket earns its extra protocol work when both sides send frequent messages, such as cursor movements. The times in the scene describe one visit.</p>
+
+Record the last applied cursor and deduplicate replayed events. If the server has discarded the missing history, read a consistent snapshot with its cursor, then resume after that cursor. Subscribing “from now” after a separate read leaves an unobserved gap.
+
+**Check it.** Disconnect across two changes. Replay one twice. Compare the recovered record with a fresh read. [HTML event streams](https://html.spec.whatwg.org/multipage/server-sent-events.html) · [WebSocket standard](https://websockets.spec.whatwg.org/)
+
+<Say>“I’d test how a desk catches up after a lost connection before calling the dashboard live.”</Say>
+
+<SceneHead id="concurrent" n="04" topic="Concurrent edits" title="Merge the note. Lock the claim." accent="Lock the claim." />
+
+<Predict id="concurrent" question="Two operators both read “unassigned” at v18. Each adds words to the shared note and claims the incident. Which rule can preserve both inserts and still commit only one owner?" options={[
+  {label:'Merge the text and conditionally assign the owner',right:true,why:'These insertions are compatible. The service must check the owner and revision and commit the assignment in a single atomic operation.'},
+  {label:'Treat both claims as text inserts',why:'Converging on two owner names would still break the single-owner rule.'},
+  {label:'Let each browser approve its claim',why:'Both browsers read the same starting state. Neither can know that its claim won until the authority confirms it.'},
+]} />
+
+<ConcurrentEdits />
+
+<p id="preserve-intent-or-enforce-an-invariant">A text CRDT gives edits identities and an ordering rule. Replicas that receive the same changes converge. The merged words may still need an editor. Last-write-wins can suit a replaceable preference, where losing the earlier edit is acceptable. Transient presence can simply expire.</p>
+
+For the assignment, the service tests the expected revision and unassigned owner as part of the write. A strong ETag and `If-Match` can carry that precondition over HTTP. A failed precondition returns 412. The service can return the current record or the client can fetch it.
+
+**Check it.** Send both claims against the same revision. Inspect the committed owner and the two responses. [HTTP conditional requests](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match) · [Automerge conflict handling](https://automerge.org/docs/reference/documents/conflicts/)
+
+<Say>“I’d write down which information may merge and which invariant every commit must preserve.”</Say>
+
+<TwoTabClaims />
+
+<SceneHead id="reconnect" n="05" topic="Optimistic writes" title="Undo only the failed claim." accent="failed claim." />
+
+<Predict id="reconnect" question="Team A has a pending claim and an unsent draft. On reconnect, the service rejects A’s claim because Team B already owns v19. Which screen should A see after reconciliation?" options={[
+  {label:'The whole v18 screen from before A claimed',why:'Restoring a screen snapshot loses the newer owner and can erase unrelated local work.'},
+  {label:'Team B owns it, with A’s draft intact',right:true,why:'Remove the rejected claim, install the confirmed owner and keep the independent draft.'},
+  {label:'Team A owns it until someone dismisses the error',why:'Once the precondition fails, showing A as the owner misrepresents what the service committed.'},
+]} />
+
+<ClaimReconciliation />
+
+<DispatchDeskGame />
+
+<p id="track-operations-as-well-as-values">Keep the confirmed base and the pending operations separate. Associate each reply with its operation ID. If pending work must survive a reload, persist the ID, target, expected revision and change together. Recheck identity and permission when delivering it.</p>
+
+A timeout leaves the outcome unknown. Retry with the same idempotency key. The service needs to record the key and committed result atomically to make that retry safe. A definite rejection needs a different response. Refresh the base, reapply valid independent work, and let the operator resolve anything that now conflicts.
+
+**Check it.** Lose the reply after a successful claim. Deliver the same operation twice and verify it committed once. Then repeat with a genuine 412. [Optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) · [Guide 01 on reconnecting an offline editor](/frontend-system-design/#reconnect)
+
+<Say>“I’d keep ‘reply missing’ and ‘claim rejected’ as separate states. They require different recovery actions.”</Say>
+
+
+<RefSection id="review" kicker="Summary" title="Five decisions to defend">
+<ol class="decisions">
+  <li><a href="#ownership">Give each value a home</a><p>The link carries the filter, the tab keeps its selection and the service owns the assignment.</p></li>
+  <li><a href="#freshness">Compare revisions</a><p>A cache can reuse a result that another tab has already changed. Keep the newest confirmed revision.</p></li>
+  <li><a href="#live">Budget for delay and gaps</a><p>Choose a transport for the traffic. Define how a tab catches up after it loses the connection.</p></li>
+  <li><a href="#concurrent">Choose what can merge</a><p>Two note inserts can survive together. Two claims for one incident need one decision at the service.</p></li>
+  <li><a href="#reconnect">Remove the failed claim</a><p>Rebuild the view from the confirmed record and surviving local work.</p></li>
+</ol>
+</RefSection>
+
+<RefSection id="key-terms" kicker="Vocabulary" title="Key terms">
+<dl class="terms" id="terms-used-in-incident-reviews">
+  <div><dt>Query key</dt><dd>The identity of a cached result. Include the tenant, filters and other inputs that change the result.</dd></div>
+  <div><dt>Invalidation and eviction</dt><dd>Invalidation marks a cached result for refresh. Eviction removes it from the cache.</dd></div>
+  <div><dt>Revision</dt><dd>A server-issued version for a record. In this example, v19 follows v18 for incident 42.</dd></div>
+  <div><dt>Snapshot and cursor</dt><dd>A snapshot records the state at one stream position. Its cursor tells a client where to resume.</dd></div>
+  <div><dt>CRDT</dt><dd>A conflict-free replicated data type defines how concurrent changes merge. Copies converge once they receive the same changes.</dd></div>
+  <div><dt>Optimistic update</dt><dd>The expected effect of a write, shown locally while confirmation is pending.</dd></div>
+  <div><dt>Outbox</dt><dd>A queue of operations awaiting delivery or confirmation. Persist it if pending work must survive a reload.</dd></div>
+  <div><dt>Idempotency key</dt><dd>An identifier the service uses to recognise another attempt at the same operation.</dd></div>
+</dl>
+</RefSection>
+
+<RefSection id="trade-offs" kicker="When to choose what" title="Trade-offs">
+
+| Choice | When it fits | Cost or failure to check |
+|---|---|---|
+| URL or tab state | Readers must share a filter, but each person needs their own selection. | A fresh session should restore the view with an empty selection and the recipient’s permissions. |
+| Reuse a cached result | The reader can tolerate a temporarily old value. | Shortening the freshness interval adds reads. It cannot protect a claim against a concurrent write. |
+| Poll | A change can wait until the next scheduled read. | Bound polling under load. Measure the wait after a change just misses a poll. |
+| Server-sent events (SSE) | Most traffic travels from the service to the browser. Occasional writes can use HTTP. | Keep replay history or provide a snapshot with a matching cursor. |
+| WebSocket | Both sides send frequent messages, such as editor cursor positions. | Budget for open connections and recovery when many clients reconnect together. |
+| Merge or reject | Merge concurrent inserts in a shared note. Reject a stale claim when only one owner is allowed. | A merged note may still need a human edit. A rejected claim needs an explanation and the current owner. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Checked 10 December 2026" title="Current tools">
+
+<p id="choose-a-tool-by-the-state-it-owns"><strong>Use</strong> is a judgement about adoption in each tool’s area. The State of React figures come from the survey’s published usage ratios for each library. Baseline measures browser support. For tools without comparable survey figures, the labels are qualitative. <strong>Maturity</strong> describes the capability listed. <a href="https://2025.stateofreact.com/en-US/libraries/state-management/#state_management_ratios">State management survey</a> · <a href="https://2025.stateofreact.com/en-US/libraries/data-loading/#data_loading_ratios">Data loading survey</a></p>
+
+<details open>
+<summary>Browser state and server caches</summary>
+
+<Tools items={[
+  {name:'TanStack Query', href:'https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults', use:'Standard', maturity:'Stable', role:'Share server reads by query key and control when to refresh them. 68% of respondents reported using it.', instead:'An unfinished note needs a separate draft that a refetch cannot overwrite.'},
+  {name:'Zustand', href:'https://zustand.docs.pmnd.rs/learn/guides/beginner-typescript', use:'Growing', maturity:'Stable', role:'Share selected incident IDs across controls. Reported use rose from 41% in the 2024 survey to 50% in 2025.', instead:'One component owns the entire interaction. Keep the state there.'},
+  {name:'Jotai', href:'https://jotai.org/', use:'Growing', maturity:'Stable', role:'Compose small units of state called atoms. Reported use rose from 15% in the 2024 survey to 18% in 2025.', instead:'Only one component needs the count and can calculate it directly.'},
+  {name:'Redux Toolkit', href:'https://redux.js.org/toolkit/introduction/getting-started', use:'Standard', maturity:'Stable', role:'Represent client changes with actions and reducers. RTK Query can also own cached reads. 54% of respondents reported using Redux Toolkit.', instead:'A small selection needs only local state or a simple store.'},
+  {name:'XState', href:'https://stately.ai/docs/xstate/v5', use:'Growing', maturity:'Stable', role:'Model legal transitions between pending, accepted, rejected and retryable operations. Reported use was 9% in the 2024 survey and 10% in 2025.', instead:'A boolean already describes every valid state of the control.'},
+  {name:'Preact Signals', href:'https://preactjs.com/guide/v11/signals/', use:'Growing', maturity:'Stable', role:'Record dependencies and update views that read a changed signal. The project supplies libraries for Preact and React.', instead:'The problem is remote freshness. A query cache can manage that lifetime.'},
+]} />
+
+The separate proposal for signals in JavaScript has **Draft** maturity. TC39 lists it at Stage 1. [TC39 Stage 1 proposals](https://github.com/tc39/proposals/blob/main/stage-1-proposals.md)
+
+</details>
+
+<details>
+<summary>Live delivery and local reads</summary>
+
+<Tools items={[
+  {name:'Server-sent events', href:'https://html.spec.whatwg.org/multipage/server-sent-events.html', use:'Standard', maturity:'Stable', role:'Push text events to the browser. EventSource can reconnect with the last event ID. Baseline lists it as Widely Available.', instead:'An occasional poll meets the delay budget with fewer moving parts.'},
+  {name:'WebSocket', href:'https://websockets.spec.whatwg.org/', use:'Standard', maturity:'Stable', role:'Keep one connection open for messages in both directions. Baseline lists it as Widely Available.', instead:'Only the service sends frequent messages. SSE and ordinary HTTP writes can cover that.'},
+  {name:'Zero', href:'https://zero.rocicorp.dev/docs/connection', use:'New', maturity:'Stable', role:'Read synced records locally. Zero reached general availability in March 2026. Writes can queue while connecting. New writes are rejected in the disconnected state.', instead:'People must edit through a long outage. Persist drafts or use a document model that supports offline writes.'},
+  {name:'Electric Sync (ElectricSQL)', href:'https://electric.ax/docs/sync/', use:'Growing', maturity:'Stable', role:'Sync selected Postgres rows to clients over HTTP. Electric handles reads and documents integrations with TanStack and Supabase. Your team chooses a write pattern, such as writing through its own API.', instead:'A single occasional read can use an ordinary endpoint.'},
+]} />
+
+</details>
+
+<details>
+<summary>Documents with several writers</summary>
+
+<Tools items={[
+  {name:'Yjs', href:'https://docs.yjs.dev/', use:'Growing', maturity:'Stable', role:'Merge concurrent edits to shared types such as text. The project lists editor bindings for ProseMirror and Tiptap. Choose a provider to exchange updates.', instead:'People rarely edit together. A version check and a conflict prompt may be enough.'},
+  {name:'Automerge', href:'https://automerge.org/docs/reference/documents/conflicts/', use:'Growing', maturity:'Stable', role:'Merge independent local edits. Concurrent writes to one property have a consistent visible winner and inspectable alternatives. Automerge documents integrations with React and ProseMirror.', instead:'A second assignment must fail before either person acts on an accepted claim.'},
+  {name:'Liveblocks Sync (Storage)', href:'https://liveblocks.io/docs/products/sync', use:'Growing', maturity:'Stable', role:'Let a hosted service persist shared room data and deliver document changes. Liveblocks lists Resend and Fragment as collaboration customers.', instead:'You need to operate the production room service in your own account.'},
+  {name:'PartyServer', href:'https://docs.partykit.io/guides/migrate-to-partyserver/', use:'Growing', maturity:'Experimental', role:'Run room logic on Cloudflare Durable Objects in your own account. PartyKit shut down its hosted platform on 23 October 2026 and directs hosted users here. The package is at 0.5.10.', instead:'A managed collaboration service already supplies the room behaviour you need.'},
+]} />
+
+</details>
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="An assistant can become a second editor">
+
+An assistant that edits an incident note can race with its author. If it reads v18 and returns a whole replacement after a human edit, the replacement can erase the new sentence. Apply its suggestion to the text it saw, or present the difference for review. Liveblocks exposes server-side edits to the same shared document that people see. [Agent editing in Liveblocks](https://liveblocks.io/docs/products/sync/agentic-editing)
+
+<p id="use-ai-to-vary-the-event-order">Give an assistant a two-tab trace and ask it to reorder a delayed read, a claim and a lost reply. Replay one ordering and check the committed owner, the visible owner and the pending operation IDs. <a href="/ai-assisted-engineering/#check">Guide 02 on independent checks</a></p>
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend the next move">
+
+<div id="qz-1"></div>
+<Drill n="01" question="Someone pastes a link to the open incidents. Which state travels?" constraint="The recipient must start with an empty bulk selection and can see a different set of incidents.">
+
+Put the filter in the URL. Fetch the results under the recipient’s identity and keep selection in their tab. If the link must open a saved shortlist, model that shortlist as its own permission-checked resource.
+
+</Drill>
+
+<div id="qz-2"></div>
+<Drill n="02" question="An event confirmed v19. An older read now returns v18. Which owner stays on screen?" constraint="Both revisions describe incident 42 for the same tenant. Its cache freshness timer still has time left.">
+
+Keep v19 in the confirmed record. Compare revisions before updating both the incident and its list entry. If the event carries only a change notice, refresh the record before displaying a new owner.
+
+</Drill>
+
+<div id="qz-3"></div>
+<Drill n="03" question="The tab has applied event 41. The oldest retained event is 60. How does it catch up?" constraint="Each event changes only one field. The connection may drop again during recovery.">
+
+Fetch a consistent snapshot with its cursor and resume after that cursor. Deduplicate repeats. If the service can still replay every event after 41, resume there and skip the snapshot.
+
+</Drill>
+
+<div id="qz-4"></div>
+<Drill n="04" question="Two people claim incident 42 from v18. Where is the winner decided?" constraint="Both saw an unassigned incident, and at most one claim may succeed.">
+
+Check the expected version and unassigned status in the same atomic write at the service. One claim advances the record to v19. Verify that the other person sees a rejection and the accepted owner. If the field were shared note text, the two edits could instead merge.
+
+</Drill>
+
+<div id="qz-5"></div>
+<Drill n="05" question="Tab A reconnects and its claim gets HTTP 412. What survives?" constraint="The service accepted B’s claim at v19. A has an independent draft note.">
+
+Remove A’s rejected claim and show B as the confirmed owner. Preserve A’s draft. A timeout changes the answer because the write might have committed. Query the operation result or retry the same payload and ID within the service’s deduplication window.
+
+</Drill>
+</RefSection>
+
+<RefSection id="sources" kicker="Checked 10 December 2026" title="Follow the evidence">
+
+Incident 42, its revision numbers and the timing of its events form a worked example. The tool names above link to their maintainers’ documentation.
+
+- Cache freshness, retention and pending writes. [TanStack Query defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults) · [Optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) · [Guide 03 on HTTP caching](/web-platform-foundations/#http-caching)
+- Reconnection, conditional writes and retries. [HTML event IDs](https://html.spec.whatwg.org/multipage/server-sent-events.html#the-last-event-id-header) · [HTTP If-Match](https://www.rfc-editor.org/rfc/rfc9110.html#name-if-match) · [How Stripe recognises retries](https://docs.stripe.com/api/idempotent_requests) · [Guide 01 on offline recovery](/frontend-system-design/#reconnect)
+- Survey chart data. [State management JSON](https://2025.stateofreact.com/page-data/en-US/libraries/state-management/page-data.json) · [Data loading JSON](https://2025.stateofreact.com/page-data/en-US/libraries/data-loading/page-data.json)
+- Browser support and the two-tab demo. [EventSource Baseline](https://web-platform-dx.github.io/web-features-explorer/features/server-sent-events/) · [WebSocket Baseline](https://web-platform-dx.github.io/web-features-explorer/features/websockets/) · [Web Locks](https://www.w3.org/TR/web-locks/) · [BroadcastChannel](https://html.spec.whatwg.org/multipage/web-messaging.html#broadcasting-to-other-browsing-contexts) · [Local storage](https://html.spec.whatwg.org/multipage/webstorage.html#the-localstorage-attribute)
+- Sync capabilities and release status. [Zero availability](https://zero.rocicorp.dev/docs/status) · [Electric Sync availability](https://electric.ax/blog/2025/03/17/electricsql-1.0-released) · [Electric write patterns](https://electric.ax/docs/sync/guides/writes) · [Liveblocks Storage engine](https://liveblocks.io/docs/guides/about-the-new-storage-engine) · [Liveblocks customers](https://liveblocks.io/customers) · [Automerge editor integration](https://automerge.org/docs/cookbook/rich-text-prosemirror-react/)
+- PartyKit hosting and its successor. [Vendor shutdown notice](https://blog.partykit.io/posts/hosted-platform-shutdown) · [Migration to PartyServer](https://docs.partykit.io/guides/migrate-to-partyserver/) · [PartyServer changelog](https://github.com/cloudflare/partykit/blob/main/packages/partyserver/CHANGELOG.md)
+
+</RefSection>

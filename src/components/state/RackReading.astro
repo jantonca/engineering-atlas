@@ -1,0 +1,26 @@
+---
+import Latch from './Latch.astro';
+---
+<div class="rack-reading">
+  <div class="rack-card dispatch-paper"><slot /></div>
+  <div class="rack-lip">
+    <svg viewBox="0 0 57 34" aria-hidden="true"><Latch /></svg>
+  </div>
+</div>
+<style is:global>
+  .rack-reading {
+    position:relative;
+    padding:.75rem .75rem 0;
+    border:1px solid var(--blue-side);
+    border-radius:.27rem;
+    background:var(--blue-side);
+    box-shadow:inset 0 4px #172b3d, inset 0 6px #294960, 3px 5px #1b3145;
+    color:var(--print);
+  }
+  .rack-reading .rack-card { margin-inline:.15rem; position:relative; padding:.75rem .75rem 1rem; border-top:.32rem solid var(--dispatch-blue); }
+  .rack-lip { position:relative; min-height:1.1rem; border-radius:0 0 .18rem .18rem; border-top:2px solid var(--blue-edge); background:var(--dispatch-blue); margin-top:-.3rem; }
+  .rack-lip svg { position:absolute; width:2.25rem; right:.28rem; top:-.58rem; }
+  @media (prefers-reduced-motion:no-preference) {
+    .rack-reading .dispatch-latch-arm { transition:transform .19s cubic-bezier(.35,.15,.35,1.38); }
+  }
+</style>
