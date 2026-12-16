@@ -1,0 +1,216 @@
+---
+import TicketStub from './TicketStub.astro';
+import { fixes, formatMetric, limits, metrics, nights } from './opening-night';
+import '../../styles/sim.css';
+import './theatre.css';
+---
+<section class="opening-game" data-opening-game aria-labelledby="opening-game-title">
+  <header>
+    <svg class="theatre-art game-ticket" viewBox="0 0 154 91" aria-hidden="true">
+      <ellipse cx="81" cy="77" rx="61" ry="8" fill="var(--prop-shadow)"/>
+      <TicketStub transform="translate(14 33) rotate(-17) scale(1.37)" />
+      <TicketStub transform="translate(43 15) rotate(13) scale(1.35)" slow />
+    </svg>
+    <div>
+      <h3 id="opening-game-title">Run opening night</h3>
+      <p>Spend two crew slots on fixes. Run the same choices for two nights and compare each result with its baseline.</p>
+    </div>
+  </header>
+
+  <noscript><p>The model assumptions below show how each fix changes the two nights.</p></noscript>
+  <div data-game-controls hidden>
+    <fieldset class="sx-ctl">
+      <legend class="sx-label">Pick two fixes <span data-crew-slots>· 0 of 2</span></legend>
+      <div class="sx-choices">
+        {fixes.map(({ id, label }) => (
+          <button type="button" class="pill-button crew-choice" data-fix={id} aria-pressed="false">{label}</button>
+        ))}
+      </div>
+    </fieldset>
+    <div class="sx-bar">
+      <button type="button" class="pill-button" data-run-nights disabled>Run both nights</button>
+      <p class="game-status" data-game-status role="status">Two crew slots left.</p>
+    </div>
+  </div>
+
+  <details class="model">
+    <summary>Model assumptions and good thresholds</summary>
+    <p>These are illustrative values for each phone profile. A pass means the modeled value meets the good threshold. Real field assessment uses p75 per metric.</p>
+    <ul>
+      {nights.map((night) => (
+        <li>
+          <strong>{night.name}.</strong> Starts at {metrics.map(metric => formatMetric(metric, night.baseline[metric])).join(' / ')} (LCP / INP / CLS).
+          The cue saves {formatMetric('lcp', night.cue)}, the lighter backdrop saves {formatMetric('lcp', night.weight)}, and the pauses save {night.yield} ms of input delay.
+        </li>
+      ))}
+    </ul>
+    <p>Taping brings CLS to 0.00 on both nights. The model adds the two image savings if you pick both. Prerender starts after the current page’s modeled vitals and only affects the next route. It hits on fast-phone night ({formatMetric('lcp', nights[0].next.standard)} to {formatMetric('lcp', nights[0].next.prepared)}) and misses on slower-phone night.</p>
+    <p>Good thresholds are {metrics.map(metric => `${metric.toUpperCase()} ≤ ${formatMetric(metric, limits[metric])}`).join(', ')}.</p>
+  </details>
+
+  <div data-show-results hidden>
+    <div class="night-tickets">
+      {nights.map(({ name }, i) => (
+        <article class="night-ticket" data-night={i} aria-labelledby={`night-title-${i}`}>
+          <h4 id={`night-title-${i}`}>{name}</h4>
+          <dl>
+            {metrics.map(metric => (
+              <div>
+                <dt>{metric.toUpperCase()}</dt>
+                <dd data-metric={metric}><b></b><span class="delta"></span></dd>
+              </div>
+            ))}
+          </dl>
+          <p data-next-result></p>
+        </article>
+      ))}
+    </div>
+
+    <details class="history">
+      <summary>Run history <span data-run-count></span></summary>
+      <table>
+        <caption class="visually-hidden">Opening-night model results by run and phone profile</caption>
+        <thead><tr><th scope="col">Run and night</th><th scope="col">LCP</th><th scope="col">INP</th><th scope="col">CLS</th></tr></thead>
+        <tbody data-history></tbody>
+      </table>
+    </details>
+  </div>
+</section>
+
+<script>
+  import { fixes, formatMetric, limits, metrics, model, nights, type Fix, type Metric } from './opening-night';
+
+  const game = document.querySelector<HTMLElement>('[data-opening-game]')!;
+  const controls = game.querySelector<HTMLElement>('[data-game-controls]')!;
+  const buttons = [...game.querySelectorAll<HTMLButtonElement>('[data-fix]')];
+  const run = game.querySelector<HTMLButtonElement>('[data-run-nights]')!;
+  const slots = game.querySelector('[data-crew-slots]')!;
+  const status = game.querySelector('[data-game-status]')!;
+  const results = game.querySelector<HTMLElement>('[data-show-results]')!;
+  const history = game.querySelector<HTMLTableSectionElement>('[data-history]')!;
+  const runCount = game.querySelector('[data-run-count]')!;
+  let runs = 0;
+  const picks = new Set<Fix>();
+
+  function describe(metric: Metric, value: number) {
+    return `${formatMetric(metric, value)} · ${value <= limits[metric] ? '✓ Pass' : '✕ Fail'}`;
+  }
+
+  controls.hidden = false;
+  for (const button of buttons) {
+    const fix = button.dataset.fix as Fix;
+    button.addEventListener('click', () => {
+      if (picks.has(fix)) {
+        picks.delete(fix);
+      } else if (picks.size < 2) {
+        picks.add(fix);
+      } else {
+        status.textContent = 'Both slots are in use. Deselect a fix to swap it.';
+        return;
+      }
+      button.setAttribute('aria-pressed', String(picks.has(fix)));
+      run.disabled = picks.size !== 2;
+      slots.textContent = `· ${picks.size} of 2`;
+      status.textContent = ['Two crew slots left.', 'One crew slot left.', 'Ready to run both nights.'][picks.size];
+    });
+  }
+
+  run.addEventListener('click', () => {
+    if (picks.size !== 2) return;
+    runs++;
+    results.hidden = false;
+    runCount.textContent = `· ${runs}`;
+    const names = fixes.filter(({ id }) => picks.has(id)).map(({ label }) => label).join(' + ');
+    const rows: HTMLTableRowElement[] = [];
+
+    nights.forEach((night, i) => {
+      const values = model(night, picks);
+      const card = game.querySelector<HTMLElement>(`[data-night="${i}"]`)!;
+      const row = document.createElement('tr');
+      const heading = document.createElement('th');
+      const selection = document.createElement('small');
+      heading.scope = 'row';
+      heading.textContent = `${runs}. ${night.name}`;
+      selection.textContent = names;
+      heading.append(selection);
+      row.append(heading);
+
+      for (const metric of metrics) {
+        const reading = card.querySelector<HTMLElement>(`[data-metric="${metric}"]`)!;
+        const verdict = describe(metric, values[metric]);
+        reading.dataset.pass = String(values[metric] <= limits[metric]);
+        reading.querySelector('b')!.textContent = verdict;
+        const difference = night.baseline[metric] - values[metric];
+        reading.querySelector('.delta')!.textContent = difference
+          ? `↓ ${formatMetric(metric, difference)} from baseline`
+          : 'Unchanged from baseline';
+        const cell = document.createElement('td');
+        cell.textContent = verdict;
+        row.append(cell);
+      }
+      const next = card.querySelector<HTMLElement>('[data-next-result]')!;
+      const { standard, prepared, route } = night.next;
+      next.textContent = picks.has('next')
+        ? `${route}. Next LCP ${formatMetric('lcp', prepared)}${standard === prepared ? ', unchanged. Prerender work wasted.' : `, down from ${formatMetric('lcp', standard)}.`}`
+        : `${route}. Next LCP ${formatMetric('lcp', standard)} with ordinary navigation.`;
+      next.dataset.next = String(picks.has('next'));
+      rows.push(row);
+    });
+
+    history.prepend(...rows);
+    status.textContent = `Run ${runs} complete. Both modeled results are below.`;
+  });
+</script>
+
+<style>
+  .opening-game {
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: clamp(3rem, 9vh, 6rem) auto;
+    padding: clamp(1.15rem, 4vw, 3.25rem);
+    border-radius: 1.75rem;
+    background: var(--sheet);
+    box-shadow: inset 0 0 0 1px var(--line);
+    scroll-margin-top: calc(var(--localnav-h) + 1rem);
+  }
+  header { display: flex; gap: .95rem; align-items: center; flex-wrap: wrap; }
+  .game-ticket { display: block; width: clamp(5rem, 12vw, 9rem); }
+  h3 { font: 700 clamp(1.9rem, 3.6vw, 3.05rem)/1 var(--font-display); letter-spacing: -.035em; }
+  header p, .game-status, .model { color: var(--ink-2); }
+  header p { max-width: 48ch; margin-top: .65rem; }
+  [data-game-controls] { margin-top: 1.4rem; }
+  .sx-label { font-size: .95rem; }
+  .sx-choices { grid-template-columns: repeat(auto-fit, minmax(min(11.5rem, 100%), 1fr)); gap: .55rem; }
+  .pill-button.crew-choice { justify-content: flex-start; text-align: start; background: var(--faint); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .crew-choice::before { content: '+'; flex: 0 0 1ch; margin-right: .5rem; }
+  .pill-button.crew-choice[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
+  .crew-choice[aria-pressed='true']::before { content: '✓'; }
+  .sx-bar { margin-top: 1rem; }
+  .pill-button:disabled { opacity: .52; cursor: default; }
+  .game-status { font-size: .9rem; }
+  details { margin-top: 1rem; }
+  summary { cursor: pointer; font-weight: 650; padding-block: .6rem; }
+  .model > :is(p, ul) { margin-block: .5rem; max-width: 68ch; }
+  .model ul { padding-inline-start: 1.2rem; }
+  .model li + li { margin-top: .4rem; }
+  .night-tickets { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr)); gap: .75rem; margin-top: .8rem; }
+  .night-ticket { padding: 1rem 1rem 1.15rem; border: 1px solid var(--line); border-radius: 1rem 1rem .35rem 1rem; background: var(--paper); }
+  h4 { font: 680 1.25rem var(--font-display); }
+  dl { margin: .4rem 0 0; }
+  dl > div { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .5rem; padding-block: .4rem; border-bottom: 1px dashed var(--line); }
+  dt, dd { color: var(--ink-2); font-size: .9rem; }
+  dd { display: flex; gap: .25rem .8rem; align-items: baseline; flex-wrap: wrap; margin: 0; }
+  dd b { color: var(--bad); }
+  dd[data-pass='true'] b { color: var(--good); }
+  [data-next-result] { margin-top: .6rem; font-size: .9rem; color: var(--ink-2); }
+  [data-next='true'] { color: var(--write); }
+  table { width: 100%; border-collapse: collapse; color: var(--ink-2); font-size: .875rem; }
+  thead th, tbody :global(:is(th, td)) {
+    padding: .45rem .3rem;
+    text-align: start;
+    vertical-align: top;
+    border-bottom: 1px solid var(--line);
+  }
+  thead th, tbody :global(th) { color: var(--ink); }
+  tbody :global(small) { display: block; margin-top: .15rem; font-size: .75rem; font-weight: 400; }
+  [hidden] { display: none; }
+</style>

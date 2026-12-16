@@ -1,0 +1,169 @@
+---
+import Stage from './Stage.astro';
+import { traces } from '../../lessons/performance/traces';
+
+const [one, , yielding] = traces.response.choices;
+const duration = (times: number[]) => times.reduce((sum, ms) => sum + ms, 0);
+const seat = { x: 505, y: 273 };
+const lamp = { x: 599, y: 59, lens: 25 };
+const steps = [
+  { start: 0, title: 'The bell rings.', note: `The main thread is sorting records. The filter waits ${one.times[0]} ms for the crew to finish that task.` },
+  { start: .23, title: 'The crew answers.', note: `The filter handler takes ${one.times[1]} ms. The audience is still waiting for a frame.` },
+  { start: .43, title: 'The spot reaches the seat.', note: `With another ${one.times[2]} ms for presentation, the next paint lands ${duration(one.times)} ms after input.` },
+  { start: .66, title: 'Leave gaps between batches.', note: `The same filter can run after ${yielding.times[0]} ms, and a frame lands after ${duration(yielding.times)} ms. The rest of the sort still has work left.` },
+];
+---
+<Stage scene="call-bell" title="Usher’s call bell and the main-thread crew" length={275} steps={steps}>
+  <svg viewBox="0 0 650 348" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="bell-metal">
+        <stop stop-color="#84542e"/><stop offset=".24" stop-color="#d7984f"/><stop offset=".48" stop-color="#ffe9aa"/>
+        <stop offset=".75" stop-color="#c88642"/><stop offset="1" stop-color="#75462e"/>
+      </linearGradient>
+      <linearGradient id="bell-beam" x2=".75" y2="1">
+        <stop stop-color="#fff2c0" stop-opacity=".35"/><stop offset="1" stop-color="#fff2c0" stop-opacity=".75"/>
+      </linearGradient>
+      <pattern id="bell-floor" width="89" height="20" patternUnits="userSpaceOnUse">
+        <path d="M0 19h89m-32 0V0M9 7q19-4 32-1m25 7h23" fill="none" stroke="#c69370" stroke-opacity=".31"/>
+      </pattern>
+      <g id="usher-chair">
+        <path d="M10 31v29m42-28v22M29 38v31m42-31v22" stroke="var(--brass-shadow)" stroke-width="5"/>
+        <path d="M7 25V1q0-9 10-9l33 3q8 2 9 10v25Z" fill="var(--seat-dark)" stroke="var(--stage-black)" stroke-width="2"/>
+        <path d="M16 27V3q0-7 7-7l28 3q4 .5 4 8v24Z" fill="var(--seat)" stroke="var(--seat-light)" stroke-width="1.5"/>
+        <path d="M7 25l48-3 18 14-45 8Z" fill="var(--seat)" stroke="var(--stage-black)" stroke-width="2"/>
+        <path d="M28 44l45-8v8l-45 9-21-15V25Z" fill="var(--seat-dark)" stroke="var(--stage-black)" stroke-width="2"/>
+        <path d="M9 27l20 14 40-7" fill="none" stroke="var(--seat-light)" stroke-width="2"/>
+      </g>
+    </defs>
+    <ellipse cx="335" cy="314" rx="285" ry="22" fill="var(--prop-shadow)"/>
+    <path d="M48 244l340-115 222 62-209 124-305 8Z" fill="var(--stage-wood)" stroke="var(--stage-depth)" stroke-width="3"/>
+    <path d="M48 244l340-115 222 62-209 124-305 8Z" fill="url(#bell-floor)"/>
+    <path d="M96 323l305-8 209-124v17L404 331l-308 8-48-78v-17Z" fill="var(--velvet-shadow)" stroke="var(--stage-black)" stroke-width="3"/>
+    <path d="M101 325l301-8 204-123" stroke="var(--brass)" stroke-width="2" fill="none"/>
+    <path data-chair-path d="M236 163Q282 147 341 136" fill="none" stroke="var(--seat-light)" stroke-width="2" stroke-dasharray="4 7" opacity="0"/>
+    <g data-chair-batch transform="translate(279 150)">
+      <path d="M2 49l133-22 67 17-127 32Z" fill="var(--stage-black)" stroke="var(--brass-shadow)" stroke-width="2"/>
+      <path d="M80 74l122-30v9L81 84l-79-25V49Z" fill="var(--velvet-shadow)" stroke="var(--brass-shadow)" stroke-width="2"/>
+      <circle cx="87" cy="84" r="8" fill="var(--stage-depth)" stroke="var(--stock-edge)" stroke-width="2"/>
+      <circle cx="180" cy="61" r="8" fill="var(--stage-depth)" stroke="var(--stock-edge)" stroke-width="2"/>
+      <use href="#usher-chair" x="132" y="-17"/>
+      <use href="#usher-chair" x="92" y="-9"/>
+      <use href="#usher-chair" x="51" y="-1"/>
+      <use href="#usher-chair" x="12" y="8"/>
+      <path d="M-33 37l27-4L9 47" fill="none" stroke="var(--brass-light)" stroke-width="4" stroke-linecap="round"/>
+      <g transform="translate(-39 13)">
+        <path d="M-9 35l-9 30 12 3 11-23 12 19 10-5L12 28Z" fill="var(--stage-depth)" stroke="var(--brass-shadow)" stroke-width="2"/>
+        <path d="M-16 9l23-6 13 15 14-1 2 8-22 5-10-10 5 16-20 9Z" fill="#a54c55" stroke="var(--stage-depth)" stroke-width="2"/>
+        <circle cx="-3" cy="-2" r="11" fill="#d8a478" stroke="var(--stage-depth)" stroke-width="2"/>
+        <path d="M-15-3q0-12 12-13 13 2 14 9Z" fill="var(--brass)" stroke="var(--brass-shadow)" stroke-width="2"/>
+      </g>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path d="M209 254C278 289 307 297 366 294S454 308 469 279l7-20" stroke="var(--stage-depth)" stroke-width="3"/>
+      <path d="M209 254C278 289 307 297 366 294S454 308 469 279l7-20" stroke="var(--brass)"/>
+    </g>
+    <g transform={`translate(${seat.x} ${seat.y}) scale(1.16)`}>
+      <g transform="translate(-37 -31)"><use href="#usher-chair"/></g>
+      <path d="M-2-5l-20 11-7 28 9 3 11-21 21-8 5-12Z" fill="var(--seat-dark)" stroke="var(--stage-depth)" stroke-width="2"/>
+      <path d="M-9-37l24-1 10 27-7 14-31-3 3-14-12 7-5-6 15-14Z" fill="#ac5360" stroke="var(--stage-depth)" stroke-width="2"/>
+      <circle cx="-1" cy="-47" r="11" fill="#d8a478" stroke="var(--stage-depth)" stroke-width="2"/>
+      <path d="M-12-49q1-15 14-12 9 1 10 12l-11-4-6 5Z" fill="var(--stage-black)"/>
+      <path d="M-25-16l-5-1-6 5 4 5 7-3Z" fill="#d8a478" stroke="var(--stage-depth)" stroke-width="1.5"/>
+      <rect x="-31" y="-17" width="12" height="8" rx="3" fill="var(--stage-depth)" stroke="var(--brass)" stroke-width="1.5" transform="rotate(-18 -31 -17)"/>
+      <circle cx="-26" cy="-16" r="2.5" fill="var(--brass-light)"/>
+    </g>
+    <path data-spot-path d={`M260 130Q352 211 ${seat.x} ${seat.y}`} fill="none"/>
+    <path data-spot-beam d={`M589 82L${seat.x - 39} ${seat.y + 8}Q${seat.x} ${seat.y + 31} ${seat.x + 39} ${seat.y + 8}Z`} fill="url(#bell-beam)"/>
+    <g data-follow-spot transform={`translate(${seat.x} ${seat.y})`}>
+      <ellipse rx="39" ry="18" fill="var(--spot)" opacity=".47" stroke="var(--brass-light)" stroke-width="2"/>
+    </g>
+    <g fill="none" stroke-linecap="round">
+      <path d="M428 0v32M607 0v18" stroke="var(--brass-shadow)" stroke-width="3"/>
+      <path d="M406 33l220-18m-218 34 218-18M413 35l19 11 17-16 18 13 18-16 18 13 18-16 18 13 18-16 18 13 18-16 18 13 11-14" stroke="var(--brass-shadow)" stroke-width="5"/>
+      <path d="M406 32l220-18m-218 34 218-18" stroke="var(--brass-light)" stroke-width="1.5"/>
+      <path d="M590 22v22q0 15 9 15t9-15V20" stroke="var(--stage-black)" stroke-width="5"/>
+      <path d="M590 22v22q0 15 9 15t9-15V20" stroke="var(--brass-shadow)" stroke-width="2"/>
+    </g>
+    <g data-spot-pivot transform={`translate(${lamp.x} ${lamp.y})`}>
+      <g data-spot-head data-lens={lamp.lens} transform="rotate(114)">
+        <path d="M-21-13h32v26h-32Z" fill="var(--stage-black)" stroke="var(--brass-shadow)" stroke-width="2"/>
+        <path d="M11-12l14-6v36l-14-6Z" fill="var(--brass)" stroke="var(--brass-shadow)" stroke-width="2"/>
+        <path d="M-17-9H6" stroke="var(--brass-light)" stroke-width="2"/>
+        <ellipse cx={lamp.lens} rx="4" ry="18" fill="var(--ivory)" stroke="var(--brass-shadow)" stroke-width="2"/>
+      </g>
+      <circle r="4" fill="var(--brass-shadow)" stroke="var(--brass-light)" stroke-width="1.5"/>
+    </g>
+
+    <path d="M57 238l151-31 88 48-157 35Z" fill="var(--velvet-fold)" stroke="var(--stage-depth)" stroke-width="3"/>
+    <path d="M57 238l82 52v17l-82-49ZM139 290l157-35v17l-157 35Z" fill="var(--velvet-shadow)" stroke="var(--stage-depth)" stroke-width="3"/>
+    <path d="M66 239l74 46 145-31" fill="none" stroke="var(--brass)" stroke-width="2"/>
+    <ellipse cx="171" cy="249" rx="88" ry="31" fill="var(--stage-depth)" opacity=".7"/>
+    <path d="M86 224v11c0 21 166 24 166 0v-13Z" fill="var(--brass-shadow)" stroke="var(--stage-depth)" stroke-width="2"/>
+    <ellipse cx="169" cy="223" rx="83" ry="27" fill="url(#bell-metal)" stroke="var(--brass-light)" stroke-width="2"/>
+    <g data-usher-bell transform="rotate(0 169 224)">
+      <path d="M101 215q32-9 32-49 0-41 36-41 33 0 40 37 6 39 29 47l8 13q-55 37-151 6Z" fill="url(#bell-metal)" stroke="var(--brass-shadow)" stroke-width="3"/>
+      <path d="M128 199q15-34 18-52m-36 68q55 22 124-1" fill="none" stroke="var(--brass-light)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M113 222q51 15 115-2m-101 8 32 4m31-1 30-5" fill="none" stroke="var(--brass-shadow)" stroke-width="1.5" opacity=".6"/>
+      <path d="M161 126v-16h16v16Z" fill="var(--brass-shadow)" stroke="var(--brass-shadow)" stroke-width="2"/>
+      <ellipse cx="169" cy="109" rx="17" ry="9" fill="url(#bell-metal)" stroke="var(--brass-light)" stroke-width="2"/>
+    </g>
+    <g data-bell-rings fill="none" stroke="var(--brass)" stroke-width="4" stroke-linecap="round" opacity="0">
+      <path d="M118 119l-17-14m10 37-24-3m127-22 15-16m-6 41 22-9"/>
+    </g>
+  </svg>
+  <p class="elapsed"><strong data-bell-clock>{duration(yielding.times)} ms</strong> <span data-bell-status>Feedback painted between batches</span></p>
+</Stage>
+
+<script>
+  import { lerp, part } from '../../scripts/scenes';
+  import { followPath, theatreScene } from './scene';
+  import { traces } from '../../lessons/performance/traces';
+
+  theatreScene('call-bell', (scene, progress, step, range) => {
+    const [input, handler, presentation] = traces.response.choices[step === 3 ? 2 : 0].times;
+    const painted = input + handler + presentation;
+    const time = part(progress, range.start, lerp(range.start, range.end, .78));
+    const elapsed = Math.round(step === 0 ? input * time
+      : step === 1 ? lerp(input, input + handler, time)
+      : step === 2 ? lerp(input + handler, painted, time)
+      : painted * time);
+
+    const prop = <T extends SVGGraphicsElement>(name: string) => scene.querySelector<T>(`[data-${name}]`)!;
+    const batch = step < 3 ? part(elapsed, 0, input) : .42 * part(elapsed, 0, input);
+    followPath(prop<SVGGElement>('chair-batch'), prop<SVGPathElement>('chair-path'), batch);
+    const spot = prop<SVGGElement>('follow-spot');
+    const spotPath = prop<SVGPathElement>('spot-path');
+    const swing = part(elapsed, input + handler, painted);
+    followPath(spot, spotPath, swing);
+    const point = spotPath.getPointAtLength(spotPath.getTotalLength() * swing);
+    const width = lerp(28, 39, swing);
+    spot.querySelector('ellipse')!.setAttribute('rx', String(width));
+    spot.style.opacity = String(swing);
+    const head = prop<SVGGElement>('spot-head');
+    const pivot = prop<SVGGElement>('spot-pivot').transform.baseVal.getItem(0).matrix;
+    const aim = Math.atan2(point.y - pivot.f, point.x - pivot.e);
+    const lens = Number(head.dataset.lens);
+    const lensX = pivot.e + lens * Math.cos(aim);
+    const lensY = pivot.f + lens * Math.sin(aim);
+    head.setAttribute('transform', `rotate(${aim * 180 / Math.PI})`);
+    const beam = prop<SVGPathElement>('spot-beam');
+    beam.style.opacity = String(swing);
+    beam.setAttribute('d', `M${lensX} ${lensY}L${point.x - width} ${point.y + 8}Q${point.x} ${point.y + 31} ${point.x + width} ${point.y + 8}Z`);
+    const ring = 1 - part(elapsed, 0, 70);
+    const angle = 11 * Math.sin(elapsed / 5) * ring;
+    prop('usher-bell').setAttribute('transform', `rotate(${angle} 169 224)`);
+    prop('bell-rings').style.opacity = String(ring);
+
+    scene.querySelector('[data-bell-clock]')!.textContent = `${elapsed} ms`;
+    scene.querySelector('[data-bell-status]')!.textContent = [
+      'Waiting for the crew', 'Running the handler', elapsed === painted ? 'Next frame painted' : 'Presenting the next frame',
+      elapsed === painted ? 'Feedback painted between batches' : 'Yielding between batches',
+    ][step];
+  });
+</script>
+
+<style>
+  .elapsed { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: center; gap: .2rem .7rem; color: var(--ink-2); }
+  .elapsed strong { color: var(--ink); font: 700 clamp(1.55rem, 4vw, 3rem)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .elapsed span { font-size: .95rem; font-weight: 600; }
+</style>
