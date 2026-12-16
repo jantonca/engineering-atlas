@@ -1,13 +1,13 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Design systems
-description: Follow a caption switch from design tokens to web and native controls. Test its behaviour and plan a release across 20 teams.
-lede: A viewer turns captions on. After an upgrade, the switch looks the same, but the player forgets the setting. What should a design system keep stable?
+description: Follow a switch through Vantry’s car factory. Decide how teams can share design tokens and behaviour without breaking a product.
+lede: Every dashboard looked the same. Not every car locked.
 number: '11'
 cover: { art: cutaway }
 nav:
-  - { id: map, label: Map }
   - { id: tokens, n: '1', label: Tokens }
+  - { id: map, label: Map }
   - { id: behaviour, n: '2', label: Behaviour }
   - { id: release, n: '3', label: Release }
   - { id: adoption, n: '4', label: Adoption }
@@ -17,7 +17,13 @@ nav:
 
 import Chapter from '../components/Chapter.astro';
 import '../lessons/design-systems/scenes.css';
-import FocusSwatches from '../components/design-systems/FocusSwatches.astro';
+import Tokens from '../components/design-systems/Tokens.astro';
+import Hero from '../components/design-systems/Hero.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
 import CaptionPlayers from '../components/design-systems/CaptionPlayers.astro';
 import CallbackProof from '../components/design-systems/CallbackProof.astro';
 import Review from '../components/Review.astro';
@@ -26,6 +32,43 @@ import QuizItem from '../components/QuizItem.astro';
 import questions from '../lessons/design-systems/quiz.json';
 import { Content as Tools } from '../lessons/design-systems/tools.md';
 import SceneIndex from '../components/SceneIndex.astro';
+
+<Hero />
+
+<SceneHead id="tokens" n="01" topic="Design tokens" title="Name the job, not the colour." accent="the job," />
+
+<Reveal length="110vh" text="A colour can match by day and fail at night."
+  marks={{ day: 'read', night: 'write' }} />
+
+<div class="works-counts">
+<Figures items={[
+  { value: 20, label: 'teams using @vantry/ds', kind: 'read' },
+  { value: 2, label: 'modes, Day and Night', kind: 'write' },
+  { value: 1, label: 'colour book for all three brands' },
+]} />
+</div>
+
+Vantry Motor Group, its brands, models, people and figures are fictional.
+
+<Predict id="tokens"
+  question="Two rings match by day. The Mile’s focus token has an amber Night value. The Wren copied the blue hex. Headlights switch both screens to Night. What changes?"
+  options={[
+    { label: 'Both turn amber.', why: 'The Wren has no link to the Night value. Equal colours can come from different sources.' },
+    { label: 'Both stay blue until a rebuild.', why: 'The Mile already has both values. It can switch modes at runtime.' },
+    { label: 'Only the Mile turns amber.', right: true, why: 'The Wren keeps the same blue. It is harder to see on a dark screen.' },
+  ]} />
+
+<Tokens />
+
+A **palette token** names a value like `blue.600`. A **semantic token** names a job like `focus`. An alias links them. Keep that link in the output if the palette can change at runtime.
+
+One theme may need only CSS. Generate files when platforms must agree. Each team still has to ship them. Check which types your tools support. The [DTCG format](https://www.designtokens.org/tr/2025.10/format/) is a stable community report outside the W3C standards track.
+
+**Check it.** In both modes, does the outline meet [3∶1 against the surrounding surface](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)? [Guide 08 covers focus.](/accessibility/#focus)
+
+[CSS aliases](https://styledictionary.com/reference/hooks/formats/) · [Figma modes](https://help.figma.com/hc/en-us/articles/14506821864087-Overview-of-variables-collections-and-modes) · Checked 16 December 2026.
+
+<Say>“I’d name the role focus, keep both mode values in one source and generate each platform’s file from it. That way, nobody has to copy a hex value.”</Say>
 
 <section id="map" class="map-section" aria-labelledby="map-title">
   <h2 id="map-title">From swatch to screen</h2>
@@ -36,20 +79,6 @@ import SceneIndex from '../components/SceneIndex.astro';
     ['adoption', 'Check real use', 'Which screens use the shared control?'],
   ]} />
 </section>
-
-<Chapter id="tokens" n="1" topic="Design tokens" question="These focus rings match in daylight. Will they still match at night?" title="Follow the name behind the colour.">
-  <Fragment slot="answer">A design token gives a design choice a name. Both switches started with the same purple. Only one reads the theme’s value for keyboard focus.</Fragment>
-  <FocusSwatches />
-  <Fragment slot="after">
-    **A palette token names a value** such as <code>purple.700</code>. **A semantic token names a job** such as <code>focus.ring</code>. The theme maps the job to a palette token. A separate focus role lets you change keyboard focus without recolouring every purple surface.
-
-    The two rings sit entirely on the surrounding surface. A focus cue that relies on this outline needs at least 3∶1 contrast with that surface. Check the actual pairing in each theme. [W3C on non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html)
-
-    ### Where should the value live?
-
-    Review token changes in one place, then generate the CSS custom property and the native colour resource. Each theme can supply a resolved colour for the same role. Keep the alias in the output if changing a palette value at runtime should also update that role. For a single web theme, a short CSS file may be enough. A token pipeline earns its cost when several outputs must agree. [DTCG exchange format](https://www.designtokens.org/tr/2025.10/format/) · [Style Dictionary formats](https://styledictionary.com/reference/hooks/formats/)
-  </Fragment>
-</Chapter>
 
 <Chapter id="behaviour" n="2" topic="Component behaviour" question="What can a website and a native app share?" title="One setting, two players.">
   <Fragment slot="answer">Share the name, the on/off value and what the viewer should see after a change. Use each platform’s own control for input, focus and assistive technology.</Fragment>
