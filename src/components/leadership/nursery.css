@@ -1,0 +1,78 @@
+.nursery {
+  --zenith: light-dark(#86c9e6, #081933);
+  --dawn: light-dark(#fff1cf, #657e9e);
+  --hill: light-dark(#789f93, #203c52);
+  --fir: light-dark(#426b65, #102437);
+  --gravel: light-dark(#b5c7c6, #41536b);
+  --ice: light-dark(#ebfdff, #c5ecff);
+  --iron: light-dark(#fffefa, #c7dedd);
+  --glass: light-dark(#8dd2c5, #36646b);
+  --heater: light-dark(#fff5bb, #ffa629);
+  --timber: light-dark(#b8734a, #774127);
+  --knot: light-dark(#754029, #36201d);
+  --slate: light-dark(#547578, #1e3448);
+  --shade: light-dark(#31203282, #070e1aeb);
+  --steel: light-dark(#a7c1c6, #779193);
+  --leaf: light-dark(#65955d, #61916c);
+  --clay: light-dark(#d87242, #e47e50);
+  --fired: light-dark(#832f19, #70221b);
+  --hemp: light-dark(#cc9a56, #d99f52);
+  --brass: light-dark(#d4922d, #f4b64e);
+  --glint: light-dark(#fffcd6, #fff3ac);
+  --patina: light-dark(#338e7c, #3db2a1);
+  --copper: light-dark(#ac512e, #f1a069);
+  --kraft: light-dark(#ffe5ac, #f7d494);
+  --pencil: light-dark(#2f2925, #2d1c19);
+  --safe: var(--good);
+  --failed: var(--bad);
+  --warn: var(--write);
+}
+.nursery .art { container-type: inline-size; margin: 0; }
+.nursery .art > svg { display: block; width: 100%; height: auto; border-radius: 1.1rem; }
+.nursery .art > [data-portrait] { display: none; }
+@container (width < 36rem) {
+  .nursery .art > [data-landscape] { display: none; }
+  .nursery .art > [data-portrait] { display: block; }
+}
+.nursery svg text {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-variation-settings: 'wdth' 75;
+  font-weight: 760;
+  letter-spacing: .025em;
+  text-transform: uppercase;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width > 56rem) {
+  .lesson .nursery-counts .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (width <= 56rem) {
+  .lesson .nursery-counts .figure:last-child { grid-column: 1 / -1; }
+}
+:root.motion .lesson > .nursery ~ .track.reveal .statement span { opacity: calc(.56 + .44 * var(--lit, 0)); }
+:root.motion .lesson > .nursery ~ .track.reveal .statement [class*="mark-"] { opacity: calc(.82 + .18 * var(--lit, 0)); }
+.lesson > .nursery ~ .scene-head {
+  position: relative;
+  padding-top: 0;
+  margin-top: clamp(5rem, 13svh, 10rem);
+  scroll-margin-top: calc(var(--localnav-h) + 2rem);
+}
+:root.motion .lesson .nursery ~ .scene-head[data-rise] { translate: none; transition: opacity .36s var(--ease-out); }
+/* The feed leaves the yard at the near corner and turns down to the decision number. */
+.brackenfold .handoff {
+  position:absolute;
+  overflow:visible;
+  pointer-events:none;
+  left:0;
+  bottom:0;
+  width:1px;
+  height:1px;
+}
+:root.motion .brackenfold .handoff path { stroke-dasharray:1; stroke-dashoffset:1; }
+:root.motion .brackenfold:has(~ #investment.is-in) .handoff path {
+  stroke-dashoffset:0;
+  transition:stroke-dashoffset .32s var(--ease-io);
+}
+.nursery ~ #map { margin: 6rem auto 2rem; width: min(100% - 2 * var(--gutter), var(--page-max)); }

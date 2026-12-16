@@ -1,13 +1,13 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Technical leadership and strategy
 description: Decide when a shared platform is worth building, how to migrate to it and who supports the teams that use it.
-lede: A shop cuts its return window to 14 days. Two storefronts make the change. The kiosk still prints 30. How would you get three teams to keep one promise?
+lede: Every team fixed its own copy. The frost still got through.
 number: '10'
 cover: { art: press }
 nav:
-  - { id: map, label: Map }
   - { id: investment, n: '1', label: Investment }
+  - { id: map, label: Returns policy }
   - { id: decision, n: '2', label: Decision }
   - { id: migration, n: '3', label: Migration }
   - { id: ownership, n: '4', label: Ownership }
@@ -26,17 +26,61 @@ import questions from '../lessons/leadership/quiz.json';
 import '../lessons/leadership/records.css';
 import Forecast from '../components/leadership/ChangeForecast.astro';
 
+import Hero from '../components/leadership/Hero.astro';
+import Investment from '../components/leadership/Investment.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
+
+<Hero />
+
+<SceneHead id="investment" n="01" topic="Investment" title="Weigh the cost of the next change." accent="the next change." />
+
+<Reveal length="138vh" text="A copy is cheap to make. Every change pays for it again."
+  marks={{ copy: 'read', change: 'write', again: 'bad' }} />
+
+<div class="nursery-counts">
+<Figures items={[
+  { value: 3, label: 'copies of the hold calendar', kind: 'read' },
+  { value: 12, label: 'changes last spring', kind: 'write' },
+  { value: 38, label: 'orders that needed replacement plants' },
+]} />
+</div>
+
+Brackenfold and its figures are fictional. A hold moves delivery to the next clear day. Kiosk updates lagged by up to two weeks. Of 46 orders delivered on hold nights, 38 needed replacements.
+
+<Predict id="investment"
+  question="At 12 changes, a shared calendar feed would cost as many engineer-days in its first season as the three copies did last spring. Should you fund it?"
+  options={[
+    { label: 'No. Equal cost means no gain.', why: 'A fresher calendar could prevent replacements. With 12 changes in the second season, the feed would also save 30 days.' },
+    { label: 'Yes. Removing duplication always saves time.', why: 'With only two changes, the copies cost eight days. The feed costs 38 in year one and eight per season after that.' },
+    { label: 'Check the forecast and the harm, then cap a pilot.', right: true, why: 'The number of changes can reverse the decision. A small trial tests the costs before all three teams commit.' },
+  ]} />
+
+<Investment />
+
+**Fix the kiosk copy now.** Replace the damaged plants. Ask how many replacements and support calls a faster update could prevent.
+
+For a 12-day pilot, build a versioned feed and connect the web shop. If the engineer building search filters runs the pilot, that feature may wait 12 working days. After four changes, stop expanding if even one hold reached the shop late.
+
+**Check it.** Ask each team how long its last two changes took. [Guide 12 covers DORA delivery metrics.](/delivery-and-developer-experience/)
+
+<Say>“I multiply the cost per change by the expected number of changes, weigh customer harm separately and agree when to stop the pilot.”</Say>
+
 <section id="map" class="map-section" aria-labelledby="map-title">
   <h2 id="map-title">The returns policy</h2>
+  <p>A shop cuts its return window to 14 days. Two storefronts make the change. The kiosk still prints 30. How would you get three teams to keep one promise?</p>
   <SceneIndex label="Returns policy decisions" stops={[
-    ['investment', 'Fund the work', 'When does a shared rule pay back?'],
+    ['returns-investment', 'Fund the work', 'When does a shared rule pay back?'],
     ['decision', 'Choose a direction', 'What would change the decision?'],
     ['migration', 'Move one reader', 'Which team can switch first?'],
     ['ownership', 'Set the terms', 'Who answers when a receipt is wrong?'],
   ]} />
 </section>
 
-<Chapter id="investment" n="1" topic="Investment" question="Would you delay feature work to remove three copies of a rule?" title="Count the cost of the next change.">
+<Chapter id="returns-investment" n="1" topic="Investment" question="Would you delay feature work to remove three copies of a rule?" title="Count the cost of the next change.">
   <Fragment slot="answer">Honour the 30-day receipts already issued. Correct the deadline on new kiosk sales. Then decide whether to fund a shared policy. The answer depends partly on how often the rule changes.</Fragment>
   <Forecast />
   <Fragment slot="after">
@@ -133,6 +177,6 @@ import Forecast from '../components/leadership/ChangeForecast.astro';
 <Quiz id="quiz" storageKey="technical-leadership-and-strategy">
   <Fragment slot="title">Defend the next decision</Fragment>
   <Fragment slot="intro">Give your answer out loud. Name one piece of evidence that would change it.</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
+  {questions.map(({answer, ...question}) => <QuizItem {...question} href={question.href === '#investment' ? '#returns-investment' : question.href}><p>{answer}</p></QuizItem>)}
   <Fragment slot="sources">Sources checked 3 December 2026. The storefronts, costs and support agreement are illustrative.</Fragment>
 </Quiz>
