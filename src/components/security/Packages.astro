@@ -1,0 +1,26 @@
+---
+import Stage from './Stage.astro';
+import { dock } from './dock';
+---
+<Stage scene="packages" title="Which code gets the keys to the back office or to room 412?" length={320}
+  steps={[
+    { start: 0, title: 'One patch brings three new packages.', result: 'allow',
+      note: 'The manifest is the lockfile diff. Follow the new dependencies under quillon-dates, even when package.json changes by one digit.' },
+    { start: .17, title: 'At install, code runs in CI.', result: 'deny',
+      note: 'Here tint-mixer’s postinstall copies the npm publish token, deploy key and GITHUB_TOKEN. The worm publishes new versions wherever that npm token allows. Shai-Hulud did this in September 2025.' },
+    { start: .42, title: 'Shipped code runs in the guest’s browser.', result: 'deny',
+      note: 'Another dependency wraps fetch and tries to swap a wallet address. That was the risk from chalk and debug on 8 September 2025.' },
+    { start: .62, title: 'Close the dock.', result: 'allow',
+      note: 'Delay fresh releases before resolving versions. Review and freeze the lockfile. Separately, allow only required install scripts. Keep secrets out of their reach.' },
+    { start: .82, title: 'A valid seal can cover a harmful change.', result: 'warning',
+      note: 'Provenance identifies the source and build. A malicious commit in that repository can get the same seal. Trusted publishing replaces the stored npm token with short-lived workflow credentials.' },
+  ]}>
+  <svg data-landscape viewBox="0 0 1020 550" style="--ratio:1020/550" aria-hidden="true" set:html={dock(false)} />
+  <svg data-portrait viewBox="0 0 370 596" style="--ratio:370/596" aria-hidden="true" set:html={dock(true)} />
+</Stage>
+<script>
+  import { hotelScene } from './scene';
+  import { dockMotion } from './dockMotion';
+  hotelScene(document.querySelector<HTMLElement>('[data-hotel-scene="packages"]')!, dockMotion);
+</script>
+

@@ -67,8 +67,11 @@ function number(own: boolean) {
 }
 
 function service() {
-  return `<path d="${repeat(8, (i) => `M${i * 15 - 12} ${110 - i * 20}h41v16h-41Z`)}" fill="url(#wood)" stroke="url(#edge)" stroke-width="3"/>
-    <path d="M-1 116V35L124-127V-21M39-16V66M84-75V4" stroke="url(#gold)" stroke-width="6" fill="none"/>`;
+  return `<rect x="-48" y="-140" width="96" height="159" fill="#142333" stroke="url(#edge)" stroke-width="6"/>
+    <text y="-106" font-size="21" fill="white">Stairs</text>
+    <path d="M-42 13V-90H42V13Z" fill="url(#window)"/>
+    <path d="${repeat(6, (i) => `M${i * 5 - 42} ${1 - i * 14}h58v14h-58Z`)}" fill="url(#wood)" stroke="url(#edge)" stroke-width="3"/>
+    <path d="M-41-1l34-75H40V-13" stroke="url(#gold)" stroke-width="5" fill="none"/>`;
 }
 
 function register() {
@@ -79,7 +82,7 @@ function register() {
       <path d="M-115 41V-101H-76V-121H20V-101H114V41Z" stroke="#7a411a" stroke-width="3" fill="#fff1c9"/>
       <path d="M-104-71H102" stroke="var(--personal)" stroke-width="2" stroke-dasharray="5 5"/>
       <g fill="var(--personal)"><text y="-79" font-size="22">Booking 48212</text>
-        <text y="-36" font-size="30">Ada Chen</text></g>
+        <text y="-39" font-size="27">Ada Chen</text><text y="-7" font-size="23">Room 413</text></g>
     </g>
     <g data-drawer="">
       <rect x="-150" width="276" height="111" fill="url(#panel)" stroke="url(#edge)" stroke-width="5"/>
@@ -93,10 +96,8 @@ export function hall(small: boolean) {
   const [w, h] = small ? [370, 596] : [1020, 550];
   const [a, b, k] = small ? [95, 55, 0.69] : [163, 102, 1.22];
   const [x, y, s] = small ? [55, 258, 0.98] : [545, 83, 1.4];
-  const [lx, ly, r] = small ? [319, 390, 0.69] : [943, 276, 1.05];
-  const [cx, cy] = small ? [143, 126] : [299, 259];
-  const tapX = lx - (small ? 17 : 26),
-    tapY = ly - 4;
+  const [lx, ly, r] = small ? [319, 433, 0.69] : [943, 323, 1.05];
+  const [cx, cy] = small ? [211, 445] : [775, 245];
   return drawing(
     small ? 'hp' : 'hl',
     `
@@ -122,7 +123,7 @@ export function hall(small: boolean) {
       ${lock()}
       <g transform="translate(0 -30)">
         <g data-ok="">${signal(true)}</g>
-        <g data-no="">${signal(false)}</g>
+
       </g>
     </g>
     <g transform="translate(${small ? 46 : 65} ${small ? 73 : 168}) scale(${small ? 0.73 : 1.06})">
@@ -136,32 +137,60 @@ export function hall(small: boolean) {
         )
         .join('')}
     </g>
-    <g data-traveler=""><g transform="translate(${small ? -32 : -56} ${small ? 45 : 69})"><g transform="scale(${small ? 0.89 : 1.41})">${guest()}</g></g></g>
+    <g data-stairs="" transform="translate(${small ? '306 163' : '71 409'}) scale(${small ? 0.81 : 1})">${service()}</g>
+    <g data-traveler=""><g transform="translate(${small ? -32 : -56} ${small ? 45 : 69})"><g transform="scale(${small ? 0.89 : 1.41})">${guest()}</g></g>
+      <g data-request="">
+        <path d="M-33 31v39" stroke="url(#gold)" stroke-width="4"/>
+        <g transform="translate(-26 ${small ? 67 : 91})">
+          <path d="M-45-16H35L47 0L35 16H-45Z" fill="url(#amber)" stroke="var(--bronze)" stroke-width="2"/>
+          <text x="-5" y="8" font-size="22" fill="#1e2032" data-before="">48211</text>
+          <text x="-5" y="8" font-size="22" fill="#1e2032" data-after="">48212</text>
+        </g>
+      </g></g>
     <g transform="translate(${small ? 69 : 120} ${small ? 197 : 369}) scale(${small ? 0.65 : 1})">
       <g data-ownlamp="">${signal(true)}</g>
     </g>
-    <g data-stairs="" transform="translate(${small ? 12 : 32} ${small ? 339 : 344}) scale(${small ? 0.65 : 1.1})">${service()}</g>
-    <path data-route="" fill="none" d="M${small ? '69 209C39 389 298 448 311 411' : '120 407Q632 555 927 300'}"/>
-    <path data-climb="" fill="none" d="M${small ? '61 383L88 312Q352 340 318 398' : '97 428L187 221Q592 568 928 305'}"/>
+    <path data-route="" fill="none" d="M${small ? '84 201C40 381 301 492 320 459' : '127 394Q632 486 937 358'}"/>
+    <path data-climb="" fill="none" d="M${small ? '337 156Q242 244 320 459' : '126 398Q431 493 937 358'}"/>
     <g transform="translate(${x + 110 * s} ${small ? 236 : 36}) scale(${small ? 0.92 : 1.12})">
       <g data-number="">${number(false)}</g>
-      <g data-random="" font-size="20">
-        <rect x="-105" y="-20" width="210" height="40" fill="#12303b" stroke="url(#gold)" stroke-width="3"/>
-        <text y="7" class="code" fill="white">b802-9ae6-1fcb</text>
+      <g data-random="" font-size="22">
+        <rect x="-105" y="-20" width="210" height="40" fill="#081629" stroke="url(#gold)" stroke-width="3"/>
+        <text y="7" class="code" fill="white">B802-9AE6-1FCB</text>
       </g>
     </g>
     <g data-tap=""><g transform="scale(${small ? 0.62 : 1})">${band()}</g></g>
-    <g data-check="" transform="translate(${w / 2} ${h - 29})">
-      <rect x="${-w / 2}" width="${w}" y="-26" height="55" fill="#112131"/>
-      <text data-session="" y="10" font-size="${small ? 21 : 29}" fill="#a6ffcf">Kestrel wristband? ✓</text>
-      <g data-refused="" font-size="${small ? 17 : 25}" fill="white">
-        <text y="8">Wrong guest · Access denied · 404</text>
-      </g>
+    <g data-check="" transform="translate(${small ? '297 302' : '920 132'}) scale(${small ? 0.78 : 1})">
+      <path d="M24 34V105" stroke="url(#gold)" stroke-width="9"/>
+      <rect x="-81" y="-31" width="162" height="74" rx="10" fill="#0f2632" stroke="url(#edge)" stroke-width="6"/>
+      <g fill="#c3ffe9" font-size="21"><text y="-1">Kestrel</text><text y="26">band ✓</text></g>
     </g>
     <g data-lookup="">
-      <path data-query="" d="M${tapX} ${tapY}Q${small ? '347 186' : '719 114'} ${cx + 70} ${cy}" stroke="#70f4e1" stroke-width="4" stroke-dasharray="7 7" fill="none"/>
+      <rect width="${w}" height="${h}" fill="url(#panel)"/>
+      <rect width="${w}" height="${h}" fill="url(#depth)"/>
+      <path d="M0 ${h - 93}H${w}V${h}H0Z" fill="url(#chips)"/>
+      <g transform="translate(${small ? '81 127' : '207 265'}) scale(${small ? 0.86 : 1.33})">
+        ${lock()}
+        <g data-no="" transform="translate(0 -30)">${signal(false)}</g>
+      </g>
+      <path data-query="" d="M${small ? '82 163Q16 383 211 430' : '207 320Q391 490 775 245'}" stroke="#70f4e1" stroke-width="5" stroke-dasharray="8 6" fill="none"/>
       <g data-packet="">${band()}</g>
-      <g transform="translate(${cx} ${cy}) scale(${small ? 0.67 : 1.23})">${register()}</g>
+      <g transform="translate(${small ? '244 124' : '389 241'}) scale(${small ? 0.94 : 1.13})">
+        <path d="M-108 0H-145" stroke="url(#gold)" stroke-width="21"/>
+        <rect x="-103" y="-92" width="206" height="192" rx="14" fill="url(#emerald)" stroke="url(#edge)" stroke-width="6"/>
+        <g transform="translate(0 -29) scale(1.27)">${band()}</g>
+        <text y="47" fill="white" font-size="22">Session guest</text>
+        <text y="78" fill="#c4fff5" font-size="24">Room 412</text>
+      </g>
+      <g transform="translate(${cx} ${cy}) scale(${small ? 0.91 : 1.32})">${register()}</g>
+      <g data-refused="">
+        <g transform="translate(${small ? '224 265' : '554 234'}) scale(1.7)">${signal(false)}</g>
+        <g transform="translate(${small ? '84 246' : '205 87'})">
+          <rect x="-77" y="-37" width="154" height="73" rx="9" fill="#5a152c" stroke="url(#gold)" stroke-width="5"/>
+          <text y="-7" font-size="18" fill="white">Wrong guest</text>
+          <text y="23" font-size="28" fill="#ffceaf">404</text>
+        </g>
+      </g>
     </g>
     <g data-audit="">${checkpoint(small)}</g>`,
   );

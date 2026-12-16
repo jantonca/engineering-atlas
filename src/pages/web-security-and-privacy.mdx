@@ -9,11 +9,14 @@ nav:
   - { id: scripts, n: '1', label: Injected content }
   - { id: keys, n: '2', label: Tokens }
   - { id: access, n: '3', label: Access }
+  - { id: packages, n: '4', label: Packages }
+  - { id: sharing, n: '5', label: Personal data }
+  - { id: room-412, label: Room 412 }
   - { id: map, label: Map }
   - { id: downloads, n: '1', label: Downloads }
   - { id: captions, n: '2', label: Rendering }
-  - { id: packages, n: '3', label: Packages }
-  - { id: sharing, n: '4', label: Telemetry }
+  - { id: evidence, n: '3', label: Packages }
+  - { id: telemetry, n: '4', label: Telemetry }
   - { id: review, label: Quick review }
   - { id: quiz, label: Test yourself }
 ---
@@ -31,6 +34,9 @@ import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
 import questions from '../lessons/security/quiz.json';
 
+import Room from '../components/security/Room.astro';
+import Packages from '../components/security/Packages.astro';
+import Sharing from '../components/security/Sharing.astro';
 import Keys from '../components/security/Keys.astro';
 import Access from '../components/security/Access.astro';
 import Hero from '../components/security/Hero.astro';
@@ -57,93 +63,124 @@ import Say from '../components/lesson/Say.astro';
 </div>
 
 <Predict id="scripts"
-  question="React escapes strings. The desk uses dangerouslySetInnerHTML for old notes with bold text and links. Can an unfiltered guest note run script?"
+  question="Can a guest note run script if React renders old rich text with dangerouslySetInnerHTML?"
   options={[
-    { label: 'No. React escapes everything it renders.',
-      why: 'React displays string children as text. This prop sends the string to the browser’s HTML parser.' },
-    { label: 'Yes. An event handler in the HTML can run.', right: true,
-      why: 'An image can fail to load. Without a policy blocking inline handlers, its error handler can run in the desk app.' },
-    { label: 'Removing <script> tags would prevent it.',
-      why: 'By default, scripts inserted with innerHTML are inert. Removing them leaves event handlers such as onerror intact.' },
+    { label: 'No. React escapes strings.', why: 'That protects string children. This prop parses HTML.' },
+    { label: 'Yes, through an event handler.', right: true, why: 'A failed image can trigger onerror unless policy blocks it.' },
+    { label: 'Only with a script tag.', why: 'Those tags are normally inert with innerHTML. Handlers survive.' },
   ]} />
 
 <Scripts />
 
-An **HTML sink** is an API that parses a string as markup. Map structured text to known components.
-For imported HTML, use a maintained sanitizer such as [DOMPurify](https://github.com/cure53/DOMPurify)
-and validate link destinations. React blocks `javascript:` in ordinary `href` props. Check server output,
-Markdown renderers and third-party widgets separately.
+An **HTML sink** parses markup. Prefer structured components. For legacy HTML, use [DOMPurify](https://github.com/cure53/DOMPurify) and validate links. React blocks `javascript:` in ordinary `href` props. Check Markdown, server output and widgets separately.
 
-Start CSP in report-only mode, then enforce it. Give approved scripts an unpredictable **nonce** per response.
-Never reuse it from cached HTML. A nonce can authorise a script element, never an inline handler.
-Injected links and forms can still appear.
+Trial CSP in report-only mode before enforcing it. Give approved scripts a fresh, unpredictable **nonce** per response. Never cache it. Nonces cannot approve inline handlers. Injected forms can still appear.
 
-Enforce `require-trusted-types-for 'script'` and restrict policy names with `trusted-types`. Review what
-each policy returns. The type alone says nothing about the sanitizer.
+Enforce `require-trusted-types-for 'script'`. Restrict `trusted-types` policy names and audit each sanitizer.
 
-**Check it** in every view with the test note `<b>Late arrival</b> <img src=x onerror="…">` (handler omitted).
-Assert that the image and handler are absent from rich text, no handler runs and the fixed views produce
-no CSP violations. Test a deliberate violation separately to confirm reporting works.
+Test every view with `<b>Late arrival</b> <img src=x onerror="…">`. Expect no image, handler or CSP violation. Trigger a separate violation to test reporting.
 
 Checked 16 December 2026 · [React](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [URL handling](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) · [HTML](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) · [CSP](https://www.w3.org/TR/CSP3/) · [Trusted Types](https://www.w3.org/TR/trusted-types/)
 
-<Say>“I keep guest text out of HTML sinks, sanitize the few places that need markup, and add a nonce-based CSP and Trusted Types so that a sink I missed fails closed.”</Say>
+<Say>“I default to text, sanitize rich HTML and protect missed sinks with CSP and Trusted Types.”</Say>
 
 <SceneHead id="keys" n="02" topic="Tokens" title="Keep the tokens on the server." accent="on the server." />
 
 <Predict id="keys"
-  question="The desk swaps tokens in localStorage for an HttpOnly session cookie. What can an injected script still do?"
+  question="The desk replaces localStorage tokens with an HttpOnly cookie. What can injected script still do?"
   options={[
-    { label: 'Read the cookie and replay it from another device.',
-      why: 'HttpOnly keeps the cookie value out of page scripts, including scripts running on the desk’s own origin.' },
-    { label: 'Send requests as the signed-in manager.',
-      right: true, why: 'The browser attaches the cookie to matching same-origin requests. The script can use the session without reading its value.' },
-    { label: 'Only change what the manager sees.',
-      why: 'The script can also call the desk’s API and read its responses. Keep the rendering defences.' },
+    { label: 'Copy the cookie elsewhere.', why: 'HttpOnly blocks script access to its value.' },
+    { label: 'Act as the manager.', right: true, why: 'The browser sends the cookie with matching same-origin requests.' },
+    { label: 'Only change the screen.', why: 'Script can also read API responses.' },
   ]} />
 
 <Keys />
 
-For this same-origin app, a **backend for frontend** runs the authorization code flow with PKCE. OpenID Connect gives the client an ID token for sign-in. The upstream API checks the access token. The browser gets only an opaque `__Host-session` cookie with `Secure`, `HttpOnly`, `SameSite=Lax` and `Path=/`, without `Domain`.
+A **backend for frontend** handles authorization code flow with PKCE. OpenID Connect supplies the ID token for sign-in. The API checks the access token. Issue an opaque `__Host-session` cookie with `Secure`, `HttpOnly`, `SameSite=Lax` and `Path=/`. Omit `Domain`. Revoke sessions on logout.
 
-Set SameSite explicitly. Lax allows cross-site top-level GET navigations. Keep GET free of side effects. A sibling subdomain can be same-site, so validate the origin on writes. Revoke the server session on logout.
+Lax permits top-level cross-site GETs. Keep GET read-only. Sibling subdomains can be same-site, so check the origin on writes.
 
-OAuth 2.1 is still a draft. It incorporates PKCE and omits the implicit and password grants. See [guide 14 on API design](/backend-api-and-cloud-basics/#composition).
+The OAuth 2.1 draft includes PKCE and drops implicit and password grants. See [API composition](/backend-api-and-cloud-basics/#composition).
 
 Checked 16 December 2026 · [Browser apps](https://www.rfc-editor.org/rfc/rfc10017.html) · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html) · [Cookies](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis) · [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [Passkeys](https://www.w3.org/TR/webauthn-3/) · [One-time codes](https://pages.nist.gov/800-63-4/sp800-63b.html)
 
-<Say>“I keep OAuth tokens behind the backend. An HttpOnly cookie stops a script copying the session secret, but it can still act as the user in that tab.”</Say>
+<Say>“HttpOnly protects the secret. I still defend the page against scripts that could use the session.”</Say>
 
 <SceneHead id="access" n="03" topic="Access" title="Check the guest against the booking." accent="against the booking." />
 
 <Predict id="access"
-  question="A signed-in guest changes /api/bookings/48211 to /api/bookings/48212. What stops the request for the other guest’s invoice?"
+  question="A guest changes /api/bookings/48211 to 48212. What protects the invoice?"
   options={[
-    { label: 'Leave that link out of the app.',
-      why: 'A caller can send a request directly. Hiding a link only changes the interface.' },
-    { label: 'Replace sequential IDs with random ones.',
-      why: 'That helps against guessing. A shared link can still reveal a valid ID, and knowing it proves no right to the invoice.' },
-    { label: 'Have the server check access to booking 48212 on every request.',
-      right: true, why: 'The session identifies the caller. The policy decides whether that caller can read this booking.' },
+    { label: 'Hide the link.', why: 'Anyone can send a direct request.' },
+    { label: 'Randomise IDs.', why: 'Harder to guess, but a forwarded email could reveal one.' },
+    { label: 'Check ownership on every request.', right: true, why: 'The session identifies the caller. The server checks permission.' },
   ]} />
 
 <Access />
 
-**Broken access control** ranks first in the OWASP Top 10 for 2025. This specific failure, broken object level authorization (BOLA), ranks first in the 2023 API list.
+**Broken access control** tops OWASP’s 2025 list. Broken object level authorization (BOLA) tops its 2023 API list.
 
-Scope the query to the session’s user and tenant, check the action and deny by default. Use `403` to explain a refusal or `404` to conceal a record’s existence. Test each [API and data path](/backend-api-and-cloud-basics/#contract) with two accounts. Check that each sees its own data and neither sees the other’s.
+Scope queries to the session’s user and tenant. Deny by default. Return `403` to explain refusal or `404` to conceal existence. Test each [API route](/backend-api-and-cloud-basics/#contract) with two accounts, checking both directions.
 
 Checked 16 December 2026 · [OWASP Top 10](https://owasp.org/Top10/2025/) · [API1](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4)
 
-<Say>“Authentication tells me who it is. Every route calls the same policy to check whether this user may perform this action on this record.”</Say>
+<Say>“Every route asks one policy whether this caller can perform this action on this record.”</Say>
 
-<section id="map" class="map-section" aria-labelledby="map-title">
+<SceneHead id="packages" n="04" topic="Packages" title="Check what the patch brings in." accent="brings in." />
+
+<Predict id="packages"
+  question="Renovate proposes a quillon-dates patch. CI passes, provenance verifies and no advisory matches. Merge?"
+  options={[
+    { label: 'Yes. The checks prove safety.', why: 'A harmful release may predate its first advisory.' },
+    { label: 'Check new dependencies, scripts and release dates.', right: true, why: 'A tiny patch can introduce code that runs before tests start.' },
+    { label: 'Read every dependency line by line.', why: 'That rarely scales. Prioritise changed code, install hooks and new network calls.' },
+  ]} />
+
+<Packages />
+
+[Renovate](https://docs.renovatebot.com/) and [Dependabot](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependabot-version-updates) open updates. [Socket](https://docs.socket.dev/docs/what-to-do-with-socket-alerts) flags risky behaviour. [Snyk](https://docs.snyk.io/developer-tools/snyk-cli/scan-and-maintain-projects-using-the-cli/snyk-cli-for-open-source) checks known vulnerabilities. Review the [lockfile](https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/) alongside the manifest.
+
+[pnpm 10](https://pnpm.io/10.x/settings) blocks dependency scripts by default. Version 10.16 added `minimumReleaseAge` in minutes. [Version 11](https://github.com/pnpm/pnpm/releases/tag/v11.0.0) replaced `onlyBuiltDependencies` with `allowBuilds`. Freeze installs with [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/) or [pnpm install --frozen-lockfile](https://pnpm.io/cli/install).
+
+[Shai-Hulud](https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/) used `postinstall` in September 2025. [November’s wave](https://socket.dev/blog/shai-hulud-strikes-again-v2) used `preinstall`. npm [revoked classic tokens](https://github.blog/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/) on 9 December 2025. See [release evidence](/testing-and-quality/#release) and [builds](/delivery-and-developer-experience/#build).
+
+Checked 16 December 2026 · [Browser incident](https://github.com/advisories/GHSA-4x49-vf9v-38px) · [Analysis](https://www.aikido.dev/blog/npm-debug-and-chalk-packages-compromised) · [Provenance](https://docs.npmjs.com/generating-provenance-statements/) · [Trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+
+<Say>“I review and freeze the lockfile, delay fresh versions and isolate install scripts from secrets. Provenance identifies the build. I still review the change.”</Say>
+
+<SceneHead id="sharing" n="05" topic="Personal data" title="Choose what leaves the hotel." accent="leaves the hotel." />
+
+<Predict id="sharing"
+  question="The tracker masks email in its dashboard. Did the vendor receive it?"
+  options={[
+    { label: 'No. The address is hidden.', why: 'A display mask can hide a stored value.' },
+    { label: 'Inspect the outgoing payload.', right: true, why: 'Only source controls can keep email out of the event before it leaves.' },
+    { label: 'The processor agreement settles it.', why: 'Contracts limit use. They cannot filter a payload.' },
+  ]} />
+
+<Sharing />
+
+Under the [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/), establish a lawful basis for each purpose. Minimise collection and retention. Allergies reveal health data, requiring an Article 9 exception too. [ePrivacy](https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02002L0058-20091219) generally requires prior consent for non-essential analytics cookies.
+
+Australia’s [APP 11](https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-11-app-11-security-of-personal-information) requires reasonable steps to protect personal information and destroy or de-identify unneeded data, subject to exceptions. The [serious privacy invasion tort](https://www.oaic.gov.au/privacy/your-privacy-rights/more-privacy-rights/statutory-tort-for-serious-invasions-of-privacy) began 10 June 2025. From 10 December 2026, covered entities must disclose [qualifying automated decisions](https://www.oaic.gov.au/news/media-centre/new-ai-transparency-rule-gives-australians-greater-control-over-their-data) in privacy policies.
+
+This is engineering guidance only. Get legal advice for your use case. See [telemetry](/monitoring-and-reliability/#trace) and [prompt injection](/building-ai-features/#request).
+
+Checked 16 December 2026 · [SDK payloads](https://docs.sentry.io/platforms/javascript/guides/react/data-management/data-collected/) · [Replay defaults](https://docs.sentry.io/platforms/javascript/session-replay/privacy/) · [OpenTelemetry](https://opentelemetry.io/docs/security/handling-sensitive-data/)
+
+<Say>“I allowlist fields at the source and set a purpose and deletion date for every copy, including the model’s.”</Say>
+
+<SceneHead id="room-412" n="Play" topic="Room 412" title="Try the guest app in room 412." accent="room 412." />
+
+<Room />
+
+<section id="map" tabindex="-1" class="map-section" aria-labelledby="map-title">
   <h2 id="map-title">Security design review</h2>
   <SceneIndex label="Security review topics" stops={[
     ['downloads', 'Authorization', 'Where does revocation take effect?'],
     ['captions', 'Untrusted HTML', 'Which renderer interprets the input?'],
-    ['packages', 'Dependencies', 'What does a verified build prove?'],
-    ['sharing', 'Telemetry', 'Which fields reach the collector?'],
+    ['evidence', 'Dependencies', 'What does a verified build prove?'],
+    ['telemetry', 'Telemetry', 'Which fields reach the collector?'],
   ]} />
 </section>
 
@@ -177,7 +214,7 @@ Checked 16 December 2026 · [OWASP Top 10](https://owasp.org/Top10/2025/) · [AP
   </Fragment>
 </Chapter>
 
-<Chapter id="packages" n="3" topic="Supply chain" question="CI verified provenance and found no advisories. What evidence would block release?" title="Review the code that will actually run.">
+<Chapter id="evidence" n="3" topic="Supply chain" question="CI verified provenance and found no advisories. What evidence would block release?" title="Review the code that will actually run.">
   <Fragment slot="answer">A dependency update adds an outbound request. Read the three findings and make a release decision.</Fragment>
   <PackageEvidence />
   <Fragment slot="after">
@@ -191,7 +228,7 @@ Checked 16 December 2026 · [OWASP Top 10](https://owasp.org/Top10/2025/) · [AP
   </Fragment>
 </Chapter>
 
-<Chapter id="sharing" n="4" topic="Privacy" question="The dashboard hides signed URLs. Does the telemetry provider still receive them?" title="Inspect the payload before it leaves.">
+<Chapter id="telemetry" n="4" topic="Privacy" question="The dashboard hides signed URLs. Does the telemetry provider still receive them?" title="Inspect the payload before it leaves.">
   <Fragment slot="answer">Operations needs a failure rate by route and status code. Move the filter and compare what the collector stores.</Fragment>
   <ExportFields />
   <Fragment slot="after">

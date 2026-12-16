@@ -4,7 +4,7 @@ import { shadow, fan } from './objects';
 function checkpoints(small: boolean) {
   return ['Booking API', 'Invoice PDF', 'Data export', 'Support tool'].map((label, i) => {
     const x = small ? 20 + (i % 2) * 177 : 36 + i * 245;
-    const y = small ? 95 + Math.floor(i / 2) * 238 : 129;
+    const y = small ? 108 + Math.floor(i / 2) * 230 : 164;
     const k = small ? 0.74 : 1.11;
     return { x, y, k, label, tx: x + 117 * k, ty: y + 179 * k };
   });
@@ -17,8 +17,16 @@ export function checkpoint(small: boolean) {
     <rect width="${w}" height="${h}" fill="url(#depth)"/>
     <path d="M0 ${h - 75}h${w}v75H0Z" fill="url(#chips)"/>
     <path d="M0 ${h - 60}h${w}v55H0Z" fill="#862a3d" stroke="#f3b958" stroke-width="4"/>
+    ${doors
+      .map(({ x, y, k }, i) => {
+        const end = x + k * 117,
+          edge = x + k * 206;
+        const d = `M${w / 2 + (i - 1.5) * 48} ${small ? 48 : 86}V${(small ? 69 : 115) + (i % 2) * 11}H${edge}V${y + k * 133}H${end}`;
+        return `<path d="${d}" fill="none" stroke="#34181c" stroke-width="12"/><path d="${d}" fill="none" stroke="url(#gold)" stroke-width="7"/>`;
+      })
+      .join('')}
     <g transform="translate(${w / 2} ${small ? 37 : 67})">
-      <path d="M-153 0H153" stroke="url(#gilt)" stroke-width="6"/>
+      <path d="M-163-30H161V26H-163Z" fill="url(#gold)" stroke="var(--rim)" stroke-width="3"/>
       <rect x="-118" y="-24" width="236" height="46" rx="12" fill="url(#emerald)" stroke="url(#gold)" stroke-width="4"/>
       <text font-size="22" fill="white" y="7">One access policy</text>
       ${fan(-144, 11, 0.62)}${fan(144, 11, 0.62)}
@@ -31,6 +39,7 @@ export function checkpoint(small: boolean) {
       ${panel(175, 254)}
       <rect x="8" y="28" width="159" height="48" rx="3" fill="#102936" stroke="url(#gold)" stroke-width="4"/>
       <text y="60" font-size="21" x="87" fill="white">${label}</text>
+      <path d="M206 133H117" stroke="url(#gold)" stroke-width="9"/>
       <g transform="translate(117 150) scale(.57)">${lock()}</g>
       <g transform="translate(117 132)"><g data-red${i}="">${signal(false)}</g></g>
       <path d="M-14 254h208l-12 14H-25Z" fill="url(#gilt)"/>

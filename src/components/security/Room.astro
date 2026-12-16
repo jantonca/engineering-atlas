@@ -1,0 +1,119 @@
+---
+import '../../styles/sim.css';
+import { drawing } from './materials';
+import { card, fan, felt, glass, hand, shadow } from './objects';
+const room = drawing('pocket', `
+  <rect width="400" height="252" fill="url(#panel)"/>
+  ${glass(23,18,92,141)}
+  <rect width="400" height="252" fill="url(#depth)"/>
+  <path d="M15 15H123V159H97Q103 112 91 32H51Q34 114 45 159H15Z" fill="#79283a"/>
+  <path d="M11 16H127" stroke="url(#gold)" stroke-width="9"/>
+  <path d="M0 152H400V252H0Z" fill="url(#chips)" stroke="url(#gilt)" stroke-width="5"/>
+  <ellipse cx="69" cy="172" rx="59" ry="12" fill="url(#pool)"/>
+  <path d="M44 167H94M69 96V165" stroke="url(#gold)" stroke-linecap="round" stroke-width="10"/>
+  <circle cx="69" cy="91" r="76" fill="url(#light)"/>
+  <path d="M24 111L39 62H99L115 111Z" fill="url(#bone)" stroke="url(#gold)" stroke-width="4"/>
+  ${fan(69,100,.88)}
+  <g transform="translate(138 25)">${felt(225,118,10)}
+    <g data-welcome=""><text x="113" y="43" font-size="20" fill="white">Front desk</text>
+    <text data-board-note="" x="113" y="87" font-size="24" fill="#b4f9dc">Welcome</text></g>
+    <g data-wind="" opacity="0" transform="translate(112 75)">${hand()}</g>
+  </g>
+  ${shadow(252,226,125,18)}
+  <path d="M145 221V161H350V222Z" fill="#291826" stroke="url(#edge)" stroke-width="4"/>
+  <g data-token="" opacity="0"><g transform="translate(285 175)">${card()}</g></g>
+  <path d="M135 180H348L331 228H151Z" fill="url(#emerald)" stroke="url(#edge)" stroke-width="4"/>
+  <path d="M144 186H339L326 221H158Z" fill="none" stroke="#ffd17d" stroke-dasharray="4 4"/>
+  <text x="242" y="211" font-size="20" fill="white">Pocket</text>
+`);
+---
+<section class="hotel room-game" aria-labelledby="room-412">
+  <p data-fallback>This simulated app needs JavaScript. The scenes above cover all three checks.</p>
+  <div data-game hidden>
+    <p>Simulated app: nothing you type runs on this page.</p>
+    <p>Try a note, check your pocket and request booking 48212. Switch builds to compare.</p>
+    <div class="switcher">
+      <fieldset class="sx-ctl">
+        <legend class="visually-hidden">Choose a build</legend>
+        {['Broken', 'Fixed'].map((label, i) =>
+          <label><input type="radio" name="hotel-build" value={label} checked={i===0} /><span>{label} build</span></label>
+        )}
+      </fieldset>
+      <button type="button" data-reset>Start over</button>
+    </div>
+    <div class="console">
+      <form data-note>
+        <label for="hotel-note">1 · Leave a note</label>
+        <textarea id="hotel-note" rows="3" maxlength="512" spellcheck="false" placeholder="Message for the front desk"></textarea>
+        <div class="chips">
+          <button type="button" data-chip="plain">Late arrival</button>
+          <button type="button" data-chip="bold">Bold text</button>
+          <button type="button" data-chip="image">An image with an error handler</button>
+        </div>
+        <button class="pill-button">Send to the desk</button>
+        <div role="status"><strong data-preview></strong><p data-sent></p></div>
+      </form>
+      <section class="pocket">
+        <svg viewBox="0 0 400 252" aria-hidden="true" set:html={room}/>
+        <h3>2 · Check your pocket</h3>
+        <button class="pill-button" type="button" data-use>Use it from your own device</button>
+        <p role="status" data-key></p>
+        <span hidden data-clock></span>
+      </section>
+      <form data-request>
+        <label for="hotel-path">3 · Ask for a booking</label>
+        <div class="line">
+          <input id="hotel-path" type="text" value="GET /api/bookings/48211" maxlength="70" spellcheck="false" autocomplete="off" />
+          <button class="pill-button">Send</button>
+        </div>
+        <p data-response role="status"></p>
+      </form>
+      <section class="findings">
+        <h3>Night log</h3>
+        <ul data-found aria-live="polite"></ul>
+      </section>
+    </div>
+    <p class="exit"><kbd>Esc</kbd> leaves the app. <kbd>Tab</kbd> moves through and out.</p>
+  </div>
+</section>
+
+<script>
+  import { playRoom } from './roomGame';
+  playRoom(document.querySelector<HTMLElement>('.room-game')!);
+</script>
+<style>
+  .room-game { width:min(100% - 2 * var(--gutter),64rem); margin:1.5rem auto 0; }
+  .room-game p { margin:0; }
+  .switcher,.line,.chips,fieldset { display:flex; align-items:center; }
+  .switcher { flex-wrap:wrap; justify-content:space-between; margin:1.3rem 0; gap:.6rem; }
+  fieldset { border-radius:3rem; background:var(--line); padding:.25rem; }
+  fieldset label { position:relative; cursor:pointer; }
+  fieldset input { position:absolute; width:1px; height:1px; opacity:0; }
+  fieldset span, .chips button, [data-reset] { display:block; padding:.65rem .95rem; font:650 .93rem/1.3 var(--font-body); border-radius:2rem; }
+  fieldset input:checked+span { background:var(--ink); color:var(--paper); }
+  .room-game :is(button,textarea,input):focus-visible, fieldset input:focus-visible+span { outline:3px solid var(--read); outline-offset:4px; }
+  .room-game fieldset input:focus-visible { outline:0; }
+  .chips button,[data-reset] { background:var(--paper); color:var(--ink); border:1px solid var(--ink-2); cursor:pointer; }
+  .chips button:hover,[data-reset]:hover { background:var(--line); }
+  .console { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:1.5rem 2.2rem; border-block:2px solid var(--ink); padding:1.8rem 0; }
+  form,.pocket,.findings { display:grid; min-width:0; align-content:start; gap:1rem; overflow-wrap:anywhere; }
+  .pocket svg { width:100%; border-radius:.75rem; }
+  form label,h3 { font:720 1.55rem/1.1 var(--font-display); margin:0; letter-spacing:-.025em; }
+  textarea,.line input { width:100%; min-width:0; padding:.85rem .72rem; background:var(--paper); color:var(--ink); border:1px solid var(--ink-2); font:1rem/1.55 var(--font-code); border-radius:.55rem; }
+  textarea { resize:vertical; }
+  .chips,.line { flex-wrap:wrap; gap:.5rem; }
+  .line input { flex:1 1 17rem; }
+  .pill-button { justify-self:start; }
+  [role=status]:empty,.room-game p:empty { display:none; }
+  [data-clock] { font:650 1rem/1.35 var(--font-code); }
+  [data-preview] { white-space:pre-wrap; }
+  .findings { border-top:1px solid var(--line); padding-top:1rem; }
+  ul { margin:0; padding-inline-start:1.2rem; }
+  ul[data-fixed] { color:var(--allow); }
+  .room-game .exit { margin-top:.9rem; font-size:var(--text-small); color:var(--ink-2); }
+  @media(max-width:48rem) {
+    .console { grid-template-columns:minmax(0,1fr); gap:2rem; }
+    .pocket svg { max-width:25rem; }
+  }
+</style>
+

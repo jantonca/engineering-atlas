@@ -29,10 +29,10 @@ export function deskMotion(svg: SVGSVGElement) {
     const build = u(assemble + 0.07, assemble + 0.235);
     const climb = ease(1.34, 1.72);
     const hand = walk(second ? 0 : climb);
-    const strike = t < 4 ? 2 : 4.36;
+    const strike = t < 4 ? 2 : 4.26;
     const hit = u(strike + 0.08, strike + 0.19) - spring(u(strike + 0.36, strike + 0.61));
     const drop = spring(u(strike + 0.12, strike + 0.25));
-    const approval = t < 4 ? 2.33 : 4.6;
+    const approval = t < 4 ? 2.33 : 4.50;
     const clean = ease(approval, approval + 0.19);
     const issued = outlet(clean);
     const feed = u(assemble + 0.095, assemble + 0.16);
@@ -69,9 +69,9 @@ export function deskMotion(svg: SVGSVGElement) {
     fade('inside', inside);
     move('inside', at(center, top + 22 + (face - top - 22) * u(assemble + 0.12, assemble + 0.22)));
     fade('legacy', span(3.23, 3.28, 4, 4.02));
-    fade('current', span(1.23, 1.28, 3, 3.02) + u(4.88, 4.94));
+    fade('current', span(1.23, 1.28, 3, 3.02) + u(4.77, 4.85));
     fade('plain', span(0.1, 0.2, 1.09, 1.16));
-    fade('bold', span(1.18, 1.24, 3, 3.08) + span(3.18, 3.24, 4, 4.07) + u(4.81, 4.9));
+    fade('bold', span(1.18, 1.24, 3, 3.08) + span(3.18, 3.24, 4, 4.07) + u(4.71, 4.8));
     fade('letters', span(0.08, 0.19, 1.19, 1.24) + span(3.05, 3.1, 3.19, 3.24));
     letters.forEach(({ letter, x, y }, i) => {
       const stagger = i / (letters.length - 1);
@@ -100,10 +100,10 @@ export function deskMotion(svg: SVGSVGElement) {
     );
     fingers(second ? 0 : u(1.22, 1.52), second ? 0 : climb, build);
     fade('read', span(1.66, 1.73, 2, 2.12));
-    move('scan', at(0, -21 + 49 * u(1.8, 1.98)));
+    move('scan', at(0, -21 + 49 * u(1.75, 1.89)));
 
     move('die', at(0, 39 * hit));
-    fade('retry', span(4.37, 4.43, 4.5, 4.54));
+    fade('retry', span(4.27, 4.33, 4.4, 4.44));
     fade('waste', span(strike + 0.125, strike + 0.205, strike + 1, strike + 1.04));
     move('waste', at(0, 22 + 63 * drop) + ` rotate(${19 * (drop - 1)})`);
     move(
@@ -119,10 +119,10 @@ export function deskMotion(svg: SVGSVGElement) {
 
     move('tick', `rotate(${u(0, 3) * 360 + u(3, 4) * 720})`);
     fade('block', span(3.225, 3.25, 4, 4.04));
-    const ring = u(3.47, 3.93);
+    const ring = u(3.47, 3.86);
     move('bell', `rotate(${Math.sin(ring * Math.PI * 8) * 15 * (1 - ring)})`);
     fade('ring', span(3.47, 3.51, 4, 4.04));
-    const close = spring(u(4, 4.14)) - ease(4.7, 4.79) + spring(u(4.85, 4.99));
+    const close = spring(u(4, 4.14)) - ease(4.6, 4.69) + spring(u(4.75, 4.89));
     move('shutter', at(204 * (close - 1), 3 * recoil));
     fade('error', u(4.214, 4.25));
   };
