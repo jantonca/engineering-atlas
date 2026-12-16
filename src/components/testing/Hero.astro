@@ -1,0 +1,154 @@
+---
+import './kitchen.css';
+import { counter, defs, hatch, lamp, phone, plate, rail, stove, ticket } from './objects';
+
+const layouts = [
+  { k: 'friday', mode: 'landscape', width: 780, height: 442, wall: [18, 9, 744, 310], tickets: [101, 183, 265, 347], railY: 37, hatch: [530, 108, 205, 173], pans: [568, 624, 679], lights: [191, 378], lightY: 199, pass: [48, 315, 601, 26, 60], plateY: 295, phone: [601, 221, 142, 206] },
+  { k: 'friday-small', mode: 'portrait', width: 370, height: 368, wall: [4, 6, 357, 257], tickets: [17, 71, 125, 179], railY: 25, hatch: [215, 104, 134, 120], pans: [249, 290, 328], lights: [81, 177], lightY: 169, pass: [10, 249, 315, 23, 43], plateY: 229, phone: [231, 188, 112, 166] }
+] as const;
+---
+<header class="friday kitchen" id="top" data-friday>
+  <div class="friday-copy">
+    <p class="eyebrow">Guide <b>07</b> · Testing and quality</p>
+    <h1>Every test passed. <em>The tracker still can't find order 1042.</em></h1>
+    <p class="lede">The kitchen cooked it. The phone never learned. Which test would have caught the broken reply before rollout?</p>
+  </div>
+  <figure class="friday-art">
+    {layouts.map(({k, mode, width, height, wall, tickets, railY, hatch: opening, pans, lights, lightY, pass, plateY, phone: handset}) => {
+      const small = mode === 'portrait';
+      const [x, y, w, h] = handset;
+      const tw = small ? 45 : 58;
+      const th = small ? 58 : 76;
+      const arc = `M${x + 20} ${y + 35} C${x - 96} ${y - 44} ${tickets[3] + 70} ${railY + 12} ${tickets[3] + tw / 2} ${railY}`;
+      const screen = `<text x="13" y="43" class="disp" font-size="14" fill="#605e53">Order</text>
+        <text x="13" y="68" class="disp" font-size="${small ? 23 : 31}" fill="#17181a">#1042</text>
+        <rect x="11" y="81" width="${w - 37}" height="57" rx="9" fill="#f0ece0"/>
+        <text x="20" y="101" font-size="13" font-weight="700" fill="#514c42">Status</text>
+        <g data-spin opacity="0" transform="translate(29 119)"><circle r="8" fill="none" stroke="#d6d2c5" stroke-width="3"/><path d="M0 -8a8 8 0 0 1 8 8" fill="none" stroke="#285789" stroke-width="3" stroke-linecap="round"/></g>
+        <text x="23" y="124" data-status opacity="1" font-size="17" fill="#222a30">—</text>`;
+      return <svg viewBox={`0 0 ${width} ${height}`} data-mode={mode} aria-hidden="true">
+        <Fragment set:html={defs(k)} />
+        <defs><clipPath id={`${k}-wall-clip`}><rect x={wall[0]} y={wall[1]} width={wall[2]} height={wall[3]} rx="7"/></clipPath></defs>
+        <rect x={wall[0]} y={wall[1]} width={wall[2]} height={wall[3]} rx="7" fill={`url(#${k}-tile)`} stroke="var(--outline)" stroke-width="2"/>
+        <Fragment set:html={hatch(opening[0], opening[1], opening[2], opening[3], k, `<g transform="translate(${small ? 20 : 39} ${small ? 54 : 92}) scale(${small ? .66 : 1})">${stove(0, 0, k)}</g>`)} />
+        <Fragment set:html={rail(`M${pans[0] - 12} ${railY + 2}H${pans[2] + 12}`)} />
+        {pans.map((px, i) => <g transform={`translate(${px} ${railY + 3}) rotate(${(i - 1) * 6})`}>
+          <path d="M0 0q6 4 0 9v15" fill="none" stroke="var(--outline)" stroke-width="3"/>
+          <ellipse cx="3" cy={36 + i * 3} rx={small ? 13 : 20} ry={small ? 15 : 21} fill="var(--shadow)"/>
+          <ellipse cy={33 + i * 3} rx={small ? 12 : 19} ry={small ? 14 : 20} fill={`url(#${k}-copper)`} stroke="var(--copper-dark)" stroke-width="2"/>
+          <path d="M-7 34q-1 -9 7 -11m-7 15q4 10 14 5" fill="none" stroke="var(--copper-light)" stroke-linecap="round" stroke-width="1.8" opacity=".8"/>
+          <circle cy="20" r="2" fill="var(--copper-dark)"/>
+        </g>)}
+        <g clip-path={`url(#${k}-wall-clip)`}>
+          {lights.map((lx) => <Fragment set:html={lamp(lx, lightY, small ? 68 : 108, k)} />)}
+        </g>
+        <Fragment set:html={rail(`M${tickets[0] - 8} ${railY}H${tickets[3] + tw + 12}`)} />
+        {tickets.slice(0, 3).map((tx, i) => <g transform={`rotate(${[-2, 2, -1][i]} ${tx + tw / 2} ${railY})`}>
+          <Fragment set:html={ticket(tx, railY, tw, th, { label: `#${1039 + i}`, size: small ? 13 : 15 })} />
+          <path d={`M${tx + 8} ${railY + th * .76}h${tw - 17}`} stroke="var(--carbon)" stroke-width="1" opacity=".5"/>
+        </g>)}
+        <path data-fly-path d={arc} fill="none"/>
+        <g data-fly transform={`translate(${tickets[3] + tw/2} ${railY})`}><Fragment set:html={ticket(-tw / 2, 0, tw, th, { label: '#1042', size: small ? 13 : 15 })} /></g>
+        <Fragment set:html={counter(pass[0], pass[1], pass[2], pass[3], pass[4], k, true)} />
+        <Fragment set:html={plate(lights[0], plateY, small ? 34 : 46, { k })} />
+        <g data-dinner><Fragment set:html={plate(lights[1], plateY, small ? 36 : 50, { k })} /></g>
+        <ellipse cx={x + w * .52} cy={y + h - 4} rx={w * .56} ry={small ? 10 : 13} fill="var(--shadow)"/>
+        <ellipse cx={x + w * .58} cy={y + h - 4} rx={w * .37} ry="5.5" fill="#17202980"/>
+        <g transform={`rotate(-7 ${x + w / 2} ${y + h})`}><Fragment set:html={phone(x, y, w, h, screen)} /></g>
+      </svg>;
+    })}
+    <figcaption class="visually-hidden">The phone sends order 1042 to the kitchen. The kitchen cooks and plates the order. The phone still has no status.</figcaption>
+  </figure>
+  <div class="friday-action">
+    <button class="pill-button" type="button" data-place hidden>Place an order</button>
+    <span data-friday-note role="status"></span>
+    <a href="#boundary">Start with test levels ↓</a>
+  </div>
+</header>
+
+<script>
+  import { clamp, easeInOut, easeOut, motion, part } from '../../scripts/scenes';
+  import { elements, rider, set, visibleKitchen } from './scene';
+
+  const hero = document.querySelector<HTMLElement>('[data-friday]')!;
+  const button = hero.querySelector<HTMLButtonElement>('[data-place]')!;
+  const status = hero.querySelector<HTMLElement>('[data-friday-note]')!;
+  const views = [...hero.querySelectorAll('svg')].map(svg => {
+    const art = elements(svg, ['fly', 'fly-path', 'dinner', 'spin', 'status']);
+    return { art, fly: rider(art.fly, art['fly-path'], p => -12 * (1 - p)) };
+  });
+  visibleKitchen(hero);
+
+  const draw = (p: number) => {
+    for (const { art, fly } of views) {
+      fly(easeInOut(part(p, 0, .45)));
+      set(art.fly, 'opacity', p > 0 ? 1 : 0);
+      set(art.dinner, 'opacity', part(p, .55, .75));
+      set(art.dinner, 'transform', `translate(0 ${-28 * (1 - easeOut(part(p, .55, .75)))})`);
+      set(art.spin, 'transform', `translate(29 119) rotate(${1080 * p})`);
+      set(art.spin, 'opacity', p < 1 ? 1 : 0);
+      set(art.status, 'opacity', p === 1 ? 1 : 0);
+    }
+    if (p === 1) status.textContent = 'Order 1042 is on the pass. The phone still has no status.';
+  };
+
+  draw(0);
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-disabled', 'true');
+    if (!motion() || matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(1);
+    const start = performance.now();
+    const tick = (now: number) => {
+      const p = clamp((now - start) / 2600);
+      draw(p);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, { once: true });
+</script>
+
+<style>
+  .friday {
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin-inline: auto;
+    padding-top: clamp(1.5rem, 2.5vh, 2rem);
+  }
+  .friday-copy { width: min(100%, 59rem); margin-inline: auto; }
+  h1 {
+    margin: .55rem 0 .7rem;
+    font: 700 clamp(2.6rem, 4.8vw, 5.4rem)/.94 var(--font-display);
+    font-variation-settings: 'wdth' 86;
+    letter-spacing: -.05em;
+  }
+  h1 em {
+    color: var(--write);
+    font: italic 400 1em/.94 var(--font-serif);
+    letter-spacing: -.025em;
+  }
+  .lede { color: var(--ink-2); font-size: clamp(1.06rem, 1.5vw, 1.25rem); max-width: 80ch; line-height: 1.45; }
+  .friday-art { width: min(100%, 59rem); margin: 1.05rem auto 0; }
+  svg[data-mode="portrait"] { display: none; }
+  .friday-action {
+    display: flex; flex-wrap: wrap; gap: .65rem 1rem; align-items: center;
+    width: min(100%, 59rem); margin: .2rem auto 0;
+    color: var(--ink-2); font-size: .875rem;
+  }
+  .friday-action a { margin-inline-start: auto; color: inherit; padding-block: .6rem; }
+  button[hidden] { display: none; }
+  button[aria-disabled="true"] { opacity: .65; cursor: default; }
+  @media (min-width: 64rem) {
+    .friday-art { margin-top: .6rem; }
+    .friday-action {
+      position: relative;
+      width: min(100%, 34rem);
+      min-height: 3rem;
+      margin: -4.1rem 0 0 max(0px, (100% - 59rem) / 2);
+    }
+  }
+  @media (max-width: 36rem) {
+    .friday-art { width: calc(100% + 1rem); margin-inline: -.5rem; }
+    svg[data-mode="portrait"] { display: block; }
+    svg[data-mode="landscape"] { display: none; }
+    .friday-action a { margin-inline-start: 0; }
+  }
+</style>
