@@ -1,0 +1,111 @@
+---
+import './museum.css';
+import { gallery } from './gallery';
+---
+<header class="museum opening" id="top">
+  <div class="intro">
+    <p class="eyebrow" data-rise>Guide <b>08</b> · Accessibility</p>
+    <h1 data-rise>Every scan passed. <em>The visitor still lost their place.</em></h1>
+    <p class="lede" data-rise>The museum’s booking page passes its scan. A visitor using a keyboard and screen
+      reader still can’t switch on the step-free route. Which checks would have caught that before opening
+      day?</p>
+  </div>
+  <figure class="composition">
+    <svg data-landscape viewBox="0 0 840 720" aria-hidden="true" set:html={gallery(false)} />
+    <svg data-portrait viewBox="0 0 370 420" aria-hidden="true" set:html={gallery(true)} />
+    <figcaption class="visually-hidden">In the Museum of Small Machines, a torch shows keyboard focus. The
+      audio guide’s ribbon simulates speech. The torch skips the step-free lever between Search rooms and
+      Remove Automata Hall. Focus moves to Cancel in the dialog. After the visitor chooses Remove, the bird
+      and its plaque disappear. The ribbon falls silent.</figcaption>
+  </figure>
+  <div class="actions">
+    <button type="button" class="pill-button" hidden>Start the tour</button>
+    <button type="button" data-idle hidden>Pause idle motion</button>
+    <a href="#controls">Explore the switch <span aria-hidden="true">↓</span></a>
+    <p class="visually-hidden" role="status"></p>
+  </div>
+</header>
+
+<script>
+  import { tour } from './tour';
+  tour(document.querySelector<HTMLElement>('.museum.opening')!);
+</script>
+
+<style>
+  .opening {
+    width: min(100% - var(--gutter), 92rem);
+    margin: auto;
+    min-height: calc(100svh - var(--header-h) - var(--localnav-h));
+    display: grid;
+    grid-template-columns: 39% 60%;
+    column-gap: 1%;
+    grid-template-rows: auto auto;
+    align-content: center;
+    padding-block: 2rem;
+  }
+  .intro { align-self: end; padding-left: 2.5vw; }
+  h1 {
+    margin-block: 1rem 1.5rem;
+    font: 700 clamp(3.6rem,6.5vw,6.5rem)/.91 var(--font-display);
+    font-variation-settings: 'wdth' 84;
+    letter-spacing: -.053em;
+  }
+  em {
+    display: block;
+    margin-top: .12em;
+    font: italic 400 .96em/.97 var(--font-serif);
+    letter-spacing: -.03em;
+    background: linear-gradient(105deg, var(--read), var(--write) 81%);
+    background-clip: text;
+    color: transparent;
+    padding: 0 .07em .08em 0;
+  }
+  .lede { font-size: clamp(1rem,1.32vw,1.25rem); line-height: 1.5; color: var(--ink-2); max-width: 27rem; }
+  .composition { grid-area: 1 / 2 / 3; align-self: center; }
+  svg { border-radius: 1rem 1rem 35% 4% / 1rem 1rem 7% 4%; }
+  .actions { align-self: start; display: flex; align-items: center; flex-wrap: wrap;
+    gap: .45rem 1rem; margin: 1.75rem 0 0 2.5vw; }
+  button[hidden] { display: none; }
+  .pill-button { justify-content: center; gap: .6rem; font-weight: 650; min-width: 9.5rem; }
+  [data-idle], a { font: 500 .875rem var(--font-body); color: var(--ink-2); }
+  [data-idle] { background: none; padding: .7rem 0; border: 0; cursor: pointer; }
+  [data-idle]:hover { text-decoration: underline; }
+  a { flex-basis: 100%; padding-block: .4rem; text-decoration: none; }
+  a:hover { color: var(--ink); }
+  @media (min-width: 64.01rem) {
+    .opening {
+      --art-height: calc(100svh - var(--header-h) - var(--localnav-h) - 2rem);
+      width: min(100% - var(--gutter), 92rem, var(--art-height) * 2.21);
+      grid-template-columns: 1fr min(60%, var(--art-height) * 7 / 6);
+      padding-block: 1rem;
+    }
+    h1 { font-size: clamp(3rem, min(6.5vw, 10.45svh), 6.5rem); }
+    .lede { font-size: clamp(1rem, min(1.32vw, 2.36svh), 1.25rem); }
+    .actions { margin-top: clamp(.85rem, 2.3svh, 1.75rem); }
+  }
+  @media (max-width: 64rem) {
+    .opening { width: min(100% - 2 * var(--gutter), 48rem);
+      grid-template-columns: 100%; padding-block: 1.4rem; gap: 1rem; }
+    .intro { padding: 0; }
+    h1 { margin: .55rem 0 .7rem; font-size: clamp(2.45rem, 7.9vw, 4.8rem); }
+    .lede { max-width: none; }
+    .composition { grid-area: auto; }
+    .actions { margin: 0; justify-content: center; }
+    a { text-align: center; }
+  }
+  @media (max-width: 40rem) {
+    .opening { gap: .55rem; padding-block: .5rem; }
+    .composition { margin-inline: -.4rem; }
+    .lede { font-size: .94rem; line-height: 1.32; }
+    h1 { font-size: clamp(2.04rem,10.8vw,3.75rem); margin-block: .35rem .5rem; }
+    em { font-size: .93em; }
+    .actions { grid-row: 2; justify-content: start; }
+    a { display: none; }
+  }
+  @media (max-width: 40rem) and (max-height: 52rem) {
+    .opening { gap: .3rem; }
+    h1 { font-size: min(8.1vw,4.45svh); margin-block: .1rem .25rem; }
+    .composition { width: min(100% + .8rem,44.6svh); justify-self: center; }
+  }
+  @media (forced-colors: active) { em { color: CanvasText; } }
+</style>

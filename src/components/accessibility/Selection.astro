@@ -1,0 +1,32 @@
+---
+import Stage from './Stage.astro';
+import { cardIndex } from './cardIndex';
+---
+<Stage scene="selection" title="Which object is active and which did the visitor choose?" length={295}
+  steps={[
+    {start: 0, title: 'Type “clo”.',
+      note: 'The knob is the input. Focus stays there as 1,200 objects narrow to 38 matches and the list opens.'},
+    {start: .15, title: 'Arrow Down points.',
+      note: 'The input names the active card by ID. The wand reads the first match. The tour clip is still empty.'},
+    {start: .29, title: 'Escape closes the list.',
+      note: 'The pointer swings back. The visitor can keep typing without adding anything to the tour.'},
+    {start: .41, title: 'Enter commits.',
+      note: 'Open the list again and press Arrow Down. This time Enter clips the mantel clock to the tour.'},
+    {start: .62, title: 'Nine more presses. Seven slots.', result:'fail',
+      note: 'Reopen and move down nine cards. The list reuses a slot. The old ID points to nothing, ' +
+        'so the wand falls silent.'},
+    {start: .85, title: 'Keep the active card mounted.', result:'pass',
+      note: 'Point to its stable ID. Give each mounted option its position and the total match count. ' +
+        'The mantel clock stays in the tour.'},
+  ]}>
+  <svg data-landscape viewBox="0 0 1040 620" style="--art-ratio:1040/620"
+    aria-hidden="true" set:html={cardIndex(false)}/>
+  <svg data-portrait viewBox="0 0 370 620" style="--art-ratio:370/620"
+    aria-hidden="true" set:html={cardIndex(true)}/>
+</Stage>
+
+<script>
+  import { museumScene } from './scene';
+  import { indexMotion } from './indexMotion';
+  museumScene(document.querySelector<HTMLElement>('[data-museum-scene="selection"]')!, indexMotion);
+</script>

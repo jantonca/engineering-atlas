@@ -1,0 +1,119 @@
+.museum {
+  --ambient: light-dark(#12243938, #020717b8);
+  --plaster: light-dark(#b2c9c6, #1b3545);
+  --sky: light-dark(#fff9da, #496273);
+  --recess: light-dark(#799797, #081724);
+  --jamb: light-dark(#527179, #101f2b);
+  --panel: light-dark(#43646a, #132933);
+  --oak: light-dark(#bc8350, #543128);
+  --oak-edge: light-dark(#81502e, #24151c);
+  --stone: light-dark(#ebe4d1, #96a8ad);
+  --vein: light-dark(#947d62, #46566a);
+  --side: light-dark(#9b9483, #384659);
+  --shade: light-dark(#30142073, #03040cd9);
+  --glass: light-dark(#436472, #acf3ff);
+  --gold: light-dark(#ca8728, #de9d42);
+  --rim: light-dark(#fff0a4, #fff2af);
+  --bronze: light-dark(#783610, #88441d);
+  --velvet: light-dark(#951e39, #831733);
+  --ivory: #fff5da;
+  --etch: #301b10;
+  --torch: light-dark(#ffaf28, #ffc353);
+  --halo: light-dark(#fff7aa, #fff4ac);
+  --pass: light-dark(#036353, #75eabf);
+  --fail: light-dark(#ad2b0b, #ff9679);
+  --caution: light-dark(#8b5200, #ffc062);
+  --uv: light-dark(#6431a9, #c798ff);
+}
+
+.museum .composition > svg { display: block; width: 100%; height: auto; }
+.museum svg { font-family: var(--font-body); }
+.museum .inscription {
+  font-family: var(--font-display);
+  font-stretch: 75%;
+  font-variation-settings: 'wdth' 75;
+  font-weight: 750;
+  letter-spacing: .035em;
+  text-transform: uppercase;
+}
+.museum .engraved { fill: var(--etch); text-shadow: 0 1px #fff5b5a8; }
+.museum .code { font-family: var(--font-code); }
+.museum .composition { container-type: inline-size; }
+.museum svg[data-portrait] { display: none; }
+@container (width < 36rem) {
+  .museum svg[data-landscape] { display: none; }
+  .museum svg[data-portrait] { display: block; }
+}
+
+/* This case has three figures. Keep the last one full width on a phone. */
+@media (min-width: 56.01rem) {
+  .visit-counts .figures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 56rem) {
+  .visit-counts .figure:last-child { grid-column: 1 / -1; }
+}
+
+.museum [data-ring] rect { vector-effect: non-scaling-stroke; }
+.museum [data-pool] > circle { opacity: .5; }
+.museum [data-beam] { opacity: .68; }
+.museum [data-dim] { pointer-events: none; }
+
+/* Keep the statement readable even before the scroll highlights each word. */
+:root.motion .museum.opening ~ .reveal .statement span {
+  opacity: calc(.56 + .44 * var(--lit, 0));
+}
+:root.motion .museum.opening ~ .reveal .statement [class*="mark-"] {
+  opacity: calc(.8 + .2 * var(--lit, 0));
+}
+
+/* Reuse the studio's first-view observer. Put the space outside the observed
+   heading so the light arrives with its words, rather than above the fold. */
+.museum.opening ~ .scene-head {
+  position: relative;
+  margin-top: clamp(5rem, 13vh, 10rem);
+  padding-top: 0;
+  scroll-margin-top: 2rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The heading stays in place. Only the incoming light travels. */
+  :root.motion .opening ~ .scene-head[data-rise],
+  :root.motion .tour-game > header[data-rise] {
+    position: relative;
+    translate: none;
+    transition: opacity .38s var(--ease-out);
+  }
+  :root.motion .museum .beats > li { transition: none; }
+  :root.motion .museum .beats > li.is-on { transition: opacity .2s var(--ease-out); }
+  :root.motion .opening ~ .scene-head.is-in::before,
+  :root.motion .tour-game > header.is-in::before {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+    top: -5rem;
+    left: -6rem;
+    /* Leave room for the final 36% of travel inside the heading. */
+    width: min(26rem, 92vw, (100% + 6rem) / 1.36);
+    height: 13rem;
+    background: radial-gradient(ellipse, light-dark(#ffb84c52, #ffc45638), transparent 68%);
+    animation: museum-arrival .38s var(--ease-out) both;
+  }
+}
+@keyframes museum-arrival {
+  from { transform: translate(-20%, -25%); opacity: 0; }
+  34% { opacity: 1; }
+  to { transform: translate(36%, 19%); opacity: 0; }
+}
+
+.museum-criteria {
+  width: min(100% - var(--gutter) * 2, var(--measure));
+  margin: 1.25rem auto;
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.museum-criteria summary { cursor: pointer; color: var(--ink); font-weight: 650; }
+
+/* Keep the shared reference labels at the same readable size as the museum captions. */
+.opening ~ .ref .tools .label,
+.opening ~ .ref .tools .t-instead span,
+.opening ~ .ref .drill .constraint span { font-size: .75rem; }
+.opening ~ .ref .tools .label.caution { color: color-mix(in srgb, var(--write) 88%, var(--ink)); }

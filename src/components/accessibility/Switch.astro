@@ -1,0 +1,29 @@
+---
+import Stage from './Stage.astro';
+import { cabinet } from './vitrine';
+---
+<Stage scene="controls" title="Which version of Step-free only works with the keyboard?" length={282}
+  steps={[
+    {start: 0, title: 'A mouse click works.',
+      note: 'The small sign shows what you see. The lever flips on and the wall shows just the 12 step-free rooms.'},
+    {start: .14, title: 'Look under the cloth.',
+      note: 'The wand reads from the accessibility tree, shown on the big plaque. ' +
+        'It can read the text, but the generic div has no button name or pressed state.'},
+    {start: .31, title: 'Tab skips the switch.', result: 'fail',
+      note: 'Focus jumps from Search rooms to Orrery Room. A click handler alone leaves the div out of the tab order.'},
+    {start: .5, title: 'Space does nothing.', result: 'fail',
+      note: 'Now tabindex="0" creates a Tab stop. ARIA describes a pressed button. ' +
+        'Space still won’t activate the div. The same 12 rooms stay on view.'},
+    {start: .7, title: 'Use a native button.', result: 'pass',
+      note: 'Space switches the filter off. All 24 rooms return. ' +
+        'Enter switches it on again. One value drives the lever, the pressed state and the 12 rooms.'},
+  ]}>
+  <svg data-landscape viewBox="0 0 1040 620" style="--art-ratio:1040/620" aria-hidden="true" set:html={cabinet(false)}/>
+  <svg data-portrait viewBox="0 0 370 620" style="--art-ratio:370/620" aria-hidden="true" set:html={cabinet(true)}/>
+</Stage>
+
+<script>
+  import { museumScene } from './scene';
+  import { switchMotion } from './switchMotion';
+  museumScene(document.querySelector<HTMLElement>('[data-museum-scene="controls"]')!, switchMotion);
+</script>

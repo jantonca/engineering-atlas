@@ -1,108 +1,412 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Accessibility
-description: Design and verify focus, widget state and announcements across DOM updates. Decide what a passing accessibility scan establishes.
+description: >-
+  Design and verify focus, widget state and announcements across DOM updates. Decide what a passing
+  accessibility scan establishes.
 lede: A dialog passes an automated scan. Confirming the action removes its opener. Where does the next keystroke go?
 number: '08'
-cover: { art: focus }
 nav:
-  - { id: map, label: Map }
   - { id: controls, n: '1', label: Semantics }
   - { id: focus, n: '2', label: Focus }
   - { id: selection, n: '3', label: Selection }
-  - { id: release, n: '4', label: Release }
+  - { id: announce, n: '4', label: Speech }
+  - { id: release, n: '5', label: Evidence }
+  - { id: torchlight, label: Game }
   - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
   - { id: quiz, label: Test yourself }
 ---
 
-import '../lessons/accessibility/diagrams.css';
-import Chapter from '../components/Chapter.astro';
-import SceneIndex from '../components/SceneIndex.astro';
-import ControlTree from '../components/accessibility/ControlTree.astro';
-import FocusReturn from '../components/accessibility/FocusReturn.astro';
-import ComboboxTrace from '../components/accessibility/ComboboxTrace.astro';
-import ReleaseProof from '../components/accessibility/ReleaseProof.astro';
-import Review from '../components/Review.astro';
-import { Content as Tools } from '../lessons/accessibility/tools.md';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import questions from '../lessons/accessibility/quiz.json';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
+import Announcements from '../components/accessibility/Announcements.astro';
+import TourGame from '../components/accessibility/TourGame.astro';
+import Inspection from '../components/accessibility/Inspection.astro';
+import Focus from '../components/accessibility/Focus.astro';
+import Selection from '../components/accessibility/Selection.astro';
+import Switch from '../components/accessibility/Switch.astro';
+import Hero from '../components/accessibility/Hero.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">Accessibility design review</h2>
-  <SceneIndex label="Accessibility review topics" stops={[
-    ['controls', 'Exposed state', 'Do the pixels and accessibility tree agree?'],
-    ['focus', 'Modal lifecycle', 'Which element survives the mutation?'],
-    ['selection', 'Selection', 'When does navigation commit a value?'],
-    ['release', 'Release evidence', 'Which interaction did the scan miss?'],
+<Hero />
+
+<SceneHead id="controls" n="01" topic="Semantics" title="Start with a native control." accent="native control." />
+
+<Reveal length="138vh" text="The scan found nothing. The keyboard never reached the switch."
+  marks={{ scan: 'private', keyboard: 'write', never: 'bad' }} />
+
+<div class="visit-counts">
+<Figures items={[
+  { value: 0, label: 'violations in the automated scan', kind: 'good' },
+  { value: 1, label: 'switch the keyboard cannot reach', kind: 'write' },
+  { value: 12, label: 'of 24 rooms are step-free', kind: 'read' },
+]} />
+</div>
+
+<Predict id="switch"
+  question={'“Step-free only” is a styled div with a click handler. You add role="button" and ' +
+    'tabindex="0". Does it now work as a toggle with the keyboard alone?'}
+  options={[
+  {
+    label: 'Yes, Tab reaches it and it has a button role.',
+    why: 'The role describes the control. The browser still has no instruction to click this div on Space or Enter.',
+  },
+  {
+    label: 'Only if we also handle Space and Enter and update aria-pressed.', right: true,
+    why: 'A custom toggle needs both key actions and a way to expose the new setting after each change.',
+  },
+  {
+    label: 'No, only a native button can work.',
+    why: 'A custom control can do the same job if you implement its focus, keys and state.',
+  },
+]} />
+
+<Switch />
+
+A native `<button>` supplies focus, a role and keyboard activation. Inside a form, use `type="button"` for a
+filter so it won’t submit the form. Keep the label stable and set `aria-pressed` from the same value that
+filters the rooms.
+
+**Check it** with a browser test. Find the button by role and name. Press Space, then Enter. After each key,
+check both the pressed state and which rooms appear.
+
+The museum and its speech are simulations. In Chrome, [axe-core](https://github.com/dequelabs/axe-core)
+reported zero violations in the broken game panel on 14 December 2026.
+
+[W3C button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) ·
+[Generic role](https://www.w3.org/TR/wai-aria-1.2/#generic) ·
+[HTML buttons](https://html.spec.whatwg.org/multipage/form-elements.html#the-button-element)
+
+<Say topic="Native controls">“I start with a native button so the browser handles focus and keys, then add ARIA
+for the toggle state HTML doesn’t express.”</Say>
+
+<SceneHead id="focus" n="02" topic="Focus" title="Choose where focus lands." accent="focus lands." />
+
+<Predict id="remove"
+  question={'Confirming removes the Automata Hall row before the dialog closes. With no focus code, what ' +
+    'did Chrome report as active in this example?'}
+  options={[
+  {
+    label: 'The Remove button that opened the dialog.',
+    why: 'The browser tries to restore focus to the opener. That button has already left the document.',
+  },
+  {
+    label: 'The page body.', right: true,
+    why: 'Here document.activeElement returns body. Where Tab goes next can vary with browser and page order.',
+  },
+  {
+    label: 'Remove Map Room, in the next row.',
+    why: 'That would keep the visitor in the list. The browser needs the app to pick that target.',
+  },
+]} />
+
+<Focus />
+
+Name the `<dialog>` and plan each exit. **Cancel** or Escape returns to an opener that still exists.
+**Success** moves to the next action or, for an empty list, a heading with `tabindex="-1"`.
+**Failure** keeps the dialog open with an error
+and a way to retry.
+
+Call `focus()` after the DOM update. In a framework, wait for the render to commit. A
+[popover](https://html.spec.whatwg.org/multipage/popover.html#the-popover-attribute) suits
+non-blocking help. It won’t implement menu keys for you.
+
+[W3C modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) ·
+[HTML dialog](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) ·
+[Focus navigation](https://html.spec.whatwg.org/multipage/interaction.html#sequential-focus-navigation) · Checked in
+Chrome on 14 December 2026.
+
+<Say topic="Dialog focus">“I choose a focus target for each way the dialog can close, then move focus once the
+updated list is in the DOM.”</Say>
+
+<SceneHead id="selection" n="03" topic="Selection" title="Separate pointing from choosing." accent="choosing." />
+
+<Predict id="active"
+  question={'Arrow Down highlights an option in our editable combobox. How can a screen reader follow ' +
+    'it? Consider what happens to typing.'}
+  options={[
+  {
+    label: 'Read the highlight class.',
+    why: 'The class can change the paint without exposing which option is active.',
+  },
+  {
+    label: 'Point aria-activedescendant on the input at the option’s ID.', right: true,
+    why: 'The input keeps DOM focus for typing. The ID tells assistive technology which option to follow.',
+  },
+  {
+    label: 'Move DOM focus to the option itself.', right: true,
+    why: 'That can work in a listbox. Here it takes focus out of the text input, so typing needs extra handling.',
+  },
+]} />
+
+<Selection />
+
+Start with a labelled `<select>` for a straightforward choice. For styling a single dropdown,
+`appearance: base-select` shipped in [Chrome 135](https://developer.chrome.com/blog/a-customizable-select) and
+[Safari 27](https://webkit.org/blog/18325/webkit-features-for-safari-27-0/). In Firefox, it’s still
+[behind preferences](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Experimental_features). Keep the native
+fallback. Checked 14 December 2026.
+
+Label the combobox, link the listbox with `aria-controls` and reflect visibility in `aria-expanded`.
+Escape dismisses. Enter accepts.
+
+Only seven options are mounted. On each, expose its position in the filtered list and the total.
+For the tower clock, `aria-posinset="10"` and `aria-setsize="38"` supply “10 of 38”.
+Filter again and check both numbers and the active ID.
+
+[W3C combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) ·
+[W3C listbox](https://www.w3.org/WAI/ARIA/apg/patterns/listbox/) · On 14 December 2026, axe flagged
+the missing ID in an isolated example. A scan before the list changes can miss it.
+
+<Say topic="Option selection">“I keep focus in the input, point aria-activedescendant at a mounted option with a stable ID,
+and commit the choice on Enter or a click.”</Say>
+
+<SceneHead id="announce" n="04" topic="Announcements" title="Say the result once." accent="once." />
+
+<Predict id="listen"
+  question={'With character echo on, a visitor types “clo” in Search rooms. The page only replaces the list, ' +
+    'cutting 24 rooms to two. What can the visitor count on hearing?'}
+  options={[
+    {label:'“2 rooms” because the list changed.',
+      why:'The visitor may hear the count if the app announces it. Replacing the list alone gives no such guarantee.'},
+    {label:'The letters they typed.', right:true,
+      why:'The input keeps focus. Character echo speaks the keys. A count elsewhere needs its own announcement.'},
+    {label:'Every room as it appears.',
+      why:'A visitor can explore the updated list. Changing it doesn’t ask a screen reader to read every row.'},
   ]} />
-</section>
 
-<Chapter id="controls" n="1" topic="Control semantics" question="A filter works by mouse. How would you verify its contract with assistive technology?" title="Check the rendered state and the tree.">
-  <Fragment slot="answer">Activate the filter twice. Compare the accessible name and pressed state with the result set after each change.</Fragment>
-  <ControlTree />
-  <Fragment slot="after">
-    A native button supplies focus and keyboard activation. For a toggle with a stable label, update `aria-pressed` from the same state that controls the results. In a browser test, find the button by role and name, activate it with Space and assert the pressed state and result set. Repeat with Enter. A tree snapshot alone cannot show that the handler works. [W3C button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/)
+<Announcements />
 
-    **Which changes need an announcement?** A control exposes its own state. If an asynchronous filter also produces a result count, publish the settled count in a persistent `role="status"` region. Keep focus on the filter and suppress superseded responses. Announcing every intermediate update can make the result harder to follow. [WCAG status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) · [Guide 03 on request order](/web-platform-foundations/#out-of-order)
-  </Fragment>
-</Chapter>
+Put an empty `role="status"` region on the page before the change. Update its text once the result settles.
+Keep focus where the visitor acted. Speech varies by browser, screen reader and settings.
 
-<Chapter id="focus" n="2" topic="Modal lifecycle" question="What happens to focus when the action that opened a modal disappears?" title="Choose a return target for each outcome.">
-  <Fragment slot="answer">Cancel a deletion with Escape. Then confirm one, and finally delete the last view. Watch the focus indicator at each exit.</Fragment>
-  <FocusReturn />
-  <Fragment slot="after">
-    **Opening.** A native `dialog` opened with `showModal()` makes the rest of the document inert. Give it an accessible name. For a destructive decision, initial focus on Cancel reduces the risk of confirming by habit. For a long explanation, focusing a heading can make more sense. [W3C modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/)
+[WCAG status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) ·
+[Live regions](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA/Guides/Live_regions) ·
+[Guide 03 on late responses](/web-platform-foundations/#out-of-order)
 
-    **Closing.** Escape leaves the list intact, so focus can return to the opener. Confirmation removes that row. After the DOM update, focus the next logical action. When the list becomes empty, a heading with `tabindex="-1"` provides context without adding a permanent tab stop. In a framework, coordinate restoration with the render commit so the target exists.
+<Say topic="Announcements">“I leave focus in the search field and announce the settled count once through
+an existing status region.”</Say>
 
-    **Choosing the primitive.** Use a modal when the task must finish before the user continues. A non-modal popover suits supplementary content that can stay open while the page remains interactive. Opening a popover does not supply the keyboard model for a menu or a combobox. [HTML popovers](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-popover-attribute)
-  </Fragment>
-</Chapter>
+<SceneHead id="release" n="05" topic="Evidence" title="What did the scan miss?" accent="scan miss?" />
 
-<Chapter id="selection" n="3" topic="Composite controls" question="Does moving through a dropdown change the saved value?" title="Separate focus, active option and selection.">
-  <Fragment slot="answer">This picker commits on Enter. Read the state after Arrow down, then compare the Escape and Enter paths.</Fragment>
-  <ComboboxTrace />
-  <Fragment slot="after">
-    Use a labelled native `select` when the platform control meets the requirement. A searchable or virtualised picker adds a keyboard contract. Expose the expanded state and the relationship to the popup. If DOM focus stays on the combobox, ensure the element referenced by `aria-activedescendant` remains mounted and scrolls into view. Keep option IDs stable across filtering. [W3C combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/)
+<Predict id="audit"
+  question="Playwright and axe run on every pull request. The report shows zero violations. What does that prove?"
+  options={[
+    {label:'The page meets WCAG 2.2 AA.',
+      why:'A clean report covers only automated checks. People still need to judge whether the journey works.'},
+    {label:'Axe reported no violations in the states it scanned.',right:true,
+      why:'That is useful evidence for those rules and states. Check any items marked for manual review too.'},
+    {label:'Nothing useful.',
+      why:'A repeatable scan can catch regressions such as an image losing its alt attribute.'},
+  ]} />
 
-    **What would you test?** Navigate before committing, cancel a pending change and filter away the active option. Check the saved value, focus and announced option for each transition. With virtualisation, cross the rendered window boundary. A valid ID in the first window tells you little about the next one.
-  </Fragment>
-</Chapter>
+<Inspection />
 
-<Chapter id="release" n="4" topic="Release evidence" question="The rule scan passed. What would still block release?" title="Test the transition between states.">
-  <Fragment slot="answer">Both findings below come from the same build. Decide which user task each one covers.</Fragment>
-  <ReleaseProof />
-  <Fragment slot="after">
-    **At design review**, specify keyboard order, focus targets and status messages for success, cancellation, failure and an empty result. Check contrast and reflow with real content. WCAG AA requires at least 4.5 to 1 for ordinary text and 3 to 1 for large text, subject to its exceptions. Ordinary reading content should reflow at 320 CSS pixels. [WCAG text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [WCAG reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+Set a target such as **WCAG 2.2 AA**. In this example, check that a banner never completely hides focus
+and that pointer targets meet the 24 by 24 CSS pixel minimum or an exception, such as sufficient spacing.
 
-    **In CI**, scan the open and closed states. Drive the mutation in a browser and assert the focused element after the update. **Before release**, complete the task with a keyboard and a screen reader used by your audience. User testing can reveal that an announcement is accurate but arrives too late. [Guide 07 on test boundaries](/testing-and-quality/#boundary) · [W3C on involving users](https://www.w3.org/WAI/test-evaluate/involving-users/)
+<details class="museum-criteria">
+  <summary>What else changed in WCAG 2.2?</summary>
+  <p>At A and AA, also check Consistent Help, Dragging Movements, Redundant Entry and Accessible
+  Authentication (Minimum). AAA adds Focus Not Obscured (Enhanced), Focus Appearance and Accessible
+  Authentication (Enhanced). WCAG 2.2 removed Parsing.</p>
+</details>
 
-    <span id="captions"></span>
+[WCAG 2.2 changes](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/) ·
+[WCAG 3 remains a working draft](https://www.w3.org/standards/history/wcag-3.0/).
+Checked 14 December 2026.
 
-    **AI-generated accessibility work needs task evidence.** Generated labels can duplicate native names. Automatic captions can miss a speaker change, a warning sound or its timing even when the transcript is accurate. Review the rendered control or the synchronised track in context. A transcript supports reading at a separate pace. Important visual information may also need audio description. [W3C caption guidance](https://www.w3.org/WAI/media/av/captions/) · [W3C media accessibility](https://www.w3.org/WAI/media/av/)
-  </Fragment>
-</Chapter>
+Check the service and jurisdiction. [European Accessibility Act](https://eur-lex.europa.eu/eli/dir/2019/882/oj)
+covers services including e-commerce from 28 June 2025, with exemptions and transition rules.
+In Australia, [section 24 of the Disability Discrimination Act](https://www.legislation.gov.au/C2004A04426/latest/text)
+covers goods, services and facilities. The [Commission recommends WCAG 2.2 AA](https://humanrights.gov.au/?a=68429)
+as a minimum.
 
-<Review id="review" title="Four checks before sign-off">
-  <ol class="rv-summary">
-    <li>Can a user determine the name, role and current state of the control?</li>
-    <li>Which element receives focus after cancel, success, error and removal?</li>
-    <li>Are the active option and committed value distinguishable throughout navigation?</li>
-    <li>Which checks cover static rules, real interactions and assistive technology?</li>
-  </ol>
-  <h3>Terms worth distinguishing</h3>
-  <div class="rv-terms">
-    <div><dl><dt>Accessible name</dt><dd>The label exposed for a control through the accessibility tree.</dd></dl></div>
-    <div><dl><dt>DOM focus</dt><dd>The element receiving keyboard input. A composite widget can keep focus while its active descendant changes.</dd></dl></div>
-    <div><dl><dt>Inert subtree</dt><dd>Content excluded from focus, interaction and the accessibility tree.</dd></dl></div>
-  </div>
-  <Tools />
-</Review>
+[Playwright accessibility tests](https://playwright.dev/docs/accessibility-testing) ·
+[Guide 07 on test boundaries](/testing-and-quality/#boundary)
 
-<Quiz id="quiz" storageKey="accessibility">
-  <Fragment slot="title">Defend the interaction contract</Fragment>
-  <Fragment slot="intro">Name the state that changes, the evidence you would collect and a failure the evidence would miss.</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources are linked beside the claims. Checked 3 December 2026. The widget traces and release findings are illustrative.</Fragment>
-</Quiz>
+<Say topic="Release evidence">“I run scans in CI for each state. I also test the keyboard path, listen to the
+announcements and watch disabled visitors complete the booking.”</Say>
+
+<TourGame />
+
+<RefSection id="review" kicker="Quick review" title="Can the visitor finish the booking?">
+
+- **Semantics.** Use a native control. Check its name, role and state after each action.
+- **Focus.** Decide where to return on cancel and where to continue if the opener disappears.
+- **Selection.** Keep the active option mounted. Commit only when the visitor chooses.
+- **Speech.** Announce the settled result once, without moving focus.
+- **Evidence.** Scan every state. Walk the transitions, listen and watch visitors use the product.
+
+</RefSection>
+
+<RefSection id="terms" kicker="Key terms" title="What changes when you press a key?">
+
+**Accessibility tree.** The browser exposes names, roles, states and relationships to assistive technology.
+A button’s name identifies its action. Its pressed state tells you whether the filter is on.
+
+**DOM focus.** The element that receives keyboard input. A screen reader can also explore content with
+its own reading cursor.
+
+**Active descendant.** The option the input points to as you navigate. The committed value can still
+be the previous choice.
+
+**Inert subtree.** A region excluded from focus, interaction and the accessibility tree.
+
+**Live region.** A place where updates can be announced while focus stays elsewhere.
+
+</RefSection>
+
+<RefSection id="trade-offs" kicker="Trade-offs" title="Which behaviour does the task need?">
+
+| Decision | Start here | Change course when |
+|---|---|---|
+| Pick one room | A labelled native select handles the keys. | Search is essential and you can maintain a combobox across filters and devices. |
+| Show help | A popover lets the visitor continue. | A decision must block the booking. Open a modal and plan each exit. |
+| Report a change | A polite status can wait. | Waiting puts the booking at risk. Reserve an alert for urgent action. |
+| Reproduce a defect | Start with the component in its failing state. | A route change or banner affects focus. Test the whole journey. |
+
+Put the keyboard contract in the [shared component](/design-systems/#behaviour). Test the
+[complete task](/testing-and-quality/#boundary) with real content. Check reflow at 320 CSS pixels. For AA, check text contrast against the background,
+including errors. The minimum is 4.5 to 1 for ordinary text and 3 to 1 for large text, with exceptions.
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="Choose the check that can find the fault">
+
+**Use** is an adoption judgement. For packages, the evidence is npm downloads for 6–12 December 2026.
+Downloads include CI and indirect installs. For HTML, browser support shows reach. Neither measures
+the share of teams using a tool. **Maturity** is a judgement about the listed feature. Checked 14 December 2026.
+
+**Standards.** W3C recommends WCAG 2.2. Level AA includes all A and AA criteria across the whole task.
+
+<Tools items={[
+  {name: 'WCAG 2.2', href: 'https://www.w3.org/TR/WCAG22/', use: 'Standard', maturity: 'Stable',
+    role: 'Define the acceptance criteria. The Australian Human Rights Commission recommends AA as a minimum.',
+    instead: 'A market requires a particular version. Check the applicable rule.'},
+  {name: 'WCAG 3 proposal', href: 'https://www.w3.org/TR/wcag-3.0/', use: 'New', maturity: 'Draft',
+    role: 'Review proposed changes in the September draft. New refers to this revision.',
+    instead: 'You need a release target. Use the applicable published standard.'},
+  {name: 'dialog', href: 'https://developer.mozilla.org/en-US/docs/Web/API/HTMLDialogElement/showModal',
+    use: 'Standard', maturity: 'Stable',
+    role: 'Block the rest of the page with showModal(). Cross-browser since 2022.',
+    instead: 'Help should stay open during editing. Use a popover.'},
+  {name: 'inert', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/inert',
+    use: 'Standard', maturity: 'Stable',
+    role: 'Suspend a whole region during a transition. Cross-browser since 2023.',
+    instead: 'One form control is unavailable. Use disabled.'},
+  {name: 'popover', href: 'https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover',
+    use: 'Standard', maturity: 'Stable',
+    role: 'Show non-modal help. All three browser engines supported basic popovers by 2024.',
+    instead: 'The person must decide first. Use a modal dialog.'},
+  {name: 'command + commandfor', href: 'https://developer.mozilla.org/en-US/docs/Web/API/HTMLButtonElement/command',
+    use: 'Growing', maturity: 'Stable',
+    role: 'Let a button open a dialog by ID. Cross-browser since December 2025.',
+    instead: 'Older browsers matter. Keep a tested script fallback.'},
+]} />
+
+Tapping outside an `auto` popover dismisses it. [Safari 18.3](https://webkit.org/blog/16439/webkit-features-in-safari-18-3/)
+fixed this on iOS and iPadOS, bringing popovers to [Baseline in January 2025](https://web.dev/blog/popover-baseline).
+A `manual` popover needs explicit dismissal.
+A `hint` can leave an auto popover open. [Check hint support separately](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/popover#browser_compatibility).
+
+**Automated checks.** Weekly npm downloads were 127.8M for axe-core, 66.0M for the JSX plugin,
+30.7M for axe in Playwright and 22.4M for the Storybook addon.
+
+<Tools items={[
+  {name: 'eslint-plugin-jsx-a11y', href: 'https://github.com/jsx-eslint/eslint-plugin-jsx-a11y',
+    use: 'Standard', maturity: 'Stable',
+    role: 'Catch missing alt text while editing JSX.',
+    instead: 'The name depends on data. Inspect the rendered control.'},
+  {name: 'axe-core', href: 'https://github.com/dequelabs/axe-core', use: 'Standard', maturity: 'Stable',
+    role: 'Scan rendered markup and review incomplete results.',
+    instead: 'A label might be misleading. Ask a person to use it.'},
+  {name: '@storybook/addon-a11y', href: 'https://storybook.js.org/docs/writing-tests/accessibility-testing',
+    use: 'Growing', maturity: 'Stable',
+    role: 'Run axe against an isolated story, including error states.',
+    instead: 'A sticky header could cover focus. Test the whole page.'},
+  {name: '@axe-core/playwright', href: 'https://playwright.dev/docs/accessibility-testing',
+    use: 'Standard', maturity: 'Stable',
+    role: 'Open the list or dialog before scanning it in CI.',
+    instead: 'Focus must survive removal. Assert the next target separately.'},
+]} />
+
+**Screen readers.** In [WebAIM’s 2026 survey](https://webaim.org/projects/screenreadersurvey11/),
+55% named JAWS as their primary desktop or laptop reader, 32.9% NVDA and 6.5% VoiceOver.
+For phones and tablets, 72.2% reported using VoiceOver. These figures describe respondents. Choose combinations
+your visitors use.
+
+<Tools items={[
+  {name: 'JAWS', href: 'https://vispero.com/jaws-screen-reader-software/', use: 'Standard', maturity: 'Stable',
+    role: 'Test a supported Windows workflow with JAWS.',
+    instead: 'Your audience uses NVDA. Test that combination too.'},
+  {name: 'NVDA', href: 'https://www.nvaccess.org/about-nvda/', use: 'Standard', maturity: 'Stable',
+    role: 'Listen to the keyboard path with a free Windows reader.',
+    instead: 'You need touch navigation. Use a phone with its screen reader.'},
+  {name: 'VoiceOver', href: 'https://www.apple.com/accessibility/vision/', use: 'Standard', maturity: 'Stable',
+    role: 'Check reading order and actions on Mac or iPhone.',
+    instead: 'The report comes from Windows. Reproduce the reported setup.'},
+]} />
+
+</RefSection>
+
+<RefSection id="ai" kicker="AI-assisted review" title="Listen for what the draft left out">
+
+An assistant can draft a label or suggest test cases. Check the computed name for repeated words.
+Ask it to predict the next focus target, then try the broken build. [Guide 02 on independent review](/ai-assisted-engineering/)
+
+<span id="captions"></span>
+
+Automatic captions can get every word right and still miss a warning chime. Check the speaker, important
+sounds and timing against playback. A transcript lets people read at their own pace. A silent demonstration
+may also need a description of the action.
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend the booking flow">
+
+<Drill n="01" question="Does the filter still work after a refresh?"
+  constraint="The switch looks on, but the list contains every room. What evidence would change your diagnosis?">
+  <p>Compare the pressed state, visible switch and results after a keyboard toggle and a refresh.
+    Drive all three from the same value. If they agree locally, check which filter the request sent.</p>
+</Drill>
+
+<Drill n="02" question="Where does focus go after Remove?"
+  constraint="The server may reject removal of the only stop. Which response would make you move focus elsewhere?">
+  <p>On success, focus the updated empty-tour heading after rendering it. If another row survives,
+    focus its next action. On rejection, keep a retry path inside the dialog.</p>
+</Drill>
+
+<Drill n="03" question="Why does the tenth result go silent?"
+  constraint="The input keeps focus. Seven options are mounted. What evidence would rule out a missing option?">
+  <p>Check the active ID after every arrow press. Does it identify the right mounted option?
+    If it does, inspect the combobox relationship and listen in the reported browser and reader.</p>
+</Drill>
+
+<Drill n="04" question="Would you release after a clean scan?"
+  constraint="The booking expires as a visitor hears the available times. What evidence would change your decision?">
+  <p>Hold the affected task. Check whether visitors can extend the limit and whether they hear the warning
+    in time. Repeat the booking with affected users before relying on the change.</p>
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Evidence behind the tour">
+
+Checked 14 December 2026. The museum, room counts, inspection findings and speech are illustrative.
+The game’s axe scan covers the initial panel in each build in Chrome. Axe left colour contrast for manual review.
+
+- [Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) · [Modal dialog](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/) · [Combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) · [Status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html)
+- [HTML dialog focus](https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element) · [Popover](https://html.spec.whatwg.org/multipage/popover.html) · [Invoker commands](https://html.spec.whatwg.org/multipage/form-elements.html#attr-button-commandfor)
+- [WCAG 2.2 changes](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/) · [WCAG 3 history](https://www.w3.org/standards/history/wcag-3.0/) · [Text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) · [Reflow](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)
+- [Involving disabled users](https://www.w3.org/WAI/test-evaluate/involving-users/) · [Captions](https://www.w3.org/WAI/media/av/captions/) · [Accessible media](https://www.w3.org/WAI/media/av/)
+- [WebAIM survey 11](https://webaim.org/projects/screenreadersurvey11/) · [npm download counts](https://github.com/npm/registry/blob/master/docs/download-counts.md) for 6–12 December 2026
+- [axe-core](https://api.npmjs.org/downloads/point/2026-12-06:2026-12-12/axe-core) · [JSX plugin](https://api.npmjs.org/downloads/point/2026-12-06:2026-12-12/eslint-plugin-jsx-a11y) · [Playwright integration](https://api.npmjs.org/downloads/point/2026-12-06:2026-12-12/@axe-core%2Fplaywright) · [Storybook addon](https://api.npmjs.org/downloads/point/2026-12-06:2026-12-12/@storybook%2Faddon-a11y)
+
+</RefSection>

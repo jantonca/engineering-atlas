@@ -1,7 +1,9 @@
 ---
 // What a strong candidate would say out loud. The serif is the spoken voice.
+interface Props { topic?: string }
+const { topic } = Astro.props;
 ---
-<aside class="say" data-rise>
+<aside class="say" data-rise aria-label={topic && `Say it in an interview — ${topic}`}>
   <p class="eyebrow">Say it in an interview</p>
   <blockquote><slot /></blockquote>
 </aside>
