@@ -3,7 +3,7 @@ import { motion } from '../../scripts/scenes';
 export function passLight(root: HTMLElement, head: HTMLElement) {
   if (!motion()) return;
   // After the notes the wristband lamp sits on the interview quote's top rule.
-  if (root.matches('.say')) {
+  if (root.matches('.say, .room-game')) {
     const relay = document.createElement('span');
     relay.className = 'relay';
     relay.dataset.band = '';
@@ -22,7 +22,7 @@ export function passLight(root: HTMLElement, head: HTMLElement) {
       if (!lamp) return;
       const band = lamp.getBoundingClientRect();
       const box = root.getBoundingClientRect();
-      const target = head.querySelector('b')!.getBoundingClientRect();
+      const target = head.querySelector('b, .eyebrow')!.getBoundingClientRect();
       const x = band.left + band.width / 2 - box.left,
         y = band.top + band.height / 2 - box.top;
       const dx = target.left + target.width / 2 - box.left,

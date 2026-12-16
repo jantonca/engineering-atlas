@@ -1,192 +1,118 @@
 import { drawing, repeat } from './materials';
-import { fan, shadow, glass } from './objects';
+import { glass, screw } from './objects';
+import { signal } from './hardware';
+import { drawer, packet, report, slip, cabinet, box, shredder } from './mailObjects';
 
-const details = [
-  'Ada Chen',
-  'a•••@example.com',
-  '+61 4•• ••• •••',
-  'Passport · P•••873',
-  'Card ending 0417',
-  '16–19 Dec',
-  'Room 413',
-  'Nut allergy',
-  'IP · 192.0.2.7',
-];
-const perforations = repeat(26, () => 'l5 3 5-3');
-
-function card() {
-  return `${shadow(132, 305, 175, 39)}
-    <path d="M0 307V4H35L45-10H119L129 4H260V307Z" fill="#ffefcc" stroke="#7c3c26" stroke-width="2"/>
-    <path d="M0 307h260M12 57H249" stroke="#976444" stroke-width="2" stroke-dasharray="6 5"/>
-    ${fan(129, 27, 0.77)}
-    <text x="130" y="49" font-size="21" fill="var(--personal)">Guest register</text>
-    ${details
-      .map(
-        (line, i) => `<g transform="translate(130 ${80 + i * 26})">
-      <path d="M-116 7H116" stroke="#cfac83"/>
-      <text font-size="20" class="invoice-line" fill="var(--personal)">${line}</text></g>`,
-      )
-      .join('')}
-    <path d="M0 307${perforations}" fill="#ffefcc" stroke="#ab754c" stroke-width="1"/>
-    `;
+function street(w: number, h: number, streetY: number) {
+  return `<rect width="${w}" height="${h}" fill="url(#panel)"/>
+   <rect y="${streetY}" width="${w}" height="250" fill="url(#sky)"/>
+   ${repeat(
+     12,
+     (i) => `<g transform="translate(${(i * w) / 12} ${streetY + 36 + ((i * 53) % 84)})">
+      <rect width="${w / 12 + 1}" height="202" fill="var(--city)"/>
+      <path d="M6 11h${w / 12 - 10}m0 15H6m0 15h${w / 12 - 10}" stroke="var(--window)" stroke-dasharray="7 9" stroke-width="6"/>
+   </g>`,
+   )}
+   <rect y="${h - 62}" width="${w}" height="68" fill="url(#chips)"/>
+   <path d="M0 ${streetY - 12}l${w} .01" stroke="url(#gilt)" stroke-width="24"/>
+   <path d="M0 ${streetY - 27}H${w}" stroke="url(#gold)" stroke-width="6"/>
+   <rect width="${w}" height="${h}" fill="url(#depth)"/>`;
 }
 
-function stub() {
-  return `<path d="M0 0${perforations}V124H0Z" fill="#fff7df" stroke="#a0784f" stroke-width="2"/>
-    ${repeat(26, (i) => `<circle cx="${i * 10 + 5}" cy="4" r="2" fill="#422525"/>`)}
-    <g data-report="" fill="var(--personal)">
-      <text x="130" y="29" font-size="19">Error report</text>
-      <path d="M18 39H242" stroke="#9b7f68"/>
-      <g font-size="21"><text class="code" x="130" y="64">/bookings/:id</text></g>
-      <text x="130" y="89" class="invoice-line" font-size="20">500 · Release 7.8</text>
-      <text x="130" y="112" class="invoice-line" font-size="20">Browser · Safari</text>
-    </g>`;
-}
-
-function envelope(fat: boolean) {
-  const depth = fat ? 22 : 4;
-  return `${shadow(6, 22 + depth, 77, 14)}
-   <path d="M-59-32L-46-41H70V${22 + depth}L57 ${31 + depth}H-59Z" fill="#ae693e" stroke="#583625" stroke-width="2"/>
-   <path d="M-59 31H57L70 22V${22 + depth}L57 ${31 + depth}H-59Z" fill="#9a5a30"/>
-   ${fat ? repeat(3, (i) => `<path d="M-56 ${36 + i * 6}H56l12-8" stroke="#ffe5af" stroke-width="3" fill="none"/>`) : ''}
-   <path d="M-59-32H57V31H-59Z" fill="${fat ? 'url(#bone)' : '#fff8df'}" stroke="#874221" stroke-width="2"/>
-   <path d="M-58 30L0-9L57 31" stroke="#b77548" stroke-width="2" fill="none"/>
-   <path d="M-59-32L-47-41H69L57-32L0 9Z" fill="#ffefbc" stroke="#975529" stroke-width="2"/>
-   <circle r="12" fill="${fat ? '#a12138' : '#14664e'}" stroke="url(#gold)" stroke-width="3"/>
-   <path d="${fat ? 'M-5-5L5 5M-5 5L5-5' : 'M-6-2L-1 4L7-6'}" stroke="white" stroke-width="3" fill="none"/>`;
-}
-
-function chute(h: number) {
-  return `<rect x="-50" width="100" height="${h}" rx="26" fill="url(#gold)" stroke="var(--etch)" stroke-width="4"/>
-   <rect x="-33" y="58" width="66" height="${h - 80}" rx="18" fill="#122438" stroke="url(#edge)" stroke-width="5"/>
-   <path d="M-25 74V${h - 48}M-40 10V${h - 42}" stroke="#fff8bd" stroke-width="4" opacity=".55"/>
-   ${[28, h - 30]
+function tube(x: number, y: number, junction: number, xs: number[], bottom: number, small: boolean) {
+  const d = `M${x} ${y}V${junction - 35}Q${x} ${junction} ${x - 35} ${junction}H${xs[0]}`;
+  const width = small ? 45 : 70;
+  const pipe = (path: string) => `<g fill="none">
+   <path d="${path}" stroke="#54291c" stroke-width="${width + 5}"/>
+   <path d="${path}" stroke="url(#edge)" stroke-width="${width}"/>
+   <path d="${path}" stroke="#113449" stroke-width="${width * 0.61}"/>
+   <path d="${path}" stroke="#89d7cf" stroke-width="3" opacity=".55" transform="translate(-6 -6)"/>
+ </g>`;
+  return `${xs.map((t) => pipe(`M${t - 0.01} ${junction - 1}L${t} ${bottom}`)).join('')}
+   ${pipe(d)}
+   ${xs
      .map(
-       (y) => `<g transform="translate(0 ${y})">
-     <rect x="-62" y="-24" width="124" height="57" rx="9" fill="url(#gilt)" stroke="#6d361c" stroke-width="3"/>
-     <rect x="-50" y="-9" width="100" height="25" rx="7" fill="var(--felt)" stroke="#9d632f" stroke-width="3"/>
+       (t) => `<g transform="translate(${t} ${junction})">
+    <circle r="${width * 0.6}" fill="url(#gold)" stroke="#57251e" stroke-width="2"/>
+    <circle r="${width * 0.45}" fill="#113449" stroke="url(#edge)" stroke-width="4"/>
+    <path d="M-8-4L0 5L8-4" stroke="#ffda8e" stroke-width="4" fill="none"/>
    </g>`,
      )
-     .join('')}`;
-}
-
-function vendor() {
-  return `<g transform="translate(0 -119)">
-    <path d="M-45 63H40V100H70V110H-70V100H-45Z" fill="url(#gold)"/>
-    <rect x="-167" y="-82" width="334" height="168" rx="12" fill="#102135" stroke="url(#edge)" stroke-width="7"/>
-    <text y="-34" fill="#ffe199" font-size="23">Vendor dashboard</text>
-    <text y="16" fill="white" class="invoice-line" font-size="24">ada@example.com</text>
-    <g data-mask=""><rect x="-132" y="-22" width="264" height="57" rx="8" fill="#246056"/>
-      <text y="15" font-size="22" class="invoice-line" fill="white">•••••••••••••</text></g>
-   </g>
-   <g transform="translate(0 106)">
-    <path d="M-152-61L-124-92H163L140-61V91H-152Z" fill="#112333" stroke="url(#gold)" stroke-width="4"/>
-    <path d="M140-61L163-92V57L140 91Z" fill="#12413d"/>
-    ${repeat(4, (i) => `<rect x="${-127 - i * 3}" y="${-85 + i * 9}" width="252" height="76" rx="4" fill="url(#bone)" stroke="#904a2c"/>`)}
-    <g data-file=""><path d="M-127 9V-106H-90V-122H7V-106H113V9Z" fill="#fff1c9" stroke="#8e5123" stroke-width="2"/>
-      <text x="-7" y="-61" font-size="22" class="invoice-line" fill="var(--personal)">ada@example.com</text>
-      <text x="-7" y="-30" font-size="20" class="invoice-line" fill="var(--personal)">Nut allergy</text></g>
-    <rect x="-152" y="-9" width="292" height="128" fill="url(#emerald)" stroke="url(#gold)" stroke-width="5"/>
-    <text x="-6" y="37" fill="white" font-size="22">All nine fields</text>
-    <path d="M-64 76H56" stroke="url(#gilt)" stroke-width="20" stroke-linecap="round"/>
+     .join('')}
+   <g transform="translate(${x} ${y}) scale(${small ? 0.72 : 1.33})">
+     <path d="M-58-32L-39-48H65V22L54 36H-58Z" fill="var(--bronze)"/>
+     <rect x="-60" y="-36" width="118" height="71" rx="14" fill="url(#gilt)" stroke="url(#gold)" stroke-width="4"/>
+     <rect x="-46" y="-15" width="89" height="30" rx="8" fill="#121b28" stroke="url(#edge)" stroke-width="3"/>
+     ${screw(-48, 24, 5)}${screw(46, 24, 5)}
    </g>`;
-}
-
-function shredder() {
-  return `<g data-shreds="">
-   ${repeat(12, (i) => `<path d="M${i * 14 - 84} 0l${i - 6} ${58 + 16 * Math.sin(i * 3.8)}" stroke="url(#bone)" stroke-width="10"/>`)}
-   </g>
-   <path d="M-110 0V-71L-88-91H110V-19L91 0Z" fill="#123538"/>
-   <path d="M-110-71L-88-91H110L91-71Z" fill="url(#gold)"/>
-   <rect x="-111" y="-73" width="203" height="79" rx="6" fill="url(#emerald)" stroke="url(#gold)" stroke-width="5"/>
-   <text x="-8" y="-40" fill="white" font-size="21">Day 30</text>
-   <path d="M-92-18H78" stroke="#0e1520" stroke-width="16"/>
-   <path d="M-92-18H78" stroke="url(#gilt)" stroke-dasharray="5 6" stroke-width="12"/>`;
 }
 
 export function mail(small: boolean) {
   const [w, h] = small ? [370, 596] : [1020, 550];
-  const [x, y, k] = small ? [14, 31, 0.84] : [62, 42, 1.09];
-
-  const [cx, cy, ck] = small ? [304, 32, 0.86] : [850, 40, 1.48];
-  const drop = small ? 'M304 59V389Q303 447 120 494' : 'M850 84V357Q849 427 689 434';
-  const [vx, vy] = small ? [185, 267] : [707, 257];
+  const [mx, my] = small ? [315, 279] : [891, 113];
+  const [sx, sy, k] = small ? [273, 128, 0.715] : [517, 165, 0.99];
+  const [fx, fy] = small ? [272, 84] : [520, 108];
+  const [junction, by, bk] = small ? [375, 508, 0.79] : [307, 443, 1.02];
+  const boxes = small ? [61, 182, 302] : [380, 607, 822];
   return drawing(
     small ? 'mp' : 'ml',
     `
-   <rect width="${w}" height="${h}" fill="url(#panel)"/>
-   ${small ? '' : glass(422, 35, 266, 304)}
-   <rect width="${w}" height="${h}" fill="url(#depth)"/>
-   <rect y="${h - 130}" width="${w}" height="159" fill="url(#chips)" stroke="url(#gilt)" stroke-width="12"/>
-   <g data-mailbox="">
-    <g transform="translate(${cx} ${cy}) scale(${ck})">${chute(small ? 439 : 229)}</g>
-    <g transform="translate(${small ? '175 511' : '749 469'})">
-      ${shadow(2, 48, 192, 27)}
-      <path d="M-159 13L-119-40H172L150 52H-159Z" fill="#39232a" stroke="url(#gold)" stroke-width="5"/>
-      <rect x="-162" y="33" width="315" height="43" rx="5" fill="url(#emerald)" stroke="url(#gold)" stroke-width="5"/>
-      <text data-tracker="" y="62" font-size="21" fill="white">Error tracker</text>
-      <text data-model="" y="62" font-size="21" fill="white">Triage model</text>
+    ${street(w, h, small ? 339 : 304)}
+    ${small ? glass(185, 9, 170, 218) : glass(341, 22, 372, 232) + glass(761, 20, 225, 238)}
+    <g transform="translate(${small ? '89 15' : '157 19'}) scale(${small ? 0.743 : 1.05})">
+      ${drawer()}
+      <g data-hold="">
+       <path d="M-84 255H84" stroke="#ad1e36" stroke-width="3"/>
+       <g transform="translate(72 239) scale(.77)">${signal(false)}</g>
+      </g>
     </g>
-   </g>
-   <g transform="translate(${x} ${y}) scale(${k})">
-     ${card()}
-     <path data-feed="" d="M0 335Q${small ? '140 446 343 35' : '527 311 722 36'}" fill="none"/><g data-stub="">${stub()}</g>
-     <path data-tear="" d="M0 307${perforations}" fill="none" stroke="#f7c55c" stroke-width="5" pathLength="1" stroke-dasharray="1"/>
-     <g data-retain="">
-       <rect x="3" y="324" width="254" height="79" rx="8" fill="url(#emerald)" stroke="url(#edge)" stroke-width="4"/>
-       <text x="130" y="356" fill="white" font-size="21">Booking records</text>
-       <text x="130" y="382" fill="white" font-size="18">Legal retention</text>
-     </g>
-   </g>
-   <g data-capture="" transform="translate(${small ? '132 364' : '560 266'}) scale(${small ? 0.88 : 1.17})">
-    <path d="M-127-78H127V80H-127Z" fill="url(#emerald)" stroke="url(#gold)" stroke-width="5"/>
-    <g font-size="17" fill="white">
-      <text class="code" y="-42">/bookings/48211</text>
-      <text class="code" y="-18">?email=…</text>
-      <path d="M-111 0H111" stroke="url(#gold)" stroke-width="3"/>
-      <text y="30" font-size="19">Body in breadcrumb</text>
-      <text y="58" font-size="19">Unmasked replay</text>
+    ${
+      small
+        ? ''
+        : [87, 952]
+            .map(
+              (x) => `<g transform="translate(${x} 421)">
+      <ellipse rx="60" ry="15" cy="99" fill="url(#pool)"/>
+      <path d="M-13 98L-7 4H7L13 98Z" fill="url(#gold)"/>
+      <path d="M-22 96h44v7h-44ZM-17-29L-24-78L0-101L24-78L16-29Z" fill="url(#gold)" stroke="#311621" stroke-width="3"/>
+      <ellipse cy="-55" rx="88" ry="94" fill="url(#light)"/>
+      <path d="M-12-33L-19-75H18L12-33Z" fill="url(#window)"/>
+      <path d="M0-75L.01-33M-22-31L22-30" stroke="url(#gold)" stroke-width="5"/>
+    </g>`,
+            )
+            .join('')
+    }
+    ${tube(mx, my, junction, boxes, by - 34, small)}
+    ${boxes
+      .map(
+        (x, i) => `<g transform="translate(${x} ${by}) scale(${bk})">${box(i)}</g>
+      <path data-route${i}="" d="M${mx} ${my}V${junction - 35}Q${mx} ${junction} ${Math.min(mx - 19, x + 19)} ${junction}H${x + 10}Q${x} ${junction} ${x} ${junction + 12}V${by - bk * 36}" fill="none"/>`,
+      )
+      .join('')}
+    <path data-dispatch="" d="M${sx} ${sy + 66 * k}Q${small ? '260 246' : '719 244'} ${mx} ${my}" fill="none"/>
+    <g data-parcel=""><g transform="translate(${sx} ${sy}) scale(${k})">${packet()}</g></g>
+    <g data-vendor=""><g transform="translate(${small ? '272 148' : '501 174'}) scale(${small ? 0.744 : 0.84})">${cabinet()}</g></g>
+    <g data-form=""><g transform="translate(${fx} ${fy}) scale(${k})">${report()}</g></g>
+    <path data-feed="" d="M${fx} ${fy+24}Q${small ? '227 229' : '530 300'} ${mx} ${my}" fill="none"/>
+    <g data-stub=""><g transform="scale(${k})">${slip()}</g></g>
+    <g data-expire="">
+      ${[small ? '270 124' : '511 171', small ? '77 423' : '380 354'].map((p, i) => `<g transform="translate(${p}) scale(${small ? 0.745 : 0.94})">${shredder(i)}</g>`).join('')}
     </g>
-   </g>
-   <path data-drop="" fill="none" d="${drop}"/>
-   ${repeat(3, (i) => `<g data-fat${i}=""><g transform="scale(${small ? 0.72 : 1})">${envelope(true)}</g></g>`)}
-   <g data-vendor="">
-     <rect width="${w}" height="${h}" fill="url(#panel)" />
-     <rect width="${w}" height="${h}" fill="url(#depth)"/>
-     <rect y="${h - 123}" width="${w}" height="135" fill="url(#chips)"/>
-     ${small ? '' : `<g transform="translate(77 86) rotate(-6)">${card()}</g>`}
-     <g transform="translate(${vx} ${vy}) scale(${small ? 1 : 1.16})">${vendor()}</g>
-   </g>
-   <g data-thin=""><g transform="scale(${small ? 0.8 : 1.12})">${envelope(false)}</g></g>
-   <g data-expire="">
-     ${
-       small
-         ? `<g transform="translate(299 180)">
-       <rect x="-57" y="-106" width="114" height="206" rx="6" stroke="url(#gold)" stroke-width="5" fill="url(#emerald)"/>
-       ${fan(0, -48, 1)}
-       <text y="-10" fill="white" font-size="17">Booking</text><text y="18" fill="white" font-size="17">Legal</text><text y="42" fill="white" font-size="16">retention</text>
-     </g>`
-         : ''
-     }
-     <g transform="translate(${small ? '186 453' : '680 285'}) scale(${small ? 0.78 : 1.36})">
-       ${repeat(
-         2,
-         (i) => `<g transform="translate(${i * 225 - 112} 0)">
-         <rect x="-102" y="-172" width="189" height="46" rx="7" fill="#142438" stroke="url(#gold)" stroke-width="4"/>
-         <text x="-9" y="-141" font-size="21" fill="white">${i ? 'Vendor' : 'Hotel'} · Errors</text>
-         <g data-bin${i}="">${envelope(false)}</g>
-         <g data-machine${i}="">${shredder().replace('data-shreds', 'data-shreds' + i)}</g>
-       </g>`,
-       )}
-     </g>
-   </g>
-   <g data-message=""><g transform="translate(${small ? '128 382' : '555 224'}) scale(${small ? 0.83 : 1.18})">
-     <rect x="-126" y="-91" width="252" height="180" rx="10" fill="#fff4d3" stroke="url(#gold)" stroke-width="5"/>
-     <g fill="var(--personal)" font-size="21">
-       <text y="-54">Triage · 48212</text><path d="M-110-34H110" stroke="#995335" stroke-dasharray="5 4"/>
-       <text y="3" class="invoice-line">“Can I check in late?”</text>
-       <text y="57" font-size="19">Delete after 1 day</text>
-     </g>
-   </g></g>`,
+    <g data-stop="" transform="translate(${small ? '222 278' : '737 144'})">
+      <path d="M-61-20H44L62 0L44 21H-61Z" stroke="var(--bronze)" stroke-width="3" fill="url(#bone)"/>
+      <text x="-10" y="6" font-size="17" class="invoice-line" fill="var(--personal)">Nut allergy</text>
+      <g transform="translate(56 0)">${signal(false)}</g>
+    </g>
+    <g data-going="">
+      <g transform="scale(${small ? 0.71 : 1.05})">
+        <g data-folds="">
+          <path d="M-41 0H40V26H-41Z" fill="#985337"/>
+          <path d="M-39 10H40M-39 16H40M-39 22H40" stroke="#ffda92" stroke-width="4"/>
+        </g>
+        <path d="M-41-22H40V6H-41Z" fill="url(#bone)" stroke="#6a3218" stroke-width="2"/>
+        <path d="M-41-22L0 0L40-22" fill="#fff4cc" stroke="#975728" stroke-width="2"/>
+        <circle r="7" fill="#8a182f" stroke="url(#gold)" stroke-width="2"/>
+      </g>
+    </g>`,
   );
 }

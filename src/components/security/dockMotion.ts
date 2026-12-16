@@ -1,8 +1,9 @@
 import { easeInOut, part } from '../../scripts/scenes';
-import { at, rig, set, spring } from './scene';
+import { at, clockwork, rig, set, spring } from './scene';
 
 export function dockMotion(svg: SVGSVGElement) {
   const { move, fade, path, get, small } = rig(svg);
+  const fingers = clockwork(get('hiddenHand'));
   const thread = path('thread'),
     out = path('out'),
     route = path('route');
@@ -46,23 +47,37 @@ export function dockMotion(svg: SVGSVGElement) {
     move('spread', at(0, 37 * (1 - spring(u(1.65, 1.84)))));
     fade('spread', u(1.68, 1.74) * (1 - u(2, 2.06)));
     const browser = u(2, 2.074) * (1 - u(3, 3.06));
-    fade('office', 1 - browser);
-    fade('room', browser);
-    const parcel = route(e(2.04, 2.29));
+
+    const installing = u(1, 1.09) * (1 - u(2, 2.08));
+    fade('officeLight', installing);
+    fade('roomLight', browser);
+    fade('officeDim', 0.38 * (1 - installing));
+    fade('roomDim', 0.38 * (1 - browser));
+    const parcel = route(e(2.01, 2.23));
     move('bundle', at(parcel.x, parcel.y));
-    fade('bundle', browser);
-    fade('wrap', u(2.24, 2.32) * (1 - u(3, 3.06)));
-    fade('old', 1 - u(2.33, 2.42));
-    fade('swap', u(2.4, 2.49));
-    move('swap', at(0, 19 * (1 - spring(u(2.4, 2.57)))));
+    fade('bundle', browser * (1 - u(2.17, 2.23)));
+    fade('wrap', u(2.13, 2.19) * (1 - u(3, 3.06)));
+    set(get('cable'), 'stroke-dashoffset', 1 - u(2.15, 2.33));
+    const swap = u(2.33, 2.49) * (1 - u(3, 3.04));
+    fade('old', 1 - part(swap, 0, 0.46));
+    move('old', at(0, -28 * swap));
+    fade('swap', part(swap, 0.44, 0.72));
+    move('swap', at(0, 28 * (1 - spring(part(swap, 0.38, 1)))));
     const close = u(3.035, 3.25);
     fade('frozen', close);
+    move('frozen', at(0, -90 * (1 - spring(close))));
     move('ring', at(0, -115 * e(3.05, 3.23)));
     fade('ring', 1 - u(3.05, 3.21));
-    move('gate', at(0, -135 * (1 - spring(close))));
-    fade('gate', u(3.02, 3.13));
+    fade('barrier', u(3.015, 3.11));
+    move('gate', at(0, -48 * (1 - spring(close))));
+    move('fresh', at(107 * (1 - spring(u(3, 3.36))), 0));
+    move('date', `rotate(${15 * (1 - spring(u(3.13, 3.52)))} -69 -93)`);
+    fade('straps', u(3.1, 3.19));
+    move('straps', `translate(0 -68) scale(1 ${spring(u(3.1, 3.33))}) translate(0 68)`);
     fade('zoom', u(4, 4.06));
     move('seal', at(0, -75 * (1 - spring(u(4, 4.23)))));
-    fade('bug', u(4.24, 4.34));
+    move('slat', at(0, -27 * spring(u(4.15, 4.45))));
+    move('hiddenHand', at(-43 * (1 - e(4.17, 4.49)), 6));
+    fingers(u(4.18, 4.79), u(4.14, 4.82), 1);
   };
 }

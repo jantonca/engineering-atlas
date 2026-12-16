@@ -33,6 +33,7 @@ function inspectNote(value: string) {
 
 function fresh() {
   return {
+    view: 'desk',
     note: '',
     line: 'GET /api/bookings/48211',
     preview: '',
@@ -79,9 +80,15 @@ export function playRoom(root: HTMLElement) {
     get('[data-preview]').textContent = state.preview;
     get('[data-preview]').style.fontWeight = state.bold ? '750' : '400';
     const board = get<SVGTextElement>('[data-board-note]');
-    board.textContent = state.preview ? [...state.preview].slice(0, 12).join('') : 'Welcome';
-    if (board.getComputedTextLength() > 185 || [...state.preview].length > 12)
-      board.textContent = 'Note received';
+    board.textContent = state.preview || (state.sent ? 'Note received' : 'Welcome');
+    board.style.fontWeight = state.bold ? '820' : '500';
+    if (board.getComputedTextLength() > 240) {
+      let short = [...board.textContent].slice(0, 16);
+      do {
+        board.textContent = short.join('') + '…';
+        short.pop();
+      } while (short.length && board.getComputedTextLength() > 240);
+    }
     get('[data-sent]').textContent = state.sent;
     get('[data-key]').textContent = state.key;
     get('[data-response]').textContent = state.response;
@@ -89,19 +96,45 @@ export function playRoom(root: HTMLElement) {
     log.toggleAttribute('data-fixed', fixed);
     log.replaceChildren(...[...state.log].map((s) => el('li', '', s)));
     const stolen = !fixed && state.deadline > Date.now();
-    set(hand, 'opacity', Number(stolen));
-    set(get('[data-welcome]'), 'opacity', Number(!stolen));
-    set(token, 'opacity', Number(stolen));
-    if (stolen) {
-      const pose = (p: number) => {
-        fingers(p, p, Math.min(1, p * 1.9));
-        const fall = Math.max(0, (p - 0.48) / 0.52);
-        set(token, 'opacity', Math.min(1, fall * 4));
-        set(token, 'transform', at(-27 * (1 - fall), -80 * (1 - fall * fall)));
-      };
-      if (animate && !reducedMotion()) stop = play(850, 1, pose, () => {});
-      else pose(1);
-    }
+    const show = (sel: string, on: boolean) => set(get(sel), 'opacity', Number(on));
+    const pass = state.view === 'pass' && stolen,
+      room = state.view === '413',
+      corridor = pass || room;
+    show('[data-desk]', !corridor);
+    show('[data-corridor]', corridor);
+    show('[data-office]', pass);
+    show('[data-pass]', pass);
+    get('[data-plaque]').textContent = pass ? 'Front desk' : '413';
+    show('[data-ornament]', !stolen);
+    set(board, 'transform', at(0, stolen ? -21 : 0));
+    const pose = (p: number) => {
+      const open = Math.min(1, Math.max(0, (p - 0.32) * 1.6));
+      const allowed = pass || !fixed;
+      show('[data-green]', allowed && p >= 0.32);
+      show('[data-red]', !allowed && p >= 0.32);
+      set(get('[data-pass]'), 'transform', at(-115 * (1 - open), 140 * (1 - open)));
+      set(
+        get('[data-other]'),
+        'transform',
+        allowed ? `scale(${1 - 0.985 * open} 1) skewY(${open * 9})` : at(4 * Math.sin(p * 38) * (1 - p), 0),
+      );
+      set(hand, 'opacity', stolen ? Math.min(1, p * 5) : 0);
+      if (stolen) fingers(p, p, Math.min(1, p * 1.9));
+      const fall = Math.max(0, (p - 0.48) / 0.52);
+      set(token, 'opacity', stolen ? Math.min(1, fall * 4) : 0);
+      set(token, 'transform', at(29 * (1 - fall), -94 * (1 - fall * fall)));
+    };
+    if (animate && !reducedMotion())
+      stop = play(
+        850,
+        1,
+        (ms) => pose(ms / 850),
+        () => {},
+      );
+    else pose(1);
+    // A touch submission can leave the drawing a whole screen above the button.
+    if (animate && matchMedia('(pointer: coarse)').matches && !root.querySelector(':focus-visible'))
+      get('svg').scrollIntoView({ block: 'center', behavior: 'instant' });
     tick();
     if (stolen) interval = window.setInterval(tick, 1000);
   }
@@ -133,6 +166,7 @@ export function playRoom(root: HTMLElement) {
   }
   get('[data-note]').addEventListener('submit', (event) => {
     event.preventDefault();
+    state.view = 'desk';
     const scan = inspectNote(note.value);
     state.preview = scan.text;
     state.bold = scan.bold;
@@ -148,7 +182,7 @@ export function playRoom(root: HTMLElement) {
         state.key = '';
       }
     }
-    paint(scan.active);
+    paint(true);
   });
   get('[data-use]').addEventListener('click', () => {
     if (!state.active) state.key = 'Empty pocket. Try the image in a note first.';
@@ -160,7 +194,8 @@ export function playRoom(root: HTMLElement) {
       state.used = !fixed;
       record('a stolen token works elsewhere', 'nothing to steal');
     }
-    paint();
+    state.view = state.used ? 'pass' : 'desk';
+    paint(true);
   });
   get('[data-request]').addEventListener('submit', (event) => {
     event.preventDefault();
@@ -177,7 +212,8 @@ export function playRoom(root: HTMLElement) {
           : id
             ? '404 · Booking unavailable.'
             : 'Use GET /api/bookings/ followed by a number.';
-    paint();
+    state.view = id === '48212' ? '413' : 'desk';
+    paint(id === '48212');
   });
   get('[data-reset]').addEventListener('click', () => {
     builds.Broken = fresh();
@@ -189,7 +225,9 @@ export function playRoom(root: HTMLElement) {
   root.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
       event.preventDefault();
-      document.querySelector<HTMLElement>('#map')?.focus();
+      const review = document.querySelector<HTMLElement>('#review')!;
+      review.tabIndex = -1;
+      review.focus();
     }
   });
   window.addEventListener('pagehide', () => {

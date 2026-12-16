@@ -4,7 +4,7 @@ import { desk, plan } from './desk';
 
 const views = [false,true].map(small => ({ small, ...plan(small) }));
 ---
-<Stage scene="scripts" title="What happens to the guest note from room 412?" length={320}
+<Stage scene="scripts" title="What happens to the guest note from room 412?"
   steps={[
     { start: 0, title: 'As text, a tag is just characters.', result: 'allow',
       note: 'React puts the note from 412 on the board as a text child. Even the angle brackets appear.' },

@@ -35,6 +35,7 @@ import { cutaway } from './cutaway';
     const source = head.id === 'scripts' ? root : head.previousElementSibling;
     if (source instanceof HTMLElement) passLight(source, head);
   }
+  passLight(document.querySelector<HTMLElement>('.room-game')!, document.querySelector<HTMLElement>('#review')!);
 </script>
 
 <style>

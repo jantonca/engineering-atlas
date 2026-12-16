@@ -1,5 +1,5 @@
 import { drawing, repeat } from './materials';
-import { fan, glass, screw, shadow } from './objects';
+import { glass, screw, shadow, hand } from './objects';
 import { signal } from './hardware';
 
 function cargo(name = '', version = '', lid = false) {
@@ -48,10 +48,15 @@ function clipboard() {
     <path d="M-70-157H-29Q0-201 29-157H70V-114H-70Z" fill="url(#gold)" stroke="var(--bronze)" stroke-width="3"/>
     ${screw(0, -150, 9)}
     <path d="M-77-109H77" stroke="url(#gilt)" stroke-width="14" stroke-linecap="round"/>
-    <g data-frozen="" transform="rotate(-9)">
-      <rect x="-102" y="24" width="205" height="85" fill="#fcedca" stroke="#125d52" stroke-width="5"/>
-      <text y="56" fill="#125d52" font-size="22">Frozen ✓</text>
-      <g font-size="21"><text y="89" fill="#125d52" class="code">npm ci</text></g>
+    <g data-frozen="">
+      <rect x="-139" y="26" width="278" height="45" rx="9" fill="url(#gilt)" stroke="#713116" stroke-width="3"/>
+      <path d="M-135 32H135" stroke="white" stroke-width="2"/>
+      ${screw(-123, 49, 9)}${screw(123, 49, 9)}
+      <rect x="-52" y="32" width="104" height="33" rx="6" fill="#252326"/>
+      <g font-size="21"><text class="code" fill="white" y="56">npm ci</text></g>
+      <path d="M-17 85V77a17 17 0 1 1 34 0V85" stroke="#9b6424" stroke-width="7" fill="none"/>
+      <rect x="-26" y="81" width="52" height="39" rx="6" fill="url(#gold)" stroke="#7e4416" stroke-width="3"/>
+      <path d="M-3 112V95H3V112Z" fill="#311624"/>
     </g>`;
 }
 
@@ -69,42 +74,94 @@ function keys() {
     )}`;
 }
 
-function upstairs() {
-  return `<rect x="-185" y="-115" width="370" height="230" fill="url(#panel)" stroke="url(#gold)" stroke-width="6"/>
-    <path d="M-185 115L-150 80H143L185 115Z" fill="url(#chips)"/>
-    <path d="M-185-110L-150-82V80L-185 115ZM185-110L143-82V80L185 115Z" fill="var(--shade)"/>
-    <g data-office="">
-      <rect x="-138" y="-67" width="276" height="149" rx="12" fill="url(#felt)" stroke="url(#edge)" stroke-width="5"/>
-      <g data-ring=""><g transform="translate(0 -25) scale(.81)">${keys()}</g>
+function office() {
+  return `<rect x="-134" y="-100" width="268" height="221" rx="8" fill="url(#felt)" stroke="url(#edge)" stroke-width="6"/>
+   <circle r="133" cy="10" fill="url(#light)" data-office-light=""/>
+   <path d="M0-57V-11Q11 10 21-12V-24" stroke="url(#edge)" stroke-width="13" fill="none"/>
+   ${screw(0, -51, 13)}
+      <g data-ring=""><g transform="translate(0 -14) scale(.81)">${keys()}</g>
         ${['npm', 'Deploy', 'GitHub']
           .map(
-            (label, i) => `<g transform="translate(${(i - 1) * 90} 70)">
-          <path d="M0-24V-10" stroke="url(#gold)" stroke-width="3"/>
-          <rect x="-43" y="-15" width="86" height="32" rx="6" fill="url(#bone)" stroke="#703922" stroke-width="2"/>
-          <text class="invoice-line" font-size="18" y="7" fill="#232040">${label}</text>
+            (label, i) => `<g transform="translate(${(i - 1) * 85} 87)">
+          <path d="M0-24l.01 14" stroke="url(#gold)" stroke-width="3"/>
+          <rect x="-40" y="-15" width="80" height="32" rx="6" fill="url(#bone)" stroke="#703922" stroke-width="2"/>
+          <text class="invoice-line" font-size="21" y="7" fill="#232040">${label}</text>
         </g>`,
           )
           .join('')}
       </g>
-      <rect x="-137" y="-110" width="274" height="40" fill="url(#emerald)" stroke="url(#gold)" stroke-width="3"/>
-      <text y="-82" font-size="23" fill="white">Back office · CI</text>
-    </g>
-    <g data-room="">
-      ${glass(-158, -88, 89, 147)}
-      <path d="M-166-97H-63V65H-87L-75-70H-134L-145 65H-166Z" fill="#8b2936"/>
-      <path d="M-173 59H172V77H-173Z" fill="url(#gilt)"/>
-      <path d="M14 59V31H67V59" fill="#292235"/>
-      <rect x="-70" y="-61" width="229" height="104" rx="7" fill="#0e2033" stroke="url(#gold)" stroke-width="5"/>
-      <text y="-79" fill="white" font-size="23">412 · Browser</text>
-      <text x="44" y="-32" fill="#ffe1ac" font-size="18">Wallet address</text>
-      <g font-size="25"><text data-old="" x="44" y="10" class="code" fill="#93ffdd">0x…a42f</text>
-      <text data-swap="" x="44" y="10" class="code" fill="#ff9c84">0x…b851</text></g>
-    </g>
-    <path d="M-191 111H193V127H-191Z" fill="url(#gilt)"/>`;
+   <rect data-office-dim="" x="-132" y="-71" width="264" height="189" fill="#0a0e21"/>
+   <rect x="-132" y="-117" width="264" height="47" fill="url(#emerald)" stroke="url(#gold)" stroke-width="4"/>
+   <text y="-85" font-size="25" fill="white">Back office · CI</text>`;
+}
+
+function browserRoom() {
+  return `${glass(-123, -87, 245, 200)}
+   <path d="M-132-102H132V115H88L103 0L75-72H-81L-102 0L-89 115H-134Z" fill="#892d3f"/>
+   <path d="M-127-97L-90-12L-121 107M125-95L90-12L121 107" stroke="#ef9258" stroke-width="6" fill="none"/>
+   <circle cy="15" r="165" fill="url(#light)" data-room-light=""/>
+   <path d="M-128 104H128V119H-128Z" fill="url(#gilt)"/>
+   <path d="M-38 104L-17 55H17L38 104Z" fill="url(#gold)"/>
+   <rect x="-116" y="-52" width="232" height="126" rx="9" stroke="url(#gold)" stroke-width="6" fill="#101928"/>
+   <text y="-17" font-size="21" fill="#ffd494">Wallet address</text>
+   <g font-size="29">
+    <text data-old="" class="code" y="35" fill="#a6fff3">0x…a42f</text>
+    <text data-swap="" class="code" y="35" fill="#ffaf9e">0x…b851</text>
+   </g>
+   <g data-wrap="">
+     <path data-cable="" d="M0 56H-94Q-102 56-102 48V4Q-102-4-94-4H94Q102-4 102 4V48Q102 56 94 56Z" fill="none" stroke="#ff8468" stroke-width="6" pathLength="1" stroke-dasharray="1"/>
+     <rect x="-48" y="50" width="96" height="37" rx="8" fill="#842238" stroke="url(#gold)" stroke-width="3"/>
+     <g font-size="22"><text y="76" class="code" fill="white">fetch</text></g>
+   </g>
+   <rect data-room-dim="" x="-133" y="-69" width="267" height="189" fill="#0a0e21"/>
+   <rect x="-132" y="-117" width="264" height="47" fill="url(#emerald)" stroke="url(#gold)" stroke-width="4"/>
+   <text y="-85" font-size="25" fill="white">412 · Browser</text>`;
+}
+
+function upstairs(isOffice: boolean) {
+  return `<path d="M-150-152H147V154H-150Z" fill="url(#panel)" stroke="url(#edge)" stroke-width="5"/>
+    <path d="M-150 139L-124 112H124L148 139Z" fill="url(#chips)"/>
+    <path d="M-149-137L-123-109V109L-149 139ZM147-137L123-110V111L147 139Z" fill="var(--shade)"/>
+    ${isOffice ? office() : browserRoom()}
+    <path d="M-154 135H152V155H-154Z" fill="url(#gilt)"/>`;
+}
+
+function gate() {
+  return `<path d="M-110 56L-82 37H107V62L94 74H-110Z" fill="url(#panel)" stroke="#45242b" stroke-width="3"/>
+  <rect x="-111" y="55" width="213" height="15" fill="url(#gilt)"/>
+  <g data-fresh=""><g transform="translate(-6 8) scale(.91)">${cargo()}</g></g>
+  <g data-gate="">
+    ${[-98,-47,38,90].map(x => `<rect x="${x}" width="10" height="161" y="-108" fill="url(#gold)" stroke="#44251b" stroke-width="2"/>`).join('')}
+    <rect x="-105" y="-112" width="211" height="16" rx="5" fill="url(#gilt)"/>
+    <rect x="-106" y="41" width="213" height="18" rx="6" fill="url(#gilt)" stroke="#713a23" stroke-width="3"/>
+    ${screw(-95, 50, 6)}${screw(94, 50, 6)}
+    <path d="M-53-106L-69-93" stroke="#ffebb6" stroke-width="4"/>
+    <g data-date=""><g transform="translate(0 -69)">
+     <path d="M-91-17L-71-37H87V33H-91Z" stroke="#7d3918" stroke-width="3" fill="url(#amber)"/>
+     ${screw(-69, -24)}
+     <text font-size="22" fill="#281627" y="-7">16 Dec</text>
+     <text font-size="19" fill="#281627" y="18">Hold to 19 Dec</text>
+    </g></g>
+  </g>`;
 }
 
 function sealed() {
-  return `<g transform="scale(1.48)">${cargo('quillon-dates', '3.4.2')}</g>
+  return `${shadow(0, 83, 184, 29)}
+  <path d="M-132-96L-101-128H151V47L121 79H-132Z" fill="#80471d" stroke="var(--etch)" stroke-width="4"/>
+  <path d="M-132-96L-101-128H151L121-96Z" fill="#ffd895" stroke="#92511d" stroke-width="3"/>
+  <path d="M-125-90H116V71H-125Z" fill="#17141b"/>
+  <g data-hidden-hand="">
+    <g transform="translate(2 -10) scale(.94)">${hand()}</g>
+  </g>
+  <g data-slat="">
+   <path d="M-132-98H122V-32H-132Z" fill="url(#bone)" stroke="#a45329" stroke-width="3"/>
+   <path d="M-125-89H117M-126-38H120" stroke="#ffebad" stroke-width="3"/>
+   <g font-size="19"><text y="-60" class="code" fill="#2c161b">quillon-dates</text></g>
+  </g>
+  <path d="M-132 22H122V79H-132Z" fill="url(#bone)" stroke="#ae6934" stroke-width="4"/>
+  <path d="M-121 27H117M-121 67H117" stroke="#e3ab69" stroke-width="4"/>
+  <g font-size="20"><text y="57" class="code" fill="#2c161b">3.4.2</text></g>
+  ${[-119, 92].map((x) => `<path d="M${x}-101h21V81h-21Z" fill="url(#bone)" stroke="#844020" stroke-width="3"/>${screw(x + 10, 65)}${screw(x + 10, -88)}`).join('')}
     <path d="M-84-85Q-170-55-104 69Q-69 116 0 91T132 41L130-52" stroke="#281524" stroke-width="9" fill="none"/>
     <path d="M-84-85Q-170-55-104 69Q-69 116 0 91T132 41L130-52" stroke="url(#gold)" stroke-dasharray="6 2" stroke-width="6" fill="none"/>
     <g data-seal="">
@@ -121,22 +178,17 @@ function sealed() {
         <text class="code" y="207">by release.yml</text></g>
       </g>
     </g>
-    <g data-bug="" transform="translate(107 -92) scale(.82)">
-      <circle r="54" fill="#50182a" stroke="url(#gold)" stroke-width="6"/>
-      <path d="M-13-17L-26-35M13-17L26-35M-36 4H36M-32-17L32 26M-32 26L32-17" stroke="#ffbd7b" stroke-width="6" stroke-linecap="round"/>
-      <ellipse cy="4" rx="21" ry="28" fill="#fd6151" stroke="#421728" stroke-width="4"/>
-      <path d="M0-16V35M-23-8H23" stroke="#421728" stroke-width="5"/>
-    </g>`;
+    `;
 }
 
 export function dock(small: boolean) {
   const [w, h] = small ? [370, 596] : [1020, 550];
-  const [x, y, k] = small ? [185, 110, 0.86] : [770, 148, 1.16];
+  const [x, y, k] = small ? [91, 104, 0.579] : [491, 150, 0.923];
   const [ox, oy] = small ? [230, 513] : [501, 441];
-  const [bx, by] = small ? [112, 347] : [193, 213];
+  const [bx, by] = small ? [112, 347] : [164, 210];
   const thread = small
-    ? 'M230 474C358 459 358 350 354 260S339 86 185 105'
-    : 'M501 379C416 352 448 318 530 264S580 70 770 143';
+    ? 'M230 474C380 423 355 209 200 171S199 63 91 99'
+    : 'M501 379C369 372 332 275 350 203S376 86 491 145';
   return drawing(
     small ? 'dock-p' : 'dock-l',
     `
@@ -152,7 +204,8 @@ export function dock(small: boolean) {
     ${repeat(10, (i) => `<path d="M${i * 25} ${-i * 26}h83l12-7h-79ZM${i * 25} ${-i * 26}h83v25h-83Z" fill="url(#panel)" stroke="url(#gilt)" stroke-width="4"/>`)}
     <path d="M8 0V-71L244-317V-234M84-150v68M162-231V-158" fill="none" stroke="url(#gold)" stroke-width="9"/>
   </g>
-  <g transform="translate(${x} ${y}) scale(${k})">${upstairs()}</g>
+  <g transform="translate(${x} ${y}) scale(${k})">${upstairs(true)}</g>
+  <g transform="translate(${small ? '278 104' : '827 150'}) scale(${k})">${upstairs(false)}</g>
   <g transform="translate(${bx} ${by}) scale(${small ? 0.76 : 1.05}) rotate(-4)">${clipboard()}</g>
   <g transform="translate(0 ${h - 45})">
     <rect width="${w}" height="35" fill="#231925"/>
@@ -166,11 +219,14 @@ export function dock(small: boolean) {
     </g>
     <g data-package=""><g transform="translate(${ox} ${oy}) scale(${small ? 0.8 : 1.17})">
       ${cargo('tint-mixer', '1.0.9', true)}
+      <g data-straps="">${[-68, 61].map((x) => `<path d="M${x} 52V-47l28-21h12l-28 21V52Z" fill="url(#emerald)" stroke="#0b312f" stroke-width="2"/>${screw(x + 6, 22, 7)}`).join('')}
+       <g transform="translate(2 -43)">${signal(false)}</g>
+      </g>
     </g></g>
     <path data-thread="" d="${thread}" stroke="#ff7354" stroke-width="6" fill="none" pathLength="1" stroke-dasharray="1" stroke-linecap="round"/>
     <g data-spool=""><circle r="19" fill="#a31f39" stroke="url(#gold)" stroke-width="5"/>${screw(0, 0, 9)}</g>
-    <path data-out="" d="M${x} ${y - 5} ${small ? 'C314 81 334 95 334 161S320 331 269 340' : 'C939 93 962 160 962 241S929 397 903 426'}" fill="none"/>
-    <g data-copy=""><g transform="scale(${small ? .24 : .31})">${keys()}</g></g>
+    <path data-out="" d="M${x} ${y - 5} ${small ? 'C189 78 173 147 209 184S310 247 269 340' : 'C615 116 653 160 650 257S916 318 903 426'}" fill="none"/>
+    <g data-copy=""><g transform="scale(${small ? 0.24 : 0.31})">${keys()}</g></g>
     <g data-spread="">
       <g transform="translate(${small ? '274 256' : '889 326'}) scale(${small ? 0.86 : 1.07})">
         <path d="M0 10V56" fill="none" stroke="url(#gold)" stroke-width="5"/>
@@ -179,29 +235,19 @@ export function dock(small: boolean) {
       </g>${small ? `<g transform="translate(269 340) scale(.62)">${cargo()}</g>` : ''}<g transform="translate(${small ? '269 340' : '901 425'})">
       ${signal(false)}
     </g></g>
-    <path data-route="" d="M${small ? 285 : 697} ${small ? 411 : 430} Q${small ? '391 267 93 131' : '453 157 639 162'}" fill="none"/>
+    <path data-route="" d="M${small ? 285 : 697} ${small ? 411 : 430} Q${small ? '370 193 278 150' : '694 225 815 208'}" fill="none"/>
     <g data-bundle=""><g transform="scale(${small ? 0.46 : 0.66})">${cargo()}
       <path d="M-49-59V52M45-59V52" stroke="url(#gold)" stroke-width="14"/>
     </g></g>
-    <g data-wrap="" transform="translate(${small ? '222 174' : '820 232'})">
-      <path d="M-74-20H74V21H-74Z" fill="#7a192a" stroke="url(#gold)" stroke-width="3"/>
-      <g font-size="18"><text class="code" fill="white" y="7">fetch</text></g>
-    </g>
-    <g data-gate=""><g transform="translate(${small ? '280 342' : '784 371'}) scale(${small ? 0.79 : 1.22})">
-      ${repeat(6, (i) => `<path d="M-96 ${i * 27 - 100}h192v25H-96Z" fill="url(#gilt)" stroke="#a1702f"/>`)}
-      <rect x="-92" y="-71" width="184" height="115" rx="8" fill="url(#emerald)" stroke="url(#gold)" stroke-width="4"/>
-      <text y="-40" font-size="22" fill="white">Wait 3 days</text>
-      <text y="-6" font-size="19" fill="white">Scripts by</text>
-      <text y="20" font-size="19" fill="white">allowlist</text>
-    </g></g>
+    <g data-barrier="" transform="translate(${small ? '289 345' : '830 426'}) scale(${small ? 0.7 : 1.12})">${gate()}</g>
   </g>
   <g data-zoom="">
     <rect width="${w}" height="${h}" fill="url(#panel)"/>
     <rect width="${w}" height="${h}" fill="url(#depth)"/>
     <rect y="${h * 0.47}" width="${w}" height="${h}" fill="url(#chips)"/>
     ${small ? '' : glass(40, 30, 186, 198) + glass(794, 30, 186, 198)}
-    <g transform="translate(${w / 2} ${small ? 238 : 203}) scale(${small ? 1.05 : 1.38})">
-      ${fan(0, -117, 1.6)}${sealed()}
+    <g transform="translate(${w / 2} ${small ? 238 : 200}) scale(${small ? 1.04 : 1.28})">
+      ${sealed()}
     </g>
   </g>`,
   );

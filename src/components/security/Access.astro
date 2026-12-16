@@ -2,11 +2,11 @@
 import Stage from './Stage.astro';
 import { hall } from './hall';
 ---
-<Stage scene="access" title="Who is allowed through the door of room 413?" length={320}
+<Stage scene="access" title="Who is allowed through the door of room 413?"
   steps={[
     { start: 0, title: 'Your own room opens.', result: 'allow',
       note: 'The guest in 412 requests booking 48211. The API sees a valid session. This successful request tells us little about authorization.' },
-    { start: .18, title: 'Signed in is not allowed in.', result: 'deny',
+    { start: .18, title: 'The lock checks the wrong thing.', result: 'deny',
       note: 'Change the number to 48212. The same band opens 413. The API checked the session but returned someone else’s invoice.' },
     { start: .38, title: 'Hiding the lift button leaves the stairs.', result: 'warning',
       note: 'The guest can still ask directly. A random booking ID makes guessing harder. Anyone who learns it can still reach the invoice here.' },

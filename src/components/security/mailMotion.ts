@@ -1,53 +1,65 @@
 import { part, easeInOut } from '../../scripts/scenes';
-import { at, rig, set, spring } from './scene';
+import { at, rig, spring } from './scene';
 
 export function mailMotion(svg: SVGSVGElement) {
-  const { move, get, fade, small, path } = rig(svg);
-  const drop = path('drop'),
-    feed = path('feed');
+  const { fade, move, path } = rig(svg);
+  const feed = path('feed'),
+    dispatch = path('dispatch');
+  const routes = [0, 1, 2].map((i) => path('route' + i));
   return (t: number) => {
     const u = (a: number, b: number) => part(t, a, b),
       e = (a: number, b: number) => easeInOut(u(a, b));
-    const flutter = (p: number) => ` rotate(${Math.sin(5 * Math.PI * p) * 9})`;
-    const keep = u(3, 3.05) * (1 - u(4, 4.055));
-    fade('capture', 1 - u(1, 1.04));
-    fade('mailbox', 1 - keep);
-    fade('tracker', 1 - u(4, 4.05));
-    fade('model', u(4, 4.05));
-    for (let i = 0; i < 3; i++) {
-      const p = e(0.01 + i * 0.11, 0.28 + i * 0.11);
-      const m = drop(p * (1 - i * 0.077));
-      move('fat' + i, at(m.x, m.y) + flutter(p) + `rotate(${(i - 1) * 7})`);
-      fade('fat' + i, u(0.01 + i * 0.11, 0.055 + i * 0.11) * (1 - u(1, 1.07)));
-    }
-    fade('vendor', u(1, 1.055) * (1 - u(2, 2.055)));
-    const mask = e(1.08, 1.26);
-    move('mask', `translate(${-132 * (1 - mask)} 0) scale(${mask} 1)`);
-    move('file', at(0, 86 * (1 - spring(u(1.02, 1.24)))));
-    const tear = e(2.12, 2.35),
-      pack = e(2.4, 2.62);
+    const span = (a: number, b: number) => u(a, a + 0.075) * (1 - u(b, b + 0.075));
+    fade('parcel', 1 - u(1, 1.07) + u(4, 4.07));
+    fade('message', u(4, 4.06));
+    fade('evidence', 1 - u(1, 1.05));
+    fade('wax', u(4, 4.1));
+    move('gusset', at(0, 85) + ` scale(1 ${1 - 0.87 * u(2.32, 2.5)}) translate(0 -85)`);
+    fade('vendor', span(1, 2));
+    move('file', at(0, 102 * (1 - spring(u(1.05, 1.28)))));
+    move('mask', `translate(${-98 * (1 - e(1.09, 1.27))} 0) scale(${e(1.09, 1.27)} 1)`);
+    fade('form', span(2, 3));
+    const tear = e(2.12, 2.32),
+      pack = e(2.35, 2.53);
     const slip = feed(pack);
     move(
       'stub',
-      at(slip.x, slip.y - 28 * (1 - tear)) + `rotate(${(tear - pack) * 7}) scale(${1 - 0.85 * pack})`,
+      at(slip.x, slip.y - 24 * (1 - tear)) + ` rotate(${(tear - pack) * 6}) scale(${1 - 0.78 * pack})`,
     );
-    fade('report', 1 - u(2.4, 2.44));
-    fade('stub', u(2, 2.055) * (1 - u(2.54, 2.6)));
-    set(get('tear'), 'stroke-dashoffset', 1 - tear);
-    fade('tear', u(2.07, 2.12) * (1 - u(2.35, 2.43)));
-    const progress = t >= 4 ? e(4.19, 4.57) : e(2.55, 2.83);
-    const mail = drop(progress);
-    move('thin', at(mail.x, mail.y) + flutter(progress));
-    fade('thin', u(2.54, 2.59) - u(3, 3.075) + u(4.14, 4.21));
-    fade('expire', keep);
-    fade('retain', small ? 0 : keep);
+    fade('stub', span(2, 2.48));
+    fade('report', 1 - u(2.33, 2.38));
+    fade('hold', u(4.05, 4.14));
+    fade('stop', u(4.11, 4.19));
+    fade('expire', span(3, 4));
     for (let i = 0; i < 2; i++) {
-      const p = e(3.18 + i * 0.17, 3.54 + i * 0.17);
-      move('bin' + i, at(-6, -85 + 89 * p));
-      fade('bin' + i, 1 - part(p, 0.66, 0.92));
-      move('shreds' + i, at(0, Math.max(0, p - 0.55) * 100) + `scale(1 ${p})`);
+      const cut = e(3.21 + 0.17 * i, 3.55 + 0.17 * i);
+      move('bin' + i, at(0, 84 * cut));
+      fade('bin' + i, 1 - part(cut, 0.44, 0.85));
+      move('knives' + i, at(0, 4 * Math.sin(36 * cut)));
+      move('shreds' + i, at(0, 26 * cut) + ` scale(1 ${cut})`);
     }
-    fade('message', u(4, 4.07));
-    move('message', at(0, 56 * (1 - spring(u(4, 4.23)))));
+    // The large packet stays open for inspection. A matching folded copy follows the pipe.
+    const triage = t >= 4,
+      clean = t >= 2;
+    const start = triage ? 4.23 : clean ? 2.38 : 0.14;
+    const send = e(start, start + 0.16);
+    const drop = u(start + 0.16, start + 0.45);
+    const pos = send < 1 ? (clean && !triage ? feed(pack) : dispatch(send)) : routes[triage ? 2 : 0](drop);
+    move(
+      'going',
+      at(pos.x, pos.y) +
+        ` rotate(${Math.sin(drop * 16) * 7}) scale(${1 + 0.55 * u(2.39, 2.49) * (1 - u(2.53, 2.67))})`,
+    );
+    fade(
+      'going',
+      u(start + (clean && !triage ? 0.075 : 0), start + 0.12) * (1 - u(start + 0.44, start + 0.49)),
+    );
+    move('folds', `scale(1 ${1 - 0.92 * u(2.53, 2.67)})`);
+    fade('arrived0', u(0.56, 0.62) * (1 - u(2, 2.09)) + u(2.8, 2.86) * (1 - u(3.03, 3.1)));
+    fade('outcome', 1 - u(2, 2.09));
+    fade('lamp0', u(2.5, 2.7));
+    fade('arrived1', 0);
+    fade('arrived2', u(4.65, 4.71));
+    fade('lamp2', 1);
   };
 }

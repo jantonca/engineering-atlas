@@ -73,16 +73,17 @@
   transition: opacity .38s var(--ease-out);
 }
 
-/* Keep the earlier chapters usable during the staged rebuild. */
-.hotel ~ #map { width: min(100% - 2 * var(--gutter), var(--page-max)); margin: 6rem auto 0; }
-.hotel ~ #map h2 { margin-bottom: 1rem; }
-.hotel ~ .chapter code, .hotel ~ p code { overflow-wrap: anywhere; }
-
+.hotel ~ p code { overflow-wrap: anywhere; }
+.kestrel ~ .ref :is(.labels .label, .t-instead span, .constraint span) { font-size: .75rem; }
+@media (max-width: 56rem) {
+  .kestrel ~ #tools td:nth-child(2)::before { content: "Use · "; }
+  .kestrel ~ #tools td:nth-child(3)::before { content: "Maturity · "; }
+}
 
 .hotel svg .invoice-line { text-transform: none; letter-spacing: .01em; }
 
 .kestrel ~ .say:has(+ .scene-head) { position: relative; }
-.kestrel ~ .say .relay {
+.kestrel ~ :is(.say,.room-game) .relay {
   position: absolute;
   top: 0;
   left: 1.25rem;
@@ -93,7 +94,7 @@
   border-radius: .3rem;
   background: linear-gradient(90deg,#21493f,#075747,#19352e);
 }
-.kestrel ~ .say .relay::before {
+.kestrel ~ :is(.say,.room-game) .relay::before {
   content: "";
   display: block;
   width: .5rem;
@@ -103,7 +104,10 @@
   background: white;
   box-shadow: 0 0 .75rem .22rem #32ebc9;
 }
-.kestrel .handoff, .kestrel ~ .say .handoff {
+.kestrel ~ .room-game .relay { top:calc(100% + 1rem); }
+.kestrel ~ #review .eyebrow { width:fit-content; }
+:root.motion .kestrel ~ #review .ref-head[data-rise] { translate:none; }
+.kestrel .handoff, .kestrel ~ :is(.say,.room-game) .handoff {
     position: absolute;
     z-index: 2;
     top: -4rem;

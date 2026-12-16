@@ -47,12 +47,12 @@ function room(own: boolean) {
   `;
 }
 
-function door(own: boolean) {
+export function door(own: boolean, insert = '') {
   const id = own ? 'own' : 'other';
   return `<path d="M-12 274V-16H233V274Z" fill="url(#gold)" stroke="#38161b" stroke-width="4"/>
     <path d="M-18-16l12-12H250l-13 12Z" fill="url(#gilt)"/>
     <path d="M233-14l13-13V255l-13 17Z" fill="var(--bronze)"/>
-    ${room(own)}
+    ${room(own)}${insert}
     <g data-${id}="">${panel(220, 270)}
       <path d="M165 135h42" stroke="url(#gilt)" stroke-width="13" stroke-linecap="round"/>
       ${screw(202, 135, 10)}

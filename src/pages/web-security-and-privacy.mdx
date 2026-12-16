@@ -4,7 +4,6 @@ title: Web security and privacy
 description: Follow a guest note through the Kestrel Hotel’s React apps. Decide where to check markup, access, dependencies and data exports.
 lede: Every guest had a valid key. The wrong doors still opened.
 number: '09'
-cover: { art: sequence }
 nav:
   - { id: scripts, n: '1', label: Injected content }
   - { id: keys, n: '2', label: Tokens }
@@ -12,28 +11,14 @@ nav:
   - { id: packages, n: '4', label: Packages }
   - { id: sharing, n: '5', label: Personal data }
   - { id: room-412, label: Room 412 }
-  - { id: map, label: Map }
-  - { id: downloads, n: '1', label: Downloads }
-  - { id: captions, n: '2', label: Rendering }
-  - { id: evidence, n: '3', label: Packages }
-  - { id: telemetry, n: '4', label: Telemetry }
   - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
   - { id: quiz, label: Test yourself }
 ---
 
-import '../lessons/security/diagrams.css';
-import Chapter from '../components/Chapter.astro';
-import SceneIndex from '../components/SceneIndex.astro';
-import AccessTimeline from '../components/security/AccessTimeline.astro';
-import RenderPath from '../components/security/RenderPath.astro';
-import PackageEvidence from '../components/security/PackageEvidence.astro';
-import ExportFields from '../components/security/ExportFields.astro';
-import Review from '../components/Review.astro';
-import { Content as Tools } from '../lessons/security/tools.md';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import questions from '../lessons/security/quiz.json';
-
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
 import Room from '../components/security/Room.astro';
 import Packages from '../components/security/Packages.astro';
 import Sharing from '../components/security/Sharing.astro';
@@ -72,15 +57,13 @@ import Say from '../components/lesson/Say.astro';
 
 <Scripts />
 
-An **HTML sink** parses markup. Prefer structured components. For legacy HTML, use [DOMPurify](https://github.com/cure53/DOMPurify) and validate links. React blocks `javascript:` in ordinary `href` props. Check Markdown, server output and widgets separately.
+An **HTML sink** parses markup. Prefer structured components. For legacy HTML, use [DOMPurify](https://github.com/cure53/DOMPurify) and validate links. React 19 blocks `javascript:` in ordinary `href` props. Check Markdown, server output and widgets separately.
 
-Trial CSP in report-only mode before enforcing it. Give approved scripts a fresh, unpredictable **nonce** per response. Never cache it. Nonces cannot approve inline handlers. Injected forms can still appear.
+Trial CSP in report-only mode before enforcing it. Give approved scripts a fresh, unpredictable **nonce** per response. Never cache it. With a nonce source, supporting browsers ignore `'unsafe-inline'` in that directive. Injected forms can still appear.
 
 Enforce `require-trusted-types-for 'script'`. Restrict `trusted-types` policy names and audit each sanitizer.
 
-Test every view with `<b>Late arrival</b> <img src=x onerror="…">`. Expect no image, handler or CSP violation. Trigger a separate violation to test reporting.
-
-Checked 16 December 2026 · [React](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [URL handling](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) · [HTML](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) · [CSP](https://www.w3.org/TR/CSP3/) · [Trusted Types](https://www.w3.org/TR/trusted-types/)
+Check every view with `<b>Late arrival</b> <img src=x onerror="…">`. Expect no image, handler or CSP violation. Trigger a separate violation to test reporting.
 
 <Say>“I default to text, sanitize rich HTML and protect missed sinks with CSP and Trusted Types.”</Say>
 
@@ -100,9 +83,7 @@ A **backend for frontend** handles authorization code flow with PKCE. OpenID Con
 
 Lax permits top-level cross-site GETs. Keep GET read-only. Sibling subdomains can be same-site, so check the origin on writes.
 
-The OAuth 2.1 draft includes PKCE and drops implicit and password grants. See [API composition](/backend-api-and-cloud-basics/#composition).
-
-Checked 16 December 2026 · [Browser apps](https://www.rfc-editor.org/rfc/rfc10017.html) · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html) · [Cookies](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis) · [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [Passkeys](https://www.w3.org/TR/webauthn-3/) · [One-time codes](https://pages.nist.gov/800-63-4/sp800-63b.html)
+Check a signed-out session against a protected route. Expect refusal. See [API composition](/backend-api-and-cloud-basics/#composition).
 
 <Say>“HttpOnly protects the secret. I still defend the page against scripts that could use the session.”</Say>
 
@@ -122,8 +103,6 @@ Checked 16 December 2026 · [Browser apps](https://www.rfc-editor.org/rfc/rfc100
 
 Scope queries to the session’s user and tenant. Deny by default. Return `403` to explain refusal or `404` to conceal existence. Test each [API route](/backend-api-and-cloud-basics/#contract) with two accounts, checking both directions.
 
-Checked 16 December 2026 · [OWASP Top 10](https://owasp.org/Top10/2025/) · [API1](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4)
-
 <Say>“Every route asks one policy whether this caller can perform this action on this record.”</Say>
 
 <SceneHead id="packages" n="04" topic="Packages" title="Check what the patch brings in." accent="brings in." />
@@ -142,11 +121,9 @@ Checked 16 December 2026 · [OWASP Top 10](https://owasp.org/Top10/2025/) · [AP
 
 [pnpm 10](https://pnpm.io/10.x/settings) blocks dependency scripts by default. Version 10.16 added `minimumReleaseAge` in minutes. [Version 11](https://github.com/pnpm/pnpm/releases/tag/v11.0.0) replaced `onlyBuiltDependencies` with `allowBuilds`. Freeze installs with [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/) or [pnpm install --frozen-lockfile](https://pnpm.io/cli/install).
 
-[Shai-Hulud](https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/) used `postinstall` in September 2025. [November’s wave](https://socket.dev/blog/shai-hulud-strikes-again-v2) used `preinstall`. npm [revoked classic tokens](https://github.blog/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/) on 9 December 2025. See [release evidence](/testing-and-quality/#release) and [builds](/delivery-and-developer-experience/#build).
+[Shai-Hulud](https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/) used `postinstall` in September 2025. [November’s wave](https://socket.dev/blog/shai-hulud-strikes-again-v2) used `preinstall`. npm [revoked classic tokens](https://github.blog/changelog/2025-12-09-npm-classic-tokens-revoked-session-based-auth-and-cli-token-management-now-available/) on 9 December 2025. For an affected version, trace where it ran. Rotate exposed secrets and rebuild from reviewed inputs. See [release evidence](/testing-and-quality/#release) and [builds](/delivery-and-developer-experience/#build).
 
-Checked 16 December 2026 · [Browser incident](https://github.com/advisories/GHSA-4x49-vf9v-38px) · [Analysis](https://www.aikido.dev/blog/npm-debug-and-chalk-packages-compromised) · [Provenance](https://docs.npmjs.com/generating-provenance-statements/) · [Trusted publishing](https://docs.npmjs.com/trusted-publishers/)
-
-<Say>“I review and freeze the lockfile, delay fresh versions and isolate install scripts from secrets. Provenance identifies the build. I still review the change.”</Say>
+<Say>“Even with a verified build, I review and freeze the lockfile, delay fresh releases and isolate install scripts from secrets.”</Say>
 
 <SceneHead id="sharing" n="05" topic="Personal data" title="Choose what leaves the hotel." accent="leaves the hotel." />
 
@@ -154,19 +131,17 @@ Checked 16 December 2026 · [Browser incident](https://github.com/advisories/GHS
   question="The tracker masks email in its dashboard. Did the vendor receive it?"
   options={[
     { label: 'No. The address is hidden.', why: 'A display mask can hide a stored value.' },
-    { label: 'Inspect the outgoing payload.', right: true, why: 'Only source controls can keep email out of the event before it leaves.' },
-    { label: 'The processor agreement settles it.', why: 'Contracts limit use. They cannot filter a payload.' },
+    { label: 'Inspect the outgoing payload.', right: true, why: 'A capture of the outgoing request shows exactly what left the browser.' },
+    { label: 'The contract proves it was filtered.', why: 'Contracts limit use. They cannot filter a payload.' },
   ]} />
 
 <Sharing />
 
-Under the [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng/), establish a lawful basis for each purpose. Minimise collection and retention. Allergies reveal health data, requiring an Article 9 exception too. [ePrivacy](https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=CELEX%3A02002L0058-20091219) generally requires prior consent for non-essential analytics cookies.
+Under the [GDPR](https://commission.europa.eu/law/law-topic/data-protection/information-business-and-organisations/principles-gdpr_en), establish a lawful basis for each purpose. Minimise collection and retention. Allergies reveal health data, requiring an Article 9 exception too. [ePrivacy](https://www.cnil.fr/fr/node/677) generally requires prior consent for non-essential analytics cookies.
 
-Australia’s [APP 11](https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-11-app-11-security-of-personal-information) requires reasonable steps to protect personal information and destroy or de-identify unneeded data, subject to exceptions. The [serious privacy invasion tort](https://www.oaic.gov.au/privacy/your-privacy-rights/more-privacy-rights/statutory-tort-for-serious-invasions-of-privacy) began 10 June 2025. From 10 December 2026, covered entities must disclose [qualifying automated decisions](https://www.oaic.gov.au/news/media-centre/new-ai-transparency-rule-gives-australians-greater-control-over-their-data) in privacy policies.
+Australia’s [APP 11](https://www.legislation.gov.au/C2004A03712/latest/text) requires reasonable steps to protect personal information and destroy or de-identify unneeded data, subject to exceptions. The [serious privacy invasion tort](https://www.legislation.gov.au/C2024A00128/asmade/text) began 10 June 2025. From 10 December 2026, covered entities must disclose [qualifying automated decisions](https://ministers.ag.gov.au/media-centre/australians-gain-greater-visibility-ai-and-automated-decisions-10-12-2026) in privacy policies.
 
-This is engineering guidance only. Get legal advice for your use case. See [telemetry](/monitoring-and-reliability/#trace) and [prompt injection](/building-ai-features/#request).
-
-Checked 16 December 2026 · [SDK payloads](https://docs.sentry.io/platforms/javascript/guides/react/data-management/data-collected/) · [Replay defaults](https://docs.sentry.io/platforms/javascript/session-replay/privacy/) · [OpenTelemetry](https://opentelemetry.io/docs/security/handling-sensitive-data/)
+Check what leaves the browser before and after consent changes. Get legal advice for your use case. See [telemetry](/monitoring-and-reliability/#trace) and [prompt injection](/building-ai-features/#request).
 
 <Say>“I allowlist fields at the source and set a purpose and deletion date for every copy, including the model’s.”</Say>
 
@@ -174,93 +149,153 @@ Checked 16 December 2026 · [SDK payloads](https://docs.sentry.io/platforms/java
 
 <Room />
 
-<section id="map" tabindex="-1" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">Security design review</h2>
-  <SceneIndex label="Security review topics" stops={[
-    ['downloads', 'Authorization', 'Where does revocation take effect?'],
-    ['captions', 'Untrusted HTML', 'Which renderer interprets the input?'],
-    ['evidence', 'Dependencies', 'What does a verified build prove?'],
-    ['telemetry', 'Telemetry', 'Which fields reach the collector?'],
-  ]} />
-</section>
+<RefSection id="review" kicker="Quick review" title="Five checks for the night shift">
 
-<Chapter id="downloads" n="1" topic="Authorization" question="New downloads must stop within 30 seconds of revocation. Does this design meet the requirement?" title="Trace each path to the file.">
-  <Fragment slot="answer">The API issues a five-minute storage URL after checking tenant membership. At minute two, an admin removes the user. Compare two new requests for the same file.</Fragment>
-  <AccessTimeline />
-  <Fragment slot="after">
-    ### Where would you enforce the deadline?
+- **Notes.** Render text by default. Sanitize allowed markup at the HTML sink.
+- **Tokens.** Keep OAuth tokens on the server. Make the session cookie HttpOnly.
+- **Access.** Match caller, tenant, action and record on every route.
+- **Packages.** Review what runs during install and what ships to the browser.
+- **Personal data.** Approve fields and set a deletion date for each recipient.
 
-    The API reads the identity from the session and checks the action, tenant and file on each request. Storage accepts a previously issued **bearer URL**. Possession grants access while the signature, signing credentials and policy remain valid. Revoking app membership stops new grants. Existing URLs can outlive that change. [OWASP authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [S3 presigned URL expiry](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
+### Key terms
 
-    **Choose the enforcement point.** Direct downloads keep file traffic off the app. To meet a 30-second deadline with expiry alone, budget for the longest remaining URL lifetime **and** any delay before the issuer sees revoked membership. A gateway can check permission on every new download, at the cost of another check and a service that must stay available. Keep storage private so every supported route obeys the chosen rule.
+**Cross-site scripting (XSS)** lets untrusted code run with the page’s privileges. **Cross-site request forgery (CSRF)** tricks a browser into sending an authenticated request. Anyone holding a **bearer token** can use its permissions. **PKCE** binds an authorization code to a verifier held by the client that started the flow.
 
-    **Include the cache-hit path.** A CDN can cache the bytes and still check access before serving each hit. An origin-only check misses a hit served entirely at the edge. Warm the cache, revoke membership and measure the last successful new request on each route. Use the previously issued URL as well as the app endpoint. Already delivered bytes are outside this guarantee. [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html)
+### What does the control cost?
 
-    ### Where should the browser keep login tokens?
+| Decision | Gain | Cost that remains |
+| --- | --- | --- |
+| Structured rich text | Only known components render. | Old notes need conversion. |
+| Server-side session | The browser never gets refresh tokens. | The backend must proxy calls and handle revocation. |
+| Short-lived file link | Storage serves bytes directly. | A copied link can outlive a permission change. |
+| Delay new packages | Time for reports to surface. | Urgent patches need a reviewed exception. |
+| Drop replay | Fewer opportunities to collect guest data. | Support may need a synthetic reproduction. |
 
-    For a same-origin app with a backend, keep upstream access and refresh tokens on the server. Give the browser an opaque session cookie with `Secure` and `HttpOnly`, choose `SameSite` for the sign-in flow, and protect state-changing requests against CSRF. Page scripts can read a token in `localStorage`. An HttpOnly cookie prevents that read, but malicious same-origin script can still make authenticated requests. On logout, revoke the server session and clear private client state, including cached queries. [OWASP session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · [OWASP CSRF prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
-  </Fragment>
-</Chapter>
+</RefSection>
 
-<Chapter id="captions" n="2" topic="Browser security" question="A React preview is safe. Does the published document have the same guarantee?" title="Follow the string into the DOM.">
-  <Fragment slot="answer">The preview renders a text child. The published view accepts formatted HTML. The same stored value reaches two different browser APIs.</Fragment>
-  <RenderPath />
-  <Fragment slot="after">
-    ### What contract should the renderer enforce?
+<RefSection id="tools" kicker="Current tools" title="Which check does it cover?">
 
-    React escapes strings rendered as text children. A raw HTML sink such as `dangerouslySetInnerHTML` invokes the HTML parser. For a fixed set of formatting options, store structured fields and map them to known components. If imported HTML is required, use a maintained sanitizer, allow only the elements, attributes and URL schemes the feature needs, and render its output without later string rewrites. Apply the same rules to previews, server rendering and exports. [React DOM reference](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [OWASP XSS prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html)
+**Use** is an adoption judgement based on browser coverage, published implementations, project reports and npm downloads for 8–14 December 2026. Downloads include automation. **Maturity** describes the named feature or publication. Both labels are judgements. Checked 16 December 2026.
 
-    **Where do CSP and Trusted Types fit?** A strict Content Security Policy limits which scripts the browser runs. Nonces must be unpredictable and fresh for each response, which affects HTML caching. Hashes suit static scripts and must change with their content. Use report-only mode to find policy conflicts before enforcement. Trusted Types can restrict values passed to HTML sinks. Review the policy that creates those values, including its sanitizer. [OWASP CSP guidance](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html) · [W3C Trusted Types](https://www.w3.org/TR/trusted-types/)
-  </Fragment>
-</Chapter>
+<Tools items={[
+  {name:'OWASP Top 10 (2025)', href:'https://top10.owasp.org/2025/0x00_2025-Introduction/', use:'Standard', maturity:'Stable',
+   role:'OWASP’s long-running list ranks access control first and software supply chain failures third.',
+   instead:'You need an API test plan. Start with the API list and real resource permissions.'},
+  {name:'OWASP Top 10 for LLM Applications (2026)', href:'https://genai.owasp.org/top-10-for-llm-applications-2026/', use:'Growing', maturity:'Stable',
+   role:'Review prompt injection and data disclosure. OWASP reports over 10,000 downloads in two days.',
+   instead:'The risk is ordinary page rendering. Review HTML sinks directly.'},
+  {name:'CSP script restrictions', href:'https://www.w3.org/TR/CSP2/', use:'Standard', maturity:'Stable',
+   role:'The widely supported header limits script execution. Level 2 is a Recommendation.',
+   instead:'You need to remove unsafe markup. Sanitize it first.'},
+  {name:'Trusted Types', href:'https://www.w3.org/TR/trusted-types/', use:'Growing', maturity:'Draft',
+   role:'Require typed values at injection sinks. Baseline since February 2026 and still a W3C working draft.',
+   instead:'Older browsers lack enforcement. Keep the sanitizer in the render path.'},
+  {name:'DOMPurify', href:'https://github.com/cure53/DOMPurify', use:'Standard', maturity:'Stable',
+   role:'Maintained HTML sanitizer recommended by OWASP. Over 114 million weekly npm downloads.',
+   instead:'The note only needs text. Skip the HTML parser.'},
+  {name:'Element.setHTML()', href:'https://developer.mozilla.org/en-US/docs/Web/API/Element/setHTML', use:'New', maturity:'Experimental',
+   role:'A browser API that sanitizes before insertion. Support is still limited.',
+   instead:'You need one policy across older browsers. Use a maintained sanitizer such as DOMPurify.'},
+  {name:'OAuth 2.0', href:'https://www.rfc-editor.org/rfc/rfc6749.html', use:'Standard', maturity:'Stable',
+   role:'Delegate API access. Published RFC with broad provider support. Follow RFC 9700 for security.',
+   instead:'You need to establish who signed in. Add OIDC.'},
+  {name:'OAuth 2.1', href:'https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/', use:'New', maturity:'Draft',
+   role:'Draft 18 requires PKCE support and drops implicit and password grants. Use of the revision itself is unmeasured.',
+   instead:'You need a published requirement. Cite the current RFCs.'},
+  {name:'OpenID Connect (OIDC)', href:'https://openid.net/specs/openid-connect-core-1_0.html', use:'Standard', maturity:'Stable',
+   role:'Final sign-in standard with certified providers including Google. Validate the ID token for your app.',
+   instead:'An API needs proof of delegated access. Validate its access token.'},
+  {name:'Passkeys', href:'https://www.w3.org/TR/webauthn-3/', use:'Growing', maturity:'Stable',
+   role:'Site-bound sign-in. WebAuthn Level 3 is a Recommendation. FIDO reports rising use across participating services.',
+   instead:'A guest loses all devices. Offer a separately verified recovery path.'},
+  {name:'Auth0', href:'https://developer.auth0.com/resources/guides/spa/react/basic-authentication', use:'Standard', maturity:'Stable',
+   role:'Redirect to managed Universal Login. Certified provider with 2.8 million weekly React SDK downloads.',
+   instead:'Policy requires running the identity store yourself.'},
+  {name:'Clerk', href:'https://clerk.com/docs/react/getting-started/quickstart', use:'Growing', maturity:'Stable',
+   role:'Embed maintained sign-in components. React SDK downloads rose from 1.05 to 5.25 million a week since June.',
+   instead:'A company identity provider already owns every sign-in screen.'},
+  {name:'Better Auth', href:'https://better-auth.com/docs/basic-usage', use:'Growing', maturity:'Stable',
+   role:'Run authentication with your own database. Weekly downloads rose from 4.2 to 22 million since June.',
+   instead:'Your team cannot own database migrations and security updates.'},
+  {name:'npm provenance', href:'https://docs.npmjs.com/generating-provenance-statements/', use:'Growing', maturity:'Stable',
+   role:'Generally available since 2023 for supported builds including GitHub Actions and GitLab CI. Adoption share is unknown.',
+   instead:'You need to know what changed. Inspect the published files.'},
+  {name:'npm trusted publishing', href:'https://docs.npmjs.com/trusted-publishers/', use:'Standard', maturity:'Stable',
+   role:'Authenticate CI with OIDC. GitHub reports a majority of npm publishes use it. Disable token publishing separately.',
+   instead:'Your runner lacks support. Isolate a narrowly scoped publishing credential.'},
+  {name:'Socket', href:'https://docs.socket.dev/docs/getting-started', use:'Growing', maturity:'Stable',
+   role:'Review suspicious package behaviour in pull requests. Socket reports growth to 27,000 organisations.',
+   instead:'You need proof a script ran. Check the build logs.'},
+  {name:'Snyk Open Source', href:'https://snyk.io/open-source/', use:'Standard', maturity:'Stable',
+   role:'Scan dependencies for known vulnerabilities. Snyk reports over half a million projects.',
+   instead:'A new dependency has no advisory. Review its scripts and network calls.'},
+]} />
 
-<Chapter id="evidence" n="3" topic="Supply chain" question="CI verified provenance and found no advisories. What evidence would block release?" title="Review the code that will actually run.">
-  <Fragment slot="answer">A dependency update adds an outbound request. Read the three findings and make a release decision.</Fragment>
-  <PackageEvidence />
-  <Fragment slot="after">
-    ### Which environment is exposed?
+### Privacy laws
 
-    An install script runs with the build job’s permissions. Code shipped in the browser runs with the page’s privileges. A lockfile pins versions across builds. Review its diff to find new transitive dependencies, then inspect the published artifact and the code paths included in the production bundle. [npm lockfiles](https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/) · [Guide 07 on release evidence](/testing-and-quality/#release)
+For each law, **Use** describes the rule where it applies. **Maturity** means the cited provisions are in force. More than one can apply.
 
-    **Trusted publishing** gives a named CI workflow short-lived publishing credentials. **Provenance** connects an artifact to its source and build. Both can work correctly when an authorised change introduces unwanted behaviour. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [npm provenance](https://docs.npmjs.com/generating-provenance-statements/)
+| Rule | Use | Maturity | Check |
+| --- | --- | --- | --- |
+| [GDPR](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679) | Standard | Stable | Articles 5, 6, 9 and 28 cover minimisation, lawful basis, special categories and processor contracts. |
+| [ePrivacy](https://www.cnil.fr/fr/node/677) | Standard | Stable | Verify local consent rules before analytics storage. Exemptions vary by country. |
+| [Australian Privacy Act](https://www.legislation.gov.au/C2004A03712/latest/text) | Standard | Stable | Check coverage, safeguards and deletion duties under APP 11. |
 
-    During the September 2025 Shai-Hulud incident, GitHub removed more than 500 compromised packages from npm. For an affected version, establish which builds installed it, which assets reached users and what credentials the build could access. That evidence determines what to rebuild, withdraw or rotate. [GitHub’s incident report](https://github.blog/security/supply-chain-security/our-plan-for-a-more-secure-npm-supply-chain/)
-  </Fragment>
-</Chapter>
+Check [browser support](/web-platform-foundations/#browser-support) on the devices you serve. [React 19.3](https://react.dev/blog/2026/09/09/react-19-3#trusted-types-support) preserves Trusted Types objects when setting HTML. Your policy still has to sanitize the input.
 
-<Chapter id="telemetry" n="4" topic="Privacy" question="The dashboard hides signed URLs. Does the telemetry provider still receive them?" title="Inspect the payload before it leaves.">
-  <Fragment slot="answer">Operations needs a failure rate by route and status code. Move the filter and compare what the collector stores.</Fragment>
-  <ExportFields />
-  <Fragment slot="after">
-    ### Design the event around the question
+</RefSection>
 
-    A route template such as `/files/:id` and an HTTP status are enough to group failures in this example. Build the event from allowed fields before the SDK sends it. Check automatic network instrumentation and error breadcrumbs separately. A clean custom event tells you little about the SDK’s other exports. Verify a captured outbound payload and a stored raw event. [OWASP logging guidance](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
+<RefSection id="ai" kicker="What AI changes" title="Would you forward this note?">
 
-    **AI-assisted triage adds a recipient.** If a model summarises failures, send approved fields and check the provider’s retention settings. Free-text reports may contain private data or instructions. Treat them as untrusted input. A summariser needs no permission to change tenant access. [OWASP risks for LLM applications](https://genai.owasp.org/top-10-for-llm-applications-2026/)
+A triage assistant turns a support message into a second data export. A booking ID can still identify a guest through a lookup. Give the model only the fields it needs and check what the provider stores.
 
-    **Retention follows purpose.** Where the GDPR applies, identify a lawful basis for processing, minimise personal data and define when to delete it. Under Australia’s Privacy Act, covered entities must take reasonable steps to protect personal information. APP 11 generally requires destruction or de-identification once no permitted purpose remains, subject to exceptions such as legal retention duties. [GDPR articles 5 and 6](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) · [Australian Privacy Principle 11](https://www.oaic.gov.au/privacy/australian-privacy-principles/australian-privacy-principles-guidelines/chapter-11-app-11-security-of-personal-information)
-  </Fragment>
-</Chapter>
+Treat the reply like another guest note. Render it as text. If the assistant asks to refund a booking, check the caller’s permission again before acting. See [prompt injection](/building-ai-features/#request).
 
-<Review id="review" title="Four questions for a design review">
-  <ol class="rv-summary">
-    <li>Which service can still return private bytes after access changes, and for how long?</li>
-    <li>Where does stored text become HTML, and which policy applies there?</li>
-    <li>Which code changed in the shipped artifact, and what permissions does it inherit?</li>
-    <li>Which fields reach each external service, and when are the copies deleted?</li>
-  </ol>
-  <h3>Terms worth distinguishing</h3>
-  <div class="rv-terms">
-    <div><dl><dt>Session</dt><dd>Associates a request with an authenticated user. The service still checks permission for the resource.</dd></dl></div>
-    <div><dl><dt>Bearer credential</dt><dd>Possession is sufficient to exercise its grant while it remains valid.</dd></dl></div>
-    <div><dl><dt>Provenance</dt><dd>Evidence linking a particular artifact to its source and build.</dd></dl></div>
-  </div>
-  <Tools />
-</Review>
+</RefSection>
 
-<Quiz id="quiz" storageKey="web-security-and-privacy">
-  <Fragment slot="title">Defend the design</Fragment>
-  <Fragment slot="intro">State the guarantee first. Then name a failure that would disprove it.</Fragment>
-  {questions.map(({ answer, ...question }) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 3 December 2026. Timings, request traces and package findings are illustrative.</Fragment>
-</Quiz>
+<RefSection id="quiz" kicker="Test yourself" title="Defend the decision">
+
+<Drill n="01" question="Can the desk keep rich notes?"
+  constraint="A five-year archive needs bold text and links. What evidence would change your rendering choice?">
+  Convert to known components and validate link schemes. If conversion loses essential formatting in a representative sample, keep a narrow sanitized HTML path for those records. Test the archive in every view.
+</Drill>
+
+<Drill n="02" question="Does HttpOnly contain the incident?"
+  constraint="A script ran for 30 seconds on the manager’s screen. What evidence would change your response?">
+  Revoke the session and check reads and writes in that window. The cookie was unreadable, but the script could act as the manager. Evidence of a guest export would trigger a data exposure review.
+</Drill>
+
+<Drill n="03" question="Will the invoice link stop working on checkout?"
+  constraint="A signed URL lasts an hour. Access must end in one minute, even on a CDN hit. What evidence would change your design?">
+  Check permission before serving each response, including cache hits. I would accept a shorter bearer link only if the product accepts that delay and tests show every cache path enforces expiry within the minute.
+</Drill>
+
+<Drill n="04" question="Would you waive the three-day hold?"
+  constraint="A fix arrived today for a flaw under active exploitation. What evidence would change your decision?">
+  Confirm the vulnerable code is reachable. Expedite a reviewed patch in an isolated build if it is. An unexplained install hook would make me isolate the feature while investigating.
+</Drill>
+
+<Drill n="05" question="Can support switch replay back on?"
+  constraint="A payment error occurs once in 10,000 stays. What evidence would change your answer?">
+  Start with the four diagnostic fields. If they cannot isolate the fault, try a synthetic replay. Before collecting real sessions, verify the purpose, consent requirements, outbound bytes and deletion at every recipient.
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Evidence behind the checks">
+
+Checked 16 December 2026. The Kestrel, its packages and the guest records are fictional. The three-day hold and 30-day retention period are hotel policies.
+
+**Rendering** · [React](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [URL handling](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) · [HTML](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) · [CSP](https://www.w3.org/TR/CSP3/) · [Trusted Types](https://www.w3.org/TR/trusted-types/) · [Browser coverage](https://web.dev/blog/baseline-digest-feb-2026) · [CSP support](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) · [XSS prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) · [CSP deployment](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
+
+**Sessions** · [Browser apps](https://www.rfc-editor.org/rfc/rfc10017.html) · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html) · [Cookies](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis) · [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [Passkeys](https://www.w3.org/TR/webauthn-3/) · [One-time codes](https://pages.nist.gov/800-63-4/sp800-63b.html) · [OAuth security](https://www.rfc-editor.org/rfc/rfc9700.html) · [Certified providers](https://openid.net/certification/certified-openid-providers-profiles/) · [FIDO index](https://fidoalliance.org/passkey-index-2026/) · [Session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
+
+**Weekly npm downloads** · [DOMPurify](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/dompurify) · [Auth0](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@auth0/auth0-react) · Clerk [June](https://api.npmjs.org/downloads/point/2026-06-09:2026-06-15/@clerk/react) and [December](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@clerk/react) · Better Auth [June](https://api.npmjs.org/downloads/point/2026-06-09:2026-06-15/better-auth) and [December](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/better-auth)
+
+**Access** · [OWASP Top 10](https://owasp.org/Top10/2025/) · [API1](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4) · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [Presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) · [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html)
+
+**Packages** · [Browser incident](https://github.com/advisories/GHSA-4x49-vf9v-38px) · [Analysis](https://www.aikido.dev/blog/npm-debug-and-chalk-packages-compromised) · [Provenance](https://docs.npmjs.com/generating-provenance-statements/) · [Trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [Availability](https://github.blog/changelog/2023-09-26-npm-provenance-general-availability/) · [Publishing data](https://github.com/orgs/community/discussions/215216) · [Socket usage](https://socket.dev/blog/series-c)
+
+**Personal data and AI** · [SDK payloads](https://docs.sentry.io/platforms/javascript/guides/react/data-management/data-collected/) · [Replay defaults](https://docs.sentry.io/platforms/javascript/session-replay/privacy/) · [OpenTelemetry](https://opentelemetry.io/docs/security/handling-sensitive-data/) · [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · [OWASP GenAI release](https://genai.owasp.org/2026/09/01/owasp-genai-security-project-unveils-2026-top-10-for-llm-applications-new-agent-control-standard-and-sponsors-as-community-tops-30000-members/)
+
+</RefSection>
