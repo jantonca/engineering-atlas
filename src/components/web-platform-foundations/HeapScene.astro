@@ -1,0 +1,122 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+import { central } from './departures';
+import './railway.css';
+
+const captions = [
+  'The departure detail panel hangs from two live references. It is a child of the document, and the resize listener on window captures it.',
+  'Closing the panel removes the DOM link. The panel is detached but still reachable through the registered listener.',
+  'Cleanup removes the listener. With both paths gone, the panel is eligible for collection. The browser decides when to collect it.',
+];
+const ropes = [
+  {name:'dom-intact', wire:'M153 74Q145 120 168 175'},
+  {name:'dom-cut', wire:'M153 74Q146 113 155 137l-1 8m1-8 5 6m-5-6-5 5'},
+  {name:'listener-intact', wire:'M402 72Q400 92 367 105a19 19 0 0 0-12 17V175'},
+  {name:'listener-loose', wire:'M367 98q37-3 32 38t-23 29q-15-10 4-23m-4 23-7 5m7-5 2 9'},
+];
+---
+<DecisionScene title="What still holds the panel?" {captions}>
+  <div class="railway-drawing heap" data-hanging-panel data-hold="released">
+    <svg viewBox="0 0 540 404" aria-hidden="true">
+      <defs>
+        <linearGradient id="heap-enamel" x2="0" y2="1"><stop stop-color="#587265"/><stop offset=".13" stop-color="#344c42"/><stop offset=".56" stop-color="#273b32"/><stop offset="1" stop-color="#192b25"/></linearGradient>
+        <linearGradient id="heap-metal" x2="0" y2="1"><stop stop-color="#8da298"/><stop offset=".13" stop-color="#4e685e"/><stop offset="1" stop-color="#2f443a"/></linearGradient>
+        <linearGradient id="heap-brass" x2="1" y2="1"><stop stop-color="#fee6a8"/><stop offset=".48" stop-color="#bc8c55"/><stop offset="1" stop-color="#77553a"/></linearGradient>
+        <pattern id="heap-rib" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M1 0v12" stroke="#9aafa4" stroke-opacity=".23" stroke-width="2"/></pattern>
+        <path id="heap-drop" d="M355 175Q355 238 355 253"/>
+      </defs>
+
+      {[[52,'Document'],[312,'window']].map(([x, name]) =>
+        <g transform={`translate(${x} 29)`}>
+          <path d="M0 0l17-13h156l-14 13Z" fill="#8a9d93"/>
+          <path d="M159 0l14-13v47l-14 12Z" fill="#213630"/>
+          <rect width="159" height="46" rx="3" fill="url(#heap-metal)" stroke="#a4b4aa"/>
+          <path d="M6 4h148M6 40h148" stroke="#bcc9bd" opacity=".55"/>
+          <text x="79" y="30" fill="#fff0ce" font-size="24" text-anchor="middle">{name}</text>
+        </g>)}
+      <path d="M392 67q0 17 10 17t11-14" stroke="#1b3029" stroke-width="9" fill="none"/>
+      <path d="M392 67q0 17 10 17t11-14" stroke="#9ea99b" stroke-width="4" fill="none"/>
+      <path d="M347 74v35" stroke="#85968b" stroke-width="6"/>
+      {ropes.map(({name,wire}) => <g class:list={['rope', name]} fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d={wire} stroke="#54402f" stroke-width="7"/>
+        <path d={wire} stroke="#c6a577" stroke-width="4.5"/>
+        <path d={wire} stroke="#f5d6a4" stroke-width="2.3" stroke-dasharray="1 4"/>
+      </g>)}
+      <g transform="translate(354 119)">
+        <path d="M-14 6l7-22h15l8 24Z" fill="#213631"/>
+        <circle r="16" fill="url(#heap-brass)" stroke="#594430" stroke-width="2"/>
+        <circle r="11" fill="#6d6049" stroke="#f5d8a1"/>
+        <circle r="4" fill="#d7dec8" stroke="#34483d"/>
+      </g>
+      <text class="object-label" x="135" y="110" text-anchor="end" font-size="21">DOM child</text>
+      <text class="object-label" x="324" y="115" text-anchor="end" font-size="21">resize listener</text>
+      <text class="object-label" x="329" y="150" text-anchor="end" font-size="21">captures</text>
+      <g class="snip" fill="none" stroke="#ffbb9e" stroke-width="2.6" transform="translate(153 143)"><path d="M-11-2l-8-3m29 4 10-4m-21-3-3-9m14 29 7 6"/></g>
+
+      <ellipse cx="275" cy="381" rx="196" ry="16" fill="#172c2355"/>
+      <path d="M119 292H405l56 31H78Z" fill="#81968a" stroke="#446053" stroke-width="2"/>
+      <path d="M127 298H399l42 24H100Z" fill="#172b24"/>
+      <path d="M127 298H399l-9 19H137Z" fill="#293d33"/>
+      <g data-drop transform="translate(355 253)">
+        <g data-swing>
+          <path class="panel-fray" d="M-187 1q-10-17-12-26l-6-9m6 9-1-9m1 9 5-8" stroke="#c6a577" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M-226 2l12-9H40l12 10v65l-13 12h-265Z" fill="#172620"/>
+          <rect x="-226" y="1" width="265" height="79" rx="8" fill="url(#heap-enamel)" stroke="#a5b7ab" stroke-width="1.5"/>
+          <rect x="-220" y="7" width="253" height="67" rx="5" fill="none" stroke="#759084" stroke-width="1.5"/>
+          <path d="M-215 10H24" stroke="#dddfc7" opacity=".45"/>
+          <circle cx="-187" cy="1" r="5" fill="url(#heap-brass)"/><circle cy="1" r="5" fill="url(#heap-brass)"/>
+          <text x="-207" y="34" font-size="22" fill="#f8ebce">Departure detail</text>
+          <text x="-207" y="62" font-size="22" fill="#f8ebce">panel</text>
+          <rect x="-31" y="17" width="53" height="47" rx="5" fill="#15221d" stroke="#52675e"/>
+          <path d="M-30 42H21" stroke="#64766c"/>
+          <text x="-5" y="54" class="value" font-size="37" text-anchor="middle" fill="#ffcc7b">{central.platform}</text>
+        </g>
+      </g>
+      <g class="bin">
+        <path d="M78 322H461l-37 56H108Z" fill="url(#heap-metal)" stroke="#192d25" stroke-width="2"/>
+        <path d="M78 322H461l-37 56H108Z" fill="url(#heap-rib)"/>
+        <path d="M78 322H461l-4 7H82Z" fill="#a2b4a8" stroke="#3d5849"/>
+        <path d="M461 322l-37 56-18 6 34-55Z" fill="#263e33"/>
+        <rect x="134" y="335" width="273" height="35" rx="4" fill="#e0e9d5" stroke="#304c40" stroke-width="2"/>
+        <text x="270" y="359" font-size="22" text-anchor="middle" fill="#233d31">Eligible for collection</text>
+      </g>
+    </svg>
+    <span class="verdict" aria-hidden="true"><span class="both">● Attached</span><span class="retained">! Detached · retained</span><span class="released">✓ Both references gone</span></span>
+  </div>
+</DecisionScene>
+<script>
+  import { easeOut, motion, part, scrollScene } from '../../scripts/scenes';
+  import { followRail } from './rail-motion';
+  const heap = document.querySelector<HTMLElement>('[data-hanging-panel]')!;
+  if (motion()) {
+    const drop = heap.querySelector<SVGGraphicsElement>('[data-drop]')!;
+    const swing = heap.querySelector<SVGGraphicsElement>('[data-swing]')!;
+    const path = heap.querySelector<SVGPathElement>('#heap-drop')!;
+    const track = heap.closest<HTMLElement>('.track')!;
+    scrollScene(track, progress => {
+      const p = track.classList.contains('playing') ? progress : 1;
+      const cutAt = .365;
+      const releaseAt = .72;
+      const sway = part(p, cutAt, releaseAt);
+      const falling = part(p, releaseAt, .91);
+      const rebound = falling < .8 ? 0 : Math.sin(part(falling, .8, 1) * Math.PI) * .045;
+      const height = Math.min(1, (falling / .8) ** 2) - rebound;
+      heap.dataset.hold = p < cutAt ? 'attached' : p < releaseAt ? 'retained' : 'released';
+      heap.style.setProperty('--snip', String(Math.sin(part(p, cutAt, cutAt + .067) * Math.PI)));
+      followRail(drop, path, path.getTotalLength() * height);
+      const angle = -13 * easeOut(sway) - 9 * Math.sin(sway * Math.PI * 3) * (1 - sway);
+      swing.setAttribute('transform', `rotate(${angle * (1 - easeOut(falling))})`);
+    });
+  }
+</script>
+<style>
+  .heap svg { max-height:clamp(19rem,49vh,29rem); }
+  .object-label { fill:var(--ink); }
+  .verdict { position:absolute; bottom:.55rem; left:.7rem; padding:.42rem .75rem; border-radius:.25rem; background:#23362e; color:#cbe5cf; font:650 clamp(.78rem,1.4vw,1.1rem)/1 var(--font-display); }
+  .verdict span,.snip,.dom-intact,.listener-intact,.panel-fray { display:none; }
+  [data-hold="attached"] :is(.both,.dom-intact,.listener-intact), [data-hold="retained"] :is(.retained,.listener-intact,.snip,.panel-fray), [data-hold="released"] :is(.released,.panel-fray) { display:initial; }
+  [data-hold="attached"] .dom-cut, :not([data-hold="released"]).heap .listener-loose { display:none; }
+  [data-hold="retained"] .verdict { background:#513324; color:#ffe0a8; }
+  .snip { opacity:var(--snip,0); }
+  @media(max-width:40rem) { .heap { padding-bottom:2.2rem; } }
+</style>

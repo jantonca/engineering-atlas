@@ -1,0 +1,150 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+import RailwayArt from './RailwayArt.astro';
+import RailBed from './RailBed.astro';
+import './railway.css';
+
+const captions = [
+  'An 80 ms task parses the timetable. The passenger types S during the parse. The input task waits for the main thread.',
+  'The parser queues µ1, which queues µ2, which queues µ3. All three run in the same microtask checkpoint while S waits.',
+  'After the last microtask, the browser can select the input task. In this run it handles S and updates the board. The browser decides when to paint.',
+  'Replay the same input while a dedicated worker builds the index. The main thread can show the filter while the rows are pending.',
+  'The worker replies with matching IDs. A message task updates the rows on the main thread. A large reply could occupy the thread again.',
+];
+---
+<DecisionScene title="Which job owns the main thread?" {captions}>
+  <div class="railway-drawing signal-box" data-signal-box data-clear="true" data-filter="true" data-rows="true">
+    <svg viewBox="0 0 640 321" aria-hidden="true">
+      <RailwayArt prefix="signal"/>
+      <defs>
+        <path id="signal-main" d="M28 156H679"/>
+        <path id="signal-main-bed" d="M28 156H616"/>
+        <path id="signal-siding" d="M88 156C116 156 109 266 179 266H380C451 266 441 156 507 156"/>
+        <path id="signal-worker-run" d="M88 156C116 156 109 266 179 266H343"/>
+        <path id="signal-reply-run" d="M343 266H380C451 266 441 156 507 156H575"/>
+        <path id="signal-crossing" d="M388 105L423 193"/>
+      </defs>
+      <path d="M35 156H619L601 177H16ZM140 266H441L425 285H121Z" fill="#8a7057" opacity=".21"/>
+      <path d="M369 95H401L447 206H410Z" fill="#897964" opacity=".45"/>
+      <path d="M374 104L416 202M397 101L440 200" stroke="#dcb674" stroke-width="2" stroke-dasharray="5 5"/>
+      <RailBed path="#signal-siding"/>
+      <RailBed path="#signal-main-bed"/>
+      <path d="M597 137v39m-8-37 17 0m-17 35h17" stroke="#d1ae73" stroke-width="5"/>
+      <path d="M96 157l32 29m331 26 28-37" fill="none" stroke="#d1ae73" stroke-width="2.5"/>
+
+      <g transform="translate(324 116)">
+        <path d="M-15 9l12-8h35l-11 10Z" fill="#1b3129"/>
+        <path d="M0 2V-69l8-6V-2Z" fill="#344b40"/>
+        <path d="M0 1V-69" stroke="#9eaea2" stroke-width="4"/>
+        <g class="semaphore">
+          <path d="M4-61h47l9 6-9 7H4Z" fill="#ef9b89" stroke="#743c33" stroke-width="2"/>
+          <path d="M39-59v10" stroke="#f8e1c4" stroke-width="5"/>
+        </g>
+        <circle cx="4" cy="-55" r="8" fill="#202e28" stroke="#b5b9a5" stroke-width="2"/>
+        <circle class="lamp" cx="4" cy="-55" r="4"/>
+      </g>
+
+      <g class="arrival-board" transform="translate(480 18)">
+        <path d="M6 98v36m104-36v36" stroke="#617369" stroke-width="7"/>
+        <path d="M0 4l11-10h119l9 9v83l-10 12H0Z" fill="#172521"/>
+        <rect width="128" height="98" rx="6" fill="url(#signal-steel)" stroke="#96a69a" stroke-width="1.3"/>
+        <path d="M8 4h111" stroke="#d5dacf" opacity=".55"/>
+        <text x="64" y="27" fill="#f7e7c2" font-size="19" text-anchor="middle">Departures</text>
+        <path d="M10 36H118V88H10Z" fill="#121e1a"/>
+        <text class="filter value" x="21" y="55" fill="#ffcc7b" font-size="16">Filter S</text>
+        <g class="matching" fill="#ffdfaa" font-size="15">
+          <text x="21" y="71">South</text><text x="69" y="71" class="value">08:51</text>
+          <text x="21" y="84">Summit</text><text x="69" y="84" class="value">08:56</text>
+        </g>
+      </g>
+
+      <g data-traveller="engine" visibility="hidden">
+        <use href="#signal-engine"/>
+        <text class="value" x="18" y="-18" text-anchor="middle" fill="#ffda92" font-size="20">80 ms</text>
+      </g>
+      {[1, 2, 3].map((n) => <g data-traveller={`car${n}`} visibility="hidden">
+        <path d="M27-8h16" stroke="#c79555" stroke-width="4" stroke-linecap="round"/>
+        <use href="#signal-car"/>
+        <text class="value" x="-1" y="-11" text-anchor="middle" fill="#ffda92" font-size="20">µ{n}</text>
+      </g>)}
+      <g data-traveller="worker" visibility="hidden">
+        <use href="#signal-engine"/>
+        <text class="value" x="18" y="-18" text-anchor="middle" fill="#ffda92" font-size="20">80 ms</text>
+      </g>
+      <g data-traveller="mail" transform="translate(575 156)">
+        <use href="#signal-car"/>
+        <path d="M-17-22h17v10h-17Zm0 0 8.5 6 8.5-6" fill="none" stroke="#ffda92" stroke-width="1.5"/>
+        <text class="value" x="3" y="-13" fill="#ffda92" font-size="12">IDs</text>
+      </g>
+      <g data-traveller="passenger" transform="translate(423 193)"><use href="#signal-person"/></g>
+    </svg>
+    <span class="rail-name main-name" aria-hidden="true">Main thread</span>
+    <span class="rail-name worker-name" aria-hidden="true">Dedicated worker</span>
+    <span class="signal-state" aria-hidden="true"><span class="hold">■ Wait</span><span class="go">✓ Clear</span></span>
+  </div>
+</DecisionScene>
+<script>
+  import { easeInOut, easeOut, motion, part, scrollScene } from '../../scripts/scenes';
+  import { followRail } from './rail-motion';
+
+  const box = document.querySelector<HTMLElement>('[data-signal-box]')!;
+  if (motion()) {
+    const track = box.closest<HTMLElement>('.track')!;
+    const main = box.querySelector<SVGPathElement>('#signal-main')!;
+    const worker = box.querySelector<SVGPathElement>('#signal-worker-run')!;
+    const reply = box.querySelector<SVGPathElement>('#signal-reply-run')!;
+    const crossing = box.querySelector<SVGPathElement>('#signal-crossing')!;
+    const objects = Object.fromEntries([...box.querySelectorAll<SVGGraphicsElement>('[data-traveller]')]
+      .map(object => [object.dataset.traveller, object]));
+
+    function place(name: string, path: SVGPathElement, distance: number, visible: boolean) {
+      const object = objects[name];
+      object.setAttribute('visibility', visible ? 'visible' : 'hidden');
+      followRail(object, path, distance);
+    }
+
+    scrollScene(track, progress => {
+      const p = track.classList.contains('playing') ? progress : 1;
+      const workerRun = p >= .6;
+      const clear = p >= .488;
+      const cross = workerRun ? part(p, .606, .687) : part(p, .49, .57);
+      const replyProgress = part(p, .805, .9);
+      const engine = 84 + 211 * easeOut(part(p, 0, .2)) + 338 * easeInOut(part(p, .35, .49));
+      box.dataset.clear = String(clear);
+      box.dataset.filter = String(cross === 1);
+      box.dataset.rows = String(workerRun ? replyProgress === 1 : cross === 1);
+      place('engine', main, engine, !workerRun && p < .49);
+      for (let n = 1; n <= 3; n++) {
+        const couple = .205 + (n - 1) * .047;
+        const offset = n * 64 + 10;
+        place('car' + n, main, engine - offset - 38 * (1 - easeOut(part(p, couple, couple + .045))), p >= couple && p < .49);
+      }
+      place('worker', worker, worker.getTotalLength() * easeInOut(part(p, .6, .798)), workerRun && p < .805);
+      place('mail', reply, reply.getTotalLength() * easeInOut(replyProgress), p >= .805);
+      place('passenger', crossing, crossing.getTotalLength() * easeInOut(cross), true);
+    });
+  }
+</script>
+<style>
+  .signal-box { overflow:hidden; }
+  .signal-box { width:min(100%,55rem); margin-inline:auto; }
+  .rail-name { position:absolute; padding:.36rem .75rem; border:1px solid; border-radius:.2rem; font:660 clamp(.76rem,1.8vw,1.23rem)/1 var(--font-display); white-space:nowrap; }
+  .main-name { top:8%; left:5%; background:#dce8db; border-color:#3d5c4b; color:#22392f; box-shadow:3px 3px #233a30; }
+  .worker-name { bottom:2.75%; left:25%; background:#e7deef; border-color:#66547d; color:#3f3156; box-shadow:3px 3px #302b41; }
+  @media(max-width:40rem) {
+    .arrival-board { transform:translate(468px,14px) scale(1.08); }
+    .rail-name { padding-block:.25rem; }
+    .worker-name { bottom:2%; }
+  }
+  .signal-state { position:absolute; top:6%; left:50%; transform:translateX(-50%); padding:.35rem .75rem; border-radius:.2rem; background:#202e28; color:#ffc1ad; font:660 clamp(.8rem,1.4vw,1.05rem)/1 var(--font-display); white-space:nowrap; }
+  .signal-state .go, .signal-box[data-clear="true"] .hold { display:none; }
+  .signal-box[data-clear="true"] .signal-state { color:#c0ecc8; }
+  .signal-box[data-clear="true"] .go { display:inline; }
+  .semaphore { transform-origin:4px -55px; transition:transform .22s ease-out; }
+  .lamp { fill:#ffad99; }
+  [data-clear="true"] .semaphore { transform:rotate(43deg); }
+  [data-clear="true"] .semaphore path:first-child { fill:#9bdaad; stroke:#365f46; }
+  [data-clear="true"] .lamp { fill:#aeedb6; }
+  [data-filter="false"] .filter, [data-rows="false"] .matching { visibility:hidden; }
+  @media(prefers-reduced-motion:reduce) { .semaphore { transition:none; } }
+</style>

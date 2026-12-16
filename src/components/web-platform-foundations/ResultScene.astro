@@ -1,0 +1,161 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+import ReplyTicket from './ReplyTicket.astro';
+import './railway.css';
+
+// The second and third replies leave the main line at different checks.
+const main = 'M20 40 H483 Q515 40 515 12 V2';
+const replies = [
+  { id: 'central', n: 42, destination: 'Central', value: '6', wire: main, caption: 'The traveller changes their destination from Harbour to Central. Central’s newer request, #42, finishes first. Its ID is current and its minutes field is a number. The board can show 6 min.' },
+  { id: 'late', n: 41, destination: 'Harbour', value: '2', wire: 'M20 40 H158 C202 40 190 119 232 119 H244', caption: 'Harbour’s #41 arrives late. The app still expects #42. It sets the older reply aside before it can replace the estimate for Central.' },
+  { id: 'invalid', n: 43, destination: 'Central', value: '“soon”', wire: 'M20 40 H337 C380 40 367 119 407 119 H420', caption: 'The traveller refreshes the estimate for Central. Request #43 is current, but its minutes field contains a string. The runtime check rejects the update. The board marks its last valid time as old.' },
+  { id: 'retry', n: 44, destination: 'Central', value: '4', wire: main, caption: 'A retry returns the number 4. The reply passes the data check and its ID is still current at commit. Only then does the board replace the old time.' },
+].map((reply, i) => ({ ...reply, from: i / 4, to: (i + .87) / 4 }));
+const [first, , invalid, retry] = replies;
+---
+<DecisionScene title="Which reply earns a place on the board?" captions={replies.map(reply => reply.caption)}>
+  <div class="railway-drawing sorting" style={`--first-arrival:${first.to};--bad-arrival:${invalid.to};--retry-arrival:${retry.to}`}>
+    <div class="dispatch" aria-hidden="true">
+      {replies.map((reply, i) => <div class="message" data-beat={i}>
+        <small>Current request</small><strong class="value">#{reply.id === 'late' ? first.n : reply.n}</strong>
+      </div>)}
+    </div>
+
+    <div class="board" aria-hidden="true">
+      <small>To Central</small>
+      <div class="flap"><b class="loading">––</b><b class="previous">6</b><b class="latest">4</b><span>min</span></div>
+      <small class="board-state"><span class="waiting">Awaiting time</span><span class="live">Live estimate</span><span class="stale">Last valid time</span></small>
+    </div>
+
+    <div class="yard">
+      <svg class="rails" viewBox="0 0 600 146" preserveAspectRatio="none" aria-hidden="true">
+        <g class="track-edge">
+          {replies.slice(0, 3).map(reply => <use href={`#platform-reply-${reply.id}`} />)}
+        </g>
+        <g class="track-centre">
+          {replies.slice(0, 3).map(reply => <use href={`#platform-reply-${reply.id}`} />)}
+        </g>
+        {replies.map((reply, i) => <g class:list={['trip', reply.id]} data-beat={i} style={`--from:${reply.from};--to:${reply.to}`}>
+          <use class="ink" href={`#platform-reply-${reply.id}`}/>
+        </g>)}
+      </svg>
+      <div class="switch id-check">
+        <span>Request ID</span>
+        <svg viewBox="0 0 106 92" aria-hidden="true">
+          <defs><linearGradient id="ticket-gate-metal" x2="1" y2="1"><stop stop-color="#9bada1"/><stop offset=".18" stop-color="#557065"/><stop offset="1" stop-color="#293f35"/></linearGradient></defs>
+          <path d="M11 83l15-12h68l-16 14Z" fill="#263930" opacity=".5"/>
+          <path d="M20 15 37 4h45l17 12v61l-16 12-13-9V29H44v49L30 90l-14-6Z" fill="#23342c"/>
+          <path d="M20 15 37 4h45l17 12H35Z" fill="#bac4b5" stroke="#445f53"/>
+          <path d="M17 16h66v68H69V34H31v50H17Z" fill="url(#ticket-gate-metal)" stroke="#8e9d90" stroke-width="2"/>
+          <path d="M21 20h57M20 39v39" stroke="#c3ccba" opacity=".7"/>
+          <rect x="37" y="19" width="26" height="12" rx="3" fill="#183229"/>
+          <text class="pass" x="50" y="29" text-anchor="middle" font-size="14" fill="#b9efc7">✓</text>
+          <text class="fail" x="50" y="29" text-anchor="middle" font-size="14" fill="#ffb3a7">✕</text>
+          <path d="M31 60h42" stroke="#cf9e5d" stroke-width="3" stroke-dasharray="4 3"/>
+        </svg>
+      </div>
+      <div class="switch data-check">
+        <span>Data shape</span>
+        <svg viewBox="0 0 110 93" aria-hidden="true">
+          <path d="M11 56l23-14h62l-15 14v25l-9 10H18Z" fill="#2c3c30" stroke="#a3af96"/>
+          <path d="M11 56l23-14h62L81 56Z" fill="#b29a71" stroke="#e0c49a"/>
+          <path d="M81 56l15-14v27L81 81Z" fill="#27362c"/>
+          <path d="M18 60h56v16H21Z" fill="#557062"/>
+          <path d="M19 64h53" stroke="#839c89"/>
+          <path d="M32 88v-7m41 6v-7" stroke="#749080" stroke-width="6"/>
+          <path d="M36 44l6-6h29l-8 7Z" fill="#f3dcaa"/>
+          <g class="stamp">
+            <path d="M44 10q0-11 12-10 12 1 12 10l-6 9 4 12h8v7H37v-7h8l3-12Z" fill="#976540" stroke="#543d2e" stroke-width="2"/>
+            <path d="M48 9q0-7 8-6 7 0 8 6M40 33h31" fill="none" stroke="#debc83" stroke-width="2"/>
+          </g>
+          <text class="pass" x="51" y="73" text-anchor="middle" font-size="15" fill="#c0ecc8">✓</text>
+          <text class="fail" x="51" y="73" text-anchor="middle" font-size="15" fill="#ffb3a7">✕</text>
+        </svg>
+      </div>
+      {[replies[1], invalid].map((reply, i) => <div class:list={['siding', i ? 'bad' : 'old']}>
+        <svg viewBox="0 0 76 41" aria-hidden="true"><path d="M5 31l22-13 44 4-20 15Z" fill="#798d7e" stroke="#23382e"/><path d="M5 31v5l46 5 20-14v-5L51 37Z" fill="#263a30"/><path d="M41 29 42 3l5-3-2 28Z" fill="#d6c39a" stroke="#736748"/></svg>
+        <svg class="ticket-still" viewBox="-35 -20 70 40" aria-hidden="true"><ReplyTicket number={reply.n} minutes={i ? reply.value : reply.value+' min'}/></svg>
+        <b>{i ? 'Invalid data' : 'Old reply'}</b>
+      </div>)}
+      <svg class="rails tickets" viewBox="0 0 600 146" preserveAspectRatio="none" aria-hidden="true">
+        <defs>{replies.map(reply => <path id={`platform-reply-${reply.id}`} d={reply.wire} pathLength="1" />)}</defs>
+        {replies.map((reply, i) => <g class:list={['trip', reply.id]} data-beat={i}>
+          <g class="ticket" visibility="hidden" data-marker={`#platform-reply-${reply.id}`} data-from={reply.from} data-to={reply.to} data-draw="--travel" data-fixed-size>
+            <ReplyTicket number={reply.n} minutes={reply.id === 'invalid' ? reply.value : reply.value+' min'}/>
+          </g>
+        </g>)}
+      </svg>
+    </div>
+  </div>
+</DecisionScene>
+
+<style>
+  .sorting { min-height:19rem; height:clamp(19rem,30vw,23rem); }
+  small { font:600 clamp(.75rem,1.25vw,.92rem)/1.2 var(--font-display); }
+  .dispatch { position:absolute; left:clamp(1rem,5%,3rem); top:7%; padding:.65rem .75rem; background:#34483e; color:#f4e5bc; border-radius:.2rem; box-shadow:3px 4px #203128,inset 0 1px #96aa9c; }
+  .message:not(:last-child) { display:none; }
+  .message strong { display:block; margin-top:.22rem; color:#ffcc7b; font:650 clamp(1.25rem,2.4vw,2rem)/1.06 var(--font-code); }
+  .board { position:absolute; z-index:1; bottom:65%; right:clamp(1rem,6%,3.7rem); min-width:7rem; width:25%; max-width:13rem; padding:.52rem .75rem; border:1px solid #819187; border-radius:.35rem; box-shadow:4px 5px #142820,inset 0 2px #8da399; background:linear-gradient(150deg,#465b50,#20332a); color:#f4e5bc; text-align:center; }
+  .board > small { display:block; }
+  .flap { display:flex; align-items:baseline; justify-content:center; gap:.3em; margin:.24rem 0; }
+  .flap b { position:relative; padding:0 .25em; min-width:1.3em; border-radius:.1em; background:linear-gradient(#31463a 48%,#121e19 49% 53%,#2a3a32 54%); color:#ffcc7b; font:650 clamp(1.4rem,3.5vw,2.8rem)/1.1 var(--font-code); }
+  .flap span { color:#f4e5bc; font-size:.88rem; }
+  .loading, .previous, .waiting, .stale { display:none; }
+  .board-state { color:#c1eac8; }
+  .yard { position:absolute; inset:34% clamp(2.25rem,5%,3rem) 0; }
+  .rails { position:absolute; inset:0; width:100%; height:78%; overflow:visible; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  .track-edge { stroke:#6d8173; stroke-width:8; }
+  .track-centre { stroke:var(--sheet); stroke-width:4; }
+  .trip { --tone:var(--read); --travel:1; }
+  .trip.late { --tone:var(--write); }
+  .trip.invalid { --tone:var(--bad); }
+  .trip.retry { --tone:var(--live); }
+  .ink { stroke:var(--tone); stroke-width:2; stroke-dasharray:1; stroke-dashoffset:calc(1 - var(--travel)); }
+  :global(.playing) .rails:not(.tickets) .trip { --travel:clamp(0, calc((var(--progress) - var(--from)) / (var(--to) - var(--from))), 1); }
+  .tickets { z-index:2; pointer-events:none; }
+  .ticket { opacity:0; filter:drop-shadow(0 2px 2px #0d1b1559); pointer-events:none; }
+  .switch { position:absolute; top:-1.25rem; transform:translateX(-50%); width:clamp(3.15rem,9vw,7.4rem); text-align:center; pointer-events:none; }
+  .switch span { display:block; margin-bottom:.1rem; white-space:nowrap; color:var(--ink); font:680 clamp(.76rem,1.4vw,1.05rem)/1 var(--font-display); }
+  .switch svg { display:block; width:100%; overflow:visible; }
+  .id-check { left:26.3%; }
+  .data-check { left:56.17%; }
+  .fail { display:none; }
+  .siding { position:absolute; top:64%; transform:translateX(-50%); text-align:center; white-space:nowrap; }
+  .siding > svg:not(.ticket-still) { display:block; width:clamp(2.45rem,6vw,5rem); margin:auto; }
+  .siding .ticket-still { position:absolute; width:4.5rem; top:-.65rem; left:50%; transform:translateX(-50%); }
+  :global(.playing) .ticket-still { display:none; }
+  .siding b { display:block; padding:.25rem .75rem; margin-top:.15rem; background:var(--sheet); color:var(--tone); font:670 clamp(.76rem,1.45vw,1.04rem)/1 var(--font-display); }
+  .old { left:40.67%; --tone:var(--write); }
+  .bad { left:70%; --tone:var(--bad); }
+
+  :global(.decision-scene.playing) .message:not(.current) { display: none; }
+  :global(.decision-scene.playing) .message.current { display: block; }
+  :global(.decision-scene.playing) .trip.current .ticket { opacity:1; }
+  :global(.decision-scene.playing) .trip:is(.late,.invalid):not(.pending) .ticket { opacity:1; }
+  :global(.decision-scene.playing) .trip:is(.central,.retry) .ticket { opacity:clamp(0, calc((1 - var(--travel)) * 24), 1); }
+  .sorting:has(.late.current) .id-check .pass, .sorting:has(.invalid.current) .data-check .pass { display:none; }
+  .sorting:has(.late.current) .id-check .fail, .sorting:has(.invalid.current) .data-check .fail { display:inline; }
+  .stamp { transform-origin:56px 38px; }
+  .sorting:has(.invalid.current) .stamp { transform:translateY(7px) rotate(-15deg); }
+  /* Accepted tickets update the board only when they reach the end of the route. */
+  :global(.decision-scene.playing) .sorting {
+    --first-in: clamp(0, calc((var(--progress) - var(--first-arrival)) * 500), 1);
+    --bad-in: clamp(0, calc((var(--progress) - var(--bad-arrival)) * 500), 1);
+    --retry-in: clamp(0, calc((var(--progress) - var(--retry-arrival)) * 500), 1);
+  }
+  :global(.decision-scene.playing) .flap { display: grid; grid-template-columns: auto auto; }
+  :global(.decision-scene.playing) .flap b { display: block; grid-area: 1 / 1; }
+  :global(.decision-scene.playing) .flap .loading { opacity: calc(1 - var(--first-in)); }
+  :global(.decision-scene.playing) .flap .previous { opacity: calc(var(--first-in) - var(--retry-in)); }
+  :global(.decision-scene.playing) .flap .latest { opacity: var(--retry-in); }
+  :global(.decision-scene.playing) .board-state { display: grid; }
+  :global(.decision-scene.playing) .board-state span { display: block; grid-area: 1 / 1; }
+  :global(.decision-scene.playing) .waiting { opacity: calc(1 - var(--first-in)); }
+  :global(.decision-scene.playing) .live { opacity: calc(var(--first-in) - var(--bad-in) + var(--retry-in)); }
+  :global(.decision-scene.playing) .stale { color: #ffda92; opacity: calc(var(--bad-in) - var(--retry-in)); }
+  @media(max-width:35rem) {
+    .yard { top:44%; }
+    .board { bottom:62%; }
+    .switch { top:-.45rem; }
+  }
+</style>

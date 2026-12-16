@@ -10,7 +10,6 @@ import SwitchCutaway from './design-systems/SwitchCutaway.astro';
 import PolicyPress from './leadership/PolicyPress.astro';
 import DownloadSequence from './security/DownloadSequence.astro';
 import FocusTrace from './accessibility/FocusTrace.astro';
-import InteractionTrace from './web-platform/InteractionTrace.astro';
 import DispatchCover from './testing/DispatchCover.astro';
 import ExpressCover from './performance/ExpressCover.astro';
 import StudioCover from './state/StudioCover.astro';
@@ -20,7 +19,7 @@ import SystemCover from './system-design/SystemCover.astro';
 const covers = {
   fossil: FossilPlate, till: CheckoutTill,
   specimen: SpecimenPlate, harbour: HarbourChart, darkroom: ContactSheet, boxoffice: BoxOffice,
-  system: SystemCover, platform: InteractionTrace,
+  system: SystemCover,
   theatre: TheatrePlate, studio: StudioCover, express: ExpressCover,
   dispatch: DispatchCover, focus: FocusTrace, sequence: DownloadSequence, press: PolicyPress, cutaway: SwitchCutaway, departure: DepartureBoard,
 };
@@ -69,7 +68,6 @@ const CoverArt = example && covers[example.art];
   .cover-dispatch { --swash: #f3aa86; }
   .cover-express { --swash: #f2c581; }
   .cover-studio { --swash: #a7d5bf; }
-  .cover-platform { --swash: #a5dfe9; }
   .folio {
     display: flex;
     align-items: baseline;

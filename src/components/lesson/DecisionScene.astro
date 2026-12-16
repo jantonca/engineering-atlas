@@ -32,13 +32,16 @@ const { title, captions, phases } = Astro.props;
     const phases = track.dataset.phases?.split(',').map(Number);
     const elements = [...track.querySelectorAll<HTMLElement | SVGElement>('[data-beat]')];
     const markers = [...track.querySelectorAll<SVGElement>('[data-marker]')].map(marker => {
-      const path = marker.ownerSVGElement!.querySelector<SVGPathElement>(marker.dataset.marker!)!;
+      const svg = marker.ownerSVGElement!;
+      const path = svg.querySelector<SVGPathElement>(marker.dataset.marker!)!;
       return {
         marker, path, length: path.getTotalLength(), container: marker.parentNode as SVGElement,
         from: Number(marker.dataset.from), to: Number(marker.dataset.to),
-        draw: marker.dataset.draw!,
+        draw: marker.dataset.draw,
+        fixedSizeSvg: marker.hasAttribute('data-fixed-size') ? svg : null,
       };
     });
+    const fixedSizeSvgs = new Set(markers.flatMap(({ fixedSizeSvg }) => fixedSizeSvg ? [fixedSizeSvg] : []));
 
     // A zoomed diagram can exceed the sticky viewport. Measure the drawing
     // with its tallest single caption before deciding whether it can stick.
@@ -55,15 +58,20 @@ const { title, captions, phases } = Astro.props;
 
     let last = -1;
     scrollScene(track, progress => {
+      const screenTransforms = new Map([...fixedSizeSvgs].map(svg => [svg, svg.getScreenCTM()]));
       track.style.setProperty('--progress', progress.toFixed(5));
-      for (const { marker, path, length, container, from, to, draw } of markers) {
+      for (const { marker, path, length, container, from, to, draw, fixedSizeSvg } of markers) {
         const distance = part(progress, from, to);
         const point = path.getPointAtLength(length * distance);
-        // The path and marker share SVG user coordinates, so the viewBox
-        // scales both the same way, including on a narrow screen.
-        marker.setAttribute('transform', `translate(${point.x} ${point.y})`);
+        let transform = `translate(${point.x} ${point.y})`;
+        const matrix = fixedSizeSvg && screenTransforms.get(fixedSizeSvg);
+        if (matrix) {
+          // Keep the marker in CSS pixels while its centre follows the stretched viewBox.
+          transform += ` scale(${1 / Math.hypot(matrix.a, matrix.b)} ${1 / Math.hypot(matrix.c, matrix.d)})`;
+        }
+        marker.setAttribute('transform', transform);
         marker.setAttribute('visibility', progress >= from ? 'visible' : 'hidden');
-        container.style.setProperty(draw, String(distance));
+        if (draw) container.style.setProperty(draw, String(distance));
       }
       if (phases) track.dataset.phase = String(phases.findLastIndex(start => progress >= start));
       const step = Math.min(captions.length - 1, Math.floor(progress * captions.length));
