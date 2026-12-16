@@ -1,0 +1,17 @@
+---
+import Stage from './Stage.astro';
+import { testRig } from './rig';
+---
+<Stage scene="behaviour" title="The rig counts changes through the actual product housing" draw={testRig}
+ steps={[
+  {start:0,title:'The switch contract.',result:'pass',note:'Name it “Lock when I walk away”. The product sets on or off. Keep focus visible and report one change per action.'},
+  {start:.16,title:'Test the Mile.',result:'pass',note:'Touch, knob and Space each give 1 change. The screenshot passes. Check the reader announces the name, switch role and on state.'},
+  {start:.37,title:'Screenshots pass on the Arc.',result:'warn',note:'Touch gives 1. Two Enter handlers give 2, back to off. Remove the wrapper’s handler. Vibrate on change. Now the knob gives 1.'},
+  {start:.63,title:'Same contract on the phone.',result:'pass',note:'The owner app uses its native switch. Like the web control it passes the name, state and 1 change checks for supported inputs.'},
+  {start:.81,title:'Who saves it?',result:'pass',note:'The switch requests On. The app saves it to the owner’s profile. Next morning the Arc reads On and locks when the owner walks away.'}
+ ]}/>
+<script>
+ import { worksScene } from './scene';
+ import { testCycle } from './test-cycle';
+ worksScene(document.querySelector<HTMLElement>('[data-works-scene="behaviour"]')!,testCycle);
+</script>

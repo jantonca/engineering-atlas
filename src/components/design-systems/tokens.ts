@@ -2,7 +2,7 @@ import { dashboard, placement } from './dash';
 import { drawing, gradient, repeat, down } from './materials';
 import { pool, loom } from './objects';
 import { amber, graphite } from './palette';
-import { blueprint, book, press } from './trim';
+import { blueprint, book, press, destinations } from './trim';
 
 function studio(small: boolean) {
   const w = small ? 380 : 1080,
@@ -46,7 +46,7 @@ function studio(small: boolean) {
 }
 
 function badge(small: boolean) {
-  const [x, y, s] = small ? [190, 68, 0.72] : [540, 211, 1];
+  const [x, y, s] = small ? [190, 61, 0.72] : [540, 211, 1];
   return `<g data-hook transform="translate(${x} ${y}) scale(${s})">
     <path d="M0-106V-72q0 20 13 10t0-26" fill="none" stroke="#142139" stroke-width="11"/>
     <path d="M0-106V-72q0 20 13 10t0-26" fill="none" stroke="url(#steel)" stroke-width="8"/>
@@ -76,7 +76,7 @@ function thread(d: string, name: string, visible = true) {
 }
 
 function chain(small: boolean) {
-  const [x, y] = small ? [305, 71] : [540, 393];
+  const [x, y] = small ? [305, 62] : [540, 393];
   const d = small ? 'M229 40Q258 5 289 36' : 'M540 279Q544 310 540 344';
   return `<g data-chain visibility="hidden">
     <path d="${d}" stroke="#152337" stroke-width="12" fill="none"/>
@@ -87,7 +87,6 @@ function chain(small: boolean) {
       <circle r="${small ? 49 : 64}" fill="#044240"/>
       <text y="-6" font-size="${small ? 13 : 17}" fill="white">switch.focus</text>
       <text y="16" font-size="${small ? 13 : 17}" fill="#a3f6e9">16 screens</text>
-      <path data-screens d="${repeat(16, (i) => `M${((i % 8) - 4) * (small ? 7 : 10)} ${(small ? 24 : 30) + Math.floor(i / 8) * 7}h${small ? 5 : 8}v5h-${small ? 5 : 8}Z`)}" fill="${amber}" stroke="#bbd1e5" stroke-width=".7"/>
     </g>
   </g>`;
 }
@@ -103,12 +102,26 @@ export function tokens(small: boolean) {
     ${studio(small)}
     ${dashboard(small, false)}${dashboard(small, true)}
     ${press()}
+    ${destinations(small)}
+    <g data-fleet visibility="hidden">
+      ${loom(small ? 'M12 130H368' : 'M85 484H993')}
+      ${repeat(
+        16,
+        (
+          i,
+        ) => `<g transform="translate(${small ? 18 + 23 * i : 90 + 60 * i} ${small ? 130 : 484}) scale(${small ? 0.55 : 1.3})">
+        <rect x="-20" y="-14" width="40" height="29" rx="4" fill="#101c2a" stroke="url(#steel)" stroke-width="2"/>
+        <rect data-mini x="-14" y="-8" width="28" height="17" rx="2" fill="#fff" stroke-width="5"/>
+        <path d="M-7 1H7" stroke="#007571" stroke-width="4"/>
+      </g>`,
+      )}
+    </g>
     ${book(small)}
     ${blueprint(small)}
     ${thread(small ? 'M45 477Q6 472 6 419V120Q6 2 146 32' : 'M422 104Q425 172 483 184', 'day', false)}
     ${thread(small ? 'M337 477Q374 493 374 419V69Q374 4 227 38' : 'M658 104Q656 171 599 184', 'night', false)}
     ${thread((small ? 'M141 83Q18 80 13 163V195Q13 204 ' : 'M475 250Q457 297 ') + (small ? '22 204 ' : '419 297 ') + 'L' + ringPoint(false), 'mile')}
-    ${thread(small ? 'M239 78Q372 71 371 150V417Q360 431 136 431Q132 432 143 471' : 'M479 162Q422 153 466 70', 'design')}
+    ${thread(small ? 'M239 78Q372 71 372 150V484Q363 519 26 517Q7 515 9 480Q9 457 86 482' : 'M479 162Q299 196 399 88', 'design')}
     ${thread((small ? 'M157 100Q10 89 10 195V339Q10 349 27 349' : 'M605 250Q626 297 672 297') + 'L' + ringPoint(true), 'wren')}
     ${chain(small)}
     ${badge(small)}`,

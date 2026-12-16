@@ -16,7 +16,7 @@
   --signal: light-dark(#007571, #039489);
   --vantry: light-dark(#2751cf, #466bfa);
   --oriel: light-dark(#933d78, #ac4d93);
-  --kestel: light-dark(#137c64, #18a683);
+  --nivrelle: light-dark(#137c64, #18a683);
   --kraft: light-dark(#ffecc8, #f3c891);
   --lamp: light-dark(#ffdd94, #ffae56);
   --pass: var(--good);
@@ -65,5 +65,3 @@
 .lesson .works.track ~ p { width:min(100% - 2 * var(--gutter),46rem); }
 .lesson .works.track ~ p + p { margin-top:.75em; }
 .lesson .works.track ~ .say { margin-top:2rem; padding-top:1.4rem; }
-.lesson .works ~ #map { width:min(100% - 2 * var(--gutter),var(--page-max)); margin:5rem auto 2rem; }
-.lesson .works ~ #map h2 { margin-bottom:1rem; }

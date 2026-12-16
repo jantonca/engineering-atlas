@@ -61,14 +61,14 @@ function roof(small: boolean, x: number, y: number, w: number) {
       ${pool(23, 0, 69, 39, 'warm')}
     </g>`,
     )}
-    <path d="M-6 0H${w + 5}l${small ? 17 : 68} -33v14l-${small ? 17 : 68} 34H-6Z" fill="var(--black)"/>
-    <path d="M-5 0H${w + 5}l${small ? 17 : 68}-33" fill="none" stroke="var(--truss)" stroke-width="4"/>
+    <path d="M-6 0H${w + 5}l${small ? 29 : 106} -33v14l-${small ? 29 : 106} 34H-6Z" fill="var(--black)"/>
+    <path d="M-5 0H${w + 5}l${small ? 29 : 106}-33" fill="none" stroke="var(--truss)" stroke-width="4"/>
   </g>`;
 }
 
 export function hall(small: boolean) {
-  const [w, h, x, y, right, floor] = small ? [380, 570, 8, 101, 355, 419] : [1000, 700, 38, 232, 904, 504];
-  const depth = small ? 17 : 68;
+  const [w, h, x, y, right, floor] = small ? [380, 570, 8, 101, 347, 419] : [1000, 700, 30, 232, 881, 504];
+  const depth = small ? 29 : 106;
   return `<defs>
     ${gradient('bank', ['#1a2a44', '#687a8f', '#35455b'], down)}
     ${gradient('beam', ['#fffbce', '#fffbc500'])}
@@ -77,7 +77,17 @@ export function hall(small: boolean) {
   ${skyline(w, y + 36)}
   <rect width="${w}" y="${y}" height="${h - y}" fill="url(#grit)"/>
   <path d="M${right} ${y}l${depth}-33v${floor - y}l-${depth} 37Z" fill="url(#brick)"/>
-  <path d="M${right} ${y}l${depth}-33v${floor - y}l-${depth} 37Z" fill="#090e21" opacity=".6"/>
+  <path d="M${right} ${y}l${depth}-33v${floor - y}l-${depth} 37Z" fill="#090e21" opacity=".71"/>
+  <g transform="translate(${right} ${y}) skewY(${small ? -45 : -18})">
+    ${repeat(
+      small ? 1 : 3,
+      (
+        i,
+      ) => `<rect x="${6 + i * 31}" y="28" width="${small ? 15 : 26}" height="${floor - y - 84}" fill="#182431" stroke="#63556a" stroke-width="3"/>
+    <path d="M${10 + i * 31} 38v62" stroke="var(--glass)" stroke-width="7"/>`,
+    )}
+    <path d="M0 16H${depth}M0 ${floor - y - 30}h${depth}" stroke="#291f2c" stroke-width="8"/>
+  </g>
   <path d="M${right + depth - 4} ${y - 20}v${floor - y - 19}" stroke="var(--concrete)" stroke-width="5"/>
   <rect x="${x}" y="${y}" width="${right - x}" height="${floor - y}" fill="url(#brick)"/>
   <path d="M${x} ${floor}H${right}l${depth}-36v23l-${depth} 36H${x}Z" fill="var(--black)"/>

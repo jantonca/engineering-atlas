@@ -10,11 +10,11 @@ import { amber, blue, copied, contrast, graphite, paper } from './palette';
     {start:.16, title:'Headlights on.', result:'fail',
       note:`Night flips focus to amber.300 (${amber}). The Mile gets ${contrast(amber,graphite)}. The Wren’s ring is hard to track at ${contrast(copied,graphite)}.`},
     {start:.37, title:'One edit, 16 screens.', result:'pass',
-      note:`In a Day preview, blue.600 (${blue}) feeds focus, then switch.focus. The Mile gets ${contrast(blue,paper)}. The copy stays at ${contrast(copied,paper)}.`},
+      note:`Day returns. In preview, blue.600 (${blue}) feeds focus, then switch.focus. The Mile gets ${contrast(blue,paper)}. The Wren stays at ${contrast(copied,paper)}.`},
     {start:.61, title:'One source, two files.', result:'pass',
-      note:'The press builds both modes of focus into tokens.css for the web and car screens and tokens.ts for the owner app.'},
+      note:'The press stamps both modes of focus. The portal and cars get tokens.css. The owner app gets tokens.ts.'},
     {start:.80, title:'Link the design and the Wren.', result:'pass',
-      note:`In Night mode, focus turns all three rings amber at ${contrast(amber,graphite)}. The Wren still uses its own control.`},
+      note:`In the design studio and both cars, Night turns all three rings amber at ${contrast(amber,graphite)}. The Wren still uses its own control.`},
   ]} />
 <script>
   import { worksScene } from './scene';

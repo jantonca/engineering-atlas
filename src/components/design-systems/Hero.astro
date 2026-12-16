@@ -2,9 +2,9 @@
 import './works.css';
 import { factory } from './factory';
 const scenes = [
-  [0, 'Switch 3.3.0 reaches 16 direct callers and 4 wrappers. Every switch looks the same.'],
-  [2.6, '16 builds fail. 4 products ship and save Off. The owner portal, dealer tablet, owner app and Arc use wrappers.'],
-  [5.35, 'Headlights on. The Mile and Arc get amber rings. The Kestel Wren’s blue ring is hard to see at night.'],
+  [0, 'Switch 3.3.0 reaches 20 teams. Every switch looks the same.'],
+  [2.6, '16 builds fail. 4 products ship and save Off. They’re the portal, dealer tablet, owner app and Arc.'],
+  [5.35, 'Headlights on. The Mile and Arc get amber rings. The Nivrelle Wren’s blue ring is hard to see at night.'],
   [7.8, 'An owner turns on “Lock when I walk away” in the app. The Oriel Arc stays unlocked. 41 owners report it.'],
   [11.7, 'After 41 reports in 2 days, 3.3.1 restores the old message. What did the screenshots miss?']
 ];
@@ -52,6 +52,18 @@ const scenes = [
   });
   observer.observe(hero);
   observer.observe(head);
+  for(const next of document.querySelectorAll<HTMLElement>('.vantry ~ .say + .scene-head')){
+    const turn=wire.cloneNode(true) as SVGSVGElement;
+    next.prepend(turn);
+    const bend=new ResizeObserver(()=>{
+      const x=next.querySelector('b')!.offsetWidth/2;
+      const h=parseFloat(getComputedStyle(next).marginTop);
+      for(const path of turn.querySelectorAll('path')){
+        path.setAttribute('d',`M${x+62} ${8-h}V${-h/2-10}q0 10-10 10H${x+10}q-10 0-10 10V-10`);
+      }
+    });
+    bend.observe(next);
+  }
   observer.observe(hero.querySelector('.art')!);
 </script>
 <style>
@@ -87,6 +99,8 @@ const scenes = [
   .line:focus-within p { visibility:hidden; }
   .handoff { position:absolute; overflow:visible; pointer-events:none; left:0; bottom:0; width:1px; height:1px; }
   :global(:root.motion) .handoff path { stroke-dasharray:1; stroke-dashoffset:1; }
+  :global(.vantry ~ .scene-head) .handoff { top:0; bottom:auto; --signal:light-dark(#007571,#039489); }
+  :global(:root.motion .vantry ~ .scene-head.is-in) .handoff path,
   :global(:root.motion) .vantry:has(~ :global(#tokens.is-in)) .handoff path { stroke-dashoffset:0; transition:stroke-dashoffset .32s var(--ease-io); }
   @media (max-width:64rem) {
     .vantry { grid-template-columns:100%; width:min(100% - 2 * var(--gutter),48rem); gap:1rem; }

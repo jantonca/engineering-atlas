@@ -7,16 +7,17 @@ number: '11'
 cover: { art: cutaway }
 nav:
   - { id: tokens, n: '1', label: Tokens }
-  - { id: map, label: Map }
-  - { id: behaviour, n: '2', label: Behaviour }
-  - { id: release, n: '3', label: Release }
-  - { id: adoption, n: '4', label: Adoption }
+  - { id: theming, n: '2', label: Theming }
+  - { id: behaviour, n: '3', label: Behaviour }
+  - { id: release, n: '4', label: Release }
+  - { id: adoption, n: '5', label: Adoption }
   - { id: review, label: Quick review }
   - { id: quiz, label: Test yourself }
 ---
 
 import Chapter from '../components/Chapter.astro';
 import '../lessons/design-systems/scenes.css';
+import Theming from '../components/design-systems/Theming.astro';
 import Tokens from '../components/design-systems/Tokens.astro';
 import Hero from '../components/design-systems/Hero.astro';
 import SceneHead from '../components/lesson/SceneHead.astro';
@@ -24,14 +25,13 @@ import Reveal from '../components/lesson/Reveal.astro';
 import Figures from '../components/lesson/Figures.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Say from '../components/lesson/Say.astro';
-import CaptionPlayers from '../components/design-systems/CaptionPlayers.astro';
+import Behaviour from '../components/design-systems/Behaviour.astro';
 import CallbackProof from '../components/design-systems/CallbackProof.astro';
 import Review from '../components/Review.astro';
 import Quiz from '../components/Quiz.astro';
 import QuizItem from '../components/QuizItem.astro';
 import questions from '../lessons/design-systems/quiz.json';
 import { Content as Tools } from '../lessons/design-systems/tools.md';
-import SceneIndex from '../components/SceneIndex.astro';
 
 <Hero />
 
@@ -70,31 +70,43 @@ One theme may need only CSS. Generate files when platforms must agree. Each team
 
 <Say>“I’d name the role focus, keep both mode values in one source and generate each platform’s file from it. That way, nobody has to copy a hex value.”</Say>
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">From swatch to screen</h2>
-  <SceneIndex label="Design system decisions" stops={[
-    ['tokens', 'Name the role', 'Which colour changes with the theme?'],
-    ['behaviour', 'Share the behaviour', 'What should both players guarantee?'],
-    ['release', 'Change the API', 'Can the old player still save?'],
-    ['adoption', 'Check real use', 'Which screens use the shared control?'],
+<SceneHead id="theming" n="02" topic="Theming" title="Give brands a place to paint." accent="to paint." />
+
+<Predict id="theming"
+  question="Oriel wants plum when the switch is on. Its rule loses. How can it keep the library’s disabled styling and future fixes?"
+  options={[
+    { label: 'Force the track with !important.', why: 'That also beats the normal disabled rule.' },
+    { label: 'Copy the switch.', why: 'Oriel would have to port each fix.' },
+    { label: 'Set the on token under Oriel’s root.', right: true, why: 'The library still decides when to use it.' },
   ]} />
-</section>
 
-<Chapter id="behaviour" n="2" topic="Component behaviour" question="What can a website and a native app share?" title="One setting, two players.">
-  <Fragment slot="answer">Share the name, the on/off value and what the viewer should see after a change. Use each platform’s own control for input, focus and assistive technology.</Fragment>
-  <CaptionPlayers />
-  <Fragment slot="after">
-    **The switch owns the interaction.** Its label stays “Show captions”. On the web, a labelled checkbox with a switch role exposes its checked state and responds to Space. On iOS, a SwiftUI Toggle can bind to the same kind of boolean. Try the native implementation with VoiceOver on a device. The handset above is a layout preview. [WAI switch pattern](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) · [SwiftUI Toggle](https://developer.apple.com/documentation/swiftui/toggle)
+<Theming />
 
-    **The player owns the preference.** Pass the current value into the switch and report each requested change once. The player saves it and supplies the value on the next visit. If saving fails, restore the saved value and tell the viewer. The shared switch needs no account or storage code.
+Within the same origin, normal unlayered rules beat layered ones. Put third-party CSS in a layer too. For important declarations the [order reverses](https://www.w3.org/TR/css-cascade-5/#layering). [Guide 03 covers the platform.](/web-platform-foundations/)
 
-    ### What can AI infer from a design?
+[`@property`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@property) can register a colour so it interpolates. [Tailwind theme variables](https://tailwindcss.com/docs/theme) can reference the same tokens. Checked 16 December 2026.
 
-    A design file can expose token bindings and map a drawn switch to its library component. Give a coding assistant that mapping and the installed API version. Review the import and binding, then toggle the switch and reopen settings. A screenshot alone cannot tell the assistant how the app saves a preference. [Figma Code Connect](https://developers.figma.com/docs/code-connect/) · [Figma MCP server](https://developers.figma.com/docs/figma-mcp-server/) · [Guide 08 on accessibility](/accessibility/)
-  </Fragment>
-</Chapter>
+<Say>“I’d give each brand scoped tokens and put the library in an early layer. Then an app can adjust a target without copying the switch.”</Say>
 
-<Chapter id="release" n="3" topic="Breaking changes" question="A switch looks identical after an upgrade. Can you ship it to 20 teams?" title="Read what crosses the boundary.">
+<SceneHead id="behaviour" n="03" topic="Component behaviour" title="Count what each action does." accent="each action" />
+
+<Predict id="behaviour"
+ question="The Arc matches every screenshot. Drivers say the knob does nothing. Which check tells you whether one press triggers one change?"
+ options={[
+  {label:'Compare every theme.',why:'Two changes can cancel out, leaving identical pixels.'},
+  {label:'Check the import.',why:'A wrapper can add another handler.'},
+  {label:'Count changes in the Arc build.',right:true,why:'One press should trigger one callback, including through the wrapper.'},
+ ]}/>
+
+<Behaviour />
+
+A [button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) handles Space and Enter. [Switches](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) require Space. Enter is optional. Check [keyboard and speech](/accessibility/) on real devices.
+
+Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) to count callbacks and [Chromatic snapshots](https://www.chromatic.com/docs/visual/) to compare pixels. Share tokens and props with [React Native](https://reactnative.dev/docs/switch). A WebView reuses web code but may feel unfamiliar. Checked 16 December 2026.
+
+<Say>“I’d run the same examples in each product’s build. The platform owns the control, the product owns the saved value, and one action requests one change.”</Say>
+
+<Chapter id="release" n="4" topic="Breaking changes" question="A switch looks identical after an upgrade. Can you ship it to 20 teams?" title="Read what crosses the boundary.">
   <Fragment slot="answer">Version 1 calls the player with an object containing <code>checked</code>. Version 2 sends a boolean. Try each pairing. The screenshot would be the same before the click.</Fragment>
   <CallbackProof />
   <Fragment slot="after">
@@ -108,7 +120,7 @@ One theme may need only CSS. Generate files when platforms must agree. Each team
   </Fragment>
 </Chapter>
 
-<Chapter id="adoption" n="4" topic="Adoption" question="Six screens offer a caption switch. How many use the shared contract?" title="Count the screens a viewer can use.">
+<Chapter id="adoption" n="5" topic="Adoption" question="Six screens offer a caption switch. How many use the shared contract?" title="Count the screens a viewer can use.">
   <Fragment slot="answer">Count screens that offer an independent on/off choice. A player with always-on captions falls outside that group. Trace each eligible screen to its control and check that it saves the viewer’s choice.</Fragment>
   <figure class="ds-sheet inventory">
     <figcaption>Caption controls in the pilot</figcaption>

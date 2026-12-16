@@ -16,8 +16,8 @@ export function loom(d: string) {
   </g>`;
 }
 
-export const brands = ['vantry', 'oriel', 'kestel'] as const;
-export const models = ['Vantry Mile', 'Oriel Arc', 'Kestel Wren'];
+export const brands = ['vantry', 'oriel', 'nivrelle'] as const;
+export const models = ['Vantry Mile', 'Oriel Arc', 'Nivrelle Wren'];
 
 export function knob() {
   return `<circle cy="5" r="31" fill="#020813"/><circle r="30" fill="url(#steel)"/>
@@ -37,4 +37,22 @@ export function modulePart() {
     <rect x="-30" y="-11" width="52" height="25" rx="3" fill="url(#enamel)" stroke="#b1f5eb"/>
     <rect x="-20" y="-6" width="32" height="15" rx="7" fill="#092b33"/>
     <circle cx="4" cy="1" r="6" fill="#feffe4"/>`;
+}
+
+// Both bays sit on the same enamelled factory bench.
+export function workshop(small: boolean) {
+  const w = small ? 380 : 1080,
+    h = small ? 534 : 520;
+  return `<rect width="${w}" height="${h}" fill="url(#floor)"/>
+ <rect width="${w}" height="${h - 120}" fill="url(#brick)"/>
+ <rect x="9" y="14" width="${w - 18}" height="${h - 144}" fill="url(#rubber)" stroke="url(#edge)" stroke-width="5"/>
+ ${repeat(small ? 5 : 12, (i) => `<path d="M${28 + (i * (w - 56)) / (small ? 4 : 11)} 21v365" stroke="url(#steel)" stroke-width="9" opacity=".32"/>`)}
+ <path d="M8 42H${w - 8}" stroke="#091828" stroke-width="24"/>
+ <path d="M30 41H${w - 30}" stroke="#fffbd6" stroke-width="6"/>
+ <path d="M20 47H${w - 20}l144 288H-131Z" fill="url(#light)"/>
+ <path d="M0 ${h - 120}H${w}M0 ${h - 15}H${w}" stroke="#152033" stroke-width="24"/>
+ <path d="M0 ${h - 120}H${w}" stroke="url(#edge)" stroke-width="12"/>
+ <path d="M0 ${h - 15}H${w}" stroke="url(#hazard)" stroke-width="10"/>
+ <rect width="${w}" height="${h}" fill="url(#grit)"/>
+ ${loom(`M26 ${h}v-36q0-17 17-17H${w - 48}q18 0 18-18v-38`)}`;
 }

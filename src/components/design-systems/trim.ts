@@ -15,11 +15,11 @@ export function book(small: boolean) {
     ${[false, true]
       .map(
         (night) => `<g transform="translate(${night ? 89 : -89} -8)">
-      <text y="-16" font-size="14" fill="#392a26">${night ? 'Night' : 'Day'} · ${night ? 'amber.300' : 'blue.600'}</text>
+      <text y="-19" font-size="14" fill="#392a26">${night ? 'Night' : 'Day'} · ${night ? 'amber.300' : 'blue.600'}</text>
       <g ${night ? '' : 'data-swatch'}>
         <path d="M-55-9H57V34H-59V0Z" fill="#553e38" opacity=".33"/>
-        <path d="M-54-10H58V30H-59V-4Z" fill="${night ? amber : blue}" ${night ? '' : 'data-blue'} stroke="#41435c" stroke-width="1.6"/>
-        <path d="M-54-8H54L25-5H-52Z" fill="#fff" opacity=".71"/>
+        <path d="M-54-14H58V33H-59V-8Z" fill="${night ? amber : blue}" ${night ? '' : 'data-blue'} stroke="#41435c" stroke-width="1.6"/>
+        <path d="M-54-12H54L25-9H-52Z" fill="#fff" opacity=".71"/>
         <text class="code" ${night ? '' : 'data-hex'} y="15" font-size="16" fill="${night ? graphite : paper}">${night ? amber : blue}</text>
       </g>
     </g>`,
@@ -28,14 +28,14 @@ export function book(small: boolean) {
   </g>`;
 }
 
-function output(name: string, x: number) {
-  return `<g transform="translate(${x} 0)">
+function output(name: string) {
+  return `<g data-plate>
     <path d="M-69-44H61L72-34V51H-69Z" fill="#283042"/>
     <path d="M-70-48H60L70-38V45H-70Z" fill="url(#edge)" stroke="#152339" stroke-width="2"/>
     <rect x="-69" y="-46" width="137" height="90" fill="url(#brush)"/>
     <path d="M-66 40V-44H54" fill="none" stroke="#fff" stroke-width="2"/>
     <rect x="-60" y="-40" width="120" height="75" fill="#f9f7e5" opacity=".74"/>
-    <text y="-16" class="code" font-size="16" fill="#122134">${name}</text>
+    <text y="-14" class="code" font-size="16" fill="#122134">${name}</text>
     <text y="5" font-size="16" fill="#132134">focus</text>
     <path d="M-48 19h44" stroke="${blue}" stroke-width="14"/>
     <path d="M4 19h44" stroke="${amber}" stroke-width="14"/>
@@ -72,24 +72,70 @@ export function press() {
     <path d="M-167 24H167M-172 82H171" stroke="#b8eee8" stroke-width="3"/>
     <use href="#bolt" x="-156" y="52"/><use href="#bolt" x="156" y="52"/>
     <text y="62" font-size="23" fill="#fff9dd">Trim press</text>
-    <clipPath id="mouth"><rect x="-161" y="244" width="322" height="112"/></clipPath><g clip-path="url(#mouth)"><g data-outputs>${output('tokens.css', -79)}${output('tokens.ts', 79)}</g></g>
   </g>`;
 }
 
+export function destinations(small: boolean) {
+  const routes = small
+    ? ['M111 426Q40 289 98 216', 'M269 426Q340 289 282 216']
+    : ['M435 408Q245 513 141 355', 'M645 408Q835 513 939 355'];
+  return `<g data-delivery visibility="hidden">
+  <g data-channels stroke-dasharray="1" fill="none">
+    ${routes
+      .map(
+        (d) => `<path d="${d}" pathLength="1" stroke="#172433" stroke-width="8"/>
+      <path d="${d}" pathLength="1" stroke="#75ecdc" stroke-width="3"/>`,
+      )
+      .join('')}
+  </g>
+  <g data-devices>
+   <path d="${small ? 'M98 389V462H340' : 'M141 385V484H942'}" fill="none" stroke="#08212e" stroke-width="8"/>
+   <path d="${small ? 'M98 389V462H340' : 'M141 385V484H942'}" fill="none" stroke="#67ecd8" stroke-width="3"/>
+  ${routes
+    .map((_, i) => {
+      const x = small ? (i ? 282 : 98) : i ? 939 : 141,
+        y = small ? 347 : 190;
+      const w = i ? 52 : 86;
+      return `<g transform="translate(${x} ${y}) scale(${small ? 1 : 1.42})">
+      ${pool(0, 74, w + 20, 13)}
+      <path d="M0 -68V-91M0 42V76" stroke="url(#steel)" stroke-width="13"/>
+      <path d="M-43 74H43" stroke="#151925" stroke-width="8"/>
+      <rect x="-${w}" y="-66" width="${2 * w}" height="${i ? 136 : 118}" rx="${i ? 16 : 7}" fill="#121a29" stroke="url(#edge)" stroke-width="6"/>
+      <path d="M-16-55h32" stroke="#63788a" stroke-width="4"/>
+      <text y="-29" font-size="16" fill="#fff">${i ? 'App' : 'Web portal'}</text>
+      <rect x="-41" y="-13" width="82" height="49" fill="none" stroke="${amber}" stroke-width="3" rx="5"/>
+      <rect x="-27" y="0" width="54" height="25" rx="12" fill="#00a996"/><circle cx="13" cy="12" r="10" fill="white"/>
+     </g>`;
+    })
+    .join('')}
+  </g>
+  <clipPath id="mouth"><rect x="0" y="${small ? 373 : 337}" width="1080" height="200" data-mouth/></clipPath>
+  <g clip-path="url(#mouth)">
+   ${routes.map((d, i) => `<path data-route="plate${i}" d="${d}" fill="none"/>${output(i ? 'tokens.ts' : 'tokens.css')}`).join('')}
+  </g></g>`;
+}
+
 export function blueprint(small: boolean) {
-  return `<g transform="translate(${small ? '190 475' : '540 76'}) scale(${small ? 1 : 1.57})">
-    <g data-board>
-      ${pool(0, 41, 182, 21)}
-      <path d="M-167-46l7-5h326v91l-7 9h-325Z" fill="url(#edge)" stroke="#101624" stroke-width="2"/>
-      <rect x="-166" y="-44" width="325" height="91" fill="#fffefa" stroke="#9eafba" stroke-width="3"/>
-      <path d="M-147 22Q-127-35-83-33L134-36 152 15 84 28-137 32Z" fill="none" stroke="#212632" stroke-width="5"/>
-      <path d="M-125-33l10 18M137-41l-8 19M-129 20l-5 18" stroke="#20212b" stroke-width="8"/>
-      <rect x="-60" y="-27" width="115" height="46" fill="#15191F" data-draft stroke="#111a29" stroke-width="4"/>
-      <rect x="-47" y="-18" width="88" height="28" fill="none" stroke="${amber}" stroke-width="5" data-ink/>
-      <circle cx="92" cy="-4" r="19" stroke="#232635" fill="none" stroke-width="5"/>
-      <path d="M-105-11h26M-108-3h28M-111 5h31M92-23v9" stroke="#212532" stroke-width="4"/>
-      <circle data-pin cx="-47" cy="-4" r="8" fill="${amber}" stroke="#111a2c" stroke-width="3"/>
-      <circle cx="-50" cy="-7" r="2.5" fill="#fff"/>
-    </g>
+  return `<g transform="translate(${small ? '190 476' : '540 80'}) scale(${small ? 1 : 1.36})">
+   <g data-board>
+    ${pool(0, 53, 185, 12)}
+    <path d="M-144 55L-115-54H115L144 55M0-65V43" fill="none" stroke="#51372b" stroke-width="12"/>
+    <path d="M-144 54L-115-50H115L144 54" fill="none" stroke="#e9b982" stroke-width="6"/>
+    <path d="M-164-52H164V39H-164Z" fill="#fffefa" stroke="#171f30" stroke-width="4"/>
+    <path d="M-174 41H174" stroke="url(#steel)" stroke-width="8"/>
+    <text x="-81" y="-31" font-size="14" fill="#191b2d">Design studio</text>
+    <g fill="#15191F" font-size="14"><text x="46" y="-31">Day</text><text x="118" y="-31">Night</text></g>
+    <path d="M82-45v16" stroke="#171f30" stroke-width="2"/>
+    <path data-tab transform="translate(72 0)" d="M22-25H70" stroke="#007571" stroke-width="5"/>
+    <path d="M-149 26L-139-13H135L148 26Z M99-14l-7 13m-224 21-3 13" fill="none" stroke="#1a2030" stroke-width="4"/>
+    <rect x="-108" y="-11" width="187" height="35" data-draft fill="${graphite}"/>
+    <rect x="-104" y="-8" width="179" height="29" fill="none" stroke="${amber}" stroke-width="3" data-ink/>
+    <text data-row x="-34" y="11" class="setting" font-size="14" textLength="114" lengthAdjust="spacingAndGlyphs" fill="white">Lock when I walk away</text>
+    <rect x="32" y="-2" width="34" height="17" rx="8" fill="#188375"/><circle cx="57" cy="6" r="6" fill="white"/>
+    <circle cx="109" cy="6" r="13" stroke="#191b2d" fill="none" stroke-width="4"/>
+    <path d="M109-7V0M-132 3h15m-16 6h16m-17 6h17" stroke="#191b2d" stroke-width="3"/>
+    <circle data-pin cx="-104" cy="6" r="7" fill="${amber}" stroke="#142134" stroke-width="2"/>
+    <circle cx="-106" cy="4" r="2.5" fill="#fff"/>
+   </g>
   </g>`;
 }
