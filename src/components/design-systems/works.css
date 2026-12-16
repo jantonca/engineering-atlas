@@ -69,7 +69,12 @@
 .lesson .works.track ~ .say { margin-top:2rem; padding-top:1.4rem; }
 
 .lesson .night + .ref { margin-top:3rem; }
+/* Escape moves focus here before the scroll reveal can run. */
+.lesson .night ~ #review .ref-head:focus-within { opacity:1; translate:none; transition:none; }
 .lesson .night ~ .ref { padding-block:2.4rem; }
+@media (width > 56rem) {
+  .lesson .night ~ .ref { padding-block:1.375rem; }
+}
 .works-tools { border-top:1px solid var(--line); }
 .works-tools > summary {
   padding-block:.7rem;
@@ -78,6 +83,4 @@
   font-weight:630;
 }
 .works-tools > p { margin-block:1rem; font-size:1rem; }
-.works-tools + .lesson .night + .ref { margin-top:3rem; }
-.lesson .night ~ .ref { padding-block:2.4rem; }
 .works-tools { margin-top:0; }

@@ -35,17 +35,22 @@ function meter(n: Night, bays: ReturnType<typeof outcome>, days: number) {
   return ['Builds', '—', ''];
 }
 
-// A tap need not move browser focus. Keep the activated button, lamps and latest result together.
+// A tap need not move browser focus. Keep the lamps and latest result with the button when they fit.
 function followAction(root: HTMLElement, button: HTMLButtonElement) {
   button.focus({ preventScroll: true });
   const art = root.querySelector('.art')!.getBoundingClientRect();
   const latest = root.querySelector('[data-found]:not([hidden]) li');
   const bottom =
     latest?.getBoundingClientRect().bottom ?? root.querySelector('.actions')!.getBoundingClientRect().bottom;
-  const top = Math.min(art.top, button.getBoundingClientRect().top);
+  const control = button.getBoundingClientRect();
   const inset = document.querySelector('[data-localnav]')?.getBoundingClientRect().height ?? 0;
-  if (top < inset + 6 || bottom > innerHeight - 6) {
-    const offset = Math.max(top - inset - 10, bottom - innerHeight + 10);
+  // At high zoom even the controls can be taller than the viewport. Respect the page's scroll padding.
+  if (bottom - control.top > innerHeight - inset - 20) {
+    button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    return;
+  }
+  if (art.top < inset + 6 || bottom > innerHeight - 6) {
+    const offset = Math.max(art.top - inset - 10, bottom - innerHeight + 10);
     window.scrollBy({ top: offset, behavior: 'instant' });
   }
 }
@@ -192,11 +197,11 @@ export function startGame(root: HTMLElement) {
   });
   root.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    const after = document.getElementById('review');
-    if (after) {
-      after.tabIndex = -1;
-      after.focus();
-    }
+    const heading = document.getElementById('review-title');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.closest('.ref-head')?.scrollIntoView({ block: 'start', behavior: 'instant' });
   });
   get('.panel').hidden = false;
   render('');

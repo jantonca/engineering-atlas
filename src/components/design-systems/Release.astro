@@ -3,7 +3,7 @@ import Stage from './Stage.astro';
 import {release} from './release';
 ---
 <Stage scene="release" title="A parts trolley carries the new callback to twenty product teams" draw={release} steps={[
- {start:0,title:'Same pixels.',result:'fail',note:'3.2 sends { checked: true }. 3.3.0 sends true. Both pass. The Arc reads true.checked as undefined and saves Off. 3.3.1 restores the object.'},
+ {start:0,title:'Same pixels.',result:'fail',note:'3.2 sends { checked: true }. 3.3.0 sends true. The Arc saves Off (true.checked is undefined). Vantry’s patch 3.3.1 restores the object fast. SemVer’s FAQ advises a new minor.'},
  {start:.22,title:'Find every caller.',result:'warn',note:'Types catch 16 direct callers. Check 4 untyped wrappers by hand. They serve the portal, dealer, app and Arc.'},
  {start:.39,title:'Add a second pin.',result:'pass',note:'In 3.4.0 only onCheckedChange fires if both are set. The jig rewires 16 direct callers. Pair with each of the 4 wrapper teams.'},
  {start:.6,title:'Pilot, then expand.',result:'pass',note:'Pilot the portal with pointer and keyboard. Check 1 save and reopen. Send 5 more, then 14. The trolley reaches 1, 6 and 20.'},

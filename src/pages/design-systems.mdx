@@ -101,9 +101,9 @@ Within the same origin, normal unlayered rules beat layered ones. Put third-part
 
 <Behaviour />
 
-A [button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) handles Space and Enter. [Switches](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) require Space. Enter is optional. Check [keyboard input](/accessibility/#controls) and [screen readers](/accessibility/#announce) on real devices.
+A [button](https://www.w3.org/WAI/ARIA/apg/patterns/button/) turns Space and Enter into [clicks](https://html.spec.whatwg.org/multipage/interaction.html#activation). [Switches](https://www.w3.org/WAI/ARIA/apg/patterns/switch/) require Space. Enter is optional. Check [keyboard input](/accessibility/#controls) and [screen readers](/accessibility/#announce) on real devices.
 
-Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) to count callbacks and [Chromatic snapshots](https://www.chromatic.com/docs/visual/) to compare pixels. Share tokens and props with [React Native](https://reactnative.dev/docs/switch). A WebView reuses web code but may feel unfamiliar. Checked 16 December 2026.
+Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing) to count callbacks and [Chromatic snapshots](https://www.chromatic.com/docs/visual/) to compare pixels. Share tokens and props with [React Native](https://reactnative.dev/docs/switch). A WebView reuses web code but may feel unfamiliar. Checked 17 December 2026.
 
 <Say>“I’d run the same examples in each product’s build. The platform owns the control, the product owns the saved value, and one action requests one change.”</Say>
 
@@ -119,7 +119,7 @@ Use [Storybook interaction tests](https://storybook.js.org/docs/writing-tests/in
 
 <Release />
 
-[SemVer](https://semver.org/) requires a major for incompatible API changes. [`^3.2.0`](https://github.com/npm/node-semver#caret-ranges-123-025-004) allowed the broken minor. Checked 16 December 2026.
+[SemVer](https://semver.org/) requires a major for incompatible API changes. [`^3.2.0`](https://github.com/npm/node-semver#caret-ranges-123-025-004) allowed the broken minor. [SemVer FAQ on accidental breaks](https://semver.org/#what-do-i-do-if-i-accidentally-release-a-backward-incompatible-change-as-a-minor-version) · Checked 17 December 2026.
 
 Warn in development when `onChange` runs. Document removed tokens and changed defaults too. [Migrations and codemods](/technical-leadership-and-strategy/#migration) · [Release checks](/testing-and-quality/#release) · [Delivery](/delivery-and-developer-experience/#rollout)
 

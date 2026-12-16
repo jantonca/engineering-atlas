@@ -4,7 +4,7 @@ import {inspection} from './inspection';
 ---
 <Stage scene="adoption" title="An inspector checks the actual lock control on every eligible product" draw={inspection} steps={[
  {start:0,title:'Count imports first.',result:'warn',note:'After 4.0.0, 20 of 20 teams import the switch. The inspection lamp is still off. Which setting uses it?'},
- {start:.14,title:'Set the denominator.',result:'warn',note:'Wave the configurator aside. It switches tax on prices and offers no lock setting. That leaves 19 eligible products.'},
+ {start:.14,title:'19 eligible.',result:'warn',note:'The 16 direct callers include the configurator (tax only, no lock) and 3 Nivrelle teams using Switch for other settings. That leaves 12 for locks.'},
  {start:.31,title:'Inspect the lock.',result:'pass',note:'12 dashboards use Switch directly. Portal, dealer, app and Arc pass in wrappers. Arc gives 1 change. Three local controls leave 16 of 19.'},
  {start:.61,title:'Ask why.',result:'warn',note:'Nivrelle needs 3 choices. Off, Lock, or Lock and fold mirrors. A binary switch can’t do that. Propose a shared segmented control.'},
  {start:.82,title:'Track the cost.',result:'pass',note:'Alongside 16 of 19, track days to upgrade all 20, defects after release and open requests. The parts store has 1 proposal open.'}

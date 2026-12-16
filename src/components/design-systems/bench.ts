@@ -75,6 +75,7 @@ function control(native: boolean) {
 }
 
 export function housing() {
+  const branch = 'M151 189C193 189 203 229 256 189Q321 223 301 137';
   return `<g data-web>
    <g transform="translate(0 -5)">
    <path d="M-127-52L-116-59H117L128-47V53H-127Z" fill="url(#steel)" stroke="#101522" stroke-width="2"/>
@@ -89,21 +90,23 @@ export function housing() {
    <g transform="translate(62 4)">${control(false)}</g>
    </g>
    <g data-arc>
+     <text data-click x="46" y="-34" font-size="14" fill="#8bffdf">1 · Button click</text>
      <path d="M-121 23H121V64H-121Z" fill="#371831" stroke="none"/>
-     <text x="-76" y="47" font-size="13" fill="#fff">Haptic</text>
-     <text x="0" y="47" font-size="13" fill="#fff">Enter</text>
-     <text x="78" y="47" font-size="13" fill="#fff">Change</text>
-     ${repeat(3, (i) => `<circle cx="${-78 + i * 78}" cy="57" r="5" fill="#ffc277" stroke="#151928" stroke-width="2"/>`)}
+     <text x="-83" y="45" font-size="13" fill="#fff">Haptic</text>
+     <text x="-29" y="45" font-size="13" fill="#fff">Enter</text>
+     <text data-terminal x="61" y="45" font-size="13" fill="#ffb9ac">2 · Wrapper Enter</text>
+     ${[-83, -29, 76].map((x) => `<circle cx="${x}" cy="57" r="5" fill="#ffc277" stroke="#151928" stroke-width="2"/>`).join('')}
    </g>
  </g>
  <g data-wires>
-   <path d="M139 203Q139 190 180 189" fill="none" stroke="#69ffe5" stroke-width="5"/>
    <path data-haptic fill="none" stroke="#ffa859" stroke-width="4"/>
+   <path data-route="click" d="M139 211V201Q139 189 151 189H170Q179 189 179 180V166Q179 159 186 159H235Q242 159 242 149" fill="none" stroke="#69ffe5" stroke-width="4"/>
    <circle cx="301" cy="137" r="6" fill="url(#steel)" stroke="#142535" stroke-width="2"/>
    <g data-extra>
-    <path d="M180 189C214 228 319 253 301 137" stroke="#350f19" stroke-width="10" fill="none"/>
-    <path data-hot d="M180 189C214 228 319 253 301 137" stroke="#ff534e" stroke-width="5" fill="none"/>
+    <path d="${branch}" stroke="#350f19" stroke-width="10" fill="none"/>
+    <path data-route="wrapper" data-hot d="${branch}" stroke="#ff534e" stroke-width="5" fill="none"/>
    </g>
+   <circle data-signal r="5" fill="white" stroke="#113442" stroke-width="2"/>
    <g data-cut>
     <path d="M-13-13L13 13M-13 13L13-13" stroke="url(#steel)" stroke-width="6"/>
     <circle cx="14" cy="-14" r="7" stroke="#fbb647" stroke-width="4" fill="none"/>

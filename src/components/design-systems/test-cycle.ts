@@ -27,6 +27,11 @@ export function testCycle(svg: SVGSVGElement) {
     hot = get('hot'),
     cut = get('cut'),
     haptic = get('haptic');
+  const click = path('click'),
+    wrapper = path('wrapper'),
+    signal = get('signal'),
+    button = get('click'),
+    terminal = get('terminal');
   const compare = get('comparison'),
     phone = get('handset'),
     handles = all('handle'),
@@ -44,7 +49,7 @@ export function testCycle(svg: SVGSVGElement) {
     fail = 'M-6-6L6 6M-6 6L6-6';
   return (b: number) => {
     const e = (a: number, z: number) => easeInOut(part(b, a, z));
-    const swap = e(2, 2.18),
+    const swap = e(2, 2.15),
       native = e(3, 3.23),
       morning = part(b, 3.96, 4.24) ** 2 * (3 - 2 * part(b, 3.96, 4.24));
     show(bench, morning < 1);
@@ -62,17 +67,21 @@ export function testCycle(svg: SVGSVGElement) {
       const slide = e(0.12 * i, 0.12 * i + 0.21);
       set(pin, 'transform', at((1 - slide) * -26, 0) + ` scale(${slide} 1)`);
     });
-    const isArc = b >= 2.09;
-    set(web, 'transform', at(180 + Math.sin(Math.PI * swap) * 420 - 405 * native, 132));
+    const isArc = b >= 2.075;
+    const offset = Math.sin(Math.PI * swap) * 420 - 405 * native;
+    set(web, 'transform', at(180 + offset, 132));
+    set(wires, 'transform', at(offset, 0));
     write(name, isArc ? 'Oriel Arc' : 'Vantry Mile');
+    set(name, 'x', isArc ? -59 : 0);
     set(shell, 'fill', isArc ? 'var(--oriel)' : 'var(--vantry)');
     show(arc, isArc);
     show(wires, isArc && b < 3.02);
-    const broken = b >= 2.4 && b < 2.72;
+    const broken = b >= 2.45 && b < 2.7;
+    const resetting = b >= 2.7 && b < 2.75;
     const pulse = (a: number, z: number) => Math.sin(Math.PI * part(b, a, z));
     const travel = [
-      pulse(1.02, 1.19) + pulse(2.18, 2.29) + pulse(3.27, 3.48),
-      pulse(1.22, 1.41) + pulse(2.3, 2.48) + pulse(2.69, 2.86),
+      pulse(1.02, 1.19) + pulse(2.15, 2.25) + pulse(3.27, 3.48),
+      pulse(1.22, 1.41) + pulse(2.25, 2.42) + pulse(2.73, 2.88),
       pulse(1.45, 1.64),
       pulse(1.65, 1.82) + pulse(3.53, 3.76),
     ];
@@ -84,7 +93,7 @@ export function testCycle(svg: SVGSVGElement) {
       b >= 3
         ? [3.4, Infinity, Infinity, 3.62]
         : b >= 2
-          ? [2.24, 2.38, Infinity, Infinity]
+          ? [2.21, b < 2.7 ? 2.35 : 2.83, Infinity, Infinity]
           : [1.11, 1.31, 1.54, 1.73];
     probes.forEach((p, i) => {
       const move = travel[i];
@@ -104,33 +113,44 @@ export function testCycle(svg: SVGSVGElement) {
       reset(1.41) +
       reset(1.5) -
       reset(2) +
-      reset(2.2) -
-      reset(2.27) +
-      reset(2.33) +
-      reset(2.4) -
-      reset(2.71) -
+      reset(2.17) -
+      reset(2.23) +
+      reset(2.31) +
+      reset(2.45) -
+      2 * reset(2.7) +
+      reset(2.79) -
       reset(3) +
       reset(3.33);
     set(roll, 'transform', at(0, -40 * count));
     set(result, 'transform', at(76, 0) + ' scale(1.55)');
-    set(result, 'd', count < 0.9 ? '' : broken ? fail : pass);
+    set(result, 'd', resetting || count < 0.9 ? '' : broken ? fail : pass);
     set(result, 'stroke', broken ? '#ff8063' : '#79ffaf');
-    const on = 1 - Math.abs(1 - count);
+    const on = resetting ? 0 : 1 - Math.abs(1 - count);
     write(state, on > 0.5 ? 'Switch · On' : 'Switch · Off');
     handles.forEach((handle, i) => {
       const v = i ? e(3.31, 3.42) : on;
       set(handle, 'cx', 34 * v - 17);
       set(switches[i], 'fill', v > 0.5 ? (i ? '#35af62' : '#057e76') : '#5d6978');
     });
-    const fall = e(2.59, 2.72),
-      reconnect = e(2.6, 2.73);
+    // Enter activates the button. The Arc wrapper also toggles on Enter keyup.
+    const second = b >= 2.37 && b < 2.47;
+    const first = b < 2.7 ? part(b, 2.25, 2.33) : part(b, 2.73, 2.81);
+    show(signal, second || (first > 0 && first < 1));
+    if (second) set(signal, 'transform', wrapper(part(b, 2.37, 2.47)));
+    else if (first > 0 && first < 1) set(signal, 'transform', click(first));
+    set(button, 'fill', first === 1 ? '#8bffdf' : '#fff');
+    const fall = e(2.61, 2.72),
+      reconnect = e(2.62, 2.73);
+    write(terminal, b < 2.65 ? '2 · Wrapper Enter' : 'Change');
+    set(terminal, 'x', b < 2.65 ? 61 : 76);
+    set(terminal, 'fill', b >= 2.65 ? '#fff' : b >= 2.37 ? '#ffeb74' : '#ffb9ac');
     show(extra, isArc && fall < 1 && b < 3);
-    set(hot, 'stroke', b >= 2.35 ? '#ffeb74' : '#ff574d');
-    set(hot, 'stroke-width', b >= 2.35 ? 7 : 4);
-    set(extra, 'transform', at(0, fall * 362) + `rotate(${fall * 32} 220 216)`);
-    set(haptic, 'd', `M102 189Q131 ${213 + reconnect * 16} ${139 + 119 * reconnect} ${203 - 14 * reconnect}`);
-    show(cut, b >= 2.5 && b < 2.66);
-    set(cut, 'transform', at(228, 216 - 244 * (1 - e(2.5, 2.59) + e(2.61, 2.66))));
+    set(hot, 'stroke', b >= 2.37 ? '#ffeb74' : '#ff574d');
+    set(hot, 'stroke-width', b >= 2.37 ? 7 : 4);
+    set(extra, 'transform', at(0, fall * 362) + `rotate(${fall * 32} 210 206)`);
+    set(haptic, 'd', `M97 189Q131 ${213 - reconnect * 14} ${139 + 117 * reconnect} ${203 - 14 * reconnect}`);
+    show(cut, b >= 2.54 && b < 2.68);
+    set(cut, 'transform', at(210, 206 - 244 * (1 - e(2.54, 2.61) + e(2.62, 2.68))));
     show(compare, native > 0);
     set(
       compare,
