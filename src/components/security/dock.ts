@@ -187,7 +187,7 @@ export function dock(small: boolean) {
   const [ox, oy] = small ? [230, 513] : [501, 441];
   const [bx, by] = small ? [112, 347] : [164, 210];
   const thread = small
-    ? 'M230 474C380 423 355 209 200 171S199 63 91 99'
+    ? 'M230 474C381 423 339 235 223 193C182 178 195 149 181 121S136 85 91 99'
     : 'M501 379C369 372 332 275 350 203S376 86 491 145';
   return drawing(
     small ? 'dock-p' : 'dock-l',

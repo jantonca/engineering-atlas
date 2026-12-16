@@ -90,11 +90,11 @@ Check a signed-out session against a protected route. Expect refusal. See [API c
 <SceneHead id="access" n="03" topic="Access" title="Check the guest against the booking." accent="against the booking." />
 
 <Predict id="access"
-  question="A guest changes /api/bookings/48211 to 48212. What protects the invoice?"
+  question="The guest in 412 knows the booking ID for room 413. What keeps 413’s invoice private?"
   options={[
     { label: 'Hide the link.', why: 'Anyone can send a direct request.' },
-    { label: 'Randomise IDs.', why: 'Harder to guess, but a forwarded email could reveal one.' },
-    { label: 'Check ownership on every request.', right: true, why: 'The session identifies the caller. The server checks permission.' },
+    { label: 'Randomise IDs.', why: 'Random IDs make guessing harder. This guest already has the ID.' },
+    { label: 'Check ownership on every request.', right: true, why: 'The server checks the signed-in guest against the booking owner.' },
   ]} />
 
 <Access />
@@ -184,8 +184,8 @@ Check what leaves the browser before and after consent changes. Get legal advice
   {name:'OWASP Top 10 for LLM Applications (2026)', href:'https://genai.owasp.org/top-10-for-llm-applications-2026/', use:'Growing', maturity:'Stable',
    role:'Review prompt injection and data disclosure. OWASP reports over 10,000 downloads in two days.',
    instead:'The risk is ordinary page rendering. Review HTML sinks directly.'},
-  {name:'CSP script restrictions', href:'https://www.w3.org/TR/CSP2/', use:'Standard', maturity:'Stable',
-   role:'The widely supported header limits script execution. Level 2 is a Recommendation.',
+  {name:'CSP script restrictions', href:'https://www.w3.org/TR/CSP2/', use:'Growing', maturity:'Stable',
+   role:'CSP Level 2 is a W3C Recommendation. HTTP Archive measured CSP header use rising from 18.5% in 2024 to 21.9% in 2025. Only some policies restrict scripts.',
    instead:'You need to remove unsafe markup. Sanitize it first.'},
   {name:'Trusted Types', href:'https://www.w3.org/TR/trusted-types/', use:'Growing', maturity:'Draft',
    role:'Require typed values at injection sinks. Baseline since February 2026 and still a W3C working draft.',
@@ -286,13 +286,13 @@ Treat the reply like another guest note. Render it as text. If the assistant ask
 
 Checked 16 December 2026. The Kestrel, its packages and the guest records are fictional. The three-day hold and 30-day retention period are hotel policies.
 
-**Rendering** · [setHTML compatibility](https://github.com/mdn/browser-compat-data/blob/main/api/Element.json#L11630-L11673) · [Handler attributes](https://html.spec.whatwg.org/multipage/webappapis.html#event-handlers) · [React](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [URL handling](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) · [HTML](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) · [CSP](https://www.w3.org/TR/CSP3/) · [Trusted Types](https://www.w3.org/TR/trusted-types/) · [Browser coverage](https://web.dev/blog/baseline-digest-feb-2026) · [CSP support](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) · [XSS prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) · [CSP deployment](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
+**Rendering** · [setHTML compatibility](https://github.com/mdn/browser-compat-data/blob/main/api/Element.json#L11630-L11673) · [Handler attributes](https://html.spec.whatwg.org/multipage/webappapis.html#event-handlers) · [React](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html) · [URL handling](https://react.dev/blog/2024/04/25/react-19-upgrade-guide) · [HTML](https://html.spec.whatwg.org/multipage/scripting.html#the-script-element) · [CSP](https://www.w3.org/TR/CSP3/) · [Trusted Types](https://www.w3.org/TR/trusted-types/) · [Browser coverage](https://web.dev/blog/baseline-digest-feb-2026) · [CSP adoption](https://almanac.httparchive.org/en/2025/security#content-security-policy) · [CSP support](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) · [XSS prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) · [CSP deployment](https://cheatsheetseries.owasp.org/cheatsheets/Content_Security_Policy_Cheat_Sheet.html)
 
 **Sessions** · [Refresh tokens](https://www.rfc-editor.org/rfc/rfc6749.html#section-1.5) · [Browser apps](https://www.rfc-editor.org/rfc/rfc10017.html) · [OIDC](https://openid.net/specs/openid-connect-core-1_0.html) · [Cookies](https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis) · [OAuth 2.1](https://datatracker.ietf.org/doc/draft-ietf-oauth-v2-1/) · [Passkeys](https://www.w3.org/TR/webauthn-3/) · [One-time codes](https://pages.nist.gov/800-63-4/sp800-63b.html) · [OAuth security](https://www.rfc-editor.org/rfc/rfc9700.html) · [Certified providers](https://openid.net/certification/certified-openid-providers-profiles/) · [FIDO index](https://fidoalliance.org/passkey-index-2026/) · [Session management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html) · [CSRF](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 
 **Weekly npm downloads** · [DOMPurify](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/dompurify) · [Auth0](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@auth0/auth0-react) · Clerk [June](https://api.npmjs.org/downloads/point/2026-06-09:2026-06-15/@clerk/react) and [December](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/@clerk/react) · Better Auth [June](https://api.npmjs.org/downloads/point/2026-06-09:2026-06-15/better-auth) and [December](https://api.npmjs.org/downloads/point/2026-12-08:2026-12-14/better-auth)
 
-**Access** · [OWASP Top 10](https://owasp.org/Top10/2025/) · [API1](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4) · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [Presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) · [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html)
+**Access** · [Random IDs and access checks](https://cheatsheetseries.owasp.org/cheatsheets/Insecure_Direct_Object_Reference_Prevention_Cheat_Sheet.html#identifier-complexity) · [OWASP Top 10](https://owasp.org/Top10/2025/) · [API1](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · [HTTP semantics](https://www.rfc-editor.org/rfc/rfc9110.html#section-15.5.4) · [Authorization](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) · [Presigned URLs](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html) · [HTTP caching](https://www.rfc-editor.org/rfc/rfc9111.html)
 
 **Packages** · [Browser incident](https://github.com/advisories/GHSA-4x49-vf9v-38px) · [Analysis](https://www.aikido.dev/blog/npm-debug-and-chalk-packages-compromised) · [Provenance](https://docs.npmjs.com/generating-provenance-statements/) · [Trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [Availability](https://github.blog/changelog/2023-09-26-npm-provenance-general-availability/) · [Publishing data](https://github.com/orgs/community/discussions/215216) · [Socket usage](https://socket.dev/blog/series-c)
 

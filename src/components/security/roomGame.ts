@@ -55,6 +55,8 @@ export function playRoom(root: HTMLElement) {
   const get = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const note = get<HTMLTextAreaElement>('textarea'),
     line = get<HTMLInputElement>('#hotel-path');
+  const error = get('#hotel-note-error');
+  const figure = get('figure');
   const hand = get<SVGGElement>('[data-wind]'),
     token = get<SVGGElement>('[data-token]');
   const fingers = clockwork(hand);
@@ -83,7 +85,8 @@ export function playRoom(root: HTMLElement) {
     get('[data-preview]').textContent = state.preview;
     get('[data-preview]').style.fontWeight = state.bold ? '750' : '400';
     const board = get<SVGTextElement>('[data-board-note]');
-    board.textContent = state.preview || (state.sent ? 'Note received' : 'Welcome');
+    const imageLabel = fixed ? 'Image removed' : 'Broken image';
+    board.textContent = state.preview || (state.failedImage ? imageLabel : 'Welcome');
     board.style.fontWeight = state.bold ? '820' : '500';
     if (board.getComputedTextLength() > 240) {
       let short = [...board.textContent].slice(0, 16);
@@ -100,7 +103,11 @@ export function playRoom(root: HTMLElement) {
     log.replaceChildren(...[...state.log].map((s) => el('li', '', s)));
     const stolen = !fixed && state.deadline > Date.now();
     const show = (sel: string, on: boolean) => set(get(sel), 'opacity', Number(on));
-    const pass = state.view === 'pass' && stolen,
+    // The phone scrolls back to the illustration. Mirror the current result
+    // there and leave its live region with the control for keyboard users.
+    const pocket = state.view === 'pocket';
+    get('figcaption').textContent = pocket ? state.key : state.view === 'desk' ? state.sent : state.response;
+    const pass = pocket && state.used && stolen,
       room = state.view === '413',
       corridor = pass || room;
     show('[data-desk]', !corridor);
@@ -135,13 +142,22 @@ export function playRoom(root: HTMLElement) {
         () => {},
       );
     else pose(1);
-    // A touch submission can leave the drawing a whole screen above the button.
-    if (animate && matchMedia('(pointer: coarse)').matches && !root.querySelector(':focus-visible'))
-      get('svg').scrollIntoView({ block: 'center', behavior: 'instant' });
+    if (
+      animate &&
+      matchMedia('(max-width: 48rem) and (pointer: coarse)').matches &&
+      !root.querySelector(':focus-visible')
+    )
+      figure.scrollIntoView({ block: 'center', behavior: 'instant' });
     tick();
     if (stolen) interval = window.setInterval(tick, 1000);
   }
+  function clearError() {
+    error.textContent = '';
+    note.removeAttribute('aria-invalid');
+  }
+  note.addEventListener('input', clearError);
   function select() {
+    clearError();
     state = fixed ? builds.Fixed : builds.Broken;
     note.value = state.note;
     line.value = state.line;
@@ -157,6 +173,7 @@ export function playRoom(root: HTMLElement) {
   }
   for (const chip of root.querySelectorAll<HTMLButtonElement>('[data-chip]')) {
     chip.addEventListener('click', () => {
+      clearError();
       const value = note.value.trim();
       const part = chip.dataset.chip;
       const next =
@@ -164,16 +181,23 @@ export function playRoom(root: HTMLElement) {
           ? `<b>${value || 'Late arrival'}</b>`
           : [value, part === 'plain' ? 'Late arrival' : '<img src=x onerror="…">'].filter(Boolean).join(' ');
       if (next.length <= note.maxLength) note.value = next;
-      else get('[data-sent]').textContent = 'Shorten the note first.';
+      else error.textContent = 'Shorten the note first.';
     });
   }
   get('[data-note]').addEventListener('submit', (event) => {
     event.preventDefault();
+    if (!note.value.trim()) {
+      note.setAttribute('aria-invalid', 'true');
+      error.textContent = 'Add a message first.';
+      error.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      return;
+    }
+    clearError();
     state.view = 'desk';
     const scan = inspectNote(note.value);
     state.preview = scan.text;
     state.bold = scan.bold;
-    state.sent = note.value.trim() ? 'Delivered to the desk.' : 'Add a message first.';
+    state.sent = 'Delivered to the desk.';
     // A new attempt replaces the last result, including any card in the
     // pocket. The build's night log keeps the discoveries across attempts.
     state.failedImage = scan.failedImage;
@@ -198,12 +222,12 @@ export function playRoom(root: HTMLElement) {
     else if (!fixed && state.deadline <= Date.now()) state.key = '401 · Token expired.';
     else {
       state.key = fixed
-        ? 'HttpOnly keeps the session cookie out of script. The desk uses SameSite=Strict.'
+        ? 'Empty pocket. HttpOnly keeps the session cookie out of script. The desk uses SameSite=Strict.'
         : '200 · Guest list · 412 — You · 413 — Ada Chen';
       state.used = !fixed;
       record('a stolen token works elsewhere', 'nothing to steal');
     }
-    state.view = state.used ? 'pass' : 'desk';
+    state.view = 'pocket';
     paint(true);
   });
   get('[data-request]').addEventListener('submit', (event) => {
@@ -221,7 +245,7 @@ export function playRoom(root: HTMLElement) {
           : id
             ? '404 · Booking unavailable.'
             : 'Use GET /api/bookings/ followed by a number.';
-    state.view = id === '48212' ? '413' : 'desk';
+    state.view = id === '48212' ? '413' : 'booking';
     paint(id === '48212');
   });
   get('[data-reset]').addEventListener('click', () => {
