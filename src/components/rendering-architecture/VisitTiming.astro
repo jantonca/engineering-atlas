@@ -1,0 +1,111 @@
+---
+const shortNames = ['First byte', 'FCP', 'DOM ready', 'Load end'];
+const milestones = [
+  'First byte',
+  'First contentful paint',
+  'DOMContentLoaded',
+  'Load event end',
+];
+---
+<section class="visit-timing" aria-labelledby="visit-timing-title" data-visit-timing hidden>
+  <h3 id="visit-timing-title">Your visit to this page</h3>
+  <p>This site sends the full article in its prerendered HTML response, while a streamed page can paint a fallback first and fill it in later in the same response.</p>
+  <div class="stick" aria-hidden="true">
+    <svg viewBox="0 0 720 90" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="stick-brass" x2=".08" y2="1">
+          <stop stop-color="#ffebaf"/><stop offset=".45" stop-color="#dab177"/><stop offset=".49" stop-color="#f4d493"/><stop offset="1" stop-color="#ad7643"/>
+        </linearGradient>
+        <pattern id="stick-ticks" width="34" height="15" patternUnits="userSpaceOnUse">
+          <path d="M1 0v13m8-13v6m8-6v9m8-9v6" stroke="#59452f" fill="none"/>
+        </pattern>
+      </defs>
+      <path d="M19 65 698 55l18 16-683 14Z" fill="#261f18" opacity=".32"/>
+      <path d="M9 32 29 21 69 24 695 13l17 9v40l-16 9-649 11-38-13Z" fill="#344458" stroke="#1c2b40" stroke-width="2"/>
+      <path d="M30 24 695 13l17 9-667 15Z" fill="#9cabb3" stroke="#1c2b40" stroke-width="1.5"/>
+      <path d="M47 37 712 22v40L47 76Z" fill="url(#stick-brass)" stroke="#744d2d" stroke-width="1.8"/>
+      <path d="m49 39 661-15m-659 46 656-12" stroke="#ffe6a6" fill="none" stroke-width="2"/>
+      <g transform="matrix(1,-.021,0,1,54,41)">
+        <rect width="638" height="15" fill="url(#stick-ticks)"/>
+        <path d="M0 19h638" stroke="#76583c" opacity=".64"/>
+      </g>
+      <path d="M3 22 25 11l31 5v53L44 80 3 66Z" fill="#2b4777" stroke="#182b47" stroke-width="2"/>
+      <path d="M3 22 25 11l31 5-22 13Z" fill="#8296ad" stroke="#182b47" stroke-width="1.5"/>
+      <path d="M34 29 56 16v53L44 80l-10-4Z" fill="#1b2e49"/>
+      <path d="M7 26l23 6v37" fill="none" stroke="#a3b5c8" stroke-width="2"/>
+      <circle cx="18" cy="45" r="6" fill="#dfb679" stroke="#182b47" stroke-width="2"/>
+      <path d="m15 47 6-4" stroke="#182b47" stroke-width="1.5"/>
+    </svg>
+    <div class="axis">
+      {shortNames.map((name, i) => <span class="mark" style={`--lane:${i}`} hidden><i></i><span>{name} · <b></b></span></span>)}
+    </div>
+  </div>
+  <dl>
+    {milestones.map(milestone => (
+      <div>
+        <dt>{milestone}</dt>
+        <dd></dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<script>
+  const panel = document.querySelector<HTMLElement>('[data-visit-timing]')!;
+
+  const paintName = 'first-contentful-paint';
+
+  function showTiming(paint = performance.getEntriesByName(paintName, 'paint')[0]) {
+    const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const times = [nav?.responseStart, paint?.startTime, nav?.domContentLoadedEventStart, nav?.loadEventEnd];
+    const span = Math.max(1, ...times.map(time => time ?? 0));
+    const marks = panel.querySelectorAll<HTMLElement>('.mark');
+
+    panel.querySelectorAll('dd').forEach((value, i) => {
+      const time = times[i];
+      const reported = time !== undefined && (i === 1 || time > 0);
+      value.textContent = reported ? `${Math.round(time)} ms` : 'not reported by this browser';
+      if (!reported) return;
+      marks[i].style.setProperty('--at', `${time / span * 100}%`);
+      marks[i].querySelector('b')!.textContent = value.textContent;
+      marks[i].hidden = false;
+    });
+
+    panel.hidden = false;
+
+    // Some visits finish loading before the browser has painted any content.
+    if (!paint && window.PerformanceObserver?.supportedEntryTypes.includes('paint')) {
+      const observer = new PerformanceObserver(list => {
+        const entry = list.getEntriesByName(paintName)[0];
+        if (!entry) return;
+        observer.disconnect();
+        showTiming(entry);
+      });
+      observer.observe({ type: 'paint', buffered: true });
+    }
+  }
+
+  // The navigation entry's loadEventEnd is recorded after the load listeners return.
+  const afterLoad = () => setTimeout(showTiming, 0);
+  if (document.readyState === 'complete') afterLoad();
+  else addEventListener('load', afterLoad, { once: true });
+</script>
+
+<style>
+  .visit-timing { width:min(100% - 2 * var(--gutter),var(--measure)); margin:1.25rem auto; padding:.85rem 0; border-block:1px solid var(--line); }
+  h3 { margin:0 0 .45rem; font-size:1.25rem; }
+  p { margin:0; color:var(--ink-2); }
+  .stick { position:relative; height:10.3rem; margin:.75rem 0 .3rem; isolation:isolate; background:radial-gradient(ellipse at 70% 95%,#b0956c30,transparent 75%); }
+  .stick svg { position:absolute; left:0; bottom:0; width:100%; height:4.6rem; }
+  .axis { position:absolute; inset:0 clamp(2.25rem,8vw,3.4rem) 2.05rem; }
+  .mark { --label:clamp(5.75rem,var(--at),calc(100% - 5.75rem)); position:absolute; inset-inline:0; bottom:calc(.62rem + var(--lane) * 1.8rem); height:1.62rem; font:570 var(--diagram-size)/1 var(--font-code); }
+  .mark::before { content:''; position:absolute; top:65%; left:var(--at); height:calc(.92rem + var(--lane) * 1.8rem); border-left:1px dashed var(--ink-3); }
+  .mark::after { content:''; position:absolute; left:var(--at); top:calc(100% + .15rem + var(--lane) * 1.8rem); translate:-50% 0; width:.55rem; height:.8rem; clip-path:polygon(0 0,100% 0,100% 45%,50% 100%,0 45%); background:linear-gradient(120deg,#fff0ac 0 20%,#8a591c 23% 35%,#f8d58a 40% 76%,#71471c 81%); }
+  .mark i { position:absolute; top:65%; left:min(var(--at),var(--label)); width:abs(var(--at) - var(--label)); border-top:1px dashed var(--ink-3); }
+  .mark span { position:absolute; left:var(--label); top:0; translate:-50% 0; padding:.27rem .55rem; color:#29354a; white-space:nowrap; border:1px solid #947547; border-radius:.13rem; background:#f6e4b6; box-shadow:1px 2px 0 #917047; }
+  .mark[hidden] { display:none; }
+  dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.55rem .8rem; margin:.25rem 0 0; }
+  dt { font:650 var(--diagram-size)/1.15 var(--font-display); }
+  dd { margin:.16rem 0 0; color:var(--ink-2); font:500 var(--diagram-size)/1.3 var(--font-code); }
+  @media (max-width:38rem) { dl { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+</style>

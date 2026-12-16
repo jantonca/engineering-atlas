@@ -1,0 +1,152 @@
+---
+import DecisionScene from '../lesson/DecisionScene.astro';
+
+const captions = [
+  'The already-open v12 host owns the endpoint reference and sample request. Only the console comes from a separate build.',
+  'Test a compatible v13 console. Its loader accepts the host’s endpointId and mounts the console in the slot on this page. The host release stays at v12.',
+  'Now try a v13 candidate that requires operationId. The adapter already shipped in host v12 checks the input contract before mounting. It rejects this candidate and shows a local fallback.',
+  'In a separate test, the remote module request fails. The loader catches the failure in the console slot. Readers can still copy the sample request.',
+];
+---
+<DecisionScene title="Can an old host survive a new console?" {captions}>
+  <div class="assembly" aria-hidden="true">
+    <div class="reference">
+      <div><small>Docs host · v12</small><b><em>POST</em> /uploads</b></div>
+      <p><small>Sample request</small><code>curl -F file=@demo &#92;<br/>https://api.test/<wbr/>uploads</code></p>
+    </div>
+
+    <div class="plate">
+      <div class="part-names"><span>Host adapter<b>endpointId</b></span><span>Console · v13<b class="right-input">endpointId</b><b class="wrong-input">operationId</b></span></div>
+      <svg class="cutaway" viewBox="0 0 700 168" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="socket-section" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0v8" stroke="#fcf0ce" stroke-width="2" opacity=".5"/></pattern>
+          <pattern id="plug-grip" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><path d="M0 0v6" stroke="#182444" stroke-width="2" opacity=".4"/></pattern>
+          <path id="socket-profile" d="M31 24H75l10 7h229v24h-76v16h76v22h-76v23h76v22H85l-10 7H31l-12-12V36Z"/>
+          <path id="plug-profile" d="M314 44h16l8-8h97l12 12h22v71h-22l-12 12h-97l-8-8h-16z"/>
+          <g id="socket-screw"><circle r="8" fill="#eeddbb" stroke="#192844" stroke-width="2"/><path d="m-4 4 8-8" stroke="#192844" stroke-width="2"/></g>
+        </defs>
+        <path d="M8 84h676" fill="none" stroke="#706f75" stroke-dasharray="11 5 2 5"/>
+        <path d="M314 10v143m-76-117v110" fill="none" stroke="#a88c69" stroke-dasharray="2 4"/>
+        <use href="#socket-profile" transform="translate(2 5)" fill="#b09e80"/>
+        <use href="#socket-profile" fill="#2247bd" stroke="#182444" stroke-width="3"/>
+        <use href="#socket-profile" fill="url(#socket-section)"/>
+        <path d="M80 44h94l19 10h39m-152 68h89l21-14h42" fill="none" stroke="#a7bdff" stroke-width="4"/>
+        <path d="M151 84h73" stroke="#d4cfb8" stroke-width="3" stroke-linecap="round"/>
+        <path d="M242 57h69m-69 12h69m-69 26h69m-69 19h69" fill="none" stroke="#ca6a3c" stroke-width="3"/>
+        <use href="#socket-screw" x="55" y="48"/><use href="#socket-screw" x="55" y="120"/>
+        <path d="M72 23v121M24 84h38" stroke="#e5cdb1" stroke-width="1.5"/>
+
+        <path data-plug-route="compatible" d="M163 0H0" fill="none"/>
+        <path data-plug-route="candidate" d="M163 0H77" fill="none"/>
+        {['compatible','candidate'].map((kind,i)=><g class={`plug ${kind}`} transform="translate(163 0)">
+          <path d="M463 66q42 0 61-17t73-9h130v33H598q-34-5-58 15t-77 14z" class="jacket"/>
+          <path d="M472 82q33 0 58-18t67-8h125" class="braid"/>
+          <path d={i ? 'M237 34h80v17h-80zM237 94h80v21h-80z' : 'M239 56h78v14h-78zM239 94h78v21h-78z'} class="pins"/>
+          <use href="#plug-profile" class="shell"/>
+          <use href="#plug-profile" fill="url(#plug-grip)"/>
+          <path d="M330 46v69m107-67v68m16-60v54m9-54v54" stroke="#182444" stroke-width="3"/>
+          <rect x="347" y="60" width="72" height="43" rx="7" fill="#f4e4c3" stroke="#182444" stroke-width="2"/>
+          <path d={i ? 'm364 73 15 15m0-15-15 15m27-17h14m-14 18h14' : 'm360 83 7 7 13-20m10 3h15m-15 15h15'} fill="none" stroke="#182444" stroke-width="3"/>
+        </g>)}
+
+        <g class="collision">
+          <path d="m312 35 1-15m6 19 10-9m-23 9-9-9" fill="none" stroke="#bc3823" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="314" cy="44" r="6" fill="#e75031" stroke="#1c2742" stroke-width="2"/>
+        </g>
+        <g class="no-fetch">
+          <path d="M334 82h95l8-9 10 18 11-20 9 11h107" fill="none" stroke="#b4402b" stroke-width="3" stroke-dasharray="6 5"/>
+          <circle cx="492" cy="82" r="15" fill="#f3e3bf" stroke="#b4402b" stroke-width="2"/>
+          <path d="m486 76 12 12m0-12-12 12" stroke="#b4402b" stroke-width="3"/>
+        </g>
+      </svg>
+      <div class="alignment"><span>Console slot</span><i></i></div>
+      <div class="statuses">
+        <b class="base" data-beat="0">Waiting for console</b>
+        <b class="mounted" data-beat="1">✓ Console mounted</b>
+        <b class="mismatch" data-beat="2">× Input mismatch</b>
+        <b class="failed" data-beat="3">× Fetch failed</b>
+      </div>
+      <div class="fallback">Console unavailable · reference readable</div>
+    </div>
+  </div>
+</DecisionScene>
+
+<script>
+  import { motion, part, scrollScene } from '../../scripts/scenes';
+  import { svgTraveller } from './print-motion';
+
+  const plate = document.querySelector('.assembly .plate')!;
+  const track = plate.closest<HTMLElement>('.decision-scene')!;
+  if (motion()) {
+    const plug = (name: string) => svgTraveller(
+      plate.querySelector<SVGPathElement>(`[data-plug-route="${name}"]`)!,
+      plate.querySelector<SVGGElement>(`.plug.${name}`)!,
+    );
+    const compatible = plug('compatible');
+    const candidate = plug('candidate');
+    scrollScene(track, progress => {
+      if (!track.classList.contains('playing')) progress = 1;
+      compatible.place(part(progress, .245, .245 + 1 / 7));
+      candidate.place(part(progress, .50, .50 + 1 / 7.5));
+    });
+  }
+</script>
+
+<style>
+  .assembly { --wrong: 0; --right: 0; --lost: 1; position:relative; isolation:isolate; overflow:hidden; border-block:1px solid #8c7d60; background:#e8d8b8; color:#192843; }
+  .reference { position:relative; display:flex; justify-content:space-between; align-items:center; gap:1rem; min-height:5.1rem; width:93%; padding:.55rem 4% .7rem; margin: .45rem auto 0; background:#f6e9cd; border-left:.35rem solid #223d99; box-shadow:2px 2px #b7a788, 4px 4px #e5d4ad; }
+  .reference::before { content:''; position:absolute; inset:0 0 0 46%; pointer-events:none; background:linear-gradient(90deg,#c4b08d36,transparent .5rem); }
+  small,.part-names span,.alignment,.statuses,.fallback { font:580 var(--diagram-size)/1.2 var(--font-display); }
+  .reference b { display:block; font:710 clamp(1.7rem,4.1vw,3.65rem)/.95 var(--font-display); letter-spacing:-.065em; }
+  .reference em { color:#a73420; font:italic 520 .87em var(--font-serif); }
+  .reference p { margin:0; min-width:0; }
+  .reference code { display:block; margin-top:.12rem; padding:0; background:none; color:#26334b; font:500 var(--diagram-size)/1.2 var(--font-code); }
+  .plate { position:relative; height:clamp(12rem,23.5vw,16rem); background-image:radial-gradient(#8978514d .85px,transparent 1px); background-size:13px 13px; }
+  .part-names { position:absolute; inset:6% 8% auto; display:flex; justify-content:space-between; }
+  .part-names span { display:grid; gap:.15rem; }
+  .part-names b { color:#213d9f; font:650 clamp(var(--diagram-size),1.7vw,1.36rem)/1.1 var(--font-code); }
+  .part-names .wrong-input { color:#a43120; }
+  .right-input { display:none; }
+  .cutaway { position:absolute; top:20%; left:0; width:100%; height:61%; overflow:visible; }
+  .compatible { opacity:var(--right); }
+  .candidate { opacity:var(--wrong); }
+  .shell,.jacket { stroke:#182444; stroke-width:3; fill:#799dda; }
+  .candidate :is(.shell,.jacket) { fill:#ea603e; }
+  .pins { fill:#d59949; stroke:#182444; stroke-width:2; }
+  .braid { fill:none; stroke:#182444; stroke-width:4; stroke-dasharray:1 6; }
+  .collision { opacity:var(--wrong); }
+  .no-fetch { opacity:var(--lost); }
+  .alignment { position:absolute; bottom:11%; left:4%; display:flex; align-items:center; gap:.45rem; }
+  .alignment i { width:clamp(1.2rem,6vw,4rem); height:1px; background:#6a685f; }
+  .statuses { position:absolute; right:4%; bottom:11%; display:grid; text-align:right; }
+  .statuses b { grid-area:1/1; visibility:hidden; font:650 clamp(var(--diagram-size),1.6vw,1.16rem)/1.15 var(--font-display); }
+  .statuses .failed { visibility:visible; color:#982818; }
+  .fallback { position:absolute; bottom:1%; right:4%; color:#4f4539; }
+  :global(.decision-scene.playing) .assembly {
+    --p:var(--progress,0);
+    --insert:clamp(0,(var(--p) - .245) * 7,1);
+    --right:min(clamp(0,(.51 - var(--p)) * 30,1),1);
+    --wrong:min(clamp(0,(var(--p) - .50) * 28,1),clamp(0,(.75 - var(--p)) * 28,1));
+    --lost:clamp(0,(var(--p) - .75) * 28,1);
+  }
+  :global(.playing) .collision { opacity:min(var(--wrong),clamp(0,(var(--p) - .63) * 60,1)); }
+  :global(.playing) .assembly:has(.mismatch.pending) .right-input { display:block; }
+  :global(.playing) .assembly:has(.mismatch.pending) .wrong-input,
+  :global(.playing) .assembly:has(.failed.current) :is(.right-input,.wrong-input) { display:none; }
+  :global(.playing) .statuses b:not(.current) { visibility:hidden; }
+  :global(.playing) .statuses b.current { visibility:visible; }
+  :global(.playing) .statuses .mounted { color:#20451b; opacity:clamp(0,(var(--insert) - .995) * 200,1); }
+  :global(.playing) .assembly:has(.mismatch.pending) .fallback { visibility:hidden; }
+  @media(max-width:37rem) {
+    .reference { width:96%; display:grid; min-height:4.5rem; padding:.75rem; gap:.45rem; }
+    .reference::before { display:none; }
+    .reference code { font-size:var(--diagram-size); }
+    .plate { height:12.25rem; }
+    .part-names { inset:6% .75rem auto; }
+    .cutaway { top:23%; height:56%; }
+    .alignment { bottom:19%; left:.75rem; }
+    .alignment i { display:none; }
+    .statuses { bottom:19%; right:.75rem; }
+    .fallback { bottom:3%; left:.75rem; right:.75rem; text-align:right; }
+  }
+</style>

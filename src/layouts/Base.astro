@@ -7,11 +7,12 @@ import '../styles/fieldbook-paper.css';
 interface Props {
   title: string;
   description?: string;
+  socialTitle?: string;
   /** `studio` opts a page into the redesigned look from src/styles/studio.css. */
   look?: 'studio';
 }
 
-const { title, description, look } = Astro.props;
+const { title, description, socialTitle, look } = Astro.props;
 const pageTitle = title === 'Engineering Atlas' ? title : `${title} · Engineering Atlas`;
 ---
 
@@ -21,6 +22,7 @@ const pageTitle = title === 'Engineering Atlas' ? title : `${title} · Engineeri
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
+    {socialTitle && <meta property="og:title" content={socialTitle} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {description && <meta name="description" content={description} />}
     <script is:inline>

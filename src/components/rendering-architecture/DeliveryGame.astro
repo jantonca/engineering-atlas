@@ -1,0 +1,280 @@
+---
+import '../../styles/sim.css';
+import CalendarVignette from './CalendarVignette.astro';
+
+const week = [
+  { day: 'Fri', title: 'Publish', detail: 'The schema says 8 MB.' },
+  { day: 'Tue', title: 'Correction', detail: 'The schema now says 16 MB.' },
+  { day: 'Wed', title: 'Origin offline', detail: 'The CDN serves published files.' },
+  { day: 'Thu', title: 'JavaScript off', detail: 'The visitor’s script never runs.' },
+  { day: 'Thu', title: 'Chat preview', detail: 'An HTML-only reader fetches the URL.' },
+];
+
+const modes = [
+  { id: 'prerender', label: 'Prerender on publish' },
+  { id: 'ssr', label: 'Request SSR' },
+  { id: 'client', label: 'Client render' },
+];
+---
+<section class="week sx" aria-labelledby="week-title" data-delivery-game>
+  <header>
+    <h3 id="week-title">Run the week</h3>
+    <p>Where does the endpoint first appear? The origin also hosts the schema API. It recovers by Thursday.</p>
+  </header>
+  <noscript>
+    <p>Prerender serves the published 8 MB reference throughout the week. Request SSR serves the current limit except during the outage. Client rendering shows the endpoint only while the script runs and the schema API is up.</p>
+  </noscript>
+  <div class="week-body" data-game-ui hidden>
+    <fieldset class="sx-ctl">
+      <legend class="sx-label">Rendering mode</legend>
+      <div class="sx-choices">
+        {modes.map(({id, label}) => (
+          <label class="sx-choice">
+            <input type="radio" name="week-rendering" value={id} autocomplete="off" />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <div class="sx-bar">
+      <button type="button" class="sx-btn" data-run disabled>Run the week</button>
+      <button type="button" class="pill-button" data-try hidden>Try another mode</button>
+      <button type="button" class="pill-button" data-rebuild aria-pressed="false" hidden>Rebuild on Tuesday</button>
+    </div>
+    <div class="calendar-board">
+      <svg class="calendar-rail" aria-hidden="true" viewBox="0 0 600 39">
+        <path d="M4 26 591 19l9 10-581 9Z" fill="#654633" opacity=".3"/>
+        <path d="M2 12 16 3l571-1 12 8v18L17 32 2 24Z" fill="#243751" stroke="#192c43"/>
+        <path d="M2 12 16 3l571-1 12 8-582 6Z" fill="#53739d" stroke="#192c43"/>
+        <path d="M19 17 597 11" stroke="#97aac5" stroke-width="1.5"/>
+        <g fill="#f5d795" stroke="#192c43"><circle cx="34" cy="23" r="4"/><circle cx="573" cy="19" r="4"/></g>
+      </svg>
+      <ol class="calendar" role="list">
+        {week.map(({day, title, detail}, i) => (
+          <li>
+            <div class="day-sheet">
+              <span class="day">{day}</span>
+              <CalendarVignette day={i} />
+              <div class="day-copy">
+                <strong>{title}</strong>
+                <p>{detail}{i === 1 && <> <span data-publish-note>Nobody rebuilds.</span></>}</p>
+              </div>
+              <div class="receipt" data-result></div>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <p data-cost hidden></p>
+    <div class="comparison" data-comparison hidden>
+      <table>
+        <caption>Weeks you’ve run</caption>
+        <thead><tr><th scope="col">Mode</th>{week.map(({day, title}) => <th scope="col" aria-label={`${day} · ${title}`}>{day}<small>{title}</small></th>)}</tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="visually-hidden" role="status" data-week-status></p>
+  </div>
+</section>
+
+<script>
+  import { el, follow, play } from '../../scripts/sim';
+
+  const outcomes = {
+    build8: { title: '✓ Delivered', detail: '8 MB · POST /uploads in HTML', short: '✓ 8 MB', tone: 'good' },
+    build16: { title: '✓ Delivered', detail: '16 MB · POST /uploads in HTML', short: '✓ 16 MB', tone: 'good' },
+    stale: { title: '⚠ Stale', detail: '8 MB · POST /uploads in HTML', short: '⚠ Stale 8 MB', tone: 'warn' },
+    ssr8: { title: '✓ Delivered', detail: '8 MB · POST /uploads in HTML', short: '✓ 8 MB', tone: 'good' },
+    ssr16: { title: '✓ Delivered', detail: '16 MB · POST /uploads in HTML', short: '✓ 16 MB', tone: 'good' },
+    offline: { title: '✕ No endpoint', detail: 'Origin offline. No page delivered.', short: '✕ Offline', tone: 'bad' },
+    client8: { title: '✓ Delivered', detail: '8 MB · POST /uploads after JavaScript', short: '✓ 8 MB', tone: 'good' },
+    client16: { title: '✓ Delivered', detail: '16 MB · POST /uploads after JavaScript', short: '✓ 16 MB', tone: 'good' },
+    apiDown: { title: '✕ Shell only', detail: 'Schema API offline', short: '✕ Shell', tone: 'bad' },
+    noScript: { title: '✕ Shell only', detail: 'JavaScript is off', short: '✕ Shell', tone: 'bad' },
+    preview: { title: '✕ Shell only', detail: 'The preview reads HTML only', short: '✕ Shell', tone: 'bad' },
+  };
+
+  const runs = {
+    prerender: {
+      results: ['build8', 'stale', 'stale', 'stale', 'stale'],
+      cost: 'Prerender keeps the reference available, but correcting the limit costs a rebuild and publish.',
+    },
+    rebuilt: {
+      results: ['build8', 'build16', 'build16', 'build16', 'build16'],
+      cost: 'Keeping prerender current costs an extra Tuesday build and publish.',
+    },
+    ssr: {
+      results: ['ssr8', 'ssr16', 'offline', 'ssr16', 'ssr16'],
+      cost: 'Request SSR reads the current schema, so each visit depends on a working origin.',
+    },
+    client: {
+      results: ['client8', 'client16', 'apiDown', 'noScript', 'preview'],
+      cost: 'Client rendering makes the endpoint wait for JavaScript and a successful schema request.',
+    },
+  } satisfies Record<string, { results: (keyof typeof outcomes)[]; cost: string }>;
+
+  const root = document.querySelector<HTMLElement>('[data-delivery-game]')!;
+  const ui = root.querySelector<HTMLElement>('[data-game-ui]')!;
+  const choices = root.querySelector('fieldset')!;
+  const radios = [...choices.querySelectorAll('input')];
+  const run = root.querySelector<HTMLButtonElement>('[data-run]')!;
+  const retry = root.querySelector<HTMLButtonElement>('[data-try]')!;
+  const rebuild = root.querySelector<HTMLButtonElement>('[data-rebuild]')!;
+  const calendar = root.querySelector<HTMLOListElement>('.calendar')!;
+  const receipts = [...root.querySelectorAll<HTMLElement>('[data-result]')];
+  const publishNote = root.querySelector<HTMLElement>('[data-publish-note]')!;
+  const cost = root.querySelector<HTMLElement>('[data-cost]')!;
+  const comparison = root.querySelector<HTMLElement>('[data-comparison]')!;
+  const history = root.querySelector('tbody')!;
+  const weekColumns = [...root.querySelectorAll('thead th[aria-label]')];
+  const status = root.querySelector<HTMLElement>('[data-week-status]')!;
+  const completed = new Set<keyof typeof runs>();
+  let running = false;
+
+  function clearReceipts() {
+    receipts.forEach(receipt => {
+      receipt.replaceChildren();
+      delete receipt.dataset.tone;
+    });
+    cost.hidden = true;
+    status.textContent = '';
+  }
+
+  radios.forEach(radio => { radio.checked = false; });
+  choices.addEventListener('change', () => {
+    run.disabled = !radios.some(radio => radio.checked);
+    clearReceipts();
+  });
+
+  retry.addEventListener('click', () => {
+    radios.forEach(radio => { radio.checked = false; });
+    run.disabled = true;
+    retry.hidden = true;
+    clearReceipts();
+    radios[0].focus();
+  });
+
+  rebuild.addEventListener('click', () => {
+    const enabled = rebuild.getAttribute('aria-pressed') !== 'true';
+    rebuild.setAttribute('aria-pressed', String(enabled));
+    publishNote.textContent = enabled ? 'The team rebuilds and publishes.' : 'Nobody rebuilds.';
+    clearReceipts();
+  });
+
+  run.addEventListener('click', () => {
+    const selected = radios.find(radio => radio.checked);
+    if (!selected || running) return;
+    const rebuilt = selected.value === 'prerender' && rebuild.getAttribute('aria-pressed') === 'true';
+    const mode = rebuilt ? 'rebuilt' : selected.value as keyof typeof runs;
+    const label = selected.labels![0].textContent!.trim() + (rebuilt ? ' + rebuild' : '');
+    const result = runs[mode];
+    clearReceipts();
+    running = true;
+    choices.disabled = retry.disabled = rebuild.disabled = true;
+    run.setAttribute('aria-disabled', 'true');
+    follow(calendar);
+
+    const interval = 600;
+    let shown = 0;
+    play(interval * receipts.length, 1, elapsed => {
+      while (shown < receipts.length && elapsed >= interval * (shown + 1)) {
+        const receipt = receipts[shown];
+        const outcome = outcomes[result.results[shown]];
+        receipt.dataset.tone = outcome.tone;
+        receipt.append(el('b', 'ink-stamp', outcome.title), el('span', '', outcome.detail));
+        shown++;
+      }
+    }, () => {
+      if (!completed.has(mode)) {
+        const row = history.insertRow();
+        const heading = el('th', '', label);
+        heading.setAttribute('scope', 'row');
+        row.append(heading);
+        result.results.forEach((key, i) => {
+          const cell = row.insertCell();
+          cell.dataset.column = weekColumns[i].getAttribute('aria-label')!;
+          cell.dataset.tone = outcomes[key].tone;
+          cell.textContent = outcomes[key].short;
+        });
+        completed.add(mode);
+      }
+      comparison.hidden = cost.hidden = retry.hidden = rebuild.hidden = false;
+      cost.textContent = result.cost;
+      status.textContent = `${label} complete. ${result.results.map((key, i) =>
+        `${calendar.children[i].querySelector('strong')!.textContent}: ${outcomes[key].title}.`).join(' ')} ${result.cost}`;
+      run.removeAttribute('aria-disabled');
+      choices.disabled = retry.disabled = rebuild.disabled = running = false;
+    });
+  });
+
+  ui.hidden = false;
+</script>
+
+<style>
+  .week { width:min(100% - 2 * var(--gutter),64rem); margin:1.5rem auto 2rem; gap:.75rem; }
+  .week h3 { margin:0 0 .35rem; font-size:clamp(1.375rem,2.5vw,2rem); }
+  .week p { margin:0; color:var(--ink-2); }
+  .week-body:not([hidden]) { display:grid; gap:.85rem; }
+  .sx-choices { display:flex; flex-wrap:wrap; gap:.35rem 1.25rem; margin-top:.25rem; }
+  .sx-choice { padding:.5rem 0; font-weight:650; }
+  .sx-btn:is(:disabled,[aria-disabled='true']), .pill-button:disabled { opacity:.55; cursor:default; }
+  [data-rebuild][aria-pressed="true"] { background:var(--read); }
+  .calendar-board { position:relative; isolation:isolate; padding:.85rem 1rem 1.35rem; color:#192b43; }
+  .calendar-board::before { content:''; position:absolute; z-index:-1; inset:.7rem 0 0; border:1px solid #866f53; border-bottom:7px solid #785538; background:repeating-linear-gradient(178deg,transparent 0 15px,#96634018 16px 17px),linear-gradient(#d2b389,#ead2a4 77%,#b08f65); box-shadow:3px 4px 0 var(--line); }
+  .calendar-rail { display:block; position:absolute; z-index:-1; width:100%; height:3rem; inset:0 0 auto; }
+  .calendar { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.65rem; margin:.55rem 0 0; padding:0; list-style:none; }
+  .calendar li { min-width:0; perspective:44rem; background:#bf9d71; box-shadow:2px 3px #aa865f,4px 6px #755b43a0; }
+  .day-sheet { position:relative; height:100%; display:grid; grid-template-rows:auto auto 1fr auto; min-width:0; padding:.73rem .75rem .75rem; border:1px solid #977e5b; background:linear-gradient(110deg,#fff1ca,#f4e1b5); clip-path:polygon(0 0,100% 0,100% calc(100% - .55rem),calc(100% - .55rem) 100%,0 100%); transform-origin:center top; }
+  .day-sheet::before { content:''; position:absolute; top:0; left:50%; width:.65rem; height:.65rem; translate:-50% -30%; border-radius:50%; border:1px solid #273751; background:radial-gradient(circle at 34% 30%,#fff1bd 8%,#f2cb77 28%,#9b7141 76%); box-shadow:1px 2px 0 #6e51396b; }
+  .day-sheet::after { content:''; position:absolute; inset:auto 0 0 auto; width:.55rem; height:.55rem; background:#b18b57; }
+  .day { font:italic 2rem/.86 var(--font-serif); }
+  .calendar :global(.calendar-vignette) { max-width:8rem; margin:auto; }
+  .calendar strong { display:block; font:720 1.08rem/1.06 var(--font-display); }
+  .calendar p, .receipt { color:#263143; font-size:var(--diagram-size); line-height:1.22; }
+  .calendar p { margin:.28rem 0 .55rem; }
+  .receipt { min-height:4.9rem; padding-top:.42rem; border-top:1px dashed #aa916b; }
+  .receipt :global(span) { display:block; margin-top:.44rem; }
+  .receipt :global(.ink-stamp) { display:inline-block; padding:.28rem .75rem; border:2px solid currentColor; outline:1px dashed currentColor; outline-offset:-4px; color:var(--stamp-ink); font:800 .99rem/1 var(--font-display); transform:rotate(-4deg); }
+  [data-tone='good'] { --stamp-ink:#18522f; }
+  [data-tone='warn'] { --stamp-ink:#7c3e0a; }
+  [data-tone='bad'] { --stamp-ink:#922f25; }
+  @media (prefers-reduced-motion:no-preference) {
+    .day-sheet:has(.receipt[data-tone]) { animation:lift-sheet 430ms cubic-bezier(.25,.72,.45,1) both; }
+    .receipt :global(.ink-stamp) { animation:stamp-sheet 220ms 235ms ease-out both; }
+    @keyframes lift-sheet { 44% { transform:rotateX(34deg) translateY(-.3rem); } 76% { transform:rotateX(-5deg); } }
+    @keyframes stamp-sheet { from { opacity:0; transform:translateY(-.5rem) scale(1.22) rotate(-8deg); } 78% { opacity:1; transform:scale(.96) rotate(-4deg); } }
+  }
+  .comparison:not([hidden]) { position:relative; background:repeating-linear-gradient(#0000 0 1.63rem,#a7927038 1.63rem 1.7rem),#f6e7c1; color:#23344a; border:1px solid #9f8662; box-shadow:2px 3px #b9986e,4px 5px var(--line); padding:.65rem .8rem .8rem; }
+  .comparison table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:var(--diagram-size); }
+  caption { text-align:left; font:italic 1.7rem/1.15 var(--font-serif); padding:0 0 .36rem; }
+  th, .comparison :global(td), .comparison :global(tbody th) { padding:.4rem .35rem; text-align:left; vertical-align:top; border-bottom:1px solid #826c4c66; }
+  thead { border-block:2px solid #826c4ca8; }
+  thead th { font:italic 1.3rem/1 var(--font-serif); }
+  th:first-child { width:23%; }
+  th small { display:block; font:620 var(--diagram-size)/1.15 var(--font-display); margin-top:.12rem; }
+  .comparison :global(td) { color:var(--stamp-ink); font-weight:640; }
+  @media (max-width:55rem) {
+    .calendar { gap:.45rem; }
+    .calendar-board { padding-inline:.55rem; }
+    .day-sheet { padding-inline:.55rem; }
+  }
+  @media (max-width:44rem) {
+    .calendar { grid-template-columns:1fr; gap:.38rem; }
+    .calendar-rail { height:2.35rem; }
+    .day-sheet { grid-template-columns:3.8rem minmax(0,1fr); grid-template-rows:auto auto; gap:.2rem .65rem; padding:.75rem; align-items:center; }
+    .day-sheet::before { left:2.45rem; }
+    .day { grid-column:1; text-align:center; font-size:1.65rem; }
+    .calendar :global(.calendar-vignette) { grid-column:1; grid-row:2; align-self:start; }
+    .day-copy { grid-column:2; grid-row:1/span 2; }
+    .calendar p { margin-bottom:0; }
+    .receipt { grid-column:2; min-height:0; padding-top:.4rem; margin-top:.2rem; }
+    .receipt:empty { display:none; }
+    .receipt :global(span) { margin-top:.4rem; }
+    .comparison table, .comparison caption { display:block; }
+    .comparison thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+    .comparison tbody { display:block; }
+    .comparison :global(tbody tr) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 .7rem; }
+    .comparison :global(tbody th) { grid-column:1/-1; width:auto; border-bottom:2px solid #826c4ca8; margin-top:.25rem; }
+    .comparison :global(td::before) { content:attr(data-column); display:block; color:#423d36; font:italic 1.17rem/1.08 var(--font-serif); }
+  }
+</style>
