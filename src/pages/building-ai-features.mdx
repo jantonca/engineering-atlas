@@ -70,7 +70,7 @@ import '../lessons/ai-features/archive.css';
 
     Use code for access, allowed tool calls and source IDs. Ask a curator to score whether each explanation is supported and useful. If a model grades answers at scale, compare its decisions with the curator’s on a held-out sample. Keep those cases out of prompt tuning. [Evaluation practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) · [Repeated trials and graders](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
 
-    **Before an upgrade**, compare the current and candidate versions on the same cases. Check each role, critical failures, cost and latency against limits agreed in advance. A clean sample supports a limited rollout. Watch corrections and unresolved questions, keep the old version available, and add new failures to the test set. [Guide 12 on rollout and rollback](/delivery-and-developer-experience/) · [Guide 13 on monitoring](/monitoring-and-reliability/)
+    **Before an upgrade**, compare the current and candidate versions on the same cases. Check each role, critical failures, cost and latency against limits agreed in advance. A clean sample supports a limited rollout. Watch corrections and unresolved questions, keep the old version available, and add new failures to the test set. [Guide 12 on staged releases](/delivery-and-developer-experience/#rollout) and [rollback](/delivery-and-developer-experience/#recovery) · [Guide 13 on monitoring](/monitoring-and-reliability/)
   </Fragment>
 </Chapter>
 

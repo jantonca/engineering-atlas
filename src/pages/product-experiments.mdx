@@ -64,13 +64,13 @@ import '../lessons/experiments/counter.css';
   <Fragment slot="answer">Each dot shows B’s payment rate minus A’s. The line shows a 95% confidence interval. The shaded area starts at the two-point gain the shop needs. Open the full run and follow the dot.</Fragment>
   <IntervalRoll />
   <Fragment slot="after">
-    The final estimate is **+0.2 points**. Values from about **−0.9 to +1.3 points** are consistent with the data. That range includes a small loss and falls short of the gain needed to pay for the change. Even with healthy guardrails, the case for shipping is weak.
+    The final estimate is **+0.2 points**. Values from about **−0.9 to +1.3 points** are consistent with the data. That range includes a small loss and falls short of the gain needed to pay for the change. Even with healthy guardrails, the case for shipping is weak. [Guide 12 on releasing in steps](/delivery-and-developer-experience/#rollout)
 
     **What does “statistically significant” buy you?** At a single planned read, a two-sided 95% interval that excludes zero gives evidence of a difference at the 5% level. A small difference can still cost more than it earns. Across repeated comparable tests, about 95% of intervals built this way would cover the true effect.
 
     **Why keep day 2 on the chart?** Stopping a fixed-length test the first time its interval excludes zero increases false wins. These early intervals illustrate that trap. If the team needs early decisions, choose a sequential test and its stopping rule before launch. [Sequential testing and early decisions](https://docs.statsig.com/experiments/advanced-setup/sequential-testing)
 
-    **Where does AI help?** An assistant can draft a metric query or suggest why a group looks unusual. Check its joins against known orders such as #409. If it finds a promising segment after seeing the results, treat that as a hypothesis for a new test. [PostHog experiment analysis](https://posthog.com/experiments) · [Guide 12 on rollout and rollback](/delivery-and-developer-experience/)
+    **Where does AI help?** An assistant can draft a metric query or suggest why a group looks unusual. Check its joins against known orders such as #409. If it finds a promising segment after seeing the results, treat that as a hypothesis for a new test. [PostHog experiment analysis](https://posthog.com/experiments)
   </Fragment>
 </Chapter>
 

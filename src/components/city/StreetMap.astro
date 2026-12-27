@@ -1,0 +1,220 @@
+---
+import { plate } from './plates';
+import { plan } from './art/roads.js';
+
+const wide = plan(false);
+const tall = plan(true);
+const names: Record<string, string> = { pass: 'Oldest lamps', cut: 'Busiest street', bridge: 'Bridge' };
+const labels: Record<string, string> = { pass: 'Street with the oldest lamps', cut: 'Busiest street', bridge: 'Bridge' };
+const example = new Set(['pass','crown','steps','west','garden','bend','spine','cross','arc','climb','cut','lower']);
+const portrait = '(max-aspect-ratio: 6/5), (max-width: 700px)';
+const percent = (a: number, b: number) => +(100 * a / b).toFixed(4);
+
+// Keep the button over the street, including when the hill changes shape.
+function pin(index: number, layout: typeof wide, prefix: string) {
+  const [x,y] = layout.routes[index].pin;
+  return `--${prefix}x:${percent(x, layout.width)}cqw;--${prefix}y:${percent(y, layout.height)}cqh`;
+}
+---
+<picture aria-hidden="true">
+  <source media={portrait} srcset={plate('gamePhoneNight')} />
+  <img alt="" loading="lazy" src={plate('gameNight')} />
+</picture>
+<picture class="day" aria-hidden="true" data-daylight>
+  <source media={portrait} srcset={plate('gamePhoneDay')} />
+  <img alt="" loading="lazy" src={plate('gameDay')} />
+</picture>
+
+<!-- Both sizes take their crops from the same curves that define the buttons. -->
+{[wide, tall].map(({routes, width, height, sheetWidth, sheetHeight}, i) => (
+  <div class={i ? 'tall lights' : 'wide lights'} aria-hidden="true"
+    style={`--sheet:url("${plate(i ? 'gamePhoneLamps' : 'gameLamps')}")`}>
+    {routes.map(({id, tile: {x,y,w,h,left,top}}) => (
+      <i data-lamps={id} data-light={example.has(id) ? 'off' : 'switch'}
+        style={`left:${percent(left,width)}%;top:${percent(top,height)}%;width:${percent(w,width)}%;height:${percent(h,height)}%;
+          background-size:${percent(sheetWidth,w)}% ${percent(sheetHeight,h)}%;
+          background-position:${percent(x,sheetWidth-w)}% ${percent(y,sheetHeight-h)}%`} />
+    ))}
+  </div>
+))}
+
+<div class="roads" role="group" aria-label="Choose streets" hidden>
+  {wide.routes.map(({id}, index) => (
+    <button type="button" data-road={id} aria-label={labels[id] ?? 'Street ' + (index+1)} aria-pressed="false"
+      style={pin(index, wide, '') + ';' + pin(index, tall, 't')}>
+      {[wide, tall].map(({width, height, routes}, i) => {
+        const road = routes[index];
+        return (
+          <Fragment>
+            <svg class={i ? 'route tall' : 'route wide'} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+              <path d={road.shape} stroke-width={road.width * 1.24} />
+              <path class="surface" d={road.shape} stroke-width={road.width * .86} />
+              <path class="paving" d={road.shape} stroke-width={road.width * .62}
+                stroke-dasharray={`${road.width * .045} ${road.width * .23}`} />
+            </svg>
+            <svg class={i ? 'trace tall' : 'trace wide'} viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" aria-hidden="true">
+              <path d={road.shape} stroke-width="3" />
+            </svg>
+          </Fragment>
+        );
+      })}
+      <svg class="flag" aria-hidden="true" viewBox="0 0 44 36" stroke-linejoin="round">
+        <path d="M4 3Q14 0 25 3T44 4L38 17L43 31Q33 34 23 31T4 31Z" stroke="#10152d" stroke-width="5"/>
+        <path class="edge" d="M4 3Q14 0 25 3T44 4L38 17L43 31Q33 34 23 31T4 31Z" stroke-width="2"/>
+        <path class="tick" d="M12 16L19 23L30 10" fill="none" stroke="white" stroke-width="4.3"/>
+        <path class="plus" d="M14 17H29M21.5 9.5V24.5" stroke="#102743" stroke-width="3.5"/>
+      </svg>
+      {names[id] && <span class="note" aria-hidden="true">{names[id]}</span>}
+    </button>
+  ))}
+</div>
+
+<style>
+  picture, img, .lights, .roads { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .day, [data-light="off"] { opacity: 0; }
+  /* Defer the lamp sheet until the game approaches the viewport. */
+  .lights { content-visibility: auto; }
+  .lights i { position: absolute; background: var(--sheet) no-repeat; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-light="fade"] { animation: fade-in 2s ease-in-out both; }
+    @keyframes fade-in { from { opacity: .32; } to { opacity: 1; } }
+  }
+  .tall { display: none; }
+  .roads { isolation: isolate; pointer-events: none; }
+  button {
+    --left: var(--x);
+    --top: var(--y);
+    --w: max(44px, 3.8cqw);
+    --h: max(44px, 6.6cqh);
+    --flag: clamp(25px, min(2.64cqw, 5.6cqh), 56px);
+    --pole: 3.57cqh;
+    position: absolute;
+    width: var(--w);
+    height: var(--h);
+    left: calc(var(--left) - var(--w)/2);
+    top: calc(var(--top) - var(--h)/2);
+    border: 0;
+    padding: 0;
+    appearance: none;
+    background: none;
+    display: grid;
+    place-items: center;
+    color: #102848;
+    overflow: visible;
+    outline: none;
+    opacity: 1;
+  }
+  button:enabled { cursor: pointer; pointer-events: auto; }
+  button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: calc(50% - var(--flag)*.39);
+    width: max(2px,.19cqw);
+    height: var(--pole);
+    background: linear-gradient(90deg,#d4e3ed 30%,#071528 30%);
+    border-bottom: 2px solid #061128;
+    box-shadow: 0 0 0 .55px #020b21;
+  }
+  .flag { width: var(--flag); position: relative; overflow: visible; fill: #fffcf4; }
+  .edge { stroke: #102743; }
+  .tick, [aria-pressed=true] .plus, button:disabled .note { display: none; }
+  [aria-pressed=true] .tick { display: block; }
+  [aria-pressed=true] .flag { fill: #c52345; }
+  [aria-pressed=true] .edge { stroke: #fff7f2; }
+  button:disabled[aria-pressed=false], button:disabled[data-lit] { display: none; }
+  :global([data-night]) button { --flag: clamp(22px,min(2.1cqw,4.3cqh),40px); }
+  :global([data-night]) .flag { fill: #a7284c; }
+  /* At a fork the kerbs overlap. Put a thin, transparent centre line
+     above all the kerbs so following either branch selects that street. */
+  .route, .trace {
+    position: absolute;
+    z-index: -2;
+    pointer-events: none;
+    width: 100cqw;
+    height: 100cqh;
+    left: calc(var(--w)/2 - var(--left));
+    top: calc(var(--h)/2 - var(--top));
+    fill: none;
+    stroke: transparent;
+    stroke-linecap: butt;
+  }
+  .trace { z-index: -1; }
+  .route { stroke-linecap: round; }
+  button:enabled .surface, button:enabled .trace path { pointer-events: stroke; }
+  .paving { stroke: none; stroke-linecap: butt; }
+  [aria-pressed=true] .surface { stroke: #bc143c; stroke-opacity: .87; }
+  [aria-pressed=true] .paving { stroke: #ffbfc8; stroke-opacity: .6; }
+  :global([data-night]) .route { display: none; }
+  button:focus-visible .route { stroke: #0c2145; }
+  button:focus-visible .surface { stroke: white; stroke-opacity: 1; }
+  button:focus-visible .paving { stroke: none; }
+  @media (hover: hover) {
+    button:enabled:hover .route { stroke: #0c2145; }
+    button:enabled:hover .surface { stroke: white; stroke-opacity: 1; }
+    button:enabled:hover .paving { stroke: none; }
+  }
+  button:focus-visible .flag { outline: 3px solid #102848; outline-offset: 3px; box-shadow: 0 0 0 8px white; }
+  .note {
+    --length: 7.14cqh;
+    position: absolute;
+    bottom: calc(50% + var(--length));
+    margin: 0;
+    background: #fffcf4;
+    color: #0c2642;
+    white-space: nowrap;
+    padding: .35em .64em .39em;
+    font-weight: 680;
+    letter-spacing: -.025em;
+    font-size: max(15px,min(1.36cqw,2.72cqh));
+    border: 2px solid;
+    border-radius: 3px;
+    pointer-events: none;
+  }
+  .note::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    height: calc(var(--length) - var(--flag)*.34);
+    width: 2px;
+    background: #102848;
+    box-shadow: 0 0 0 1px #fff9;
+  }
+  [data-road=cut] .note { --gap: 3.88cqw; bottom: auto; right: calc(50% + var(--gap)); }
+  [data-road=cut] .note::after { top: 49%; left: 100%; width: calc(var(--gap) - var(--flag)*.36); height: 2px; }
+  @media (max-aspect-ratio: 6/5), (max-width: 700px) {
+    .wide { display: none; }
+    .tall { display: block; }
+    button {
+      --left: var(--tx);
+      --top: calc(var(--ty) + .71cqh);
+      --w: max(44px,12.308cqw);
+      --h: max(44px,5.925cqh);
+      --flag: max(26px,7.6cqw);
+      --pole: 2.52cqh;
+      padding-bottom: 1.42cqh;
+    }
+    button::before { top: calc(50% - .71cqh); }
+    :global([data-night]) button { --flag: max(23px,5.8cqw); }
+    .note { --length: 5.2cqh; padding: .3em .47em; border-width: 1.5px; font-size: max(15px,3.6cqw); }
+    [data-road=bridge] .note { --length: 14.3cqh; margin-left: -2.6cqw; }
+    [data-road=cut] .note { --gap: 7.2cqw; transform: translateY(-65%); }
+    [data-road=cut] .note::after { transform-origin: left; transform: rotate(32deg); }
+  }
+  @media (max-width: 350px) {
+    [data-road=pass] .note { --length: 6.1cqh; }
+    [data-road=cut] .note { --gap: 23px; padding-inline: .3em; font-variation-settings: 'wdth' 77; }
+    [data-road=steps] { --left: calc(var(--tx) - 5px); }
+    [data-road=garden] { --left: calc(var(--tx) - 3px); --top: calc(var(--ty) - 3px); }
+    [data-road=market] { --left: calc(var(--tx) + 5px); --top: calc(var(--ty) + 10px); }
+    [data-road=east] { --top: calc(var(--ty) + 1px); }
+  }
+  @media (min-width: 701px) and (max-height: 520px) {
+    .trace { z-index: 1; }
+    .flag { z-index: 2; }
+    [data-road=abbey] { --top: calc(var(--y) + 5px); }
+    [data-road=east] { --top: calc(var(--y) - 6px); --pole: calc(3.57cqh + 6px); }
+    [data-road=market] { --top: calc(var(--y) + 9px); }
+  }
+</style>

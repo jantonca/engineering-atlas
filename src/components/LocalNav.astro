@@ -203,6 +203,7 @@ const { title, items, excludeFromSearch } = Astro.props;
   .ln-sheet {
     position: fixed;
     inset: var(--localnav-h) 0 auto 0;
+    max-height: calc(100dvh - var(--localnav-h));
     width: 100%;
     max-width: none;
     margin: 0;

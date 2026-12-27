@@ -1,0 +1,278 @@
+---
+import Scene, { type Caption } from './Scene.astro';
+import { plate } from './plates';
+import { day, duration, jobs, time, waitReading } from './work';
+
+interface Props { captions: Caption[] }
+const point = (minute: number) => `--at:${minute / day.end * 100}`;
+---
+<Scene name="feedback" captions={Astro.props.captions}>
+  <picture class="sky" aria-hidden="true">
+    <source media="(max-aspect-ratio: 6/5), (max-width: 760px)" srcset={plate('daylightPhone')} />
+    <img loading="lazy" alt="" src={plate('daylight')} />
+  </picture>
+  <div class="scale">
+    <div class="baseline"></div>
+    <div class="point moving" style="opacity:0" aria-hidden="true">
+      <i class="light"></i><i class="needle"></i>
+    </div>
+    <span class="point now" aria-hidden="true"></span>
+    {jobs.map((job,i) => (
+      <div class="phase" data-job={i}>
+        <div class="point start" style={point(day.at[i])}>
+          <div class="span" style={`--span:${day.lengths[i] / day.end}`}></div>
+          <span class="tick">{time(day.at[i])}</span>
+        </div>
+        <div class="point middle" style={point(day.at[i] + day.lengths[i] / 2)}>
+          <div class="job">
+            <b>{job}</b>
+            <span class="duration">{i === 1
+              ? waitReading(day.lengths[i]).map(value => <span>{value}</span>)
+              : duration(day.lengths[i])}</span>
+          </div>
+        </div>
+      </div>
+    ))}
+    <div class="point finish" style={point(day.end)}>
+      <b>{time(day.end)}</b>
+      <span class="saved"></span>
+    </div>
+    <div class="point rest" style="opacity:0" aria-hidden="true"><span>The rest of the day</span></div>
+    <div class="point previous" style={point(day.end) + ';opacity:0'} aria-hidden="true">
+      <span class="tick">{time(day.end)}</span>
+    </div>
+  </div>
+  <div slot="trial" class="try-time">
+    <b>Try it</b>
+    <button type="button" class="pill-button" aria-pressed="false">Build in 15 minutes</button>
+    <button type="button" class="pill-button" aria-pressed="false">Review after 1 hour</button>
+    <p role="status"></p>
+  </div>
+</Scene>
+
+<script>
+  import { cityScene } from './scene';
+  import { opacity } from './light';
+  import { easeInOut, lerp, part } from '../../scripts/scenes';
+  import { buildTime, day, duration, elapsed, normalWait, schedule, shortBuild, shortWait, time, waitReading } from './work';
+
+  const track = document.querySelector<HTMLElement>('[data-scene="feedback"]')!;
+  const get = (s: string, root: HTMLElement = track) => root.querySelector<HTMLElement>(s)!;
+  const buttons = [...track.querySelectorAll('button')];
+  const phases = [...track.querySelectorAll<HTMLElement>('.phase')].map(root => ({
+    root, start: get('.start',root), middle: get('.middle',root), line: get('.span',root),
+    tick: get('.tick',root), label: get('.duration',root),
+  }));
+  const scale = get('.scale'), moving = get('.moving'), now = get('.now');
+  const finish = get('.finish'), end = get('.finish b'), saved = get('.saved');
+  const previous = get('.previous'), rest = get('.rest'), status = get('[role=status]');
+  const position = (el: HTMLElement, m: number) => el.style.setProperty('--at', String(m * 100 / day.end));
+  const set = (el: HTMLElement, text: string) => { if (el.textContent !== text) el.textContent = text; };
+  const fields = phases[1].label.querySelectorAll('span');
+  function setWait(minutes: number, counting = false) {
+    waitReading(minutes, counting).forEach((value, i) => set(fields[i], value));
+  }
+
+  let current = day;
+  function show(next: typeof day) {
+    current = next;
+    scale.classList.toggle('short', next.lengths[1] < 165);
+    scale.classList.toggle('early', next.saved >= 140);
+    phases.forEach(({start, middle, tick, line, label},i) => {
+      const length = next.lengths[i];
+      position(start, next.at[i]);
+      position(middle, next.at[i] + length / 2);
+      line.style.setProperty('--span', String(length / day.end));
+      set(tick,time(next.at[i]));
+      if (i === 1) setWait(length);
+      else set(label,duration(length));
+    });
+    position(finish,next.end);
+    position(rest,next.end + next.saved / 2);
+    set(end,time(next.end));
+    set(saved,next.saved ? duration(next.saved) + ' earlier' : '');
+    // Allow the two times to separate by a line of type on a vertical scale.
+    opacity(previous,part(next.saved,19,24));
+    opacity(rest,part(next.saved,18,25));
+  }
+
+  let request = 0;
+  let trial = false;
+  function tryDay(animate: boolean) {
+    cancelAnimationFrame(request);
+    const [fastBuild, fastReview] = buttons.map(b => b.getAttribute('aria-pressed') === 'true');
+    const from = current;
+    const to = schedule(fastBuild ? shortBuild : buildTime, fastReview ? shortWait : normalWait);
+    const start = performance.now();
+    const frame = () => {
+      const p = easeInOut(part(performance.now() - start,0,500));
+      show(schedule(Math.round(lerp(from.lengths[3],to.lengths[3],p)), Math.round(lerp(from.lengths[1],to.lengths[1],p))));
+      if (p < 1) request = requestAnimationFrame(frame);
+    };
+    if (animate) frame();
+    else show(to);
+    const saving = to.saved ? duration(to.saved) + ' earlier.' : 'No time saved.';
+    status.textContent = 'Arrives at ' + time(to.end) + '. ' + saving;
+  }
+
+  // One scroll distance per minute, including the 320 minutes with no work.
+  const start = .045, close = .575;
+  const beat = (minute: number) => lerp(start,close,minute / day.end);
+  cityScene(track, [0, beat(day.at[1]), beat(day.at[2]), .625, .755, .9], (p, still) => {
+    if (trial && p >= .9) return;
+    if (trial) cancelAnimationFrame(request);
+    trial = p >= .9;
+    const minute = Math.round(day.end * part(p,start,close));
+    const running = minute < day.end;
+    opacity(moving, Number(running));
+    opacity(now, Number(running));
+    opacity(finish, Number(!running));
+    if (running) {
+      position(moving,minute);
+      position(now,minute);
+      set(now,time(minute));
+    }
+    if (p < .625 && current !== day) show(day);
+    phases.forEach(({root, line, label}, i) => {
+      const spent = elapsed(minute, i);
+      opacity(root, Number(minute >= day.at[i]));
+      opacity(label, Number(i === 1 || spent === day.lengths[i]));
+      if (p < .625) {
+        line.style.setProperty('--span', String(spent / day.end));
+        if (i === 1) setWait(spent, true);
+      }
+    });
+    if (trial) {
+      buttons.forEach(b => b.setAttribute('aria-pressed','false'));
+      tryDay(!still && current.saved > 0);
+    } else if (p >= .625) {
+      const build = easeInOut(part(p,.625,.7)) - easeInOut(part(p,.755,.78));
+      const review = easeInOut(part(p,.78,.864));
+      show(schedule(Math.round(lerp(buildTime,shortBuild,build)), Math.round(lerp(normalWait,shortWait,review))));
+    }
+  });
+
+  buttons.forEach(button => button.addEventListener('click', () => {
+    button.setAttribute('aria-pressed',String(button.getAttribute('aria-pressed') !== 'true'));
+    tryDay(!track.classList.contains('still'));
+  }));
+</script>
+
+<style>
+  .sky {
+    position:absolute; inset:-1px;
+    background:
+      linear-gradient(#faf8eb00, #fff9e945 50%, #fff7eac4 78%, #f3cfc81c),
+      linear-gradient(90deg, #89b5e0, #78c4ec 36%, #a5dff4 56%, #e7e2ec 75%, #ffc9b3 93%, #ff9d94);
+  }
+  .sky img { width:100%; height:100%; }
+  .sky::after {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(90deg,#eb929100 31.4%,#fbaaa111 65.8%,#f2988e34);
+  }
+  .scale {
+    --navy:#102743; --wine:#791d2a;
+    position:absolute; inset:0 3.6%; container-type:size; color:var(--navy);
+    font:550 max(15px,min(1.44cqw,3.7cqh))/1.08 var(--font-display);
+    font-variation-settings:'wdth' 88; letter-spacing:-.025em; font-variant-numeric:tabular-nums;
+  }
+  .point,.baseline { position:absolute; left:0; top:41%; }
+  .point { transform:translateX(calc(var(--at,0) * 1cqw)); }
+  .baseline { width:100%; height:1px; background:#24446d99; }
+  .span { position:absolute; top:-2px; width:100cqw; height:4px; transform-origin:left; transform:scaleX(var(--span)); background:var(--navy); }
+  /* Reveal a fixed row of dots. Scaling the row would squeeze their spacing. */
+  [data-job="1"] .span {
+    transform:none; clip-path:inset(0 calc((1 - var(--span)) * 100%) 0 0);
+    background:radial-gradient(circle, var(--navy) 1.6px, transparent 2px) 0 0 / 9px 4px;
+  }
+  .tick,.job,.now,.finish b,.saved,.rest span { position:absolute; width:max-content; }
+  .tick { left:0; top:2.3cqh; translate:-50%; font-size:max(15px, min(1.27cqw,3cqh)); }
+  .start::before,.previous::before { content:''; position:absolute; top:-10px; left:-1px; height:20px; width:2px; background:var(--navy); }
+  .job { bottom:8cqh; translate:-50%; text-align:center; }
+  .job b { display:block; width:4.6em; margin:auto; font-weight:720; text-wrap:balance; letter-spacing:-.035em; }
+  .job .duration { display:block; margin-top:.43em; font-weight:490; }
+  .middle::before { content:''; position:absolute; bottom:0; height:6.3cqh; width:1px; background:var(--navy); }
+  [data-job="0"] .job { translate:-39%; }
+  [data-job="1"] .middle::before { display:none; }
+  [data-job="1"] .job { bottom:7.2cqh; }
+  [data-job="1"] b { font-size:min(4cqw,8cqh); width:max-content; }
+  [data-job="1"] .duration {
+    font:italic min(7.4cqw,15.4cqh)/1 var(--font-serif); margin:.05em auto 0;
+    white-space:nowrap; width:3.72em; text-align:left;
+  }
+  /* The display italic has proportional figures even with tabular-nums. */
+  .duration span:not(:empty) { display:inline-block; white-space:pre; text-align:center; }
+  .duration span:first-child:not(:empty) { width:.39em; }
+  .duration span:nth-child(3):not(:empty) { width:1em; }
+  [data-job="3"] .middle::before { height:22cqh; }
+  [data-job="3"] .job { bottom:23.5cqh; }
+  [data-job="4"] b { width:6.5em; }
+  .short [data-job="1"] .job { bottom:23.5cqh; }
+  .short [data-job="1"] b { font-size:min(2.14cqw,5.5cqh); }
+  .short [data-job="1"] .duration { font-size:min(4.55cqw,9cqh); text-align:center; }
+  .finish { color:var(--wine); }
+  .finish::before { content:''; position:absolute; left:-2px; top:-10px; width:3px; height:calc(10cqh + 10px); background:currentColor; }
+  .finish::after { content:''; position:absolute; left:-6px; top:-6px; background:currentColor; border-radius:50%; width:12px; height:12px; }
+  .finish b { top:3.8cqh; right:1cqw; font-size:min(3.2cqw,7cqh); }
+  .saved { top:11.8cqh; right:1cqw; font-weight:670; font-size:max(15px,min(1.53cqw,3.8cqh)); }
+  .rest span { bottom:7cqh; translate:-50%; text-align:center; width:5em; font-size:max(15px,1.22cqw); text-wrap:balance; }
+  .early .rest span { width:max-content; font-size:min(2.7cqw,6cqh); }
+  .light { position:absolute; width:42cqw; height:128cqh; translate:-50% -52%; background:radial-gradient(ellipse,#fffbecaa,transparent 70%); }
+  .needle { position:absolute; width:3px; height:5cqh; top:-2.5cqh; background:var(--wine); }
+  .now { top:46.6cqh; translate:-50%; font-weight:730; color:var(--wine); font-size:min(2.65cqw,5.2cqh); }
+  .try-time { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:.65rem; }
+  .try-time b { font-size:1.32rem; }
+  .try-time button { font-family:var(--font-display); font-variation-settings:'wdth' 90; }
+  .try-time button[aria-pressed=false] { background:var(--faint); color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink-2); }
+  .try-time button::before { content:''; width:.85em; height:.85em; border:1px solid; border-radius:3px; }
+  .try-time button[aria-pressed=true]::before { content:'✓'; display:grid; place-content:center; }
+  .try-time button:hover { outline:2px solid var(--ink); outline-offset:2px; }
+  .try-time p { flex-basis:100%; min-height:1.45em; }
+  /* Leave room for the next timestamp when a short line finishes at high zoom. */
+  @media (760px < width < 1120px) and (aspect-ratio > 6/5) {
+    .tick { top:11px; }
+    [data-job="0"] .tick { translate:-66%; }
+    [data-job="1"] .tick { translate:-34%; }
+    [data-job="2"] .tick { translate:-92%; }
+    [data-job="3"] .tick { translate:-61%; }
+    [data-job="4"] .tick { translate:-12%; }
+    .now { top:calc(41cqh + 28px); }
+  }
+  @media (max-aspect-ratio:6/5),(max-width:760px) {
+    .sky {
+      background:
+        linear-gradient(#faf8eb00, #fff9e945 50%, #fff7ea33 78%, #f3cfc81c),
+        linear-gradient(#97c9ef, #afdff5 27%, #b1e3f7 48%, #f6e1df 69%, #ffa597 88%);
+    }
+    .sky::after { background:linear-gradient(90deg,#eb929100 41.5%,#fbaaa111 87%,#f2988e34 133%); }
+    .scale { inset:3.5% 0 22%; font-size:clamp(15px,4.4cqw,21px); }
+    .point,.baseline { left:max(19%,68px); top:0; }
+    .point { transform:translateY(calc(var(--at,0) * 1cqh)); }
+    .baseline { width:1.5px; height:100%; }
+    .span { left:-2px; width:4px; top:0; height:100cqh; transform:scaleY(var(--span)); transform-origin:top; }
+    [data-job="1"] .span { background-size:4px 9px; clip-path:inset(0 0 calc((1 - var(--span)) * 100%)); }
+    .tick { right:12px; left:auto; top:0; translate:0 -50%; font-size:15px; }
+    .start::before,.previous::before { left:-7px; top:-1px; width:14px; height:2px; }
+    .middle::before { display:none; }
+    .scale .phase .job { bottom:auto; top:0; left:4cqw; width:73cqw; translate:0 -50%; display:flex; justify-content:space-between; align-items:baseline; }
+    .scale .job b { margin:0; width:auto; }
+    .job .duration { margin:0; font-size:max(15px,.94em); }
+    .scale [data-job="1"] .job { display:block; text-align:left; }
+    [data-job="1"] b { font-size:min(8.6cqw,8.2cqh); }
+    .scale [data-job="1"] .duration { width:auto; text-align:left; }
+    [data-job="1"] .duration { font-size:min(18cqw,18cqh); }
+    .short [data-job="1"] b { font-size:min(6cqw,5.1cqh); }
+    .short [data-job="1"] .duration { font-size:min(10cqw,8.3cqh); }
+    .finish::before { width:75cqw; height:2px; top:-1px; left:0; }
+    .finish b { top:0; right:12px; translate:0 -50%; font-size:21px; }
+    .saved { top:-1.45em; right:auto; left:4cqw; font-size:16px; }
+    .rest span,.early .rest span { left:4cqw; bottom:auto; translate:0 -50%; font-size:16px; width:max-content; }
+    .early .rest span { font-size:min(7.7cqw,7cqh); }
+    .needle { width:5cqw; height:3px; top:-1px; left:-2.5cqw; }
+    .light { width:145cqw; height:42cqh; translate:-25% -50%; }
+    .now { transform:none; top:57cqh; left:59cqw; font-size:min(8cqw,7cqh); }
+    .try-time { gap:.45rem; }
+    .try-time b { flex-basis:100%; font-size:1.1rem; }
+    .try-time button { gap:.32em; padding-inline:.6em; }
+  }
+</style>

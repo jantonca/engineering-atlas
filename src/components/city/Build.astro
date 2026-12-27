@@ -1,0 +1,253 @@
+---
+import Scene, { type Caption } from './Scene.astro';
+import { plate } from './plates';
+import { affected, arrows, minutesPerPart, order, parts, type Part } from './work';
+
+interface Props { captions: Caption[] }
+const initial = affected('fade');
+// Centres on the wall, then the tilt around each pin.
+const positions: Record<Part, [number, number, number]> = {
+  fade: [17, 13, -1.8], software: [50, 13, 1], simulator: [83, 13, -1.4],
+  clock: [30, 50, 1.4], reader: [68, 50, -1.7],
+  control: [17, 87, -1], map: [50, 87, 1.6], repair: [83, 87, -1.3],
+};
+---
+<Scene name="build" captions={Astro.props.captions}>
+  <picture aria-hidden="true">
+    <source media="(max-aspect-ratio: 6/5), (max-width: 760px)" srcset={plate('studioPhone')} />
+    <img class="studio" loading="lazy" alt="" src={plate('studio')} />
+  </picture>
+  <div class="wall">
+    <div class="heading">
+      <strong data-count>{initial.count} of {order.length} parts.</strong>
+      <em data-total>{initial.minutes} minutes.</em>
+      <span>{minutesPerPart} minutes each.</span>
+    </div>
+    <p class="key">An arrow points to the part that uses it.</p>
+    <div class="plan" role="group" aria-label="Which part changed?">
+      {arrows.map(([from,to]) => {
+        const [x,y] = positions[from], [u,v] = positions[to];
+        const across = y === v;
+        const dx = Math.sign(u - x), dy = Math.sign(v - y);
+        const edge = across ? 'var(--half)' : '6cqw';
+        const gap = across ? '0px' : 'calc(13cqh + 4px)';
+        return (
+          <div class="join" aria-hidden="true" style={`
+            --x:${x}cqw;--y:${y}cqh;--dx:${u-x}cqw;--dy:${v-y}cqh;
+            --ox:calc(${dx} * ${edge});--oy:calc(${dy} * ${gap})`}>
+            <i style={{ transform: initial.steps.has(from) ? 'scaleX(1)' : 'scaleX(0)' }}></i>
+          </div>
+        );
+      })}
+      {order.map(part => {
+        const [x,y,angle] = positions[part];
+        const built = initial.steps.has(part);
+        const uses = arrows.filter(([,user]) => user === part).map(([input]) => parts[input]);
+        return (
+          <button type="button" class="sheet" data-part={part} data-state={built?'built':'reused'}
+            style={`left:${x}%;top:${y}%;rotate:${angle}deg`} disabled
+            aria-pressed={part === 'fade'} aria-label={parts[part]}
+            aria-describedby={`build-${part}-state build-${part}-inputs`}>
+            <img loading="lazy" alt="" src={plate('sheet-' + part)} />
+            <span class="name">{parts[part]}</span>
+            <span class="stamp" id={`build-${part}-state`}>{built ? 'Built again' : 'Reused'}</span>
+            <span id={`build-${part}-inputs`} hidden>{uses.length ? 'Uses ' + uses.join(', ') + '.' : ''}</span>
+            <span class="change">Changed</span>
+          </button>
+        );
+      })}
+    </div>
+  </div>
+  <div slot="trial" class="try-build">
+    <b>Which part changed?</b> <span>Press a sheet.</span>
+    <p role="status"></p>
+  </div>
+</Scene>
+
+<script>
+  import { cityScene } from './scene';
+  import { affected, arrows, minutesPerPart, order, parts, type Part } from './work';
+  import { clamp, part, easeInOut } from '../../scripts/scenes';
+
+  const track = document.querySelector<HTMLElement>('[data-scene="build"]')!;
+  const get = (selector: string) => track.querySelector<HTMLElement>(selector)!;
+  const buttons = [...track.querySelectorAll<HTMLButtonElement>('.sheet')];
+  const lines = [...track.querySelectorAll<HTMLElement>('.join i')];
+  const total = get('[data-total]'), count = get('[data-count]'), result = get('[role=status]');
+  const plan = get('.plan'), prompt = get('.try-build span');
+  const initial = affected('fade');
+  let trial = false;
+  let animation = 0;
+
+  function progress(n: number, minutes = n * minutesPerPart) {
+    const label = n + ' of ' + order.length + ' parts.';
+    const elapsed = minutes + (minutes === 1 ? ' minute.' : ' minutes.');
+    if (count.textContent !== label) count.textContent = label;
+    if (total.textContent !== elapsed) total.textContent = elapsed;
+  }
+
+  const labels = { idle: '', running: 'Building', built: 'Built again', reused: 'Reused' };
+  function mark(button: HTMLButtonElement, state: keyof typeof labels) {
+    if (button.dataset.state === state) return;
+    button.dataset.state = state;
+    button.querySelector('.stamp')!.textContent = labels[state];
+  }
+
+  // The same wave follows the arrows during the story and after a press.
+  function trace(change: Part, path: typeof initial, step: number, reuse: boolean) {
+    let done = 0;
+    buttons.forEach((button, i) => {
+      const depth = path.steps.get(order[i]);
+      const built = depth !== undefined && depth <= step;
+      if (built) done++;
+      const chosen = String(change === order[i]);
+      if (button.getAttribute('aria-pressed') !== chosen) button.setAttribute('aria-pressed', chosen);
+      mark(button, built ? 'built' : reuse && depth === undefined ? 'reused' : 'idle');
+    });
+    lines.forEach((line, i) => {
+      const depth = path.steps.get(arrows[i][0]);
+      line.style.transform = 'scaleX(' + (depth === undefined ? 0 : easeInOut(clamp(step - depth))) + ')';
+    });
+    progress(done);
+  }
+
+  function choose(change: Part, animate: boolean) {
+    cancelAnimationFrame(animation);
+    const path = affected(change);
+    const last = Math.max(...path.steps.values());
+    const started = performance.now();
+    const render = () => {
+      const step = animate ? (performance.now() - started) / 370 : last;
+      trace(change, path, step, true);
+      if (step < last) animation = requestAnimationFrame(render);
+    };
+    render();
+    const verb = path.count === 1 ? 'is' : 'are';
+    result.textContent = `${parts[change]} changed. ${path.count} of ${order.length} parts ${verb} built again in ${path.minutes} minutes.`;
+  }
+
+  cityScene(track, [0, .12, .52, .78, .89], (p) => {
+    if (trial !== (p >= .89)) {
+      trial = p >= .89;
+      buttons.forEach(button => button.disabled = !trial);
+      cancelAnimationFrame(animation);
+      if (trial) {
+        plan.classList.add('invited');
+        choose('fade', false);
+      }
+    }
+    if (trial) return;
+    const building = p >= .12 && p < .52;
+    if (p >= .52) {
+      trace('fade', initial, part(p, .535, .75) * 2, p >= .78);
+      return;
+    }
+    const through = part(p, .12, .475) * order.length;
+    buttons.forEach((button, i) => {
+      button.setAttribute('aria-pressed', String(i === 0 && p >= .025));
+      mark(button, i + 1 <= through ? 'built' : building && i <= through ? 'running' : 'idle');
+    });
+    lines.forEach(line => line.style.transform = 'scaleX(0)');
+    progress(Math.floor(through), Math.floor(through * minutesPerPart));
+  });
+
+  buttons.forEach((button, i) => button.addEventListener('click', () => {
+    prompt.hidden = true;
+    choose(order[i], !track.classList.contains('still'));
+  }));
+  // The trial's buttons are the sheets in the picture, above the caption.
+  get('.jump').addEventListener('click', () => requestAnimationFrame(() =>
+    requestAnimationFrame(() => buttons[0].focus({ preventScroll: true }))));
+</script>
+
+<style>
+  .studio { position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px); }
+  .wall {
+    --navy:#102743; --red:#9c2623;
+    position:absolute; inset:0 0 0 28.4%; color:var(--navy);
+    font:560 max(15px, min(1.33cqw, 3.2cqh))/1.1 var(--font-display);
+    font-variation-settings:'wdth' 90;
+  }
+  .heading { position:absolute; inset:1.8% 6% auto; height:10%; display:flex; align-items:baseline; gap:1.6cqw; }
+  .heading strong { font-size:min(3.5cqw, 7cqh); letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+  .heading em { white-space:nowrap; font:italic min(3.8cqw,8cqh)/1 var(--font-serif); border-bottom:2px solid; }
+  .heading span { margin-left:auto; }
+  .key { position:absolute; top:11%; left:6%; }
+  .plan { position:absolute; inset:19% 0 10%; container-type:size; }
+  .sheet,.join { --half:calc(min(12.75cqw, 33cqh) + 4px); }
+  .sheet {
+    color:var(--navy); background:#fffaf0; border:none; border-radius:0;
+    padding:6px 8px 5px 5px; margin:0; position:absolute; translate:-50% -50%;
+    width:calc(2 * var(--half) - 8px); height:26%; min-height:44px;
+    display:grid; grid-template: 1fr 1fr / 56% 44%; align-items:center; justify-items:center;
+    font:700 max(15px, min(2.08cqw,4.55cqh))/1 var(--font-display);
+    font-variation-settings:'wdth' 86; letter-spacing:-.035em;
+    box-shadow:2px 3px #58314726; cursor:default; opacity:1;
+  }
+  .sheet::before { content:''; position:absolute; inset:0; border:2px solid var(--red); border-top-width:5px; opacity:0; }
+  .sheet::after { content:''; position:absolute; right:0; bottom:0; border:6px solid #d3c3ae; border-right-color:#ecdecd; border-bottom-color:#ecdecd; }
+  .sheet:enabled { cursor:pointer; }
+  .sheet:enabled:hover,.sheet:focus-visible { outline:3px solid var(--navy); outline-offset:3px; z-index:1; }
+  .sheet img { grid-row:1 / -1; width:100%; height:100%; min-height:0; object-fit:contain; }
+  .name { text-wrap:balance; align-self:end; max-width:90%; }
+  .name::before {
+    content:''; position:absolute; left:50%; top:6px; width:clamp(7px,1cqw,12px); aspect-ratio:1;
+    border-radius:100%; background:radial-gradient(circle at 35% 30%, #fff 5%, #456375 28%, #13253c 75%);
+  }
+  .stamp { align-self:start; min-height:1.24em; font-size:max(15px,min(1.83cqw,3.7cqh)); padding:.12em .3em; margin-top:1.6cqh; letter-spacing:-.01em; }
+  .change { position:absolute; top:-.75em; left:2%; rotate:-3deg; background:#fff8eb; color:var(--navy);
+    font-size:max(15px,min(1.82cqw,3.6cqh)); padding:.1em .3em .16em; border-bottom:2px solid; }
+  .sheet[aria-pressed=false] .change { opacity:0; }
+  .sheet[data-state=built]::before { opacity:1; }
+  .sheet[data-state=built] .stamp { color:var(--red); }
+  .sheet[data-state=running] { outline:3px dashed var(--navy); transform:translateY(-4px); }
+  .sheet[data-state=reused] { background:#eeeae0; }
+  .sheet[data-state=reused] img { opacity:.67; }
+  .sheet[data-state=reused] .stamp { color:#354b5a; outline:1px solid; rotate:-1.5deg; font-weight:530; }
+  .join {
+    --a:calc(var(--dx) - 2 * var(--ox)); --b:calc(var(--dy) - 2 * var(--oy));
+    position:absolute; left:calc(var(--x) + var(--ox)); top:calc(var(--y) + var(--oy));
+    width:hypot(var(--a),var(--b)); height:clamp(3px,.42cqw,5px);
+    translate:0 -50%; transform-origin:left; rotate:atan2(var(--b),var(--a)); color:#384b5d;
+  }
+  .join,.join i { background:linear-gradient(to right,currentColor calc(100% - 6px),transparent 0); }
+  .join i { color:var(--red); position:absolute; inset:-1px 0; transform-origin:left; }
+  .join::before,.join i::after { content:''; position:absolute; right:0; top:50%; translate:0 -50%; border:clamp(6px,1cqw,11px) solid transparent; border-right:0; border-left:clamp(10px,1.6cqw,20px) solid currentColor; }
+  .try-build b { font-size:1.35rem; }
+  .try-build span { white-space:nowrap; }
+  .try-build p { min-height:1.45em; }
+  @media (prefers-reduced-motion:no-preference) {
+    .sheet,.sheet::before,.sheet img,.change { transition:opacity .14s,transform .14s; }
+    .invited .sheet { animation:lift .65s ease-in-out; }
+    @keyframes lift { 45% { transform:translateY(-5px) scale(1.025); } }
+    .sheet:enabled:hover { transform:translateY(-3px); }
+  }
+  @media (max-aspect-ratio:6/5),(max-width:760px) {
+    .wall { inset:0; }
+    .heading { inset:17.5% 4% auto; gap:2px; display:grid; grid-template-columns:1fr auto; align-items:baseline; }
+    .heading span { margin:0; }
+    .heading strong { font-size:min(6.6cqw,4.5cqh); }
+    .heading em { width:auto; font-size:min(7.3cqw,4.5cqh); border:0; }
+    .key { top:28.5%; left:4%; }
+    .plan { inset:34% 0 5%; }
+    .sheet,.join { --half:calc(13cqw + 3px); }
+    .sheet { grid-template:1fr auto auto / 1fr; font-size:clamp(15px,4.15cqw,19px); padding:0 2px 1.4cqh; }
+    .sheet img { grid-row:auto; width:92%; padding:2.2cqh 0 .75cqh; }
+    .name { max-width:94%; }
+    .name::before { left:85%; }
+    .stamp { padding:.07em .24em; margin-top:.7cqh; min-height:1.14em; }
+    .sheet::before { border-width:1.7px; border-top-width:3px; }
+    .sheet::after { border-width:4px; }
+    .try-build b { font-size:1.12rem; }
+    .try-build span { font-size:1rem; }
+    .try-build p { min-height:3em; }
+  }
+  /* At high zoom the wall can be wide but the sheets too short for a wrapped stamp. */
+  @container (540px <= width <= 800px) and (aspect-ratio >= 1.65) {
+    .sheet { grid-template:1.12fr 1fr / 1fr max(44%,70px); padding:5px 5px 4px; font-size:15px; }
+    .sheet img { grid-row:1 / -1; width:100%; padding:0; }
+    .name { max-width:100%; }
+    .name::before { left:50%; }
+    .stamp { margin-top:1cqh; padding:.1em .06em; white-space:nowrap; }
+  }
+</style>

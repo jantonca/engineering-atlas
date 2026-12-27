@@ -1,0 +1,131 @@
+---
+export interface Caption { title: string; text: string }
+interface Props {
+  name: string;
+  captions: Caption[];
+}
+const { name, captions } = Astro.props;
+const interactive = Astro.slots.has('trial');
+---
+<section class="track city-scene" style="--length:320vh" aria-labelledby={name} data-scene={name}>
+  {interactive && <a class="jump" href={`#${name}-try`}>Skip to Try it</a>}
+  <div class="stage">
+    <div class="frame"><slot /></div>
+    <ol class="beats">
+      {captions.map(({title, text}) => <li class="caption"><b>{title}</b><span>{text}</span></li>)}
+      {interactive && <li class="trial" id={`${name}-try`}><slot name="trial" /></li>}
+    </ol>
+  </div>
+</section>
+
+<script>
+  import { onFirstView } from '../../scripts/scenes';
+
+  for (const track of document.querySelectorAll<HTMLElement>('.city-scene')) {
+    const frame = track.querySelector<HTMLElement>('.frame')!;
+    const trial = track.querySelector<HTMLElement>('.trial');
+    track.querySelector('.jump')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      track.scrollIntoView({ block: 'end', behavior: 'instant' });
+      requestAnimationFrame(() => requestAnimationFrame(() => trial?.querySelector('button')?.focus({ preventScroll: true })));
+    });
+    // The first visible frame must include every window, street and foreground plate.
+    frame.style.visibility = 'hidden';
+    onFirstView(track, async () => {
+      const images = [...frame.querySelectorAll('img')];
+      for (const img of images) img.loading = 'eager';
+      try {
+        await Promise.all(images.map(img => img.decode()));
+        frame.style.visibility = '';
+        track.dataset.ready = '';
+      } catch {
+        // Keep every caption available if an image fails.
+        track.classList.add('failed');
+      }
+    }, '100% 0px');
+  }
+</script>
+
+<style>
+  .city-scene { margin-block: clamp(3rem, 8vh, 6rem); }
+  .city-scene > .stage {
+    width: 100%;
+    padding: 0;
+    grid-template-rows: auto auto;
+    align-content: center;
+  }
+  .frame {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #0a1635;
+    height: min(55vw, 80svh);
+    container-type: size;
+  }
+  .beats {
+    width: min(100% - 2 * var(--gutter), var(--page-max));
+    margin: 0 auto;
+    padding-block: clamp(1rem, 2.6vh, 2.25rem);
+    align-items: center;
+  }
+  .caption {
+    display: grid;
+    grid-template-columns: 27% 1fr;
+    gap: 2rem;
+    align-items: baseline;
+  }
+  .beats .caption b {
+    font: 680 clamp(1.25rem, 2vw, 2rem)/1.14 var(--font-display);
+    letter-spacing: -.035em;
+  }
+  .caption span { max-width: 66ch; }
+  .trial, .jump { display: none; }
+  :global(:root.motion) .city-scene .trial, .city-scene[data-ready] .trial {
+    display: grid;
+    order: -1;
+    gap: .7rem;
+    justify-content: center;
+    text-align: center;
+    margin: 0 0 2rem;
+  }
+  .trial :global(button) { min-height: 44px; font-size: max(15px, .95rem); }
+  .trial :global([role=status]) { font-size: 1rem; color: var(--ink-2); }
+  :global(:root.motion) .city-scene:not(.still, .failed) > .stage {
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding: 0;
+  }
+  :global(:root.motion) .city-scene:not(.still) .frame { height: 100%; }
+  :global(:root.motion) .city-scene .beats > li { transition: opacity .2s ease; translate: none; }
+  :global(:root.motion) .city-scene:not(.still) .trial { order: initial; margin: 0; }
+  :global(:root.motion) .city-scene:not(.still) .beats > li:not(.is-on) { pointer-events: none; }
+  :global(:root.motion) .city-scene:not([data-ready]) .trial,
+  :global(:root.motion) .city-scene:not(.still) .trial:not(.is-on) { visibility: hidden; }
+  :global(:root.motion) .city-scene:not(.still, .failed) .jump {
+    display: block;
+    position: absolute;
+    top: var(--localnav-h);
+    left: var(--gutter);
+    padding: .8rem;
+    background: var(--paper);
+    z-index: 2;
+  }
+  .jump:not(:focus) { transform: translateX(-200%); }
+  :global(:root.motion) .city-scene:is(.still, .failed) { height: auto; }
+  .city-scene:is(.still, .failed) .stage { position: relative; height: auto; top: auto; }
+  .city-scene.failed .frame, :global(:root.motion) .city-scene.failed .trial { display: none; }
+  .city-scene:is(.still, .failed) .beats > li { grid-area: auto; opacity: 1; margin-block: .75rem; }
+  @media (max-width: 760px) {
+    :global(.lesson:has(> .city-scene) :is(.eyebrow, .predict .hint)) { font-size: max(15px, .9375rem); }
+  }
+  @media (max-aspect-ratio: 6/5), (max-width: 760px) {
+    .frame { height: min(160vw, max(32rem, 74svh)); }
+    .caption { grid-template-columns: 1fr; gap: .45rem; }
+    .beats .caption + .caption { margin-top: 1.45rem; }
+    :global(:root.motion) .city-scene:not(.still, .failed) .beats .caption + .caption { margin-top: 0; }
+    .beats { padding-block: 1rem; }
+  }
+  @media (max-height: 640px) {
+    .beats { padding-block: .65rem; }
+    .city-scene .beats > li { font-size: 1rem; }
+  }
+</style>

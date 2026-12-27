@@ -1,121 +1,390 @@
 ---
-layout: ../layouts/Guide.astro
+layout: ../layouts/Lesson.astro
 title: Delivery and developer experience
-description: Trace a departure board change from build to rollout. Limit a failure, recover the displays and find where engineers lose time.
-lede: The dispatcher moved the last train to platform 2. One station still shows platform 4. How do you ship a new board without sending a whole line the wrong way?
+description: Release a new rule for 24 streets. Learn when to turn a flag off, when to restore a version and how to find what slows delivery.
+lede: The lamps passed every test. At dusk, all 24 streets stayed dark.
 number: '12'
-cover: { art: departure, highlight: experience }
 nav:
-  - { id: map, label: Map }
-  - { id: build, n: '1', label: Build }
+  - { id: top, label: The city }
+  - { id: recovery, n: '1', label: Recovery }
   - { id: rollout, n: '2', label: Rollout }
-  - { id: recovery, n: '3', label: Recovery }
-  - { id: feedback, n: '4', label: Feedback }
+  - { id: compatibility, n: '3', label: Messages }
+  - { id: build, n: '4', label: Build }
+  - { id: feedback, n: '5', label: Review time }
+  - { id: evening, n: '6', label: Your evening }
   - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
   - { id: quiz, label: Test yourself }
 ---
 
-import Chapter from '../components/Chapter.astro';
-import Review from '../components/Review.astro';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import BuildStrip from '../components/delivery/BuildStrip.astro';
-import StationRollout from '../components/delivery/StationRollout.astro';
-import RecoveryDesk from '../components/delivery/RecoveryDesk.astro';
-import questions from '../lessons/delivery/quiz.json';
-import { Content as Tools } from '../lessons/delivery/tools.md';
-import '../styles/sim.css';
-import '../lessons/delivery/scenes.css';
-import SceneIndex from '../components/SceneIndex.astro';
+import '../components/city/reference.css';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
+import { renderTemplate as html } from 'astro/runtime/server/index.js';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
+import Recovery from '../components/city/Recovery.astro';
+import Rollout from '../components/city/Rollout.astro';
+import Compatibility from '../components/city/Compatibility.astro';
+import Hero from '../components/city/Hero.astro';
+import Build from '../components/city/Build.astro';
+import Feedback from '../components/city/Feedback.astro';
+import Release from '../components/city/Release.astro';
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">From commit to concourse</h2>
-  <SceneIndex label="Delivery decisions" stops={[
-    ['build', 'Build the board', 'Which jobs need to run again?'],
-    ['rollout', 'Open one station', 'Who sees the new display?'],
-    ['recovery', 'Restore the sign', 'Which switch fixes the fault?'],
-    ['feedback', 'Find the wait', 'Where did the engineer lose time?'],
-  ]} />
-</section>
+<Hero>
+  <h1>It worked all day.<br /><em>Then it got dark.</em></h1>
+  <p>At 14:00 the city updated the software in its street lamps. No errors appeared all afternoon. At dusk, all 24 streets stayed dark.</p>
+  <p slot="result">Same mistake. Two dark streets instead of 24.</p>
+  <small slot="note">The city is fictional.</small>
+</Hero>
 
-<Chapter id="build" n="1" topic="Build" question="How do you keep builds fast as the codebase grows?" title="Follow the changed input.">
-  <Fragment slot="answer">The station board and staff console share a timetable parser. A change to the board’s layout should leave the console alone. A change to the parser can affect both apps.</Fragment>
-  <BuildStrip />
-  <Fragment slot="after">
-    A **workspace** links local packages. A **task graph** records which jobs depend on which outputs. Use it to find the work a change affects. A cache can skip even an affected job if it already has the exact result. [pnpm workspaces](https://pnpm.io/workspaces) · [Nx affected projects](https://nx.dev/docs/features/ci-features/affected)
+<SceneHead id="recovery" n="01" topic="Recovery" title="Get the light back first." accent="first." />
 
-    A **cache key** must cover every input that can change an output. Include source files, upstream outputs, the lockfile, tool versions and build-time settings. If the station time zone gets baked into a bundle, two zones need different keys. Only cache tasks that produce the same result from the same inputs. [Turborepo caching](https://turborepo.dev/docs/crafting-your-repository/caching)
+<Reveal text="At 18:30 the old rule switches the lamps on at once. The new rule should fade them in slowly." length="145vh" />
 
-    Time the slowest chain from commit to usable preview, including the runner queue and cache download. If restoring a tiny job costs more than running it, run it locally. A faster bundler helps only when bundling takes a material share of that time.
-  </Fragment>
-</Chapter>
+<div class="prose">
+  <p>The tests never set the clock to 18:30. They missed a mistake that kept the lamps at 0% brightness.</p>
+  <p>The new version contains both rules. A <strong>feature flag</strong> is a setting that turns the new rule on or off. On Monday it was on in all 24 streets.</p>
+</div>
 
-<Chapter id="rollout" n="2" topic="Rollout" question="How do you release a risky change safely?" title="Give one station the switch.">
-  <Fragment slot="answer">Build B contains both layouts. Deploy it with the new one off. Then release the new layout to a named pilot station. Keep that station in the same group across refreshes.</Fragment>
-  <StationRollout />
-  <Fragment slot="after">
-    First, open a **preview deployment** with a saved timetable. Replay a platform change. Promote the same tested artifact when the target supports it. Keep environment-specific settings explicit. A preview with a static feed cannot prove a live station receives updates. [Preview environments](https://vercel.com/docs/deployments/environments) · [Guide 07 on release checks](/testing-and-quality/)
+<Predict id="recovery" question="How would you get the light back fastest?" options={[
+  { label: 'Turn the flag off.', right: true, why: 'The old rule can run as soon as the setting changes.' },
+  { label: 'Find the mistake and fix it.', why: 'The streets would stay dark while you search.' },
+  { label: 'Put the last good version back.', why: 'That works, but each lamp must install it.' },
+]} />
 
-    **Decide when to stop before enabling the pilot.** Compare what the board displays with the dispatcher’s latest confirmed assignment after the allowed update delay. One confirmed wrong platform stops this rollout. A healthy page and zero JavaScript errors can hide a wrong sign.
+<Recovery captions={[
+  { title: 'Monday, 18:31', text: 'The new rule is on in all 24 streets. Every street is dark.' },
+  { title: 'Flag off', text: 'The old rule lights the nearest lamp, then the whole hill almost at once.' },
+  { title: 'A different evening', text: 'This time the new version broke the clock both rules need. The team turns the flag off, but the city stays dark.' },
+  { title: 'Last good version', text: 'As each lamp installs this version, the light returns street by street.' },
+]} />
 
-    Expand only after the pilot has seen real reassignments, including a reconnect. Target stations by stable ID so every display in a station agrees. Give the flag an owner and remove the old path after the rollout and recovery window close. [Percentage rollouts](https://launchdarkly.com/docs/home/releases/percentage-rollouts)
-  </Fragment>
-</Chapter>
+An offline lamp can miss either repair. Check which version and rule each lamp actually runs. [Incident roles](/monitoring-and-reliability/#incident)
 
-<Chapter id="recovery" n="3" topic="Recovery" question="A release broke the board. How do you restore it?" title="Find what the flag controls.">
-  <Fragment slot="answer">A flag can bypass a faulty layout. It cannot replace a parser both layouts use. Try the same response against each fault and read the platform number.</Fragment>
-  <RecoveryDesk />
-  <Fragment slot="after">
-    **Restore service first.** Freeze expansion and tell station staff which signs need a manual announcement. If disabling the flag restores the assignment, keep it off while fixing the layout. If the shared parser is broken, route stations back to the last compatible artifact. Check a real display after its next update. An offline board or an open tab can still run the bad build.
+<Say>“I turn off the flag for a faulty rule. If both rules need the broken clock, I restore the last good version and check the streets.”</Say>
 
-    ### Can the old build read today’s data?
+<SceneHead id="rollout" n="02" topic="Rollout" title="When can you release to more streets?" accent="more streets?" />
 
-    Suppose the feed now sends only a platform ID, and build A expects a number. Restoring A would leave the sign blank. Restore a compatible feed or ship a reader that accepts the new format. For the next change, deploy readers that accept both formats before switching the writer. Retire the old format once the rollback window closes. [AWS on rollback safety](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/) · [Artifact rollback](https://vercel.com/docs/instant-rollback)
-  </Fragment>
-</Chapter>
+<Predict id="rollout" question="The team repaired the rule and turned it on in two streets at 14:00. No errors by 18:00. Release it to all 24?" options={[
+  { label: 'Yes. Four hours is enough.', why: 'The rule starts at 18:30. It has yet to run.' },
+  { label: 'Yes. All tests pass.', why: 'They passed on Monday too. The tests missed dusk.' },
+  { label: 'No. Wait until after 18:30.', right: true, why: 'Check both streets. If the lamps switch on at once, the expected fade did not happen.' },
+]} />
 
-<Chapter id="feedback" n="4" topic="Developer experience" question="Builds got faster. Why are engineers still waiting?" title="Put the wait on the clock.">
-  <Fragment slot="answer">One board fix took an hour from commit to production. The build and checks used four minutes. Ask the engineer what happened during the longest interval.</Fragment>
-  <figure class="delivery-sheet wait-slip">
-    <div class="delivery-inset">
-      <h3>One fix, from commit to production</h3>
-      <div class="wait-bar" aria-hidden="true"><i></i><i></i><i>Awaiting review</i><i></i></div>
-      <ol><li><b>6 min</b> CI queue</li><li><b>4 min</b> Build and checks</li><li><b>45 min</b> Awaiting review</li><li><b>5 min</b> Merge and deploy</li></ol>
-    </div>
-    <figcaption>Halving the build and checks saves two minutes on this change. Check a sample of reviews and ask who could approve the timetable fix.</figcaption>
-  </figure>
-  <Fragment slot="after">
-    ### Is this typical for the board team?
+<Rollout captions={[
+  { title: 'Tuesday, 14:00', text: 'The team deploys the new version to every lamp. The flag is off, so each lamp still uses the old rule.' },
+  { title: 'Two streets', text: 'The team releases the new rule by turning on the flag in two streets.' },
+  { title: 'Tuesday, 18:00', text: 'Four hours have passed. The team waits for dusk.' },
+  { title: 'Tuesday, 18:30', text: 'The old rule lights 22 streets at once. The other two fade in slowly as planned.' },
+  { title: 'Wednesday', text: 'The team adds six streets. Now eight fade in and the other 16 light up at once.' },
+  { title: 'Thursday', text: 'After two evenings of successful fades, the team turns the flag on everywhere. All 24 streets fade in together.' },
+]} />
 
-    Follow one service over several weeks. Use DORA’s five measures. **Change lead time** runs from commit to production. **Deployment frequency** counts how often changes reach production. **Failed deployment recovery time** measures how long service takes to recover after a bad deployment. **Change fail rate** is the share of deployments that need immediate intervention. **Deployment rework rate** is the share of deployments made unexpectedly to fix production incidents. [DORA delivery metrics](https://dora.dev/guides/dora-metrics/)
+Choose streets that differ. The oldest lamps and the busiest street tell you more than two similar streets.
 
-    Look at typical and slow changes. Ask engineers what interrupted them. In SPACE, review wait touches both flow and collaboration. DX Core 4 also asks whether speed improvements preserve quality and make time for valuable work. Pilot a named reviewer for each shift. Check review wait, engineer feedback and escaped faults together. Use team trends to improve the system. Ranking individuals by commits rewards splitting work. [SPACE research](https://www.microsoft.com/en-us/research/publication/the-space-of-developer-productivity-theres-more-to-it-than-you-think/) · [DX Core 4](https://docs.getdx.com/dx-core-4/)
+Agree when to stop. Here, stop if either street stays dark or switches on at once. Remove the flag once the old rule is no longer needed.
 
-    ### What changes when AI drafts the fix?
+Installing the version everywhere exposes every lamp to faults outside the flag, such as a broken clock. For an important update, install the version in a few streets first, too.
 
-    An assistant can draft the parser change and summarise CI failures. Give the reviewer the dispatcher’s input and the expected platform from an independent source. If more changes arrive while review capacity stays fixed, the queue can grow. Track time to a verified deployment and the rework that follows it. [DORA research on AI](https://dora.dev/research/2025/dora-report/) · [Guide 02 on delegated work](/ai-assisted-engineering/)
-  </Fragment>
-</Chapter>
+[Compare versions](/frontend-system-design/#release) · [Release evidence](/testing-and-quality/#release)
 
-<Review id="review" title="Before the next departure">
-  <ol class="rv-summary">
-    <li>Trace an edit through the task graph. Which outputs can you safely reuse?</li>
-    <li>Deploy once. Release to a stable group with a named owner and a stop condition.</li>
-    <li>Locate the fault. Disable its path or restore a compatible build. Verify the result on a real display.</li>
-    <li>Measure delivery for one service. Ask the team what caused the longest wait.</li>
-  </ol>
-  <h3>Terms at the control desk</h3>
-  <div class="rv-terms">
-    <div><dl><dt>Artifact</dt><dd>The built files you identify, deploy and can later restore.</dd></dl></div>
-    <div><dl><dt>Canary</dt><dd>A small first group where a release can reveal a fault before wider use.</dd></dl></div>
-    <div><dl><dt>Blast radius</dt><dd>The people or systems a failure can affect. A station flag limits a layout fault to the enabled stations.</dd></dl></div>
-  </div>
-  <Tools />
-</Review>
+<Say>“I define a check that only the new rule can pass. I expand the release once I’ve seen it pass in production.”</Say>
 
-<Quiz id="quiz" storageKey="delivery-and-developer-experience">
-  <Fragment slot="title">You own the last train</Fragment>
-  <Fragment slot="intro">Defend each choice out loud. What evidence would change your answer?</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 3 December 2026. The rail network, faults and timings are teaching examples.</Fragment>
-</Quiz>
+<SceneHead id="compatibility" n="03" topic="Old and new together" title="Can every lamp read the message?" accent="the message?" />
+
+<Predict id="compatibility" question={html`The city wants to send <em>sunset</em> instead of 18:30. Some lamps are offline. What do you do first?`} options={[
+  { label: html`Send <em>sunset</em> today.`, why: html`The old version cannot understand <em>sunset</em>, so those lamps stay dark.` },
+  { label: 'Teach every lamp to understand both.', right: true, why: 'Keep sending 18:30 until the last lamp confirms the update.' },
+  { label: 'Update the lamps and the message together.', why: 'An offline lamp misses the update.' },
+]} />
+
+<Compatibility captions={[
+  { title: 'The city sends 18:30', text: 'Both lamps understand 18:30. The bridge was offline during the update, so its lamps still have the old version.' },
+  { title: 'Too early', text: html`The city sends <em>sunset</em>. The street lights up, but the whole bridge stays dark.` },
+  { title: 'Back to 18:30', text: html`The bridge lights up again. Its lamps can now learn to read <em>sunset</em> while the city keeps sending 18:30.` },
+  { title: html`Now send <em>sunset</em>`, text: 'Every lamp understands the new message. The street and the bridge stay lit.' },
+]} />
+
+This is **expand and contract**. [AWS](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/) calls the first two steps **prepare** and **activate**. Remove support for 18:30 only when nothing still sends it or needs it for recovery.
+
+A queue can still hold yesterday’s messages. Before you restore an older version, check that it can read every message still waiting.
+
+[Moving callers](/technical-leadership-and-strategy/#migration) · [Component APIs](/design-systems/#release)
+
+<Say>“I update readers first and verify the last one before changing the writer. I keep a way back for data we’ve already written.”</Say>
+
+<SceneHead id="build" n="04" topic="Build" title="Build only what can change." accent="can change." />
+
+<Predict id="build" question="One line in the fade rule changed. Which of the 8 parts could give a different result?" options={[
+  { label: 'The fade rule and every part that uses it.', right: true, why: 'Follow the arrows. A part can use the rule through another part.' },
+  { label: 'Only the fade rule.', why: 'The lamp software contains the fade rule, so its result can change too.' },
+  { label: 'All 8 parts.', why: 'The street map has no input from the fade rule.' },
+]} />
+
+<Build captions={[
+  { title: 'One line changes.', text: 'The team changes the fade speed. The other 7 parts still have yesterday’s code.' },
+  { title: 'Build everything.', text: 'One machine builds and tests one part at a time. At 5 minutes each, all 8 take 40 minutes.' },
+  { title: 'Follow the arrows.', text: 'Lamp software uses the fade rule. The simulator runs that software, so its result can change too.' },
+  { title: 'Reuse the rest.', text: 'The other 5 parts have the same inputs as yesterday. Building just 3 takes 15 minutes.' },
+]} />
+
+Safe reuse depends on two things. The same inputs must give the same result. The build must also track **every input**, including source files, other parts’ results, the lockfile, tool versions and settings.
+
+If the build ignores the fade speed setting, it can reuse yesterday’s rule by mistake.
+
+<Say>“I trace the parts a change can reach. For a cheap job, I check whether running it again beats downloading its result.”</Say>
+
+<SceneHead id="feedback" n="05" topic="Developer experience" title="Where did the day go?" accent="the day" />
+
+<Predict id="feedback" question="The repair takes 8 hours to reach the lamps. Where do you start?" options={[
+  { label: 'Make the build faster.', why: 'Saving 25 minutes still leaves 7 h 35 min.' },
+  { label: 'Measure each step and each wait.', right: true, why: 'The time between steps can exceed the work itself.' },
+  { label: 'Add a second reviewer.', why: 'Two reviewers can work in parallel. First measure how much of the delay comes from review.' },
+]} />
+
+<Feedback captions={[
+  { title: '09:00', text: 'Somebody writes the repair. It’s ready for review at 09:20.' },
+  { title: 'Then it waits.', text: 'The change sits in the review queue for 5 h 20 min.' },
+  { title: '14:40', text: 'Review, build and installation take 2 h 20 min. The repair reaches the lamps at 17:00.' },
+  { title: 'A faster build.', text: 'A 15-minute build saves 25 minutes. The repair arrives at 16:35.' },
+  { title: 'An earlier review.', text: 'The build takes 40 minutes again. With only an hour to wait for review, the repair arrives at 12:40.' },
+]} />
+
+A single day suggests where to look. Compare several changes and ask reviewers what kept them from starting.
+
+Counting commits can mislead you. Splitting one change into five raises the count without delivering anything sooner. [**DORA**](https://dora.dev/guides/dora-metrics/) tracks five measures for one service.
+
+- **Change lead time** runs from commit to production. Our day starts earlier, with writing.
+- **Deployment frequency** counts deployments per period.
+- **Failed deployment recovery time** measures how long it takes to restore service after a deployment fails and needs immediate action.
+- **Change fail rate** is the share of deployments needing that intervention.
+- **Deployment rework rate** is the share of deployments that were unplanned responses to production incidents.
+
+<Say>“I’d start each review within an hour of the request and check that the change fail rate stays level or falls.”</Say>
+
+<SceneHead id="evening" n="06" topic="Your evening" title="Now you release it." accent="you" />
+
+Every lamp has the new version. The flag is off in all 24 streets.
+
+<Release />
+
+<RefSection id="review" kicker="Quick review" title="Six decisions to remember">
+<ol class="decisions">
+  <li><a href="#recovery">Recovery</a><p>Find out whether the flag can bypass the fault.</p></li>
+  <li><a href="#rollout">Rollout</a><p>Wait for the new behaviour before adding streets.</p></li>
+  <li><a href="#compatibility">Compatibility</a><p>Change the message once every lamp can read it.</p></li>
+  <li><a href="#build">Build</a><p>Trace changed inputs to the parts that use them.</p></li>
+  <li><a href="#feedback">Review time</a><p>Measure the queue as well as the work.</p></li>
+  <li><a href="#evening">Your evening</a><p>Choose who gets the version and who gets the rule separately.</p></li>
+</ol>
+
+### Key terms
+
+<dl class="terms">
+  <div><dt>Artifact</dt><dd>The output of a build, such as the exact file installed in each lamp.</dd></div>
+  <div><dt>Cache key</dt><dd>An identifier for the inputs a job declares. A matching key lets the build find a saved result.</dd></div>
+  <div><dt>Critical path</dt><dd>The longest chain of dependent jobs. It sets the earliest possible finish.</dd></div>
+  <div><dt>Canary</dt><dd>A small first release to check a change under real conditions.</dd></div>
+  <div><dt>Blast radius</dt><dd>How far a fault can spread. Here we count the streets it can leave dark.</dd></div>
+  <div><dt>Rollback</dt><dd>Restoring an earlier version of the code. Changes to stored data remain.</dd></div>
+</dl>
+
+### Trade-offs
+
+| Choice | When it fits | What it costs |
+| --- | --- | --- |
+| Share a build cache | Several machines repeat an expensive job. | Track every input and allow time to transfer results. |
+| Release in steps | A fault may only appear at dusk. | Wait for each group and keep both rules working. |
+| Turn the flag off or restore the version | Use the flag for a faulty rule. Restore the version for a broken clock. | The flag leaves the faulty code installed. A rollback takes time at every lamp. |
+| Keep both formats | Some lamps still expect 18:30. | Test both messages until the last old reader and message are gone. |
+| Review the same day | Changes regularly wait longer than the review takes. | Reviewers must reserve time or interrupt other work. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="Which tool fits the work?">
+
+**Use** estimates how widely teams use a tool. **Maturity** rates the capability described here. These ratings, including **Growing**, are judgements based on defaults, integrations and the linked sources. [npm downloads](https://github.com/npm/registry/blob/main/docs/download-counts.md) cover 14–20 December 2026 across package versions. They include automated installs and cannot prove that more teams are using a tool.
+
+<details class="city-tools">
+<summary>Run fewer jobs and reuse their outputs</summary>
+
+<Tools items={[
+  {name:'GitHub Actions', href:'https://docs.github.com/en/actions/get-started/understand-github-actions', use:'Standard', maturity:'Stable',
+    role:'Run checks on GitHub events. GitHub supplies hosted runners and supports your own machines.',
+    instead:'Your current CI has short queues and keeps jobs isolated. Report its checks to GitHub.'},
+  {name:'pnpm workspaces', href:'https://pnpm.io/workspaces', use:'Standard', maturity:'Stable',
+    role:'Link local packages with the workspace protocol. The pnpm package had 389 million weekly downloads.',
+    instead:'You need to trace task inputs across packages. Add Nx.'},
+  {name:'Turborepo', href:'https://turborepo.dev/docs/crafting-your-repository/caching', use:'Growing', maturity:'Stable',
+    role:'Order package scripts and cache outputs by hash. The turbo package had 52 million downloads.',
+    instead:'Downloading takes longer than the job. Run the workspace script locally.'},
+  {name:'Nx', href:'https://nx.dev/docs/features/ci-features/affected', use:'Growing', maturity:'Stable',
+    role:'Nx 24 can select tasks by changed inputs. Older workspaces may still select whole projects. Nx had 17 million downloads.',
+    instead:'A few independent packages have obvious boundaries. Filter workspace scripts by package.'}
+]}/>
+
+With GitHub’s [merge queue](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue), run required checks on `merge_group`. If every waiting deployment must run, use [`queue: max`](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) for up to 100 waiting runs.
+
+Use a [partial cache match](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching) to speed up installation. Still check the lockfile.
+
+In [Turborepo](https://turborepo.dev/docs/reference/configuration), include settings that change the output in the [task hash](https://turborepo.dev/docs/crafting-your-repository/using-environment-variables).
+
+Weekly downloads for [pnpm](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/pnpm), [turbo](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/turbo) and [Nx](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/nx).
+
+</details>
+<details class="city-tools">
+<summary>Bundle, format and lint</summary>
+
+<Tools items={[
+  {name:'Vite 8', href:'https://vite.dev/blog/announcing-vite8', use:'Standard', maturity:'Stable',
+    role:'Serve an app locally and bundle it for production. Vite 8 shipped with Rolldown for bundling and Oxc for transforms. Vite had 322 million downloads.',
+    instead:'Your framework owns the build. Use its supported bundler, such as Turbopack in Next.js.'},
+  {name:'Turbopack', href:'https://nextjs.org/docs/app/api-reference/turbopack', use:'Growing', maturity:'Stable',
+    role:'Bundle Next.js apps. It became the default for development and production builds in Next.js 16.',
+    instead:'A required webpack plugin has no equivalent. Keep webpack because Turbopack cannot load those plugins.'},
+  {name:'esbuild', href:'https://esbuild.github.io/faq/#production-readiness', use:'Standard', maturity:'Experimental',
+    role:'Bundle a script or transform TypeScript. Despite 471 million downloads, the author describes it as a late-stage beta.',
+    instead:'You need an integrated development server and app plugin system. Start with Vite. Run type checks separately.'},
+  {name:'Biome', href:'https://biomejs.dev/', use:'Growing', maturity:'Stable',
+    role:'Format and lint JavaScript and TypeScript with one tool. The Biome package had 33 million downloads.',
+    instead:'A rule or format is missing. Keep ESLint and Prettier for those files.'},
+  {name:'Oxlint', href:'https://oxc.rs/blog/2025-06-10-oxlint-stable', use:'Growing', maturity:'Stable',
+    role:'Lint JavaScript and TypeScript. The core linter became stable at 1.0. Oxlint had 61 million downloads.',
+    instead:'Your team relies on rules you cannot reproduce. Keep ESLint until both find the same known faults.'}
+]}/>
+
+Weekly downloads for [Vite](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/vite), [esbuild](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/esbuild), [Biome](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@biomejs/biome) and [Oxlint](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/oxlint). Turbopack also gained ground among [State of JS respondents](https://2025.stateofjs.com/en-US/awards/).
+
+</details>
+<details class="city-tools">
+<summary>Preview, publish and update packages</summary>
+
+<Tools items={[
+  {name:'Preview deployments', href:'https://vercel.com/docs/deployments/environments', use:'Standard', maturity:'Stable',
+    role:'Give reviewers a working build. Vercel creates previews for non-production branches in connected Git projects.',
+    instead:'Only the oldest lamps can expose the fault. Try the rule on their street and agree when to stop.'},
+  {name:'Changesets', href:'https://github.com/changesets/changesets', use:'Growing', maturity:'Stable',
+    role:'Record version bumps and release notes with a package change. Its CLI had 9.5 million downloads.',
+    instead:'One app ships as a unit. Tag each deployment with the artifact ID.'},
+  {name:'Renovate', href:'https://docs.renovatebot.com/', use:'Growing', maturity:'Stable',
+    role:'Schedule dependency and lockfile updates as pull requests. Renovate supports monorepos and had 724,000 downloads.',
+    instead:'You maintain a handful of dependencies and review is already full. Schedule a manual update window.'}
+]}/>
+
+Weekly downloads for [Changesets CLI](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@changesets/cli) and [Renovate](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/renovate).
+
+</details>
+<details class="city-tools">
+<summary>Control who gets the change</summary>
+
+<Tools items={[
+  {name:'LaunchDarkly', href:'https://launchdarkly.com/docs/home/releases/percentage-rollouts', use:'Standard', maturity:'Stable',
+    role:'Release to a percentage of users or devices. The same context key and kind keep the same variation while the flag and rollout percentages stay unchanged. Its JavaScript client had 3.8 million downloads.',
+    instead:'You need the oldest lamps and the busiest street. Select those two street IDs directly.'},
+  {name:'Statsig', href:'https://docs.statsig.com/feature-flags/overview', use:'Growing', maturity:'Stable',
+    role:'Apply flag rules to eligible users. Its JavaScript client had 5.5 million downloads.',
+    instead:'One global switch covers the release. A configuration setting with a tested refresh path is enough.'},
+  {name:'GrowthBook', href:'https://www.growthbook.io/products/feature-flags', use:'Growing', maturity:'Stable',
+    role:'Manage flags on your own infrastructure. Its JavaScript SDK had 1.8 million downloads.',
+    instead:'Nobody can operate the service or database. Choose managed hosting or a hosted flag service.'},
+  {name:'OpenFeature', href:'https://openfeature.dev/specification/sections/flag-evaluation/', use:'Growing', maturity:'Stable',
+    role:'Use a common evaluation API with a provider that supplies flag values. Six platforms added support in the project’s 2026 update.',
+    instead:'You need a feature the common API cannot express. Use the vendor’s SDK directly.'}
+]}/>
+
+Check [who runs Statsig](https://statsig.com/blog/openai-acquisition) and [GrowthBook’s hosting requirements](https://docs.growthbook.io/self-host) and [licence](https://github.com/growthbook/growthbook/blob/main/LICENSE). OpenFeature’s [CNCF status](https://www.cncf.io/projects/openfeature/) covers the project. The label above rates its [evaluation API](https://openfeature.dev/blog/openfeature-mid-2026-update/).
+
+Weekly downloads for [LaunchDarkly](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/launchdarkly-js-client-sdk), [Statsig](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@statsig/js-client) and [GrowthBook](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@growthbook/growthbook).
+
+</details>
+<details class="city-tools">
+<summary>Find owners and measure the work</summary>
+
+<Tools items={[
+  {name:'Backstage', href:'https://backstage.io/docs/features/software-catalog/', use:'Growing', maturity:'Stable',
+    role:'Collect service owners and metadata in a software catalogue. Teams can look up who maintains the lamp software.',
+    instead:'You can already find the right owner in one maintained directory. Link to it instead of running a portal.'},
+  {name:'DORA', href:'https://dora.dev/guides/dora-metrics/', use:'Standard', maturity:'Stable',
+    role:'Track delivery throughput and instability for one service. DORA publishes definitions and a long-running research series.',
+    instead:'You want to know why reviews wait. Walk through recent changes with the team.'},
+  {name:'SPACE', href:'https://www.microsoft.com/en-us/research/publication/the-space-of-developer-productivity-theres-more-to-it-than-you-think/', use:'Growing', maturity:'Stable',
+    role:'Use the 2021 framework to examine satisfaction and well-being, performance, activity, communication and collaboration, and efficiency and flow.',
+    instead:'You need the duration of one build step. Read the runner trace directly.'},
+  {name:'DX Core 4', href:'https://docs.getdx.com/dx-core-4/', use:'Growing', maturity:'Stable',
+    role:'Balance speed, effectiveness, quality and impact. DX documents both survey and system measures.',
+    instead:'The question is whether failed releases take longer to recover. Start with DORA recovery time for that service.'}
+]}/>
+
+Check [Backstage releases](https://github.com/backstage/backstage/releases) and its [CNCF record](https://www.cncf.io/projects/backstage/). For research on delivery measures, see [DORA publications](https://dora.dev/research/publications/).
+
+</details>
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="Who reviews the extra work?">
+
+Writing took 20 minutes of an 8-hour day. Halving that time with AI saves 10 minutes. If the reviewer still starts at 14:40, the lamps get the repair at the same time.
+
+Suppose the review queue starts empty. With AI, the team submits 6 changes a day. Reviewers finish 4. Two more changes wait each day. After 5 days, **10 changes are waiting**.
+
+An assistant can trace the affected parts, split a change and write a test that sets the clock to 18:30. A person decides what stops the release and who will repair it if the streets stay dark at 18:30.
+
+[Reviewing AI changes](/ai-assisted-engineering/)
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="Defend your decision">
+
+<Drill n="01" question="Would you buy more machines?" constraint="The build takes 40 minutes. One machine builds one part at a time. What evidence would change your answer?">
+
+I’d check the critical path and the queue. The fade rule, lamp software and simulator must run in order. At 5 minutes each, **15 minutes is the best possible time** even with enough machines for every other part.
+
+I’d tackle the 5 h 20 min wait for review first. I’d buy more machines if jobs on the critical path often waited for a free one.
+
+</Drill>
+
+<Drill n="02" question="Would you expand at 18:00? What about at 18:40?" constraint="Two streets have had the flag on for four hours without errors. One has the oldest lamps. By 18:40 both streets have faded in. What evidence would change your answer?">
+
+I’d wait at 18:00. Neither street has run the rule yet. At 18:40 I’d check the other 22 streets. If they lit up at once, I’d add a few more streets for tomorrow.
+
+**If all 24 streets faded in**, I’d stop. The flag may be on in more streets than we chose.
+
+</Drill>
+
+<Drill n="03" question="How do you bring the lights back? What changes next time?" constraint="All 24 streets are dark. Turning the flag off changed nothing. What evidence would change your answer?">
+
+I’d check that the lamps received the flag change. If they did, I’d **restore the last good version** and verify that the streets light up. Both rules rely on the clock.
+
+Next time I’d install the version in a few streets first, too. If the lamps still reported the flag on, I’d check how they receive settings before blaming the clock.
+
+</Drill>
+
+<Drill n="04" question="Can you restore the version from before the message change?" constraint="The city has sent “sunset” for two days. The old version only reads 18:30. What evidence would change your answer?">
+
+I’d **send 18:30 again first**. Restoring the old version while the city still sends *sunset* would leave the lamps dark.
+
+I’d restore it once I’d seen the lamps receive 18:30 and confirmed that no queued *sunset* message could arrive later. [Check the bridge](#compatibility)
+
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the reasoning">
+
+Checked 26–27 December 2026. The city, its times and its numbers are a teaching example. Each tool links to its own documentation or release notes.
+
+- **Recovery and rollout.** [AWS on safe rollback](https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/) · [Vercel rollback](https://vercel.com/docs/instant-rollback) · [Google SRE on canaries](https://sre.google/workbook/canarying-releases/) · [Parallel change](https://martinfowler.com/bliki/ParallelChange.html)
+- **Builds.** [Turborepo caching](https://turborepo.dev/docs/crafting-your-repository/caching) · [Affected tasks in Nx](https://nx.dev/docs/features/ci-features/affected)
+- **Delivery.** [DORA measures](https://dora.dev/guides/dora-metrics/) · [DORA’s AI findings](https://dora.dev/insights/balancing-ai-tensions/)
+
+### Related guides
+
+- [Test levels](/testing-and-quality/#boundary) · [Release checks](/testing-and-quality/#release)
+- [Migrations](/technical-leadership-and-strategy/#migration) · [Ownership](/technical-leadership-and-strategy/#ownership)
+- [Monitoring](/monitoring-and-reliability/#audience) · [Incident response](/monitoring-and-reliability/#incident)
+- [Experiment results](/product-experiments/#decision)
+
+</RefSection>
