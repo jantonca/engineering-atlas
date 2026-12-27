@@ -1,0 +1,123 @@
+---
+import Scene, { type Caption } from './Scene.astro';
+import Panorama from './Panorama.astro';
+import { rollout, streets, type Street } from './lamps';
+interface Props { captions: Caption[] }
+
+// Points on the eight roads in the original 2000 × 1000 drawing.
+const pins: Partial<Record<Street, [number, number]>> = {
+  pass: [245, 411], cut: [551, 763], bridge: [1320, 575], shore: [1185, 481],
+  quay: [1122, 681], gate: [1008, 543], fountain: [960, 618], park: [960, 799],
+};
+---
+<Scene name="rollout" captions={Astro.props.captions}>
+  <Panorama view="rollout">
+    <div class="pins" data-pins>
+      {streets.filter(id => rollout(id, 8, true) === 'fade').map(id => {
+        const [x, y] = pins[id]!;
+        return <i style={`left:${x / 20}%;top:${y / 10}%`} />;
+      })}
+    </div>
+  </Panorama>
+  <div class="scope">
+    <span data-day>Thursday · 18:30</span>
+    New rule in <b data-count-streets>24</b> of 24 streets
+  </div>
+  <div class="labels" data-labels>
+    <span class="oldest">Oldest lamps</span>
+    <span class="main">Busiest street</span>
+  </div>
+</Scene>
+
+<script>
+  import { part } from '../../scripts/scenes';
+  import { cityScene } from './scene';
+  import { rollout, rolloutAt, rolloutBeats } from './lamps';
+  import { lights, opacity, smooth } from './light';
+
+  const track = document.querySelector<HTMLElement>('[data-scene="rollout"]')!;
+  const light = lights(track);
+  const get = (s: string) => track.querySelector<HTMLElement>(s)!;
+  const day = get('.day'), night = get('.night'), violet = get('.violet'), gold = get('.gold');
+  const clock = get('[data-day]'), pins = get('[data-pins]');
+  const sun = get('.sun'), count = get('[data-count-streets]'), labels = get('[data-labels]');
+  const windows = [...track.querySelectorAll<HTMLElement>('.windows')];
+
+  cityScene(track, rolloutBeats, p => {
+    const { released, day: weekday, time, dusk, fade } = rolloutAt(p);
+    const stamp = weekday + ' · ' + time;
+    if (clock.textContent !== stamp) clock.textContent = stamp;
+    if (count.textContent !== String(released)) count.textContent = String(released);
+    opacity(labels, released === 2 ? 1 : 0);
+    opacity(pins, released === 8 ? 1 : 0);
+
+    // Rewind to the last daylight at each cut. The sky darkens as the lamps fade in.
+    const t = p - dusk;
+    opacity(night, smooth(t, -.05, .045));
+    opacity(day, 1 - smooth(t, .045, .06));
+    opacity(gold, 1 - smooth(t, -.18, -.065));
+    opacity(violet, 1 - smooth(t, -.024, .052));
+    opacity(sun, 1 - smooth(t, -.065, -.018));
+    sun.style.transform = 'translate(3%,' + (part(t, -.18, -.018) * 35 + 1) + '%)';
+    windows.forEach((node, i) => opacity(node, smooth(t, -.06 + i * .005, -.037 + i * .005)));
+    light(street => {
+      const rule = rollout(street, released, t >= 0);
+      return rule === 'switch' ? 1 : rule === 'fade' ? fade : 0;
+    }, smooth(t, -.06, 0));
+  });
+</script>
+<style>
+  .scope {
+    position: absolute;
+    right: 4%;
+    top: 6%;
+    padding: .72em 1.1em;
+    color: #f4f5ff;
+    font: 500 clamp(1rem, 1.45vw, 1.75rem)/1.15 var(--font-display);
+    background: #0b1738eb;
+    border-radius: .45em;
+  }
+  .scope span { display: block; margin-bottom: .2rem; font-size: max(15px, .82em); color: #c7d9ff; font-variant-numeric: tabular-nums; }
+  .scope b { font-size: 1.55em; font-variant-numeric: tabular-nums; }
+  .pins { position: absolute; inset: 0; opacity: 0; }
+  .pins i {
+    position: absolute;
+    width: clamp(10px, 1.05vw, 18px);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    border: 2px solid white;
+    box-shadow: 0 0 0 1.5px #091432b8, inset 0 0 0 1px #091432b8;
+  }
+  .labels { position: absolute; inset: 0; opacity: 0; }
+  .labels span {
+    position: absolute;
+    padding: .45em .8em;
+    color: #091432;
+    background: #fff;
+    border-radius: .4em;
+    font: 640 clamp(15px, 1.25vw, 1.4rem)/1.2 var(--font-display);
+    box-shadow: 0 2px 14px #06153133;
+  }
+  .labels span::before, .labels span::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 1px #0a1635a8;
+  }
+  .labels span::before { width: 2px; height: var(--stem); margin-left: -1px; }
+  .labels span::after { width: .56em; height: .56em; margin-left: -.28em; border-radius: 50%; }
+  .oldest { --stem: 21cqh; top: 18%; left: 8.7%; translate: -50% -100%; }
+  .oldest::before { top: 100%; }
+  .oldest::after { top: calc(100% + var(--stem)); }
+  .main { --stem: 10cqh; bottom: 3%; left: 35%; translate: -50%; }
+  .main::before { bottom: 100%; }
+  .main::after { bottom: calc(100% + var(--stem)); }
+  @media (max-aspect-ratio: 6/5), (max-width: 760px) {
+    .scope { top: 4%; }
+    .oldest { --stem: 24cqh; left: 4%; top: 33%; translate: 0 -100%; }
+    .labels .oldest::before, .labels .oldest::after { left: 7.5cqw; }
+    .main { --stem: 10cqh; left: 40%; }
+  }
+</style>

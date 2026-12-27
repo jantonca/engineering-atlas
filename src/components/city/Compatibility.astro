@@ -1,0 +1,144 @@
+---
+import Scene, { type Caption } from './Scene.astro';
+import View from './View.astro';
+interface Props { captions: Caption[] }
+---
+<Scene name="compatibility" captions={Astro.props.captions}>
+  <View name="junction" />
+  <div class="words" data-words>
+    <p class="message">The city sends: <span data-message><em>sunset</em></span></p>
+    <p class="reads street">This lamp understands: <span>18:30 <i>or</i> <em>sunset</em></span></p>
+    <p class="reads bridge">This lamp understands: <span>18:30<strong data-new> <i>or</i> <em>sunset</em></strong></span></p>
+  </div>
+  <div slot="trial" class="experiment">
+    <b>Try it</b>
+    <button class="pill-button" type="button" data-update>Update the bridge</button>
+    <button class="pill-button" type="button" data-send>Send <em>sunset</em></button>
+    <button class="pill-button restart" type="button" data-reset>Start again</button>
+    <p role="status"></p>
+  </div>
+</Scene>
+
+<script>
+  import { cityScene } from './scene';
+  import { understands, type Message } from './lamps';
+  import { opacity } from './light';
+
+  const track = document.querySelector<HTMLElement>('[data-scene="compatibility"]')!;
+  const get = (s: string) => track.querySelector<HTMLElement>(s)!;
+  const lamp = get('[data-lit]'), message = get('[data-message]'), extra = get('[data-new]');
+  const update = get('[data-update]'), send = get('[data-send]'), reset = get('[data-reset]');
+  const status = get('[role=status]');
+  let trial = false;
+  let updated = false;
+  let sent: Message = '18:30';
+
+  function show(value: Message, both: boolean) {
+    if (message.textContent !== value) {
+      const node = document.createElement(value === 'sunset' ? 'em' : 'span');
+      node.textContent = value;
+      message.replaceChildren(node);
+    }
+    extra.hidden = !both;
+    opacity(lamp, Number(understands(value, both)));
+  }
+
+  function play(value: Message, both: boolean) {
+    sent = value;
+    updated = both;
+    show(sent, updated);
+    update.setAttribute('aria-disabled', String(updated));
+    send.setAttribute('aria-disabled', String(sent === 'sunset'));
+    if (sent === 'sunset') {
+      const word = document.createElement('em');
+      word.textContent = sent;
+      if (understands(sent, updated)) status.replaceChildren('Both understand ', word, '. Every lamp is lit.');
+      else status.replaceChildren('The bridge is dark. Its lamps do not understand ', word, '.');
+    } else {
+      status.textContent = updated
+        ? 'The bridge now understands both messages. Every lamp stays on.'
+        : 'Both understand 18:30. Choose what to do first.';
+    }
+  }
+
+  cityScene(track, [0, .205, .405, .69, .89], p => {
+    if (p >= .89) {
+      if (!trial) play('18:30', false);
+      trial = true;
+      return;
+    }
+    trial = false;
+    show((p >= .205 && p < .405) || p >= .69 ? 'sunset' : '18:30', p >= .54);
+  });
+  update.addEventListener('click', () => { if (!updated) play(sent, true); });
+  send.addEventListener('click', () => { if (sent !== 'sunset') play('sunset', updated); });
+  reset.addEventListener('click', () => play('18:30', false));
+</script>
+<style>
+  .words { position: absolute; inset: 0; color: #fffaf4; font-family: var(--font-display); }
+  .words p { position: absolute; width: max-content; line-height: 1.12; white-space: nowrap; }
+  .message { top: 6.2%; left: 50%; translate: -50%; font-size: min(3.15cqw, 6.6cqh); font-weight: 620; letter-spacing: -.04em; }
+  .message span, .reads span { font-weight: 640; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #fffaf4; }
+  /* Includes the message and status text created after a reader's choice. */
+  :global([data-scene="compatibility"] em),
+  :global(#compatibility ~ .predict em),
+  :global(#compatibility ~ p em) {
+    font: italic 400 1.25em/1 var(--font-serif);
+    letter-spacing: -.02em;
+  }
+  .reads { top: 26%; translate: 0 -50%; font-size: clamp(15px, 1.28cqw, 1.55rem); font-weight: 500; color: #edf1ff; }
+  .street { left: 32.5%; }
+  .bridge { right: 32.5%; text-align: right; }
+  .reads span { display: block; height: 1.35em; line-height: 1.3; margin-top: .14em; font-size: 1.42em; }
+  .reads i { font-weight: 400; font-style: normal; font-size: max(15px, .73em); margin-inline: .1em; }
+  .reads strong { position: relative; font-weight: inherit; }
+  .experiment { display: flex; align-items: center; justify-content: center; gap: .75rem; flex-wrap: wrap; }
+  .experiment b { margin-right: .75rem; font-size: 1.4rem; }
+  .experiment [data-send] { gap: .22em; }
+  .restart, button[aria-disabled="true"] { color: var(--ink); background: var(--faint); }
+  button[aria-disabled="true"] { cursor: default; color: var(--ink-2); }
+  .experiment p { flex-basis: 100%; min-height: 1.5em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .words strong:not([hidden]), .message span > :global(*) { display: inline-block; animation: appear .4s ease-out; }
+    .words strong:not([hidden]) { margin-inline-start: .18em; }
+    .words strong::after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: currentColor;
+      transform-origin: left;
+      animation: underline 1.65s ease-out both;
+    }
+    @keyframes underline {
+      from { transform: scaleX(0); }
+      35%, 70% { transform: scaleX(1); opacity: 1; }
+      to { opacity: 0; }
+    }
+    @keyframes appear { from { opacity: 0; transform: translateY(.18em); } }
+  }
+  @media (min-aspect-ratio: 9/5) and (min-width: 761px) {
+    .message { top: 4%; }
+  }
+  @media (min-width: 761px) and (max-width: 980px) and (aspect-ratio > 6/5) {
+    .reads { font-variation-settings: 'wdth' 76; top: 23%; }
+    .street { left: 31.6%; }
+    .bridge { right: 31.6%; }
+  }
+  @media (max-aspect-ratio: 6/5), (max-width: 760px) {
+    .message { top: 3%; font-size: min(7.8cqw, 6cqh); }
+    .reads { top: 15%; text-align: center; translate: -50% -50%; font-size: 15px; }
+    .street { left: 24%; }
+    .bridge { right: auto; left: 76%; }
+    .reads span { font-size: 1.24em; }
+    .experiment { gap: .45rem .35rem; }
+    .experiment b { flex-basis: 100%; margin-right: 0; font-size: 1.1rem; }
+    .experiment p { min-height: 3em; }
+    .experiment button { padding-inline: .6rem; }
+  }
+  @media (max-width: 359px) {
+    .reads { font-variation-settings: 'wdth' 84; }
+    .street { left: 25%; }
+    .bridge { left: 75%; }
+  }
+</style>

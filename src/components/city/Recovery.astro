@@ -1,0 +1,131 @@
+---
+import Scene, { type Caption } from './Scene.astro';
+import Panorama from './Panorama.astro';
+import View from './View.astro';
+interface Props { captions: Caption[] }
+---
+<Scene name="recovery" captions={Astro.props.captions}>
+  <Panorama view="recovery" />
+  <View name="balcony" />
+  <div slot="trial" class="repair">
+    <b>Try it</b>
+    <fieldset class="sx-ctl">
+      <legend class="sx-label">What is broken?</legend>
+      <div class="segmented">
+        <button type="button" data-fault="rule" aria-pressed="true">New rule</button>
+        <button type="button" data-fault="clock" aria-pressed="false">Clock</button>
+      </div>
+    </fieldset>
+    <fieldset class="sx-ctl">
+      <legend class="sx-label">Repair</legend>
+      <div class="actions">
+        <button type="button" class="pill-button" data-repair="flag">Flag off</button>
+        <button type="button" class="pill-button" data-repair="version">Last good version</button>
+      </div>
+    </fieldset>
+    <p role="status"></p>
+  </div>
+</Scene>
+
+<script>
+  import { part } from '../../scripts/scenes';
+  import { cityScene } from './scene';
+  import { reducedMotion } from '../../scripts/sim';
+  import { recovery, type Fault, type Repair } from './lamps';
+  import { lights, opacity, smooth } from './light';
+
+  const track = document.querySelector<HTMLElement>('[data-scene="recovery"]')!;
+  const light = lights(track);
+  const near = track.querySelector<HTMLElement>('[data-lit]')!;
+  const sky = track.querySelector<HTMLElement>('[data-twilight]')!;
+  const faults = [...track.querySelectorAll<HTMLButtonElement>('[data-fault]')];
+  const status = track.querySelector<HTMLElement>('[role=status]')!;
+  let fault: Fault = 'rule';
+  let trial = false;
+  let frame = 0;
+
+  function show(speed: ReturnType<typeof recovery>, p: number) {
+    const quick = speed === 'at once';
+    const level = (i: number) => {
+      if (speed === 'dark') return 0;
+      const start = quick ? .23 + i * .007 : i / 26;
+      return smooth(p, start, start + (quick ? .44 : .066));
+    };
+    opacity(near, quick ? smooth(p, 0, .34) : level(7));
+    light((_, i) => level(i));
+  }
+
+  function reset() {
+    cancelAnimationFrame(frame);
+    opacity(sky, fault === 'clock' ? 1 : 0);
+    show('dark', 0);
+    status.textContent = 'All 24 streets are dark. Choose a repair.';
+  }
+
+  cityScene(track, [0, .19, .43, .62, .91], p => {
+    if (p >= .91) {
+      if (!trial) {
+        // Preserve the successful repair until the reader starts a new fault.
+        opacity(sky, 1);
+        show(recovery('clock', 'version'), 1);
+        status.textContent = 'All 24 streets are lit. Try a repair.';
+      }
+      trial = true;
+      return;
+    }
+    if (trial) cancelAnimationFrame(frame);
+    trial = false;
+    const clock = p >= .43;
+    opacity(sky, clock ? 1 : 0);
+    if (!clock) show(recovery('rule', 'flag'), part(p, .19, .26));
+    else if (p < .62) show(recovery('clock', 'flag'), 1);
+    else show(recovery('clock', 'version'), part(p, .62, .856));
+  });
+
+  for (const button of faults) button.addEventListener('click', () => {
+    fault = button.dataset.fault as Fault;
+    faults.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    reset();
+  });
+  for (const button of track.querySelectorAll<HTMLButtonElement>('[data-repair]')) {
+    button.addEventListener('click', () => {
+      reset();
+      const speed = recovery(fault, button.dataset.repair as Repair);
+      if (speed === 'dark') {
+        status.textContent = 'Still dark. Both rules need the clock.';
+        return;
+      }
+      const quick = speed === 'at once';
+      const start = performance.now();
+      const duration = quick ? 570 : 4600;
+      status.textContent = quick ? 'The old rule takes over.' : 'Each lamp installs the last good version.';
+      function tick(now: number) {
+        const p = reducedMotion() ? 1 : Math.min(1, (now - start) / duration);
+        show(speed, p);
+        if (p < 1) frame = requestAnimationFrame(tick);
+        else status.textContent = quick ? 'All 24 streets lit up almost at once.' : 'All 24 streets lit up slowly, street by street.';
+      }
+      tick(start);
+    });
+  }
+</script>
+<style>
+  .repair { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: .5rem 2rem; }
+  .repair b { font-size: 1.45rem; letter-spacing: -.04em; }
+  .repair p { flex-basis: 100%; min-height: 1.45em; }
+  .sx-label { margin: 0 auto .3rem; font-size: 1rem; }
+  .actions { display: flex; gap: .45rem; flex-wrap: wrap; justify-content: center; padding-block: 4px; }
+  @media (max-width: 760px) {
+    .repair { gap: .35rem; }
+    .repair b { flex-basis: 100%; font-size: 1.1rem; }
+    .repair fieldset { display: block; width: min(100%, 23rem); text-align: right; }
+    .repair legend { float: left; margin: 0; line-height: 52px; }
+    .actions { justify-content: flex-end; }
+    .actions button { padding-inline: .8rem; }
+  }
+  @media (max-width: 379px) {
+    .repair legend { font-size: 15px; }
+    .repair button { padding-inline: .5rem; }
+    .repair p { min-height: 2.9em; }
+  }
+</style>

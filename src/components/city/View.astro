@@ -1,0 +1,15 @@
+---
+import { plate } from './plates';
+
+interface Props { name: 'junction' | 'balcony' }
+const { name } = Astro.props;
+---
+{['Dark', 'Lit'].map(light => (
+  <picture aria-hidden="true">
+    <source media="(max-aspect-ratio: 6/5), (max-width: 760px)" srcset={plate(name + 'Phone' + light)} />
+    <img loading="lazy" alt="" data-lit={light === 'Lit' ? '' : undefined} src={plate(name + light)} />
+  </picture>
+))}
+<style>
+  img { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>

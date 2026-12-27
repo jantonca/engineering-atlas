@@ -32,14 +32,20 @@ Write `design-brief.md` in the run folder, with the sections in [prompts/design-
 
 **Fact-check the brief before you send it.** Codex has found teaching errors in every brief so far. Guide 08: a generic `div` given an accessible name, a promised next Tab stop, and an alert that always interrupts speech. Guide 09: a nonce renewed nightly instead of for each response, a refresh token drawn opening a door, and a field count that mixed guest data with diagnostics. Check each claim about what a feature prevents, guarantees or requires against a primary source, or mark it as uncertain.
 
-The errors keep coming, one or two per review round. Guide 10: orders called plants, a cost claim that was false at two changes, a migration said to validate single files when it validated groups, the MADR name and an old Mermaid version. Guide 11: a rotary knob in the pilot check of a website, an `!important` rule drawn as if it changed only one state when it matched every track, removing a callback said to save Off when the old handler simply never runs, "zero calls for 14 days" as the only test before removal (a caller that passes both callbacks never calls the old one but still fails to build), a patch release where the SemVer FAQ recommends a minor, and a promise that Enter activates a switch (Enter is optional). Check every number with arithmetic, and every tool name and version against its own page.
+The errors keep coming, one or two per review round. Guide 10: orders called plants, a cost claim that was false at two changes, a migration said to validate single files when it validated groups, the MADR name and an old Mermaid version. Guide 11: a rotary knob in the pilot check of a website, an `!important` rule drawn as if it changed only one state when it matched every track, removing a callback said to save Off when the old handler simply never runs, "zero calls for 14 days" as the only test before removal (a caller that passes both callbacks never calls the old one but still fails to build), a patch release where the SemVer FAQ recommends a minor, and a promise that Enter activates a switch (Enter is optional). In guide 12, a lit street alone could not prove that the new rule ran. The old rule also gives light. Only the new one fades in. For every test the guide recommends, check that its result differs when the feature is broken or off. Check every number with arithmetic, and every tool name and version against its own page.
 
 - **Write story continuity into the brief.** Give each object's state at the end of every scene, and check that the next scene starts from it. Guide 10 removed an object in decision 3 and kept it in decision 4.
+- **Draw the thing itself.** In guide 12 the software switches on the street lamps the reader sees. Light means the software works. If the reader must translate the story into the lesson, choose another story.
+- **Keep one meaning for each colour.** In guide 12 gold belongs only to a working street lamp, even in the game. Check buttons, labels and reflections too.
+- **Check the first and last picture of each state.** The first rollout scene opened on a dark city. A successful release looked like another failure. Start in daylight so the reader can see what changes at dusk.
+- **Do not set tight word limits.** A limit of 170 words for each decision made the text read like telegrams and hid the cause of the fault. About 230 words worked. Tell Codex to cut repetition, never the sentence that explains the mechanism.
 - **Check the world's names.** Search the names of fictional brands and products: guide 11's first car brand belonged to a real maker, and its replacement was close to a hotel in guide 09.
 
-Then fill [build-lesson.md](prompts/build-lesson.md) and [review-lesson.md](prompts/review-lesson.md) and save them as `prompt.md` and `review-prompt.md` in the run folder. Put a phase header above the build prompt: it names the brief, says that the work comes in phases, and asks for the foundations, the hero and decision 1 only. Add "check against the design brief" to the review prompt. The script fills the fix prompt.
+Then fill [build-lesson.md](prompts/build-lesson.md) and [review-lesson.md](prompts/review-lesson.md) and save them as `prompt.md` and `review-prompt.md` in the run folder. Put a phase header above the build prompt: it names the brief, says that the work comes in phases, and asks for the hero as the first scene. Add "check against the design brief" to the review prompt. The script fills the fix prompt.
 
 ## 3. Build in phases
+
+**Show the owner one still picture before building anything.** Once the owner accepts it, build one scene and show it in the browser. Get that scene right before building the rest. The first picture came too late twice on guide 12. The owner rejected two complete versions, one in 3D and one drawn with lines.
 
 Run every step in the background with this environment. `CODEX_BIN` points to a Codex CLI new enough for the model; the one on `PATH` may be too old.
 
@@ -50,8 +56,8 @@ cd /private/tmp/atlas-guide-NN && CODEX_BIN=<path to codex> CODEX_MODEL=gpt-6.3-
 
 | Phase | Step | Scope |
 |---|---|---|
-| 1 | `build NN` | Foundations, the hero and decision 1 |
-| 2 | `direct NN /abs/path/notes-phase2.md "<commit message>"` | Notes on phase 1, then decisions 2 and 3 |
+| 1 | `build NN` | Build the hero from the approved still and show it to the owner |
+| 2 | `direct NN /abs/path/notes-phase2.md "<commit message>"` | Once the hero works, apply the notes and build decisions 1 to 3 |
 | 3 | `direct NN /abs/path/notes-phase3.md "<commit message>"` | Notes, then decisions 4 and 5 and the game |
 | 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections and removal of the old guide |
 
@@ -65,6 +71,8 @@ The script commits each step, because Git is read-only inside the Codex sandbox.
 
 ## 4. Judge each phase yourself
 
+**Look at the picture first.** Would a stranger understand what happened and want to keep looking? If the answer is unclear, change the picture. Then check tests, contrast and frame times. Both rejected versions of guide 12 passed those checks.
+
 Do not trust the report. Open the page in Chrome DevTools and check it against the brief, beat by beat.
 
 - Desktop at 1512×749 in the dark theme. Phone with `emulate` at 390×844 with mobile and touch, in the light theme. Also reduced motion, and 320×225 for 400 % zoom.
@@ -77,6 +85,10 @@ Do not trust the report. Open the page in Chrome DevTools and check it against t
 - Look for control-like shapes that do nothing, such as a pill-shaped status label. Give the phone its own budget of objects for each beat.
 - Check the position of the right answer in each prediction. In guide 11 it was always the third.
 - Try to break the game: run the steps out of order and skip checks. Guide 11's game first allowed a win without testing the new callback. Keep the game rules in a pure module with a small `node --test` file (see `week.test.ts` in guide 10 and `night.test.ts` in guide 11); no package script runs it.
+- Check that the page does not give the answer before it asks the question. Guide 12 showed "8 minutes" just above the prediction.
+- Open the game through its own link in the navigation. All its controls must fit below the sticky nav, and the highlighted button must be the next useful action.
+- Tab through the page once. A control that appears only in the last beat needs a link that takes the keyboard there.
+- Turn reduced motion on and off while the page is open, not only before it loads.
 - On the phone, press each game control and check that its result is on screen at the same time.
 - Look for: a picture that runs behind its caption, a mechanism told in the caption but not shown, labels in bars under the stage instead of on objects, labels that overlap, a focal object that is too small, empty halves in phone compositions, stages of different sizes, and text below the contrast or size minimum.
 - Screenshots cannot show the motion between sections. Ask Codex for frame samples of each hand-off (snap, size jump, double animation, longest frame), and say that you did not judge it by eye.
@@ -93,6 +105,8 @@ Write the notes for the next phase in the style of the earlier runs: what works,
 - Clean up after every step. List new folders with `find /private/tmp -maxdepth 1 -newer <a file from the previous step> -type d`. Check when each one was created (`stat -f %SB`) and which folder each server runs from (`lsof -p <pid> -a -d cwd`). Stop a server by its pid, and remove a copy only when this step created it. Leave folders from earlier sessions alone, even when their dates changed.
 - Its frame timings differ between sessions: two sessions reported 9 ms and 17.5 ms for the same guide 10 page. Measure the timing yourself.
 
+Keep words in HTML or SVG so they stay sharp and selectable. Measure the first visit with an empty cache. A second visit can hide the cost of loading a scene.
+
 ## 6. Review and fix
 
 ```sh
@@ -108,6 +122,7 @@ After the last fix round, check the result yourself on the production build (`pn
 
 - `pnpm check`, `pnpm build` and `git diff --check`
 - the anchors that other guides link to, and no references to removed files
+- the guide's question and icon on the home page (`src/pages/index.astro`, `GuideDoodle.astro`), which can still tell the old story
 - frame timing with 4× CPU throttling for each scene and each hand-off between scenes, measured by you
 - the fixes from the last round, at both sizes
 - the fairness of each prediction and the most important factual claims

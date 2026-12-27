@@ -1,0 +1,127 @@
+---
+import bounds from './plates/bounds.json';
+import CloudBank from './CloudBank.astro';
+import { plate } from './plates';
+import { first } from './lamps';
+
+interface Props { view?: 'opening' | 'recovery' | 'rollout' }
+const { view = 'opening' } = Astro.props;
+const opening = view === 'opening';
+const loading = opening ? 'eager' : 'lazy';
+---
+<div class:list={["panorama", view]} aria-hidden="true">
+  <div class="sky"></div>
+  <div class="sky twilight" data-twilight></div>
+  {view !== "recovery" && <Fragment>
+    <div class="sky violet" data-violet></div>
+    <div class="sky gold" data-gold></div>
+    <div class="sun" data-sun></div>
+    <img class="city day" src={plate('day')} alt="" loading={loading} fetchpriority={opening ? "high" : "auto"} />
+  </Fragment>}
+  <img class="city night" src={plate('night')} alt="" data-night loading={loading} />
+  {opening && <CloudBank />}
+
+  <!-- Sky light follows the passenger's silhouette until the lamp takes over. -->
+  <svg class="skylight" data-skylight viewBox="0 0 2000 1000" preserveAspectRatio="none">
+    <g transform="translate(312 823) scale(.91)">
+      <g transform="rotate(19 0 -69)">
+        <path d="M-11 -79Q-9 -90 0 -88C7 -88 6 -81 9 -81C17 -82 17 -71 10 -72
+          Q14 -78 8 -78C2 -78 5 -85 -1 -85Q-7 -85 -11 -79Z"/>
+        <path d="M-10 -79L-12 -77 -9 -74Q-10 -72 -6 -70L-7 -75Z"/>
+      </g>
+      <path d="M-6 -24L-7 -5 -11 -3 -5 -4 -3 -23ZM7 -24L10 -9 6 -5 13 -8Q10 -16 9 -24Z"/>
+    </g>
+  </svg>
+
+  {opening && <svg class="shadows" data-shadows viewBox="0 0 2000 1000" preserveAspectRatio="none">
+    <!-- The projections lengthen to the left from the feet of the lamps and the passenger. -->
+    {[[266,844,170],[510,824,94],[751,865,123],[939,974,138],[416,780,80],[530,739,68],[635,697,57],
+      [710,661,46],[770,624,35],[588,783,77],[708,736,61],[797,683,46]].map(([x,y,h]) => (
+      <g transform={`translate(${x} ${y}) scale(${h/100})`}>
+        <path data-cast d="M4 1L-6 -2 -82 14 -90 12 -119 21 -121 26 -89 22 -81 18Z" />
+      </g>
+    ))}
+    <g transform="translate(310 823)">
+      <path data-cast d="M-7 -2L-25 0 -40 -4 -64 8 -81 9 -87 13 -82 16 -64 14 -46 17 -28 9 12 -1 6 -4 -21 3Z" />
+    </g>
+  </svg>}
+
+  {Object.entries(bounds).filter(([key]) => !opening || !first.some(id => id === key)).map(([key, [x,y,w,h]]) => (
+    <img class={key.startsWith('homes-') ? 'windows' : 'street'} loading={loading} data-street={key.startsWith('homes-') ? undefined : key}
+      alt="" src={plate(key)}
+      style={`left:${x/20}%;top:${y/10}%;width:${w/20}%;height:${h/10}%`} />
+  ))}
+  <slot />
+</div>
+
+<style>
+  .panorama, .sky, .city, .shadows, .skylight { position: absolute; inset: 0; width: 100%; height: 100%; }
+  img { position: absolute; max-width: none; }
+  .sky {
+    top: -100%;
+    height: 146%;
+    background: linear-gradient(#071632 68%, #233e75 77%, #755fa4 87%, #df898c 95%, #ffbe83);
+  }
+  .twilight {
+    background: linear-gradient(#040e28 68%, #132952 77%, #504b8d 89%, #ac708a 97%, #ffb580);
+  }
+  .violet {
+    background: linear-gradient(#212958 68%, #6c5489 78%, #e97676 89%, #ffae62 96%, #ffdb9d);
+  }
+  .gold {
+    background: linear-gradient(#20467a 68%, #d58b73 77%, #ffb654 86%, #ffdf8c 97%, #fff6c2);
+  }
+  .sun {
+    position: absolute;
+    inset: 0;
+  }
+  .sun::before {
+    content: '';
+    position: absolute;
+    left: 47%;
+    top: 14%;
+    width: 43%;
+    aspect-ratio: 1;
+    margin: -21.5%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffed 0% 5.6%, #ffe18b 5.9%, #ffbe4fbd 13%, #ffb75433 34%, transparent 69%);
+  }
+  .opening .street, .gold, .violet, .sun, .shadows, .day { opacity: 0; }
+  :global(.motion) .opening .day { opacity: 1; }
+  :global(.motion) .opening .twilight { opacity: 0; }
+  .shadows { fill: #191331; }
+  .skylight { fill: #696e9c; }
+  :global(.motion) .opening .skylight { opacity: 0; }
+  [data-cast] { transform-origin: 0 0; }
+  :global(.motion) .opening .gold, :global(.motion) .opening .sun { opacity: 1; }
+  :global(.motion) .opening .night, :global(.motion) .opening .windows { opacity: 0; }
+  @media (max-aspect-ratio: 6/5), (max-width: 760px) {
+    .opening .skylight { display: none; }
+    .opening {
+      inset: auto auto 6.75rem -2%;
+      height: min(53%, 94vw);
+      width: 138%;
+    }
+    .opening .sun::before { left: 55%; top: 12.5%; }
+    .opening .sky { top: -170%; height: 216%; background-size: 100% 68%; background-position: bottom; background-repeat: no-repeat; }
+  }
+  .recovery {
+    inset: -6% auto auto -4%;
+    width: 122%;
+    height: clamp(102%, 44cqw, 126%);
+  }
+  .recovery .sky {
+    background: linear-gradient(#071331 68%, #294b82 79%, #8663a5 89%, #ffa18d);
+  }
+  .recovery .twilight {
+    background: linear-gradient(#020b26 68%, #0a1b3e 80%, #19426b 92%, #6d9bc7);
+  }
+  .rollout { inset: -10% auto auto -6%; width: 135%; height: 124%; }
+  .rollout .gold { background: linear-gradient(#285b99 68%, #9cbbe0 83%, #ffdbb1); }
+  @media (max-aspect-ratio: 6/5), (max-width: 760px) {
+    .recovery { width: 141%; height: 72%; top: auto; bottom: 0; left: -4%; }
+    .rollout { width: 147%; height: 72%; top: 28%; left: -4%; }
+    .rollout .sun::before { left: 51%; top: -3%; }
+    .rollout .sky, .recovery .sky { background-size: 100% 164%; background-position: bottom; }
+  }
+</style>
