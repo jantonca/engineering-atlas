@@ -6,14 +6,13 @@ import HarbourChart from './llms/HarbourChart.astro';
 import ContactSheet from './backend/ContactSheet.astro';
 import BoxOffice from './monitoring/BoxOffice.astro';
 import DepartureBoard from './delivery/DepartureBoard.astro';
-import SwitchCutaway from './design-systems/SwitchCutaway.astro';
 import SystemCover from './system-design/SystemCover.astro';
 
 const covers = {
   fossil: FossilPlate, till: CheckoutTill,
   specimen: SpecimenPlate, harbour: HarbourChart, darkroom: ContactSheet, boxoffice: BoxOffice,
   system: SystemCover,
-  cutaway: SwitchCutaway, departure: DepartureBoard,
+  departure: DepartureBoard,
 };
 interface Props {
   title: string;
@@ -53,7 +52,6 @@ const CoverArt = example && covers[example.art];
   .cover-darkroom h1 mark { display: inline-block; }
   .cover-boxoffice { --swash: #e8bd98; }
   .cover-departure { --swash: #f5c880; }
-  .cover-cutaway { --swash: #c9e59b; }
   .folio {
     display: flex;
     align-items: baseline;

@@ -1,0 +1,23 @@
+---
+import Stage from './Stage.astro';
+import { tokens } from './tokens';
+import { amber, blue, copied, contrast, graphite, paper } from './palette';
+---
+<Stage scene="tokens" title="The Mile and Wren follow different sources for keyboard focus" draw={tokens}
+  steps={[
+    {start:0, title:'Same blue by day.', result:'warn',
+      note:`The Mile reads blue.600 through focus. The Wren copied ${copied}. Both get ${contrast(copied,paper)}.`},
+    {start:.16, title:'Headlights on.', result:'fail',
+      note:`Night flips focus to amber.300 (${amber}). The Mile gets ${contrast(amber,graphite)}. The Wren’s ring is hard to track at ${contrast(copied,graphite)}.`},
+    {start:.37, title:'One edit, 16 screens.', result:'pass',
+      note:`Day returns. In preview, blue.600 feeds focus, then switch.focus. The Mile gets ${blue} (${contrast(blue,paper)}). The Wren keeps ${copied} (${contrast(copied,paper)}).`},
+    {start:.61, title:'One source, two files.', result:'pass',
+      note:'The press stamps both modes of focus. The portal and cars get tokens.css. The owner app gets tokens.ts.'},
+    {start:.80, title:'Link the design and the Wren.', result:'pass',
+      note:`In the design studio and both cars, Night turns all three rings amber at ${contrast(amber,graphite)}. The Wren still uses its own control.`},
+  ]} />
+<script>
+  import { worksScene } from './scene';
+  import { focus } from './focus';
+  worksScene(document.querySelector<HTMLElement>('[data-works-scene="tokens"]')!, focus);
+</script>
