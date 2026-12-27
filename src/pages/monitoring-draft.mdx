@@ -1,0 +1,18 @@
+---
+layout: ../layouts/Lesson.astro
+number: '13'
+title: Monitoring and reliability
+description: Everyone who reached the server got an umbrella. Who was left in the rain?
+nav:
+  - { id: top, label: The square }
+---
+
+import Hero from '../components/square/Hero.astro';
+import { taps, answers, wet } from '../components/square/counts';
+
+<Hero>
+  <h1>The server saw no errors. <em>{wet} people got wet.</em></h1>
+  <p>{taps} people tapped Unlock on their phones. {answers} walked away under an umbrella. The other {wet} stood in the rain, in front of a full rack.</p>
+  <p slot="server">{answers} requests. {answers} answers. 0 errors.</p>
+  <small slot="note">The square is fictional.</small>
+</Hero>

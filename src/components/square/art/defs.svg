@@ -1,0 +1,60 @@
+<defs>
+<rect id="field" x="-1600" y="-2100" width="4800" height="5200"/>
+<radialGradient id="dry" gradientUnits="userSpaceOnUse" gradientTransform="scale(1600 1000)" cx=".609" cy=".566" r=".67">
+<stop stop-color="#ecece4"/><stop offset=".56" stop-color="#c2c9c9"/><stop offset="1" stop-color="#7b8a98"/>
+</radialGradient>
+<radialGradient id="sky"  gradientUnits="userSpaceOnUse" gradientTransform="scale(1600 1000)" cx=".609" cy=".566" r=".485">
+<stop stop-color="#fafff8"/><stop offset=".37" stop-color="#e2ecec"/><stop offset="1" stop-color="#4a687e"/>
+</radialGradient>
+<linearGradient id="copper" x1=".35" x2=".62" y1=".05" y2="1">
+ <stop stop-color="#ff9a3b"/><stop offset=".34" stop-color="#ff6619"/>
+ <stop offset=".7" stop-color="#fa400a"/><stop offset="1" stop-color="#a5260f"/>
+</linearGradient>
+<radialGradient id="bloom" cx=".29" cy=".17">
+ <stop stop-color="#fff1cf" stop-opacity=".48"/><stop offset="1" stop-color="#ffad4e" stop-opacity="0"/>
+</radialGradient>
+<filter id="soft" color-interpolation-filters="sRGB">
+ <feGaussianBlur stdDeviation="8 6"/>
+</filter>
+<filter id="contactSoft" color-interpolation-filters="sRGB">
+ <feGaussianBlur stdDeviation="2.1 1.4"/>
+</filter>
+<filter id="ripples" color-interpolation-filters="sRGB" x="-4%" y="-4%" width="108%" height="108%">
+ <feGaussianBlur stdDeviation="2.4 2" result="blur"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".042 .27" numOctaves="2" seed="5"/>
+ <feDisplacementMap in="blur" scale="19" xChannelSelector="R" yChannelSelector="B"/>
+</filter>
+<filter id="wrinkle" color-interpolation-filters="sRGB" x="-4%" y="-4%" width="108%" height="108%">
+ <feGaussianBlur stdDeviation="1 1" result="blur"/>
+ <feTurbulence type="fractalNoise" baseFrequency=".017 .36" numOctaves="2" seed="55"/>
+ <feDisplacementMap in="blur" scale="43" xChannelSelector="R" yChannelSelector="B"/>
+</filter>
+<linearGradient id="echo" x2="0" y2="1">
+ <stop stop-color="#de4816" stop-opacity="0"/><stop offset=".4" stop-color="#ff510e" stop-opacity=".84"/>
+ <stop offset=".75" stop-color="#ff7a18" stop-opacity=".73"/><stop offset="1" stop-color="#ffa144" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="clouds" gradientUnits="userSpaceOnUse" gradientTransform="scale(1600 1000)" x1=".17" x2=".85" y1=".08" y2=".95">
+ <stop stop-color="#142b49" stop-opacity=".58"/><stop offset=".35" stop-color="#52748d" stop-opacity=".28"/>
+ <stop offset=".55" stop-color="#def2ef" stop-opacity=".03"/><stop offset=".7" stop-color="#dde9e2" stop-opacity=".02"/>
+ <stop offset="1" stop-color="#1c3247" stop-opacity=".66"/>
+</linearGradient>
+<linearGradient id="wash" gradientUnits="userSpaceOnUse" gradientTransform="scale(1600 1000)" x1=".45" y1="0" x2=".64" y2="1">
+ <stop stop-color="#deedea" stop-opacity=".18"/><stop offset=".3" stop-color="#f1faf7" stop-opacity=".13"/>
+ <stop offset=".57" stop-color="#ecf6eb" stop-opacity=".02"/><stop offset="1" stop-color="#0d263c" stop-opacity=".4"/>
+</linearGradient>
+<filter id="edge" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".018 .14" numOctaves="3" seed="34"/>
+ <feDisplacementMap in="SourceGraphic" scale="34" xChannelSelector="B" yChannelSelector="G"/>
+ <feGaussianBlur stdDeviation="1.8 .6"/>
+</filter>
+<filter id="shiver" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".044 .065" numOctaves="3" seed="5"/>
+ <feDisplacementMap in="SourceGraphic" scale="8" xChannelSelector="G" yChannelSelector="R"/>
+</filter>
+<radialGradient id="silk" cx=".4" cy=".27" r=".8">
+ <stop stop-color="#ff4300" stop-opacity=".2"/>
+ <stop offset=".48" stop-color="#fc4511" stop-opacity="0"/>
+ <stop offset=".87" stop-color="#902015" stop-opacity=".15"/>
+ <stop offset="1" stop-color="#691830" stop-opacity=".51"/>
+</radialGradient>
+</defs>
