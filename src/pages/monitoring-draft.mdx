@@ -5,7 +5,9 @@ title: Monitoring and reliability
 description: Everyone who reached the server got an umbrella. Who was left in the rain?
 nav:
   - { id: top, label: The square }
-  - { id: audience, label: Real users }
+  - { id: audience, n: '1', label: Real users }
+  - { id: budget, n: '2', label: Target }
+  - { id: alert, n: '3', label: Alerts }
 ---
 
 import Hero from '../components/square/Hero.astro';
@@ -14,8 +16,8 @@ import Reveal from '../components/lesson/Reveal.astro';
 import Figures from '../components/lesson/Figures.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Say from '../components/lesson/Say.astro';
-import Audience from '../components/square/Audience.astro';
-import { taps, answers, wet, nearDry } from '../components/square/counts';
+import Stage from '../components/square/Stage.astro';
+import { taps, answers, wet, nearDry, volume, days, target, allowed, seconds, quick, late, budget, shower, slow, quiet, callPercent, evenRate, threshold, recentMinutes } from '../components/square/counts';
 
 <Hero>
   <h1>The server saw no errors. <em>{wet} people got wet.</em></h1>
@@ -42,7 +44,7 @@ The page sends a small report when someone taps Unlock and another when an umbre
   { label: `Check the total. ${100*answers/taps}% got an umbrella.`, why: 'The total hides who went without an umbrella and where.' },
 ]} />
 
-<Audience captions={[
+<Stage kind="audience" captions={[
   { title: `${wet} people are wet.`, text: 'For each tap on a phone, look for the report that an umbrella came free.' },
   { title: 'Group them by rack.', text: 'Everyone who went without an umbrella used the near rack. Is it out of order?' },
   { title: 'The same rack also worked.', text: `${nearDry} people got an umbrella there. The rack alone can’t explain who got wet.` },
@@ -59,3 +61,55 @@ Save the browser, the release and a random ID for each attempt so you can match 
 <p class="mono-note">[Implementing SLOs](https://sre.google/workbook/implementing-slos/) compares measurements from servers, scripted checks and browsers. Checked 27 December 2026.</p>
 
 <Say topic="Real users">I count what happened on real devices. Then I split the failures by place, browser and release until one group stands alone, and I test that group.</Say>
+
+<SceneHead id="budget" n="02" topic="Target" title="Decide how many people may get wet." accent="may get wet." />
+
+<Predict id="budget" question="Which promise would you make for this service?" options={[
+  { label: `${target}% of requests to the server succeed.`, why: `The server would report 100% today. It never saw the ${wet} failed taps.` },
+  { label: 'Every tap gives an umbrella, always.', why: 'The first failure breaks that promise. It gives you no way to decide which failures need help now.' },
+  { label: `${target}% of taps give an umbrella within ${seconds} seconds.`, right: true, why: 'It counts what people get, includes the wait and leaves room for some failures.' },
+]} />
+
+<Stage kind="budget" captions={[
+  { title: 'A good tap.', text: `The umbrella opens after ${quick} seconds. That’s within the ${seconds} seconds we promised.` },
+  { title: 'Too late is also a miss.', text: `The server reports success. The person waits ${late} seconds, so the tap counts as a miss.` },
+  { title: `${target} of 100.`, text: `The share of good taps is the service level indicator (SLI). Our service level objective (SLO) is at least ${target}% over the last ${days} days.` },
+  { title: `Room for ${budget}.`, text: `With ${volume.toLocaleString('en-US')} taps in ${days} days, ${allowed}% can miss the target. Those ${budget} misses are the error budget. Each stone holds one person.` },
+  { title: `This shower used ${wet}.`, text: `That’s ${shower.spent}% of the budget. With no earlier misses in these ${days} days, ${shower.remaining} stones are still empty.` },
+]} />
+
+Decide which taps count before you measure. If a rack is empty, software can’t give anyone an umbrella. Count those taps separately and report them too.
+
+Start with a target people accept and the service can meet today. Review it as traffic and expectations change.
+
+A checkout team might aim for 99.9% of confirmed orders to show a confirmation within 5 seconds over 30 days. That’s an example, not a standard.
+
+<p class="mono-note">[Implementing SLOs](https://sre.google/workbook/implementing-slos/) explains how to choose a target. Checked 27 December 2026.</p>
+
+<Say topic="Target">I start with the result people need. I divide good attempts by all eligible attempts and agree on a target and a time window. The target tells us how many misses we can afford.</Say>
+
+<SceneHead id="alert" n="03" topic="Alerts" title="Call someone for the shower." accent="for the shower." />
+
+<Predict id="alert" question="These happen in different months. Which should wake someone up?" options={[
+  { label: `${wet} of ${taps} taps fail in one shower.`, right: true, why: `That uses ${shower.spent}% of the budget in less than an hour, and people are still getting wet.` },
+  { label: `${slow.misses} of ${slow.attempts.toLocaleString('en-US')} taps fail over three days.`, why: 'More people got wet, but the losses came slowly. Investigate during working hours.' },
+  { label: 'The only tap at 3 a.m. fails. That’s 100% for the hour.', why: 'One failure gives us too little evidence of a wider problem.' },
+]} />
+
+<Stage kind="alert" captions={[
+  { title: `Three days. ${slow.misses} people.`, text: `That uses ${slow.spent}% of the budget. A ticket records work for the next working day. The phone stays quiet.` },
+  { title: 'Another month. One shower.', text: `Here we call when misses use ${callPercent}% of the budget within an hour. The phone rings at ${threshold} misses, before all ${wet} people arrive.` },
+  { title: 'How fast is it burning?', text: `Burn rate is the share of taps that fail divided by the share allowed to fail. Over three days it’s ${slow.rate}. In the shower it’s ${shower.rate}.` },
+  { title: 'One tap at 3 a.m.', text: `It failed. The burn rate is ${quiet.rate}, but we used just one stone. The phone stays quiet.` },
+  { title: 'Is it still happening?', text: `After the repair, the last hour still shows ${wet} misses. Everyone got an umbrella in the last ${recentMinutes} minutes. The call stops.` },
+]} />
+
+Call only if the hour reaches the limit **and** taps still fail in the last {recentMinutes} minutes.
+
+With even traffic, {callPercent}% of a {days}-day budget in one hour means a burn rate of {evenRate}. Rain brings more taps. This shower used {shower.spent}% at a rate of {shower.rate}. A rule set at {evenRate} would stay silent.
+
+Choose a rule for your traffic. With few taps, check counts too and run a scripted check.
+
+<p class="mono-note">[Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/) explains how to combine time windows. Checked 27 December 2026.</p>
+
+<Say topic="Alerts">I call someone who can act now when we’re using the budget quickly and failures continue. For slower losses, I open a ticket.</Say>

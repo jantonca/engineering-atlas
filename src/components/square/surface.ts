@@ -13,10 +13,12 @@ export async function image(url: string) {
 
 let layers: Promise<ImageBitmap[]>;
 
-export async function surface(canvas: HTMLCanvasElement) {
+export async function surface(canvas: HTMLCanvasElement, detail?: ImageBitmap, extra?: ImageBitmap) {
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) throw Error('Canvas unavailable');
   const [stone, puddles, ...sheets] = await (layers ??= Promise.all([dry, wet, sprites, rain].map(image)));
+  if (detail) sheets.push(detail);
+  if (extra) sheets.push(extra);
   const bounds: Record<string, number[]> = plan.bounds;
   const draw = (key: string, x: number, y: number, s = 1, alpha = 1, flip = 1, height = 1) => {
     ctx.globalAlpha = alpha;

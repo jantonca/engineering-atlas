@@ -5,20 +5,20 @@ import { slotAt } from './pickup.ts';
 import { finish, scene, stand, visitors, walker, wide, tall, type Draw, type Plan } from './paint.ts';
 
 type Window = typeof wide;
-export function time(p: number) {
-  const beat = starts.findLastIndex(start => p >= start);
-  const t = (p - starts[beat]) / ((starts[beat+1] ?? 1) - starts[beat]);
+export function time(p: number, startsAt = starts) {
+  const beat = startsAt.findLastIndex(start => p >= start);
+  const t = (p - startsAt[beat]) / ((startsAt[beat+1] ?? 1) - startsAt[beat]);
   return { beat, t };
 }
 
 const pullBack = { x: 48, y: -715, w: 1368, h: 2350 };
-function camera(a: Window, b: Window, p: number) {
+export function camera(a: Window, b: Window, p: number) {
   return { x: a.x + (b.x-a.x)*p, y: a.y + (b.y-a.y)*p,
     w: a.w + (b.w-a.w)*p, h: a.h + (b.h-a.h)*p };
 }
 
 type Step = ReturnType<ReturnType<typeof path>>;
-function stride(draw: Draw, place: Step, reverse: boolean, height: number) {
+export function stride(draw: Draw, place: Step, reverse: boolean, height: number) {
   const { x, y, dx, dy, phase, w, moving } = place;
   const s = w / 80;
   const flip = (dx < 0 ? -1 : 1) * (reverse ? -1 : 1);
@@ -62,12 +62,16 @@ function trial(plan: Plan, rails: number[][], height: number) {
   };
 }
 
+export const closeView = (phone: boolean) => phone
+  ? {x: 108, y: 425, w: 241, h: 417}
+  : {x: 69, y: 482, w: 427, h: 235};
+
 export function gather(plan: Plan, phone: boolean) {
   const opening = scene(plan, phone);
   const { journeys, rails, height } = routes(plan, phone);
   const check = trial(plan, rails, height);
   const overview = phone ? pullBack : wide;
-  const close = phone ? {x: 108, y: 425, w: 241, h: 417} : {x: 69, y: 482, w: 427, h: 235};
+  const close = closeView(phone);
 
   return (draw: Draw, project: (view: Window) => void, progress: number, reverse: boolean) => {
     const { beat, t } = time(progress);
@@ -88,7 +92,7 @@ export function gather(plan: Plan, phone: boolean) {
       .sort((a,b) => a.y-b.y);
     for (const { x, y, w, id } of crowd) {
       draw('shadow', x, y, w/80);
-      draw('echo'+id%5, x, y, w/80, .48 + .044*(id%8));
+      if (y >= view.y) draw('echo'+id%5, x, y, w/80, .48 + .044*(id%8));
     }
     for (let y = view.y; y < view.y+view.h; y += 256) {
       for (let x = view.x; x < view.x+view.w; x += 512) draw('rings', x, y, 1, .55);

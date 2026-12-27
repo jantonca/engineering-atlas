@@ -1,30 +1,16 @@
 ---
-import { answers, taps, wet, nearDry, racks, browsers } from './counts';
+import { audience, budgetLabels, alertLabels } from './labels';
 
-interface Props { captions: {title: string; text: string}[] }
-const { captions } = Astro.props;
-
-const stills = import.meta.glob<string>('./plates/*{shower,beat?}.webp', { eager: true, query: '?url', import: 'default' });
-const picture = (i: number, prefix = '') => stills[`./plates/${prefix}${i ? 'beat'+(i+1) : 'shower'}.webp`];
-
-function label(title: string, result: string, x: number, y: number, mobileX: number, mobileY: number, at = .65, resultAt = at) {
-  return {title, result, x, y, mobileX, mobileY, at, resultAt};
+interface Props { kind: 'audience' | 'budget' | 'alert'; captions: {title: string; text: string}[] }
+const { captions, kind } = Astro.props;
+const labels = {audience, budget:budgetLabels, alert:alertLabels}[kind];
+const stills = import.meta.glob<string>('./plates/*{shower,beat?,budget?,alert?}.webp', { eager: true, query: '?url', import: 'default' });
+function picture(i: number, prefix = '') {
+  const key = kind === 'audience' ? i ? 'beat'+(i+1) : 'shower' : kind+(i+1);
+  return stills[`./plates/${prefix}${key}.webp`];
 }
-const [near, left, far, chat, others] = [...racks,...browsers].map(r => `${r.wet} of ${r.total} wet`);
-const labels = [
-  [label(`${taps} taps`, `${answers} umbrellas`, 17, 24, 50, 14, 0)],
-  [label(racks[0].name, near, 88, 37, 70, 43),
-   label(racks[1].name, left, 20, 44, 23, 45),
-   label(racks[2].name, far, 21, 19, 57, 11)],
-  [label('Near rack', `${wet} wet`, 50, 42, 70, 43),
-   label('Same rack', `${nearDry} dry`, 88, 37, 74, 71)],
-  [label(browsers[0].name, chat, 84, 76, 65, 76),
-   label(browsers[1].name, others, 84, 31, 46, 6.5)],
-  [label('1 · In-app browser', 'No umbrella', 75, 34, 50, 64, .34, .405),
-   label('2 · Usual browser', 'Umbrella opens', 75, 68, 50, 82, .575, .81)],
-];
 ---
-<div class="track audience" style="--length:320vh" data-audience>
+<div class:list={["track","square-stage",kind]} style="--length:320vh" data-square-scene={kind} data-audience={kind==="audience" || undefined}>
   <div class="stage">
     <canvas aria-hidden="true"></canvas>
     <ol class="beats">
@@ -32,9 +18,9 @@ const labels = [
         <li class:list={[{'is-on': i === 0}]}>
           <div class="window" style={`--still:url(${picture(i)});--small:url(${picture(i,'phone-')})`}>
             {labels[i].map(({title, result, x, y, mobileX, mobileY, at, resultAt}) =>
-              <div class="label" data-beat={i} data-at={at} data-result={resultAt}
+              <div class:list={["label",{ring:title==="Call"}]} data-title={title} data-value={result} data-beat={i} data-at={at} data-result={resultAt}
                 style={`--x:${x}%;--y:${y}%;--mx:${mobileX}%;--my:${mobileY}%`}>
-                {title}<b>{result}</b>
+                <span>{title}</span><b>{result}</b>
               </div>
             )}
           </div>
@@ -46,9 +32,8 @@ const labels = [
 </div>
 
 <script>
-  import { audience } from './audience';
-  const track = document.querySelector<HTMLElement>('[data-audience]');
-  if (track) audience(track).catch(() => document.documentElement.classList.remove('motion'));
+  import { scenes } from './stage';
+  scenes();
 </script>
 
 <style>
@@ -66,6 +51,7 @@ const labels = [
     :global(.lesson:has([data-audience]) .figures .figure dt) { font-size: .85rem; overflow-wrap:anywhere; }
   }
   @media (max-width: 359px) {
+    :global(:root.motion) .beats p { min-height: 8.65rem; }
     :global(.lesson:has([data-audience]) .figures .figure dd) { font-size: 2.25rem; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -77,8 +63,8 @@ const labels = [
     }
   }
 
-  .audience { margin-block: clamp(3rem,8vh,6rem); }
-  .audience .stage { width: 100%; padding: 0; }
+  .square-stage { margin-block: clamp(3rem,8vh,6rem); }
+  .square-stage .stage { width: 100%; padding: 0; }
   .window { aspect-ratio: 1.78; background: #506978 var(--still) center / 100% 100%; }
   .window, canvas { position: relative; width: 100%; overflow: hidden; }
   canvas { display: none; }
@@ -86,7 +72,7 @@ const labels = [
     position: absolute;
     inset: 0;
     content: '';
-    background: linear-gradient(175deg, #aac4d661, transparent 47%, transparent 70%, #10213d44);
+    background: var(--light);
   }
   .label {
     position: absolute;
@@ -96,20 +82,31 @@ const labels = [
     transform: translate(-50%, -50%);
     text-align: center;
     white-space: nowrap;
-    color: #081e30;
+    color: white;
     font: 500 clamp(1rem,1.3vw,1.5rem)/1.35 var(--font-body);
-    text-shadow: 0 1px 5px #effbff, 0 0 10px #effbff;
+    text-shadow: 0 1px 3px #102a3c;
+    font-variant-numeric: tabular-nums;
   }
-  .label::before {
-    position: absolute;
-    content: '';
-    inset: -82% -69%;
-    background: radial-gradient(ellipse closest-side, #f1fcffc2, #e6f4fbbd 48%, transparent);
-    z-index: -1;
+  /* The same reflected sky spans every label on a course. Darken the
+     edge of the window, leaving the central pool of daylight alone. */
+
+  .window { --light: linear-gradient(102deg, transparent 54%, #0a2139a9 71%, #0c263ecc); }
+  .audience li:first-child .window { --light: linear-gradient(145deg,#09233cd9, #0b27438a 28%, transparent 49%); }
+  .audience li:nth-child(2) .window {
+    --light: radial-gradient(ellipse 45% 75% at 0% 9%, #092239e8, #0e2a42ba 71%, transparent),
+      radial-gradient(ellipse 30% 46% at 95% 18%,#0a2139df,#0a2139ac 59%, transparent);
+  }
+  .audience li:nth-child(3) .window { --light: radial-gradient(ellipse 30% 46% at 95% 18%,#0a2139df,#0a2139ac 59%, transparent); }
+  .audience li:nth-child(4) .window { --light: linear-gradient(95deg,transparent 65%,#0d293ea1 78%,#0a2339cf); }
+  .alert .window,.budget li:nth-child(n+3) .window { --light: linear-gradient(255deg,#0b273dd9,#11293f9e 21%,transparent 34%); }
+
+  .audience li:nth-child(3) .label:first-child {
+    color: #061925;
+    text-shadow: 0 1px 3px #effbff;
   }
   .label b {
     display: block;
-    color: #081e30;
+    color: inherit;
     font: 680 clamp(1.45rem,2.25vw,2.75rem)/1.1 var(--font-display);
     font-variation-settings: 'wdth' 85;
     letter-spacing: -.025em;
@@ -120,7 +117,7 @@ const labels = [
     text-align: center;
     padding-block: 1.15rem;
   }
-  :global(:root.motion) .audience .stage { align-content: stretch; padding: 0; grid-template-rows: minmax(0,1fr) auto; }
+  :global(:root.motion) .square-stage .stage { align-content: stretch; padding: 0; grid-template-rows: minmax(0,1fr) auto; }
   :global(:root.motion) .beats {
     grid-template-rows: subgrid;
     grid-area: 1/1/3;
@@ -138,7 +135,7 @@ const labels = [
   :global(:root.motion) .label { opacity: var(--shown, 1); }
   :global(:root.motion) .label b { opacity: var(--outcome, 1); }
   :global(:root.motion) .window { aspect-ratio: auto; }
-  :global(:root.motion) .audience .window { background: none; }
+  :global(:root.motion) .square-stage .window { background: none; }
   :global(:root.motion) .ready canvas {
     display: block;
     height: 100%;
@@ -158,8 +155,45 @@ const labels = [
   @media (max-width: 760px), (max-aspect-ratio: 6/5) {
     .window { aspect-ratio: .58; background-image: var(--small); }
     .label { left: var(--mx); top: var(--my); font-size: clamp(.8rem,3.55vw,1.15rem); }
+    .audience li:first-child .window, .alert .window, .budget li:nth-child(n+3) .window {
+      --light: linear-gradient(177deg,#0c243aea,#0a25399e 17%,transparent 29%);
+    }
+    .audience li:last-child .window, .budget li:nth-child(-n+2) .window {
+      --light: linear-gradient(176deg,transparent 42%,#0c253ba8 58%,#081d31d9);
+    }
+    .audience li:nth-child(2) .window, .audience li:nth-child(3) .window {
+      --light: linear-gradient(175deg,#0a223bd6,transparent 25%);
+    }
+    .audience li:nth-child(4) .window {
+      --light: linear-gradient(178deg,#102940ed,#102b4299 10%,transparent 18%,transparent 64%,#10293dc7 73%,#08192ed1);
+    }
+    .audience li:nth-child(2) .label:not(:last-child), .audience li:nth-child(3) .label {
+      text-shadow: 0 1px 2px #e5f8ff;
+      color:#05192a;
+    }
+    .audience li:nth-child(2) .label:not(:last-child)::before, .audience li:nth-child(3) .label::before {
+      position:absolute;
+      z-index:-1;
+      content:'';
+      inset:-70% -170%;
+      transform:rotate(-7deg);
+      background: radial-gradient(ellipse closest-side,#e4f4ffaf,#ddf0f992 45%,transparent);
+    }
     .label b { font-size: clamp(1.1rem,5.2vw,1.8rem); }
     .beats p { font-size: 1rem; line-height: 1.35; text-align: left; padding-block: .85rem; }
     .beats p b { display: block; margin-bottom: .2rem; }
+  }
+
+  .alert .label.ring {
+    color: #0c3346;
+    text-shadow: none;
+    font: 700 clamp(1rem,2.2vw,2.6rem)/1 var(--font-display);
+    transform: translate(-50%,-50%) rotate(-6deg);
+  }
+  :global(:root:not(.motion)) .alert li:last-child .ring { display: none; }
+  @media (max-width: 760px), (max-aspect-ratio: 6/5) {
+    .alert .label.ring { font-size: 4.6vw; }
+
+    .alert .label b { font-size: clamp(1rem,4.35vw,1.55rem); }
   }
 </style>

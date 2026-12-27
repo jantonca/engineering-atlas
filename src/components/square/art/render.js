@@ -1,5 +1,5 @@
 // From the project root, run node src/components/square/art/render.js.
-// Bake the editable SVG drawings into two grounds, two sprite sheets and
+// Bake the editable SVG drawings into grounds, sprite sheets and
 // stills for first paint and script-free reading. No browser or server needed.
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +11,8 @@ import { visitor, tour, jacket } from './tour.js'
 import { legs, walker } from './walkers.js'
 import { rainfall, rings, echo } from './weather.js'
 import { canopy } from './umbrella.js'
+import { windowTiles } from './window.js'
+import { lessons } from './lessons.js'
 import { tester } from '../counts.ts'
 import { gather } from '../gather.ts'
 import { wide, tall, scene, finish } from '../paint.ts'
@@ -66,9 +68,16 @@ tile('ring',oval(0,0,10,4,'#1b3144',.14)+line('M-10 0a10 4 0 1 0 3 -3','#fff',1.
 
 const save=(name,img,quality)=>img.webp({quality,effort:5}).toFile(file(name+'.webp'))
 // Upload walkers first. Keep the shower out of the first frame's texture.
+// At full zoom a rack unit covers 2.1 CSS pixels on a laptop. Keep
+// the larger drawings out of the sheets used by the opening.
+for(const key of ['rail9','folded','soaked8','soaked1','guest8','guest1','open2','open4','tester']){
+  art['detail-'+key]={...art[key],res:key==='rail9'?5:6}
+}
+const extra=new Set()
+windowTiles((key,...args)=>{extra.add(key);tile(key,...args)})
 const drySprite=/^(folded|shadow|guest|legs|rail|cross)/
-for(const [index,name] of ['sprites','rain'].entries()){
-  const entries=Object.entries(art).filter(([key])=>drySprite.test(key)===(index===0))
+for(const [index,name] of ['sprites','rain','details','window'].entries()){
+  const entries=Object.entries(art).filter(([key])=>(extra.has(key)?3:key.startsWith('detail-')?2:drySprite.test(key)?0:1)===index)
   let left=0,top=0,height=0,sheet=[]
   for(const [key,{d,x,y,w,h,res}] of entries.sort((a,b)=>b[1].h*b[1].res-a[1].h*a[1].res)){
     if(left+w*res>2048){left=0;top=height}
@@ -109,9 +118,12 @@ for (const phone of [false,true]) {
     let drawing='', view
     paint((key,u,v,s=1,a=1,flip=1,stretch=1)=>{
       if(key==='square')return
+      if(i===3 && art['detail-'+key])key='detail-'+key
       drawing+=group(art[key].d,`translate(${u} ${v}) scale(${s*flip} ${s*stretch})`,`opacity="${a}"`)
     },camera=>{view=camera},p,false)
     const {x,y,w,h}=view
-    await save((phone?'phone-':'')+'beat'+(i+2),render(drawing,x,y,w,h,(phone?620:1280)/w),80)
+    await save((phone?'phone-':'')+'beat'+(i+2),render(drawing,x,y,w,h,(i===3?(phone?780:3024):(phone?620:1280))/w),i===3?91:80)
   }
 }
+
+await lessons(plan,art,save)

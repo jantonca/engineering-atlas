@@ -50,12 +50,12 @@ export function walker(draw: Draw, { x, y, phase, spread, p, stretch }: ReturnTy
   draw(key, x + s * (shift + 2.4 * rise * p.toRack), y + s * (bob + rise - 58) * stretch, s, 1, 1, stretch);
 }
 
-export function stand(draw: Draw, rack: number[], index: number, height: number, wet: number, t: number, released = -1) {
+export function stand(draw: Draw, rack: number[], index: number, height: number, wet: number, t: number, released: number | number[] = -1) {
   const [x, base, s, n] = rack;
   if (wet > 0) draw('mirror' + n, x, base, s, wet, 1, height);
   draw('rail' + n, x, base, s, 1, 1, height);
   for (let i = 0; i < n; i++) {
-    if (i === released || pickups.some(o => o.rack === index && i === o.slot && t >= o.take)) continue;
+    if ((Array.isArray(released) ? released.includes(i) : i === released) || pickups.some(o => o.rack === index && i === o.slot && t >= o.take)) continue;
     const at = slotAt([x, base, s], i, height);
     draw('folded', at.x, at.y, s, 1, 1, height);
     if (wet) draw('glint', at.x, at.y, s, wet, 1, height);
