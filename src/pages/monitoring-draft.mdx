@@ -5,14 +5,57 @@ title: Monitoring and reliability
 description: Everyone who reached the server got an umbrella. Who was left in the rain?
 nav:
   - { id: top, label: The square }
+  - { id: audience, label: Real users }
 ---
 
 import Hero from '../components/square/Hero.astro';
-import { taps, answers, wet } from '../components/square/counts';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
+import Audience from '../components/square/Audience.astro';
+import { taps, answers, wet, nearDry } from '../components/square/counts';
 
 <Hero>
   <h1>The server saw no errors. <em>{wet} people got wet.</em></h1>
-  <p>{taps} people tapped Unlock on their phones. {answers} walked away under an umbrella. The other {wet} stood in the rain, in front of a full rack.</p>
+  <p>{taps} people tapped Unlock on their phones. {answers} walked away under an umbrella. The other {wet} stood in the rain beside a rack that still had umbrellas.</p>
   <p slot="server">{answers} requests. {answers} answers. 0 errors.</p>
   <small slot="note">The square is fictional.</small>
 </Hero>
+
+<SceneHead id="audience" n="01" topic="Real users" title="Count the people, not the requests." accent="not the requests." />
+
+<Reveal text="The server counts the requests it receives. Ask each phone what happened next." marks={{ server: 'read', phone: 'live' }} length="145vh" />
+
+<Figures items={[
+  { value: taps, label: 'Taps counted on phones' },
+  { value: answers, label: 'Unlock requests the server received', kind: 'read' },
+  { value: wet, label: 'Taps the server never saw', kind: 'private' },
+]} />
+
+The page sends a small report when someone taps Unlock and another when an umbrella comes free. Measuring what happens during real visits is called **real-user monitoring** (RUM).
+
+<Predict id="audience" question={`All ${wet} wet people stand at the same rack. How can you tell whether the rack is broken?`} options={[
+  { label: 'Check the server for errors.', why: 'It shows zero errors. It only counts requests that reach it.' },
+  { label: 'Check whether anyone got an umbrella there.', right: true, why: `If anyone did, the whole rack can’t be down. Look for something else the ${wet} have in common.` },
+  { label: `Check the total. ${100*answers/taps}% got an umbrella.`, why: 'The total hides who went without an umbrella and where.' },
+]} />
+
+<Audience captions={[
+  { title: `${wet} people are wet.`, text: 'For each tap on a phone, look for the report that an umbrella came free.' },
+  { title: 'Group them by rack.', text: 'Everyone who went without an umbrella used the near rack. Is it out of order?' },
+  { title: 'The same rack also worked.', text: `${nearDry} people got an umbrella there. The rack alone can’t explain who got wet.` },
+  { title: 'Now group them by browser.', text: 'The tour group tapped a link in a group chat. It opened in the chat app’s own browser, called an in-app browser.' },
+  { title: 'Test it at another rack.', text: 'One visitor tries the same page twice at the left rack. The phone stays the same. Only the browser changes.' },
+]} />
+
+A **scripted check**, also called a synthetic check, taps Unlock on a schedule, even on dry days. A check that used only a common browser would pass here. Run it alongside real-user monitoring.
+
+A missing report doesn’t prove someone got wet. A blocker, a closed tab or a broken collector can stop a report from arriving. Compare the reports with server traffic and try the page on the same kind of device.
+
+Save the browser, the release and a random ID for each attempt so you can match the two reports. Leave out names and other personal details. [Guide 09 explains how to collect less data.](/web-security-and-privacy/#sharing)
+
+<p class="mono-note">[Implementing SLOs](https://sre.google/workbook/implementing-slos/) compares measurements from servers, scripted checks and browsers. Checked 27 December 2026.</p>
+
+<Say topic="Real users">I count what happened on real devices. Then I split the failures by place, browser and release until one group stands alone, and I test that group.</Say>

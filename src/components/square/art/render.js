@@ -6,11 +6,13 @@ import { fileURLToPath } from 'node:url'
 import { render, sharp } from './output.js'
 import { group, move, oval, line, splash, rng } from './brush.js'
 import { routes, racks } from './layout.js'
-import { rack, pavement } from './square.js'
+import { rack, pavement, folded } from './square.js'
 import { visitor, tour, jacket } from './tour.js'
 import { legs, walker } from './walkers.js'
 import { rainfall, rings, echo } from './weather.js'
 import { canopy } from './umbrella.js'
+import { tester } from '../counts.ts'
+import { gather } from '../gather.ts'
 import { wide, tall, scene, finish } from '../paint.ts'
 
 const file=name=>fileURLToPath(new URL('../plates/'+name,import.meta.url))
@@ -23,17 +25,21 @@ for(const [,,,n] of racks){
   const length=n*27,h=Math.ceil(length*.28)
   const drawing=rack(n)
   tile('rail'+n,blur(line(`M-7 0l${length+15} ${-h}`,'#162f42',16,.38),'contactSoft')+drawing,
-    -26,-h-102,length+52,h+120,n===14?2:1)
+    -26,-h-102,length+52,h+120,n===11?1:2)
   tile('mirror'+n,blur(group(drawing,'skewY(-24.67) scale(1 -.64)','opacity=".52"'),'ripples'),
     -26,-h-20,length+52,h+100)
 }
 
+tile('folded',folded(),-14,-96,32,100,2)
+tile('glint',blur(group(folded(),'scale(1 -.64)','opacity=".43"'),'ripples'),-19,-6,40,78)
 let reflections=''
 tour.forEach(([x,y],i)=>{
   for(const wet of [false,true]){
     const d=visitor(i,wet)
     tile((wet?'soaked':'guest')+i,group(d,move(-x,-y)),-40,-92,80,100,2)
-    if(wet)reflections+=group(d,`translate(0 ${y*1.77}) scale(1 -.77)`,'opacity=".44"')
+    if(wet && i===tester)tile('tester',group(visitor(i,true,true),move(-x,-y)),-40,-92,80,100,4)
+    if(wet && i===tester)tile('testerEcho',blur(group(d,`translate(${-x} ${y*.77}) scale(1 -.77)`,'opacity=".42"'),'ripples'),-47,-10,94,100)
+    if(wet && i!==tester)reflections+=group(d,`translate(0 ${y*1.77}) scale(1 -.77)`,'opacity=".44"')
   }
 })
 tile('tourEcho',blur(reflections,'ripples')+group(blur(reflections,'soft'),'','opacity=".45"'),690,458,556,417)
@@ -44,6 +50,9 @@ for(let i=0;i<12;i++)for(const pose of ['turn','tap','cross']){
 for(const grade of [-1,0,1])for(let i=0;i<20;i++){
   tile('legs'+grade+'-'+i,legs(i/20,.35*grade),-24,-30,52,44,1.5)
 }
+for(const angle of [-90,-60,-36,36,60,90])for(let i=0;i<20;i++){
+  tile('step'+angle+'-'+i,legs(i/20,0,angle),-24,-40,52,68,1.5)
+}
 for(let i=0;i<12;i++)tile('open'+i,canopy(i,10),-46,-46,92,92,2)
 for(let i=0;i<12;i++)for(let j=0;j<10;j++){
   tile('unfold'+i+'-'+j,canopy(i,j),-50,-46,100,96)
@@ -52,12 +61,12 @@ for(let i=0;i<5;i++)tile('echo'+i,echo(i),-62,-34,124,128)
 tile('shadow',blur(oval(0,0,17,4,'#052036',.54)+oval(7,-2,25,7,'#122036',.23),'contactSoft'),-40,-16,80,32)
 tile('rain',rainfall(),0,0,512,512)
 tile('rings',rings(),0,0,512,256)
-tile('drop',oval(0,0,9,4,'#173752',.56)+line('M-11 0a11 5 0 1 0 3 -3','#fff',1.6)+splash(1,0,1.65,rng(24)),-15,-10,30,20)
+tile('drop',oval(0,0,10,4.5,'#0f2a40',.8)+line('M-11 0a11 5 0 1 0 3 -3','#fff',1.6)+splash(1,0,1.65,rng(24)),-15,-10,30,20)
 tile('ring',oval(0,0,10,4,'#1b3144',.14)+line('M-10 0a10 4 0 1 0 3 -3','#fff',1.5,.95)+splash(1,0,1,rng(4)),-15,-10,30,20)
 
 const save=(name,img,quality)=>img.webp({quality,effort:5}).toFile(file(name+'.webp'))
 // Upload walkers first. Keep the shower out of the first frame's texture.
-const drySprite=/^(shadow|guest|legs|rail|cross)/
+const drySprite=/^(folded|shadow|guest|legs|rail|cross)/
 for(const [index,name] of ['sprites','rain'].entries()){
   const entries=Object.entries(art).filter(([key])=>drySprite.test(key)===(index===0))
   let left=0,top=0,height=0,sheet=[]
@@ -80,6 +89,7 @@ for(const wet of [false,true]) {
   const ground=pavement(wet)
   art[name]={d:ground}
   await save(name,render(ground,0,-150,1600,1180),87)
+  if(wet)await save('square',render(ground,0,-740,1600,2420,.7),82)
   for(const phone of [false,true]){
     let drawing=''
     const {x,y,w,h}=phone?tall:wide
@@ -89,5 +99,19 @@ for(const wet of [false,true]) {
       drawing+=group(d,`translate(${u} ${v}) scale(${s*flip} ${s*stretch})`,`opacity="${a}"`)
     },wet?finish:0,false)
     await save((phone?'phone-':'')+(wet?'shower':'start'),render(drawing,x,y,w,h),85)
+  }
+}
+
+// The five stops are also ordinary, captioned illustrations without motion.
+for (const phone of [false,true]) {
+  const paint = gather(plan,phone)
+  for (const [i,p] of [.33,.46,.70,1].entries()){
+    let drawing='', view
+    paint((key,u,v,s=1,a=1,flip=1,stretch=1)=>{
+      if(key==='square')return
+      drawing+=group(art[key].d,`translate(${u} ${v}) scale(${s*flip} ${s*stretch})`,`opacity="${a}"`)
+    },camera=>{view=camera},p,false)
+    const {x,y,w,h}=view
+    await save((phone?'phone-':'')+'beat'+(i+2),render(drawing,x,y,w,h,(phone?620:1280)/w),80)
   }
 }

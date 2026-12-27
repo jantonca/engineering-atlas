@@ -70,20 +70,9 @@ export function rack(n){
  const run=(start,end,fill)=>path(`M0 ${start}l${l} ${-l*.28}v${end-start}l${-l} ${l*.28}Z`,fill)
  const bar=(h,c,w=1)=>line(`M0 ${h}l${l} ${-l*.28}`,c,w)
  let d=run(-67,-48,'#223849')+run(-17,-6,'#314657')+run(-6,-1,'#182735')+bar(-12,'#9babb1',2)
- let cloth=''
  for(let i=0;i<n;i++){
    let a=i*27+14, b=-a*.28
    d+=group(path('M-12 -11l19 -5l5 4l-20 5Z','#0f202b')+line('M-7 -10l13 -3','#5a717a',1.3),move(a,b))
-   const hook=line('M0 -55V-80C0 -91 13 -94 13 -83','#0d1b24',4.3)+
-     line('M-1 -76V-82Q0 -89 7 -89','#7e959e',1.4)+oval(13,-83,2.1,1.6,'#192932')
-   const folds=path('M-2 -13L-6 -25L-7 -40L-10 -51L-8 -58L-3 -55L-1 -61L3 -57L9 -59L10 -53L7 -41L6 -26L3 -14Z','#fa4c0f')+
-     path('M10 -53L6 -54L3 -36L1 -14L4 -17L7 -32L7 -40Z M-1 -60L-1 -28L-4 -55Z','#be270c')+
-     path('M-9 -53L-6 -50L-3 -29L-2 -16L-5 -25Z M-4 -55L-2 -57L-2 -33Z M0 -58L4 -57L1 -25Z','#ff9028')+
-     path('M-9 -56L-7 -52L-2 -56L2 -52L8 -57L6 -51L1 -50L-3 -53L-7 -50Z','#ffba61')+
-     path('M-7 -38L8 -40L8 -36L-7 -34Z','#ae2509')+
-     line('M-7 -38L6 -40','#ff883a',2)+oval(-4,-37,1,1,'#ffd78a')+
-     line('M1 -15v8','#0e202d',2.6)
-   cloth+=group(hook+group(folds,`rotate(${r(-4,4)} 0 -55)`),move(a,b),'class="umbrella folded"')
  }
  // Top face, slot dividers and release housings
  d+=path(`M-10 -77l${l} ${-l*.28}l10 12l${-l} ${l*.28}Z`,'#698391')+
@@ -101,11 +90,23 @@ export function rack(n){
    path('M-9 -79L1 -82L9 -72L-1 -69Z','#203448')+
    line('M1 -63L10 -66','#85a4b3',2)+line('M-10 -78L-1 -67V0','#cbe5e7',1)+
    oval(5,-9,1.5,1.8,'#5c7e8c')
- d+=cloth
  for(let i=0;i<n*3;i++){
    let u=r(0,l), v=-u*.28-r(65,75)
    d+=i%5===0?splash(u,v,r(.5,.94),r):line(`M${u} ${v}l2 -.4`,'white',r(.7,1.7),r(.4,.9))
  }
  d+=group(upright,move(-6,2))+group(upright,move(l+5,-l*.28-1))
  return d
+}
+
+export function folded(){
+   const hook=line('M0 -55V-80C0 -91 13 -94 13 -83','#0d1b24',4.3)+
+     line('M-1 -76V-82Q0 -89 7 -89','#7e959e',1.4)+oval(13,-83,2.1,1.6,'#192932')
+   const folds=path('M-2 -13L-6 -25L-7 -40L-10 -51L-8 -58L-3 -55L-1 -61L3 -57L9 -59L10 -53L7 -41L6 -26L3 -14Z','#fa4c0f')+
+     path('M10 -53L6 -54L3 -36L1 -14L4 -17L7 -32L7 -40Z M-1 -60L-1 -28L-4 -55Z','#be270c')+
+     path('M-9 -53L-6 -50L-3 -29L-2 -16L-5 -25Z M-4 -55L-2 -57L-2 -33Z M0 -58L4 -57L1 -25Z','#ff9028')+
+     path('M-9 -56L-7 -52L-2 -56L2 -52L8 -57L6 -51L1 -50L-3 -53L-7 -50Z','#ffba61')+
+     path('M-7 -38L8 -40L8 -36L-7 -34Z','#ae2509')+
+     line('M-7 -38L6 -40','#ff883a',2)+oval(-4,-37,1,1,'#ffd78a')+
+     line('M1 -15v8','#0e202d',2.6)
+   return hook+folds
 }

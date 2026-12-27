@@ -27,6 +27,6 @@ test('What the server saw hides only the wet people and their reflections', () =
   assert.equal(count(server, 'jacket'), 0);
   assert.equal(count(server, 'shadow'), answers);
   assert.equal(count(server, 'open'), answers);
-  assert.deepEqual(server, square.filter(layer => !/^(soaked|tourEcho|jacket)/.test(layer)
+  assert.deepEqual(server, square.filter(layer => !/^(soaked|testerEcho|tourEcho|jacket)/.test(layer)
     && (!layer.startsWith('shadow') || server.includes(layer))));
 });

@@ -32,13 +32,14 @@ export function walker(i,pose='cross'){
 }
 
 // One complete gait cycle. The planted foot moves back at the walker's ground speed.
-export function legs(phase,grade){
+export function legs(phase,grade,angle=0){
   let d=''
   for(const side of [0,1]){
     const p=(phase+side*.5)%1
     const lift=p<.5?0:Math.sin((p-.5)*2*Math.PI)
     const x=p<.5?12-48*p:-12*Math.cos((p-.5)*2*Math.PI)
-    const ankle=x+(side?3:-3), y=x*grade-lift*7+(side?1:-1)
+    const rad=angle*Math.PI/180
+    const ankle=x*Math.cos(rad)+(side?3:-3), y=x*(grade+Math.sin(rad))-lift*7+(side?1:-1)
     const knee=ankle*.46+lift*8+2
     d+=group(path('M-4 -4L3 -3Q12 -1 9 2L-4 2Z',boot)+line('M-4 2H8','#8ca7b5',1,.62),move(ankle,y,1,lift*34))+
       path(`M-6 -29L${knee-4.2} -15L${ankle-3.8} ${y}l7 1L${knee+4} -14L6 -27Z`,side?'#233648':'#102031')+

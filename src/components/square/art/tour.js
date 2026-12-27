@@ -35,7 +35,7 @@ const palette = {
 }
 
 const ink='#0c1a26', shoe='#091322'
-export function visitor(i,wet=true){
+export function visitor(i,wet=true,walking=false){
  const [x,y,s,dir,tilt,pose,hair,c,luggage]=tour[i]
  const r=rng(1052+i*9051)
  const skin=['#ae7b6c','#d2a593','#77504b','#ac8072','#977369'][i%5]
@@ -154,7 +154,7 @@ export function visitor(i,wet=true){
      oval(14,-3,3.8,4.6,shoe)+oval(14,-3,1.7,2.3,shine)
    upper=group(upper,'translate(-2 9)')+wheel()
  }
- return group(legs+upper,`translate(${x} ${y}) scale(${dir*s} ${s})`)
+ return group((walking ? '' : legs)+upper,`translate(${x} ${y}) scale(${dir*s} ${s})`)
 }
 
 function wheel(){
