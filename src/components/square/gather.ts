@@ -18,14 +18,14 @@ export function camera(a: Window, b: Window, p: number) {
 }
 
 type Step = ReturnType<ReturnType<typeof path>>;
-export function stride(draw: Draw, place: Step, reverse: boolean, height: number) {
+export function stride(draw: Draw, place: Step, reverse: boolean, height: number, rest = 5) {
   const { x, y, dx, dy, phase, w, moving } = place;
   const s = w / 80;
   const flip = (dx < 0 ? -1 : 1) * (reverse ? -1 : 1);
   const angle = Math.atan2(dy, Math.abs(dx)) * 180 / Math.PI * (reverse ? -1 : 1);
   const degrees = [0, 18, 36, 60, 90].reduce((a,b) => Math.abs(angle) - a > b - Math.abs(angle) ? b : a);
   const key = degrees <= 18 ? 'legs' + (degrees ? Math.sign(angle) : 0) : 'step' + degrees * Math.sign(angle);
-  const f = moving ? (Math.round(20 * phase) * (reverse ? -1 : 1) % 20 + 20) % 20 : 5;
+  const f = moving ? (Math.round(20 * phase) * (reverse ? -1 : 1) % 20 + 20) % 20 : rest;
   draw((moving ? key : 'legs0') + '-' + f, x, y, s, 1, flip, height);
   return flip;
 }

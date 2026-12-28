@@ -6,7 +6,7 @@ import { slow, wet } from './counts.ts';
 
 // The tour and the three-day example occupy different parts of the
 // courtyard so that the comparison can show both months at once.
-export function places(phone: boolean) {
+export function places(phone: boolean, rowStep = 3) {
   const {stones,cols} = paving(phone);
   const slowPlaces = Array.from({length:slow.misses},(_,i)=>{
     const col = phone ? 1 + (i%5)*2 : 2 + (i%10);
@@ -15,7 +15,7 @@ export function places(phone: boolean) {
   });
   const tour = Array.from({length:wet},(_,i)=>{
     const col = (phone ? 12 : 17) + (i%6)*(phone?1:2);
-    const row = (phone ? 9 : 6) + Math.floor(i/6)*3;
+    const row = (phone ? 9 : 6) + Math.floor(i/6)*rowStep;
     return stones[col+row*cols];
   });
   return {slowPlaces,tour,solo: stones[Math.floor(stones.length/2)+Math.floor(cols/2)]};
@@ -42,15 +42,17 @@ export function guest(draw: Draw, plan: Plan, id: number, stone: Stone, dx: numb
 }
 
 export function dry(draw: Draw, id: number, x: number, y: number, s: number,
-  dx: number, dy: number, reverse: boolean, height = 1, arriving = false) {
+  dx: number, dy: number, reverse: boolean, height = 1, arriving = false, opening?: number) {
+  const spread = opening ?? 1;
   const distance = Math.hypot(dx,dy);
   const phase = (arriving ? -distance : distance) / (48*s);
   const bob = Math.cos(phase * 4*Math.PI)*s;
   draw('shadow',x,y,s);
-  draw('echo'+id%5,x,y,s,.65);
-  const facing = stride(draw,{x,y,w:s*80,phase,dx,dy,moving:distance>0},reverse,height);
+  if (spread) draw('echo'+id%5,x,y,s,.65*spread);
+  const facing = stride(draw,{x,y,w:s*80,phase,dx,dy,moving:distance>0},reverse,height,opening===undefined ? 5 : 0);
   draw('cross'+id%11,x,y-bob,s,1,distance ? facing : id%2 ? 1 : -1,height);
-  draw('open'+id%12,x+s*(id%3-1)*4,y-bob-60*s*height,s,1,1,height);
+  const canopy = spread === 1 ? 'open'+id%12 : 'unfold'+id%12+'-'+Math.floor(10*spread);
+  draw(canopy,x+s*((id%3-1)*4+14*(1-spread)),y-bob-(55+5*spread)*s*height,s,1,1,height);
 }
 
 export function enter(draw: Draw, plan: Plan, stones: Stone[], t: number, reverse: boolean) {

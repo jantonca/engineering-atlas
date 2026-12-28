@@ -10,15 +10,15 @@ import { dry, enter, guest, places } from './visitors.ts';
 
 export type Paint = (draw: Draw, project: (view: typeof wide) => void, progress: number, reverse: boolean) => void;
 
-function example(draw: Draw, rail: number[], beat: number, t: number, phone: boolean, reverse: boolean) {
+function example(draw: Draw, rail: number[], beat: number, t: number, phone: boolean, reverse: boolean, exit = 0) {
   const height = phone ? 1 : 1.16;
   const { start, end } = wait(beat,t);
   const slot = slotAt(rail, beat ? 6 : 2, 1);
   const pull = ease(t,end-.045,end);
   const spread = ease(t,end,end+.042);
-  const leave = beat ? 0 : ease(t,.46,.65);
+  const leave = beat ? exit : ease(t,.46,.65);
   const approach = 1-ease(t,beat?0:.035,start-.012);
-  const dx = (beat ? 274 : -212)*approach - leave*67;
+  const dx = (beat ? 274 : -212)*approach - leave*(beat ? 274 : 67);
   const x = slot.x+16+dx, y = slot.y+25+Math.abs(dx)*.36;
   const id = beat ? tester : 1;
   const s = beat ? .63 : .72;
@@ -45,12 +45,12 @@ function example(draw: Draw, rail: number[], beat: number, t: number, phone: boo
 }
 
 function hundred(phone: boolean) {
-  return Array.from({length:target-1}, (_,i)=>{
-    const columns = phone ? 11 : 14;
+  return Array.from({length:target}, (_,i)=>{
+    const columns = phone ? 11 : 13;
     const row = Math.floor(i/columns), col = i%columns;
     return {
       x: (phone ? 44 : 364) + col*(phone?55:60) + 14*(row%2)+Math.sin(i*89)*7,
-      y: (phone ? 216 : 273) + row*(phone?35:68) - col*(phone?1.4:4) + 8*Math.sin(col*.64+row*.35) + Math.cos(i*57)*8,
+      y: (phone ? 216 : 273) + row*(phone?35:61) - col*(phone?1.4:4) + 8*Math.sin(col*.64+row*.35) + Math.cos(i*57)*8,
       s: (phone?.49:.62) + row*.009 + .055*Math.sin(i*38),
     };
   }).sort((a,b)=>a.y-b.y);
@@ -68,7 +68,7 @@ export function promiseScene(plan: Plan, phone: boolean): Paint {
   return (draw,project,p,reverse) => {
     const {beat,t} = budgetTime(p);
     if (beat < 4 && (beat !== 3 || t < .64)) {
-      const zoom = beat === 2 ? ease(t,0,.61) : beat > 2 ? 1 : 0;
+      const zoom = beat === 2 ? ease(t,.17,.61) : beat > 2 ? 1 : 0;
       const lens = camera(close,rise,zoom);
       project(lens);
       if (phone && zoom) draw('square',0,-740);
@@ -97,12 +97,11 @@ export function promiseScene(plan: Plan, phone: boolean): Paint {
         dry(draw,2,start.x-51-d,start.y+49+d*.36,.68,-d,d*.36,reverse,height);
       }
       const exit = beat < 3 ? 0 : ease(t,0,.48);
-      if (beat < 2 || exit === 0) example(draw,rail,Math.min(beat,1),beat>1?1:t,phone,reverse);
-      else {
-        const start = slotAt(rail,6,1);
-        dry(draw,4,start.x+16-exit*440,start.y+25+180*exit,.7,-440*exit,180*exit,reverse,height);
-      }
-      if (beat>=2 && exit < 1) {
+      // The late tap is a miss, even under a canopy. Clear the rack
+      // before pulling back to a separate sample of a hundred taps.
+      if (beat < 2) example(draw,rail,beat,t,phone,reverse);
+      if (beat === 2 && t < .145) example(draw,rail,1,1,phone,reverse,ease(t,0,.145));
+      if (zoom && exit < 1) {
         for (const [i,a] of crowd.entries()) {
           const away = (1-zoom)*(phone ? -900+a.y*.35 : 1030+a.x*.32);
           const dx = phone ? 0 : away+exit*1200;

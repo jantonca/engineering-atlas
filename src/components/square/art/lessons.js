@@ -1,4 +1,4 @@
-import { frame } from '../paving.ts'
+import { frame, crop } from '../paving.ts'
 import { court } from './court.js'
 import { group } from './brush.js'
 import { promiseScene } from '../target.ts'
@@ -14,6 +14,8 @@ export async function lessons(plan,art,save){
     const {w,h}=frame(phone)
     const ground=court(phone)
     await save(prefix+'court',render(ground,0,0,w,h),90)
+    const {x,y,w:cw,h:ch,density}=crop(phone)
+    await save(prefix+'close',render(ground,x,y,cw,ch,density),88)
     for(const [name,starts,scene] of [['budget',budgetStarts,promiseScene],['alert',alertStarts,onCall]]){
       const paint=scene(plan,phone)
       for(let i=0;i<starts.length;i++){
@@ -21,7 +23,7 @@ export async function lessons(plan,art,save){
         const close=name==='budget'&&i<2
         const progress=close&&!i?starts[1]*.456:(starts[i+1]??1)-.008
         paint((key,x,y,s=1,a=1,flip=1,stretch=1)=>{
-          if(key==='square')return
+          if(key==='square'||key==='detailCourt')return
           if(key==='glass'||key==='ledge')key+=phone
           if(close && art['detail-'+key])key='detail-'+key
           const d=key==='court'?ground:art[key].d

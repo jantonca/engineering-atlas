@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allowed, budget, call, days, evenRate, onTime, quiet, seconds, shower, slow, target, threshold, volume } from './counts.ts';
+import { allowed, budget, call, days, evenRate, onTime, quiet, seconds, shower, slow, target, tester, threshold, volume } from './counts.ts';
 import { frame, paving } from './paving.ts';
 import { arrival, wait } from './sequence.ts';
 import { onCall } from './oncall.ts';
@@ -66,6 +66,11 @@ for (const mobile of [true,false]) {
   });
   test(mode+' draws the right people in both directions',()=>{
     const hundred=inspect(targetScene,.61);
+    assert.equal(inspect(targetScene,.429)(new RegExp('^soaked'+tester+'$')).length,1);
+    assert.equal(inspect(targetScene,.462)(/^shadow/).length,0);
+    assert.equal(hundred(new RegExp('^(coat|soaked)'+tester+'$')).length,0);
+    assert.equal(hundred(/^cross/).length,99);
+    assert.equal(hundred(/^soaked/).length,1);
     assert.equal(hundred(/^open/).length,99);
     assert.equal(hundred(/^shadow/).length,100);
     const budgetEnd=inspect(targetScene,.98)(/^soaked/);
@@ -77,6 +82,40 @@ for (const mobile of [true,false]) {
       assert.equal(visible(/^call$/).length,i===1?1:0);
       assert.equal(visible(/^ticket$/).length,i===0?1:0);
       assert.deepEqual(visible(/./),inspect(alert,p,true)(/./));
+    }
+  });
+}
+
+for (const phone of [false,true]) {
+  test((phone?'phone':'desktop')+' keeps the sill still while the storm moves closer',()=>{
+    const scene=onCall(plan,phone);
+    const read=(p:number,reverse=false)=>{
+      const lenses:ReturnType<typeof frame>[]=[];
+      const objects:{key:string;x:number;y:number;scale:number;opacity:number}[]=[];
+      scene((key,x,y,scale=1,opacity=1)=>objects.push({key,x,y,scale,opacity}),
+        view=>lenses.push(view),p,reverse);
+      return {
+        lens:lenses[0],sill:lenses[1],
+        ledge:objects.find(a=>a.key==='ledge'),
+        phone:objects.find(a=>a.key==='call'||a.key==='silent')?.y,
+        rain:objects.find(a=>a.key==='rain')?.opacity??0,
+        unfurling:objects.some(a=>a.key.startsWith('unfold')),
+        dry:objects.filter(a=>a.key.startsWith('open')).length,
+      };
+    };
+    const wide=read(.62), storm=read(.45), repair=read(.97);
+    assert.ok(wide.lens.h >= 2*storm.lens.h);
+    assert.ok(repair.lens.h<wide.lens.h);
+    for (const p of [.2,.62,.78]) assert.equal(read(p).rain,0);
+    assert.ok(storm.rain>0 && read(.88).rain>repair.rain);
+    assert.ok(read(.91).unfurling);
+    assert.equal(repair.dry,6);
+    for(let i=20;i<100;i++){
+      const shot=read(i/100);
+      assert.deepEqual(shot,read(i/100,true));
+      assert.deepEqual(shot.sill,wide.sill);
+      assert.deepEqual(shot.ledge,wide.ledge);
+      assert.equal(shot.phone,wide.phone);
     }
   });
 }

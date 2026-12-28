@@ -4,13 +4,15 @@ import { starts } from './routes';
 import { promiseScene, type Paint } from './target';
 import { onCall } from './oncall';
 import { arrival, wait, alertStarts, budgetStarts } from './sequence';
-import { frame } from './paving';
+import { frame, crop } from './paving';
 import { surface, plan, image } from './surface';
 import details from './plates/details.webp?url';
 import ground from './plates/square.webp?url';
 import court from './plates/court.webp?url';
 import tallCourt from './plates/phone-court.webp?url';
 import windowArt from './plates/window.webp?url';
+import closeCourt from './plates/close.webp?url';
+import tallClose from './plates/phone-close.webp?url';
 
 const sheets = new Map<string,Promise<ImageBitmap>>();
 function layer(url: string) {
@@ -42,7 +44,7 @@ function stage(track: HTMLElement) {
     const { ctx, draw } = await surface(canvas,detail,extra);
     const labels = [...track.querySelectorAll<HTMLElement>('.label')];
     const select = beats(track.querySelector('.beats'), timing);
-    let stone: ImageBitmap | undefined, square: ImageBitmap | undefined;
+    let stone: ImageBitmap | undefined, square: ImageBitmap | undefined, inset: ImageBitmap | undefined;
     let previous = 0;
     let ready = false;
     let held = -1;
@@ -62,6 +64,10 @@ function stage(track: HTMLElement) {
         if (key === 'square') {
           ctx.globalAlpha = 1;
           ctx.drawImage(square!, x, y, 1600, 2420);
+        } else if (key === 'detailCourt') {
+          const region = crop(layout);
+          ctx.globalAlpha = alpha ?? 1;
+          ctx.drawImage(inset!,region.x,region.y,region.w,region.h);
         } else if (key === 'court') {
           const {w,h} = frame(phone.matches);
           ctx.globalAlpha = alpha ?? 1;
@@ -100,9 +106,10 @@ function stage(track: HTMLElement) {
       const loaded = await Promise.all([
         budget||alert ? layer(mobile?tallCourt:court) : undefined,
         mobile&&!alert ? layer(ground) : undefined,
+        alert ? layer(mobile?tallClose:closeCourt) : undefined,
       ]);
       if (phone.matches!==mobile) return;
-      [stone,square]=loaded;
+      [stone,square,inset]=loaded;
       if (mobile !== layout) {
         layout = mobile;
         paint = compose(plan,mobile);

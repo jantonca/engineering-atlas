@@ -59,7 +59,7 @@ export function ticket(){
     path('M-146 -73L114 -66L136 -49L163 42L-119 43Z','#e7f1ef')+
     path('M114 -66L136 -49L116 -46Z','#9fbabe')+
     line('M-112 -49H-25','#23485d',9)+line('M-110 -28H35M-108 -15H18M-104 3H64','#728a96',4)
-  d+=group(oval(0,0,22,19,'#255567')+line('M-12 0l9 8L12 -9','#eefcff',5),move(93,-14))
+  d+=line('M69 -36H105L112 -4H76Z','#325569',4.5)
   return group(d,'rotate(2)')
 }
 

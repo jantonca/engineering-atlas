@@ -22,3 +22,8 @@ export function paving(phone: boolean) {
   });
   return {point,stones,cols,rows};
 }
+
+// Limit the higher-resolution tile to the area under the two close views.
+export const crop = (phone: boolean) => phone
+  ? {x:340,y:342,w:380,h:535,density:1.6}
+  : {x:400,y:108,w:940,h:438,density:2};
