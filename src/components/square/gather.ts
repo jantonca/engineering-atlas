@@ -1,5 +1,4 @@
 import { ease } from './motion.ts';
-import { tester } from './counts.ts';
 import { routes, path, starts, testSlot } from './routes.ts';
 import { slotAt } from './pickup.ts';
 import { finish, scene, stand, visitors, walker, wide, tall, type Draw, type Plan } from './paint.ts';
@@ -30,9 +29,23 @@ export function stride(draw: Draw, place: Step, reverse: boolean, height: number
   return flip;
 }
 
-function trial(plan: Plan, rails: number[][], height: number) {
-  const [x, y, s] = plan.group[tester];
-  const from = { x, y: 590 + (y - 590)*height, w: 80*s };
+// The staff member enters from the left and leaves in the next scene.
+export function staff(draw: Draw, p: Step, reverse: boolean, height: number, spread: number, dip = 0) {
+  const s = p.w/80;
+  draw('staffEcho', p.x, p.y, .75*s, .83);
+  draw('shadow', p.x, p.y, s);
+  if (spread) draw('echo2', p.x, p.y, s, .69*spread);
+  const facing = p.moving ? stride(draw,p,reverse,height) : 1;
+  draw(p.moving ? 'staffWalk' : 'staff', p.x,p.y,.75*s,1,facing,height-.06*dip);
+  if (spread) {
+    const frame = Math.floor(spread*10);
+    const key = frame === 10 ? 'open2' : 'unfold2-'+frame;
+    draw(key,p.x-13+11*spread,p.y-(32+10*spread)*height,s,1,1,height);
+  }
+}
+
+function trial(rails: number[][], height: number) {
+  const from = { x: -36, y: 685, w: 55 };
   const slot = slotAt(rails[1], testSlot, 1);
   const to = {x: slot.x + 20, y: slot.y + 23, w: 55};
   const walk = path(from, to, rails);
@@ -40,24 +53,10 @@ function trial(plan: Plan, rails: number[][], height: number) {
     const p = walk(ease(t, 0, .34));
     const pull = ease(t, .64, .735);
     const spread = ease(t, .735, .85);
-    const k = p.w / from.w;
     const dip = Math.sin(ease(t,.345,.43)*Math.PI) + Math.sin(ease(t,.59,.69)*Math.PI);
-    draw('testerEcho', p.x, p.y, k, .83);
-    draw('shadow', p.x, p.y, k);
-    if (spread) draw('echo2', p.x, p.y, p.w/80, .69*spread);
-    if (p.moving) {
-      const facing = stride(draw, p, reverse, height);
-      draw('tester', p.x, p.y, k, 1, -facing, height);
-    } else {
-      draw('soaked'+tester, p.x, p.y, k, 1, 1, height - .06*dip);
-    }
+    staff(draw,p,reverse,height,spread,dip);
     if (t >= .64 && !spread) {
       draw('folded', slot.x + pull*7, slot.y + pull*14 - Math.sin(Math.PI*pull)*12, slot.s);
-    }
-    if (spread) {
-      const frame = Math.floor(spread*10);
-      const key = frame === 10 ? 'open2' : 'unfold2-'+frame;
-      draw(key, p.x - 13 + 11*spread, p.y - (32 + 8*spread)*height, p.w/80, 1, 1, height);
     }
   };
 }
@@ -69,7 +68,7 @@ export const closeView = (phone: boolean) => phone
 export function gather(plan: Plan, phone: boolean) {
   const opening = scene(plan, phone);
   const { journeys, rails, height } = routes(plan, phone);
-  const check = trial(plan, rails, height);
+  const check = trial(rails, height);
   const overview = phone ? pullBack : wide;
   const close = closeView(phone);
 
@@ -98,7 +97,7 @@ export function gather(plan: Plan, phone: boolean) {
       for (let x = view.x; x < view.x+view.w; x += 512) draw('rings', x, y, 1, .55);
     }
     rails.forEach((rack,i) => stand(draw, rack, i, rack[4], 1, finish, i === 1 && test >= .64 ? testSlot : -1));
-    visitors(draw, plan, finish, height, 1, test ? tester : -1);
+    visitors(draw, plan, finish, height, 1);
     for (const person of crowd) {
       const {x,y,w,id,initial,phase,moving} = person;
       if (beat === 1 && !moving && t < .4) {

@@ -10,14 +10,13 @@ const backgrounds=import.meta.glob<string>('./plates/*{plaza,street,day,alert5}.
   { eager:true,query:'?url',import:'default' });
 const tiles: Record<string,number[]>=bounds;
 const phone=matchMedia('(max-width: 760px), (max-aspect-ratio: 6/5)');
-const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 const images = new Map<string,Promise<ImageBitmap>>();
 function load(url:string){
   if(!images.has(url)) images.set(url,image(url));
   return images.get(url)!;
 }
 
-export function playback(track:HTMLElement) {
+export function playback(track:HTMLElement,reduce:MediaQueryList) {
   const kind=track.dataset.squareScene as Story;
   const canvas=track.querySelector('canvas')!;
   const timing=startsFor(kind);

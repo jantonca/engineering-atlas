@@ -62,7 +62,15 @@ export function act(round:Round,action:Action):Round{
     return {...tap,umbrella:tap.umbrella||round.key};
   });
   const misses=checked.filter(p=>!p.umbrella).length;
-  return {...round,checked,spent:round.spent+misses,revealed:true,
+  // A key can keep everyone dry even if the page fails. Missing reports
+  // alone tell us nothing about the twelve visitors behind the mist.
+  return {...round,checked,spent:round.spent+misses,revealed:round.revealed||misses>0,
     done:checked.every(p=>p.umbrella&&p.report)};
 }
-export const used = (round:Round)=> (round.revealed ? round.spent : '?')+' of '+budget;
+export const used = (round:Round)=> (round.revealed || round.done ? round.spent : '?')+' of '+budget;
+
+export function checkMessage(round:Round){
+  const wet=round.checked.filter(p=>!p.umbrella).length;
+  const missing=round.checked.filter(p=>!p.report).length;
+  return 'Next '+checkedTaps+' · '+wet+' got wet. '+missing+' reports are missing.'+(round.key?' Staff have opened the racks.':'');
+}

@@ -1,5 +1,5 @@
 import { departures } from './trace';
-import { spans, checkedTaps, answers, taps, wet, nearDry, racks, browsers, shower, slow, quiet, budget, quick, late, target, threshold, allowed, recentMinutes } from './counts';
+import { spans, checkedTaps, answers, taps, wet, nearDry, racks, browsers, shower, slow, quiet, budget, quick, late, target, threshold, allowed, showerMinutes, recentMinutes } from './counts';
 
 function label(title: string, result: string, x: number, y: number, mobileX: number, mobileY: number, at = .65, resultAt = at) {
   return {title, result, x, y, mobileX, mobileY, at, resultAt};
@@ -29,10 +29,10 @@ export const budgetLabels = [
 export const alertLabels = [
   [label('3 days',slow.misses+' wet · '+slow.spent+'%',84,21,50,5,.14,.56),
     label('Next working day','Ticket',84,42,50,13,.66)],
-  [label('Under an hour',wet+' wet · '+shower.spent+'%',84,21,50,5,.57),
+  [label(showerMinutes+' minutes',wet+' wet · '+shower.spent+'%',84,21,50,5,.57),
     label('Call at',threshold+' misses',84,42,50,13,.35),call],
   [label(slow.misses+' in 3 days',slow.percent+'% ÷ '+allowed+'% = '+slow.rate,84,22,20,8),
-    label(wet+' in < 1 hour',shower.percent+'% ÷ '+allowed+'% = '+shower.rate,84,42,55,8)],
+    label(wet+' in '+showerMinutes+' min',shower.percent+'% ÷ '+allowed+'% = '+shower.rate,84,42,55,8)],
   [label('1 of 1 failed','Burn rate '+quiet.rate,84,21,50,5),
     label('Budget used','1 of '+budget,84,42,50,13)],
   [label('Last hour',wet+' wet',84,21,72,8,.43),
@@ -49,9 +49,10 @@ function records(failed:boolean){
 }
 export const traceLabels=[
   records(false),records(true),
-  [label('Step','Unlock, before the request',50,30,50,38,.64),
-   label('Browser','In-app',50,47,50,49,.64),
-   label('Release','This morning',50,62,50,60,.64)],
+  [label('TypeError','Promise.withResolvers is not a function',50,30,50,36,.64),
+   label('Step','Unlock, before the request',50,48,50,49,.64),
+   label('Browser','In-app',50,63,50,60,.64),
+   label('Release','This morning',50,76,50,69,.64)],
   [label('Same error',wet+' taps',14,14,50,5.5,.66)],
 ];
 export const incidentLabels=[

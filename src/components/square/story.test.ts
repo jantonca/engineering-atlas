@@ -60,6 +60,16 @@ for(const small of [false,true]){
     assert.equal(count('incident',.74,/^open/),12);
     assert.equal(count('incident',.99,/^open|^rain/),0);
   });
+  test(mode+' hands out one folded umbrella per person and never runs out',()=>{
+    for(let i=0;i<=100;i++){
+      const frame=record('incident',incidentStarts[1]+(incidentStarts[2]-incidentStarts[1])*i/100);
+      const stock=frame.filter(([name])=>name==='folded');
+      const issued=frame.filter(([name])=>/^(unfold|open)/.test(name));
+      assert.equal(stock.length+issued.length,27);
+      assert.ok(stock.length>=3);
+      assert.equal(issued.length,group(small).filter(p=>wave(i/100,p.rank)>0).length);
+    }
+  });
   test(mode+' keeps each visitor on their feet until the umbrellas are back',()=>{
     for(let i=0;i<=60;i++){
       const marks=record('incident',.7+.3*i/60);

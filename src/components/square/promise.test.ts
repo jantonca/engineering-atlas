@@ -1,11 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { allowed, budget, call, days, evenRate, onTime, quiet, seconds, shower, slow, target, tester, threshold, volume } from './counts.ts';
+import { allowed, budget, call, days, evenRate, onTime, quiet, seconds, shower, slow, target, threshold, volume } from './counts.ts';
 import { frame, paving } from './paving.ts';
 import { arrival, wait } from './sequence.ts';
 import { onCall } from './oncall.ts';
 import { promiseScene, type Paint } from './target.ts';
 import plan from './plates/plan.json' with {type:'json'};
+import { gather } from './gather.ts';
 import { places } from './visitors.ts';
 
 test('the rolling objective, example traffic and burn rates agree', () => {
@@ -64,11 +65,23 @@ for (const mobile of [true,false]) {
     }
     assert.equal(new Set([...tour,...slowPlaces].map(s=>s.col+s.row*cols)).size,84);
   });
+  test(mode+' leaves the tour at the near rack while staff test both browsers',()=>{
+    const first=gather(plan,mobile);
+    const tour=inspect(first,.7)(/^soaked/);
+    assert.equal(tour.length,24);
+    for(const p of [.75,.85,.94,1])assert.deepEqual(inspect(first,p)(/^soaked/),tour);
+    const end=inspect(first,1)(/^staff$/);
+    assert.equal(end.length,1);
+    assert.deepEqual(inspect(targetScene,0)(/^staff$/),end);
+    assert.equal(inspect(targetScene,.012)(/^staffWalk$/).length,1);
+    assert.equal(inspect(targetScene,.10)(/^staff/).length,0);
+    assert.equal(inspect(targetScene,.4)(/^soaked/).length,0);
+  });
   test(mode+' draws the right people in both directions',()=>{
     const hundred=inspect(targetScene,.61);
-    assert.equal(inspect(targetScene,.429)(new RegExp('^soaked'+tester+'$')).length,1);
+    assert.equal(inspect(targetScene,.429)(/^lateWet$/).length,1);
     assert.equal(inspect(targetScene,.462)(/^shadow/).length,0);
-    assert.equal(hundred(new RegExp('^(coat|soaked)'+tester+'$')).length,0);
+    assert.equal(hundred(/^late/).length,0);
     assert.equal(hundred(/^cross/).length,99);
     assert.equal(hundred(/^soaked/).length,1);
     assert.equal(hundred(/^open/).length,99);

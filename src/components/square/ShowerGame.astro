@@ -3,7 +3,7 @@ import { total,unconfirmed,clients,stations } from './game';
 import situation from './plates/situation.webp?url';
 import '../../styles/sim.css';
 ---
-<section class="drill" aria-labelledby="shower" data-drill>
+<section id="shower" class="drill" aria-labelledby="shower-heading" data-drill>
   <div class="pane">
     <div class="still" aria-hidden="true"></div>
     <canvas width="900" height="620" aria-hidden="true"></canvas>
@@ -70,7 +70,9 @@ import '../../styles/sim.css';
   }
 </script>
 <style define:vars={{situation:'url('+situation+')'}}>
-  .drill {width:min(100%,89rem,calc((100svh - 75px)*1.45 + 39vw));margin:0 auto 4vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,32vw,470px);gap:clamp(20px,3vw,54px);padding-inline:2vw;align-items:center;scroll-margin-top:54px}
+  /* On a direct jump the heading should clear the translucent navigation. */
+  :global(#shower-heading) {padding-bottom:calc(var(--localnav-h) + 1rem)}
+  .drill {width:min(100%,89rem,calc((100svh - 75px)*1.45 + 39vw));margin:0 auto 4vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,32vw,470px);gap:clamp(20px,3vw,54px);padding-inline:2vw;align-items:center}
   [hidden]{display:none!important}
   .pane {position:relative;isolation:isolate;background:#0b263c;color:white;overflow:hidden;aspect-ratio:900/620;max-height:calc(100svh - 75px);width:100%}
   .pane canvas {width:100%;height:100%;display:block}

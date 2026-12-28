@@ -7,13 +7,13 @@ import { render, sharp } from './output.js'
 import { group, move, oval, line, splash, rng } from './brush.js'
 import { routes, racks } from './layout.js'
 import { rack, pavement, folded } from './square.js'
-import { visitor, tour, jacket } from './tour.js'
+import { visitor, tour, jacket, customer } from './tour.js'
 import { legs, walker } from './walkers.js'
 import { rainfall, rings, echo } from './weather.js'
 import { canopy } from './umbrella.js'
 import { windowTiles } from './window.js'
 import { lessons } from './lessons.js'
-import { tester } from '../counts.ts'
+import { crew } from './staff.js'
 import { gather } from '../gather.ts'
 import { wide, tall, scene, finish } from '../paint.ts'
 
@@ -39,9 +39,7 @@ tour.forEach(([x,y],i)=>{
   for(const wet of [false,true]){
     const d=visitor(i,wet)
     tile((wet?'soaked':'guest')+i,group(d,move(-x,-y)),-40,-92,80,100,2)
-    if(wet && i===tester)tile('tester',group(visitor(i,true,true),move(-x,-y)),-40,-92,80,100,4)
-    if(wet && i===tester)tile('testerEcho',blur(group(d,`translate(${-x} ${y*.77}) scale(1 -.77)`,'opacity=".42"'),'ripples'),-47,-10,94,100)
-    if(wet && i!==tester)reflections+=group(d,`translate(0 ${y*1.77}) scale(1 -.77)`,'opacity=".44"')
+    if(wet)reflections+=group(d,`translate(0 ${y*1.77}) scale(1 -.77)`,'opacity=".44"')
   }
 })
 tile('tourEcho',blur(reflections,'ripples')+group(blur(reflections,'soft'),'','opacity=".45"'),690,458,556,417)
@@ -70,9 +68,20 @@ const save=(name,img,quality)=>img.webp({quality,effort:5}).toFile(file(name+'.w
 // Upload walkers first. Keep the shower out of the first frame's texture.
 // At full zoom a rack unit covers 2.1 CSS pixels on a laptop. Keep
 // the larger drawings out of the sheets used by the opening.
-for(const key of ['rail9','folded','soaked8','soaked1','guest8','guest1','open2','open4','tester']){
+for(const key of ['rail9','folded','open2','open4']){
   art['detail-'+key]={...art[key],res:key==='rail9'?5:6}
 }
+tile('detail-staff',crew(true),-36,-105,84,117,5)
+tile('detail-staffWalk',crew(true,true),-36,-105,84,117,5)
+tile('detail-staffEcho',blur(group(crew(true),'scale(1 -.72)','opacity=".46"'),'ripples'),-44,-10,100,100)
+for(const name of ['early','late']){
+  const late=name==='late'
+  const whole=customer(late)
+  tile('detail-'+name,whole,-40,-92,80,100,6)
+  tile('detail-'+name+'Walk',customer(late,late,true),-40,-92,80,100,5)
+  tile('detail-'+name+'Echo',blur(group(whole,'scale(1 -.66)'),'contactSoft'),-38,-8,76,80)
+}
+tile('detail-lateWet',customer(true,true),-40,-92,80,100,6)
 const extra=new Set()
 windowTiles((key,...args)=>{extra.add(key);tile(key,...args)})
 const drySprite=/^(folded|shadow|guest|legs|rail|cross)/

@@ -1,6 +1,6 @@
 import {rng,path,line,oval,splash} from './brush.js'
 import {ink,frost,rect,shift,linear,shade} from './daylight.js'
-import {rack,folded} from './square.js'
+import {rack} from './square.js'
 import {handset} from './sill.js'
 const teal='#286575',sea='#609ea3',metal='#9bbac5'
 export function crew(phone,walking=false){
@@ -69,8 +69,7 @@ export function staff(add){
    line('M180 -200L187 -210','#efd0b9',4)+line('M176 -193l13 3M179 -185l12 4','#ac7e71',7)
  add('gesture',line('M198 -196l28 -6 12 -9M192 -205l12 -15','#d7a795',13)+line('M84 -233l-10 0','#5d3943',3),65,-245,190,70,2)
  add('key',shift(key(),195,-197,.93,-2)+grip,146,-236,157,152,2)
- let frame=rack(9)
- for(const id of [6,8])frame+=shift(folded(),14+id*27,-.28*(14+id*27))
+ const frame=rack(9)
  add('cabinet',shade(172,13,292,41,.95)+shift(frame,0,0,1.68)+rect(-27,-127,45,68,'#152639',1,7)+
   rect(-23,-122,40,57,'#4d6f80',1,4)+oval(-5,-98,17,17,ink)+oval(-5,-98,8,8,'#051125'),-60,-280,510,335,1)
  const edge='M0 0L-406 113V10L0 -103Z'

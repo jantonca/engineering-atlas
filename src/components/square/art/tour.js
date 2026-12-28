@@ -36,7 +36,18 @@ const palette = {
 
 const ink='#0c1a26', shoe='#091322'
 export function visitor(i,wet=true,walking=false,checking=''){
- const [x,y,s,dir,tilt,gesture,hair,c,luggage]=tour[i]
+ return figure(tour[i],i,wet,walking,checking)
+}
+
+// The two timed taps are new customers, outside the tour.
+export function customer(late,wet=false,walking=false){
+ const person=late?[0,0,1.12,1,2,'phone','curl','plum','']:
+                    [0,0,.94,1,3,'phone','bob','denim','bag']
+ return figure(person,late?8:1,wet,walking,'')
+}
+
+function figure(person,i,wet,walking,checking){
+ const [x,y,s,dir,tilt,gesture,hair,c,luggage]=person
  const returning=checking==='return'
  const pose=returning && !['guide','seated','talk'].includes(gesture)?'carry':
    !returning && checking && gesture!=='seated'?'phone':gesture

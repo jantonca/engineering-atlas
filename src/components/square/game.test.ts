@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {act,audience,causes,deal,groups,probe,start,testTap,used} from './game.ts';
+import {act,audience,causes,checkMessage,deal,groups,probe,start,testTap,used,type Round} from './game.ts';
 
 test('a fresh draw uses all three showers before repeating',()=>{
   for(const previous of causes)for(const seed of [0,.4,.9999]){
@@ -94,5 +94,49 @@ test('the first picture conceals the outcome until a staff test explains the gro
       assert.equal(people.filter(p=>p.dry).length,cause==='reports'?60:48);
       assert.equal(layout(act(test.round,'key'),view).filter(p=>p.dry).length,60);
     }
+  }
+});
+
+test('only evidence or the final explanation reveals the budget in any first three moves',()=>{
+  const taps=[0,1,2].flatMap(rack=>[0,1].map(browser=>({rack,browser})));
+  function check(before:Round,depth:number,known:boolean){
+    if(!depth||before.done)return;
+    function verify(next:Round,evidence:boolean){
+      assert.equal(next.revealed,evidence);
+      assert.equal(used(next),(evidence||next.done?next.spent:'?')+' of 600');
+      check(next,depth-1,evidence);
+    }
+    for(const action of [...causes,'key'] as const){
+      const next=act(before,action);
+      verify(next,known||next.checked.some(p=>!p.umbrella));
+    }
+    for(const tap of taps){
+      const {round,result}=probe(before,tap);
+      verify(round,known||!result.report);
+    }
+  }
+  for(const cause of causes)check(start(cause),3,false);
+});
+
+test('the key and a lock repair cannot distinguish the two browser faults',()=>{
+  function visible(round:Round){
+    const frames:unknown[][]=[];
+    for(const view of ['start','rack','browser','check'] as const){
+      const people=layout(round,view);
+      const from=view==='check'?people.map(p=>({...p,y:p.y-490})):people;
+      for(const t of [0,.5,1])paintGame((...args)=>frames.push(args),from,people,t,undefined,round.key);
+    }
+    return {frames,checked:round.checked,message:checkMessage(round),budget:used(round)};
+  }
+  for(const third of ['key','locks',null] as const){
+    const views=(['page','reports'] as const).map(cause=>{
+      const checked=act(act(start(cause),'key'),'locks');
+      const state=third?act(checked,third):checked;
+      assert.equal(used(state),'? of 600');
+      assert.equal(state.checked.filter(p=>p.umbrella).length,12);
+      assert.equal(state.checked.filter(p=>!p.report).length,6);
+      return visible(state);
+    });
+    assert.deepEqual(views[0],views[1]);
   }
 });

@@ -1,5 +1,5 @@
 import { rng } from './art/brush.js';
-import { answers, people, tester } from './counts.ts';
+import { answers, people } from './counts.ts';
 import { collect, crossing, pickups, slotAt } from './pickup.ts';
 import { ease, remaining, type Walker } from './motion.ts';
 
@@ -62,13 +62,11 @@ export function stand(draw: Draw, rack: number[], index: number, height: number,
   }
 }
 
-export function visitors(draw: Draw, plan: Plan, t: number, stretch: number, wet: number, absent = -1) {
+export function visitors(draw: Draw, plan: Plan, t: number, stretch: number, wet: number) {
   const project = (y: number) => 590 + (y - 590) * stretch;
   const group = people(false).slice(answers).map(id => id - answers);
   if (wet > 0) draw('tourEcho', 0, project(0), 1, wet * .83, 1, stretch);
-  if (absent !== tester && wet) draw('testerEcho', plan.group[tester][0], project(plan.group[tester][1]), 1, wet * .83, 1, stretch);
   for (const id of group) {
-    if (id === absent) continue;
     const [x, y, s] = plan.group[id];
     const soaked = t > 1.64 + (id * .39 % 1);
     draw('shadow', x, project(y), s);

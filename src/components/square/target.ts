@@ -1,6 +1,6 @@
-import { target, tester } from './counts.ts';
+import { target } from './counts.ts';
 import { ease } from './motion.ts';
-import { camera, closeView, stride } from './gather.ts';
+import { camera, closeView, staff, stride } from './gather.ts';
 import { wide, stand, finish, type Draw, type Plan } from './paint.ts';
 import { testSlot } from './routes.ts';
 import { slotAt } from './pickup.ts';
@@ -20,20 +20,20 @@ function example(draw: Draw, rail: number[], beat: number, t: number, phone: boo
   const approach = 1-ease(t,beat?0:.035,start-.012);
   const dx = (beat ? 274 : -212)*approach - leave*(beat ? 274 : 67);
   const x = slot.x+16+dx, y = slot.y+25+Math.abs(dx)*.36;
-  const id = beat ? tester : 1;
+  const id = beat ? 'late' : 'early';
   const s = beat ? .63 : .72;
   const k = s*(beat?1.12:.94);
   const dir = beat || leave ? -1 : 1;
   const phase = dir*dx*1.063/(48*k);
   draw('shadow',x,y,k);
-  draw('reflection'+id,x,y,s,.54);
+  draw(id+'Echo',x,y,s,.54);
   if (spread) draw('echo'+(beat?4:2),x,y,k,.64*spread);
   if (dx) {
     const facing = stride(draw,{x,y,w:80*k,dx:dir,dy:Math.sign(dx)*.36*dir,moving:!!approach||leave<1,phase},reverse,height);
-    draw('coat'+id,x,y-k*Math.cos(phase*4*Math.PI),s,1,facing,height);
+    draw(id+'Walk',x,y-k*Math.cos(phase*4*Math.PI),s,1,facing,height);
   } else {
     const tap = Math.sin(ease(t,start-.01,start+.04)*Math.PI);
-    draw((beat && t > .32 ? 'soaked':'guest')+id,x,y,s,1,1,height-.075*tap);
+    draw(beat && t > .32 ? 'lateWet' : id,x,y,s,1,1,height-.075*tap);
     if (beat) draw('soak',x,y,s,ease(t,.15,.46),1,height);
   }
   if (pull && !spread) draw('folded',slot.x+7*pull,slot.y+10*pull-13*Math.sin(Math.PI*pull),slot.s);
@@ -78,18 +78,11 @@ export function promiseScene(plan: Plan, phone: boolean): Paint {
       const released = beat > 0 || t > wait(0,0).end-.045;
       const second = beat > 1 || (beat === 1 && t > wait(1,0).end-.045);
       stand(draw,rail,1,1,1,finish,[testSlot, released ? 2 : -1, second ? 6 : -1]);
-      // The visitor from the two-browser test leaves before the next tap.
+      // The staff member from the two-browser test leaves before the next tap.
       if (!beat && t < .19) {
         const d = ease(t,0,.19)*290;
         const x = last.x+20+d,y = last.y+23+d*.18;
-        draw('shadow',x,y,.68);
-        draw('echo2',x,y,55/80,.69);
-        if (!d) draw('soaked'+tester,x,y,55/89.6,1,1,height);
-        else {
-          const flip = stride(draw,{x,y,dx:1,dy:.18,w:55,moving:true,phase:d/33},reverse,height);
-          draw('tester',x,y,55/89.6,1,-flip,height);
-        }
-        draw('open2',x-2,y-40*height,55/80,1,1,height);
+        staff(draw,{x,y,dx:1,dy:.18,w:55,moving:!!d,phase:d/33},reverse,height,1);
       }
       if (beat === 1 && t < .13) {
         const start = slotAt(rail,2,1);

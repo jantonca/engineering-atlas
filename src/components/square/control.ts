@@ -1,6 +1,6 @@
 import { play, reducedMotion, el } from '../../scripts/sim';
 import { image,surface } from './surface';
-import { act, clients, deal, groups, probe, start, stations, used, type Cause, type Action } from './game';
+import { act, checkMessage, clients, deal, groups, probe, start, stations, used, type Cause, type Action } from './game';
 import { layout, paintGame, type Person, type Trial, type View } from './gathering';
 import type { Draw } from './paint';
 import pack from './plates/game.webp?url';
@@ -135,15 +135,13 @@ export async function run(root:HTMLElement){
   });
   root.querySelectorAll<HTMLButtonElement>('[data-act]').forEach(button=>button.addEventListener('click',()=>{
     const action=button.dataset.act as Action;
-    const before=round;
-    round=act(before,action);
+    round=act(round,action);
     trial=undefined;
     if(action==='key'){
       message='Everyone has an umbrella now. Earlier misses still count. Staff tests still use the automatic locks.';
       change(view==='check'?'start':view,820);
       return;
     }
-    const missing=round.checked.filter(p=>!p.report).length;
     if(round.done){
       message=reason[round.cause]+(round.spent?' '+round.spent+' people got wet.':
         ' Nobody got wet. A missing report alone cannot tell you who got an umbrella.');
@@ -151,7 +149,7 @@ export async function run(root:HTMLElement){
       again.hidden=false;
       again.focus({preventScroll:true});
     }else{
-      message='Next 12 · '+(round.spent-before.spent)+' got wet. '+missing+' reports are missing.'+(round.key?' The key is keeping people dry.':'');
+      message=checkMessage(round);
     }
     change('check',900);
   }));

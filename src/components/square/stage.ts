@@ -21,7 +21,8 @@ function layer(url: string) {
 }
 
 const phone = matchMedia('(max-width: 760px), (max-aspect-ratio: 6/5)');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+// Leave room for a picture above the caption, including at high browser zoom.
+const reduced = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
 
 const detailKeys = new Map(Object.keys(plan.bounds)
   .filter(key => key.startsWith('detail-')).map(key => [key.slice(7),key]));
@@ -139,6 +140,7 @@ function stage(track: HTMLElement) {
 }
 
 export function scenes() {
+  if (reduced.matches) document.documentElement.classList.remove('motion');
   reduced.addEventListener('change',()=>{
     document.documentElement.classList.toggle('motion',!reduced.matches);
     if (!reduced.matches) rise();
@@ -147,7 +149,7 @@ export function scenes() {
   // Keep the last two scenes and their artwork off the opening's request path.
   document.querySelectorAll<HTMLElement>('[data-square-scene]').forEach(track=>{
     const prepare = track.hasAttribute('data-story')
-      ? () => import('./playback').then(({ playback }) => playback(track))
+      ? () => import('./playback').then(({ playback }) => playback(track,reduced))
       : stage(track);
     // A reader who starts with static plates needs no animation textures.
     const mount = () => {

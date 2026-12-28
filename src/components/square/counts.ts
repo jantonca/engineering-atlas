@@ -1,4 +1,3 @@
-export const tester = 8;
 export const taps = 240;
 export const wet = 24;
 export const answers = taps - wet;
@@ -31,6 +30,7 @@ export const budget = volume * allowed / 100;
 export const callPercent = 2;
 export const threshold = budget * callPercent / 100;
 export const evenRate = days * 24 * callPercent / 100;
+export const showerMinutes = 40;
 export const recentMinutes = 5;
 
 function sample(misses: number, attempts: number) {

@@ -28,7 +28,7 @@ import Figures from '../components/lesson/Figures.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Say from '../components/lesson/Say.astro';
 import Stage from '../components/square/Stage.astro';
-import { checkedTaps, taps, answers, wet, nearDry, volume, days, target, allowed, seconds, quick, late, budget, shower, slow, quiet, callPercent, evenRate, threshold, recentMinutes } from '../components/square/counts';
+import { checkedTaps, taps, answers, wet, nearDry, volume, days, target, allowed, seconds, quick, late, budget, shower, slow, quiet, callPercent, evenRate, threshold, showerMinutes, recentMinutes } from '../components/square/counts';
 
 <Hero>
   <h1><span class="visually-hidden" data-pagefind-meta="title">Monitoring and reliability</span> The server saw no errors. <em>{wet} people got wet.</em></h1>
@@ -60,7 +60,7 @@ The page sends a small report when someone taps Unlock and another when an umbre
   { title: 'Group them by rack.', text: 'Everyone who went without an umbrella used the near rack. Is it out of order?' },
   { title: 'The same rack also worked.', text: `${nearDry} people got an umbrella there. The rack alone can’t explain who got wet.` },
   { title: 'Now group them by browser.', text: 'The tour group tapped a link in a group chat. It opened in the chat app’s own browser, called an in-app browser.' },
-  { title: 'Test it at another rack.', text: 'One visitor tries the same page twice at the left rack. The phone stays the same. Only the browser changes.' },
+  { title: 'Test it at another rack.', text: 'A staff member tests the same page twice at the left rack. Only the browser changes.' },
 ]} />
 
 A **scripted check** (synthetic check) taps Unlock on a schedule, even on dry days. A check in a common browser would pass here. Run it alongside RUM.
@@ -99,11 +99,11 @@ For example, a checkout team could aim to show confirmation within 5 seconds for
 
 <Say topic="Target">I start with the result people need. I divide good attempts by all eligible attempts and agree on a target and a time window. The target tells us how many misses we can afford.</Say>
 
-<SceneHead id="alert" n="03" topic="Alerts" title="Call someone for the shower." accent="for the shower." />
+<SceneHead id="alert" n="03" topic="Alerts" title="Decide what can wait." accent="can wait." />
 
 <Predict id="alert" question="These happen in different months. Which should wake someone up?" options={[
-  { label: `${wet} of ${taps} taps fail in one shower.`, right: true, why: `That uses ${shower.spent}% of the budget in less than an hour, and people are still getting wet.` },
-  { label: `${slow.misses} of ${slow.attempts.toLocaleString('en-US')} taps fail over three days.`, why: 'More people got wet, but the losses came slowly. Investigate during working hours.' },
+  { label: `${wet} of ${taps} taps fail in ${showerMinutes} minutes, and taps are still failing.`, right: true, why: `That uses ${shower.spent}% of the budget in ${showerMinutes} minutes. Someone can help now.` },
+  { label: `${slow.misses} of ${slow.attempts.toLocaleString('en-US')} taps fail, about ${slow.misses/3} a day for three days, at most one an hour.`, why: 'More people got wet, but the losses came slowly. Investigate during working hours.' },
   { label: 'The only tap at 3 a.m. fails. That’s 100% for the hour.', why: 'One failure gives us too little evidence of a wider problem.' },
 ]} />
 
@@ -117,7 +117,7 @@ For example, a checkout team could aim to show confirmation within 5 seconds for
 
 Call only if the hour reaches the limit **and** taps still fail in the last {recentMinutes} minutes.
 
-With even traffic, {callPercent}% of a {days}-day budget in one hour means a burn rate of {evenRate}. Rain brings more taps. This shower used {shower.spent}% at a rate of {shower.rate}. A rule set at {evenRate} would stay silent.
+With even traffic, {callPercent}% of a {days}-day budget in one hour means a burn rate of {evenRate}. At the end of the shower, the full hour had {wet} failures in {taps} taps, a burn rate of {shower.rate}. A one-hour rule at {evenRate} can miss this shower, depending on when the failures came.
 
 Choose a rule for your traffic. With few taps, check counts too and run a scripted check.
 
@@ -136,13 +136,13 @@ Choose a rule for your traffic. With few taps, check counts too and run a script
 <Stage kind="trace" captions={[
   { title: 'A good tap.', text: `The page contacts the server. The server tells the rack to open a lock. These steps take ${quick} seconds. The record is a trace. Each timed step is a span.` },
   { title: 'The same tap in the in-app browser.', text: 'The page records the tap. The server has no record of a request.' },
-  { title: 'The person on call reads the error report.', text: 'This morning’s Unlock code uses a feature this browser lacks. The code stops before it sends the request.' },
+  { title: 'The person on call reads the error report.', text: 'This morning’s Unlock code calls a function this older browser lacks, so it stops before sending the request.' },
   { title: `${wet} taps, the same stop.`, text: `One trace shows where one tap stopped. The other ${wet-1} error reports match the step, browser and release. Together they explain the group.` },
 ]} />
 
 <div class="case-notes">
 
-The page sends the tap ID with the request to link browser and server steps. For a slow tap, inspect the longest span first.
+The page sends the tap ID with the request to link browser and server steps. For a slow tap, look at the steps the person had to wait for and start with the longest one.
 
 Load the error reporter separately. It must work without the new feature or it will stop too. If no script runs, even the tap goes missing. Compare page loads with taps.
 
@@ -166,7 +166,7 @@ Count every tap. Keep traces with errors and a sample of successful traces. Omit
   { title: 'One leads.', text: 'One person decides what to do next. Another repairs the service. A third keeps the tour group informed.' },
   { title: 'Open the rack.', text: `A staff member uses a key. All ${wet} get umbrellas while the page is still broken. Reducing harm before fixing the cause is called mitigation.` },
   { title: 'Put the last good page back.', text: 'Yesterday’s page replaces this morning’s release. Restoring a working version is called a rollback.' },
-  { title: 'Check it with a tap.', text: `The in-app browser reaches the lock. The next ${checkedTaps} visitors all get umbrellas. Every tap here used to fail. That’s strong evidence. Keep watching.` },
+  { title: 'Check it with a tap.', text: `The in-app browser reaches the lock. The next ${checkedTaps} visitors all get umbrellas. Every earlier tap in the in-app browser failed. That’s strong evidence. Keep watching.` },
   { title: 'The rain stops.', text: `The ${wet} misses still count. Review what allowed the failure and why nobody spotted it sooner. Avoid blaming individuals.` },
 ]} />
 
@@ -184,7 +184,7 @@ Give each action an owner and a date. Here, test every release in the in-app bro
 
 <Say topic="Incident">I assign roles, help people first and restore the last good version. I check it in the browser that failed. Once everyone is dry, we review what happened.</Say>
 
-<SceneHead id="shower" n="06" topic="Your shower" title="Now you are on call." accent="on call." />
+<SceneHead id="shower-heading" n="06" topic="Your shower" title="Now you are on call." accent="on call." />
 
 <ShowerGame />
 
@@ -333,7 +333,11 @@ If only one group has gaps, I’d **try Unlock in that browser**. A working lock
 
 <Drill n="02" question="Which target would you set for checkout?" constraint="Last month 99.7% of 10,000 confirmed orders showed confirmation within five seconds. A manager wants 100%. What evidence would change your target?">
 
-If buyers accept that wait, I’d start with **at least 99.7% within five seconds of submit over 30 days**. Count each confirmed order once. At 10,000 orders that allows 30 misses. A 100% target allows none. Track orders that never reach confirmation separately.
+If buyers accept that wait, I’d start with **at least 99.5% within five seconds over 30 days**. At 10,000 orders that allows 50 misses. Last month had 30, so there is room for a slightly worse month.
+
+At 99.7%, another month like the last one would spend the whole budget. At 100%, one miss breaks the promise. Before committing, I’d check how much results vary from month to month and what delays cost buyers.
+
+Measure from submission. Count each confirmed order once and track orders that never reach confirmation separately.
 
 If late confirmations lead to duplicate payments, I’d seek a tighter target and plan the work to meet it. At 99.9%, only 10 misses fit.
 
