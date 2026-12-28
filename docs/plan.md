@@ -108,7 +108,7 @@ The two tool labels are separate because a tool can be popular and still not mat
 **Keep tools current.**
 Check tools and versions online when writing or reviewing a guide, and record the date. Tools change fast, especially in AI. The tool lists below are a starting point, not a final list.
 
-Check each guide’s sources for the date of its last review. [Guide 14](../src/pages/backend-api-and-cloud-basics.mdx) lists its tool sources and explains how it judged adoption and maturity.
+Check each guide’s sources for the date of its last review.
 
 ## How to study
 
@@ -302,7 +302,7 @@ Knowing whether the product works for real users, and responding well when it do
 
 ### 14. Backend, API and cloud basics
 
-Follow a balloon booking through payment retries, queued work, API design and code placement. In the game, find out which choices prevent duplicate charges and which prevent repeated work.
+Enough backend and cloud knowledge to make good frontend architecture decisions.
 
 **Common questions**
 

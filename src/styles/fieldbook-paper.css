@@ -110,6 +110,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
   /* MPA navigation stays native. Only the chapter marker travels between pages. */
   ::view-transition-group(*) { animation-duration: var(--motion-scene); animation-timing-function: var(--ease-ink); }
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }

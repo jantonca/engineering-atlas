@@ -66,7 +66,9 @@ import {opening,booking,duplicate,changedPrice,minutes,jobs,shift,waitMinutes,cr
 
 A request is **idempotent** if repeating it has the same effect as sending it once.
 
-Two requests can both find an empty place. A **unique constraint** in the database lets only one claim the key. Check it belongs to this buyer. Store the amount and result with it.
+Two requests can both find an empty place. A **unique constraint** in the database lets only one claim the key. Check it belongs to this buyer. Store the amount, currency and result with it.
+
+A page reload can create a new key, and the database would accept it. So also allow only one active payment for each booking request.
 
 Give the payment provider a stable key too. If the server crashes after charging but before saving, check the payment with the provider before trying again.
 
@@ -92,7 +94,7 @@ Give the payment provider a stable key too. If the server crashes after charging
 
 An [outbox relay](https://microservices.io/patterns/data/transactional-outbox.html) can send a job twice. Many queues promise [at least one delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html).
 
-Use the booking number as the crew’s key. Check and claim it in one step, or two crews could both start. After a crash, check what happened before resuming.
+Use the booking number as the crew’s key. Check and claim it in one step, or two crews could both start. After a crash, check what happened before resuming. If nothing can show what happened, ask a person to decide.
 
 Show “Booked”, “Preparing” and “Ready” as they happen. [The page asks again periodically, or the server sends updates](/state-and-real-time-data/#live).
 
