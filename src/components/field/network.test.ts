@@ -34,12 +34,19 @@ test('Each screen has its own projection of the booking',()=>{
 
 test('Optional wind can time out. Missing payment confirmation stays unknown.',()=>{
   assert.deepEqual(confirmation(2).slice(1),['Wind: not available','Booked ✓']);
-  const text=frame('composition',3).labels.join(' ');
+  const text=frame('composition',3).labels.join(' ').replaceAll('\n',' ');
   assert.match(text,/Checking payment/);
   assert.doesNotMatch(text,/booked|failed/i);
 });
 
 test('Sequential trips produce the displayed network times. A combined read still does local work.',()=>{
+  for(const small of [true,false]){
+    assert.deepEqual(frame('placement',0,1,small).labels,[
+      ...(small?['Flight?','Album?','Photos?']:['Which flight?','Which album?','Which photos?']),
+      'That evening, back home.',
+    ]);
+    assert.deepEqual(frame('placement',4,1,small).labels,['12 patterns · 10 ms','Refund status · 290 ms']);
+  }
   assert.deepEqual(routes.map(duration),[850,850,310,320,10]);
   assert.deepEqual(routes.map(r=>r.filter(n=>n===far).length),[3,3,1,1,0]);
   for(const beat of [1,2,3])assert.ok(frame('placement',beat).labels.some(l=>l.endsWith(duration(routes[beat])+' ms')));

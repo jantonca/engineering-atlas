@@ -10,8 +10,10 @@ nav:
   - { id: contract, n: "3", label: REST and GraphQL }
   - { id: composition, n: "4", label: One hut }
   - { id: placement, n: "5", label: Long trips }
+  - { id: launch, n: "6", label: Your launch morning }
 ---
 
+import Launch from '../components/field/Launch.astro';
 import Hero from '../components/field/Hero.astro';
 import { title, paid, price } from '../components/field/booking.ts';
 
@@ -128,8 +130,8 @@ Adding a response field is usually safe. Removing or renaming one breaks clients
 
 <Decision kind="composition" captions={[
   {title:'The phone does the work.',text:'Three requests cross a weak mobile connection together. The phone unpacks three large replies and discards most of the data.'},
-  {title:'The hut does the work.',text:`A backend-for-frontend (BFF) is a small server for one kind of client. It asks nearby services and sends one card with ${card.join(', ')}.`},
-  {title:'The wind service is silent.',text:'The hut gives each service a time limit. When time runs out it returns what it has. Wind is optional, so the card can still confirm the booking.'},
+  {title:'The hut does the work.',text:`A backend-for-frontend (BFF) is a small server for one kind of client. It asks nearby services and sends one small reply with ${card.join(', ')}.`},
+  {title:'The wind service is silent.',text:'The hut gives each service a time limit. When time runs out it returns what it has. Wind is optional, so her phone can still show “Booked”.'},
   {title:'The payment service is silent.',text:'Only the payment service can confirm the charge. Until it answers, show “Checking payment”. Guessing could make her pay twice.'},
   {title:'Every hut needs a keeper.',text:'Separate huts for the phone, tablet and website each need maintenance and someone on call. If the screens need the same facts, share one hut.'},
 ]} />
@@ -151,11 +153,11 @@ A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/
 ]} />
 
 <Decision kind="placement" captions={[
-  {title:'The hut stands near her.',text:'The evening before, she checks the forecast. Her booking identifies the flight. The flight gives the launch place. Only then can the hut ask for wind there.'},
+  {title:'The hut stands near her.',text:'That evening, back home, they want to see their photos. The booking gives the flight. The flight gives its album. Only then can the hut ask for the list of photos.'},
   {title:'Three crossings.',text:`Count network time only. One local round trip takes ${near} ms. Each of the ${chain.length} reads across the sea adds ${far} ms. Total time is ${duration(routes[1])} ms.`},
   {title:'Move the hut to the field.',text:`Only her phone’s request crosses the sea. The reads stay local. She waits ${duration(routes[2])} ms.`},
   {title:'Or ask one combined question.',text:`The nearby hut asks once. The field does all ${chain.length} reads locally. At ${duration(routes[3])} ms it’s almost as fast. Count the crossings first.`},
-  {title:'Keep a copy of what seldom changes.',text:`The edge is close to the reader. A cache there stores copies of all ${jobs.length} patterns. Pictures take ${near} ms. Checking a changed booking takes both trips, ${near+far} ms.`},
+  {title:'Keep a copy of what seldom changes.',text:`The edge is close to the reader. A cache there stores copies of all ${jobs.length} patterns. Pictures take ${near} ms. Checking a refund takes both trips, ${near+far} ms.`},
 ]} />
 
 A regional server, container or function can run near the data. Serverless means someone else manages the machine. Check where it runs.
@@ -165,3 +167,5 @@ A nearby copy can lag behind the main copy. After a change, read the main copy u
 <p class="mono-note">[Cloudflare Workers](https://developers.cloudflare.com/workers/configuration/placement/) supports placement hints and automatic placement. Checked 28 December 2026.</p>
 
 <Say topic="Code placement">I count dependent trips over the long link first. Then I move the code, combine the reads or keep a copy.</Say>
+
+<Launch />

@@ -119,7 +119,7 @@ function profile(passenger){
 }
 
 
-function inHand(phone,x,y,s,r){
+function inHand(phone,pointing=false){
  // Hand and sleeve are drawn in local coordinates at the near edge of each device.
  const coat=phone?teal:camel
  const hand=phone?skin:grad('suede',[[0,'#241d30'],[.52,'#673336'],[.9,'#b55a32'],[1,'#ffbe62']],horizontal)
@@ -127,6 +127,10 @@ function inHand(phone,x,y,s,r){
  path('M-90 122L-80 75L13 89L2 144L-26 187L-17 143Z',coat)+path('M-84 78L-72 57L16 87L11 111Z',ink)+
  line('M-84 89L5 117M-85 98L4 126','#ffd177',2,.47)
  const palm=path('M-66 59L-54 29L-47 -4L-8 -50L54 -48L87 69L46 91L6 97Z',hand)+cuff
+ const reach=path('M-66 59L-58 12Q-55 -8 -29 -22L20 -50Q35 -64 45 -52Q55 -40 40 -30L5 -5L0 18Q5 49 -1 87L-29 79Z',hand)+
+  stroke('M-58 10Q-51 -9 -28 -21L21 -50Q35 -64 45 -52','#ffe192',3)+
+  path('M-45 5L-27 -17L15 -40L-20 -7L-38 21Z','#f59e56')+
+  (phone?path('M24 -47Q44 -60 44 -46L36 -38L22 -38Z','#ffd9ac'):stroke('M9 -42L21 -28M-39 25L-8 45','#ec9d4b',3))
  const thumb=path('M-66 59Q-61 27 -51 4L-35 -13L-19 -44Q-9 -74 3 -67Q13 -59 3 -35L-5 -7L3 25L-7 22Q5 49 -1 87L-29 79Z',hand)+
   path('M-54 11L-36 -9L-17 -42L-6 -49L-22 -6L-47 33Z',phone?'#e89155':'#d17a42')+
   stroke('M-51 5L-36 -14L-22 -42Q-11 -72 1 -67L6 -60','#ffdc8a',2.8)+
@@ -136,14 +140,14 @@ function inHand(phone,x,y,s,r){
    stroke('M-23 1Q-21 -7 -9 -7L2 -8','#ffbd70',2.3,.93),0,22*i,1,-9))
  function grip(p){return '<g transform="'+(phone?'translate(-78 55)':'translate(154 44) scale(-1 1)')+'">'+p+'</g>'}
  const support=phone?'':path('M-138 52Q-195 68 -167 135L-134 183L-94 165L-68 61Z',hand)+path('M-166 151L-91 126L-8 330L-94 380Z',coat)+path('M-164 150L-98 125L-90 145L-151 169Z',ink)
- return place(support+grip(palm)+device(phone)+grip(thumb)+place(fingers,phone?83:-151,62,phone?.97:1.02),x,y,s,r)
+ return support+grip(palm)+device(phone)+grip(pointing?reach:thumb)+place(fingers,phone?83:-151,62,phone?.97:1.02)
 }
 const tiles=[],plan={}
 function tile(key,body,x,y,w,h,k=1.5){tiles.push({key,body,x,y,w,h,k})}
 tile('customer',profile(true),-144,-16,392,1100,1.24)
 tile('technician',profile(false),-144,-16,444,1100,1.24)
-tile('mobile',inHand(true,0,0,1,0),-291,-170,419,765,2)
-tile('slate',inHand(false,0,0,1,0),-191,-149,557,754,1.8)
+tile('mobile',inHand(true),-291,-170,419,765,2)
+tile('slate',inHand(false),-191,-149,557,754,1.8)
 tile('monitor',device(false),-170,-144,340,294)
 tile('jets',rig(),-99,-89,198,141,2.75)
 tile('tub',inside(false)+hull('detail',false),-108,712,216,128,2.75)
@@ -162,7 +166,20 @@ const snapshot=rect(-115,-90,230,174,ink,1,6)+rect(-110,-85,220,164,'#64859c')+
  many(4,i=>line('M-92 '+(-28+20*i)+'h15','#ffe5a9',4))
 tile('snapshot',snapshot,-120,-96,242,190,2)
 tile('tap',g('touch',hand,'rotate(-48)'),-44,-23,95,165,2)
-tile('finger',hand,-590,-30,606,643,1.3)
+tile('askingPhone',inHand(true,true),-291,-170,419,765,1.55)
+tile('askingSlate',inHand(false,true),-191,-149,557,754,1.45)
+// Parent and child sharing a screen in a lit window.
+const spectator=(x,y,k,coat)=>place(
+ path('M-81 143L-68 55Q-61 26 0 28Q67 32 72 79L80 144Z',coat)+
+ oval(0,-6,52,66,hair)+oval(0,0,43,54,skin)+
+ path('M-46 -5Q-52 -64 0 -66Q54 -66 45 -9L22 -35Q8 -11 -46 -5Z',hair)+
+ oval(-16,5,5,7,ink)+oval(19,5,5,7,ink)+stroke('M-13 26Q2 39 16 25',hair,4),x,y,k)
+const frame=rect(-228,-310,456,462,pole)+rect(-207,-293,414,432,ink)+rect(-193,-281,386,393,'#e6995a')+
+ oval(-90,-169,136,140,lamp)+rect(-192,-258,384,7,'#ffce78')+
+ many(2,i=>g('curtain',path('M-51 -3H50Q25 114 -18 148L29 320H-53Z',teal),'translate('+(i?143:-143)+' -280) scale('+(i?-1:1)+' 1)'))+
+ spectator(-66,-203,1,teal)+spectator(64,-171,.67,camel)+device(false)+
+ rect(-255,119,510,43,pole)+rect(-254,119,509,9,'#ffd989')+rect(-243,159,486,13,ink)
+tile('familyWindow',frame,-260,-318,520,496,1.38)
 tile('pilotHead',path('M-20 18L-11 8H7L21 18Z',teal)+
  path('M-12 -9L-7 -17H10L14 -4L17 1H13L9 9H-5Z',skin)+
  path('M-18 -1Q-20 -23 -2 -23Q9 -24 14 -12L24 -8L11 -7H-4L-5 9Z',ink)+

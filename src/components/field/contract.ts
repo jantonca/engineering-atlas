@@ -3,7 +3,7 @@ import {jobs,pattern} from './morning.ts';
 import {landscape,type Shot} from './views.ts';
 import {meadow} from './crews.ts';
 import {thread,type Point} from './threads.ts';
-import {ease} from './stage.ts';
+import {ease,clamp} from './stage.ts';
 
 function part(s:Shot,i:number,[x,y]:Point,k:number){
   if(i===0)s.draw('silk60',x,y-122*k,.49*k);
@@ -46,22 +46,22 @@ function packages(s:Shot,t:number){
 }
 function pilots(s:Shot,t:number){
   const {draw,label,w,h,small}=s;
-  const cols=small?4:6,rows=Math.ceil(jobs.length/cols);
   const batchedNow=t>=.415;
   const end:Point=[w*.5,h*.86];
-  const k=Math.min(w/cols/555,h*.59/rows/850);
-  const left:Point=[w*.125,h*.71];
-  const centres=jobs.map((_,i):Point=>[w*(i%cols+.5)/cols,h*(.14+.55*(Math.floor(i/cols)+1)/rows)]);
+  // Stagger the heights and sizes. Leave a clear gap beneath every basket.
+  const sky=small?[
+    [.10,.314],[.336,.376],[.57,.309],[.876,.34],
+    [.154,.531],[.435,.554],[.679,.496],[.91,.563],
+    [.109,.712],[.351,.745],[.577,.697],[.837,.742],
+  ]:[
+    [.074,.419],[.232,.326],[.364,.454],[.551,.361],[.704,.459],[.887,.331],
+    [.132,.711],[.253,.591],[.429,.718],[.589,.634],[.783,.748],[.923,.594],
+  ];
+  const centres=sky.map(([a,b]):Point=>[w*a,h*b]);
+  const size=Math.min(small?.274:.397,h*(small?.000197:.000286));
   const p=batchedNow?t-.415:t;
-  thread(s,left,end,h*.045,p/.096);
-  if(!batchedNow){
-    for(const [i,pos] of centres.entries())thread(s,pos,end,h*.043,(p-.09-.011*i)/.131);
-  }else{
-    for(const [x,y] of centres)s.line(`M${x} ${y}L${w*.79} ${h*.72}`,'#ffedac',2,.59);
-    thread(s,[w*.79,h*.72],end,h*.06,(p-.096)/.135);
-  }
   for(const [i,[x,y]] of centres.entries()){
-    const n=pattern(i);
+    const n=pattern(i),k=size*(small?.91+.09*Math.cos(2.7*i):[1,.78,.91,.84,.96,.76,1,.85,1.05,.93,1.06,.84][i]);
     if(n===-1){
       draw('silk60',x,y-822*k,k);draw('aboard',x,y-822*k,k);draw('burner',x,y-822*k,k);
     }else draw('flight'+n,x,y-834*k,k);
@@ -74,6 +74,20 @@ function pilots(s:Shot,t:number){
     const row=Math.floor(i/columns)-(jobs.length/columns-1)/2;
     draw('pilotHead',end[0]+(55+(i%columns+.5)*407/columns)*page,end[1]+row*.047*h,small?.54:.69);
   }
+  // Only the moving lights are visible. No leftover paths to cross
+  // the next pilot or stop at an empty point in the sky.
+  function spark([a,b]:Point,[x,y]:Point,u:number,k=1){
+    if(u<=0||u>=1)return;
+    draw('glow',a+(x-a)*u,b+(y-b)*u-h*.034*Math.sin(u*Math.PI),k);
+  }
+  const gather:Point=[w*.5,h*.704];
+  spark([w*.15,h*.84],end,p/.076);
+  for(const [i,pos] of centres.entries()){
+    if(!batchedNow)spark(pos,end,(p-.071-i*.018)/.082,1.24);
+    else spark(pos,gather,clamp((p-.06)/.102),.86);
+  }
+  if(batchedNow)spark(gather,end,(p-.161)/.07,2.13);
+  draw('glow',...end,.83);
   label(w/2,h*.07,batchedNow?(p<.231?'Batch the pilots':before+' reads → '+batched+' reads'):
     (p<.36?'List + one read per pilot':before+' reads'),'sky',small?42:54);
 }
@@ -94,38 +108,34 @@ export function contract(s:Shot,beat:number,t:number){
   const parts=[.21,.50,.68,.83].map((y,i):Point=>[w*.5,
     h*(top+(small?.66:.98)*([.21,.40,.51,.54][i]+spread*(y-[.21,.40,.51,.54][i])))]);
   const screens:Point[]=[[w*(small?.213:.237),h*(small?.804:.652)],[w*(small?.723:.77),h*(small?.815:.67)]];
-  if(ask)screens.push([w*(small?.781:.705),h*(small?.133:.22)]);
+  if(ask)screens.push([w*(small?.77:.689),h*(small?.153:.264)]);
   const devices=[phone,tablet,family];
   if(ask)label(w*(small?.28:.33),h*.071,'GraphQL','sky',small?41:49);
   for(const [j,[x,y]] of screens.entries()){
     const visible=all?[0,1,2,3]:j===1?[1,2,3]:[0];
     const start=j*.055;
     const p=ease(t,start,.5+start);
-    const k=j===2?scale*.64:scale*(j===0?1.15:1);
-    const tip:Point=[x+(j===0?66:j===2?-92:-118)*k,y-(j===2?33:95)*k];
+    const k=j===2?Math.min(h*(small?.000396:.000776),small?.584:.7):scale*(j===0?1.15:1);
+    const tip:Point=ask?[x+[-37,113,-91][j]*k,y+[9,-2,-32][j]*k]:
+      [x+(j===0?66:-118)*k,y-95*k];
     for(const i of visible){
       const pos=parts[i];
       const a:Point=[pos[0]+(j===0?-1:1)*size*(i?69:112),pos[1]];
-      const b:Point=[tip[0],tip[1]+i*k*25];
+      const b:Point=[tip[0],tip[1]+(ask?0:i*k*25)];
       thread(s,a,b,h*(small?-.018:.035),1,true);
       if(p>0&&p<1){
         const dest=thread(s,a,b,h*(small?-.018:.035),p);
         part(s,i,dest,k*.27);
       }
     }
-    draw(['mobile','slate','monitor'][j],x,y,k);
+    draw((ask?['askingPhone','askingSlate','familyWindow']:['mobile','slate'])[j],x,y,k);
     if(!beat||p>.75)contents(s,j,all,[x,y],k);
     const count=(all?record:devices[j]).length;
     if((!beat||p>.75)&&j!==2)label(x,y+(j===0?116:94)*k,count+' fields','ink',32);
-    if(j===2)label(x,y+166*k,'Family · '+count+' fields','sky',small?31:35);
+    if(j===2)label(x,y+212*k,'Family · '+count+' fields','sky',small?31:35);
     if(ask){
-      const direction=j===0?1:-1;
-      const kf=k*(j===2?.88:1.02);
-      const xx=tip[0]+direction*kf*(j===2?4:27);
-      const yy=tip[1]+14*kf*(1-ease(t,start,start+.15));
-      if(j===2)draw('tap',xx,yy,kf);
-      else draw('finger',xx,yy,kf*direction,1,kf,j===0?-.95:.96);
-      draw('glow',xx,tip[1],.64);
+      if(j===2)draw('tap',...tip,k*.87);
+      draw('glow',...tip,.56+.25*(1-p));
     }
   }
   for(const [i,pos] of parts.entries())part(s,i,pos,size*(i===0?1:.93));

@@ -1,0 +1,168 @@
+---
+import {choices,defaults,goal,pay,rules,totals,trouble} from './launch-state';
+import {price} from './booking';
+const groups=[
+  {id:'key',title:'Key',labels:rules.key},
+  {id:'crews',title:'Crews',labels:rules.crews},
+  {id:'trouble',title:'Next couple',labels:choices.map(id=>trouble[id])},
+];
+const rows=[
+  ...(['clear','request'] as const).map(id=>[trouble[id],'Either rule',totals([pay([],defaults,id)])] as const),
+  ...(['reply','radio'] as const).flatMap(id=>[false,true].map(check=>{
+    const key=id==='reply'?'key':'crews';
+    return [trouble[id],rules[key][Number(check)],totals([pay([],{...defaults,[key]:check},id)])] as const;
+  })),
+];
+---
+<section id="launch" aria-labelledby="launch-title">
+  <header>
+    <h2 id="launch-title">Your <em>launch morning</em></h2>
+    <p>Launch {goal} couples in {goal} balloons. Charge each once. Try all three kinds of trouble.</p>
+  </header>
+  <div class="view" hidden>
+    <div class="painting">
+      <canvas aria-hidden="true"></canvas>
+      <div class="phone" aria-hidden="true" hidden></div>
+    </div>
+    <div class="totals">
+      <p data-start>Each couple has a pattern. Watch for an empty basket.</p>
+      <div data-counts hidden>
+        <span><b></b> <span>Balloons</span></span>
+        <span><b></b> <span>Couples</span> in the air or ready</span>
+        <span>Paid twice: <b></b> extra</span>
+      </div>
+    </div>
+  </div>
+  <div class="controls" hidden>
+    <div class="settings">
+      {groups.map(({id,title,labels})=>
+        <div class="group">
+          <h3 id={'launch-'+id}>{title}</h3>
+          <div class="segmented" role="group" aria-labelledby={'launch-'+id} data-group={id}>
+            {labels.map((label,i)=><button type="button" aria-pressed={i===0}>{label}</button>)}
+          </div>
+        </div>
+      )}
+    </div>
+    <div class="summary" hidden>
+      <h3></h3>
+      <p></p>
+      <p>The payment key protects her money. The booking number protects the crews’ work.</p>
+    </div>
+    <p class="result"></p>
+    <button class="pill-button" type="button">Next couple pays</button>
+    <span class="sr-only" role="status" aria-atomic="true"></span>
+  </div>
+  <div class="fallback">
+    <p>Each row shows one couple. After “No reply” they tap again. A broken radio sends the same job back to the crews.</p>
+    <table>
+      <thead><tr><th>Trouble</th><th>Rule</th><th>Result</th></tr></thead>
+      <tbody>{rows.map(([event,rule,outcome])=>
+        <tr><th>{event}</th><td>{rule}</td><td>€{price*outcome.payments}<br/>{outcome.balloons} {outcome.balloons===1?'balloon':'balloons'}</td></tr>
+      )}</tbody>
+    </table>
+    <p>Checking booking numbers cannot undo a second charge. The crews see two different numbers.</p>
+  </div>
+</section>
+<script is:inline>
+  document.getElementById('launch').classList.add('loading');
+</script>
+<script>
+  import {onFirstView} from '../../scripts/scenes';
+  const launch=document.querySelector<HTMLElement>('#launch');
+  if(launch)onFirstView(launch,()=>{
+    import('./launch').then(({run})=>run(launch)).catch(()=>launch.classList.remove('loading'));
+  },'80% 0px');
+</script>
+<style>
+  #launch {overflow-anchor:none;margin:clamp(3rem,9vh,7rem) auto 0;scroll-margin-top:-1rem;max-width:116rem}
+  #launch:is(.loading,.playing){
+    min-height:calc(100svh - var(--localnav-h));display:grid;
+    grid-template-columns:minmax(0,1fr) clamp(25.5rem,36vw,39rem);
+    grid-template-rows:1fr auto auto 1fr;align-items:center;
+    padding-inline-end:clamp(1.3rem,3vw,4.5rem);column-gap:clamp(1.3rem,3vw,4.5rem);
+  }
+  [hidden],:is(.playing,.loading) .fallback {display:none!important}
+  header {grid-area:2/2;align-self:end;padding-top:1rem}
+  h2 {font:660 clamp(2rem,3.18vw,3.8rem)/1 var(--font-display);letter-spacing:-.05em;margin:0}
+  em {font:italic 400 1.14em/.94 var(--font-serif);letter-spacing:-.028em}
+  p {margin:0;line-height:1.32}
+  header p {font-size:clamp(1rem,1.17vw,1.2rem);margin-top:.68rem;color:var(--ink-2);text-wrap:pretty}
+  .view {grid-area:1/1/5;align-self:stretch;display:grid;grid-template-rows:minmax(0,1fr) auto}
+  .painting {position:relative;overflow:clip;background:#27465d}
+  canvas {position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
+  .phone {position:absolute;top:4%;left:50%;transform:translateX(-50%);background:#fff0c9;color:#122d3f;
+    border:.2em solid #1c1b28;box-shadow:0 .18em .5em #10243d77;border-radius:.9em;
+    padding:.88em .86em .43em;font:650 clamp(.89rem,1.45vw,1.4rem)/1.12 var(--font-display);white-space:nowrap}
+  .phone::before {content:'';position:absolute;top:.29em;left:41%;width:18%;height:.15em;border-radius:1em;background:#14202d}
+  .totals {display:grid;align-items:center;background:var(--sheet);min-height:4.75rem;padding:.5rem 1rem;text-align:center;font-size:clamp(.95rem,1.12vw,1.25rem)}
+  [data-counts] {display:flex;align-items:center;justify-content:space-around;gap:.65rem}
+  [data-counts] span {line-height:1.18;text-wrap:balance}
+  b {font-weight:690;font-variant-numeric:tabular-nums;color:var(--live)}
+  .controls {grid-area:3/2;align-self:start;padding-block:clamp(1rem,3.2vh,2.5rem) 1rem}
+  .settings[inert] {opacity:.54}
+  .group + .group {margin-top:clamp(.7rem,2.15vh,1.75rem)}
+  h3 {font:650 1rem/1.2 var(--font-display);margin:0 0 .4em;letter-spacing:-.014em}
+  .segmented {display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:1.5rem}
+  .segmented button {min-height:44px;line-height:1.12;padding:.37rem .5rem;text-wrap:balance;font-size:clamp(.914rem,1.07vw,1.13rem)}
+  .segmented button[data-tried]::before {content:'✓ ';font-weight:750}
+  .pill-button {width:100%;justify-content:center;min-height:50px;font-size:1.05rem}
+  button:focus-visible {outline:3px solid var(--read);outline-offset:2px}
+  .result {text-wrap:balance;margin-block:.84rem;min-height:2.64em;font-size:clamp(.98rem,1.15vw,1.25rem);display:grid;align-items:center}
+  .summary {border-block:1px solid var(--line);padding:1.3rem 0;font-size:1.11rem}
+  .summary h3 {font-size:1.6rem}
+  .summary p + p {margin-top:1rem;color:var(--ink-2)}
+  .sr-only {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #launch:not(:is(.loading,.playing)) {max-width:48rem;padding:var(--gutter)}
+  table {border-collapse:collapse;width:100%;font-size:clamp(.813rem,2.5vw,1rem)}
+  th,td {padding:.65em .25em;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+  td:last-child {white-space:nowrap}
+  .fallback p {margin-block:1.2rem}
+  @media(max-width:55rem) {
+    #launch:is(.loading,.playing) {grid-template-columns:100%;grid-template-rows:auto minmax(12rem,1fr) auto;padding:0}
+    header,.controls {grid-area:auto;padding:.9rem var(--gutter)}
+    .view {grid-area:2/1}
+    .totals {min-height:3rem;font-size:.94rem}
+    .group {display:grid;grid-template-columns:5.7rem 1fr;align-items:center}
+    h3 {margin:0}
+    .group + .group {margin-top:.48rem}
+    .controls {grid-area:3/1;min-height:22.4rem}
+    .result {margin-block:.55rem}
+  }
+  @media(max-width:38rem) {
+    #launch:is(.loading,.playing) {grid-template-rows:auto minmax(11rem,1fr) auto}
+    header,.controls {padding:.6rem .75rem}
+    .controls {min-height:19.8rem}
+    h2 {font-size:1.88rem}
+    header p {font-size:.93rem;margin-top:.3rem;line-height:1.2}
+    .group {grid-template-columns:3.24rem 1fr}
+    h3 {font-size:.83rem}
+    .segmented {gap:2px;padding:2px}
+    .segmented button {font-size:.857rem;min-height:44px;padding:.22rem .25rem}
+    .group + .group {margin-top:4px}
+    .result {font-size:.91rem;line-height:1.16;min-height:2.32em;margin-block:.4rem}
+    .pill-button {min-height:44px;font-size:1rem}
+    .totals {padding:.25rem .5rem;min-height:2.5rem;font-size:.824rem}
+    .summary {font-size:.98rem;padding:.6rem 0}
+    .summary h3 {font-size:1.26rem;margin-bottom:.3rem}
+  }
+  @media(min-width:55.01rem) and (max-height:780px){
+    .controls {padding-top:1rem}
+    .group + .group {margin-top:.75rem}
+    .result {margin-block:.65rem}
+  }
+  @media(max-width:355px) {
+    #launch:is(.loading,.playing) {grid-template-rows:auto minmax(8.7rem,1fr) auto}
+    header,.controls {padding:.28rem .48rem}
+    h2 {font-size:1.58rem}
+    header p {font-size:.825rem;margin-top:.16rem}
+    .controls {min-height:18.2rem}
+    .group {grid-template-columns:2.85rem 1fr}
+    .segmented button {font-size:.802rem;padding:.16rem}
+    .totals {font-size:.76rem;min-height:2.3rem}
+    .result {font-size:.825rem;margin-block:.2rem}
+  }
+  @media(prefers-reduced-motion:reduce){
+    button {transition:none!important}
+  }
+</style>

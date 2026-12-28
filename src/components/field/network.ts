@@ -20,7 +20,7 @@ export function confirmation(beat:number){
 
 // Each arrow is a complete round trip. The remote endpoint can also
 // receive a single combined question and perform the chain locally.
-export const chain=['Which flight?','Which launch place?','What wind?'];
+export const chain=['Which flight?','Which album?','Which photos?'];
 export const near=10,far=280;
 export const routes=[
   [near,...chain.map(()=>far)],

@@ -62,7 +62,7 @@ export function placement(s:Shot,beat:number,t:number){
     if(t>=.24)label(X,(Y-51)*r,jobs.length+' patterns · '+near+' ms','sky',small?37:41);
     thread(s,home,window,54*r,clamp(t/.24));
     thread(s,window,data,34*r,clamp((t-.25)/.38),false,small?-236:-42);
-    if(t>=.63)label(w*(small?.49:.623),h*(small?.353:.578),'Fresh booking · '+(near+far)+' ms','sky',small?35:39);
+    if(t>=.63)label(w*(small?.49:.623),h*(small?.353:.578),'Refund status · '+(near+far)+' ms','sky',small?35:39);
   }else{
     for(const [i,ms] of route.entries()){
       const p=clamp(progress*route.length-i);
@@ -75,10 +75,10 @@ export function placement(s:Shot,beat:number,t:number){
       thread(s,a,b,height*r,p,false,side);
       if(p===1&&index>=0&&beat===0){
         const x=small?(a[0]+b[0])/2+side:(a[0]+b[0])/2;
-        label(x,(a[1]+b[1])/2-height*r-(small?0:36),small?['Flight?','Place?','Wind?'][index]:chain[index],'sky',small?33:39);
+        label(x,(a[1]+b[1])/2-height*r-(small?0:36),small?chain[index].slice(6).replace(/^./,c=>c.toUpperCase()):chain[index],'sky',small?33:39);
       }
     }
-    if(beat===0)label(w*(small?.67:.787),h*.084,'The evening before','sky',small?38:44);
+    if(beat===0)label(w*(small?.609:.767),h*.084,'That evening, back home.','sky',small?38:44);
     else if(progress===1)label(w*(small?.5:.546),h*(small?.49:.87),formula(beat),'equation',small?42:52);
     else if(farCode&&sail<1)label(w*.52,h*.075,'Moving the code','sky',small?38:47);
   }

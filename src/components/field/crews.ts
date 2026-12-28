@@ -2,7 +2,7 @@ import {booking,crews,jobs,moment,tries,chevron,pattern} from './morning.ts';
 import {ease,clamp} from './stage.ts';
 import {arc,balloon,swatch,type Shot} from './views.ts';
 
-function roll(s:Shot,i:number,x:number,y:number,k:number,open=0){
+export function roll(s:Shot,i:number,x:number,y:number,k:number,open=0){
   const {draw,line}=s;
   draw('shadow',x,y,k,.83);
   draw(i===chevron?'bigRoll':'bundle'+pattern(i),x,y,k,1,k*(1-open));

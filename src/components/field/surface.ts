@@ -20,18 +20,19 @@ export function image(url:string){
 }
 
 type Layer={bitmap:ImageBitmap; bounds:Record<string,number[]>};
-export async function brushes(canvas:HTMLCanvasElement,small:boolean,extra:Layer[]=[]){
+export async function brushes(canvas:HTMLCanvasElement,small:boolean|null,extra:Layer[]=[]){
   const ctx=canvas.getContext('2d',{alpha:false});
   if(!ctx)throw Error('Canvas unavailable');
-  const [before,after,sheet,cloth]=await Promise.all([
-    image(small?portraitDawn:dawn),image(small?portraitValley:valley),image(field),image(air),
-  ]);
+  // The launch camera has its own taller sky. It needs the actors
+  // without also fetching both desktop backgrounds on a phone.
+  const skies=small===null?[]:[small?portraitDawn:dawn,small?portraitValley:valley];
+  const [sheet,cloth,...land]=await Promise.all([field,air,...skies].map(image));
   const draw:Stamp=(key,x,y,s=1,a=1,sy=s,angle=0,shear=0)=>{
     if(a<=0)return;
     ctx.globalAlpha=a;
     if(key==='dawn'||key==='valley'){
       const h=(small?2360:1320)*sy;
-      ctx.drawImage(key==='dawn'?before:after,x,y-h,(small?1160:2200)*s,h);
+      ctx.drawImage(land[key==='dawn'?0:1],x,y-h,(small?1160:2200)*s,h);
       return;
     }
     const layer=extra.find(item=>item.bounds[key]);
@@ -52,7 +53,7 @@ export async function brushes(canvas:HTMLCanvasElement,small:boolean,extra:Layer
     ctx.lineWidth=w;
     ctx.stroke(new Path2D(d));
   };
-  return {ctx,draw,stroke,warm:[before,after,sheet,cloth]};
+  return {ctx,draw,stroke,warm:[...land,sheet,cloth]};
 }
 
 export async function surface(canvas:HTMLCanvasElement,small:boolean){

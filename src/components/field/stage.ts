@@ -7,4 +7,3 @@ export function ease(n:number,a:number,b:number){
   const t=clamp((n-a)/(b-a));
   return t*t*(3-2*t);
 }
-

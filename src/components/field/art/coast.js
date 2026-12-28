@@ -1,5 +1,5 @@
 // The evening view from the terrace. Run node src/components/field/art/coast.js.
-import {g,at,pt,rect,line,path,oval,grad,horizontal,lamp,many,render,clip,reseed,pick,range,rand,blur} from './brush.js'
+import {g,at,pt,rect,line,path,oval,grad,horizontal,wash,many,render,clip,reseed,pick,range,rand,blur} from './brush.js'
 import {sky,hills,contour,fog,orchard,cottage,poplar,lightPool} from './valley.js'
 import {leather,pole,brass} from './basket.js'
 import {teal,traveller,companion} from './people.js'
@@ -8,7 +8,7 @@ const place=(body,x,y,s=1)=>g('detail',body,at(x,y,s))
 function sea(w,h,phone){
  reseed(4512)
  const z=phone?.85:.92, sunX=phone?.14*w:.232*w, seaY=phone?244:288
- let p=place(sky()+hills(),sunX-274*z,seaY-643*z,z)+oval(sunX,seaY-96,137,137,lamp)+oval(sunX,seaY-96,21,21,"#fffde0")
+ let p=place(sky()+hills(),sunX-274*z,seaY-643*z,z)
  const blue=grad('tide',[[0,'#efd2bb'],[.055,'#bdbac2'],[.14,'#80a3b5'],[.33,'#51849b'],[.63,'#326783'],[1,'#193651']])
  const reflection=grad('path-of-light',[[0,'#ffd792',0],[.28,'#ffd592',.18],[.49,'#fff4af',.88],[.56,'#ffd490',.63],[.77,'#f8c89b',.15],[1,'#ffbf8a',0]],horizontal)
  const bottom=h-seaY
@@ -24,6 +24,9 @@ function sea(w,h,phone){
   return path('M'+pt(x,y)+'l'+pt(len*.7,-range(.3,1.4))+'l'+pt(len*.3,.5)+'l'+pt(-len*.72,range(.2,2.4))+'Z',
     lit?pick(['#fff8d7','#fffecc','#ffe8ac']):pick(['#113a58','#abdbd4','#edb990','#f1fcff','#376183']),lit?range(.39,.96):range(.09,.39))
  })
+ // Let the halo soften over both hills and water.
+ const halo=wash('afterglow',[[0,'#fff9bd'],[.25,'#ffc365',.84],[.6,'#ff9240',.32],[1,'#ff8045',0]])
+ p+=oval(sunX,seaY-96,174,163,halo)+oval(sunX,seaY-96,21,21,'#fffde0')
  // Streaks of low fog follow the waterline.
  p+=fog('breakers',w*.5,seaY,w*.68,8,74,'#fff0d6',.87)
  for(const [x,y,l] of [[.5,.17,.4],[.84,.3,.34],[.26,.42,.41],[.84,.61,.21],[.13,.65,.3]]){
