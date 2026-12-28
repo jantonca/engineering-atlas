@@ -79,10 +79,10 @@ function burner(){
  }
  return p
 }
-function airborne(id){
+function airborne(id,{man,woman}){
  return g(id+'-left-wire',line('M-48 587L-77 747','#352635',9))+
     g(id+'-right-wire',line('M48 587L77 747','#352635',9))+burner()+
-    passenger(id+'-pilot',0,797)+passenger(id+'-a',-49,817)+passenger(id+'-b',48,825)+
+    passenger(id+'-pilot',0,797)+g(id+'-a',man,at(-46,816))+g(id+'-b',woman,at(43,817))+
     path('M-85 742H85L73 827H-73Z','#47303b')+rect(-86,742,172,13,'#2d2032')+
     path('M-85 755H-52L-49 820H-73Z','#d59252')+line('M-44 755V824M41 755V824','#241831',7)+line('M-80 785H79','#efa458',4,.7)
 

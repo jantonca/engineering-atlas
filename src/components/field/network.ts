@@ -11,8 +11,12 @@ export const listReads=1;
 export const pilotReads=jobs.length;
 export const before=listReads+pilotReads,batched=listReads+1;
 
-export const services=['Booking','Wind','Launch place'];
-export const slowest=400;
+export const services=[
+  {name:'Booking',ms:300},
+  {name:'Wind',ms:400},
+  {name:'Launch place',ms:350},
+];
+export const slowest=Math.max(...services.map(service=>service.ms));
 export const card=['pattern','launch place','wind','status'];
 export function confirmation(beat:number){
   return ['Chevron · East field',beat===2?'Wind: not available':'Wind: 6 km/h',beat===3?'Checking payment':'Booked ✓'];

@@ -8,6 +8,11 @@ export const changedPrice=300;
 export const chevron=jobs.indexOf(booking);
 export function pattern(i:number){return i===chevron?-1:i<chevron?i:i-1}
 
+// The chevron couple alone wear the green hat. Keep every other pattern
+// with the same passengers in the queue, the game and the distant flights.
+const outfits=[2,3,4,1,5,4,2,3,2,1,5];
+export function outfit(fabric:number){return fabric===-1?0:outfits[fabric]}
+
 // One buyer and one intended payment. Lost requests never reach the book.
 // A lost reply changes what the phone knows, never what the server saved.
 type Delivery='request lost'|'reply lost'|'delivered';
@@ -24,7 +29,6 @@ export function retry(attempts:Delivery[],keyed=true){
 }
 
 export const crews=3, minutes=10, rounds=Math.ceil(jobs.length/crews), tries=3;
-export const waitMinutes=minutes*rounds;
 export const countWord=(n:number)=>['zero','one','two','three','four'][n]??String(n);
 export function finish(ready:ReadonlySet<string>,job:string){
   return new Set(ready).add(job);

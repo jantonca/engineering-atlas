@@ -1,4 +1,4 @@
-import {services,confirmation} from './network.ts';
+import {services,slowest,confirmation} from './network.ts';
 import {clamp,ease} from './stage.ts';
 import type {Shot} from './views.ts';
 import {meadow} from './crews.ts';
@@ -54,7 +54,7 @@ export function composition(s:Shot,beat:number,t:number){
     const x=a*w,y=b*h,sc=k*(small?[.81,.54,1.09]:[1.02,.57,1.53])[i];
     draw('shadow',x,y,sc*(i===1?.28:.68),.83);
     draw(['counter','mast','trailer'][i],x,y,sc);
-    label(x,y+(i===2?41:28)*sc,i===0&&beat===3?'Payment':services[i],'sky',small?35:39);
+    label(x,y+(i===2?41:28)*sc,i===0&&beat===3?'Payment':services[i].name,'sky',small?35:39);
     return [x,y-sc*[91,205,89][i]];
   });
   if(!direct)office(s,hut,k*(small?1.61:2.39));
@@ -76,6 +76,8 @@ export function composition(s:Shot,beat:number,t:number){
   const origin=direct?start:window;
   const out=direct?0:.196;
   const end=direct?.268:.317;
+  const lastReply=.51;
+  const elapsed=slowest*clamp(t/lastReply);
   const wait=beat>=2?.466:.382;
   const crossing=(v:number)=>v+.111*Math.sin(2*Math.PI*v);
   if(!direct){
@@ -101,13 +103,14 @@ export function composition(s:Shot,beat:number,t:number){
       }
       continue;
     }
-    const back=clamp((t-end)/(direct?.242:.064));
+    const arrival=direct?lastReply*services[i].ms/slowest:end+.064;
+    const back=clamp((t-end)/(arrival-end));
     if(back>0&&back<1){
       const at=thread(s,point,origin,bend,direct?1-across(1-back):back);
       draw(direct?'parcel':'memo',...at,k*(direct?.88:.38));
     }
-    if(direct&&t>.49){
-      const drop=ease(t,.49,.64);
+    if(direct&&t>=arrival){
+      const drop=ease(t,arrival,.64);
       draw('parcel',start[0]+drop*(small?99+i*94:133+i*142),start[1]+drop*h*(small?.156+.033*i:.168+i*.054),
         k*(small?.47:.76),1,k*(small?.47:.76),-.3+i*.3);
     }
@@ -117,17 +120,26 @@ export function composition(s:Shot,beat:number,t:number){
     const pos=thread(s,window,start,bendToHut,p,false,curve);
     if(p<1)draw('memo',...pos,k*.61);
   }
-  const received=t>=(direct?.535:wait+.177);
+  const received=t>=(direct?lastReply:wait+.177);
   draw('mobile',...mobile,phoneX,1,phoneY);
   const [x,y]=mobile;
   const size=small?30:41;
+  // All three bars start at the same instant. Each stops when its parcel arrives.
+  if(direct){
+    label(x,y-120*phoneY,Math.floor(elapsed)+' ms','ink',size+7);
+    services.forEach(({ms},i)=>{
+      const path='M'+(x-44*phoneX)+' '+(y+(-94+12*i)*phoneY)+'h';
+      line(path+88*phoneX,'#c8c4ad',5*phoneY);
+      line(path+88*phoneX*Math.min(ms,elapsed)/slowest,'#11605e',5*phoneY);
+    });
+  }
   if(!received){
     label(x,y-24*phoneY,direct?services.length+' calls':'1 call','ink',size+7);
     label(x,y+19*phoneY,'Waiting…','answer',size);
     return;
   }
   const [place,wind,status]=confirmation(beat);
-  draw('silk60',x,y-134*phoneY,.135*phoneY);
+  if(!direct)draw('silk60',x,y-134*phoneY,.135*phoneY);
   label(x,y-24*phoneY,place.replace(' · ','\n'),'ink',size);
   label(x,y+36*phoneY,wind.replace(': not',':\nnot'),'ink',size);
   label(x,y+100*phoneY,status.replace('Checking ','Checking\n'),'answer',size+2);

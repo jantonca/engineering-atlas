@@ -57,12 +57,12 @@ function companion(look=0,{coatColor=teal,hat=moss,locks='#472233',faceColor=ski
    g('wrist',phone+hands,'rotate('+(13*look-8)+' -17 -90)')
 }
 function passenger(id,x,y){
- const second=x>0, coat=second?'#277478':'#202039'
+ const coat='#202039'
  return g(id,path('M-20 -66L-21 -91L-13 -106L1 -110L16 -101L20 -69Z',coat)+
  path('M-8 -109L-13 -121L-6 -132L7 -133L12 -125L11 -119L15 -114L10 -114L7 -107Z','#4f2c35')+
- path(second?'M-13 -115L-19 -103L-10 -112L-14 -125Q-15 -139 -2 -139Q13 -138 11 -123L-3 -125L-3 -114Z':'M-14 -117L-14 -130Q-12 -139 1 -138L11 -135L13 -128L-6 -126L-5 -117Z',ink)+
- path(second?'M-16 -106L-10 -114L14 -107L10 -97Z':'M-18 -89L-22 -94L-13 -106L-9 -104Z','#eda753')+
- path(second?'M12 -102L26 -79L22 -71L10 -89Z':'M-8 -98L13 -89L28 -92L25 -81L-9 -82Z',coat),at(x,y,1.11),'class="person"')
+ path('M-14 -117L-14 -130Q-12 -139 1 -138L11 -135L13 -128L-6 -126L-5 -117Z',ink)+
+ path('M-18 -89L-22 -94L-13 -106L-9 -104Z','#eda753')+
+ path('M-8 -98L13 -89L28 -92L25 -81L-9 -82Z',coat),at(x,y,1.11),'class="person"')
 }
 function crew(raise=1){
  const trousers=path('M-17 -82L15 -82L23 -42L30 -12L13 -9L4 -37L-1 -61L-9 -40L-16 -7L-33 -8L-24 -47L-24 -64Z','#182033')+
@@ -148,3 +148,16 @@ export {traveller,companion,passenger,crew,skin,ink,teal,camel}
 export function walkingLegs(step){
  return leg(-1,step)+leg(1,step)
 }
+
+// Both sizes use the same portraits. The green hat stays with the chevrons.
+const outfits=[
+ ['#28577a','#d5823e','#fff0cb','#714022','#bd7235','#632f25','#ab5737'],
+ ['#375544','#554477','#e69344','#282233','#e0c59b','#be7443','#ffd39c'],
+ ['#694474','#35506e','#86d3e1','#bdb7a9','#231825','#542a24','#935239'],
+ ['#aa6733','#337373','#b489d0','#201932','#cf8a37','#c97d53','#ffc481'],
+ ['#35637f','#816338','#ffbf40','#e7d6ac','#66351e','#7a3c2a','#cb7640'],
+]
+export const portraits=outfits.map(([jacketColor,coatColor,hat,hairA,hairB,faceColor,light])=>({
+ man:traveller({jacketColor,locks:hairA,faceColor,light}),
+ woman:companion(.7,{coatColor,hat,locks:hairB,faceColor,light})
+}))

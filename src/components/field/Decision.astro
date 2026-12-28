@@ -100,7 +100,7 @@ const stills=import.meta.glob<string>('./plates/*{queue,retry,contract,compositi
   @media(prefers-reduced-motion:reduce),(max-height:500px){
     .lesson:has([data-field]) .statement span {opacity:1}
     .lesson:has([data-field]) .figure [data-count] {font-size:0}
-    .lesson:has([data-field]) .figure [data-count]::after {content:attr(data-count);font-size:clamp(2.2rem,5vw,4.5rem)}
+    .lesson:has([data-field]) .figure [data-count]::after {content:attr(data-count) / "";font-size:clamp(2.2rem,5vw,4.5rem)}
     .lesson:has([data-field]) [data-rise] {opacity:1;translate:none}
   }
 </style>

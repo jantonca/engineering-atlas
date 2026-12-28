@@ -2,6 +2,7 @@ import {brushes,image} from './surface';
 import {arc,balloon,type Shot} from './views';
 import {roll} from './crews';
 import {clamp,ease} from './stage';
+import {outfit} from './morning';
 import {fabrics,passengers,goal,timing,type Morning,type Turn} from './launch-state';
 import desk from './plates/desk.json';
 import rounds from './plates/rounds.json';
@@ -69,14 +70,15 @@ function paint(s:Shot,morning:Morning,turn:Turn|undefined,ms:number){
     if(first<.14)roll(s,passengers[i],x,y,k*1.8,ease(first,0,.14));
     if(first>.065){
       const rise=fly*h*(near?.112+.042*Math.cos(i):.087+.039*Math.cos(i));
-      balloon(s,x+fly*(near?12:-11),y-rise,k,(first-.065)/.935,fabrics[i],board===1?(i?'pair'+i:'aboard'):false,clamp(fly*10));
+      balloon(s,x+fly*(near?12:-11),y-rise,k,(first-.065)/.935,fabrics[i],board===1,clamp(fly*10));
     }
     if(board<1){
+      const variant=outfit(fabrics[i]);
       for(let j=0;j<2;j++){
         const X=x+side*((136+j*43)*(1-board)+j*22)*person,Y=y+(12+j*9-44*board)*person;
         draw('shadow',X,Y,.21*person,1-board);
         draw('step'+Math.round(board*11),X,Y,person,1-board);
-        draw(i?(j?'womanGame':'manGame')+i:(j?'woman4':'man'),X,Y,person,1-board);
+        draw(variant?(j?'womanGame':'manGame')+variant:(j?'woman4':'man'),X,Y,person,1-board);
       }
     }
     if(twin&&second>0){

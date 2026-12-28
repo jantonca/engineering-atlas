@@ -28,9 +28,8 @@ export async function run(root:HTMLElement){
   }
 
   function results(){
-    get('.settings').inert=false;
     const {done,won,missing,cause}=state;
-    get('.settings').hidden=done;
+    get('.settings').inert=done;
     summary.hidden=!done;
     phone.hidden=true;
     get('[data-start]').hidden=!!state.couples;

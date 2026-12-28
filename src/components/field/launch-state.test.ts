@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {outfit} from './morning.ts';
 import {announceCounts,choices,fabrics,goal,pay,report,totals,type Morning,type Trouble} from './launch-state.ts';
 
 const settings=[false,true].flatMap(key=>[false,true].map(crews=>({key,crews})));
 test('Two different booking numbers survive a crew check. Only a repeated number can be dropped.',()=>{
   assert.equal(new Set(fabrics).size,6);
+  assert.deepEqual(fabrics.map(outfit),[0,1,2,3,4,5]);
   for(const rules of settings)for(const id of choices){
     const turn=pay([],rules,id);
     const charged=id==='reply'&&!rules.key;

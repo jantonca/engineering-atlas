@@ -38,11 +38,11 @@ import Figures from '../components/lesson/Figures.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Say from '../components/lesson/Say.astro';
 import Decision from '../components/field/Decision.astro';
-import {opening,booking,duplicate,changedPrice,minutes,jobs,shift,waitMinutes,crews,rounds,tries,countWord} from '../components/field/morning.ts';
+import {opening,booking,duplicate,changedPrice,minutes,jobs,shift,crews,rounds,tries,countWord} from '../components/field/morning.ts';
 
 <SceneHead id="retry" n="01" topic="Retrying a payment" title="One payment, one key." accent="one key." />
 
-<Reveal text="No reply does not mean no payment." marks={{reply:'read',payment:'private'}} length="145vh" />
+<Reveal text="No reply. Did she pay?" marks={{reply:'read',pay:'private'}} length="145vh" />
 
 <Figures items={[
   {value:opening.requests,label:'taps'},
@@ -60,17 +60,17 @@ import {opening,booking,duplicate,changedPrice,minutes,jobs,shift,waitMinutes,cr
   {title:'The first tap works.',text:`The server takes €${price} and saves booking ${booking} in the hut’s book. The reply gets lost.`},
   {title:"Her page can't tell.",text:'A lost request leaves a blank page. A lost reply leaves a paid booking. Both phones say “No reply”.'},
   {title:'Without a key, the second tap is new.',text:`Nothing links the requests. The server saves ${duplicate} and charges her again.`},
-  {title:'Make the key before the first tap.',text:'Her page sends both requests with the same random key. The server recognises it and returns the saved result without charging again.'},
+  {title:'Make the key before the first tap.',text:`Both requests carry the same random key. The server returns the saved result without charging again.`},
   {title:'Same key, two limits.',text:`While the first request runs, the server replies “Still working”. It refuses a different amount, such as €${changedPrice}.`},
 ]} />
 
-A request is **idempotent** if repeating it has the same effect as sending it once.
+Repeating an **idempotent** request has the same effect as sending it once. Two requests can both see an empty slot. A database **unique constraint** lets only one claim a key. Enforce uniqueness on the booking request too.
 
-Two requests can both find an empty place. A **unique constraint** in the database lets only one claim the key. Check it belongs to this buyer. Store the amount, currency and result with it.
+Bind the key to the booking request, buyer, amount and currency. Even with a fresh key, return the existing booking and receipt if paid, or show “Processing” or “Checking payment”. Only a confirmed failure allows a new payment.
 
-A page reload can create a new key, and the database would accept it. So also allow only one active payment for each booking request.
+Give the provider a stable key too. If the server crashes before saving, check the provider’s record before retrying.
 
-Give the payment provider a stable key too. If the server crashes after charging but before saving, check the payment with the provider before trying again.
+**Check it.** Drop a test payment’s reply and check for a second charge after retrying.
 
 <p class="mono-note">[Stripe API v1](https://docs.stripe.com/api/idempotent_requests) may delete keys after 24 hours. The [Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) is still an Internet-Draft.</p>
 
@@ -78,27 +78,29 @@ Give the payment provider a stable key too. If the server crashes after charging
 
 <SceneHead id="queue" n="02" topic="Queues" title="Confirm the booking. Prepare the balloon later." accent="Prepare the balloon later." />
 
-<Predict id="queue" question="Her payment and booking are saved. The queue that tells the crews is down for five minutes. What should her phone say?" options={[
-  {label:'Payment failed. Try again.',why:'The payment succeeded. Another try could cost her again.'},
-  {label:"Booked. We're preparing your balloon.",right:true,why:'If the server saved the job with the booking, the job can wait safely until the queue recovers.'},
-  {label:'“Please wait” until the balloon stands.',why:`Waiting can work for a short job. Here it could take ${waitMinutes} minutes. A lost connection would leave her guessing again.`},
+<Predict id="queue" question="Her payment and booking are saved. The queue is down for five minutes. What must the server have saved so the crews can still prepare her balloon?" options={[
+  {label:'Just the booking, after sending the job to the queue.',why:'The queue is down. Even when it works, the crew could start before the booking is saved.'},
+  {label:'Just the booking, leaving her phone to retry the job.',why:'She might close the page. The server would have no record of the work still to do.'},
+  {label:'The job, in the same transaction as the booking.',right:true,why:'Both records are saved together. The job can wait until the queue recovers.'},
 ]} />
 
 <Decision kind="queue" captions={[
-  {title:'Save the booking and the job together.',text:'One database transaction saves both or neither. The outbox is a table where jobs wait for a relay to send them to the queue.'},
-  {title:'Her phone can stop waiting.',text:`At ${shift(0).clock}, all ${jobs.length} couples are booked. The server can confirm each booking as soon as it saves both records.`},
-  {title:`${countWord(crews).replace(/^./,c=>c.toUpperCase())} crews, ${countWord(rounds)} rounds.`,text:`Each crew takes the next roll when free. At ${minutes} minutes per balloon, the last one stands at ${shift(1).clock}.`},
-  {title:'The same job can come twice.',text:`The radio dies before the crew reports success. Another crew gets ${booking}, sees its balloon standing and closes the job.`},
+  {title:'Save the booking and the job together.',text:`One database transaction saves both or neither. Jobs wait in an outbox table until a relay sends them to the queue.`},
+  {title:'Her phone can stop waiting.',text:`At ${shift(0).clock}, all ${jobs.length} couples are booked. Saving both records lets the server confirm each booking immediately.`},
+  {title:`${countWord(crews).replace(/^./,c=>c.toUpperCase())} crews, ${countWord(rounds)} rounds.`,text:`Crews take the next roll when free. At ${minutes} minutes each, all balloons stand by ${shift(1).clock}.`},
+  {title:'The same job can come twice.',text:`The radio dies before the crew reports success. Another crew finds ${booking} ready and closes the job.`},
   {title:'Put a job that keeps failing aside.',text:`Another morning, a torn roll fails ${countWord(tries)} times. A dead-letter queue holds its job for inspection. The crews continue while someone patches the tear.`},
 ]} />
 
 An [outbox relay](https://microservices.io/patterns/data/transactional-outbox.html) can send a job twice. Many queues promise [at least one delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html).
 
-Use the booking number as the crew’s key. Check and claim it in one step, or two crews could both start. After a crash, check what happened before resuming. If nothing can show what happened, ask a person to decide.
+Use the booking number as the crew’s key. Check and claim it in one step so only one crew starts. After a crash, verify the outcome before resuming. Ask a person to resolve any doubt.
 
 Show “Booked”, “Preparing” and “Ready” as they happen. [The page asks again periodically, or the server sends updates](/state-and-real-time-data/#live).
 
-Skip the queue for quick work when someone needs the result immediately.
+Skip the queue for quick work that needs an immediate answer.
+
+**Check it.** Deliver a confirmation job twice and count the emails received.
 
 <Say topic="Queues">I save the job with the booking, answer at once, and make the worker safe to repeat.</Say>
 
@@ -106,9 +108,9 @@ import {phone,tablet,family,record,before,batched,pilotReads,slowest,chain,near,
 
 <SceneHead id="contract" n="03" topic="REST and GraphQL" title="Give each screen the facts it needs." accent="the facts it needs." />
 
-<Predict id="contract" question="Two screens, one team, and the screens seldom change. What do you build first?" options={[
-  {label:'Two REST views, one for each screen.',right:true,why:'Both needs are known. Standard HTTP caching and tools work well for these views.'},
-  {label:'GraphQL.',why:'It works too. A schema, resolvers and query limits pay off when many screens need different combinations that change often.'},
+<Predict id="contract" question="Two screens need different, fixed sets of fields. Which option sends only what each needs without adding a query language or resolvers?" options={[
+  {label:'Two REST views, one for each screen.',right:true,why:'Each URL returns exactly the fields for one screen. Standard HTTP caching and tools work well for these views.'},
+  {label:'GraphQL.',why:'GraphQL adds a query language and resolvers. They can pay off when many screens need changing combinations of fields.'},
   {label:`One answer with all ${record.length} fields.`,why:'A simple start. Both screens download unused facts, and it’s easier to send private fields by mistake.'},
 ]} />
 
@@ -116,7 +118,7 @@ import {phone,tablet,family,record,before,batched,pilotReads,slowest,chain,near,
   {title:'Two people, two needs.',text:`Her phone needs ${phone.join(', ')}. The crew checks ${tablet.join(', ')}.`},
   {title:'One answer for everybody.',text:`Both screens get all ${record.length} booking fields. It works, but each downloads data it never shows.`},
   {title:'One REST view for each screen.',text:`The server offers fixed sets of ${phone.length} and ${tablet.length} fields. Each view has its own URL. OpenAPI can describe that contract.`},
-  {title:'With GraphQL, the screen asks.',text:`The family at home wants the ${family[0]}, ${family[1]} and a ${family[2]}. There’s no ready view for them. Each screen names its fields in a query. The server returns just those fields.`},
+  {title:'With GraphQL, the screen asks.',text:`The family wants the ${family[0]}, ${family[1]} and a ${family[2]}. No view fits. Each screen names its fields in a query and receives only those fields.`},
   {title:'Freedom has a price.',text:`One read lists ${jobs.length} balloons. Fetching each pilot separately takes ${pilotReads} more. Batch those lookups into one read and the total falls from ${before} to ${batched}.`},
 ]} />
 
@@ -124,31 +126,35 @@ Limit [how much one query can ask for](https://graphql.org/learn/security/). Eve
 
 Both APIs must [check who can read each field](/web-security-and-privacy/#access). REST can also let clients [choose fields](https://jsonapi.org/format/#fetching-sparse-fieldsets).
 
-Adding a response field is usually safe. Removing or renaming one breaks clients that still read it.
+Adding a field is usually safe. Removing or renaming one breaks clients that read it.
 
-<Say topic="REST and GraphQL">I start with the fields each screen needs. Few stable screens: REST views. Many changing ones: GraphQL, with batching and query limits.</Say>
+**Check it.** Double the list length and compare database read counts.
+
+<Say topic="REST and GraphQL">I use REST for stable views and GraphQL for changing combinations, with batching and query limits.</Say>
 
 <SceneHead id="composition" n="04" topic="Backend for frontend" title="Let one hut collect the answers." accent="collect the answers." />
 
 <Predict id="composition" question={`Her phone makes three calls that do not need each other. They start together. The slowest takes ${slowest} ms from request to complete reply. How long does she wait for all three?`} options={[
-  {label:`About ${slowest} ms.`,right:true,why:'The calls overlap. The slowest sets the wait. That wait alone gives us no reason to add a hut.'},
   {label:'About three times as long.',why:'The waits would add up if each call needed the previous answer. Here they start together.'},
   {label:'It depends only on the size of the answers.',why:'Size matters on a weak connection, but the slowest service still sets a minimum.'},
+  {label:`About ${slowest} ms.`,right:true,why:'The calls overlap. The slowest sets the wait. That wait alone gives us no reason to add a hut.'},
 ]} />
 
 <Decision kind="composition" captions={[
-  {title:'The phone does the work.',text:'Three requests cross a weak mobile connection together. The phone unpacks three large replies and discards most of the data.'},
+  {title:'The phone does the work.',text:`Three calls start together on a weak connection. The last reply arrives at ${slowest} ms. The phone discards most of the data.`},
   {title:'The hut does the work.',text:`A backend-for-frontend (BFF) is a small server for one kind of client. It asks nearby services and sends one small reply with ${card.join(', ')}.`},
-  {title:'The wind service is silent.',text:'The hut gives each service a time limit. When time runs out it returns what it has. Wind is optional, so her phone can still show “Booked”.'},
+  {title:'The wind service is silent.',text:`The hut sets a deadline. Wind is optional, so when time runs out, it still sends “Booked”.`},
   {title:'The payment service is silent.',text:'Only the payment service can confirm the charge. Until it answers, show “Checking payment”. Guessing could make her pay twice.'},
-  {title:'Every hut needs a keeper.',text:'Separate huts for the phone, tablet and website each need maintenance and someone on call. If the screens need the same facts, share one hut.'},
+  {title:'Every hut needs a keeper.',text:`Each hut needs maintenance and someone on call. Screens that need the same facts can share one hut.`},
 ]} />
 
-The screen’s team should own its BFF. The BFF can [keep the tokens on the server](/web-security-and-privacy/#keys) so service credentials stay off the phone.
+The screen’s team should own the BFF and [keep service tokens on the server](/web-security-and-privacy/#keys).
 
-A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends). Measure waiting time and bytes before and after. GraphQL can also combine data and return just the requested fields.
+A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends). GraphQL can also combine data and return just the requested fields.
 
-<Say topic="Backend for frontend">I add a BFF when a screen needs its own shape of data and a team can run it, not only because there are three calls.</Say>
+**Check it.** Compare bytes and wait times with and without the BFF on a slow connection.
+
+<Say topic="Backend for frontend">I add a BFF when a screen needs a tailored response and its team can run the service.</Say>
 
 <SceneHead id="placement" n="05" topic="Where code runs" title="Count the long trips." accent="long trips." />
 
@@ -159,8 +165,8 @@ A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/
 ]} />
 
 <Decision kind="placement" captions={[
-  {title:'The hut stands near her.',text:'That evening, back home, they want their photos. The booking identifies the flight. The flight identifies its album. Only then can the hut ask for the list of photos.'},
-  {title:'Three crossings.',text:`Count network time only. One local round trip takes ${near} ms. Each of the ${chain.length} reads across the sea adds ${far} ms. Total time is ${duration(routes[1])} ms.`},
+  {title:'The hut stands near her.',text:`That evening, back home, they want their photos. The booking identifies the flight. The flight identifies the album. The album lists the photos.`},
+  {title:'Three crossings.',text:`Count network time only. One local round trip takes ${near} ms. Each overseas read adds ${far} ms, for ${duration(routes[1])} ms total.`},
   {title:'Move the hut to the field.',text:`Only her phone’s request crosses the sea. The reads stay local. She waits ${duration(routes[2])} ms.`},
   {title:'Or ask one combined question.',text:`The nearby hut asks once. The field does all ${chain.length} reads locally. At ${duration(routes[3])} ms it’s almost as fast. Count the crossings first.`},
   {title:'Keep a copy of what seldom changes.',text:`The edge is close to the reader. A cache there stores copies of all ${jobs.length} patterns. Pictures take ${near} ms. Checking a refund takes both trips, ${near+far} ms.`},
@@ -168,7 +174,9 @@ A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/
 
 A regional server, container or function can run near the data. Serverless means someone else manages the machine. Check where it runs.
 
-A nearby copy can lag behind the main copy. After a change, read the main copy until the update arrives.
+Nearby copies can lag. After a change, read the main copy until the update arrives.
+
+**Check it.** Trace a remote request and count sequential trips between regions.
 
 <p class="mono-note">[Cloudflare Workers](https://developers.cloudflare.com/workers/configuration/placement/) offers placement hints and automatic placement. The placement feature is in beta.</p>
 
@@ -179,7 +187,7 @@ A nearby copy can lag behind the main copy. After a change, read the main copy u
 <RefSection id="review" kicker="Quick review" title="Six decisions to remember">
 
 <ol class="decisions">
-  <li><a href="#retry">What if the payment is sent twice?</a><p>A retry can charge her twice. With the same key, the server returns the saved result.</p></li>
+  <li><a href="#retry">What if the payment is sent twice?</a><p>A retry can charge her twice. Reuse the payment key and check the booking even if the key changes.</p></li>
   <li><a href="#queue">What can wait?</a><p>Save the job with the booking. Confirm now and prepare the balloon later.</p></li>
   <li><a href="#contract">REST or GraphQL?</a><p>Use REST for a few stable views. Choose GraphQL for many changing combinations of fields.</p></li>
   <li><a href="#composition">When is a BFF worth it?</a><p>Add a server for one client when smaller replies or simpler code justify running it.</p></li>
@@ -190,7 +198,7 @@ A nearby copy can lag behind the main copy. After a change, read the main copy u
 ### Key terms
 
 <dl class="terms">
-  <div><dt>Idempotency key</dt> <dd>An identifier for one intended action. Every retry carries the same key.</dd></div>
+  <div><dt>Idempotency key</dt> <dd>An identifier reused for every retry of one action. A new key alone never authorises another charge.</dd></div>
   <div><dt>Unique constraint</dt> <dd>A database rule that lets just one row claim a key, even during simultaneous writes.</dd></div>
   <div><dt>Transaction</dt> <dd>A group of changes that the database saves together or discards together.</dd></div>
   <div><dt>Outbox</dt> <dd>A table of messages saved in the same transaction as the booking. A relay sends them later.</dd></div>
@@ -245,7 +253,7 @@ Both labels are judgements. **Use** estimates how common a tool is for this job.
     instead:'A browser needs two-way streaming. Consider WebSockets.'}
 ]}/>
 
-The [official gRPC-Web client](https://github.com/grpc/grpc-web#user-content-streaming-support) uses a proxy. It supports single replies. Server streaming requires `grpcwebtext` mode. Clients cannot stream requests or open two-way streams.
+If the server accepts only native gRPC, a proxy must translate gRPC-Web requests. A server with [ASP.NET Core middleware](https://learn.microsoft.com/en-us/aspnet/core/grpc/grpcweb?view=aspnetcore-11.0) can handle them directly. The [official gRPC-Web client](https://github.com/grpc/grpc-web#user-content-streaming-support) supports single replies and, in `grpcwebtext` mode, server streams. It cannot stream requests or open two-way streams.
 
 With [tRPC v11](https://github.com/trpc/trpc/releases/tag/v11.37.2), still [validate inputs at runtime](https://trpc.io/docs/server/validators). [Apollo deprecated Federation 2.x versions before 2.15 in GraphOS](https://www.apollographql.com/blog/apollo-federation-version-and-non-ga-feature-deprecations-whats-changing-and-how-to-upgrade). Check router compatibility before support ends on 31 March 2027.
 
@@ -329,7 +337,7 @@ Adoption estimates draw on the [infrastructure survey](https://www.firefly.ai/bl
 
 <RefSection id="ai" kicker="What AI has changed" title="What if an assistant taps twice?">
 
-A booking assistant can call your purchase API. After a lost reply, it may try again. Give it a way to **look up the purchase**. Keep the same payment key across attempts. Return clear errors that distinguish “still working” from “amount differs from the original payment”. Limit retries and spending.
+A booking assistant can call your purchase API. After a lost reply, it may try again. Let it **look up the purchase** and reuse the payment key. Return the receipt if paid. While the outcome is pending or uncertain, show that state. Allow another payment only after confirmed failure. Return clear errors that distinguish “still working” from “amount differs from the original payment”. Limit retries and spending.
 
 Tools need a contract too. The Model Context Protocol (MCP) is at [version 2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning). Its [tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) describes required input schemas and optional output schemas. Check permission on every call and [limit what the assistant can do](/building-ai-features/#request).
 
@@ -343,7 +351,7 @@ Tools need a contract too. The Model Context Protocol (MCP) is at [version 2026-
 
 **Keep the payment pending.** Look up the merchant reference with the provider and check settlement records. The charge can outlive the key. Retrying with an expired key can create a new charge.
 
-If the payment succeeded, restore the booking. If the provider confirms a final failure, offer a new payment. If the evidence is incomplete, send it for manual review.
+If the payment succeeded, restore the booking and return its receipt. If the provider confirms a final failure, offer a new payment. If the evidence is incomplete, send it for manual review.
 
 </Drill>
 
@@ -377,7 +385,7 @@ If each photo needs a fresh permission check at the origin, keep that decision n
 
 Checked 28 December 2026. The field, prices, times and network delays are examples. Each tool links to its documentation. The surveys cover different groups of respondents.
 
-- **Repeating a payment.** [Stripe retry rules](https://docs.stripe.com/api/idempotent_requests) · [HTTP header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) · [Unique constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+- **Repeating a payment.** [Stripe retry rules](https://docs.stripe.com/api/idempotent_requests) · [PaymentIntents](https://docs.stripe.com/api/payment_intents) · [HTTP header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) · [Unique constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
 - **Delivering a job.** [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) · [Redelivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) · [Dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
 - **Designing replies.** [GraphQL query costs](https://graphql.org/learn/security/) · [Batching](https://graphql.org/learn/performance/) · [Backends for frontends](https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends)
 - **Choosing a location.** [Worker placement](https://developers.cloudflare.com/workers/configuration/placement/) · [HTTP freshness](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2)

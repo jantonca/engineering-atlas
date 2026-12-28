@@ -7,7 +7,7 @@ import {drape} from './drape.js'
 
 import {tailor,sleeve,loose,patch} from './repair.js'
 import {inside,hull} from './basket.js'
-import {traveller,companion,passenger} from './people.js'
+import {portraits,passenger} from './people.js'
 import {roll} from './equipment.js'
 const colors=['#815783','#bf632c','#20696c','#446d9c','#624880','#b35e36','#304976','#226a74','#b86436','#454c79','#196674']
 const flax='#ffebb5'
@@ -55,18 +55,8 @@ tiles.push(
  {key:'sleeve',body:sleeve(),x:-70,y:-13,w:87,h:37,k:4.5},
  {key:'patch',body:patch(),x:-46,y:-34,w:92,h:68,k:3.5},
  {key:'loose',body:loose(),x:-160,y:-82,w:344,h:93,k:3.5})
-// Both sizes use the same portraits. The green hat stays with the chevrons.
-const outfits=[
- ['#28577a','#d5823e','#fff0cb','#714022','#bd7235','#632f25','#ab5737'],
- ['#375544','#554477','#e69344','#282233','#e0c59b','#be7443','#ffd39c'],
- ['#694474','#35506e','#86d3e1','#bdb7a9','#231825','#542a24','#935239'],
- ['#aa6733','#337373','#b489d0','#201932','#cf8a37','#c97d53','#ffc481'],
- ['#35637f','#816338','#ffbf40','#e7d6ac','#66351e','#7a3c2a','#cb7640'],
-]
-outfits.forEach(([jacketColor,coatColor,hat,hairA,hairB,faceColor,light],index)=>{
+portraits.forEach(({man,woman},index)=>{
  const i=index+1
- const man=traveller({jacketColor,locks:hairA,faceColor,light})
- const woman=companion(.7,{coatColor,hat,locks:hairB,faceColor,light})
  const pair=inside(false)+passenger('pilot'+i,0,805)+g('a'+i,man,'translate(-46 816)')+
    g('b'+i,woman,'translate(43 817)')+hull('pair'+i,false)
  tiles.push({key:'pair'+i,body:pair,x:-108,y:638,w:216,h:205,k:1.1},

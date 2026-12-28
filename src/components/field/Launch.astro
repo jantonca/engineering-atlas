@@ -99,8 +99,11 @@ const rows=[
   [data-counts] {display:flex;align-items:center;justify-content:space-around;gap:.65rem}
   [data-counts] span {line-height:1.18;text-wrap:balance}
   b {font-weight:690;font-variant-numeric:tabular-nums;color:var(--live)}
-  .controls {grid-area:3/2;align-self:start;padding-block:clamp(1rem,3.2vh,2.5rem) 1rem}
+  .controls {grid-area:3/2;display:grid;grid-template-columns:100%;align-self:start;padding-block:clamp(1rem,3.2vh,2.5rem) 1rem}
+  /* Keep the focused button in place when the summary replaces the rules. */
+  .settings,.summary {grid-area:1/1;align-self:center}
   .settings[inert] {opacity:.54}
+  .settings:has(+ .summary:not([hidden])) {visibility:hidden}
   .group + .group {margin-top:clamp(.7rem,2.15vh,1.75rem)}
   h3 {font:650 1rem/1.2 var(--font-display);margin:0 0 .4em;letter-spacing:-.014em}
   .segmented {display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:1.5rem}

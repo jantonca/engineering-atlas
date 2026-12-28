@@ -2,7 +2,8 @@ import { writeFileSync } from 'node:fs'
 import {pack} from './pack.js'
 import { g, oval, lamp, line, rect } from './brush.js'
 import { seedHeads } from './valley.js'
-import { traveller, companion, crew, pilot, walkingLegs } from './people.js'
+import { outfit } from '../morning.ts'
+import { portraits, traveller, companion, crew, pilot, walkingLegs } from './people.js'
 import { inside, burner, hull, gate, airborne } from './basket.js'
 import { envelope, patterns } from './silk.js'
 import { hut, fire, marks, mist, shadow, sunrise } from './ground.js'
@@ -42,7 +43,7 @@ tile('wheel',wheel(),-18,-18,36,36,1.5)
 tile('roll',roll(),-104,-96,212,102,1.25)
 tile('grass',seedHeads(),-38,838,695,190)
 patterns.forEach((id,i)=>{
- const cradle=g('basket'+i,airborne(id))
+ const cradle=g('basket'+i,airborne(id,portraits[outfit(i)-1]))
  tile('flight'+i,envelope(id)+cradle,-256,-10,512,858,i>7?.32:.2)
 })
 

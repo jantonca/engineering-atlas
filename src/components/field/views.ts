@@ -1,6 +1,7 @@
 import type {Stamp,Stroke} from './stage.ts';
 import {ease,clamp} from './stage.ts';
 import tiles from './plates/tiles.json' with {type:'json'};
+import {outfit} from './morning.ts';
 import {drape} from './art/drape.js';
 
 export type Label={text:string;kind:string;size:number;x:number;y:number};
@@ -23,7 +24,7 @@ export function landscape(s:Shot,edge:number,light=1){
 
 // Follow the same meridians as the opening. For the smaller patterns the
 // painted poses are farther apart, so pin the throat between samples too.
-export function balloon(s:Shot,x:number,foot:number,k:number,lift=1,fabric=-1,boarded:boolean|string=false,release=0){
+export function balloon(s:Shot,x:number,foot:number,k:number,lift=1,fabric=-1,boarded=false,release=0){
   const {draw,line}=s;
   if(!lift)return;
   const p=.2+.8*clamp(lift);
@@ -36,7 +37,7 @@ export function balloon(s:Shot,x:number,foot:number,k:number,lift=1,fabric=-1,bo
   const shear=(k*(pose.x-pose.cx)-sx*(sample.x-sample.cx))/(sample.y-sample.cy);
   const y=foot-834*k;
   draw('shadow',x,foot,k,1-release);
-  draw(typeof boarded==='string'?boarded:boarded?'aboard':'empty',x,y,k);
+  draw(!boarded?'empty':hero?'aboard':'pair'+outfit(fabric),x,y,k);
   if(p>.63){
     const rise=ease(p,.63,.84);
     draw('burner',x,y+740*k*(1-rise),k,1,k*rise);
