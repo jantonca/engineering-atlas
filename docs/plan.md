@@ -43,7 +43,7 @@ The numbers show the study order.
 | 11 | Design Systems | Done |
 | 12 | Delivery and Developer Experience | Done |
 | 13 | Monitoring and Reliability | Done |
-| 14 | Backend API and Cloud Basics | Done |
+| 14 | Backend, API and cloud basics | Done |
 | 15 | How LLMs Work | Done |
 | 16 | Building AI Features | Done |
 | 17 | Product Experiments | Done |
@@ -108,7 +108,7 @@ The two tool labels are separate because a tool can be popular and still not mat
 **Keep tools current.**
 Check tools and versions online when writing or reviewing a guide, and record the date. Tools change fast, especially in AI. The tool lists below are a starting point, not a final list.
 
-On 23 November 2026, only these items were checked online: PartyKit, Vite 8, OAuth 2.1 and OpenTelemetry in the browser. All other tools still need checking.
+Check each guide’s sources for the date of its last review.
 
 ## How to study
 
@@ -310,7 +310,7 @@ Enough backend and cloud knowledge to make good frontend architecture decisions.
 - What is a backend-for-frontend, and when is it worth building one?
 - What happens if a payment request is sent twice?
 
-**Tools to cover:** REST with OpenAPI, GraphQL (including federation), tRPC, gRPC; serverless and edge functions (AWS Lambda, Cloudflare Workers); queues (SQS, Kafka); Postgres, Redis, SQLite at the edge; infrastructure as code (Terraform/OpenTofu, AWS CDK, SST); containers and Kubernetes (ideas only).
+**Tools to cover:** REST with OpenAPI, GraphQL (including federation), tRPC, gRPC; serverless and edge functions (AWS Lambda, Cloudflare Workers); queues and event streams (SQS, Kafka); Postgres, Redis, SQLite at the edge; infrastructure as code (Terraform/OpenTofu, AWS CDK, SST); containers and Kubernetes (ideas only).
 
 ### 15. How LLMs work
 

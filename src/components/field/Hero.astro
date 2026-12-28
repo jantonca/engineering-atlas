@@ -1,0 +1,263 @@
+---
+import { price } from './booking';
+---
+<header id="top" data-field>
+  <canvas aria-hidden="true"></canvas>
+  <div class="copy">
+    <slot />
+  </div>
+  <div class="desk" hidden>
+    <div class="phone">
+      <div class="ticket">
+        <span>Balloon flight</span>{' '}
+        <strong>€{price}</strong>
+      </div>
+      <span class="result"></span>
+      <button type="button" class="action">Pay</button>
+    </div>
+    <div class="controls">
+      <button type="button" class="pause" aria-label="Pause animation" aria-pressed="false" title="Pause animation">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+          <path d="M3 2h4v14H3zm8 0h4v14h-4z"/>
+          <path d="M3 1L17 9 3 17Z"/>
+        </svg>
+      </button>
+      <button type="button" class="replay" aria-label="Replay" title="Replay">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 4v6h6M3 10a9 9 0 1 1 1 8"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <p class="visually-hidden" role="status"></p>
+  <noscript><p class="visually-hidden">The server saved both bookings. The second basket is empty.</p></noscript>
+</header>
+
+<script>
+  import { opening } from './opening.ts';
+  const field=document.querySelector<HTMLElement>('[data-field]');
+  if(field) opening(field);
+</script>
+
+<style>
+  header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: calc(100svh - var(--header-h) - var(--localnav-h));
+    min-height: 30rem;
+    color: #fff;
+    background: #345572 url('./plates/end.webp') center / 100% 100%;
+  }
+  :global(.motion) header:not(.still) { background-image: url('./plates/start.webp'); }
+  header [hidden] { display: none; }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+  }
+  /* Keep the footnote legible over the bright seed heads. */
+  header::after {
+    content: '';
+    position: absolute;
+    inset: auto auto 0 0;
+    width: 41%;
+    height: 3.1rem;
+    z-index: -1;
+    background: linear-gradient(transparent, #091d31d9 52%, #091d31e6);
+    mask-image: linear-gradient(to right, black 54%, transparent);
+  }
+  .copy { margin: 3.65svh 0 0 4.5%; width: 37%; }
+  .copy :global(h1) {
+    font: 740 min(4.1vw,7.4svh)/1.02 var(--font-display);
+    font-variation-settings: 'wdth' 88;
+    letter-spacing: -.052em;
+  }
+  .copy :global(em) {
+    display: block;
+    font: italic 400 1.34em/1.07 var(--font-serif);
+    letter-spacing: -.025em;
+    color: #ffdfa6;
+  }
+  .copy :global(p) {
+    font: 480 clamp(1rem,1.24vw,1.5rem)/1.38 var(--font-body);
+    max-width: 23em;
+    margin-top: .59rem;
+  }
+  .copy :global(small) {
+    display: block;
+    position: absolute;
+    left: 4.5%;
+    bottom: 1.1%;
+    width: clamp(11.55rem,12.4vw,15rem);
+    text-align: center;
+    font: 450 .9rem/1.3 var(--font-body);
+    color: #e4f0f8;
+  }
+  .copy :global(.total) {
+    display: block;
+    margin-top: .3rem;
+    font: 720 clamp(1.25rem,1.66vw,1.9rem)/1.21 var(--font-display);
+    letter-spacing: -.02em;
+    color: #ffdfa6;
+  }
+  :global(.motion) header:not(.still, [data-paid]) .copy :global(.total),
+  header:not([data-paid]):has(.desk:not([hidden])) .copy :global(.total) { visibility: hidden; }
+  .desk {
+    display: flex;
+    align-items: flex-end;
+    position: absolute;
+    bottom: 5.5%;
+    left: 4.5%;
+    gap: .8rem;
+  }
+  .phone {
+    color: #182f42;
+    background: linear-gradient(148deg,#fffcf4 45%,#f4e4ca);
+    border: 6px solid #122335;
+    border-radius: 2rem;
+    padding: 1.6rem .73rem .95rem;
+    box-shadow: 0 1px 1px 1px #ffe8bf8f inset, 0 0 0 1px #c8cfcd, 0 9px 30px #09182370;
+    width: clamp(11.55rem,12.4vw,15rem);
+    text-align: center;
+    position: relative;
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    inset: 8px 38% auto;
+    height: 5px;
+    border-radius: 5px;
+    background: #132434;
+  }
+  .ticket { font: 580 1rem/1.3 var(--font-body); }
+  .ticket strong { display: block; font-size: 2.25rem; letter-spacing: -.05em; }
+  .result {
+    display: block;
+    height: 2.3em;
+    font: 670 1.02rem/1.65 var(--font-display);
+  }
+  .controls { display: flex; gap: .4rem; }
+  button {
+    min-height: 44px;
+    min-width: 44px;
+    background: #10283de8;
+    color: white;
+    border: 1px solid #fff8;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .action {
+    width: 100%;
+    font: 690 1rem/1.2 var(--font-display);
+    border-radius: .9rem;
+    border: 0;
+    background: #0e5759;
+    padding: .48rem .55rem;
+  }
+  button:hover { background: #193f58; }
+  .action:active, .action[data-tap] { background: #0a3738; transform: translateY(2px); box-shadow: 0 0 0 3px #efae56; }
+  .action[aria-disabled="true"] { background: #425969; cursor: wait; }
+  button:focus-visible { outline: 3px solid white; outline-offset: 3px; box-shadow: 0 0 0 7px #0d2d3c; }
+  .pause[aria-pressed="true"] path:first-child,
+  .pause[aria-pressed="false"] path:last-child { display: none; }
+
+  @media (max-width: 900px), (max-aspect-ratio: 6/5) {
+    header { min-height: 27rem; background-image: url('./plates/small-end.webp'); }
+    :global(.motion) header:not(.still) { background-image: url('./plates/small-start.webp'); }
+    header::after {
+      inset: 0;
+      width: auto;
+      height: auto;
+      mask-image: none;
+      background: linear-gradient(#0c233d99, #132f4833 28%, transparent 48%, transparent 77%, #0a1c34b0);
+    }
+    .copy { width: 90%; margin: clamp(1rem,3svh,3rem) auto 0; }
+    .copy :global(h1) { font-size: min(9vw,5.6svh); }
+    .copy :global(p) { max-width: 31em; margin-top: .7rem; font-size: clamp(1rem,3.96vw,1.25rem); line-height: 1.29; }
+    .copy :global(.total) { margin-top: .36rem; }
+    .copy :global(small) { position: static; width: auto; text-align: left; margin-top: .26rem; font-size: .8125rem; }
+    .desk {
+      bottom: max(12px,env(safe-area-inset-bottom));
+      inset-inline: 3%;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+    }
+    .phone {
+      border: 0;
+      padding: .65rem .85rem;
+      border-radius: 1.15rem;
+      width: min(100%,23rem);
+      display: grid;
+      grid-template-columns: 1fr 43%;
+      align-items: center;
+      text-align: left;
+      gap: 0 .4rem;
+    }
+    .phone::before { display: none; }
+    .ticket, .result { font-size: 1rem; }
+    .ticket strong { display: inline; margin-left: .08em; font-size: inherit; letter-spacing: 0; }
+    .result { height: 1.4em; line-height: 1.4; }
+    .action { grid-area: 1 / 2 / 3 / 3; font-size: 1rem; }
+    .controls { position: absolute; gap: .25rem; right: 1%; bottom: calc(100svh - var(--header-h) - var(--localnav-h) - 4.1rem - env(safe-area-inset-bottom)); }
+
+  }
+  @media (min-aspect-ratio: 5/9) and (max-aspect-ratio: 6/5) {
+    header { background-image: url('./plates/tablet-end.webp'); }
+    :global(.motion) header:not(.still) { background-image: url('./plates/tablet-start.webp'); }
+  }
+  @media (max-width: 379px) {
+    .action, .ticket, .result { font-size: .875rem; }
+    .phone { padding: .52rem .6rem; }
+    .action { padding-inline: .12rem; }
+    .controls { right: -1%; gap: .15rem; }
+    .copy :global(h1) { font-size: 8.25vw; }
+    .copy :global(.total) { font-size: 1.1rem; }
+  }
+  @media (max-height: 660px) {
+    .copy { margin-top: 12px; }
+    .copy :global(p), .copy :global(small) { margin-top: .35rem; }
+    .copy :global(p) { line-height: 1.22; }
+    .desk { bottom: 10px; }
+    .copy :global(.total) { margin-top: .12rem; }
+    .copy :global(small) { margin-top: .12rem; }
+  }
+  @media (max-width: 480px) {
+    .copy { margin-top: 1.56rem; }
+  }
+  @media (min-width: 901px) and (min-aspect-ratio: 6/5) and (max-height: 660px) {
+    .desk { bottom: 6%; }
+  }
+  @media (min-width: 901px) and (max-width: 1240px) and (min-aspect-ratio: 6/5) {
+    .phone { padding-block: 1.26rem .64rem; }
+    .ticket strong { font-size: 1.8rem; }
+    .result { height: 1.85em; }
+    .desk { bottom: 6%; }
+    .copy :global(small) { font-size: .83rem; }
+  }
+  /* At high zoom the shared navigation can leave just enough room for
+     the phone. Keep it first in reading order visually, above the drawing. */
+  @media (max-height: 540px) and (max-width: 900px) {
+    header { min-height: 38rem; }
+    .copy { margin-top: 6rem; }
+    .desk { bottom: auto; top: 12px; }
+    .controls { position: static; }
+    .phone { padding: .38rem; grid-template-columns: 1fr 46%; }
+    .ticket, .result, .action { font-size: .85rem; }
+    .ticket strong { margin-left: .25em; }
+    header::after { background: linear-gradient(#102840ed, #102840ce 43%, transparent 62%); }
+  }
+  @media (max-width: 900px) {
+    header:not(:has(.desk:not([hidden]))) { min-height: 28.75rem; }
+    header:not(:has(.desk:not([hidden]))) .copy { margin-top: 1rem; }
+  }
+  @media (forced-colors: active) {
+    .copy, .ticket, .result { background: Canvas; }
+    button { border: 2px solid ButtonText; }
+  }
+</style>

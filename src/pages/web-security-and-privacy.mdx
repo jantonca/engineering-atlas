@@ -79,11 +79,11 @@ Check every view with `<b>Late arrival</b> <img src=x onerror="…">`. Expect no
 
 <Keys />
 
-A **backend for frontend** handles authorization code flow with PKCE. OpenID Connect supplies the ID token for sign-in. The API checks the access token. The Kestrel issues an opaque `__Host-session` cookie with `Secure`, `HttpOnly`, `SameSite=Strict` and `Path=/`. Omit `Domain`. Revoke sessions on logout.
+A [**backend for frontend**](/backend-api-and-cloud-basics/#composition) handles authorization code flow with PKCE. OpenID Connect supplies the ID token for sign-in. The API checks the access token. The Kestrel issues an opaque `__Host-session` cookie with `Secure`, `HttpOnly`, `SameSite=Strict` and `Path=/`. Omit `Domain`. Revoke sessions on logout.
 
 Relax to `Lax` only if, for example, guests following an email link must arrive signed in on the first cross-site GET. Keep GET read-only. Sibling subdomains can be same-site, so check the origin on writes.
 
-Check a signed-out session against a protected route. Expect refusal. See [API composition](/backend-api-and-cloud-basics/#composition).
+Check a signed-out session against a protected route. Expect refusal.
 
 <Say>“HttpOnly protects the secret. I still defend the page against scripts that could use the session.”</Say>
 
@@ -101,7 +101,7 @@ Check a signed-out session against a protected route. Expect refusal. See [API c
 
 **Broken access control** tops OWASP’s 2025 list. Broken object level authorization (BOLA) tops its 2023 API list.
 
-Scope queries to the session’s user and tenant. Deny by default. Return `403` to explain refusal or `404` to conceal existence. Test each [API route](/backend-api-and-cloud-basics/#contract) with two accounts, checking both directions.
+Scope queries to the session’s user and tenant. Deny by default. Return `403` to explain refusal or `404` to conceal existence. Test each route with two accounts, checking both directions. For [REST and GraphQL](/backend-api-and-cloud-basics/#contract), check which fields each account can read.
 
 <Say>“Every route asks one policy whether this caller can perform this action on this record.”</Say>
 
