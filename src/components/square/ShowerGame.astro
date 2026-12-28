@@ -1,0 +1,142 @@
+---
+import { total,unconfirmed,clients,stations } from './game';
+import situation from './plates/situation.webp?url';
+import '../../styles/sim.css';
+---
+<section class="drill" aria-labelledby="shower" data-drill>
+  <div class="pane">
+    <div class="still" aria-hidden="true"></div>
+    <canvas width="900" height="620" aria-hidden="true"></canvas>
+    <div class="headline">
+      <h3>What happened to these {unconfirmed}?</h3>
+      <p>{total} taps · {total-unconfirmed} umbrella reports</p>
+    </div>
+    <div class="breakdown" hidden></div>
+    <p class="foot">Mist hides the {unconfirmed} people with no report.</p>
+  </div>
+  <div class="desk" hidden>
+    <div class="account"><span>Error budget used</span><strong></strong></div>
+    <div class="play">
+      <div class="sort">
+        <h4>Split the crowd</h4>
+        <div role="group" aria-label="Split the crowd" class="segmented">
+          <button data-sort="rack" aria-pressed="false">By rack</button>
+          <button data-sort="browser" aria-pressed="false">By browser</button>
+        </div>
+      </div>
+      <fieldset class="sx-ctl">
+        <legend>Test one tap</legend>
+        <div class="test">
+          <select aria-label="Browser">{clients.map(c=><option>{c}</option>)}</select>
+          <select aria-label="Rack">{stations.map(r=><option>{r}</option>)}</select>
+          <button class="pill-button" data-tap>Tap</button>
+        </div>
+        <ol class="trials" aria-label="Recent tests"></ol>
+      </fieldset>
+      <div class="actions">
+        <h4>Act</h4>
+        <div>
+          <button class="pill-button" data-act="key" aria-label="Open all racks with a key">Open with a key</button>
+          <button class="pill-button" data-act="page">Restore last good page</button>
+          <button class="pill-button" data-act="locks">Repair locks</button>
+          <button class="pill-button" data-act="reports">Repair reports</button>
+        </div>
+      </div>
+    </div>
+    <p class="result" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button class="pill-button" data-again hidden>Another shower</button>
+  </div>
+  <div class="fallback">
+    <p>Compare the missing reports by rack and browser. Then test a tap.</p>
+    <table>
+      <thead><tr><th>Cause</th><th>Missing reports</th><th>What a test shows</th></tr></thead>
+      <tbody>
+        <tr><th>Page fails</th><td>Four per rack, all in-app.</td><td>No umbrella in the in-app browser. Twelve people got wet.</td></tr>
+        <tr><th>Locks stick</th><td>All at the far rack. One in five in each browser group.</td><td>Neither browser opens a far lock. Twelve people got wet.</td></tr>
+        <tr><th>Reports lost</th><td>Four per rack, all in-app.</td><td>Every tap gives an umbrella. Only the in-app reports go missing. Nobody got wet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<script>
+  const drill=document.querySelector<HTMLElement>('[data-drill]');
+  if(drill){
+    const observer=new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)return;
+      observer.disconnect();
+      import('./control').then(({run})=>run(drill)).catch(()=>drill.classList.add('static'));
+    },{rootMargin:'100% 0px'});
+    observer.observe(drill);
+  }
+</script>
+<style define:vars={{situation:'url('+situation+')'}}>
+  .drill {width:min(100%,89rem,calc((100svh - 75px)*1.45 + 39vw));margin:0 auto 4vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(390px,32vw,470px);gap:clamp(20px,3vw,54px);padding-inline:2vw;align-items:center;scroll-margin-top:54px}
+  [hidden]{display:none!important}
+  .pane {position:relative;isolation:isolate;background:#0b263c;color:white;overflow:hidden;aspect-ratio:900/620;max-height:calc(100svh - 75px);width:100%}
+  .pane canvas {width:100%;height:100%;display:block}
+  .headline,.breakdown,.foot {position:absolute;left:0;right:0;text-align:center}
+  .headline,.breakdown {top:2.7%}
+  .headline h3 {font:680 clamp(1.5rem,2.35vw,2.4rem)/1.04 var(--font-display);letter-spacing:-.036em}
+  .headline p,.foot {font-size:clamp(1rem,1.17vw,1.2rem);line-height:1.27}
+  .headline p {margin-top:.35em}
+  .foot {bottom:6%;left:5%;width:47%;text-align:left;font-weight:550}
+  .breakdown {display:grid;justify-content:space-around;line-height:1.24;font-size:clamp(.97rem,1.18vw,1.4rem)}
+  .breakdown :global(b){display:block;font:670 1.37em/1.18 var(--font-display)}
+  .desk,.play {display:grid;gap:clamp(12px,2.2vh,24px);min-width:0}
+  .account,.sort {display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .account {font-size:1.08rem;color:var(--ink-2);padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .account strong {font:670 1.65rem/1 var(--font-display);color:var(--ink);font-variant-numeric:tabular-nums}
+  h4,legend {font:660 1.2rem/1.3 var(--font-display);letter-spacing:-.01em;padding:0}
+  legend,.actions h4 {margin-bottom:.48rem}
+  .test {display:grid;grid-template-columns:1.16fr 1fr auto;gap:.5rem}
+  .test select {appearance:auto;border:1px solid var(--line);border-radius:.7rem;background:var(--sheet);font:550 1rem var(--font-body);color:var(--ink);padding:.4rem .8rem;min-width:0}
+  .drill :is(button,select) {min-height:44px;cursor:pointer}
+  .drill :is(button,select):focus-visible {outline:3px solid var(--read);outline-offset:3px}
+  .segmented button {padding-inline:.83rem}
+  .actions div {display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+  .actions button {justify-content:center;padding:.42rem;background:var(--sheet);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+  .actions button:hover,.actions button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+  .trials {list-style:none;margin:8px 0 0;padding:0;color:var(--ink-2);font:500 .91rem/1.5 var(--font-body);min-height:3em}
+  .result {font-size:1rem;line-height:1.38;min-height:4.3em}
+  .desk:has(.play[hidden]) .result {font-size:1.3rem;line-height:1.5}
+  [data-again]{justify-self:start}
+  .fallback {font-size:1rem;line-height:1.38}
+  .fallback table {width:100%;border-collapse:collapse;margin-top:1rem;font-size:.93rem}
+  .fallback :is(td,th){text-align:left;vertical-align:top;padding:.5rem .3rem;border-top:1px solid var(--line)}
+  .drill:not(.running) .pane{content-visibility:auto}
+  .drill:not(.running) .still {position:absolute;inset:0;background:var(--situation) center / contain no-repeat}
+  :global(:root[data-scenes]) .drill:not(.static) .still{display:none}
+  .trials:empty::before {content:'A staff member will test the automatic lock.'}
+  .pane :is(.headline,.foot,.breakdown){text-shadow:0 1px 2px #102638}
+  :global(:root[data-scenes]) .drill:not(.static) .fallback{display:none}
+  @media(max-width:970px){
+    .drill {width:100%;grid-template-columns:1fr;max-width:38rem;padding:0;gap:10px}
+    .desk {padding-inline:clamp(12px,4vw,24px)}
+    .desk,.play{gap:9px}
+    .account {padding-bottom:6px;font-size:1rem}
+    .account strong {font-size:1.3rem}
+    .headline h3 {font-size:clamp(1.16rem,5vw,1.6rem)}
+    .headline p,.foot,.breakdown {font-size:clamp(.78rem,3.5vw,1rem)}
+    .headline p {margin-top:.15em}
+    .foot {width:50%;bottom:4%}
+    .breakdown :global(b){font-size:1.06em}
+    .actions h4,legend {margin-bottom:4px}
+    h4,legend {font-size:1.02rem}
+    .segmented button {padding-inline:.65rem}
+    .trials{font-size:.83rem;line-height:1.4;min-height:2.8em;margin-top:5px}
+    .actions button{font-size:.89rem}
+    .result {min-height:3.75em;font-size:.94rem;line-height:1.25}
+    .fallback {padding:1rem}
+    .fallback table{font-size:.84rem}
+  }
+  @media(max-width:360px){
+    .segmented button {padding-inline:.45rem;font-size:.82rem}
+    .actions button{font-size:.79rem}
+    h4,legend {font-size:.93rem}
+    .trials{font-size:.76rem}
+    .desk,.play{gap:6px}
+    .test select {padding:.25rem}
+    .headline h3 {font-size:1rem}
+    .foot{font-size:.74rem}
+  }
+</style>

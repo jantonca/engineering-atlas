@@ -6,7 +6,7 @@ import {background,devices} from './street.js'
 import {sky} from './daylight.js'
 import {staff} from './staff.js'
 import {cast,courtyard,sunshine} from './clearing.js'
-import {dimensions} from '../trace.ts'
+import {dimensions,margins} from '../trace.ts'
 import {finish, scene, wide, tall} from '../paint.ts'
 import {group} from './brush.js'
 
@@ -34,11 +34,12 @@ if(!process.argv.includes('--stills')){
   for(const m of [true,false]){
     const prefix=m?'phone-':''
     const {w,h}=dimensions(m)
+    const {mx,my}=margins(m)
     const wet=(await sharp(file('wet.webp')).png().toBuffer()).toString('base64')
-    const paving=`<image x="${m?-284:-25}" y="${m?-63:-146}" width="${m?1250:1600}" height="${m?922:1180}" href="data:image/png;base64,${wet}"/>`
+    const paving=`<image x="${m?-520:-500}" y="${m?-156:-490}" width="${m?1600:2560}" height="${m?1180:1888}" href="data:image/png;base64,${wet}"/>`
 
     for(const [name,d] of [['street',background(m)],['plaza',sky+paving+courtyard(m)],['day',sky+paving+sunshine(m)]]){
-      await save(prefix+name,render(d,0,0,w,h,m?1.5:1),86)
+      await save(prefix+name,render(d,-mx,-my,w+2*mx,h+2*my,m?1.5:1),83)
     }
   }
 }
@@ -53,7 +54,8 @@ const cache={}
 async function sprite(key,m){
  const {w,h}=dimensions(m)
  if(['day','street','plaza'].includes(key)){
-   const src=await sharp(file((m?'phone-':'')+key+'.webp')).png().toBuffer()
+   const {mx,my}=margins(m),z=m?1.5:1
+   const src=await sharp(file((m?'phone-':'')+key+'.webp')).extract({left:mx*z,top:my*z,width:w*z,height:h*z}).png().toBuffer()
    return embed(src,0,0,w,h)
  }
  if(!cache[key]){
@@ -80,7 +82,7 @@ for(const m of [true,false])for(const kind of ['trace','incident']){
      d+=group(`<use href="#tile-${key}"/>`,`translate(${x} ${y}) rotate(${angle}) matrix(${k*flip} ${k*shear} 0 ${k*height} 0 0)`,`opacity="${a}"`)
    },start+((starts[i+1]??1)-start)*.92)
    for(const key of used)defs+=`<g id="tile-${key}">${await sprite(key,m)}</g>`
-   await save((m?'phone-':'')+kind+(i+1),render('<defs>'+defs+'</defs>'+d,0,0,w,h,m?1.5:1),74)
+   await save((m?'phone-':'')+kind+(i+1),render('<defs>'+defs+'</defs>'+d,0,0,w,h,m?1.5:1),67)
  }
 }
 

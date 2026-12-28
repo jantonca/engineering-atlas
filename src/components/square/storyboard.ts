@@ -30,7 +30,9 @@ export function story(kind:Story,small:boolean,heights:number[]) {
         if(t<.085)tap(blend(draw,1-ease(t,0,.085)),small,1,false,false);
         rain(draw,small,fall);
       }else if(beat===2){
-        tap(draw,small,1,true,true,ease(t,0,.51),ease(t,.25,.51));
+        // These are different phones. Leave an empty frame between hands.
+        if(t<.28)tap(draw,small,1,true,true,0,0,-1,ease(t,0,.26));
+        else tap(draw,small,1,true,true,1,1,-1,1-ease(t,.28,.63));
         rain(draw,small,fall);
       }else{
         const rise=ease(t,0,.44);

@@ -6,8 +6,13 @@ import { ease } from './motion.ts';
 export type Stamp = (key:string, x:number, y:number, scale?:number, alpha?:number,
   flip?:number, height?:number, degrees?:number, reveal?:number, shear?:number)=>void;
 export const dimensions = (small:boolean) => small ? {w:390,h:844} : {w:1512,h:749};
+// Extra drawing around the original composition lets the window widen or
+// deepen without stretching people or devices.
+export function margins(small:boolean){
+  return small?{mx:130,my:96}:{mx:460,my:96};
+}
 export const traceStarts = [0,.36,.57,.77];
-export const incidentStarts = [0,.16,.43,.58,.81];
+export const incidentStarts = [0,.12,.39,.50,.81];
 export const mix = (a:number,b:number,t:number) => a+(b-a)*t;
 
 export function street(small:boolean) {
@@ -29,8 +34,9 @@ export function signal(t:number,failed=false) {
 export function rain(draw:Stamp,small:boolean,t:number,alpha=.8) {
   const {w,h}=dimensions(small);
   const k=small?.86:1.33, size=512*k;
-  for(let x=-t*.34%size;x<w;x+=size)
-    for(let y=t%size-size;y<h;y+=size) draw('rain',x,y,k,alpha);
+  const {mx,my}=margins(small);
+  for(let x=-t*.34%size-size;x<w+mx;x+=size)
+    for(let y=t%size-2*size;y<h+my;y+=size) draw('rain',x,y,k,alpha*.72);
 }
 
 function trail(draw:Stamp,x:number,y:number,u:number,v:number,width:number,side:number,progress:number) {
@@ -84,11 +90,12 @@ export function tap(draw:Stamp,small:boolean,t:number,failed:boolean,chat:boolea
     if(c)for(let i=0;i<13*c;i++)draw('beam',mix(rx,endX,i/13),mix(edge,endY,i/13),rk*.22,.85);
     draw('spark',u,v,small?.68:1.19,1-.58*lift);
   }
-  draw('night',0,0,1,close*.51);
+  draw('night',0,0,1,close*.51*(report?1-ease(lower,.2,1):1));
   const press=ease(t,.04,arrive[0]);
   draw('hand',x,y,s,1,1,1,angle);
-  draw(chat?'chat':'plain',x,y,s,1,1,1,angle);
-  if(rollback<0) draw('page',x,y,s,1,1,1,angle);
+  draw(report?'onCall':chat?'chat':'plain',x,y,s,1,1,1,angle);
+  if(report)draw('report',x,y,s,1,1,1,angle);
+  else if(rollback<0) draw('page',x,y,s,1,1,1,angle);
   else {
     // Wipe only the document. The surrounding chat stays in place.
     const part=(name:string,dx:number,slice:number)=>{
@@ -101,8 +108,8 @@ export function tap(draw:Stamp,small:boolean,t:number,failed:boolean,chat:boolea
     part('morning',-210*rollback,1-rollback);
     part('yesterday',210*(1-rollback),rollback);
   }
-  if (report) draw('report',x,y,s,report,1,1,angle);
   draw('thumb',x-(1-press)*21*s,y+(1-press)*23*s+report*62*s,s,1,1,1,angle);
+  if(report)draw('cuff',x+10*s,y-31*s,s);
   // The glint crosses the bezel before reaching the stone.
   if(!failed && t>departures[0] && t<.19){
     const f=ease(t,departures[0],.178);

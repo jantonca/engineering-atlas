@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {checkedTaps,quick,spans,wet} from './counts.ts';
 import {departures,signal,tap,type Stamp,traceStarts,incidentStarts} from './trace.ts';
 import {story,type Story} from './storyboard.ts';
+import {returningTour} from './clearing.ts';
 import {group,wave} from './response.ts';
 import plan from './plates/plan.json' with {type:'json'};
 
@@ -38,7 +39,7 @@ for(const small of [false,true]){
     }
     assert.equal(count('trace',.31,/^unlocked$/),1);
     assert.equal(count('trace',.51,/^stopped$/),1);
-    assert.equal(count('incident',.665,/^unlocked$/),1);
+    assert.equal(count('incident',.614,/^unlocked$/),1);
   });
   test(mode+' hands over the same 24 lights, then opens 24 umbrellas from the rack outwards',()=>{
     const handoff=record('trace',1);
@@ -53,7 +54,7 @@ for(const small of [false,true]){
       assert.ok(wave(.43,i-1)>=wave(.43,i));
     }
     assert.equal(count('incident',.16,/^open/),0);
-    const half=count('incident',.29,/^open/);
+    const half=count('incident',.25,/^open/);
     assert.ok(half>0&&half<wet);
     assert.equal(count('incident',.345,/^open/),24);
     assert.equal(count('incident',.74,/^open/),12);
@@ -63,11 +64,24 @@ for(const small of [false,true]){
     for(let i=0;i<=60;i++){
       const marks=record('incident',.7+.3*i/60);
       const bodies=marks.filter(([key])=>/^(turn|stroll)\d/.test(key));
+      const returning=marks.filter(([key])=>key.startsWith('home')&&key!=='home15');
       const legs=marks.filter(([key])=>/^(legs|step)/.test(key));
       assert.equal(bodies.length,checkedTaps);
+      bodies.push(...returning);
       assert.deepEqual(bodies.map(m=>m.slice(1,3)),legs.map(m=>m.slice(1,3)));
       legs.forEach((m,j)=>assert.ok(Math.abs(m[3]!-bodies[j][3]!)<1e-10));
     }
+  });
+  test(mode+' separates the two phones and brings the tour back after the check',()=>{
+    const report=record('trace',.73).map(([key])=>key);
+    assert.ok(report.includes('onCall')&&report.includes('cuff')&&!report.includes('chat'));
+    assert.equal(count('incident',.48,/^chat$/),1);
+    assert.ok(incidentStarts[4]-incidentStarts[3]>=.3);
+    const end=record('incident',1).map(([key])=>key);
+    assert.equal(new Set(returningTour).size,8);
+    for(const id of [15,22,21,11,16,18,...returningTour])assert.ok(end.includes('home'+id));
+    const check=record('incident',.76).map(([key])=>key);
+    assert.ok(check.findLastIndex(key=>key.startsWith('echo'))<check.findIndex(key=>key.startsWith('rail')));
   });
   for(const kind of ['trace','incident'] as const){
     test(mode+' '+kind+' retraces the same picture on reverse scroll',()=>{

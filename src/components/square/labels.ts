@@ -39,25 +39,25 @@ export const alertLabels = [
     label('Last '+recentMinutes+' minutes','0 wet',84,42,24,8,.65),call],
 ];
 
-const locations = [[38,83,74,83],[61,12,15,10],[56,68,37,51],[79,82,77,68]];
+const locations = [[38,83,74,83],[61,12,13,10],[56,71,39,53],[79,82,81,74]];
 function records(failed:boolean){
   return spans.map(({name,seconds},i)=>{
     const [x,y,mx,my]=locations[i];
     const result=failed?(i?'No record':'Stopped here'):seconds+' s';
-    return label(name,result,x,y,mx,my,failed?.22+.054*i:departures[i]);
+    return label(name,result,x,y,failed&&i===2?35:mx,my,failed?.22+.054*i:departures[i]);
   });
 }
 export const traceLabels=[
   records(false),records(true),
-  [label('Step','Unlock, before the request',50,30,50,38,.52),
-   label('Browser','In-app',50,47,50,49,.52),
-   label('Release','This morning',50,62,50,60,.52)],
+  [label('Step','Unlock, before the request',50,30,50,38,.64),
+   label('Browser','In-app',50,47,50,49,.64),
+   label('Release','This morning',50,62,50,60,.64)],
   [label('Same error',wet+' taps',14,14,50,5.5,.66)],
 ];
 export const incidentLabels=[
-  [label('Leads','',6.5,14,29,69,.46),label('Repairs','',20,12,73,69,.54),label('Informs','',11,50,21,92,.61)],
+  [label('Leads','',6.5,14,29,69,.46),label('Repairs','',20,12,73,69,.54),label('Informs','',11,52,21,93,.61)],
   [label('Page still broken',wet+' people dry',13,9,50,5.5,.68)],
-  [label('Page restored','Yesterday',76,54,50,94,.63)],
+  [label('Restored','Yesterday’s page',76,54,50,94,.63)],
   [label('In-app browser',checkedTaps+' of '+checkedTaps,13,10,50,5.5,.687)],
-  [label('Budget used',wet+' of '+budget,12,11,23,6,.67)],
+  [label('Budget used',wet+' of '+budget,13,10,65,6,.67)],
 ];

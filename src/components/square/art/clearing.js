@@ -1,6 +1,7 @@
 import { path, line, oval, group } from './brush.js'
 import { rect, linear, shade, ink, shift, ripples, light } from './daylight.js'
 import { tour, visitor } from './tour.js'
+import { returningTour } from '../clearing.ts'
 import { dimensions } from '../trace.ts'
 
 // A straight spine with the neck turned to a companion or tilted up at the sky.
@@ -27,6 +28,11 @@ export function cast(add){
    add('holding'+i,shift(visitor(i,true,false,'holding'),-x,-y),-45,-96,90,108,1.5)
    add('phoneLight'+i,shift(visitor(i,true,false,'signal'),-x,-y),-55,-88,110,88,1)
  })
+ for(const i of returningTour){
+   const [x,y,k,dir]=tour[i]
+   const d=group(visitor(i,false,i!==15,'return'),`scale(${dir/k} ${1/k}) translate(${-x} ${-y})`)
+   add('home'+i,d,-40,-85,80,95,2)
+ }
  for(let i=0;i<6;i++)add('stroll'+i,strolling(i),-40,-85,80,85,2)
  const arm=path('M-8 -45L-19 -29L-29 -44',ink)+line('M-8 -45L-19 -29L-29 -44','#384e64',7)+oval(-30,-46,3,3,'#bb947d')
  add('returning',arm,-42,-54,60,60,2)
@@ -34,13 +40,18 @@ export function cast(add){
 
 export function courtyard(m){
  const {w,h}=dimensions(m)
- return rect(0,0,w,h,'#11364c',.23)+light(w*.69,h*.43,w*.63,h*.62,.48)+shade(w*.23,h,w*.7,h*.35,.74)+
-   group(ripples(w,h,m?.87:1.63),'','opacity=".61"')
+ return rect(-460,-96,w+920,h+192,'#11364c',.23)+light(w*.69,h*.43,w*.63,h*.62,.48)+shade(w*.23,h,w*.7,h*.35,.74)+
+   group(ripples(w*1.65,h+192,m?.87:1.63),'translate('+(-w*.32)+' -96)','opacity=".61"')+
+   '<defs>'+linear('cool',m?
+     [['#092139',0,.99],['#092139',.16,.82],['#0c2943',.41,0],['#0c2943',.7,0],['#092139',.96,.95]]:
+     [['#092139',0,.98],['#092139',.31,.79],['#0c2943',.55,0],['#0c2943',.82,.21],['#092139',1,.82]],m?0:1,m?1:.21)+'</defs>'+
+   rect(-460,-96,w+920,h+192,'url(#cool)')
 }
 export function sunshine(m) {
  const {w,h}=dimensions(m)
  return '<defs>'+linear('sunlight',[['#fff9db',0,.85],['#ffffea',.68,.2],['#fff8ec',1,0]],-.3,1)+'</defs>'+
-   path(m?'M186 -10L-72 533V873L116 870L421 192V-10Z':'M731 -10L-177 600L31 783H450L1520 -2Z','url(#sunlight)')+
+   path(m?'M234 -111L-148 695V981L81 981L544 -81V-111Z':'M882 -111L-466 795L-233 874H321L1670 -111Z','url(#sunlight)')+
    path(m?'M427 235L94 844H243L407 545Z':'M1682 22L465 772H881L1652 269Z','url(#sunlight)',.69)+
-   oval(w*.71,h*.06,w*.56,h*.68,'url(#rimLight)',.63)+shade(0,h,w*.67,h*.66,.5)
+   oval(w*.71,h*.06,w*.56,h*.68,'url(#rimLight)',.63)+shade(0,h,w*.67,h*.66,.5)+
+   (m?'':shade(-25,10,800,650,.86))
 }

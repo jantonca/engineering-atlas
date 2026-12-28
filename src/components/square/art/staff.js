@@ -5,7 +5,7 @@ import {handset} from './sill.js'
 const teal='#286575',sea='#609ea3',metal='#9bbac5'
 export function crew(phone,walking=false){
  let d=(walking?'':line('M-9 -27L-18 0M8 -32L16 -1',ink,12)+line('M-19 0h10M15 -1h12','#06162a',7))+path('M-17 -63Q-4 -77 14 -65L18 -24L-23 -25Z',teal)+line('M-17 -61Q-14 -71 -1 -70',sea,4)+line('M-20 -35L15 -36','#cbe5d5',4)
- d+=oval(2,-78,12,13,'#c19585')+path('M-10 -70Q-19 -94 7 -93Q18 -90 16 -80L4 -81L2 -74L-2 -76L-3 -70Z',phone?'#20262f':metal)
+ d+=oval(2,-78,12,13,'#c19585')+path('M-10 -70Q-19 -94 7 -93Q18 -90 16 -80L4 -81L2 -74L-2 -76L-3 -70Z',phone?'#20262f':'#334555')
  if(phone){
    d+=oval(-8,-90,6,6,ink)+line('M-11 -60L1 -41L23 -58',sea,10)+oval(23,-59,5,6,'#d69e8c')+shift(handset(true),26,-64,.106,-63)
  }else{

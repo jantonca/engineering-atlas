@@ -3,6 +3,10 @@ import { stride } from './gather.ts';
 import { ease } from './motion.ts';
 import { rain, type Stamp } from './trace.ts';
 
+// The people who came back after the repair are separate from the
+// twelve checks. Keep their original coats, luggage and gestures.
+export const returningTour=[19,20,11,16,22,18,15,21];
+
 export function clearing(small:boolean) {
   const rails=small?[[37,283,9,.83],[186,428,11,.61],[54,697,14,.79]]
     :[[355,248,9,1.16],[990,241,11,1.19],[550,571,14,1.67]];
@@ -25,15 +29,7 @@ export function clearing(small:boolean) {
     draw('plaza',0,0);
     if(sun)draw('day',0,0,1,sun);
     if(sun && sun<1)draw('beam',(small?540:1900)*(1-sun),small?310:275,small?8:15,.47*sun*(1-sun)*4,1,2);
-    rails.forEach(([x,y,n,k],index)=>{
-      draw('rail'+n,x,y,k);
-      for(let j=0;j<n;j++){
-        if(returns.some(([i,slot])=>index===i&&slot===j))continue;
-        const u=(j*27+14)*k;
-        draw('folded',x+u,y-.28*u,k);
-      }
-    });
-    for(const i of order){
+    const guests=order.map(i=>{
       const [x,y,k]=places[i];
       const trip=ease(arrive,i*.024,.71+i*.024);
       const turn=i>=checkedTaps-returns.length;
@@ -52,6 +48,18 @@ export function clearing(small:boolean) {
       if(sun)draw('shade',u-19*k,v+14*k,k*.35,.43*sun,1,.63,-28);
       const spread=ease(arrive,.04+(i%4)*.05,.36+(i%4)*.05)*(1-drop);
       if(spread)draw('echo'+i%5,u,v,k,.58*spread);
+      return {u,v,k,turn,drop,tx,ty,moving,face,direction,person,delta,spread,hang,i};
+    });
+    rails.forEach(([x,y,n,k],index)=>{
+      draw('rail'+n,x,y,k);
+      for(let j=0;j<n;j++){
+        if(returns.some(([i,slot])=>index===i&&slot===j))continue;
+        const u=(j*27+14)*k;
+        draw('folded',x+u,y-.28*u,k);
+      }
+    });
+    for(const guest of guests){
+      const {u,v,k,turn,drop,tx,ty,moving,face,direction,person,delta,spread,hang,i}=guest;
       const facing=moving?stride(draw,{x:u,y:v,w:k*80,dx:tx*direction,dy:ty*direction,moving:true,
         phase:direction*delta*Math.hypot(tx,ty)/(48*k)},reverse,1):face;
       if(!moving)draw('legs0-0',u,v,k,1,face);
@@ -63,6 +71,32 @@ export function clearing(small:boolean) {
       }else{
         draw('folded',u+face*(turn?28:21)*k,v-(turn?7+26*hang:5)*k,k*(turn?.68+.32*hang:.62));
       }
+    }
+    // A second party comes in from the edges as the rain lifts.
+    const home=small?
+      [[145,152,.80],[203,155,.79],[46,338,.56],[163,335,.55],[357,485,.94],[227,490,.59],[62,785,1.15],[251,749,.99]]:
+      [[666,300,1.35],[764,287,1.34],[346,403,.94],[443,452,.88],[1213,407,1.63],[1410,238,.9],[517,695,2.03],[936,685,1.86]];
+    for(const [j,[x,y,k]] of home.entries()){
+      const id=returningTour[j];
+      const arrive=ease(t,.04+.027*j,.45+.028*j);
+      if(!arrive)continue;
+      // Approach on the open side of each rail. The guides at the front
+      // enter from below while the children come from the sides.
+      const [startX,startY]=small?
+        [[70,-200],[270,-210],[-180,290],[-185,350],[582,495],[599,438],[12,1050],[335,1080]][j]:
+        [[691,-223],[839,-200],[-510,356],[-510,450],[2100,316],[2110,238],[415,1090],[1023,1105]][j];
+      const dx=startX-x,dy=startY-y;
+      const u=x+dx*(1-arrive),v=y+dy*(1-arrive);
+      const facing=(j===1||j===4||j===5||j===7?-1:1);
+      draw('shadow',u,v,k);
+      draw('shade',u-20*k,v+14*k,k*.35,.43*sun,1,.63,-28);
+      if(id!==15){
+        if(arrive<1)stride(draw,{x:u,y:v,w:k*80,dx:-dx,dy:-dy,moving:true,phase:arrive*Math.hypot(dx,dy)/(48*k)},reverse,1);
+        else draw('legs0-2',u,v,k,1,facing);
+      }
+      const side=arrive<1?(dx>0?-1:1)*(reverse?-1:1):facing;
+      draw('home'+id,u,v,k,1,side);
+      draw('folded',u+facing*(id===15?29:21)*k,v+(id===15?6:0)*k,k*.62);
     }
     rain(draw,small,weather,.8*(1-ease(t,0,.4)));
   };

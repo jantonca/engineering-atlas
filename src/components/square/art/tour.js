@@ -37,7 +37,9 @@ const palette = {
 const ink='#0c1a26', shoe='#091322'
 export function visitor(i,wet=true,walking=false,checking=''){
  const [x,y,s,dir,tilt,gesture,hair,c,luggage]=tour[i]
- const pose=checking && gesture!=='seated'?'phone':gesture
+ const returning=checking==='return'
+ const pose=returning && !['guide','seated','talk'].includes(gesture)?'carry':
+   !returning && checking && gesture!=='seated'?'phone':gesture
  let signal=''
  const r=rng(1052+i*9051)
  const skin=['#ae7b6c','#d2a593','#77504b','#ac8072','#977369'][i%5]
@@ -93,11 +95,13 @@ export function visitor(i,wet=true,walking=false,checking=''){
  if(hair==='silver'||hair==='grey')head+=path('M-8 -55Q-12 -67 2 -66L11 -61L2 -62L5 -58L-4 -59L-6 -51Z','#d0d8d7')+line('M4 -54L11 -55L10 -52L8 -52',ink,1)
  if(pose==='watch')head+=oval(1,-56,8.6,8.4,hairTone)
  if(wet && hair!=='bald')head+=path('M2 -58L10 -58L9 -51L7 -55L6 -52Z',hairTone)
- const bent=pose==='phone'||pose==='seated'
+ const bent=!returning&&(pose==='phone'||pose==='seated')
  head=group(head,`translate(${lean} ${bent&&wet?2:0}) rotate(${bent?wet?24:11:pose==='watch'?-18:0} 0 -54) scale(1 ${wet?.97:1})`)
 
  const sleeve=d=>line(d,ink,8.5)+line(d,cloth,7.1)+group(line(d,shine,2.3,.54),'translate(-1.5 -1.9)')
- if((!wet && ['case','head','share'].includes(pose)) || pose==='watch'){
+ if(returning&&['carry','seated'].includes(pose)){
+   arms+=sleeve('M-9 -44L-15 -35L-15 -28M9 -42L15 -31L20 -34')+oval(20,-34,3,3,skin)
+ }else if((!wet && ['case','head','share'].includes(pose)) || pose==='watch'){
    arms+=sleeve('M-8 -44L-11 -32L-10 -23M8 -43L11 -32L8 -25')
  }else if(pose==='talk'){
    arms+=sleeve('M-9 -42Q-13 -31 -5 -31L5 -33')
@@ -152,7 +156,7 @@ export function visitor(i,wet=true,walking=false,checking=''){
  if(i%2===0)drizzle+=splash(-9,-49,.82,r)
  drizzle+=line('M-11 -45l-1 8M-13 -23v6M8 -55v4','#def6ff',.9,.73)+oval(-13,-15,.85,1.45,'#dfffff')
  if(checking==='signal')legs=''
- let upper=group(checking==='signal'?signal:body+back+head+arms+(wet?drizzle:''),`rotate(${tilt+(wet&&bent?4:0)} 0 -22)`)
+ let upper=group(checking==='signal'?signal:body+back+head+arms+(wet?drizzle:''),`rotate(${returning?0:tilt+(wet&&bent?4:0)} 0 -22)`)
  if(pose==='seated'){
    legs=path('M-6 -27L20 -24L25 -6L17 -4L11 -17L-6 -13Z','#1b3142')+
      line('M16 -19L21 -6L27 -5',ink,5)+line('M-14 -36L-10 -14L19 -13L24 -1L30 -2M16 -13L12 -3','#273b51',3)+

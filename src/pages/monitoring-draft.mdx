@@ -10,8 +10,10 @@ nav:
   - { id: alert, n: '3', label: Alerts }
   - { id: trace, n: '4', label: Trace }
   - { id: incident, n: '5', label: Incident }
+  - { id: shower, n: '6', label: Your shower }
 ---
 
+import ShowerGame from '../components/square/ShowerGame.astro';
 import Hero from '../components/square/Hero.astro';
 import SceneHead from '../components/lesson/SceneHead.astro';
 import Reveal from '../components/lesson/Reveal.astro';
@@ -127,7 +129,7 @@ Choose a rule for your traffic. With few taps, check counts too and run a script
 <Stage kind="trace" captions={[
   { title: 'A good tap.', text: `The page contacts the server. The server tells the rack to open a lock. These steps take ${quick} seconds. The record is a trace. Each timed step is a span.` },
   { title: 'The same tap in the in-app browser.', text: 'The page records the tap. The server has no record of a request.' },
-  { title: 'Read the error report.', text: 'This morning’s Unlock code uses a feature this browser lacks. The code stops before it sends the request.' },
+  { title: 'The person on call reads the error report.', text: 'This morning’s Unlock code uses a feature this browser lacks. The code stops before it sends the request.' },
   { title: `${wet} taps, the same stop.`, text: `One trace shows where one tap stopped. The other ${wet-1} error reports match the step, browser and release. Together they explain the group.` },
 ]} />
 
@@ -174,3 +176,7 @@ Give each action an owner and a date. Here, test every release in the in-app bro
 </div>
 
 <Say topic="Incident">I assign roles, help people first and restore the last good version. I check it in the browser that failed. Once everyone is dry, we review what happened.</Say>
+
+<SceneHead id="shower" n="06" topic="Your shower" title="Now you are on call." accent="on call." />
+
+<ShowerGame />

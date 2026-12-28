@@ -1,7 +1,7 @@
 import { beats, motion, scrollScene } from '../../scripts/scenes';
 import { time } from './gather';
 import { story, startsFor, type Story } from './storyboard';
-import { dimensions, type Stamp } from './trace';
+import { dimensions, margins, type Stamp } from './trace';
 import { image, surface, plan } from './surface';
 import bounds from './plates/story.json';
 import sheet from './plates/story.webp?url';
@@ -26,6 +26,7 @@ export function playback(track:HTMLElement) {
   const heights=plan.group.map(a=>a[2]);
   let render: ((p:number,reverse:boolean)=>void)|undefined;
   let previous=0;
+  let resize:ResizeObserver|undefined;
   let registered=false;
   async function mount(){
     if(reduce.matches)return;
@@ -40,15 +41,40 @@ export function playback(track:HTMLElement) {
       })]);
     if(phone.matches!==small||reduce.matches)return;
     const paint=story(kind,small,heights);
-    canvas.width=small?780:1950;
-    canvas.height=small?1460:830;
+    const {mx,my}=margins(small);
+    let scale=1;
+    const fit=()=>{
+      const rect=canvas.getBoundingClientRect();
+      if(!rect.width||!rect.height)return;
+      const density=Math.min(2,(small?1480:860)/rect.height);
+      canvas.height=Math.round(rect.height*density);
+      canvas.width=Math.round(rect.width*density);
+      const sx=canvas.width/w,sy=canvas.height/h;
+      // Fit the stage inside the extended paving. Use the same unit on
+      // both axes for every layer, and anchor the HTML to that same view.
+      scale=Math.max(Math.min(sx,sy),canvas.width/(w+2*mx),canvas.height/(h+2*my));
+      track.style.setProperty('--fx',String(scale/sx));
+      track.style.setProperty('--fy',String(scale/sy));
+      render?.(previous,false);
+    };
     const stamp:Stamp=(key,x,y,k=1,a=1,flip=1,stretch=1,angle=0,clip=1,shear=0)=>{
       if(a<=0)return;
+      if(key==='night'){
+        ctx.globalAlpha=a;
+        ctx.fillStyle='#071a30';
+        ctx.fillRect(-mx,-my,w+2*mx,h+2*my);
+        return;
+      }
       const tile=tiles[key];
       if(!tile){
         if(!layers[key])return draw(key,x,y,k,a,flip,stretch);
         ctx.globalAlpha=a;
-        ctx.drawImage(layers[key],x,y,w,h);
+        if(key==='join'){
+          const layer=layers[key];
+          const fit=Math.max(canvas.width/layer.width,canvas.height/layer.height)/scale;
+          const rw=layer.width*fit,rh=layer.height*fit;
+          ctx.drawImage(layer,(w-rw)/2,(h-rh)/2,rw,rh);
+        }else ctx.drawImage(layers[key],-mx,-my,w+2*mx,h+2*my);
         return;
       }
       const [u,v,sw,sh,dx,dy,z]=tile;
@@ -67,7 +93,7 @@ export function playback(track:HTMLElement) {
       if(transform)ctx.restore();
     };
     render=(p,reverse)=>{
-      ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
+      ctx.setTransform(scale,0,0,scale,(canvas.width-w*scale)/2,(canvas.height-h*scale)/2);
       paint(stamp,p,reverse);
       const {beat,t}=time(p,timing);
       select(p);
@@ -83,8 +109,11 @@ export function playback(track:HTMLElement) {
         previous=p;
       });
     }
-    render(previous,false);
     track.classList.add('ready');
+    resize?.disconnect();
+    resize=new ResizeObserver(fit);
+    resize.observe(canvas);
+    fit();
   }
   const prepare=()=>mount().catch(()=>document.documentElement.classList.remove('motion'));
   prepare();

@@ -4,7 +4,7 @@ import {street,dimensions} from '../trace.ts'
 import {rack,folded} from './square.js'
 function stone(w,h,s,wall) {
  const r=rng(424)
- let d='<defs>'+linear('road',[['#455d71',0],['#7c95a2',.32],['#4f7186',.58],['#1d344a',1]],.18,1)+'</defs>'+rect(0,0,w,h,'url(#road)')
+ let d='<defs>'+linear('road',[['#455d71',0],['#7c95a2',.32],['#4f7186',.58],['#1d344a',1]],.18,1)+'</defs>'+rect(-500,0,w+1000,h+120,'url(#road)')
  const p=(i,j)=>[s+(i-.41)*w*.088*(1+j*.38),wall+j*(12+4*j)]
  for(let j=0;j<13;j++)for(let i=-9;i<10;i++){
    const u=i+(j%2)*.5
@@ -14,10 +14,10 @@ function stone(w,h,s,wall) {
  }
  d+=light(s,wall+35,w*.51,h*.57,.5)+shade(0,h*.86,w*.62,h,.86)+shade(w,h*.85,w*.5,h,.98)
  for(let j=0;j<950;j++){
-   const x=r(0,w),y=r(wall,h), ww=r(.6,w*.09)
+   const x=r(-w*.3,w*1.3),y=r(wall,h+100), ww=r(.6,w*.09)
    d+=path('M'+x+' '+y+'l'+ww+' '+r(-2,1)+'l'+(-ww*.84)+' '+r(.1,3)+'Z',r()>.23?'#d6e7f6':ink,r(.028,.29))
  }
- return d+shift(opacity(ripples(w,h-wall,w<500?.88:1.76),.62),0,wall)
+ return d+shift(opacity(ripples(w*1.6,h+100-wall,w<500?.88:1.76),.62),-w*.3,wall)
 }
 function building(lit) {
  const r=rng(576)
@@ -94,6 +94,12 @@ function hand(add){
 }
 
 function screen(add){
+ add('onCall',rect(-109,-194,220,42,'#154e5d')+text(0,-165,'Error report',26,'white',700),-111,-196,224,46,2)
+ const cuff=path('M-252 290L-212 210Q-157 218 -115 245L-125 428H-337Z','#195368')+
+   path('M-214 208L-163 213L-128 315L-267 346Z','#347889')+
+   path('M-229 231L-153 254L-150 271L-238 248Z','#d9efd8')+
+   line('M-212 210Q-193 208 -163 214','#d2e9ec',3)
+ add('cuff',cuff,-340,202,236,240,2)
  const chat=rect(-109,-194,220,42,'#124456')+line('M-88 -184l-11 11 11 11M-99 -173h24',frost,3)+
    text(11,-165,'Walking tour',24,'white',700)
  const bar=rect(-99,-188,198,27,'#d6e4e7',1,13)+text(0,-168,'square.example',17,ink,500)
@@ -134,12 +140,16 @@ export function background(m) {
  const {sx,sy,k,rx,ry,rk,slot}=street(m)
  const wall=sy+120*k
  let d=sky+stone(w,h,sx,wall)+shift(building(false),sx,sy,k)+shade(w*.5,wall+51,w*.88,140,.62)
+ // The whole foreground falls into the building's shadow. This is
+ // below the phone, reflected signal and hardware.
+ d+='<defs>'+linear('overhang',[['#0c2538',0,0],['#0b263d',.34,.72],['#0c253d',1,.48]])+'</defs>'+
+   rect(-500,m?189:280,w+1000,h-(m?189:280)+105,'url(#overhang)')
  let rail=rack(m?4:8)
  for(let i=0;i<(m?4:8);i++){
    const x=i*27+14
    if(x!==slot)rail+=shift(folded()+lock(false),x,-.28*x)
  }
  d+=shift(blur(group(rail,'skewY(-25) scale(1 -.64)'),'soft'),rx,ry,rk)+
-    shade(rx+rk*80,ry+rk*20,rk*155,82,.88)+shine(rx+90,ry+40,145,100,271,126)+shift(rail,rx,ry,rk)
+    shade(rx+rk*80,ry+rk*20,rk*155,82,.88)+opacity(shine(rx+90,ry+40,145,100,271,126),m?.44:.77)+shift(rail,rx,ry,rk)
  return d
 }

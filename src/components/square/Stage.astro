@@ -200,35 +200,36 @@ function picture(i: number, prefix = '') {
     .alert .label b { font-size: clamp(1rem,4.35vw,1.55rem); }
   }
 
-  [data-story] .window { --light: none; aspect-ratio: 2.02; background-image:none; }
+  [data-story] .window { --light: none; aspect-ratio: 1512 / 749; background-image:none; }
   /* Keep fixed geometry but let the browser defer distant stills. */
   :global(:root:not(.motion)) [data-story] .window { content-visibility:auto; }
   :global(:root:not(.motion)) .plate {
     position:absolute;
     inset:0;
-    background:var(--still) center / 100% 100%;
+    background:var(--still) center / cover;
   }
-  [data-story] .label::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    inset: -95% -110%;
-    background: radial-gradient(ellipse closest-side,#071d30e8,#10283eda 44%,transparent);
+  :global(:root.motion) [data-story] .label {
+    left:calc(50% + (var(--x) - 50%) * var(--fx,1));
+    top:calc(50% + (var(--y) - 50%) * var(--fy,1));
   }
+  .incident li:first-child .label {font-weight:700}
   .trace li:nth-child(3) .label {
     color:#0a2334; text-shadow:none; white-space:normal;
     font-size:clamp(14px,2.3vh,21px);
   }
   .trace li:nth-child(3) .label b {font-size:clamp(16px,2.75vh,28px);max-width:16vw}
-  .trace li:nth-child(3) .label::before {display:none}
-  .incident li:first-child .label {font-weight:700}
   @media (max-width:760px), (max-aspect-ratio:6/5){
-    [data-story] .window {aspect-ratio: .46;}
+    [data-story] .window {aspect-ratio: 390 / 844;}
     :global(:root:not(.motion)) .plate {background-image:var(--small)}
     [data-story] .label b {font-size:clamp(15px,4.4vw,21px)}
     .trace li:nth-child(3) .label {font-size:clamp(13px,3.5vw,17px)}
     .trace li:nth-child(3) .label b {max-width:59vw;font-size:clamp(15px,4.7vw,22px)}
-    [data-story] .label::before {inset:-69% -57%;}
+    :global(:root.motion) [data-story] .label{
+      left:calc(50% + (var(--mx) - 50%) * var(--fx,1));
+      top:calc(50% + (var(--my) - 50%) * var(--fy,1));
+    }
+    .incident li:first-child .label:nth-child(-n+3){color:#00111c;text-shadow:none}
+    .incident li:last-child .label {color:#071e30;text-shadow:none}
   }
   :global(:root.motion) [data-story] .window {aspect-ratio:auto}
 </style>
