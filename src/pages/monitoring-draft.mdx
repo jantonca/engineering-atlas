@@ -8,6 +8,8 @@ nav:
   - { id: audience, n: '1', label: Real users }
   - { id: budget, n: '2', label: Target }
   - { id: alert, n: '3', label: Alerts }
+  - { id: trace, n: '4', label: Trace }
+  - { id: incident, n: '5', label: Incident }
 ---
 
 import Hero from '../components/square/Hero.astro';
@@ -17,7 +19,7 @@ import Figures from '../components/lesson/Figures.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Say from '../components/lesson/Say.astro';
 import Stage from '../components/square/Stage.astro';
-import { taps, answers, wet, nearDry, volume, days, target, allowed, seconds, quick, late, budget, shower, slow, quiet, callPercent, evenRate, threshold, recentMinutes } from '../components/square/counts';
+import { checkedTaps, taps, answers, wet, nearDry, volume, days, target, allowed, seconds, quick, late, budget, shower, slow, quiet, callPercent, evenRate, threshold, recentMinutes } from '../components/square/counts';
 
 <Hero>
   <h1>The server saw no errors. <em>{wet} people got wet.</em></h1>
@@ -113,3 +115,62 @@ Choose a rule for your traffic. With few taps, check counts too and run a script
 <p class="mono-note">[Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/) explains how to combine time windows. Checked 27 December 2026.</p>
 
 <Say topic="Alerts">I call someone who can act now when we’re using the budget quickly and failures continue. For slower losses, I open a ticket.</Say>
+
+<SceneHead id="trace" n="04" topic="Trace" title="Follow one tap." accent="one tap." />
+
+<Predict id="trace" question="Every failure is in the in-app browser. How do you find where the tap stops?" options={[
+  { label: 'Read the server log for 16:10.', why: `It records requests that arrived. These ${wet} never did.` },
+  { label: 'Compare a failed tap with a good one, step by step.', right: true, why: 'The first missing step tells you where to look.' },
+  { label: 'Plot the failures for each minute.', why: 'That tells you how many failed and when. Where did they stop?' },
+]} />
+
+<Stage kind="trace" captions={[
+  { title: 'A good tap.', text: `The page contacts the server. The server tells the rack to open a lock. These steps take ${quick} seconds. The record is a trace. Each timed step is a span.` },
+  { title: 'The same tap in the in-app browser.', text: 'The page records the tap. The server has no record of a request.' },
+  { title: 'Read the error report.', text: 'This morning’s Unlock code uses a feature this browser lacks. The code stops before it sends the request.' },
+  { title: `${wet} taps, the same stop.`, text: `One trace shows where one tap stopped. The other ${wet-1} error reports match the step, browser and release. Together they explain the group.` },
+]} />
+
+<div class="case-notes">
+
+The page gives each tap a random ID and sends it with the request. The ID joins browser and server steps. For a slow tap, check the longest span first. Here the rack took most of the time.
+
+Load the error reporter separately. It must work without the new feature or it will stop too. If no script runs, even the tap goes missing. Compare page loads with taps.
+
+Count every tap. Keep traces with errors and a sample of successful traces. Omit names, messages and typed text.
+
+<p class="mono-note">[Sampling](https://opentelemetry.io/docs/concepts/sampling/) explains how to choose which traces to keep. Checked 28 December 2026.</p>
+
+</div>
+
+<Say topic="Trace">Counts tell me how many people had trouble. I compare a failed attempt with a good one and look for the first missing step.</Say>
+
+<SceneHead id="incident" n="05" topic="Incident" title="Get people dry first." accent="dry first." />
+
+<Predict id="incident" question="This morning’s page fails in one browser. What do you do first?" options={[
+  { label: 'Repair the code for that browser.', why: 'The repair takes time. People are still getting wet.' },
+  { label: 'Open the rack with a key, then restore the last good page.', right: true, why: 'People get help now. The next visitors get a working page.' },
+  { label: 'Find out who released the page.', why: 'A name won’t keep anyone dry. Review how the work was done later.' },
+]} />
+
+<Stage kind="incident" captions={[
+  { title: 'One leads.', text: 'One person decides what to do next. Another repairs the service. A third keeps the tour group informed.' },
+  { title: 'Open the rack.', text: `A staff member uses a key. All ${wet} get umbrellas while the page is still broken. Reducing harm before fixing the cause is called mitigation.` },
+  { title: 'Put the last good page back.', text: 'Yesterday’s page replaces this morning’s release. Restoring a working version is called a rollback.' },
+  { title: 'Check it with a tap.', text: `The in-app browser reaches the lock. The next ${checkedTaps} visitors all get umbrellas. Every tap here used to fail. That’s strong evidence. Keep watching.` },
+  { title: 'The rain stops.', text: `The ${wet} misses still count. Review what allowed the failure and why nobody spotted it sooner. Avoid blaming individuals.` },
+]} />
+
+<div class="case-notes">
+
+One person can do two jobs. Say who does what and when the next update will come. Keep one shared record of what happens and when.
+
+Before a rollback, check that the old version can read data the new one saved. [Guide 12 covers recovery.](/delivery-and-developer-experience/#recovery) Ask visitors to reload. Open pages keep the broken code.
+
+Give each action an owner and a date. Here, test every release in the in-app browser and monitor failures separately for each browser.
+
+<p class="mono-note">[Incident response](https://sre.google/workbook/incident-response/) and [Managing incidents](https://sre.google/sre-book/managing-incidents/) cover roles and coordination. Checked 28 December 2026.</p>
+
+</div>
+
+<Say topic="Incident">I assign roles, help people first and restore the last good version. I check it in the browser that failed. Once everyone is dry, we review what happened.</Say>

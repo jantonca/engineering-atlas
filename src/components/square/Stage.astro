@@ -1,22 +1,25 @@
 ---
-import { audience, budgetLabels, alertLabels } from './labels';
+import { audience, budgetLabels, alertLabels, traceLabels, incidentLabels } from './labels';
 
-interface Props { kind: 'audience' | 'budget' | 'alert'; captions: {title: string; text: string}[] }
+interface Props { kind: 'audience' | 'budget' | 'alert' | 'trace' | 'incident'; captions: {title: string; text: string}[] }
 const { captions, kind } = Astro.props;
-const labels = {audience, budget:budgetLabels, alert:alertLabels}[kind];
-const stills = import.meta.glob<string>('./plates/*{shower,beat?,budget?,alert?}.webp', { eager: true, query: '?url', import: 'default' });
+const labels = {audience, budget:budgetLabels, alert:alertLabels, trace:traceLabels, incident:incidentLabels}[kind];
+const story = kind==='trace'||kind==='incident';
+const length = kind==='trace'?270:kind==='incident'?300:320;
+const stills = import.meta.glob<string>('./plates/*{shower,beat?,budget?,alert?,trace?,incident?}.webp', { eager: true, query: '?url', import: 'default' });
 function picture(i: number, prefix = '') {
   const key = kind === 'audience' ? i ? 'beat'+(i+1) : 'shower' : kind+(i+1);
   return stills[`./plates/${prefix}${key}.webp`];
 }
 ---
-<div class:list={["track","square-stage",kind]} style="--length:320vh" data-square-scene={kind} data-audience={kind==="audience" || undefined}>
+<div class:list={["track","square-stage",kind]} style={`--length:${length}vh`} data-story={story || undefined} data-square-scene={kind} data-audience={kind==="audience" || undefined}>
   <div class="stage">
     <canvas aria-hidden="true"></canvas>
     <ol class="beats">
       {captions.map(({title, text},i) =>
         <li class:list={[{'is-on': i === 0}]}>
           <div class="window" style={`--still:url(${picture(i)});--small:url(${picture(i,'phone-')})`}>
+            {story && <div class="plate" aria-hidden="true"></div>}
             {labels[i].map(({title, result, x, y, mobileX, mobileY, at, resultAt}) =>
               <div class:list={["label",{ring:title==="Call"}]} data-title={title} data-value={result} data-beat={i} data-at={at} data-result={resultAt}
                 style={`--x:${x}%;--y:${y}%;--mx:${mobileX}%;--my:${mobileY}%`}>
@@ -196,4 +199,46 @@ function picture(i: number, prefix = '') {
 
     .alert .label b { font-size: clamp(1rem,4.35vw,1.55rem); }
   }
+
+  [data-story] .window { --light: none; aspect-ratio: 2.02; background-image:none; }
+  /* Keep fixed geometry but let the browser defer distant stills. */
+  :global(:root:not(.motion)) [data-story] .window { content-visibility:auto; }
+  :global(:root:not(.motion)) .plate {
+    position:absolute;
+    inset:0;
+    background:var(--still) center / 100% 100%;
+  }
+  [data-story] .label::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -95% -110%;
+    background: radial-gradient(ellipse closest-side,#071d30e8,#10283eda 44%,transparent);
+  }
+  .trace li:nth-child(3) .label {
+    color:#0a2334; text-shadow:none; white-space:normal;
+    font-size:clamp(14px,2.3vh,21px);
+  }
+  .trace li:nth-child(3) .label b {font-size:clamp(16px,2.75vh,28px);max-width:16vw}
+  .trace li:nth-child(3) .label::before {display:none}
+  .incident li:first-child .label {font-weight:700}
+  @media (max-width:760px), (max-aspect-ratio:6/5){
+    [data-story] .window {aspect-ratio: .46;}
+    :global(:root:not(.motion)) .plate {background-image:var(--small)}
+    [data-story] .label b {font-size:clamp(15px,4.4vw,21px)}
+    .trace li:nth-child(3) .label {font-size:clamp(13px,3.5vw,17px)}
+    .trace li:nth-child(3) .label b {max-width:59vw;font-size:clamp(15px,4.7vw,22px)}
+    [data-story] .label::before {inset:-69% -57%;}
+  }
+  :global(:root.motion) [data-story] .window {aspect-ratio:auto}
+</style>
+
+<style is:global>
+  .lesson > .case-notes {
+    width: min(100% - 2 * var(--gutter), 46rem);
+    margin: 0 auto;
+    font-size:clamp(1rem,1.2vw,1.25rem);
+    line-height:1.55;
+  }
+  .case-notes p + p {margin-top:1em;}
 </style>

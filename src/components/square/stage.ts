@@ -144,11 +144,19 @@ export function scenes() {
     if (!reduced.matches) rise();
     dispatchEvent(new Event('resize'));
   });
-  // Decode a scene before it reaches the viewport. All three share the
-  // opening's sheets. The phone, ticket and sill need only one extra upload.
+  // Keep the last two scenes and their artwork off the opening's request path.
   document.querySelectorAll<HTMLElement>('[data-square-scene]').forEach(track=>{
-    const prepare = stage(track);
-    const mount = () => prepare().catch(()=>document.documentElement.classList.remove('motion'));
+    const prepare = track.hasAttribute('data-story')
+      ? () => import('./playback').then(({ playback }) => playback(track))
+      : stage(track);
+    // A reader who starts with static plates needs no animation textures.
+    const mount = () => {
+      if (reduced.matches) {
+        reduced.addEventListener('change',mount,{once:true});
+        return;
+      }
+      prepare().catch(()=>document.documentElement.classList.remove('motion'));
+    };
     // The two views of the original crowd share the first texture upload.
     if (track.hasAttribute('data-audience')) {
       mount();

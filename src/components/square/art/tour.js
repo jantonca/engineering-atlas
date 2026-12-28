@@ -35,8 +35,10 @@ const palette = {
 }
 
 const ink='#0c1a26', shoe='#091322'
-export function visitor(i,wet=true,walking=false){
- const [x,y,s,dir,tilt,pose,hair,c,luggage]=tour[i]
+export function visitor(i,wet=true,walking=false,checking=''){
+ const [x,y,s,dir,tilt,gesture,hair,c,luggage]=tour[i]
+ const pose=checking && gesture!=='seated'?'phone':gesture
+ let signal=''
  const r=rng(1052+i*9051)
  const skin=['#ae7b6c','#d2a593','#77504b','#ac8072','#977369'][i%5]
  const [cloth,shine]=palette[c]
@@ -111,6 +113,8 @@ export function visitor(i,wet=true,walking=false){
  }else if(pose==='phone'||pose==='reach'||pose==='seated'){
    const reach=pose==='reach', h=reach?r(-61,-55):r(-46,-37)
    const grip=reach?19:r(18,23)
+   if(checking)signal=group(oval(0,0,22,23,'url(#pool)')+oval(0,0,10,10,'url(#pool)')+
+     path('M-4 -5H4V5H-4Z','white')+line('M-9 -5l-4 -3M1 -9v-6M9 0h5', '#f1ffff',1.4),move(grip,h))
    const elbows=reach?'M6 -44Q10 -42 14 -44':'M6 -43Q8 -34 13 -32'
    arms+=sleeve(elbows+`L${grip-1} ${h+5}`)+oval(grip,h+3,3.4,3.5,skin)+
       group(path('M-4 -6H4V6H-4Z','#080d18')+path('M-3 -5H3V4H-3Z','#d9fbfb')+
@@ -147,12 +151,14 @@ export function visitor(i,wet=true,walking=false){
 
  if(i%2===0)drizzle+=splash(-9,-49,.82,r)
  drizzle+=line('M-11 -45l-1 8M-13 -23v6M8 -55v4','#def6ff',.9,.73)+oval(-13,-15,.85,1.45,'#dfffff')
- let upper=group(body+back+head+arms+(wet?drizzle:''),`rotate(${tilt+(wet&&bent?4:0)} 0 -22)`)
+ if(checking==='signal')legs=''
+ let upper=group(checking==='signal'?signal:body+back+head+arms+(wet?drizzle:''),`rotate(${tilt+(wet&&bent?4:0)} 0 -22)`)
  if(pose==='seated'){
    legs=path('M-6 -27L20 -24L25 -6L17 -4L11 -17L-6 -13Z','#1b3142')+
      line('M16 -19L21 -6L27 -5',ink,5)+line('M-14 -36L-10 -14L19 -13L24 -1L30 -2M16 -13L12 -3','#273b51',3)+
      oval(14,-3,3.8,4.6,shoe)+oval(14,-3,1.7,2.3,shine)
-   upper=group(upper,'translate(-2 9)')+wheel()
+   upper=group(upper,'translate(-2 9)')+(checking==='signal'?'':wheel())
+   if(checking==='signal')legs=''
  }
  return group((walking ? '' : legs)+upper,`translate(${x} ${y}) scale(${dir*s} ${s})`)
 }

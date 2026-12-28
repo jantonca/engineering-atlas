@@ -1,4 +1,5 @@
-import { answers, taps, wet, nearDry, racks, browsers, shower, slow, quiet, budget, quick, late, target, threshold, allowed, recentMinutes } from './counts';
+import { departures } from './trace';
+import { spans, checkedTaps, answers, taps, wet, nearDry, racks, browsers, shower, slow, quiet, budget, quick, late, target, threshold, allowed, recentMinutes } from './counts';
 
 function label(title: string, result: string, x: number, y: number, mobileX: number, mobileY: number, at = .65, resultAt = at) {
   return {title, result, x, y, mobileX, mobileY, at, resultAt};
@@ -36,4 +37,27 @@ export const alertLabels = [
     label('Budget used','1 of '+budget,84,42,50,13)],
   [label('Last hour',wet+' wet',84,21,72,8,.43),
     label('Last '+recentMinutes+' minutes','0 wet',84,42,24,8,.65),call],
+];
+
+const locations = [[38,83,74,83],[61,12,15,10],[56,68,37,51],[79,82,77,68]];
+function records(failed:boolean){
+  return spans.map(({name,seconds},i)=>{
+    const [x,y,mx,my]=locations[i];
+    const result=failed?(i?'No record':'Stopped here'):seconds+' s';
+    return label(name,result,x,y,mx,my,failed?.22+.054*i:departures[i]);
+  });
+}
+export const traceLabels=[
+  records(false),records(true),
+  [label('Step','Unlock, before the request',50,30,50,38,.52),
+   label('Browser','In-app',50,47,50,49,.52),
+   label('Release','This morning',50,62,50,60,.52)],
+  [label('Same error',wet+' taps',14,14,50,5.5,.66)],
+];
+export const incidentLabels=[
+  [label('Leads','',6.5,14,29,69,.46),label('Repairs','',20,12,73,69,.54),label('Informs','',11,50,21,92,.61)],
+  [label('Page still broken',wet+' people dry',13,9,50,5.5,.68)],
+  [label('Page restored','Yesterday',76,54,50,94,.63)],
+  [label('In-app browser',checkedTaps+' of '+checkedTaps,13,10,50,5.5,.687)],
+  [label('Budget used',wet+' of '+budget,12,11,23,6,.67)],
 ];

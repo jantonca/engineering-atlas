@@ -43,3 +43,11 @@ export const slow = sample(60, 6000);
 export const quiet = sample(1, 1);
 export const call = (hour: number, recent: number) => hour >= threshold && recent > 0;
 export const onTime = (elapsed: number) => elapsed <= seconds;
+
+export const spans = [
+  { name: 'Page', seconds: .1 },
+  { name: 'Server', seconds: .3 },
+  { name: 'Rack', seconds: 3.4 },
+  { name: 'Lock', seconds: .2 },
+];
+export const checkedTaps = 12;

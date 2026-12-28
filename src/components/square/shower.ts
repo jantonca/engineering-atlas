@@ -28,14 +28,7 @@ export async function shower(hero: HTMLElement) {
   const status = get('[role="status"]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const phone = matchMedia('(max-width: 760px), (max-aspect-ratio: 6/5)');
-  let paint: Awaited<ReturnType<typeof painter>>;
-  try {
-    paint = await painter(canvas, phone);
-  } catch {
-    // Keep the complete illustration and its text if a layer failed to decode.
-    hero.classList.add('still');
-    return;
-  }
+  let paint: Awaited<ReturnType<typeof painter>> | undefined;
   let t = reducedMotion() ? finish : 0;
   let server = false;
   let paused = false;
@@ -44,7 +37,8 @@ export async function shower(hero: HTMLElement) {
   let last = 0;
 
   const show = () => {
-    paint(t, server);
+    if (paint) paint(t, server);
+    else hero.classList.toggle('server-view',server);
     if (t >= finish && controls.hidden) controls.hidden = false;
   };
   function tick(now: number) {
@@ -78,7 +72,7 @@ export async function shower(hero: HTMLElement) {
       show();
       if (document.activeElement === pause) views[Number(server)].focus({ preventScroll: true });
     }
-    pause.hidden = motion.matches;
+    pause.hidden = motion.matches || !paint;
     resume();
   }
   motion.addEventListener('change', preference);
@@ -88,9 +82,23 @@ export async function shower(hero: HTMLElement) {
     resume();
   }).observe(hero);
   phone.addEventListener('change', show);
-  // Keep the still on screen while the browser uploads the first frame.
-  show();
-  await new Promise(requestAnimationFrame);
-  canvas.hidden = false;
-  preference();
+  async function animate() {
+    try {
+      paint = await painter(canvas, phone);
+    } catch {
+      hero.classList.add('still');
+      return;
+    }
+    // Keep the still on screen while the browser uploads the first frame.
+    show();
+    await new Promise(requestAnimationFrame);
+    canvas.hidden = false;
+    hero.classList.remove('still','server-view');
+    preference();
+  }
+  if (motion.matches) {
+    hero.classList.add('still');
+    preference();
+    motion.addEventListener('change',animate,{once:true});
+  } else await animate();
 }

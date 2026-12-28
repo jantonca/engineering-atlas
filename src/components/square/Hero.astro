@@ -42,6 +42,7 @@
     background: #708795 url('./plates/shower.webp') center / 100% 100%;
   }
   :global(.motion) .square:not(.still) { background-image: url('./plates/start.webp'); }
+  .square.server-view { background-image: url('./plates/server.webp'); }
   .square [hidden] { display: none; }
   canvas, .square::after {
     position: absolute;
@@ -126,6 +127,7 @@
       background-image: url('./plates/phone-shower.webp');
     }
     :global(.motion) .square:not(.still) { background-image: url('./plates/phone-start.webp'); }
+    .square.server-view { background-image: url('./plates/phone-server.webp'); }
     .square::after {
       background: linear-gradient(#102a40e6, #142d40dd max(29%, 12.7rem), transparent 44%, transparent 82%, #0b223bb3);
     }
