@@ -298,7 +298,7 @@ Knowing whether the product works for real users, and responding well when it do
 - What is an SLO (a reliability target)? How would you set one for a checkout page?
 - Explain, step by step, how you would handle a production incident.
 
-**Tools to cover:** OpenTelemetry (its browser support is still experimental); Sentry (errors, tracing, session replay); Datadog real-user monitoring; Grafana tools (including Faro for the frontend); Honeycomb; incident tools (PagerDuty, incident.io).
+**Tools to cover:** OpenTelemetry (its browser support is still experimental); Sentry (errors, tracing, session replay); Datadog real-user monitoring; Grafana tools (including Faro for the frontend); Checkly for scripted checks; Honeycomb; incident tools (PagerDuty, incident.io).
 
 ### 14. Backend, API and cloud basics
 

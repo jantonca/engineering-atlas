@@ -1,0 +1,260 @@
+---
+import { audience, budgetLabels, alertLabels, traceLabels, incidentLabels } from './labels';
+
+interface Props { kind: 'audience' | 'budget' | 'alert' | 'trace' | 'incident'; captions: {title: string; text: string}[] }
+const { captions, kind } = Astro.props;
+const labels = {audience, budget:budgetLabels, alert:alertLabels, trace:traceLabels, incident:incidentLabels}[kind];
+const story = kind==='trace'||kind==='incident';
+const length = kind==='trace'?270:kind==='incident'?300:320;
+const stills = import.meta.glob<string>('./plates/*{shower,beat?,budget?,alert?,trace?,incident?}.webp', { eager: true, query: '?url', import: 'default' });
+function picture(i: number, prefix = '') {
+  const key = kind === 'audience' ? i ? 'beat'+(i+1) : 'shower' : kind+(i+1);
+  return stills[`./plates/${prefix}${key}.webp`];
+}
+---
+<div class:list={["track","square-stage",kind]} style={`--length:${length}vh`} data-story={story || undefined} data-square-scene={kind} data-audience={kind==="audience" || undefined}>
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <ol class="beats">
+      {captions.map(({title, text},i) =>
+        <li class:list={[{'is-on': i === 0}]}>
+          <div class="window" style={`--still:url(${picture(i)});--small:url(${picture(i,'phone-')})`}>
+            {story && <div class="plate" aria-hidden="true"></div>}
+            {labels[i].map(({title, result, x, y, mobileX, mobileY, at, resultAt}) =>
+              <div class:list={["label",{ring:title==="Call"}]} data-title={title} data-value={result} data-beat={i} data-at={at} data-result={resultAt}
+                style={`--x:${x}%;--y:${y}%;--mx:${mobileX}%;--my:${mobileY}%`}>
+                <span>{title}</span><b>{result}</b>
+              </div>
+            )}
+          </div>
+          <p><b>{title}</b> {text}</p>
+        </li>
+      )}
+    </ol>
+  </div>
+</div>
+
+<script>
+  import { scenes } from './stage';
+  scenes();
+</script>
+
+<style>
+  /* Scope the palette and three-column strip to this guide. */
+  :global(:root.studio:has([data-audience])) { --write: var(--read); --warn: var(--private); }
+  :global(.lesson:has([data-audience]) .figures) {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    margin-bottom: 2rem;
+  }
+  :global(.lesson:has([data-audience]) .private dd) { color: var(--private); }
+  :global(.lesson:has([data-audience]) .figure:nth-child(3)) { border-top: 0; }
+  @media (max-width: 56rem) {
+    :global(.lesson:has([data-audience]) .figure) { padding-inline: .4rem; }
+    :global(.lesson:has([data-audience]) .figures .figure + .figure:nth-child(n)) { padding-inline-start: .5rem; border-inline-start: 1px solid var(--line); }
+    :global(.lesson:has([data-audience]) .figures .figure dt) { font-size: .85rem; overflow-wrap:anywhere; }
+  }
+  @media (max-width: 359px) {
+    :global(:root.motion) .beats p { min-height: 8.65rem; }
+    :global(.lesson:has([data-audience]) .figures .figure dd) { font-size: 2.25rem; }
+  }
+  @media (prefers-reduced-motion: reduce), (max-height: 500px) {
+    :global(.lesson:has([data-audience]) .statement span) { opacity: 1; }
+    :global(.lesson:has([data-audience]) .figures .figure [data-count]) { font-size: 0; }
+    :global(.lesson:has([data-audience]) [data-count]::after) {
+      content: attr(data-count);
+      font-size: clamp(min(11.25vw,2.75rem), 5vw, 4.5rem);
+    }
+  }
+
+  .square-stage { margin-block: clamp(3rem,8vh,6rem); }
+  .square-stage .stage { width: 100%; padding: 0; }
+  .window { aspect-ratio: 1.78; background: #506978 var(--still) center / 100% 100%; }
+  .window, canvas { position: relative; width: 100%; overflow: hidden; }
+  canvas { display: none; }
+  .window::before {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: var(--light);
+  }
+  .label {
+    position: absolute;
+    isolation: isolate;
+    left: var(--x);
+    top: var(--y);
+    transform: translate(-50%, -50%);
+    text-align: center;
+    white-space: nowrap;
+    color: white;
+    font: 500 clamp(1rem,1.3vw,1.5rem)/1.35 var(--font-body);
+    text-shadow: 0 1px 3px #102a3c;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The same reflected sky spans every label on a course. Darken the
+     edge of the window, leaving the central pool of daylight alone. */
+
+  .window { --light: linear-gradient(102deg, transparent 54%, #0a2139a9 71%, #0c263ecc); }
+  .audience li:first-child .window { --light: linear-gradient(145deg,#09233cd9, #0b27438a 28%, transparent 49%); }
+  .audience li:nth-child(2) .window {
+    --light: radial-gradient(ellipse 45% 75% at 0% 9%, #092239e8, #0e2a42ba 71%, transparent),
+      radial-gradient(ellipse 30% 46% at 95% 18%,#0a2139df,#0a2139ac 59%, transparent);
+  }
+  .audience li:nth-child(3) .window { --light: radial-gradient(ellipse 30% 46% at 95% 18%,#0a2139df,#0a2139ac 59%, transparent); }
+  .audience li:nth-child(4) .window { --light: linear-gradient(95deg,transparent 65%,#0d293ea1 78%,#0a2339cf); }
+  .alert .window,.budget li:nth-child(n+3) .window { --light: linear-gradient(255deg,#0b273dd9,#11293f9e 21%,transparent 34%); }
+
+  .audience li:nth-child(3) .label:first-child {
+    color: #061925;
+    text-shadow: 0 1px 3px #effbff;
+  }
+  .label b {
+    display: block;
+    color: inherit;
+    font: 680 clamp(1.45rem,2.25vw,2.75rem)/1.1 var(--font-display);
+    font-variation-settings: 'wdth' 85;
+    letter-spacing: -.025em;
+  }
+  .beats p {
+    width: min(100% - 2 * var(--gutter), 60rem);
+    margin: auto;
+    text-align: center;
+    padding-block: 1.15rem;
+  }
+  :global(:root.motion) .square-stage .stage { align-content: stretch; padding: 0; grid-template-rows: minmax(0,1fr) auto; }
+  :global(:root.motion) .beats {
+    grid-template-rows: subgrid;
+    grid-area: 1/1/3;
+    min-height: 0;
+  }
+  :global(:root.motion) .beats > li {
+    display: grid;
+    grid-area: 1/1/3;
+    grid-template-rows: subgrid;
+    translate: none;
+    transition: none;
+  }
+  :global(:root.motion) .beats > li:not(.is-on) { pointer-events: none; }
+  /* Keep every label readable when motion is switched off mid-scene. */
+  :global(:root.motion) .label { opacity: var(--shown, 1); }
+  :global(:root.motion) .label b { opacity: var(--outcome, 1); }
+  :global(:root.motion) .window { aspect-ratio: auto; }
+  :global(:root.motion) .square-stage .window { background: none; }
+  :global(:root.motion) .ready canvas {
+    display: block;
+    height: 100%;
+    grid-area: 1/1/2/2;
+    position: absolute;
+    inset: 0;
+    min-height: 0;
+  }
+  :global(:root.motion) .ready .beats { position: relative; }
+  :global(:root.motion) .ready .beats p {
+    width: 100%;
+    padding-inline: max(var(--gutter), (100% - 60rem)/2);
+    background: var(--paper);
+    margin: 0;
+    align-content: center;
+  }
+  @media (max-width: 760px), (max-aspect-ratio: 6/5) {
+    .window { aspect-ratio: .58; background-image: var(--small); }
+    .label { left: var(--mx); top: var(--my); font-size: clamp(.8rem,3.55vw,1.15rem); }
+    .audience li:first-child .window, .alert .window, .budget li:nth-child(n+3) .window {
+      --light: linear-gradient(177deg,#0c243aea,#0a25399e 17%,transparent 29%);
+    }
+    .audience li:last-child .window, .budget li:nth-child(-n+2) .window {
+      --light: linear-gradient(176deg,transparent 42%,#0c253ba8 58%,#081d31d9);
+    }
+    .audience li:nth-child(2) .window, .audience li:nth-child(3) .window {
+      --light: linear-gradient(175deg,#0a223bd6,transparent 25%);
+    }
+    .audience li:nth-child(4) .window {
+      --light: linear-gradient(178deg,#102940ed,#102b4299 10%,transparent 18%,transparent 64%,#10293dc7 73%,#08192ed1);
+    }
+    .audience li:nth-child(2) .label:not(:last-child), .audience li:nth-child(3) .label {
+      text-shadow: 0 1px 2px #e5f8ff;
+      color:#05192a;
+    }
+    .audience li:nth-child(2) .label:not(:last-child)::before, .audience li:nth-child(3) .label::before {
+      position:absolute;
+      z-index:-1;
+      content:'';
+      inset:-70% -170%;
+      transform:rotate(-7deg);
+      background: radial-gradient(ellipse closest-side,#e4f4ffaf,#ddf0f992 45%,transparent);
+    }
+    .label b { font-size: clamp(1.1rem,5.2vw,1.8rem); }
+    .beats p { font-size: 1rem; line-height: 1.35; text-align: left; padding-block: .85rem; }
+    .beats p b { display: block; margin-bottom: .2rem; }
+  }
+
+  .alert .label.ring {
+    color: #0c3346;
+    text-shadow: none;
+    font: 700 clamp(1rem,2.2vw,2.6rem)/1 var(--font-display);
+    transform: translate(-50%,-50%) rotate(-6deg);
+  }
+  :global(:root:not(.motion)) .alert li:last-child .ring { display: none; }
+  @media (max-width: 760px), (max-aspect-ratio: 6/5) {
+    .alert .label.ring { font-size: 4.6vw; }
+
+    .alert .label b { font-size: clamp(1rem,4.35vw,1.55rem); }
+  }
+
+  [data-story] canvas { object-fit:contain; }
+  [data-story] .window { --light: none; aspect-ratio: 1512 / 749; background-image:none; }
+  /* Keep fixed geometry but let the browser defer distant stills. */
+  :global(:root:not(.motion)) [data-story] .window { content-visibility:auto; }
+  :global(:root:not(.motion)) .plate {
+    position:absolute;
+    inset:0;
+    background:var(--still) center / cover;
+  }
+  :global(:root.motion) [data-story] .label {
+    left:calc(50% + (var(--x) - 50%) * var(--fx,1));
+    top:calc(50% + (var(--y) - 50%) * var(--fy,1));
+  }
+  .incident li:first-child .label {font-weight:700}
+  .trace li:nth-child(3) .label {
+    color:#0a2334; text-shadow:none; white-space:normal;
+    font-size:clamp(14px,2.3vh,21px);
+  }
+  .trace li:nth-child(3) .label b {
+    font-size:clamp(16px,2.75vh,28px);
+    max-width:16vw;
+    text-wrap:balance;
+  }
+  @media (max-width:760px), (max-aspect-ratio:6/5){
+    [data-story] .window {aspect-ratio: 390 / 844;}
+    :global(:root:not(.motion)) .plate {background-image:var(--small)}
+    [data-story] .label b {font-size:clamp(15px,4.4vw,21px)}
+    .trace li:nth-child(3) .label {font-size:clamp(13px,3.5vw,17px)}
+    .trace li:nth-child(3) .label b {max-width:59vw;font-size:clamp(15px,4.7vw,22px)}
+    /* The phone narrows with the drawing on short mobile screens. */
+    :global(:root.motion) .trace li:nth-child(3) .label b {
+      max-width:min(59vw,86vw * var(--fx,1));
+      font-size:clamp(14px,min(4.7vw,3.9cqh),22px);
+    }
+    :global(:root.motion) [data-story] .label{
+      left:calc(50% + (var(--side,var(--mx)) - 50%) * var(--fx,1));
+      top:calc(50% + (var(--my) - 50%) * var(--fy,1));
+    }
+    .incident li:first-child .label:nth-child(-n+3){color:#00111c;text-shadow:none}
+    .incident li:last-child .label {color:#071e30;text-shadow:none}
+  }
+  :global(:root.motion) [data-story] .window {aspect-ratio:auto;container-type:size}
+  /* On a short phone there is more room beside the group than between staff. */
+  @container (min-aspect-ratio: 3/5) and (max-aspect-ratio: 6/5) {
+    .incident li:first-child .label:nth-child(2) { --side:-10%; }
+    .incident li:first-child .label:nth-child(3) { --side:84%; }
+  }
+</style>
+
+<style is:global>
+  .lesson > .case-notes {
+    width: min(100% - 2 * var(--gutter), 46rem);
+    margin: 0 auto;
+    font-size:clamp(1rem,1.2vw,1.25rem);
+    line-height:1.55;
+  }
+  .case-notes p + p {margin-top:1em;}
+</style>

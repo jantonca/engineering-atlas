@@ -37,6 +37,7 @@ The errors keep coming, one or two per review round. Guide 10: orders called pla
 - **Write story continuity into the brief.** Give each object's state at the end of every scene, and check that the next scene starts from it. Guide 10 removed an object in decision 3 and kept it in decision 4.
 - **Draw the thing itself.** In guide 12 the software switches on the street lamps the reader sees. Light means the software works. If the reader must translate the story into the lesson, choose another story.
 - **Keep one meaning for each colour.** In guide 12 gold belongs only to a working street lamp, even in the game. Check buttons, labels and reflections too.
+- **Hide what the reader cannot know yet.** In guide 13, a broken page and a lost report give the same counts. Compare the pictures before the test, including shadows and counters, to make sure neither gives away the answer.
 - **Check the first and last picture of each state.** The first rollout scene opened on a dark city. A successful release looked like another failure. Start in daylight so the reader can see what changes at dusk.
 - **Do not set tight word limits.** A limit of 170 words for each decision made the text read like telegrams and hid the cause of the fault. About 230 words worked. Tell Codex to cut repetition, never the sentence that explains the mechanism.
 - **Check the world's names.** Search the names of fictional brands and products: guide 11's first car brand belonged to a real maker, and its replacement was close to a hotel in guide 09.
