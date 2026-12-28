@@ -45,7 +45,7 @@ Put the guide's own scenes in `src/components/<guide-folder>/`. Change a shared 
 
 ## Scene rules
 
-- Without JavaScript, or with reduced motion, a scene shows its finished state. Hide things only under `:root.motion`.
+- Without JavaScript or with reduced motion, preserve each step of the explanation. [Guide 14](../src/pages/backend-api-and-cloud-basics.mdx) shows a finished hero and a still with a caption for every beat. Its game gives immediate results with reduced motion and a table without JavaScript. Only hide content under `:root.motion`.
 - Keep text in HTML, not in images. Give each scene a caption or a text equivalent.
 - Only real controls look clickable. Use `<button>` with `aria-pressed` for toggles.
 - Never rely on colour alone: add ✓, ✕ or a word.

@@ -1,6 +1,6 @@
 // Run with node src/components/field/art/rounds.js after editing the fabrics.
 import {writeFileSync} from 'node:fs'
-import {clip,grad,g,rect,oval,path,line,many,pt,horizontal} from './brush.js'
+import {clip,grad,g,rect,oval,path,line,many,pt} from './brush.js'
 import {pack} from './pack.js'
 import {patterns,envelope} from './silk.js'
 import {drape} from './drape.js'

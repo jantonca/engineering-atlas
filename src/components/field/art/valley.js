@@ -5,7 +5,7 @@ function cirrus(){
  const blushed=grad('cirrus',[[0,'#ffbe9a',0],[.40,'#ffdacc',.35],[.76,'#fff2cf',.86],[1,'#ffe7cd',0]],horizontal)
  let p=''
  for(const [x,y,w,h,a] of [[-95,343,300,18,6],[280,318,492,7,-4],[62,362,147,5,3],[337,297,226,5,-4],[-157,196,353,9,5],[420,172,354,6,-6],[1434,404,435,15,-8],[974,292,294,5,-4],[898,400,241,5,-5],[1090,-60,787,26,-5],[1168,-148,558,9,-5],[688,-331,394,15,8],[1380,-579,507,9,-8]]){
-  const body=many(13,i=>{
+  const body=many(13,()=>{
    const u=range(0,w*.5),v=range(-1.1,1.1)*h,l=range(w*.18,w*.56),q=range(.13,.42)*h
    return path('M'+pt(u,v)+'q'+pt(l*.36,-q*.54)+' '+pt(l*.47,-q)+'t'+pt(l*.23,.02*q)+'l'+pt(l*.3,q*.74)+'Z',blushed,range(.19,.76))
   })
@@ -86,12 +86,12 @@ function valley(){
  const water=grad('water',[[0,'#fbd3b1'],[.3,'#faf7d2'],[.44,'#badae2'],[1,'#8ab1c0']])
  const shimmer=grad('reflection',[[0,'#ffdca9',0],[.45,'#fff3b8',.3],[.56,'#fffedd'],[.7,'#ffd395',.6],[1,'#fffccd',0]],horizontal)
  let p=rect(-2200,621,6000,125,grad('plain',[[0,'#cab7af',0],[.47,'#98adac',.82],[1,'#719391']]))
- p+=many(145,i=>{
+ p+=many(145,()=>{
   const x=range(-120,1630),y=range(642,707),w=range(7,169)
   return path('M'+pt(x,y)+'l'+pt(w,-range(-4,4))+'l'+pt(-w*.4,range(1,6))+'Z',pick(['#475c76','#566b7e','#eacf9a','#f9bb87','#ffe9b3']),range(.2,.67))
  })
  const bend='M324 622C364 625 401 624 434 632S294 643 284 649C263 661 560 659 521 677S304 690 242 717L45 719C152 677 448 684 464 673S206 661 270 647C315 637 489 635 324 622Z'
- p+=path(bend,water)+g('ripples',rect(24,600,477,129,shimmer)+many(72,i=>rect(range(140,514),range(634,707),range(4,73),range(.3,1.8),pick(['#eefefe','#fffeda','#6699b5']),.66)),'',clip('bend',bend))
+ p+=path(bend,water)+g('ripples',rect(24,600,477,129,shimmer)+many(72,()=>rect(range(140,514),range(634,707),range(4,73),range(.3,1.8),pick(['#eefefe','#fffeda','#6699b5']),.66)),'',clip('bend',bend))
  p+=path(contour([[-1620,525],[-322,491],[-160,568],[10,590],[55,603],[157,614],[232,630],[262,646],[314,655],[359,668],[263,673],[167,677],[20,701]],1)+'H-1620Z',grad('bench',[[0,'#263e59'],[.57,'#59657a'],[1,'#b6a899']]))
  p+=path(contour([[396,664],[498,645],[544,641],[565,634],[644,631],[730,652],[846,671],[1158,634],[1276,640],[1360,610],[1468,622],[1541,601],[1673,571],[1810,565],[2076,480],[3220,491]],1)+'L3220 720L671 703L565 670Z',grad('farmland',[[0,'#233e59'],[.63,'#526d77'],[.86,'#9f9f8e'],[1,'#cfb89c']]))
  p+=path('M421 661L559 635L585 638L543 647L499 648L538 645L554 640L478 657Z M499 658L647 634L686 639L644 639L617 646L562 652L582 647Z M1040 666L1166 640L1224 642L1137 650L1085 663Z M1430 646L1622 588L1583 610L1536 615L1495 631L1559 620Z','#ffce87',.7)
@@ -101,7 +101,7 @@ function valley(){
 function poplar(x,y,s,lit=1){
  const foliage=path('M0 -106C-6 -99 -17 -24 -6 -18L-1 -12L6 -21C16 -43 6 -98 0 -106Z','#21354a')+
  path('M0 -106L-4 -93L-7 -60L-1 -79L4 -65L3 -88Z','#384d51')+
- many(83,i=>{
+ many(83,()=>{
   const t=rand(),v=(sin(t*PI)**.64)*(5+7*t),u=range(-v,v)
   return oval(u,t*80-99,range(.8,2.9),range(2,6.3),u<-v*.4?pick(['#546655','#3f5b57','#475454']):pick(['#263f4b','#223345','#162b40']),range(.45,.94))
  })+
@@ -127,7 +127,7 @@ function cottage(x,y,s){
  path('M-11 -8L-7 -13L-9 -17L1 -15L7 -8L12 -9L15 0L-11 1Z M66 0L60 -5L67 -13L73 -10L80 -14L87 -3L96 -6V2Z','#313249')+'</g>'
 }
 function orchard(x,y,w,h,c,n){
- const d=many(n,i=>{
+ const d=many(n,()=>{
   const X=x+range(0,w),H=h*range(.3,1.4),W=range(.12,1)*H
   return 'M'+pt(X-W,y)+'q'+pt(W*.5,-H*.31)+' '+pt(W*.33,-H*.52)+'q'+pt(W*.6,-H)+' '+pt(W,-H*.11)+'l'+pt(.39*W,-.05*H)+'L'+pt(X+W,y)+'Z'
  })

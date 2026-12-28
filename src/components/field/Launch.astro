@@ -26,7 +26,7 @@ const rows=[
     </div>
     <div class="totals">
       <p data-start>Each couple has a pattern. Watch for an empty basket.</p>
-      <div data-counts hidden>
+      <div data-counts hidden data-pagefind-ignore>
         <span><b></b> <span>Balloons</span></span>
         <span><b></b> <span>Couples</span> ready</span>
         <span>Charged by mistake: <b></b></span>
@@ -34,7 +34,7 @@ const rows=[
     </div>
   </div>
   <div class="controls" hidden>
-    <div class="settings">
+    <div class="settings" data-pagefind-ignore>
       {groups.map(({id,title,labels})=>
         <div class="group">
           <h3 id={'launch-'+id}>{title}</h3>
@@ -56,7 +56,7 @@ const rows=[
   <div class="fallback">
     <p>Each row ends with one couple ready. After “No reply” they tap again. A broken radio sends the job back. A €{price*2} total includes €{price} charged by mistake.</p>
     <table>
-      <thead><tr><th>Trouble</th><th>Rule</th><th>Result</th></tr></thead>
+      <thead data-pagefind-ignore><tr><th>Trouble</th><th>Rule</th><th>Result</th></tr></thead>
       <tbody>{rows.map(([event,rule,outcome])=>
         <tr><th>{event}</th><td>{rule}</td><td>€{price*outcome.payments}<br/>{outcome.balloons} {outcome.balloons===1?'balloon':'balloons'}</td></tr>
       )}</tbody>

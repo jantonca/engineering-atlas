@@ -52,7 +52,7 @@ function shelf(name,depth){
  const outline=[[-556,6],[-518,10],[-488,16],[-470,26],[-427,30],[-395,34],[-375,32],[-324,40],[-310,49],[-277,51],[-258,57],[-225,59],[-213,66],[-241,77],[-284,81],[-277,91],[-246,96],[-182,98],[-128,90],[-89,81],[-37,77],[22,80],[75,73],[134,76],[207,85],[251,76],[335,60],[560,107],[985,130]]
  const edge='M'+outline.map(([x,y])=>pt(x,y)).join('L')
  const bank=edge+'V-121H193L71 -69L-105 -39L-205 -26L-296 -18L-454 -10L-556 6Z'
- const foot=outline.map(([x,y],i)=>[x+range(-9,8),y+min(depth,(x+568)*.1)*range(.8,1.06)])
+ const foot=outline.map(([x,y])=>[x+range(-9,8),y+min(depth,(x+568)*.1)*range(.8,1.06)])
  const water='M'+foot.map(([x,y])=>pt(x,y)).join('L')
  let p=place(line(water,'#132a46',36,.33,blur(8))+line(water,'#8fccbe',12,.65),0,6)+line(water,'#fffae6',6,.94)
  for(let i=1;i<outline.length;i++){
@@ -134,7 +134,7 @@ function town(){
  p+=path(coast,grass)+line(coast,'#f9d781',2)
  p+=path('M75 -206Q359 -137 402 -151T494 -130Q517 -92 324 -87T268 -8L206 -12Q185 -94 343 -95T484 -130Q467 -146 421 -145T75 -206Z','#ffbd79',.9)+
  path('M258 -205L448 -174L385 -171L501 -158L293 -173ZM311 -81L497 -67L367 -64L463 -42L117 -53Z','#193a50',.58)
- p+=many(418,i=>{
+ p+=many(418,()=>{
   const x=range(12,505),y=range(-144,-20)
   return path('M'+pt(x,y)+'l'+pt(range(3,24),-range(1,5))+'l-5 4Z',pick(['#fffbab','#e5b166','#1b3743','#6b7d5e']),range(.25,.76))
  })

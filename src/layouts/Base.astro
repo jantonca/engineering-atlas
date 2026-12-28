@@ -22,6 +22,12 @@ const pageTitle = title === 'Engineering Atlas' ? title : `${title} · Engineeri
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
+    <!-- Chrome can abort a cross-page transition before the external stylesheet loads. -->
+    <style is:inline>
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition { navigation: auto; }
+      }
+    </style>
     {socialTitle && <meta property="og:title" content={socialTitle} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {description && <meta name="description" content={description} />}

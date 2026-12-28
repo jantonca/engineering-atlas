@@ -14,7 +14,7 @@ const stills=import.meta.glob<string>('./plates/*{queue,retry,contract,compositi
       {captions.map(({title,text},i)=>
         <li class:list={[{'is-on':!i}]}>
           {[false,true].map(small=>
-            <div class:list={['still',{small}]} style={`--image:url(${stills['./plates/'+(small?'mobile-':'')+kind+i+'.webp']})`}>
+            <div data-pagefind-ignore class:list={['still',{small}]} style={`--image:url(${stills['./plates/'+(small?'mobile-':'')+kind+i+'.webp']})`}>
               {picture(kind,i,1,view(small)).map(({x,y,size,text,kind})=>
                 <span class={'label '+kind} style={`left:${x}%;top:${y}%;--size:${size}cqw`}>{text}</span>
               )}

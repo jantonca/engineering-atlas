@@ -34,9 +34,10 @@ Write `design-brief.md` in the run folder, with the sections in [prompts/design-
 
 The errors keep coming, one or two per review round. Guide 10: orders called plants, a cost claim that was false at two changes, a migration said to validate single files when it validated groups, the MADR name and an old Mermaid version. Guide 11: a rotary knob in the pilot check of a website, an `!important` rule drawn as if it changed only one state when it matched every track, removing a callback said to save Off when the old handler simply never runs, "zero calls for 14 days" as the only test before removal (a caller that passes both callbacks never calls the old one but still fails to build), a patch release where the SemVer FAQ recommends a minor, and a promise that Enter activates a switch (Enter is optional). In guide 12, a lit street alone could not prove that the new rule ran. The old rule also gives light. Only the new one fades in. For every test the guide recommends, check that its result differs when the feature is broken or off. Check every number with arithmetic, and every tool name and version against its own page.
 
-- **Write story continuity into the brief.** Give each object's state at the end of every scene, and check that the next scene starts from it. Guide 10 removed an object in decision 3 and kept it in decision 4.
+- **Write story continuity into the brief.** Check each object’s state between scenes and put events in time order. In guide 14 the couple can look up their flight photos only after the flight.
 - **Draw the thing itself.** In guide 12 the software switches on the street lamps the reader sees. Light means the software works. If the reader must translate the story into the lesson, choose another story.
 - **Keep one meaning for each colour.** In guide 12 gold belongs only to a working street lamp, even in the game. Check buttons, labels and reflections too.
+- **Give each distinctive pattern or costume one owner.** Check every scene and the game. In guide 14 the green hat belongs to the woman who taps Pay.
 - **Hide what the reader cannot know yet.** In guide 13, a broken page and a lost report give the same counts. Compare the pictures before the test, including shadows and counters, to make sure neither gives away the answer.
 - **Check the first and last picture of each state.** The first rollout scene opened on a dark city. A successful release looked like another failure. Start in daylight so the reader can see what changes at dusk.
 - **Do not set tight word limits.** A limit of 170 words for each decision made the text read like telegrams and hid the cause of the fault. About 230 words worked. Tell Codex to cut repetition, never the sentence that explains the mechanism.
@@ -60,7 +61,7 @@ cd /private/tmp/atlas-guide-NN && CODEX_BIN=<path to codex> CODEX_MODEL=gpt-6.3-
 | 1 | `build NN` | Build the hero from the approved still and show it to the owner |
 | 2 | `direct NN /abs/path/notes-phase2.md "<commit message>"` | Once the hero works, apply the notes and build decisions 1 to 3 |
 | 3 | `direct NN /abs/path/notes-phase3.md "<commit message>"` | Notes, then decisions 4 and 5 and the game |
-| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections and removal of the old guide |
+| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections. Guide 14 kept the old page until the owner accepted the new one. |
 
 `direct` resumes the builder's session with your notes and commits the result. The script changes into the worktree, so give the notes file as an absolute path. If a run is interrupted, for example when the laptop sleeps, `resume` continues the build in the same session. Use `xhigh` from the start: at `high`, Codex skipped parts of the brief.
 
@@ -92,6 +93,7 @@ Do not trust the report. Open the page in Chrome DevTools and check it against t
 - Turn reduced motion on and off while the page is open, not only before it loads.
 - On the phone, press each game control and check that its result is on screen at the same time.
 - Look for: a picture that runs behind its caption, a mechanism told in the caption but not shown, labels in bars under the stage instead of on objects, labels that overlap, a focal object that is too small, empty halves in phone compositions, stages of different sizes, and text below the contrast or size minimum.
+- Check a suspicious edge line at pixel ratios 2 and 3 before changing the drawing. A screenshot at 1.5 can repeat a column of pixels.
 - Screenshots cannot show the motion between sections. Ask Codex for frame samples of each hand-off (snap, size jump, double animation, longest frame), and say that you did not judge it by eye.
 
 Write the notes for the next phase in the style of the earlier runs: what works, then numbered fixes with what you saw and the change you want, then the next phase's scope, then the checks.

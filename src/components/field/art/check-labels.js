@@ -1,4 +1,4 @@
-// Run in the browser console on backend-draft after fonts load.
+// Run in the browser console on /backend-api-and-cloud-basics/ after fonts load.
 // Test real text boxes, including multi-line labels and the minimum font size.
 (async () => {
   await document.fonts.ready

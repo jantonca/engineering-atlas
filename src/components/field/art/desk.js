@@ -1,6 +1,6 @@
 // Run node src/components/field/art/desk.js to repaint the hut and its tools.
 import {writeFileSync} from 'node:fs'
-import {g,rect,line,path,oval,pt,many,grad,wash,horizontal,at,clip,range,pick,reseed,blur} from './brush.js'
+import {g,rect,line,path,oval,pt,many,grad,wash,horizontal,clip,range,reseed,blur} from './brush.js'
 import {hut} from './ground.js'
 import {inside,hull} from './basket.js'
 import {traveller,companion,passenger} from './people.js'
