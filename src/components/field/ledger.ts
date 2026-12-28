@@ -26,7 +26,7 @@ function comparison(s:Shot,t:number){
 
   const k=w/1200;
   const ky=h*.32/460;
-  balloon(s,w*.731,desk*.89,Math.min(w*.00061,h*.000355));
+  balloon(s,w*.731,desk*.89,Math.min(w*.00061,h*.000355),1,-1,true);
   draw('table',0,desk,w/1800,1,(h-desk)/600);
   draw('book',w/2,h*.484,k,1,ky);
   const absent=retry(['request lost']),present=retry(['reply lost']);
@@ -35,7 +35,7 @@ function comparison(s:Shot,t:number){
     label(x,h*.081,i?'Reply lost':'Request lost','sky',small?40:45);
 
     if(result.entries.length){
-      swatch(s,x-w*.106,h*.636,Math.min(w/1340,h/637));
+      draw('inkBalloon',x-w*.106,h*.636,Math.min(w/1170,h/680));
       label(x+w*.065,h*.637,booking+'\n€'+result.total,'entry',small?47:44);
     }else label(x,h*.636,'No booking','ink',small?38:44);
     label(x,h*.885,'€'+price+'\n'+result.reply,'phone',small?35:30);
@@ -99,7 +99,8 @@ export function ledger(s:Shot,kind:Decision,beat:number,t:number){
   const written=saved.entries.length>0;
   for(const [i,id] of saved.entries.entries()){
     const y=row+(job?28:130*i)*sy;
-    swatch(s,left-130*sx,y,scale*.76,true,i?.08:-.106);
+    if(cut||job)swatch(s,left-130*sx,y,scale*.76);
+    else draw('inkBalloon',left-130*sx,y,scale*.74);
     label(left+87*sx,y,id+'\n€'+price,'entry',small?Math.min(42,sy*53):40);
   }
   if(job){

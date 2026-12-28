@@ -1,0 +1,59 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {before,batched,confirmation,far,family,phone,record,routes,tablet,duration} from './network.ts';
+import {picture} from './decisions.ts';
+import {jobs,starts,type Decision} from './morning.ts';
+import {view} from './views.ts';
+
+function frame(name:Decision,beat:number,t=1,small=false){
+  const tiles:string[]=[];
+  const labels=picture(name,beat,t,view(small),id=>tiles.push(id)).map(l=>l.text);
+  return {tiles,labels};
+}
+
+test('Only a keyed request has a cloth sample. A ready balloon has its passengers.',()=>{
+  for(const beat of [0,1,2]){
+    const {tiles}=frame('retry',beat);
+    assert.ok(tiles.includes('inkBalloon'));
+    assert.ok(!tiles.includes('sample'));
+  }
+  assert.ok(frame('retry',3).tiles.includes('sample'));
+  for(const shot of [frame('queue',2),frame('queue',3,0),frame('queue',3)]){
+    assert.equal(shot.tiles.filter(id=>id==='aboard').length,jobs.length);
+    assert.ok(!shot.tiles.includes('empty'));
+  }
+});
+
+test('Each screen has its own projection of the booking',()=>{
+  assert.deepEqual([record,phone,tablet,family].map(a=>a.length),[28,4,7,3]);
+  for(const fields of [phone,tablet,family])assert.ok(fields.every(field=>record.includes(field)));
+  assert.deepEqual(frame('contract',1).labels,['28 fields','28 fields']);
+  assert.deepEqual([before,batched],[13,2]);
+  assert.equal(frame('contract',4).tiles.filter(id=>id==='pilotHead').length,jobs.length);
+});
+
+test('Optional wind can time out. Missing payment confirmation stays unknown.',()=>{
+  assert.deepEqual(confirmation(2).slice(1),['Wind: not available','Booked ✓']);
+  const text=frame('composition',3).labels.join(' ');
+  assert.match(text,/Checking payment/);
+  assert.doesNotMatch(text,/booked|failed/i);
+});
+
+test('Sequential trips produce the displayed network times. A combined read still does local work.',()=>{
+  assert.deepEqual(routes.map(duration),[850,850,310,320,10]);
+  assert.deepEqual(routes.map(r=>r.filter(n=>n===far).length),[3,3,1,1,0]);
+  for(const beat of [1,2,3])assert.ok(frame('placement',beat).labels.some(l=>l.endsWith(duration(routes[beat])+' ms')));
+});
+
+test('Each key picture holds by 70% and survives a reverse pass',()=>{
+  for(const small of [false,true]){
+    for(const name of Object.keys(starts) as Decision[])for(const beat of starts[name].keys()){
+      const middle=frame(name,beat,.5,small);
+      const early=frame(name,beat,.425,small);
+      const finish=frame(name,beat,1,small);
+      assert.deepEqual(frame(name,beat,.7,small),finish,name+' '+beat);
+      assert.deepEqual(frame(name,beat,.5,small),middle);
+      assert.deepEqual(frame(name,beat,.425,small),early);
+    }
+  }
+});

@@ -5,6 +5,8 @@ import {pack} from './pack.js'
 import {patterns,envelope} from './silk.js'
 import {drape} from './drape.js'
 
+import {tailor,sleeve,loose} from './repair.js'
+import {roll} from './equipment.js'
 const colors=['#815783','#bf632c','#20696c','#446d9c','#624880','#b35e36','#304976','#226a74','#b86436','#454c79','#196674']
 const flax='#ffebb5'
 const shade=grad('fold',[[0,'#2b0d30',.76],[.15,'#ffd07d',.34],[.32,'#ffd173',.03],[.63,'#521233',.14],[1,'#1e1139',.94]])
@@ -20,7 +22,7 @@ function bundle(i){
   ()=>many(3,j=>path('M'+pt(-77+j*60,-83)+'l28 36 -28 36 -29 -36Z','#ffca65')),
   ()=>line('M-112 -18C-40 7 46 -12 22 -60C4 -90 -57 -88 -55 -47C-52 -22 -7 -24 -10 -47Q-10 -63 -34 -53',flax,12),
   ()=>rect(-106,-91,210,25,'#ffb245')+rect(-106,-49,210,26,flax),
-  ()=>path('M-102 -60H-42V-98H-8V-60H107V-31H-8V0H-42V-31H-102Z',flax),
+  ()=>many(8,j=>oval(-19+32*Math.cos(j*Math.PI/4),-44+31*Math.sin(j*Math.PI/4),9,9,flax)),
   ()=>many(5,j=>rect(-106+j*38,-87,17,87,flax))
  ]
  let body=path(d,colors[i])+g('pattern',motif[i](),' ',clip('pack'+i,d))+path(d,shade)+
@@ -35,7 +37,7 @@ function bundle(i){
 }
 const plan={},tiles=[]
 for(const [i,id] of patterns.entries()){
- tiles.push({key:'bundle'+i,body:bundle(i),x:-108,y:-96,w:216,h:104,k:1})
+ tiles.push({key:'bundle'+i,body:bundle(i),x:-108,y:-96,w:216,h:104,k:i<3?2.6:1.65})
  for(let j=2;j<=10;j++){
    const t=j/10,{cy,y,depth}=drape(t),top=Math.floor(cy-12),key='air'+i+'-'+j
    tiles.push({key,body:envelope(id,t,key),x:-326,y:top,w:608,h:Math.ceil(y+depth+28-top),k:j===10?.48:.24})
@@ -45,5 +47,10 @@ tiles.push({key:'radio',x:-25,y:-71,w:50,h:118,k:2,body:
  rect(-17,-65,6,58,'#201c30',1,2)+rect(-21,-29,44,72,'#1a1d2d',1,6)+
  rect(-18,-25,38,61,'#4c4952',1,4)+rect(-13,-21,28,16,'#c5e4a8')+rect(-9,-17,17,7,'#1d2537')+
  many(4,i=>rect(-13,7+i*6,27,3,'#151326'))+rect(11,-32,7,6,'#ff9935')})
+tiles.push(
+ {key:'bigRoll',body:roll(),x:-104,y:-96,w:212,h:102,k:4.25},
+ {key:'kneel',body:tailor(),x:-86,y:-123,w:172,h:136,k:4.5},
+ {key:'sleeve',body:sleeve(),x:-70,y:-13,w:87,h:37,k:4.5},
+ {key:'loose',body:loose(),x:-160,y:-82,w:344,h:93,k:3.5})
 await pack(tiles,plan,'rounds',85)
 writeFileSync(new URL('../plates/rounds.json',import.meta.url),JSON.stringify(plan)+'\n')

@@ -1,13 +1,11 @@
-import {booking,crews,jobs,moment,tries} from './morning.ts';
+import {booking,crews,jobs,moment,tries,chevron,pattern} from './morning.ts';
 import {ease,clamp} from './stage.ts';
 import {arc,balloon,swatch,type Shot} from './views.ts';
 
-const chevron=jobs.indexOf(booking);
-function pattern(i:number){return i===chevron?-1:i<chevron?i:i-1}
 function roll(s:Shot,i:number,x:number,y:number,k:number,open=0){
   const {draw,line}=s;
   draw('shadow',x,y,k,.83);
-  draw(i===chevron?'roll':'bundle'+pattern(i),x,y,k,1,k*(1-open));
+  draw(i===chevron?'bigRoll':'bundle'+pattern(i),x,y,k,1,k*(1-open));
   for(const dx of [-67,34]){
     const X=x+dx*k,Y=y-86*k*(1-open);
     const d=`M${X} ${Y}q${-21*k} ${44*k} 0 ${86*k*(1-open)}`;
@@ -19,7 +17,7 @@ function crew(s:Shot,x:number,y:number,k:number,pilot=false){
   s.draw('shadow',x,y,k*.47);
   s.draw(pilot?'pilot':'crew',x,y,k);
 }
-function meadow(s:Shot,light=1){
+export function meadow(s:Shot,light=1){
   const {w,h,draw,small}=s;
   const sx=(w+4)/1800,sy=h/1000;
   if(light<1)draw('early',-2,0,sx,1,sy);
@@ -33,11 +31,11 @@ function workday(s:Shot,beat:number,t:number){
   meadow(s,.2+field.progress*.8);
   const hx=w*(small?.19:.111),hy=h*(small?.46:.696);
   const hutScale=small?Math.min(h*.00136,1.2):1.82;
-  draw('hut',hx,hy,hutScale);
+  draw('lodge',hx,hy,hutScale);
   // The clock is fixed to the eaves. Move its hands with the crews,
   // then update the written time once the last basket is in position.
-  const cx=hx+19*hutScale,cy=hy-53*hutScale;
-  const radius=hutScale*31;
+  const cx=hx-41*hutScale,cy=hy-76*hutScale;
+  const radius=hutScale*16;
   for(const [color,size] of [['#201b2b',1],['#fbb459',.88],['#fff6d2',.76]] as const){
     line(`M${cx-radius*size*.5} ${cy}a${radius*size*.5} ${radius*size*.5} 0 1 0 ${radius*size} 0a${radius*size*.5} ${radius*size*.5} 0 1 0 ${-radius*size} 0`,color,radius*size);
   }
@@ -52,8 +50,8 @@ function workday(s:Shot,beat:number,t:number){
   label(hx,hy-139*hutScale,field.clock,'clock',small?43:52);
   const status=field.ready.size===jobs.length?'Ready':'Preparing';
   if(beat===1){
-    label(w*(small?.53:.48),h*.146,'Booked ✓\nPreparing your balloon.','phone wide',small?35:37);
-    label(w*.5,h*(small?.57:.679),field.waiting+' jobs waiting','sky',small?40:44);
+    label(w*(small?.68:.832),h*(small?.443:.58),'Booked ✓\nPreparing your balloon.','phone wide',small?35:37);
+    label(w*.5,h*(small?.575:.679),field.waiting+' jobs waiting','sky',small?40:44);
   }else label(w*(small?.51:.155),h*.078,status+' · '+field.ready.size+' of '+jobs.length+' standing','sky',small?36:39);
 
   const spacing=small?1/4:.072;
@@ -81,7 +79,7 @@ function workday(s:Shot,beat:number,t:number){
     const move=ease(lift,.15,.4);
     const X=x+(tx-x)*move,Y=y+(ty-y)*move;
     if(lift<.47)roll(s,i,X,Y,rollSize*(1-.32*move),ease(lift,.37,.47));
-    if(lift>.38)balloon(s,tx,ty,k,(lift-.38)/.62,pattern(i));
+    if(lift>.38)balloon(s,tx,ty,k,(lift-.38)/.62,pattern(i),lift>=.94);
     // Walk to the next roll, carry it to the launch place and stay
     // beside its basket until the next job. Preserve each crew's order.
     const actor=workers[col];
@@ -99,8 +97,8 @@ function replay(s:Shot,t:number){
   const {w,h,label,draw,line,small}=s;
   const {standing,repeat}=moment('queue',3,t);
   meadow(s);
-  const x=w*.5,foot=h*.744;
-  const k=Math.min(h*.00072,w*.00068);
+  const x=w*.5,foot=h*(small?.716:.676);
+  const k=Math.min(h*.000671,w*.00068);
   // All the other jobs are already done. Find the matching pattern in
   // the middle of the field, even if the radio never reported success.
   for(let i=0;i<jobs.length;i++){
@@ -109,9 +107,9 @@ function replay(s:Shot,t:number){
     const u=left?i:jobs.length-1-i;
     const X=w*(left?.055+.049*u:.945-.049*u);
     const K=(.129+.023*(u%3))*(small?.53:1);
-    balloon(s,X,h*(.405+.048*(u%2)),K,1,pattern(i));
+    balloon(s,X,h*(.405+.048*(u%2)),K,1,pattern(i),true);
   }
-  balloon(s,x,foot,k);
+  balloon(s,x,foot,k,1,-1,true);
   label(x,h*.075,standing.size+' balloons','sky',45);
   const a=w*(small?.147:.208),b=w-a;
   const base=h*.895,person=small?1.42:1.9;
@@ -130,9 +128,9 @@ function replay(s:Shot,t:number){
   }
   label(a,h*.945,failed?'Radio failed':'Reporting…','ground',small?31:36);
   const d=ease(t,.16,.45);
-  const tx=w*(small?.448+.152*d:.391+.24*d),ty=h*(.813-.11*Math.sin(Math.PI*d));
+  const tx=w*(small?.448+.152*d:.371+.287*d),ty=h*(small?.811:.767)-Math.sin(Math.PI*d)*h*.014;
   if(failed){
-    const f=small?.61:.91;
+    const f=small?.61:.78;
     draw('chit',tx,ty,f);
     swatch(s,tx-111*f,ty,.62*f,false);
     label(tx+65*f,ty-(repeat?18*f:0),booking,'entry',small?35:43);
@@ -152,29 +150,34 @@ function repair(s:Shot,t:number){
   const attempts=Math.floor(attempt);
   const tug=Math.sin(Math.PI*attempt)**2;
   const aside=ease(t,.335,.49),fixed=t>=.63;
-  const k=small?1.46:2.06;
-  const x=w*(small?.205:.26)+aside*w*(small?.315:.37),y=h*(.615+aside*.236);
-  draw('hut',w*.18,h*.446,small?1:1.68);
+  const k=small?1.24:1.76;
+  const x=w*(small?.205:.26)+aside*w*(small?.19:.18),y=h*(.615+aside*.236);
+  draw('lodge',w*.18,h*.446,small?1:1.68);
   label(w*.5,h*.09,'Another morning','sky',small?43:53);
   for(let i=0;i<3;i++){
     const u=w*(.475+.168*i-.154*aside);
     const v=h*(.592-.026*i);
     roll(s,i,u,v,small?.59:1.2);
   }
-  roll(s,chevron,x,y,k,-.22*tug);
-  const tear=`M${x-30*k} ${y-(78+17*tug)*k}l${22*k} ${(20+17*tug)*k}l${-19*k} ${12*k}l${25*k} ${31*k}`;
-  line(tear,'#ffe4a6',11*k);line(tear,'#231127',7*k);
-  if(t>=.49){
-    const p=ease(t,.49,.63);
-    swatch(s,x+(1-p)*.24*w,y-k*42-(1-p)*.13*h,k*.62,false);
-  }
-  const person=small?1.27:1.68;
-  const workerX=w*(small?.861:.848);
-  draw('shadow',workerX,h*.852,person*.47);
-  draw('step0',workerX,h*.852,person);
-  draw('push0',workerX,h*.852,person);
-  if(aside===1){
-    draw('scissors',workerX-74*person,h*.852-92*person,small?-.31:-.54,1,small?.31:.54,-.12);
+  const open=ease(t,.44,.53);
+  const seam=x+67*k*open,yarn=y-42*k;
+  const person=small?1.96:Math.min(2.65,h*.0034);
+  const wx=x+67*k+74*person;
+  draw('kneel',wx,y,person);
+  if(open>0)draw('loose',x,y+6*k,k*open,1,k);
+  if(open<1)roll(s,chevron,x-104*k*open,y,k*(1-open),-.22*tug);
+  const tear=`M${seam-26*k} ${y-(72+17*tug)*k}l${22*k} ${(20+17*tug)*k}l${-19*k} ${12*k}l${25*k} ${28*k}`;
+  line(tear,'#ffe4a6',10*k);line(tear,'#231127',6*k);
+  const sew=ease(t,.52,.66);
+  if(t>=.51)swatch(s,seam-10*k,yarn,k*.55,false);
+  const a=.32*Math.sin(sew*Math.PI*5);
+  draw('sleeve',wx-24*person,y-48*person,person,1,person,a);
+  if(t>=.51){
+    const px=wx-(24+65*Math.cos(a)+17*Math.sin(a))*person;
+    const py=y-(48+65*Math.sin(a)-17*Math.cos(a))*person;
+    const thread=`M${px} ${py} Q${px-26*k} ${py-63*k} ${seam-19*k} ${yarn-25*k}`;
+    line(thread,'#47252b',5);line(thread,'#fff2be',2.6);
+    for(let i=0;i<sew*8;i++)line(`M${seam+(i*9-43)*k} ${yarn-31*k}l2 ${9*k}`,'#ffe4b4',3*k);
   }
   label(w*.49,h*.252,attempts===0?'Testing the seam…':attempts+' of '+tries+' tries failed','sky',small?36:43);
   label(w*.5,h*.94,fixed?'Patched ✓':aside===1?'Set aside for repair':'Torn cloth','ground',small?39:44);

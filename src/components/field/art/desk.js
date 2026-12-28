@@ -1,6 +1,9 @@
 // Run node src/components/field/art/desk.js to repaint the hut and its tools.
 import {writeFileSync} from 'node:fs'
 import {g,rect,line,path,oval,pt,many,grad,wash,horizontal,at,clip,range,pick,reseed,blur} from './brush.js'
+import {hut} from './ground.js'
+import {inside,hull} from './basket.js'
+import {traveller,companion,passenger} from './people.js'
 import {pack} from './pack.js'
 const plan={},tiles=[]
 function tile(key,body,x,y,w,h,k=1){tiles.push({key,body,x,y,w,h,k})}
@@ -97,5 +100,14 @@ tile('scissors',g('a',blade,'rotate(15)')+g('b',blade,'rotate(-15)')+oval(0,0,14
 const pen=rect(-146,-14,275,27,thread,1,13)+rect(-116,-14,6,27,metal)+rect(84,-14,12,27,metal)+
  path('M126 -12L170 0L126 12Z',metal)+line('M143 0H171',ink,2)+rect(-132,-6,112,5,metal,1,2)
 tile('pen',g('penShadow',rect(-135,-11,310,24,ink,.62,11),'translate(10 13)',blur(3))+pen,-151,-20,345,56)
+const nib='#3b3440'
+tile('inkBalloon',line('M-13 31Q-46 6 -51 -20C-58 -95 54 -92 51 -20Q50 4 13 31L12 38H-13Z',nib,4)+
+ many(5,i=>line('M0 -72Q'+(i-2)*39+' -48 '+(i-2)*7+' 31',nib,1.8))+
+ line('M-49 -37L1 -11L48 -39M-48 -23L1 5L48 -21',nib,5)+
+ line('M-13 37L-17 53M12 37L16 53M-21 53H21L16 71H-16Z',nib,4)+
+ many(4,i=>line('M'+(-14+i*9)+' 55l-1 16',nib,2)),-62,-83,124,165,3)
+tile('lodge',hut(),-90,-120,290,154,5)
+tile('aboard',inside(false)+passenger('pilot',0,805)+
+ g('pairA',traveller(),'translate(-46 816)')+g('pairB',companion(.63),'translate(43 817)')+hull('closed',false),-108,638,216,205,2)
 await pack(tiles,plan,'desk',89)
 writeFileSync(new URL('../plates/desk.json',import.meta.url),JSON.stringify(plan)+'\n')

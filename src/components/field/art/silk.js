@@ -56,7 +56,7 @@ const fabrics={
  kite:['#476d84',()=>many(3,i=>path('M'+pt(-155+i*155,80)+'l77 137 -77 137 -77 -137Z','#f9d083'))],
  swift:['#43757a',()=>line('M-239 303C-206 70 134 39 132 195S-80 341 -77 226Q-75 155 3 194M227 221Q212 459 -113 449','#ffedcd',60)],
  linnet:['#865445',()=>band(0,.31,'#ffbe6e')+band(.44,.64,'#fff2c7')+band(.76,1,'#ee995a')],
- dove:['#525477',()=>path('M-250 131H-62V0H62V131H250V254H62V602H-62V254H-250Z','#e9cea3')],
+ dove:['#525477',()=>many(8,j=>oval(144*Math.cos(j*PI/4),211+142*Math.sin(j*PI/4),42,42,'#ffeab8'))],
  martin:['#1b6f79',()=>{
   let pattern=band(.24,.29,'#e9c979')+band(.76,.8,'#edbb6f')
   for(let i=0;i<12;i++){

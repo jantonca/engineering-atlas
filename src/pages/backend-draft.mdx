@@ -7,6 +7,9 @@ nav:
   - { id: top, label: The balloon field }
   - { id: retry, n: "1", label: Retrying a payment }
   - { id: queue, n: "2", label: Queues }
+  - { id: contract, n: "3", label: REST and GraphQL }
+  - { id: composition, n: "4", label: One hut }
+  - { id: placement, n: "5", label: Long trips }
 ---
 
 import Hero from '../components/field/Hero.astro';
@@ -86,3 +89,79 @@ Show “Booked”, “Preparing” and “Ready” as they happen. [The page ask
 Skip the queue for quick work when someone needs the result immediately.
 
 <Say topic="Queues">I save the job with the booking, answer at once, and make the worker safe to repeat.</Say>
+
+import {phone,tablet,family,record,before,batched,pilotReads,slowest,chain,near,far,routes,duration,card} from '../components/field/network.ts';
+
+<SceneHead id="contract" n="03" topic="REST and GraphQL" title="Give each screen the facts it needs." accent="the facts it needs." />
+
+<Predict id="contract" question="Two screens, one team, and the screens seldom change. What do you build first?" options={[
+  {label:'Two REST views, one for each screen.',right:true,why:'Both needs are known. Standard HTTP caching and tools work well for these views.'},
+  {label:'GraphQL.',why:'It works too. A schema, resolvers and query limits pay off when many screens need different combinations that change often.'},
+  {label:`One answer with all ${record.length} fields.`,why:'A simple start. Both screens download unused facts, and it’s easier to send private fields by mistake.'},
+]} />
+
+<Decision kind="contract" captions={[
+  {title:'Two people, two needs.',text:`Her phone needs ${phone.join(', ')}. The crew checks ${tablet.join(', ')}.`},
+  {title:'One answer for everybody.',text:`Both screens get all ${record.length} booking fields. It works, but each downloads data it never shows.`},
+  {title:'One REST view for each screen.',text:`The server offers fixed sets of ${phone.length} and ${tablet.length} fields. Each view has its own URL. OpenAPI can describe that contract.`},
+  {title:'With GraphQL, the screen asks.',text:`The family at home wants the ${family[0]}, ${family[1]} and a ${family[2]}. There’s no ready view for them. Each screen names its fields in a query. The server returns just those fields.`},
+  {title:'Freedom has a price.',text:`One read lists ${jobs.length} balloons. Fetching each pilot separately takes ${pilotReads} more. Batch those lookups into one read and the total falls from ${before} to ${batched}.`},
+]} />
+
+Limit [how much one query can ask for](https://graphql.org/learn/security/). Even with [batching](https://graphql.org/learn/performance/), a deeply nested query can be expensive.
+
+Both APIs must [check who can read each field](/web-security-and-privacy/#access). REST can also let clients [choose fields](https://jsonapi.org/format/#fetching-sparse-fieldsets). The difference lies in conventions and tools.
+
+Adding a response field is usually safe. Removing or renaming one breaks clients that still read it.
+
+<p class="mono-note">[OpenAPI specification](https://spec.openapis.org/oas/latest.html) · [GraphQL queries](https://graphql.org/learn/queries/). Checked 28 December 2026.</p>
+
+<Say topic="REST and GraphQL">I start with the fields each screen needs. Few stable screens: REST views. Many changing ones: GraphQL, with batching and query limits.</Say>
+
+<SceneHead id="composition" n="04" topic="Backend for frontend" title="Let one hut collect the answers." accent="collect the answers." />
+
+<Predict id="composition" question={`Her phone makes three calls that do not need each other. They start together. The slowest takes ${slowest} ms from request to complete reply. How long does she wait for all three?`} options={[
+  {label:`About ${slowest} ms.`,right:true,why:'The calls overlap. The slowest sets the wait. That wait alone gives us no reason to add a hut.'},
+  {label:'About three times as long.',why:'The waits would add up if each call needed the previous answer. Here they start together.'},
+  {label:'It depends only on the size of the answers.',why:'Size matters on a weak connection, but the slowest service still sets a minimum.'},
+]} />
+
+<Decision kind="composition" captions={[
+  {title:'The phone does the work.',text:'Three requests cross a weak mobile connection together. The phone unpacks three large replies and discards most of the data.'},
+  {title:'The hut does the work.',text:`A backend-for-frontend (BFF) is a small server for one kind of client. It asks nearby services and sends one card with ${card.join(', ')}.`},
+  {title:'The wind service is silent.',text:'The hut gives each service a time limit. When time runs out it returns what it has. Wind is optional, so the card can still confirm the booking.'},
+  {title:'The payment service is silent.',text:'Only the payment service can confirm the charge. Until it answers, show “Checking payment”. Guessing could make her pay twice.'},
+  {title:'Every hut needs a keeper.',text:'Separate huts for the phone, tablet and website each need maintenance and someone on call. If the screens need the same facts, share one hut.'},
+]} />
+
+The screen’s team should own its BFF. It can [keep the tokens on the server](/web-security-and-privacy/#keys) so service credentials stay off the phone.
+
+A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends). Measure waiting time and bytes before and after. GraphQL can also combine data and return just the requested fields.
+
+<p class="mono-note">Checked 28 December 2026.</p>
+
+<Say topic="Backend for frontend">I add a BFF when a screen needs its own shape of data and a team can run it, not only because there are three calls.</Say>
+
+<SceneHead id="placement" n="05" topic="Where code runs" title="Count the long trips." accent="long trips." />
+
+<Predict id="placement" question="The code can run close to her phone or close to the data. It makes three reads, one after another. Where is it faster?" options={[
+  {label:'Close to her phone.',why:'The first step is short, but three reads must cross the sea.'},
+  {label:'Close to the data.',right:true,why:'For this page, only one round trip crosses the sea.'},
+  {label:'It makes no difference.',why:'With one read, either location would mean one short trip and one long trip.'},
+]} />
+
+<Decision kind="placement" captions={[
+  {title:'The hut stands near her.',text:'The evening before, she checks the forecast. Her booking identifies the flight. The flight gives the launch place. Only then can the hut ask for wind there.'},
+  {title:'Three crossings.',text:`Count network time only. One local round trip takes ${near} ms. Each of the ${chain.length} reads across the sea adds ${far} ms. Total time is ${duration(routes[1])} ms.`},
+  {title:'Move the hut to the field.',text:`Only her phone’s request crosses the sea. The reads stay local. She waits ${duration(routes[2])} ms.`},
+  {title:'Or ask one combined question.',text:`The nearby hut asks once. The field does all ${chain.length} reads locally. At ${duration(routes[3])} ms it’s almost as fast. Count the crossings first.`},
+  {title:'Keep a copy of what seldom changes.',text:`The edge is close to the reader. A cache there stores copies of all ${jobs.length} patterns. Pictures take ${near} ms. Checking a changed booking takes both trips, ${near+far} ms.`},
+]} />
+
+A regional server, container or function can run near the data. Serverless means someone else manages the machine. Check where it runs.
+
+A nearby copy can lag behind the main copy. After a change, read the main copy until the update arrives.
+
+<p class="mono-note">[Cloudflare Workers](https://developers.cloudflare.com/workers/configuration/placement/) supports placement hints and automatic placement. Checked 28 December 2026.</p>
+
+<Say topic="Code placement">I count dependent trips over the long link first. Then I move the code, combine the reads or keep a copy.</Say>

@@ -87,7 +87,7 @@ function airborne(id){
     path('M-85 755H-52L-49 820H-73Z','#d59252')+line('M-44 755V824M41 755V824','#241831',7)+line('M-80 785H79','#efa458',4,.7)
 
 }
-export {inside,hull,burner,airborne}
+export {inside,hull,burner,airborne,brass,steel,pole,leather}
 
 export function gate(progress){
  // A swinging gate foreshortens to an edge before it closes across the opening.

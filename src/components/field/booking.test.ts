@@ -109,8 +109,8 @@ test('The pictures and labels follow the same payments, tickets and crews in eit
     function frame(kind:'retry'|'queue',beat:number,t:number){
       const items:string[]=[];
       const labels=picture(kind,beat,t,view(small),key=>items.push(key)).map(l=>l.text);
-      const baskets=items.filter(k=>k==='empty').length;
-      const rolls=items.filter(k=>k==='roll'||k.startsWith('bundle')).length;
+      const baskets=items.filter(k=>k==='empty'||k==='aboard').length;
+      const rolls=items.filter(k=>k==='bigRoll'||k.startsWith('bundle')).length;
       return {baskets,rolls,items,labels};
     }
     assert.equal(frame('retry',2,1).baskets,2);

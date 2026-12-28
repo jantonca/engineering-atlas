@@ -4,7 +4,7 @@ import {view} from './views';
 import type {Decision} from './morning';
 interface Props {kind:Decision; captions:{title:string;text:string}[]}
 const {kind,captions}=Astro.props;
-const stills=import.meta.glob<string>('./plates/*{queue,retry}?.webp',{eager:true,query:'?url',import:'default'});
+const stills=import.meta.glob<string>('./plates/*{queue,retry,contract,composition,placement}?.webp',{eager:true,query:'?url',import:'default'});
 ---
 <div class="track field-story" data-field-scene={kind} style="--length:320vh">
   <div class="stage">
@@ -70,6 +70,11 @@ const stills=import.meta.glob<string>('./plates/*{queue,retry}?.webp',{eager:tru
   }
   .field-story :global(.phone)::before {content:'';position:absolute;top:.37em;left:39%;width:22%;height:.15em;border-radius:1em;background:#102536}
   .field-story :global(.phone)::first-line {color:#03605d}
+  .field-story :global(.equation),.field-story :global(.ticket) {
+    background:#fff1cf;color:#17354a;border-radius:.25em;padding:.35em .63em;
+    line-height:1.22;box-shadow:0 .14em .54em #10203e55;
+  }
+  .field-story :global(.ticket) {border-block:.12em double #946834}
   @media(max-width:760px),(max-aspect-ratio:6/5){
     .still {display:none}
     .still.small {display:block;aspect-ratio:780/1240}

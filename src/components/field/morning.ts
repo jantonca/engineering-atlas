@@ -5,6 +5,8 @@ export const opening=scene(start(true,true));
 export const jobs=Array.from({length:couples},(_,i)=>'B-'+String(i+1).padStart(2,'0'));
 export const booking=jobs[6], duplicate='B-'+opening.balloons, key='key 7f3a…';
 export const changedPrice=300;
+export const chevron=jobs.indexOf(booking);
+export function pattern(i:number){return i===chevron?-1:i<chevron?i:i-1}
 
 // One buyer and one intended payment. Lost requests never reach the book.
 // A lost reply changes what the phone knows, never what the server saved.
@@ -44,6 +46,9 @@ export function shift(progress:number){
 export const starts={
   retry:[0,.17,.32,.5,.79],
   queue:[0,.15,.28,.64,.82],
+  contract:[0,.17,.33,.51,.755],
+  composition:[0,.22,.45,.635,.82],
+  placement:[0,.26,.38,.68,.85],
 };
 export type Decision=keyof typeof starts;
 

@@ -9,23 +9,26 @@ import {starts} from '../morning.ts'
 const file=name=>new URL('../plates/'+name,import.meta.url).pathname
 const json=name=>JSON.parse(readFileSync(file(name+'.json')))
 const tiles=json('tiles'),desk=json('desk'),rounds=json('rounds')
+const sheets={desk,rounds,screens:json('screens'),routes:json('routes')}
 const ids=new Map()
 for(const small of [false,true]){
  const prefix=small?'mobile-':''
  const camera=view(small)
  for(const [name,times] of Object.entries(starts))for(const i of times.keys()){
+   if(process.argv.length>2&&!process.argv.slice(2).includes(name))continue
    let body=''
    const crops=new Set()
    function stamp(key,x,y,s=1,a=1,sy=s,angle=0,shear=0){
      if(a<=0)return
+     const ocean=key==='sea'||key==='cove'
+     const sheet=Object.keys(sheets).find(s=>sheets[s][key])??'field'
      const meadow=key==='early'||key==='morning'
      const plate=key==='dawn'||key==='valley'
-     const [left,top,width,height,dx,dy,w,h]=plate?
-      (small?[0,0,0,0,0,-2360,1160,2360]:[0,0,0,0,0,-1320,2200,1320]):meadow?[0,0,0,0,0,0,1800,1000]:desk[key]??rounds[key]??tiles.plan[key]
+     const [left,top,width,height,dx,dy,w,h]=ocean?[0,0,0,0,0,0,camera.w,camera.h]:plate?
+      (small?[0,0,0,0,0,-2360,1160,2360]:[0,0,0,0,0,-1320,2200,1320]):meadow?[0,0,0,0,0,0,1800,1000]:(sheets[sheet]??tiles.plan)[key]
      const id=plate&&small?'small-'+key:key
      if(!ids.has(id)){
-       const sheet=desk[key]?'desk':rounds[key]?'rounds':'field'
-       const input=plate||meadow?sharp(file(id+'.webp')):sharp(file(sheet+'.webp')).extract({left,top,width,height})
+       const input=plate||meadow||ocean?sharp(file(id+'.webp')):sharp(file(sheet+'.webp')).extract({left,top,width,height})
        ids.set(id,input.png().toBuffer().then(buffer=>buffer.toString('base64')))
      }
      crops.add(id)
@@ -33,6 +36,6 @@ for(const small of [false,true]){
    }
    picture(name,i,1,camera,stamp,(...args)=>{body+=line(...args)})
    for(const id of crops)body=body.replaceAll('@'+id+'@',await ids.get(id))
-   await render(body,0,0,camera.w,camera.h,small?1:.83).webp({quality:86}).toFile(file(prefix+name+i+'.webp'))
+   await render(body,0,0,camera.w,camera.h,small?1:1.25).webp({quality:86}).toFile(file(prefix+name+i+'.webp'))
  }
 }

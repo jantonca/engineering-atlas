@@ -158,10 +158,6 @@ function field(){
  const edge=contour([[-1800,704],[-350,718],[-20,719],[137,723],[235,721],[417,712],[612,718],[830,707],[936,710],[1163,704],[1510,715],[1830,701],[3200,707]],.75,1.4)
  let ground=rect(-1800,699,5000,371,meadow)+
  oval(286,784,495,139,lightPool,.89)+oval(1030,794,510,99,lightPool,.46)+oval(1403,838,314,99,lightPool,.56)
- // Bands of shadow pass through the glancing light.
- ground+=path('M-510 768Q500 718 1100 740L658 745L627 749L835 751L575 754L329 753L245 759L567 771L90 769L23 778Z M1100 780L1780 719L1754 740L1550 751L1642 753L1499 769Z M-1030 792L133 795L98 803L465 802L501 822L-35 813Z','#3f625e',.39)+
- path('M-900 626L415 912L359 909L752 984L670 984L968 1086H-894Z','#17354c',.31)+
- path('M-10 730L582 810L429 802L646 842L534 831L-94 775Z M508 707L860 774L781 772L494 711Z M861 854L1561 799L1621 820Z','#385463',.36)
  const fleck=many(965,()=>{
    const x=range(-280,1950),y=range(709,978),u=(y-700)/300,w=range(7,75),h=range(.4,6)*u+.55
    const c=y<810?pick(['#fff3bd','#ffdb89','#9c8759','#425d5d','#566b69']):pick(['#97b389','#e1bf70','#112c41','#87a0a4','#405067'])
@@ -266,6 +262,8 @@ export function valleyPlate(){
 }
 
 // A higher viewpoint for the queue leaves space to see all four rows.
+export {sky,hills,cottage,poplar,orchard,fog,contour,lightPool}
+
 export function launchGround(){
  reseed(122)
  const distance=g('distance',sky()+hills()+valley()+village(),'translate(185 15) scale(.82 .46)')

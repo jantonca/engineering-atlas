@@ -57,7 +57,7 @@ function companion(look=0){
    g('wrist',phone+hands,'rotate('+(13*look-8)+' -17 -90)')
 }
 function passenger(id,x,y){
- const second=x>0, coat=second?'#862e39':'#202039'
+ const second=x>0, coat=second?'#277478':'#202039'
  return g(id,path('M-20 -66L-21 -91L-13 -106L1 -110L16 -101L20 -69Z',coat)+
  path('M-8 -109L-13 -121L-6 -132L7 -133L12 -125L11 -119L15 -114L10 -114L7 -107Z','#4f2c35')+
  path(second?'M-13 -115L-19 -103L-10 -112L-14 -125Q-15 -139 -2 -139Q13 -138 11 -123L-3 -125L-3 -114Z':'M-14 -117L-14 -130Q-12 -139 1 -138L11 -135L13 -128L-6 -126L-5 -117Z',ink)+
@@ -143,7 +143,7 @@ function leg(side,step){
  line('M'+pt(x-7,y-1)+'h29','#efa959',1.6)
 }
 
-export {traveller,companion,passenger,crew}
+export {traveller,companion,passenger,crew,skin,ink,teal,camel}
 
 export function walkingLegs(step){
  return leg(-1,step)+leg(1,step)

@@ -10,6 +10,13 @@ import morning from './plates/morning.webp?url';
 import early from './plates/early.webp?url';
 import bundles from './plates/rounds.webp?url';
 
+import screens from './plates/screens.json';
+import routes from './plates/routes.json';
+import devices from './plates/screens.webp?url';
+import places from './plates/routes.webp?url';
+import sea from './plates/sea.webp?url';
+import cove from './plates/cove.webp?url';
+
 const reduced=matchMedia('(prefers-reduced-motion: reduce), (max-height:500px)');
 function annotate(layer:HTMLElement,labels:Label[]){
   while(layer.children.length>labels.length)layer.lastElementChild!.remove();
@@ -31,9 +38,13 @@ async function mount(track:HTMLElement){
   const schedule=starts[kind];
   const select=beats(track.querySelector('.beats'),schedule);
   const layers:{bounds:Record<string,number[]>;url:string}[]=[{bounds:desk,url:tools}];
-  if(kind==='queue'){
+  if(kind==='composition'||kind==='contract')layers.push({bounds:screens,url:devices});
+  if(kind==='composition'||kind==='placement')layers.push({bounds:routes,url:places});
+  if(kind==='queue'||kind==='composition'||kind==='contract'){
     const full=[0,0,1800,1000,0,0,1800,1000];
-    layers.push({bounds:rounds,url:bundles},{bounds:{morning:full},url:morning},{bounds:{early:full},url:early});
+    if(kind==='queue')layers.push({bounds:rounds,url:bundles});
+    layers.push({bounds:{morning:full},url:morning});
+    if(kind!=='contract')layers.push({bounds:{early:full},url:early});
   }
   const assets=await Promise.all(layers.map(async ({bounds,url})=>({bounds,bitmap:await image(url)})));
   let previous=-1;
@@ -56,11 +67,20 @@ async function mount(track:HTMLElement){
     const {width,height}=layer.getBoundingClientRect();
     if(!width||!height||reduced.matches)return;
     const ratio=width/height,small=ratio<1.15;
-    const next=await brushes(canvas,small,assets);
+    const extra=[...assets];
+    if(kind==='placement'){
+      const bitmap=await image(small?cove:sea);
+      extra.push({bitmap,bounds:{[small?'cove':'sea']:[0,0,bitmap.width,bitmap.height,0,0,small?780:1800,small?1240:860]}});
+    }
+    const next=await brushes(canvas,small,extra);
     if(id!==revision)return;
-    const density=Math.min(2,2080/width,1440/height);
+    const retina=devicePixelRatio>=2;
+    const density=Math.min(2,(retina?3456:2080)/width,(retina?2000:1440)/height);
     canvas.width=Math.round(width*density);
     canvas.height=Math.round(height*density);
+    // The first beat uses the desk. Submit the larger field and cloth
+    // atlases behind it while this track is still below the viewport.
+    for(const {bitmap} of extra)next.ctx.drawImage(bitmap,0,0,32,32,0,0,32,32);
     paint=next;
     camera=view(small,small?Math.max(795,Math.min(1580,780/ratio)):Math.max(720,Math.min(1210,1800/ratio)));
     if(previous>=0)render(previous);
