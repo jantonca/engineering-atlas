@@ -86,7 +86,7 @@ Record the browser, release and a random attempt ID to match reports. Omit names
   { title: 'Too late is also a miss.', text: `The server reports success. The person waits ${late} seconds, so the tap counts as a miss.` },
   { title: `${target} of 100.`, text: `The share of good taps is the service level indicator (SLI). Our service level objective (SLO) is at least ${target}% over the last ${days} days.` },
   { title: `Room for ${budget}.`, text: `With ${volume.toLocaleString('en-US')} taps in ${days} days, ${allowed}% can miss the target. Those ${budget} misses are the error budget. Each stone holds one person.` },
-  { title: `This shower used ${wet}.`, text: `That’s ${shower.spent}% of the budget. With no earlier misses in these ${days} days, ${shower.remaining} stones are still empty.` },
+  { title: `This shower used ${wet}.`, text: `The other ${answers} got an umbrella in time. We used ${shower.spent}% of the budget. With no earlier misses in these ${days} days, ${shower.remaining} stones are still empty.` },
 ]} />
 
 Decide which taps count first. Software can’t help at an empty rack. Count and report those taps separately.
@@ -301,7 +301,7 @@ Weekly downloads for [OpenTelemetry API, 178 million](https://api.npmjs.org/down
     instead:'Your current alert service, a named lead and a shared log already cover those jobs.'}
 ]}/>
 
-For adoption, we used the companies’ own figures. [PagerDuty reported 15,327 paying customers](https://www.pagerduty.com/newsroom/pagerduty-announces-third-quarter-fiscal-2027-financial-results/) in October 2026. [incident.io reported over 2,000 companies](https://incident.io/blog/incident-io-launches-pager-duty-rescue-program). Both counts cover the whole product.
+For adoption, we used the companies’ own figures. [PagerDuty had 15,327 paying customers](https://www.pagerduty.com/newsroom/pagerduty-announces-third-quarter-fiscal-2027-financial-results/) on 31 October 2026. [incident.io reported over 2,000 companies](https://incident.io/blog/incident-io-launches-pager-duty-rescue-program). Both counts cover the whole product.
 
 [Grafana OnCall OSS is archived](https://github.com/grafana-cold-storage/oncall). Grafana offers [Cloud IRM](https://grafana.com/blog/grafana-oncall-maintenance-mode/) as its hosted replacement.
 
