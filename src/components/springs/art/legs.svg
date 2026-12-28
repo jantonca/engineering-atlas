@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<g id="leg">
+  <path fill="url(#calf)" d="M-19 2Q-26 -41 -24 -82Q-20 -102 21 -97Q31 -62 23 -34L18 2Z"/>
+  <path fill="#803348" d="M-23 -83L24 -95L24 -60Q-7 -49 -20 -20Z"/>
+  <path fill="#ffcc8c" d="M24 -61Q29 -36 18 -12L20 -36Z"/>
+</g>
+<g id="tan">
+  <path fill="url(#umber)" d="M-19 2Q-26 -41 -24 -82Q-20 -102 21 -97Q31 -62 23 -34L18 2Z"/>
+  <path fill="#692f39" d="M-23 -83L24 -95L24 -55Q-7 -49 -20 -20Z"/>
+  <path fill="#ef9151" d="M24 -61Q29 -36 18 -12L20 -36Z"/>
+</g>
+</svg>

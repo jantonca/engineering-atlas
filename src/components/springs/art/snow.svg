@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<linearGradient id="cast" x1="0" x2="1" y1=".8" y2=".2"><stop offset="0%" stop-color="#778bc62e"/><stop offset="44%" stop-color="#7a8abb"/><stop offset="100%" stop-color="#586c9e"/></linearGradient>
+<linearGradient id="press" x2="100%" y2="0%"><stop offset="0%" stop-color="#6174a9"/><stop offset="50%" stop-color="#485783"/><stop offset="100%" stop-color="#3a4266"/></linearGradient>
+<g id="track">
+<path fill="#ffe5d4" d="M-16 -4Q-11 -9 9 -7L18 -4Q20 1 8 4L-8 6Q-24 6 -16 -4Z"/>
+<path fill="#919cc4" d="M-17 -3Q-1 -9 15 -5L16 -3L12 0L-7 4Q-18 5 -17 -3Z"/>
+<path fill="#6f7ca6" d="M-15 -3Q-12 -7 5 -6L4 -4L-1 -2L-8 -2L-12 1ZM5 -6L13 -6L17 -3L14 -2L5 -2Z"/>
+<path fill="#d5d5ed" d="M-17 -7L-14 -8L-9 -9L-11 -6ZM-6 1L-4 -1L6 1Z"/>
+</g>
+<g id="touch">
+<path fill="url(#press)" d="M-88 9Q-50 -1 -42 -5Q-17 -8 31 -4Q52 1 33 3L3 6L-43 10Z"/>
+<path fill="#4c547c" d="M-49 -2L-9 -6L33 -2L40 1L29 4L-32 4Z"/>
+</g>
+<g id="steamPlume" transform="translate(-250 -396)">
+<g id="steam" filter="url(#soft)" opacity=".86">
+<path fill="#fffbea" d="M225 397C241 386 205 382 230 363Q243 353 224 344C255 346 230 372 240 375Q262 391 225 397M253 396C274 378 228 364 266 343Q250 361 271 372Q293 397 253 396M264 398Q293 388 279 372Q299 387 264 398"/>
+</g>
+<g id="wisps" opacity=".58">
+<path fill="#fffdf1" d="M229 396Q246 389 227 378C220 369 246 359 225 345Q243 351 232 368Q225 376 242 382Q248 391 229 396ZM258 393Q269 388 254 371Q248 356 271 341Q252 355 260 371Q281 390 258 393"/>
+</g>
+</g>
+<g id="shadow">
+<path fill="url(#cast)" d="M42 -8L-18 -15L-61 6L-194 35L-289 69L-334 78L-382 117L-285 103L-260 89L-173 74L-132 54L-91 50L0 8Z"/>
+</g>
+<g id="spindrift" fill="#fffcf0">
+<path d="M-176 -2Q-14 -37 89 -26Q-132 -12 -176 -2M-36 -15L213 -44L109 -17Z" filter="url(#soft)"/>
+<path d="M-139 -5L-64 -16L-76 -13ZM10 -18L131 -30L88 -24ZM48 -41L144 -48L91 -42Z"/>
+<path d="M-155 -22l10 -5 3 3zM-104 -36l7 -4 3 1zM-115 -32l3 -3 3 2zM-72 -44l15 -5 -4 4zM-28 -25l5 -6 5 3zM61 -65l7 -5 4 2zM30 -42l11 -4 5 3zM107 -42l8 -5 5 3zM140 -61l12 -4 -5 4zM171 -55l4 -3 7 3z"/>
+</g>
+<g id="kick">
+<path fill="#e5e7f4" d="M-9 -3Q-31 -14 -38 -12L-41 -26L-33 -21L-34 -31L-15 -11L-15 -18Z"/>
+<path fill="#fff2d1" d="M-56 -37L-52 -42L-48 -39L-51 -37ZM-24 -35L-30 -43L-24 -42ZM-48 -21L-49 -24L-45 -24Z"/>
+</g>
+
+</svg>

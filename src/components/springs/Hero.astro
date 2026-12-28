@@ -1,0 +1,264 @@
+---
+import { phone, question, replay } from './phone';
+const first=phone(replay(true));
+---
+<header id="top" data-springs>
+  <canvas hidden aria-hidden="true"></canvas>
+  <div class="copy"><slot /></div>
+  <div class="hand">
+    <p class="question">{question}</p>
+    <p class="answer" aria-hidden="true">{first.text}</p>
+    <span class="visually-hidden" role="status" aria-atomic="true">{first.announcement}</span>
+    <p class="visually-hidden" data-caption>Seven visitors in bathrobes reach an empty hollow in the snow. Six turn to you. One looks back at steam rising from the village pool.</p>
+    <button type="button" class="ask" hidden>{first.action}</button>
+  </div>
+  <div class="controls" hidden>
+    <button type="button" class="pause" aria-label="Pause animation" title="Pause animation">
+      <svg width="17" height="17" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+        <path d="M3 2h4v14H3zm8 0h4v14h-4z"/>
+        <path d="M3 1L17 9 3 17Z"/>
+      </svg>
+    </button>
+    <button type="button" class="replay" aria-label="Replay opening" title="Replay opening">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 4v6h6M3 10a9 9 0 1 1 1 8"/>
+      </svg>
+    </button>
+  </div>
+</header>
+<script>
+  import { opening } from './opening';
+  const root=document.querySelector<HTMLElement>('[data-springs]');
+  if(root)opening(root);
+</script>
+<style>
+  header {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    height: calc(100svh - var(--header-h) - var(--localnav-h));
+    min-height: 29rem;
+    color: #151a36;
+    background: #bac9e1 url('./plates/wide-end.webp') center / 100% 100%;
+    --close: 0;
+  }
+  :global(.motion) header:not([data-loaded]) {
+    --close: 1;
+    background-image: url('./plates/wide-soft.webp');
+  }
+  header[data-loaded="ready"] { background-image: none; }
+  :global(.motion) header:not([data-loaded]) :is(.answer, [role=status], [data-caption]) { visibility: hidden; }
+  canvas, header::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+  }
+  header::before {
+    content: '';
+    z-index: -1;
+    background: radial-gradient(ellipse 54% 53% at 16% 1%, #d4e3fa 0%, #dbe2f3dc 43%, transparent 85%);
+  }
+  .copy { margin: min(3.3svh,3.8vw) 0 0 4%; width: 53%; }
+  .copy :global(h1) {
+    font: 770 min(4.12vw,6.35svh)/1.01 var(--font-display);
+    font-variation-settings: 'wdth' 89;
+    letter-spacing: -.052em;
+  }
+  .copy :global(em) {
+    display: block;
+    font: italic 400 1.28em/1.02 var(--font-serif);
+    color: #343054;
+    letter-spacing: -.028em;
+  }
+  .copy :global(p) {
+    max-width: 26em;
+    margin-top: min(1.38svh,1.15vw);
+    font: 510 clamp(1rem,min(1.37vw,2.32svh),1.6rem)/1.32 var(--font-body);
+  }
+  .copy :global(small) {
+    position: absolute;
+    bottom: 1.2%;
+    left: 4%;
+    color: white;
+    font: 480 .875rem/1.4 var(--font-body);
+  }
+  .hand {
+    container-type: inline-size;
+    position: absolute;
+    width: clamp(15rem,min(18.5vw,34svh),22rem);
+    aspect-ratio: 1 / 1;
+    bottom: 1.6%;
+    left: 85%;
+    transform-origin: 50% 100%;
+    transform: translate(calc(-50% - var(--close)*20vw),calc(var(--close)*-11svh))
+      rotate(calc(-7deg + var(--close)*3deg)) scale(calc(1 + var(--close)*.82));
+  }
+  .hand::before {
+    content: '';
+    position: absolute;
+    width: 200%;
+    aspect-ratio: 534/476;
+    top: -3%;
+    left: -20.22%;
+    background: url('./plates/hand.webp') no-repeat center/contain;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .hand p:not(.visually-hidden),.ask {
+    position: absolute;
+    font: 620 7cqw/1.15 var(--font-display);
+    padding: 3.1cqw 5cqw;
+    letter-spacing: -.018em;
+    border-radius: 7cqw;
+  }
+  .question {
+    color: #fffaf0;
+    background: #514462;
+    top: 13cqw;
+    right: 9cqw;
+    width: 71cqw;
+  }
+  .hand p.answer {
+    top: 38cqw;
+    left: 8cqw;
+    width: 80cqw;
+    background: #fffcf1;
+    color: #20213b;
+    font-weight: 720;
+  }
+  .answer:empty::after { content: '•••'; letter-spacing: .13em; }
+  button {
+    min-height: 46px;
+    min-width: 46px;
+    border: 1px solid #fff9;
+    color: #fff;
+    border-radius: 50%;
+    background: #22223f;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  button:hover { background: #493f6c; }
+  button:active { background: #11162d; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 7px #151a36; }
+  .hand .ask {
+    left: 9%;
+    width: 78%;
+    bottom: 4%;
+    border: 0;
+    border-radius: 5cqw;
+    font-size: max(1rem,6.5cqw);
+    font-weight: 690;
+    background: #303257;
+  }
+  .ask:hover { background: #4b4071; }
+  .ask:active { background: #141732; }
+  .controls { display: flex; position: absolute; top: 4%; right: 3%; gap: .46rem; }
+  .pause:not([data-paused]) path:last-child,
+  .pause[data-paused] path:first-child { display: none; }
+
+  @media (max-width: 680px), (max-aspect-ratio: 1/1) {
+    header { background-image: url('./plates/portrait-end.webp'); }
+    :global(.motion) header:not([data-loaded]) { background-image: url('./plates/portrait-soft.webp'); }
+    header::before { background: linear-gradient(168deg,#d1e0fa 0%,#e1e8f6e3 16%,transparent 31%); }
+    .copy { margin: clamp(.8rem,2.6svh,2rem) 4.6% 0; width: auto; }
+    .copy :global(h1) { font-size: min(8.15vw,5.1svh); }
+    .copy :global(p) { max-width: 26em; margin-top: .52rem; font-size: clamp(.93rem,3.96vw,1.31rem); line-height: 1.24; }
+    .copy :global(small) { position: static; display: block; margin-top: .35rem; color: inherit; font-size: .81rem; }
+    .controls { top: 22%; right: 4%; gap: .25rem; }
+    .hand {
+      width: min(76vw,34svh);
+      aspect-ratio: 1/.61;
+      left: 47%;
+      bottom: 1.7%;
+      transform: translate(-50%,calc(var(--close)*-19svh)) rotate(-4deg) scale(calc(1 + var(--close)*.22));
+    }
+    .hand::before { top: -4.91%; }
+    .hand p:not(.visually-hidden),.hand .ask { font-size: max(.9rem,5.45cqw); padding: 1.95cqw 3.3cqw; border-radius: 4cqw; }
+    .hand p.question { top: 10.8cqw; width: fit-content; max-width: 84%; }
+    .hand p.answer { top: 23cqw; width: 80%; }
+    .hand .ask { bottom: 0; font-size: 1rem; }
+  }
+  @media (min-width: 681px) and (aspect-ratio > 1) {
+    header::after {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: auto auto 0 0;
+      width: max(17rem,22%);
+      height: 7%;
+      background: linear-gradient(transparent,#151a37db 53%);
+      mask-image: linear-gradient(to right,black 70%,transparent);
+    }
+  }
+  @media (min-width: 681px) and (aspect-ratio > 1) and (max-width: 1310px) {
+    .hand {
+      width: clamp(12.6rem,20.5vw,15rem);
+      aspect-ratio: 1/1.035;
+      transform: translate(calc(-50% - var(--close)*13vw),calc(var(--close)*-7svh))
+        rotate(-5deg) scale(calc(1 + var(--close)*.46));
+    }
+    .copy :global(p) { max-width: 43vw; }
+    .hand::before { top: -2.9%; }
+  }
+  @media (max-width: 680px) and (max-height: 760px), (max-width: 365px) {
+    header { min-height: 0; }
+    .copy { margin-top: .8rem; }
+    .copy :global(p) { font-size: .89rem; line-height: 1.2; }
+    .copy :global(small) { margin-top: .26rem; }
+    .controls { top: 26%; }
+    header::before {
+      background:
+        radial-gradient(ellipse 16rem 3.5rem at 4rem 9rem, #dbe2f4ed, #dbe2f4b8 40%, transparent 80%),
+        linear-gradient(#cfddf6,#d4def2e6 20%,transparent 36%);
+    }
+  }
+  /* Short windows need the reply beside the action. At 400% zoom the
+     navigation leaves just 117 CSS pixels for all three controls. */
+  @media (max-width: 680px) and (max-height: 760px), (max-width: 365px),
+    (max-height: 540px) {
+    .hand {
+      width: min(96%,26rem);
+      left: 50%;
+      bottom: 6px;
+      height: 6.7rem;
+      border-radius: 1.55rem;
+      background: linear-gradient(160deg,#fff3db,#d0c9da);
+      border: 5px solid #22223f;
+      transform: translate(-50%,calc(var(--close)*-14svh));
+    }
+    .hand::before { display: none; }
+    .hand p:not(.visually-hidden) {
+      inset: .34rem auto auto .4rem;
+      padding: .22rem .4rem;
+      font-size: .875rem;
+      border-radius: .55rem;
+      width: auto;
+      max-width: none;
+    }
+    .hand p.answer { top: 2.27rem; width: calc(100% - 7.1rem); }
+    .hand .ask { inset: auto .42rem .75rem auto; padding: .35rem; width: 5.85rem; font-size: .92rem; border-radius: .85rem; }
+  }
+  @media (max-height: 540px) {
+    header { min-height: 45rem; background-position: center bottom; background-size: 100% 72%; background-repeat: no-repeat; }
+    canvas { top: 28%; height: 72%; }
+    .hand { top: .25rem; transform: translateX(-50%); height: 6.96rem; }
+    .hand p:not(.visually-hidden) {
+      width: calc(100% - 7.25rem);
+      font-size: .83rem;
+      padding: .15rem .32rem;
+      line-height: 1.08;
+    }
+    .hand p.answer { top: 2.75rem; }
+    .hand .ask { bottom: .25rem; width: 6.12rem; font-size: .82rem; }
+    .copy { margin-top: 8rem; }
+    .copy :global(h1) { font-size: min(7.9vw,2.25rem); }
+    .controls { inset: .75rem calc(50% - min(48%,13rem) + .77rem) auto auto; gap: .25rem; }
+  }
+  @media (forced-colors: active) {
+    .copy,.copy :global(small) { background: Canvas; }
+    button { border: 2px solid ButtonText; }
+  }
+</style>

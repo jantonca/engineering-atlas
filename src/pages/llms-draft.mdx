@@ -1,0 +1,16 @@
+---
+layout: ../layouts/Lesson.astro
+number: '15'
+title: How LLMs work
+description: You asked where to swim outside. Follow seven visitors up a snowy path to see where the village assistant’s answer leads.
+nav:
+  - { id: top, label: The hot springs }
+---
+
+import Hero from '../components/springs/Hero.astro';
+
+<Hero>
+  <h1><span class="visually-hidden" data-pagefind-meta="title">{frontmatter.title}</span>{' '}The sentence was perfect.{' '}<em>The springs were not there.</em></h1>
+  <p>You asked the village's assistant where to swim outside. Seven people followed the answer.</p>
+  <small>The village is fictional.</small>
+</Hero>

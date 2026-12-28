@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<g id="portrait" transform="">
+<rect x="-200" y="-3200" width="1600" height="3516" fill="#304674"/>
+<use href="#sky" transform="translate(-398 275)"/>
+<use href="#ridges" transform="translate(-398 275)"/>
+<use href="#valley" transform="translate(-398 275)"/>
+<use href="#village" transform="translate(-7 190) scale(1.18)"/>
+<use href="#slope" transform="translate(0 275)"/>
+<use href="#approach" transform="translate(0 275)"/>
+<path fill="url(#deepSnow)" d="M-100 869Q235 997 476 905L1290 880V1590H-100Z"/>
+<path fill="#cfd1e6" d="M0 912Q260 1076 495 968Q448 1030 340 1092Q492 1064 590 994L498 1194L211 1361L0 1368Z"/>
+<use href="#hollow" transform="translate(-352 490) rotate(0) scale(1)"/>
+<use href="#rim" transform="translate(-352 490) rotate(0) scale(1)"/>
+<use href="#rim-stems" transform="translate(-352 490)"/>
+<use href="#foreground" transform="translate(-352 490)"/>
+<path fill="url(#low)" d="M-100 1461Q349 1540 1220 1380V3000H-100Z"/>
+<path fill="#adb8d7" d="M0 1467Q364 1517 813 1446Q513 1521 0 1488ZM1202 1403Q1014 1404 815 1510Q1044 1412 1202 1439Z"/>
+<path fill="#92a3cb" d="M0 1540Q209 1593 493 1564Q105 1641 0 1594Z"/>
+<path fill="#7486ad" d="M1202 1477Q1114 1475 968 1537Q825 1605 594 1641L1202 1684Z"/>
+<path fill="#9caccc" d="M822 1597Q1108 1471 1200 1459L1201 1485Q1072 1476 822 1597Z"/>
+<use href="#stone" transform="translate(13 1530) scale(1.18)"/>
+<use href="#stone" transform="translate(65 1541) scale(.51)"/>
+<use href="#rye" transform="translate(35 1538) scale(.98)"/>
+<use href="#grass" transform="translate(1137 1490) scale(1.12)"/>
+<use href="#stone" transform="translate(1091 1507) scale(1.2)"/>
+<use href="#stone" transform="translate(1171 1517) scale(.78)"/>
+<ellipse cx="633" cy="424" rx="457" ry="440" fill="url(#aura)"/>
+</g>
+</svg>
