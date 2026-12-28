@@ -18,6 +18,22 @@ function windowLight(s:Shot,horizon:number,split:boolean,job=false){
   if(split)draw('post',w*.5-(small?9:21),0,small?.18:.42,1,k);
 }
 
+function couple({draw}:Shot,x:number,foot:number,k:number,basket=x,step=0){
+  const people=Math.min(.73,k*1.34);
+  for(let i=0;i<2;i++){
+    const from=x+(i?26:-27)*people;
+    const to=basket+(i?43:-46)*k;
+    // Walk in front of the tether and step up only at the basket door.
+    const X=from+(to-from)*step;
+    const Y=foot+k*(22*Math.sin(Math.PI*step)-18*ease(step,.72,1));
+    const scale=people+(k-people)*step;
+    draw('shadow',X,Y,scale*.35,1-step);
+    draw('step'+Math.round(step*11),X,Y,scale);
+    draw(i?'woman4':'man',X,Y,scale);
+  }
+  if(step>.9)draw('rim',basket,foot-834*k,k);
+}
+
 // Two sides of one spread, with identical screens and different evidence.
 function comparison(s:Shot,t:number){
   const {draw,label,w,h,small}=s;
@@ -26,7 +42,9 @@ function comparison(s:Shot,t:number){
 
   const k=w/1200;
   const ky=h*.32/460;
-  balloon(s,w*.731,desk*.89,Math.min(w*.00061,h*.000355),1,-1,true);
+  const x=w*(small?.778:.731),foot=desk*.89,size=Math.min(w*.00061,h*.000355);
+  balloon(s,x,foot,size);
+  couple(s,x-327*size,foot,size);
   draw('table',0,desk,w/1800,1,(h-desk)/600);
   draw('book',w/2,h*.484,k,1,ky);
   const absent=retry(['request lost']),present=retry(['reply lost']);
@@ -59,21 +77,19 @@ export function ledger(s:Shot,kind:Decision,beat:number,t:number){
   windowLight(s,top*1.045,false,job);
   const foot=top*.938;
   const k=Math.min(foot*.00109,small?.59:.61);
+  const shift=beat===2?ease(t,0,.23):0;
+  const first=w*.525-shift*k*299;
+  // Only the original basket takes the couple, even if two bookings exist.
+  const confirmed=cut?.635:.59;
+  const step=beat===2||cut?ease(t,cut?.49:.36,confirmed):0;
   if(!job&&!limits){
     for(const [i] of saved.entries.entries()){
       const open=i?ease(t,.22,.59):beat===0?ease(t,.19,.45):cut?ease(t,.26,.41):1;
-      const shift=beat===2?ease(t,0,.23):0;
-      balloon(s,w*.525+(i?1:-shift)*k*299,foot,k,open);
+      balloon(s,i?w*.525+k*299:first,foot,k,open,-1,i===0&&step===1);
     }
   }
-  const pair=job||limits?w*.49:w*.525-k*(327+(beat===2?240*ease(t,0,.23):0));
-  const people=Math.min(.73,k*1.34);
-  for(let i=0;i<2;i++){
-    const x=pair+(i?26:-27)*people;
-    draw('shadow',x,foot,people*.35);
-    draw('step0',x,foot,people);
-    draw(i?'woman4':'man',x,foot,people);
-  }
+  const pair=job||limits?w*.49:w*.525-k*(327+240*shift);
+  if(step<1)couple(s,pair,foot,k,first,step);
   draw('table',0,top*1.04,w/1800,1,(h-top*1.04)/600);
   if(!cut||!small)draw('spool',w*(small?.882:.943),h*(small?.916:.637),small?.7:1.08);
   draw('book',bx,top,sx,1,sy);
@@ -142,8 +158,8 @@ export function ledger(s:Shot,kind:Decision,beat:number,t:number){
     arc(s,px,py,left,row,h*.3,.17+.83*t/(beat===2?.22:.19));
     if(beat===0)arc(s,left,row,px,py,h*(small?.57:.4),(t-.23)/.41,true);
   }
-  let display='€'+price+'\n'+(t<.59?'Waiting…':saved.reply);
+  let display='€'+price+'\n'+(t<confirmed?'Waiting…':saved.reply);
   if(job)display='€'+price+'\n'+(t<.42?'Waiting…':saved.reply);
-  if(cut)display=key+'\n'+(t<.09?'Before Pay':t<.26?'First tap':t<.32?'No reply':t<.635?'Second tap':saved.reply);
+  if(cut)display=key+'\n'+(t<.09?'Before Pay':t<.26?'First tap':t<.32?'No reply':t<confirmed?'Second tap':saved.reply);
   label(px,py,display,'phone',33);
 }

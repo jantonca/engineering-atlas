@@ -34,21 +34,17 @@ import { title, paid, price } from '../components/field/booking.ts';
 
 import SceneHead from '../components/lesson/SceneHead.astro';
 import Reveal from '../components/lesson/Reveal.astro';
-import Figures from '../components/lesson/Figures.astro';
+import OpeningFigures from '../components/field/OpeningFigures.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Say from '../components/lesson/Say.astro';
 import Decision from '../components/field/Decision.astro';
-import {opening,booking,duplicate,changedPrice,minutes,jobs,shift,crews,rounds,tries,countWord} from '../components/field/morning.ts';
+import {booking,duplicate,changedPrice,minutes,jobs,shift,crews,rounds,tries,countWord} from '../components/field/morning.ts';
 
 <SceneHead id="retry" n="01" topic="Retrying a payment" title="One payment, one key." accent="one key." />
 
 <Reveal text="No reply. Did she pay?" marks={{reply:'read',pay:'private'}} length="145vh" />
 
-<Figures items={[
-  {value:opening.requests,label:'taps'},
-  {value:opening.payments,label:`payments (€${paid} in total)`,kind:'private'},
-  {value:1,label:'couple',kind:'read'},
-]} />
+<OpeningFigures />
 
 <Predict id="retry" question="Ten seconds have passed without a reply. What does her page know about the payment?" options={[
   {label:'It failed.',why:'A lost request looks like this, but so does a lost reply.'},
@@ -58,17 +54,17 @@ import {opening,booking,duplicate,changedPrice,minutes,jobs,shift,crews,rounds,t
 
 <Decision kind="retry" captions={[
   {title:'The first tap works.',text:`The server takes €${price} and saves booking ${booking} in the hut’s book. The reply gets lost.`},
-  {title:"Her page can't tell.",text:'A lost request leaves a blank page. A lost reply leaves a paid booking. Both phones say “No reply”.'},
+  {title:"Her page can't tell.",text:'If the request gets lost, the book has no booking. If the reply gets lost, the book shows a paid booking. Both phones say “No reply”.'},
   {title:'Without a key, the second tap is new.',text:`Nothing links the requests. The server saves ${duplicate} and charges her again.`},
   {title:'Make the key before the first tap.',text:`Both requests carry the same random key. The server returns the saved result without charging again.`},
   {title:'Same key, two limits.',text:`While the first request runs, the server replies “Still working”. It refuses a different amount, such as €${changedPrice}.`},
 ]} />
 
-Repeating an **idempotent** request has the same effect as sending it once. Two requests can both see an empty slot. A database **unique constraint** lets only one claim a key. Enforce uniqueness on the booking request too.
+Repeating an **idempotent** request has the same effect as sending it once. Two requests can both see an empty slot. A **unique constraint** in the database lets only one claim a key. Enforce uniqueness on the booking request too.
 
 Bind the key to the booking request, buyer, amount and currency. Even with a fresh key, return the existing booking and receipt if paid, or show “Processing” or “Checking payment”. Only a confirmed failure allows a new payment.
 
-Give the provider a stable key too. If the server crashes before saving, check the provider’s record before retrying.
+Give the provider a stable key too. If the server crashes after charging her but before saving the receipt, check the provider’s record before retrying.
 
 **Check it.** Drop a test payment’s reply and check for a second charge after retrying.
 
@@ -87,9 +83,9 @@ Give the provider a stable key too. If the server crashes before saving, check t
 <Decision kind="queue" captions={[
   {title:'Save the booking and the job together.',text:`One database transaction saves both or neither. Jobs wait in an outbox table until a relay sends them to the queue.`},
   {title:'Her phone can stop waiting.',text:`At ${shift(0).clock}, all ${jobs.length} couples are booked. Saving both records lets the server confirm each booking immediately.`},
-  {title:`${countWord(crews).replace(/^./,c=>c.toUpperCase())} crews, ${countWord(rounds)} rounds.`,text:`Crews take the next roll when free. At ${minutes} minutes each, all balloons stand by ${shift(1).clock}.`},
-  {title:'The same job can come twice.',text:`The radio dies before the crew reports success. Another crew finds ${booking} ready and closes the job.`},
-  {title:'Put a job that keeps failing aside.',text:`Another morning, a torn roll fails ${countWord(tries)} times. A dead-letter queue holds its job for inspection. The crews continue while someone patches the tear.`},
+  {title:`${countWord(crews).replace(/^./,c=>c.toUpperCase())} crews, ${countWord(rounds)} rounds.`,text:`Crews take the next roll when free. At ${minutes} minutes per balloon, all balloons stand by ${shift(1).clock}.`},
+  {title:'The same job can come twice.',text:`The radio dies before the crew reports success. Another crew checks ${booking}, sees its balloon standing and closes the job.`},
+  {title:'Put a job that keeps failing aside.',text:`Another morning, the crew tries ${countWord(tries)} times to inflate a torn balloon. A dead-letter queue holds its job for inspection. The crews continue while someone patches the tear.`},
 ]} />
 
 An [outbox relay](https://microservices.io/patterns/data/transactional-outbox.html) can send a job twice. Many queues promise [at least one delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html).
@@ -100,11 +96,13 @@ Show “Booked”, “Preparing” and “Ready” as they happen. [The page ask
 
 Skip the queue for quick work that needs an immediate answer.
 
-**Check it.** Deliver a confirmation job twice and count the emails received.
+**Check it.** Stop the queue, confirm a booking, restart the queue and verify that exactly one balloon is prepared.
 
 <Say topic="Queues">I save the job with the booking, answer at once, and make the worker safe to repeat.</Say>
 
 import {phone,tablet,family,record,before,batched,pilotReads,slowest,chain,near,far,routes,duration,card} from '../components/field/network.ts';
+
+export const fields = new Intl.ListFormat('en-GB');
 
 <SceneHead id="contract" n="03" topic="REST and GraphQL" title="Give each screen the facts it needs." accent="the facts it needs." />
 
@@ -115,10 +113,10 @@ import {phone,tablet,family,record,before,batched,pilotReads,slowest,chain,near,
 ]} />
 
 <Decision kind="contract" captions={[
-  {title:'Two people, two needs.',text:`Her phone needs ${phone.join(', ')}. The crew checks ${tablet.join(', ')}.`},
+  {title:'Two people, two needs.',text:`Her phone needs the ${fields.format(phone)}. The crew checks the ${fields.format(tablet)}.`},
   {title:'One answer for everybody.',text:`Both screens get all ${record.length} booking fields. It works, but each downloads data it never shows.`},
   {title:'One REST view for each screen.',text:`The server offers fixed sets of ${phone.length} and ${tablet.length} fields. Each view has its own URL. OpenAPI can describe that contract.`},
-  {title:'With GraphQL, the screen asks.',text:`The family wants the ${family[0]}, ${family[1]} and a ${family[2]}. No view fits. Each screen names its fields in a query and receives only those fields.`},
+  {title:'With GraphQL, the screen asks.',text:`The family wants the ${family[0]}, ${family[1]} and a ${family[2]}. No existing view fits. Each screen names its fields in a query and receives only those fields.`},
   {title:'Freedom has a price.',text:`One read lists ${jobs.length} balloons. Fetching each pilot separately takes ${pilotReads} more. Batch those lookups into one read and the total falls from ${before} to ${batched}.`},
 ]} />
 
@@ -126,7 +124,7 @@ Limit [how much one query can ask for](https://graphql.org/learn/security/). Eve
 
 Both APIs must [check who can read each field](/web-security-and-privacy/#access). REST can also let clients [choose fields](https://jsonapi.org/format/#fetching-sparse-fieldsets).
 
-Adding a field is usually safe. Removing or renaming one breaks clients that read it.
+Adding a response field is usually safe. Removing or renaming one breaks clients that read it.
 
 **Check it.** Double the list length and compare database read counts.
 
@@ -141,9 +139,9 @@ Adding a field is usually safe. Removing or renaming one breaks clients that rea
 ]} />
 
 <Decision kind="composition" captions={[
-  {title:'The phone does the work.',text:`Three calls start together on a weak connection. The last reply arrives at ${slowest} ms. The phone discards most of the data.`},
-  {title:'The hut does the work.',text:`A backend-for-frontend (BFF) is a small server for one kind of client. It asks nearby services and sends one small reply with ${card.join(', ')}.`},
-  {title:'The wind service is silent.',text:`The hut sets a deadline. Wind is optional, so when time runs out, it still sends “Booked”.`},
+  {title:'The phone does the work.',text:`Three calls start together on a weak mobile connection. The last reply arrives at ${slowest} ms. The phone discards most of the data.`},
+  {title:'The hut does the work.',text:`A backend-for-frontend (BFF) is a small server for one kind of client. It asks nearby services and returns the ${fields.format(card)} in one reply.`},
+  {title:'The wind service is silent.',text:`Wind is optional. If the forecast misses the deadline, the hut still sends “Booked”.`},
   {title:'The payment service is silent.',text:'Only the payment service can confirm the charge. Until it answers, show “Checking payment”. Guessing could make her pay twice.'},
   {title:'Every hut needs a keeper.',text:`Each hut needs maintenance and someone on call. Screens that need the same facts can share one hut.`},
 ]} />
@@ -166,10 +164,10 @@ A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/
 
 <Decision kind="placement" captions={[
   {title:'The hut stands near her.',text:`That evening, back home, they want their photos. The booking identifies the flight. The flight identifies the album. The album lists the photos.`},
-  {title:'Three crossings.',text:`Count network time only. One local round trip takes ${near} ms. Each overseas read adds ${far} ms, for ${duration(routes[1])} ms total.`},
+  {title:'Three crossings.',text:`Count network time only. One local round trip takes ${near} ms. Each of the ${chain.length} overseas reads adds ${far} ms, for ${duration(routes[1])} ms in total.`},
   {title:'Move the hut to the field.',text:`Only her phone’s request crosses the sea. The reads stay local. She waits ${duration(routes[2])} ms.`},
   {title:'Or ask one combined question.',text:`The nearby hut asks once. The field does all ${chain.length} reads locally. At ${duration(routes[3])} ms it’s almost as fast. Count the crossings first.`},
-  {title:'Keep a copy of what seldom changes.',text:`The edge is close to the reader. A cache there stores copies of all ${jobs.length} patterns. Pictures take ${near} ms. Checking a refund takes both trips, ${near+far} ms.`},
+  {title:'Keep a copy of what seldom changes.',text:`The edge is close to the reader. A cache there stores copies of all ${jobs.length} patterns. Pictures take ${near} ms. A refund check still crosses the sea and takes ${near+far} ms.`},
 ]} />
 
 A regional server, container or function can run near the data. Serverless means someone else manages the machine. Check where it runs.

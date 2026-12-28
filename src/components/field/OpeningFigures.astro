@@ -1,0 +1,16 @@
+---
+import Figures from '../lesson/Figures.astro';
+import {paid} from './booking';
+import {opening} from './morning';
+
+const items=[
+  {value:opening.requests,label:'taps'},
+  {value:opening.payments,label:`payments (€${paid} in total)`,kind:'private' as const},
+  {value:1,label:'couple',kind:'read' as const},
+];
+---
+<!-- The shared counters start at zero and may still be waiting for first view. -->
+<dl class="visually-hidden" data-pagefind-ignore>
+  {items.map(({label,value})=><div><dt>{label}</dt><dd>{value}</dd></div>)}
+</dl>
+<div aria-hidden="true"><Figures items={items} /></div>

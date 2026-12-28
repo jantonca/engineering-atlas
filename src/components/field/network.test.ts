@@ -20,6 +20,24 @@ test('Only a keyed request has a cloth sample',()=>{
   assert.ok(frame('retry',3).tiles.includes('sample'));
 });
 
+test('The couple waits through No reply and boards only the first balloon after retrying',()=>{
+  for(const small of [false,true]){
+    const comparison=frame('retry',1,1,small);
+    assert.equal(comparison.tiles.filter(id=>id==='inkBalloon').length,1);
+    assert.ok(comparison.labels.includes('No booking'));
+    for(const beat of [0,1,2,3,4,3,2,1,0]){
+      const {tiles}=frame('retry',beat,1,small);
+      const boarded=beat===2||beat===3;
+      const baskets=tiles.filter(id=>id==='empty'||id==='aboard');
+      const expected=[['empty'],['empty'],['aboard','empty'],['aboard'],[]];
+      assert.deepEqual(baskets,expected[beat]);
+      assert.equal(tiles.includes('woman4'),!boarded);
+      assert.equal(tiles.includes('man'),!boarded);
+      if(boarded)assert.ok(!frame('retry',beat,.3,small).tiles.includes('aboard'));
+    }
+  }
+});
+
 test('Every ready balloon has passengers. Only the chevron gets the green hat.',()=>{
   const ready=frame('queue',2).tiles.filter(id=>id==='aboard'||id.startsWith('pair'));
   assert.equal(ready[chevron],'aboard');

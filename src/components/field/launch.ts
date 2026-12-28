@@ -85,7 +85,19 @@ export async function run(root:HTMLElement){
     previous=0;
     if(visible&&!document.hidden&&pending)request=requestAnimationFrame(tick);
   }
+  function showTurn(){
+    // Tabbing here can leave the whole score below the fold. Only move
+    // the page on activation, before the first frame or immediate result.
+    action.focus({preventScroll:true});
+    const nav=document.querySelector('[data-localnav]')?.getBoundingClientRect().bottom??0;
+    const top=get('.painting').getBoundingClientRect().top;
+    const bottom=Math.max(get('.totals').getBoundingClientRect().bottom,action.getBoundingClientRect().bottom);
+    if(Math.round(top)>=nav&&Math.round(bottom)<=innerHeight)return;
+    const fits=root.offsetHeight<=innerHeight-nav;
+    root.scrollIntoView({block:fits?'start':'end',behavior:'instant'});
+  }
   action.onclick=()=>{
+    showTurn();
     if(pending)return finish();
     if(state.done){
       state=report([]);

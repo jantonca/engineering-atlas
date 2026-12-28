@@ -168,4 +168,10 @@ const rows=[
   @media(prefers-reduced-motion:reduce){
     button {transition:none!important}
   }
+  /* When even the controls fill the viewport, keep the totals next to Pay. */
+  @media(max-width:55rem) and (max-height:460px){
+    .view {display:contents}
+    .painting {grid-area:2/1;align-self:stretch}
+    .totals {grid-area:4/1}
+  }
 </style>
