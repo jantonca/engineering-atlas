@@ -65,7 +65,7 @@ function party(draw:Stamp,x:number,y:number,t:number,wind:number){
       front();
       crossing=false;
     }
-    const X=x-81+48*i+step*(50-i*3)+sin(step*PI)*(i?9:57);
+    const X=x-107+48*i+step*(76-i*3)+sin(step*PI)*(i?19:68);
     const Y=y+893-step*68-4*Math.abs(sin(step*PI*3));
     draw('shadow',X,Y,.26,1-step);
     draw('step'+(Math.round(step*18)%12),X,Y);

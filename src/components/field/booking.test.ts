@@ -68,3 +68,68 @@ test('Only the second payment sends the cart, even if the first reply never arri
   assert.ok(field(end).includes('crew'));
   assert.equal(scene(start(true,true)).action,'Try it yourself');
 });
+
+import {retry,booking,shift,jobs,crews,rounds,finish,moment} from './morning.ts';
+
+test('Every mix of failed deliveries converges on the same saved payment',()=>{
+  for(let n=0;n<3**6;n++){
+    const outcomes=['request lost','reply lost','delivered'] as const;
+    const sequence=Array.from({length:6},(_,i)=>outcomes[Math.floor(n/3**i)%3]);
+    const before=retry(sequence);
+    assert.equal(before.entries.length,Number(sequence.some(s=>s!=='request lost')));
+    const after=retry([...sequence,'delivered']);
+    assert.deepEqual(after,{entries:[booking],reply:'Booked ✓',total:240});
+  }
+  assert.equal(retry(['reply lost','delivered'],false).total,480);
+});
+
+test('Three crews finish twelve different jobs at 06:30. Reports follow the work.',()=>{
+  assert.deepEqual([crews,rounds,jobs.length],[3,4,12]);
+  for(const [i,time] of ['05:50','06:00','06:10','06:20','06:30'].entries()){
+    const {ready,clock,line}=shift(i/4);
+    assert.equal(clock,time);
+    assert.equal(ready.size,i*3);
+    assert.equal(line.filter(job=>job.lift===1).length,ready.size);
+    if(i)assert.equal(shift(i/4-.001).ready.size,(i-1)*3);
+  }
+});
+
+test('A repeated job closes without adding a balloon',()=>{
+  const ready=shift(1).ready;
+  assert.deepEqual(finish(ready,booking),ready);
+  assert.deepEqual(moment('queue',3,1).standing,ready);
+  assert.deepEqual(moment('retry',3,1).saved.entries,moment('queue',0,1).saved.entries);
+});
+
+import {picture} from './decisions.ts';
+import {view} from './views.ts';
+
+test('The pictures and labels follow the same payments, tickets and crews in either direction',()=>{
+  for(const small of [false,true]){
+    function frame(kind:'retry'|'queue',beat:number,t:number){
+      const items:string[]=[];
+      const labels=picture(kind,beat,t,view(small),key=>items.push(key)).map(l=>l.text);
+      const baskets=items.filter(k=>k==='empty').length;
+      const rolls=items.filter(k=>k==='roll'||k.startsWith('bundle')).length;
+      return {baskets,rolls,items,labels};
+    }
+    assert.equal(frame('retry',2,1).baskets,2);
+    const single=frame('retry',3,1);
+    assert.equal(single.baskets,1);
+    assert.ok(single.labels.includes(booking+'\n€240'));
+    const phones=frame('retry',1,1).labels.filter(s=>s==='€240\nNo reply');
+    assert.equal(phones.length,2);
+    for(const t of [0,.18,.19,.35,1,.15]){
+      const {items,labels}=frame('queue',0,t);
+      assert.equal(items.includes('chit'),t>=.19);
+      assert.equal(labels.includes(booking+'\n€240'),items.includes('chit'));
+    }
+    for(const i of [0,1,2,3,4,3,2,1,0]){
+      const {baskets,rolls,labels}=frame('queue',2,.64*i/rounds);
+      assert.equal(baskets,i*crews);
+      assert.equal(rolls,jobs.length-baskets);
+      assert.ok(labels.includes(shift(i/rounds).clock));
+    }
+    for(const t of [0,.25,.65,1])assert.equal(frame('queue',3,t).baskets,jobs.length);
+  }
+});

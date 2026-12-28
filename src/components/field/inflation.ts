@@ -29,7 +29,7 @@ function blower(draw:Stamp,line:Stroke,x:number,y:number,p:number){
   const spin=ease(p,.13,.23)*(1-ease(p,.55,.68));
   const {x:mx,y:my,depth}=drape(min(p,.68));
   const lip=my+14*(1-ease(p,.3,.5));
-  const tilt=Math.atan2(792-lip,211-mx);
+  const tilt=Math.atan2(792-lip,211-mx)*(1-ease(p,.69,.94));
   const rotor=Math.floor(clamp((p-.13)/.55)*84)%6;
   draw('shadow',x+211,y+833,.4);
   draw('stand',x+211,y+792,.8);

@@ -5,10 +5,12 @@ title: Backend, API and cloud basics
 description: She tapped Pay. No reply came, so she tapped again. Now two balloons are waiting for one couple.
 nav:
   - { id: top, label: The balloon field }
+  - { id: retry, n: "1", label: Retrying a payment }
+  - { id: queue, n: "2", label: Queues }
 ---
 
 import Hero from '../components/field/Hero.astro';
-import { title, paid } from '../components/field/booking.ts';
+import { title, paid, price } from '../components/field/booking.ts';
 
 <Hero>
   <h1>{title[0]} <em>{title[1]}</em></h1>
@@ -16,3 +18,71 @@ import { title, paid } from '../components/field/booking.ts';
   <strong class="total">She paid €{paid}.</strong>
   <small>The balloon field is fictional.</small>
 </Hero>
+
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
+import Decision from '../components/field/Decision.astro';
+import {opening,booking,duplicate,changedPrice,minutes,jobs,shift,waitMinutes,crews,rounds,tries,countWord} from '../components/field/morning.ts';
+
+<SceneHead id="retry" n="01" topic="Retrying a payment" title="One payment, one key." accent="one key." />
+
+<Reveal text="No reply does not mean no payment." marks={{reply:'read',payment:'private'}} length="145vh" />
+
+<Figures items={[
+  {value:opening.requests,label:'taps'},
+  {value:opening.payments,label:`payments (€${paid} in total)`,kind:'private'},
+  {value:1,label:'couple',kind:'read'},
+]} />
+
+<Predict id="retry" question="Ten seconds have passed without a reply. What does her page know about the payment?" options={[
+  {label:'It failed.',why:'A lost request looks like this, but so does a lost reply.'},
+  {label:"It can't tell.",right:true,why:'A lost request and a lost reply look the same from here.'},
+  {label:'It worked.',why:'It may have worked. Her page has no proof yet.'},
+]} />
+
+<Decision kind="retry" captions={[
+  {title:'The first tap works.',text:`The server takes €${price} and saves booking ${booking} in the hut’s book. The reply gets lost.`},
+  {title:"Her page can't tell.",text:'A lost request leaves a blank page. A lost reply leaves a paid booking. Both phones say “No reply”.'},
+  {title:'Without a key, the second tap is new.',text:`Nothing links the requests. The server saves ${duplicate} and charges her again.`},
+  {title:'Make the key before the first tap.',text:'Her page sends both requests with the same random key. The server recognises it and returns the saved result without charging again.'},
+  {title:'Same key, two limits.',text:`While the first request runs, the server replies “Still working”. It refuses a different amount, such as €${changedPrice}.`},
+]} />
+
+An **idempotent** request has the same effect whether sent once or repeatedly.
+
+Two requests can both find an empty place. A **unique constraint** in the database lets only one claim the key. Check it belongs to this buyer. Store the amount and result with it.
+
+Give the payment provider a stable key too. If the server crashes after charging but before saving, check the payment with the provider before trying again.
+
+<p class="mono-note">[Stripe API v1](https://docs.stripe.com/api/idempotent_requests) may delete keys after 24 hours. The [Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) is still an Internet-Draft. Checked 28 December 2026.</p>
+
+<Say topic="Retrying a payment">I create the key before the first try, and the server stores it with the result.</Say>
+
+<SceneHead id="queue" n="02" topic="Queues" title="Confirm the booking. Prepare the balloon later." accent="Prepare the balloon later." />
+
+<Predict id="queue" question="Her payment and booking are saved. The queue that tells the crews is down for five minutes. What should her phone say?" options={[
+  {label:'Payment failed. Try again.',why:'The payment succeeded. Another try could cost her again.'},
+  {label:"Booked. We're preparing your balloon.",right:true,why:'If the server saved the job with the booking, the job can wait safely until the queue recovers.'},
+  {label:'“Please wait” until the balloon stands.',why:`Waiting can work for a short job. Here it could take ${waitMinutes} minutes. A lost connection would leave her guessing again.`},
+]} />
+
+<Decision kind="queue" captions={[
+  {title:'Save the booking and the job together.',text:'One database transaction saves both or neither. The outbox is a table where jobs wait for a relay to send them to the queue.'},
+  {title:'Her phone can stop waiting.',text:`At ${shift(0).clock}, all ${jobs.length} couples are booked. The server can confirm each booking as soon as it saves both records.`},
+  {title:`${countWord(crews).replace(/^./,c=>c.toUpperCase())} crews, ${countWord(rounds)} rounds.`,text:`Each crew takes the next roll when free. At ${minutes} minutes per balloon, the last one stands at ${shift(1).clock}.`},
+  {title:'The same job can come twice.',text:`The radio dies before the crew reports success. Another crew gets ${booking}, sees its balloon standing and closes the job.`},
+  {title:'Put a job that keeps failing aside.',text:`Another morning, a torn roll fails ${countWord(tries)} times. A dead-letter queue holds its job for inspection. The crews continue while someone patches the tear.`},
+]} />
+
+An [outbox relay](https://microservices.io/patterns/data/transactional-outbox.html) can send a job twice. Many queues promise [at least one delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html). Checked 28 December 2026.
+
+Use the booking number as the crew’s key. Check and claim it in one step, or two crews could both start. After a crash, check what happened before resuming.
+
+Show “Booked”, “Preparing” and “Ready” as they happen. [The page asks again periodically, or the server sends updates](/state-and-real-time-data/#live).
+
+Skip the queue for quick work when someone needs the result immediately.
+
+<Say topic="Queues">I save the job with the booking, answer at once, and make the worker safe to repeat.</Say>

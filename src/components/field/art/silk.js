@@ -99,13 +99,19 @@ function topLight(){
  return oval(-20,626,165,212,roseLight,.54*(1-pose.slack))+
  line(meridian(0,.145,.73),'#ffe492',5,.65,'stroke-linecap="round"')+line(meridian(0,.208,.636),'#fffed3',2.75,.94)
 }
-export function envelope(id,time=1){
+export function envelope(id,time=1,cutName=id){
  pose=drape(time)
  const hero=id.startsWith('silk')
  const {x,y,r,depth,slack}=pose
  const outline=meridian(0)+belt(1).replace('M','L')+meridian(12,1,0).replace('M','L')+'Z'
- const cut=clip(id+'-cut',outline)
+ const cut=clip(cutName+'-cut',outline)
  let p=hero?chevrons():fabrics[id][1]()
+ // Printed motifs move with the crown and throat. The other patterns
+ // already follow the seams of individual panels.
+ if(time<1&&['heron','jay','tern','kite','swift','dove'].includes(id)){
+   const {cx,cy,width}=pose
+   p=g('print',p,'matrix('+[width,0,(x-cx)/602,(y-cy)/602,cx,cy].join(' ')+')')
+ }
  if(hero){
    const patch=band(.65,.706,'#852349',4.25,4.82,.56)
    p+=patch+line(belt(.654,4.26,4.81),'#ffba74',1,.62,'stroke-dasharray="2 2"')

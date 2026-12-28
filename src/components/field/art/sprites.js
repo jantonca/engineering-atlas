@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs'
-import { render, sharp, g, at, oval, lamp, line, rect } from './brush.js'
+import {pack} from './pack.js'
+import { g, at, oval, lamp, line, rect } from './brush.js'
 import { seedHeads } from './valley.js'
 import { traveller, companion, crew, pilot, walkingLegs } from './people.js'
 import { inside, burner, hull, gate, airborne } from './basket.js'
@@ -46,24 +47,9 @@ patterns.forEach((id,i)=>{
 })
 
 const plan={}
-async function pack(tiles,name,quality){
- let left=2,top=2,height=0
- const parts=[]
- for(const {key,body,x,y,w,h,k} of tiles.sort((a,b)=>b.h*b.k-a.h*a.k)){
-   const width=Math.round(w*k), tall=Math.round(h*k)
-   if(left+width>2046){left=2;top=height}
-   plan[key]=[left,top,width,tall,x,y,w,h]
-   const input=await render(body,x,y,w,h,k).png().toBuffer()
-   parts.push({input,left,top})
-   left+=width+4
-   height=Math.max(height,top+tall+4)
- }
- await sharp({create:{width:2048,height,channels:4,background:'#0000'}}).composite(parts)
-   .webp({quality,alphaQuality:75,effort:5}).toFile(file(name+'.webp'))
-}
 const frames=60
 tile('silk'+frames,envelope('silk'),-264,-10,528,636,1.24)
-await pack(tiles,'field',88)
+await pack(tiles,plan,'field',88)
 tiles.length=0
 for(let i=5;i<frames;i++){
  const t=i/frames
@@ -74,5 +60,5 @@ for(let i=5;i<frames;i++){
  // Independent frame cutouts keep slack cloth crisp without shipping empty sky.
  tile('silk'+i,body,-312,top,600,bottom-top,.68)
 }
-await pack(tiles,'air',77)
+await pack(tiles,plan,'air',77)
 writeFileSync(file('tiles.json'),JSON.stringify({frames,patterns,plan})+'\n')

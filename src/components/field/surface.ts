@@ -11,7 +11,7 @@ import portraitValley from './plates/small-valley.webp?url';
 
 const bounds:Record<string,number[]>=tiles.plan;
 const cache=new Map<string,Promise<ImageBitmap>>();
-function image(url:string){
+export function image(url:string){
   if(!cache.has(url))cache.set(url,fetch(url).then(async response=>{
     if(!response.ok)throw Error('Missing field artwork');
     return createImageBitmap(await response.blob());
@@ -19,7 +19,8 @@ function image(url:string){
   return cache.get(url)!;
 }
 
-export async function surface(canvas:HTMLCanvasElement,small:boolean){
+type Layer={bitmap:ImageBitmap; bounds:Record<string,number[]>};
+export async function brushes(canvas:HTMLCanvasElement,small:boolean,extra:Layer[]=[]){
   const ctx=canvas.getContext('2d',{alpha:false});
   if(!ctx)throw Error('Canvas unavailable');
   const [before,after,sheet,cloth]=await Promise.all([
@@ -33,8 +34,9 @@ export async function surface(canvas:HTMLCanvasElement,small:boolean){
       ctx.drawImage(key==='dawn'?before:after,x,y-h,(small?1160:2200)*s,h);
       return;
     }
-    const [left,top,width,height,dx,dy,w,h]=bounds[key];
-    const sprite=key.startsWith('silk')&&key!=='silk'+tiles.frames?cloth:sheet;
+    const layer=extra.find(item=>item.bounds[key]);
+    const [left,top,width,height,dx,dy,w,h]=(layer?.bounds??bounds)[key];
+    const sprite=layer?.bitmap??(key.startsWith('silk')&&key!=='silk'+tiles.frames?cloth:sheet);
     if(angle||shear||s<0){
       ctx.save();
       ctx.translate(x,y);
@@ -50,12 +52,17 @@ export async function surface(canvas:HTMLCanvasElement,small:boolean){
     ctx.lineWidth=w;
     ctx.stroke(new Path2D(d));
   };
+  return {ctx,draw,stroke,warm:[before,after,sheet,cloth]};
+}
+
+export async function surface(canvas:HTMLCanvasElement,small:boolean){
+  const {ctx,draw,stroke,warm}=await brushes(canvas,small);
   let first=true;
   return (view:View,frame:ReturnType<typeof scene>,wind:number)=>{
     if(first){
       // Submit both sheets and both landscapes on this canvas before
       // playback. The opening sky covers the sample swatches.
-      for(const bitmap of [before,after,sheet,cloth])ctx.drawImage(bitmap,0,0,32,32,0,0,32,32);
+      for(const bitmap of warm)ctx.drawImage(bitmap,0,0,32,32,0,0,32,32);
       first=false;
     }
     ctx.setTransform(canvas.width/view.w,0,0,canvas.height/view.h,0,0);

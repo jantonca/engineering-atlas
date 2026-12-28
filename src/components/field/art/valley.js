@@ -264,3 +264,11 @@ export function valleyPlate(){
  reseed(122)
  return sky()+hills()+valley()+village()+field()+homestead()+grass()+dew()
 }
+
+// A higher viewpoint for the queue leaves space to see all four rows.
+export function launchGround(){
+ reseed(122)
+ const distance=g('distance',sky()+hills()+valley()+village(),'translate(185 15) scale(.82 .46)')
+ const close=g('close',field()+grass()+dew(),'translate(185 -1126) scale(.82 2.06)')
+ return distance+close
+}
