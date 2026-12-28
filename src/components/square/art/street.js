@@ -129,6 +129,9 @@ function lock(open){
 }
 
 export function devices(add){
+ for(const count of [4,8]){
+   add('traceRack'+count,rack(count),-22,-144,27*count+50,156,2)
+ }
  hand(add)
  screen(add)
  add('litWindow',building(true),-80,-86,160,138,2)
@@ -144,19 +147,12 @@ export function devices(add){
 
 export function background(m) {
  const {w,h}=dimensions(m)
- const {sx,sy,k,rx,ry,rk,slot}=street(m)
+ const {sx,sy,k,rx,ry,rk}=street(m)
  const wall=sy+120*k
  let d=sky+stone(w,h,sx,wall)+shift(building(false),sx,sy,k)+shade(w*.5,wall+51,w*.88,140,.62)
  // The whole foreground falls into the building's shadow. This is
  // below the phone, reflected signal and hardware.
  d+='<defs>'+linear('overhang',[['#0c2538',0,0],['#0b263d',.34,.72],['#0c253d',1,.48]])+'</defs>'+
    rect(-500,m?189:280,w+1000,h-(m?189:280)+105,'url(#overhang)')
- let rail=rack(m?4:8)
- for(let i=0;i<(m?4:8);i++){
-   const x=i*27+14
-   if(x!==slot)rail+=shift(folded()+lock(false),x,-.28*x)
- }
- d+=shift(blur(group(rail,'skewY(-25) scale(1 -.64)'),'soft'),rx,ry,rk)+
-    shade(rx+rk*80,ry+rk*20,rk*155,82,.88)+opacity(shine(rx+90,ry+40,145,100,271,126),m?.44:.77)+shift(rail,rx,ry,rk)
- return d
+ return d+shade(rx+rk*80,ry+rk*20,rk*155,82,.88)+opacity(shine(rx+90,ry+40,145,100,271,126),m?.44:.77)
 }

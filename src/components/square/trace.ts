@@ -1,4 +1,5 @@
 import { spans } from './counts.ts';
+import { cabinet, gate, stock, testSlot, railScale } from './service.ts';
 import { ease } from './motion.ts';
 
 // The same commands paint the scroll frames and the script-free plates.
@@ -9,7 +10,7 @@ export const dimensions = (small:boolean) => small ? {w:390,h:844} : {w:1512,h:7
 // Extra drawing around the original composition lets the window widen or
 // deepen without stretching people or devices.
 export function margins(small:boolean){
-  return small?{mx:130,my:96}:{mx:460,my:96};
+  return small?{mx:250,my:96}:{mx:460,my:96};
 }
 export const traceStarts = [0,.36,.57,.77];
 export const incidentStarts = [0,.12,.39,.50,.81];
@@ -50,13 +51,17 @@ function trail(draw:Stamp,x:number,y:number,u:number,v:number,width:number,side:
 }
 
 export function tap(draw:Stamp,small:boolean,t:number,failed:boolean,chat:boolean,
-  close=0,report=0,rollback=-1,lower=0) {
+  close=0,report=0,repaired=false,lower=0) {
   const {w,h}=dimensions(small);
-  const {px,py,z,sx,sy,k,rx,ry,rk,slot}=street(small);
+  const scene=street(small);
+  const {px,py,z,sx,sy,k}=scene;
+  const {rx,ry,rk,slot}=repaired
+    ? {rx:small?163:902,ry:small?480:573,rk:(small?.53:1.22)*railScale,slot:14+27*testSlot}
+    : scene;
   const {lit}=signal(t,failed);
   const wall=sy+120*k;
   const x=mix(px,w*.5,close), y=mix(py,h*.5,close)+lower*h;
-  const s=mix(z,small?1.38:1.49,close),angle=-9*(1-close);
+  const s=mix(z,small?1.38+.19*report:1.49,close),angle=-9*(1-close);
   const dark=failed?.43:.24*(1-ease(t,.12,.45));
   const a=failed?0:ease(t,departures[0],arrive[1]);
   const b=failed?0:ease(t,departures[1],arrive[2]);
@@ -68,6 +73,28 @@ export function tap(draw:Stamp,small:boolean,t:number,failed:boolean,chat:boolea
   if(lit[1])draw('litWindow',sx,sy,k);
   trail(draw,startX,startY,sx,wall,small?34:72,-1,a);
   trail(draw,sx,wall,rx+12,ry-69*rk,small?27:54,1,b);
+  if(repaired){
+    const scale=rk/railScale;
+    cabinet(draw,rx,ry,scale);
+    stock(draw,rx,ry,scale,1,true);
+    gate(draw,rx,ry,scale,0);
+  }else{
+    const n=small?4:8;
+    // Reflections stay behind the rack. Reuse the same lock and folded
+    // umbrella at each place instead of packing the whole rack twice.
+    for(let i=0;i<n;i++){
+      const u=(14+27*i)*rk;
+      draw('glint',rx+u,ry-.28*u,rk,.58);
+    }
+    draw('traceRack'+n,rx,ry,rk);
+    for(let i=0;i<n;i++){
+      const position=14+27*i;
+      if(position===slot)continue;
+      const u=position*rk;
+      draw('borrow',rx+u,ry-.28*u,rk);
+      draw('fastened',rx+u,ry-.28*u,rk);
+    }
+  }
   draw('borrow',endX+lift*7*rk,ry-slot*.28*rk-lift*72*rk,rk,1,1,1,lift*12);
   draw(lit[3]?'unlocked':'fastened',endX,ry-slot*.28*rk,rk);
   draw('night',0,0,1,dark);
@@ -92,6 +119,23 @@ export function tap(draw:Stamp,small:boolean,t:number,failed:boolean,chat:boolea
   }
   draw('night',0,0,1,close*.51*(report?1-ease(lower,.2,1):1));
   const press=ease(t,.04,arrive[0]);
+  handset(draw,x,y,s,angle,chat,press,report,repaired?1:-1);
+  // The glint crosses the bezel before reaching the stone.
+  if(!failed && t>departures[0] && t<.19){
+    const f=ease(t,departures[0],.178);
+    draw('spark',mix(px-33*z,startX,f),mix(py+113*z,startY,f),z*.8,1-ease(t,.172,.19));
+  }
+  if (lit[0] && report<1) draw(failed?'stopped':'touch',x,y,s,1-report,1,1,angle);
+}
+
+export function restore(draw:Stamp,small:boolean,rollback:number,lower:number){
+  const {w,h}=dimensions(small);
+  draw('night',0,0,1,.7*(1-lower));
+  handset(draw,w*.5,h*(.5+lower),small?1.38:1.49,0,true,0,0,rollback);
+}
+
+function handset(draw:Stamp,x:number,y:number,s:number,angle:number,chat:boolean,
+  press:number,report:number,rollback:number){
   draw(report?'uniform':'sleeve',x,y,s,1,1,1,angle);
   draw('hand',x,y,s,1,1,1,angle);
   draw(report?'onCall':chat?'chat':'plain',x,y,s,1,1,1,angle);
@@ -111,10 +155,4 @@ export function tap(draw:Stamp,small:boolean,t:number,failed:boolean,chat:boolea
   }
   draw(report?'bareThumb':'thumb',x-(1-press)*21*s,y+(1-press)*23*s+report*62*s,s,1,1,1,angle);
   if(report)draw('cuff',x+10*s,y-31*s,s);
-  // The glint crosses the bezel before reaching the stone.
-  if(!failed && t>departures[0] && t<.19){
-    const f=ease(t,departures[0],.178);
-    draw('spark',mix(px-33*z,startX,f),mix(py+113*z,startY,f),z*.8,1-ease(t,.172,.19));
-  }
-  if (lit[0] && report<1) draw(failed?'stopped':'touch',x,y,s,1-report,1,1,angle);
 }

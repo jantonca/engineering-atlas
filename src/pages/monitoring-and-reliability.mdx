@@ -166,7 +166,7 @@ Count every tap. Keep traces with errors and a sample of successful traces. Omit
   { title: 'One leads.', text: 'One person decides what to do next. Another repairs the service. A third keeps the tour group informed.' },
   { title: 'Open the rack.', text: `A staff member uses a key. All ${wet} get umbrellas while the page is still broken. Reducing harm before fixing the cause is called mitigation.` },
   { title: 'Put the last good page back.', text: 'Yesterday’s page replaces this morning’s release. Restoring a working version is called a rollback.' },
-  { title: 'Check it with a tap.', text: `The in-app browser reaches the lock. The next ${checkedTaps} visitors all get umbrellas. Every earlier tap in the in-app browser failed. That’s strong evidence. Keep watching.` },
+  { title: 'Check it with a tap.', text: `Staff refill and lock the rack. The in-app test works. The next ${checkedTaps} visitors get umbrellas. Every earlier in-app tap failed. That’s strong evidence. Keep watching.` },
   { title: 'The rain stops.', text: `The ${wet} misses still count. Review what allowed the failure and why nobody spotted it sooner. Avoid blaming individuals.` },
 ]} />
 
@@ -220,7 +220,7 @@ Give each action an owner and a date. Here, test every release in the in-app bro
 | Call or open a ticket | Call when someone can stop urgent harm. Give slow losses a ticket. | Calls interrupt sleep. A ticket can wait too long if failures spread. |
 | Stricter or easier target | Tighten it when delays hurt buyers. Allow more time if people can wait. | A stricter target takes work to meet. A loose one can hide a poor experience. |
 | Every trace or a sample | Keep all traces at low volume. At scale, keep errors and sample successes. | Storage costs rise with traffic. Sampling can lose a rare slow attempt. |
-| Session replay or error reports | Replay shows what the visitor saw. Prefer an error report if the failing step is enough. | Replay sends more data, costs more and needs careful checks for private details. |
+| Session replay or error reports | Replay reconstructs the visit, but some details may be missing. Prefer an error report if the failing step is enough. | Replay sends more data, costs more and needs careful checks for private details. |
 | [Roll back or repair forward](/delivery-and-developer-experience/#recovery) | Restore a compatible version. Otherwise fix the current one. | Old code may misread new orders. A new fix takes time to test. |
 
 </RefSection>
@@ -325,7 +325,7 @@ If AI helps you release more often, you have more changes to watch. Agree in adv
 
 <Drill n="01" question="How do you know the page works for real users right now?" constraint="The server shows zero errors. A scripted check passes in one common browser. What evidence would change your answer?">
 
-Those two checks miss taps that never reach the server. I’d compare recent taps with on-time releases by browser and version. I’d check that new reports still arrive.
+Those two checks miss taps that never reach the server. For each browser and version, I’d check how many taps released an umbrella within ten seconds. I’d check that new reports still arrive.
 
 If only one group has gaps, I’d **try Unlock in that browser**. A working lock with no report would make me investigate how the reports travel.
 

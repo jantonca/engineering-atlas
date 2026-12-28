@@ -78,4 +78,15 @@ export function staff(add){
  gate+=line('M-406 8v110',ink,17)+line('M-411 7v110','#94aebc',5)+rect(-420,44,30,41,ink)+line('M-414 54h16M-414 66h16',metal,3)
  add('gatePost',line('M0 -106V6',ink,19)+line('M-4 -106V6','#95afbe',8)+rect(-15,-72,30,41,ink)+line('M-8 -60H8M-8 -49H8',metal,3),-18,-121,36,142,2)
  add('gate',gate,-431,-120,447,251,1)
+ // A shallow trolley carries one row of nine folded umbrellas.
+ let trolley=shade(186,27,252,23,.93)
+ for(const x of [20,372]){
+   trolley+=line('M'+x+' -3v17',ink,9)+oval(x,18,11,11,ink)+oval(x,18,5,5,metal)
+ }
+ trolley+=line('M5 0L-23 -114H-53',ink,12)+line('M8 0L-20 -115H-52',metal,4)+
+   rect(-6,-20,413,27,ink,1,5)+rect(-5,-17,411,13,teal)+line('M-5 -17H405',sea,4)
+ for(let j=0;j<9;j++)trolley+=oval(23+45*j,-12,13,5,ink)
+ add('trolley',trolley,-70,-127,522,180,1.5)
+ // Anchor the key at the lock cylinder as it turns.
+ add('turnKey',shift(key(),-85,0),-117,-33,132,68,2)
 }

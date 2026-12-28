@@ -1,3 +1,4 @@
+import { cabinet, gate, railScale, spares } from './service.ts';
 import { wet } from './counts.ts';
 import { ease } from './motion.ts';
 import { rng } from './art/brush.js';
@@ -43,8 +44,8 @@ export function response(small:boolean,heights:number[]) {
   // when the one in front leaves. Three spares stay evenly spaced.
   const ranked=people.slice().sort((a,b)=>a.rank-b.rank);
   const stock=Array.from({length:27},(_,rank)=>{
-    const column=[0,2,3,5,6,8,1,4,7][rank%9];
-    const scale=1.68*rack.k, u=(14+column*27)*scale;
+    const column=[0,2,3,5,6,8,...spares][rank%9];
+    const scale=railScale*rack.k, u=(14+column*27)*scale;
     return {x:rack.x+u,y:rack.y-.28*u,scale,person:ranked[rank]};
   });
   const take=(rank:number)=>opening(rank)-.093;
@@ -57,8 +58,7 @@ export function response(small:boolean,heights:number[]) {
       draw('shadow',p.x,p.y+17*p.k,p.k,.36,1,3);
       if(opened)draw('echo'+p.i%5,p.x,p.y,p.k,opened*.6);
     }
-    for(const row of [2,1])draw('rail9',x-row*19*k,y-row*31*k,1.68*k);
-    draw('cabinet',x,y,k);
+    cabinet(draw,x,y,k);
     for(let i=stock.length-1;i>=0;i--){
       const slot=stock[i];
       if(slot.person && t>take(i))continue;
@@ -66,12 +66,7 @@ export function response(small:boolean,heights:number[]) {
       for(let ahead=i-9;ahead>=0;ahead-=9)depth+=1-ease(t,take(ahead),take(ahead)+.05);
       draw('folded',slot.x-19*k*depth,slot.y-31*k*depth,slot.scale);
     }
-    const door=ease(t,.05,.233);
-    const theta=door*1.36;
-    // The free end swings out into the square around the far hinge.
-    const run=Math.cos(theta), depth=Math.sin(theta);
-    draw('gate',x+406*k,y-113*k,run*k,1,1,1/run,0,1,-depth*.122/run);
-    draw('gatePost',x+406*k*(1-run),y+depth*49.53*k,k);
+    gate(draw,x,y,k,ease(t,.05,.233));
     for(const p of people){
       const {i,x,y,k,rank}=p;
       const opened=wave(t,rank);

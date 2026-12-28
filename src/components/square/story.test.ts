@@ -39,7 +39,7 @@ for(const small of [false,true]){
     }
     assert.equal(count('trace',.31,/^unlocked$/),1);
     assert.equal(count('trace',.51,/^stopped$/),1);
-    assert.equal(count('incident',.614,/^unlocked$/),1);
+    assert.equal(count('incident',.654,/^unlocked$/),1);
   });
   test(mode+' hands over the same 24 lights, then opens 24 umbrellas from the rack outwards',()=>{
     const handoff=record('trace',1);
@@ -69,6 +69,34 @@ for(const small of [false,true]){
       assert.ok(stock.length>=3);
       assert.equal(issued.length,group(small).filter(p=>wave(i/100,p.rank)>0).length);
     }
+  });
+  test(mode+' refills and secures the same rack before the automatic test',()=>{
+    const start=incidentStarts[3],duration=incidentStarts[4]-start;
+    const frame=(t:number)=>record('incident',start+duration*t);
+    const rack=(t:number)=>{
+      const marks=frame(t);
+      const cabinet=marks.findIndex(([key])=>key==='cabinet');
+      assert.ok(cabinet>=0);
+      const [,x,y,k=1]=marks[cabinet];
+      const slots=marks.slice(cabinet+1).filter(([key,,v])=>
+        (key==='folded'||key==='borrow')&&v<y);
+      return slots.map(([,u,v])=>[Math.round((u-x)/k),Math.round((v-y)/k)].join(',')).sort();
+    };
+    const stocked=rack(.23);
+    assert.equal(rack(.02).length,3);
+    assert.equal(new Set(stocked).size,12);
+    assert.deepEqual(rack(.30),stocked);
+    assert.deepEqual(rack(.76),stocked);
+    for(let i=0;i<=25;i++){
+      assert.equal(frame(i/100).filter(([key])=>key==='folded').length,12);
+      assert.ok(!frame(i/100).some(([key])=>['touch','spark','unlocked'].includes(key)));
+    }
+    const gate=(t:number)=>frame(t).find(([key])=>key==='gate')!;
+    assert.ok(gate(.04)[9]!<0);
+    assert.equal(Math.abs(gate(.23)[9]!),0);
+    const keyHeight=(t:number)=>frame(t).find(([key])=>key==='turnKey')![6]!;
+    assert.ok(keyHeight(.235)<keyHeight(.19));
+    assert.ok(frame(.36).some(([key])=>key==='spark'));
   });
   test(mode+' keeps each visitor on their feet until the umbrellas are back',()=>{
     for(let i=0;i<=60;i++){

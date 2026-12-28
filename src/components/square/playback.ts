@@ -46,12 +46,12 @@ export function playback(track:HTMLElement,reduce:MediaQueryList) {
       const rect=canvas.getBoundingClientRect();
       if(!rect.width||!rect.height)return;
       const density=Math.min(2,(small?1480:860)/rect.height);
-      canvas.height=Math.round(rect.height*density);
-      canvas.width=Math.round(rect.width*density);
-      const sx=canvas.width/w,sy=canvas.height/h;
-      // Fit the stage inside the extended paving. Use the same unit on
-      // both axes for every layer, and anchor the HTML to that same view.
-      scale=Math.max(Math.min(sx,sy),canvas.width/(w+2*mx),canvas.height/(h+2*my));
+      // Keep the entire scene inside the space above the tallest caption.
+      // Extra paving can fill the sides, but must never enlarge the scene.
+      const sx=rect.width*density/w,sy=rect.height*density/h;
+      scale=Math.min(sx,sy);
+      canvas.width=Math.round(Math.min(rect.width*density,(w+2*mx)*scale));
+      canvas.height=Math.round(Math.min(rect.height*density,(h+2*my)*scale));
       track.style.setProperty('--fx',String(scale/sx));
       track.style.setProperty('--fy',String(scale/sy));
       render?.(previous,false);

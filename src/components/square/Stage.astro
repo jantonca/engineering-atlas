@@ -200,6 +200,7 @@ function picture(i: number, prefix = '') {
     .alert .label b { font-size: clamp(1rem,4.35vw,1.55rem); }
   }
 
+  [data-story] canvas { object-fit:contain; }
   [data-story] .window { --light: none; aspect-ratio: 1512 / 749; background-image:none; }
   /* Keep fixed geometry but let the browser defer distant stills. */
   :global(:root:not(.motion)) [data-story] .window { content-visibility:auto; }
@@ -229,15 +230,23 @@ function picture(i: number, prefix = '') {
     .trace li:nth-child(3) .label {font-size:clamp(13px,3.5vw,17px)}
     .trace li:nth-child(3) .label b {max-width:59vw;font-size:clamp(15px,4.7vw,22px)}
     /* The phone narrows with the drawing on short mobile screens. */
-    :global(:root.motion) .trace li:nth-child(3) .label b {max-width:min(59vw,72vw * var(--fx,1))}
+    :global(:root.motion) .trace li:nth-child(3) .label b {
+      max-width:min(59vw,86vw * var(--fx,1));
+      font-size:clamp(14px,min(4.7vw,3.9cqh),22px);
+    }
     :global(:root.motion) [data-story] .label{
-      left:calc(50% + (var(--mx) - 50%) * var(--fx,1));
+      left:calc(50% + (var(--side,var(--mx)) - 50%) * var(--fx,1));
       top:calc(50% + (var(--my) - 50%) * var(--fy,1));
     }
     .incident li:first-child .label:nth-child(-n+3){color:#00111c;text-shadow:none}
     .incident li:last-child .label {color:#071e30;text-shadow:none}
   }
-  :global(:root.motion) [data-story] .window {aspect-ratio:auto}
+  :global(:root.motion) [data-story] .window {aspect-ratio:auto;container-type:size}
+  /* On a short phone there is more room beside the group than between staff. */
+  @container (min-aspect-ratio: 3/5) and (max-aspect-ratio: 6/5) {
+    .incident li:first-child .label:nth-child(2) { --side:-10%; }
+    .incident li:first-child .label:nth-child(3) { --side:84%; }
+  }
 </style>
 
 <style is:global>

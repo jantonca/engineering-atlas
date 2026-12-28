@@ -1,3 +1,4 @@
+import { cabinet, gate, stock, returnSlots, railScale } from './service.ts';
 import { checkedTaps } from './counts.ts';
 import { stride } from './gather.ts';
 import { ease } from './motion.ts';
@@ -8,9 +9,9 @@ import { rain, type Stamp } from './trace.ts';
 export const returningTour=[19,20,11,16,22,18,15,21];
 
 export function clearing(small:boolean) {
-  const rails=small?[[37,283,9,.83],[186,428,11,.61],[54,697,14,.79]]
-    :[[355,248,9,1.16],[990,241,11,1.19],[550,571,14,1.67]];
-  const returns=[[0,2],[1,6],[2,4],[2,10]];
+  const rails=small?[[37,283,9,.83],[186,428,11,.61],[87,697,9,.52*railScale]]
+    :[[355,248,9,1.16],[990,241,11,1.19],[607,571,9,1.04*railScale]];
+  const returns=[[0,2],[1,6],...returnSlots.map(slot=>[2,slot])];
   const places=small?[[39,181,.64],[97,165,.48],[289,248,.72],[355,234,.68],
     [50,421,.79],[136,498,.83],[260,555,.8],[71,585,.74]]
     :[[113,477,1.42],[201,501,1],[782,164,1.17],[901,178,1.23],
@@ -51,6 +52,13 @@ export function clearing(small:boolean) {
       return {u,v,k,turn,drop,tx,ty,moving,face,direction,person,delta,spread,hang,i};
     });
     rails.forEach(([x,y,n,k],index)=>{
+      if(index===2){
+        const scale=k/railScale;
+        cabinet(draw,x,y,scale);
+        stock(draw,x,y,scale);
+        gate(draw,x,y,scale,0);
+        return;
+      }
       draw('rail'+n,x,y,k);
       for(let j=0;j<n;j++){
         if(returns.some(([i,slot])=>index===i&&slot===j))continue;
