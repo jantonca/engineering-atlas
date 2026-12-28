@@ -1,0 +1,56 @@
+import {drawField, type Stamp, type Stroke, type View} from './drawing';
+import type {scene} from './booking';
+import tiles from './plates/tiles.json';
+import field from './plates/field.webp?url';
+import air from './plates/air.webp?url';
+import dawn from './plates/dawn.webp?url';
+import valley from './plates/valley.webp?url';
+import portraitDawn from './plates/small-dawn.webp?url';
+import portraitValley from './plates/small-valley.webp?url';
+
+const bounds:Record<string,number[]>=tiles.plan;
+const cache=new Map<string,Promise<ImageBitmap>>();
+function image(url:string){
+  if(!cache.has(url))cache.set(url,fetch(url).then(async response=>{
+    if(!response.ok)throw Error('Missing field artwork');
+    return createImageBitmap(await response.blob());
+  }));
+  return cache.get(url)!;
+}
+
+export async function surface(canvas:HTMLCanvasElement,small:boolean){
+  const ctx=canvas.getContext('2d',{alpha:false});
+  if(!ctx)throw Error('Canvas unavailable');
+  const [before,after,sheet,cloth]=await Promise.all([
+    image(small?portraitDawn:dawn),image(small?portraitValley:valley),image(field),image(air),
+  ]);
+  const draw:Stamp=(key,x,y,s=1,a=1,sy=s,angle=0,shear=0)=>{
+    if(a<=0)return;
+    ctx.globalAlpha=a;
+    if(key==='dawn'||key==='valley'){
+      const h=(small?2360:1320)*sy;
+      ctx.drawImage(key==='dawn'?before:after,x,y-h,(small?1160:2200)*s,h);
+      return;
+    }
+    const [left,top,width,height,dx,dy,w,h]=bounds[key];
+    const sprite=key.startsWith('silk')&&key!=='silk0'&&key!=='silk'+tiles.frames?cloth:sheet;
+    if(angle||shear||s<0){
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(angle);
+      ctx.transform(s,0,shear,sy,0,0);
+      ctx.drawImage(sprite,left,top,width,height,dx,dy,w,h);
+      ctx.restore();
+    }else ctx.drawImage(sprite,left,top,width,height,x+dx*s,y+dy*sy,w*s,h*sy);
+  };
+  const stroke:Stroke=(d,c,w,a=1)=>{
+    ctx.globalAlpha=a;
+    ctx.strokeStyle=c;
+    ctx.lineWidth=w;
+    ctx.stroke(new Path2D(d));
+  };
+  return (view:View,frame:ReturnType<typeof scene>,wind:number)=>{
+    ctx.setTransform(canvas.width/view.w,0,0,canvas.height/view.h,0,0);
+    drawField(draw,stroke,view,frame,wind);
+  };
+}

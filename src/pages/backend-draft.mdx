@@ -1,0 +1,17 @@
+---
+layout: ../layouts/Lesson.astro
+number: '14'
+title: Backend, API and cloud basics
+description: She tapped Pay. No reply came, so she tapped again. Now two balloons are waiting for one couple.
+nav:
+  - { id: top, label: The balloon field }
+---
+
+import Hero from '../components/field/Hero.astro';
+import { title, paid } from '../components/field/booking.ts';
+
+<Hero>
+  <h1>{title[0]} <em>{title[1]}</em></h1>
+  <p>She tapped Pay. No reply came, so she tapped again. Now two balloons are waiting for one couple.</p>
+  <small>The balloon field is fictional. <span class="total">She paid €{paid}.</span></small>
+</Hero>
