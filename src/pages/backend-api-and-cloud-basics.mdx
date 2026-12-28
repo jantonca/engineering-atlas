@@ -126,7 +126,7 @@ Both APIs must [check who can read each field](/web-security-and-privacy/#access
 
 Adding a response field is usually safe. Removing or renaming one breaks clients that read it.
 
-**Check it.** Double the list length and compare database read counts.
+**Check it.** Check that each response contains only its screen’s fields.
 
 <Say topic="REST and GraphQL">I use REST for stable views and GraphQL for changing combinations, with batching and query limits.</Say>
 
