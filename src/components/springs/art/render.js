@@ -37,6 +37,7 @@ for(const key of ['leg','tan','shoe','slipper','sunken','palm','whiteBack','floa
   await add(key,use(key),-266,-250,540,540)
 }
 for(const key of ['shadow','spindrift']) await add(key,use(key),-420,-100,670,250,.9)
+await add('near-bank',use('near-bank'),-32,-32,680,172,1)
 let left=4,top=4,bottom=4
 const parts=[]
 for(const {key,data,width,height,x,y,k} of tiles.sort((a,b)=>b.height-a.height)){

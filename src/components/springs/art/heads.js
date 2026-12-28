@@ -9,18 +9,37 @@ const place=(x,y,art,angle=0)=>`<g transform="translate(${x} ${y}) rotate(${angl
 const fur='data-pile="fff5dd a6a0c0" data-nap="true"'
 const dark='url(#hair)', light='url(#ivory)'
 
-function turban(q){
-  const fold=23*q
-  return path('url(#white-fold)',`M-56 -17Q-78 -77 -24 -88Q42 -104 61 -56Q66 -19 48 -9Q18 -61 -56 -17`,fur)+
-    path('#aaa4bf',`M-55 -25Q-53 -66 14 -73L-15 -57L44 -47L27 -34Q-14 -47 -55 -25`)+
-    path('url(#hotel)',`M-63 -27Q-62 -41 ${fold-20} -61Q43 -98 61 -57L53 -28Q42 -58 ${fold-3} -42Q-56 -3 -63 -27`,fur)+
-    stroke('#666a97',3,`M-60 -27Q-35 -29 ${fold} -54Q43 -78 58 -52M-59 -21Q-33 -24 ${fold+2} -49`)+
-    place(fold,-70,
-      path('#827d9d','M-23 21Q-24 -6 15 -20L28 -14Q19 14 -23 21')+
-      path('url(#milk)','M-25 17Q-27 1 -13 -6Q-4 -23 23 -25L32 -9Q19 -11 12 2Q-2 13 -25 17',fur)+
-      path('#b2adc3','M-22 10Q5 -7 10 -21Q8 -5 27 -13L16 -5Q4 -1 -2 10Z')+
-      stroke('#77739b',3,'M16 -22Q18 -16 26 -11M-21 6L-14 12')+
-      stroke(cream,3,'M-12 -6Q-2 -23 22 -24'))
+// The loose end falls behind the ear and down the nape, even in profile.
+const stripe='#849ac0'
+function towelEnd(q){
+  const x=-52*Math.max(-1,Math.min(1,.8+1.7*q))
+  return place(x,0,
+    path('url(#hotel)','M-14 -66Q-28 -47 -19 -11C-14 11 -33 36 -22 58L-5 55L11 64Q20 58 24 61C14 31 31 21 22 -13L19 -63Z',fur)+
+    path(stripe,'M-19 -13Q2 -23 22 -8L24 7Q4 -5 -18 3ZM-23 23Q-15 18 1 27Q16 35 23 29L20 45Q12 49 -4 40Q-13 34 -25 40Z')+
+    path('#51487950','M-10 -60Q12 -41 -4 8Q-10 25 -4 55L-15 56Q-24 44 -10 12Q-5 -14 -10 -60M11 60Q6 43 13 13L15 57Z')+
+    stroke('#fff9ed',3,'M-21 52Q-11 47 -4 51L10 58L21 55')+
+    stroke('#9996b0',1.4,'M-22 48Q-12 43 -3 47L11 54L20 51'),x>0?-7:6)
+}
+
+function bathTowel(q){
+  const front=36*q, bend=12*q, tuck=-62+34*q*q
+  const wet=place(26*q,-49,
+    path(dark,'M-22 -16Q-16 -2 -13 5Q-11 9 -15 14Q-5 11 -7 1Q-2 13 9 11Q1 4 6 -10Z')+
+    stroke('#a96044',1.7,'M-15 -5Q-9 6 -12 11M-6 -7Q-5 4 2 8'))
+  return wet+
+    path('url(#milk)',`M-54 -13C-70 -22 -70 -62 -46 -75Q-39 -95 ${bend} -83C31 -90 71 -73 58 -46Q68 -29 49 -16Q45 -40 ${front*.76} -48C-23 -40 -26 -53 -42 -35Z`,fur)+
+    path(stripe,'M-59 -61Q-50 -80 -33 -81Q-48 -66 -39 -39L-50 -21Q-61 -33 -59 -61M12 -83Q31 -86 40 -80Q25 -63 30 -43L13 -47Q6 -67 12 -83')+
+    path('#706f9750','M-61 -57Q-63 -37 -45 -46Q-45 -23 -54 -14Q-67 -26 -61 -57M8 -56Q29 -40 58 -51Q58 -28 49 -17Q49 -38 8 -45Z')+
+    (q===0?'':path('url(#white-fold)',`M${front+1} -68Q${-55*q} -59 ${-62*q} ${tuck}Q${-69*q} -94 ${-17*q} -91Z`,fur))+
+    // A handful twisted up at the forehead, then tossed over the crown.
+    place(front,-70,
+      path('url(#white-fold)','M-27 -8Q-38 13 -9 16Q-3 26 10 21Q32 20 26 -3L16 -21Z',fur)+
+      path(stripe,'M-28 0Q-29 8 -19 13Q4 10 20 -10L7 -17Q-3 -3 -28 0')+
+      path('#73739480','M-10 14Q7 3 20 -7Q20 6 5 15L-1 19Z')+
+      stroke(cream,3,'M19 17Q27 12 24 1'),q*27)+
+    path('url(#milk)',`M${front-16} -60C${front-12} -72 ${bend-43} -64 ${bend-33} -89Q${bend-21} -109 ${bend+8} -103C${bend+42} -101 ${front+37} -77 ${front+15} -64Q${front+1} -55 ${front-16} -60`,fur)+
+    path(stripe,`M${bend-20} -98Q${bend-12} -103 ${bend+2} -102Q${bend-3} -85 ${front+13} -64Q${front+7} -60 ${front-3} -60Q${bend-25} -78 ${bend-20} -98`)+
+    stroke('#fff9df',3,`M${bend+11} -101Q${bend+35} -98 ${front+24} -79`)
 }
 
 function crown(id,q){
@@ -40,7 +59,7 @@ function crown(id,q){
         [-1,1].map(side=>place(x+side*16,-54-5*side*q,
           path('#33223d','M-15 -2Q-15 -11 6 -11Q20 -10 13 5Q8 13 -9 8Q-16 7 -15 -2')+
           path('#897f99','M-10 -5L8 -7L9 2L-6 5Z')+path(cream,'M-10 1L2 -6L8 -6L-5 3Z'),-17*q)).join('')
-    case 'laugh':return place(0,-7,turban(q))
+    case 'laugh':return bathTowel(q)
     case 'search':
       return path('url(#goldSleeve)','M-54 -25Q-65 -76 -5 -83Q58 -87 55 -25Z')+
         path('#ffdf90','M-24 -79Q41 -98 54 -44Q43 -78 -24 -79')+
@@ -94,10 +113,14 @@ function mouth(id,front){
     case 'search':return path(ink,'M-33 -16Q-26 4 -8 -6L0 -4Q17 -1 29 -13Q33 12 20 26L2 32L-18 25Q-28 20 -33 -16')+
       path('#774047','M-18 11Q-5 15 20 7L14 20L5 15L-2 25Z')+stroke('#ffb175',2,'M-6 4L9 4')
     case 'ring':return stroke(ink,3,'M-11 8Q2 4 11 8')
-    case 'child':return path(ink,front?'M-9 5Q0 -6 9 5Q8 19 0 18Q-10 17 -9 5':'M-19 -1Q1 4 18 -1Q5 30 -19 -1')+
-      path(front?'#f57b63':cream,front?'M-5 13Q0 7 5 13Q0 17 -5 13':'M-16 0H16Q5 9 -16 0')
-    case 'laugh':return path(ink,'M-17 -1Q0 6 18 0Q5 31 -17 -1')+path(cream,'M-14 1L15 2Q1 10 -14 1')
-    case 'ice':return stroke('#652239',3.1,front?'M-10 8Q2 10 13 4':'M-9 6L8 7')
+    case 'child':return front?
+      path('#934042','M-7 4Q0 -3 7 4Q8 12 0 12Q-8 11 -7 4')+path('#fa896e','M-5 9Q0 4 5 9Q0 13 -5 9'):
+      path('#ab4744','M-8 4Q-2 8 7 5Q3 15 -4 10Q-7 8 -8 4')+stroke('#ffdcac',1.5,'M-3 6Q1 8 5 6')
+    case 'laugh':return front?
+      path('#753345','M-16 0Q0 6 16 0Q4 24 -16 0')+path(cream,'M-13 2L13 2Q1 10 -13 2'):
+      path('#914044','M-11 2Q-2 5 10 1Q3 19 -11 2')+path(cream,'M-9 3L9 2Q2 9 -9 3')
+    case 'ice':return front?stroke('#652239',3.1,'M-10 8Q2 10 13 4'):
+      path('#963d39','M-7 6Q-4 5 2 7L8 5Q3 11 -7 6')+stroke('#f19066',1.5,'M-2 9L3 9')
     case 'peer':return stroke('#823e44',2.5,'M-9 7Q2 14 11 5')
   }
 }
@@ -115,20 +138,24 @@ export function head(id,frame){
   const back=frame===7
   const profile=Math.abs(q)>=1
   const roll=id==='laugh'
-  const curl=roll?oval('#51233a',-32,-9,25,36)+oval('#51233a',32,-9,24,33):''
+  const softJaw=roll||id==='child'||id==='ice'
   const knot=bun?place(-43*q,-59,oval(hair,0,0,23)+stroke(id==='ice'?'#e07848':cream,5,'M-14 -14Q4 -30 19 -8')):''
   const scarf=id==='ice'?place(-41*q,-26,path('#ec5134','M0 0L-23 51L-5 40L3 19L17 45L27 49L17 -6Z')):''
-  const jaw=id==='white'?25:id==='child'?15:18
-  const skin=path(face,`M${c-w} -35Q${c} -84 ${c+w} -35L${c+w} -4Q${c+w-5} 21 ${c+13} ${jaw}L${c-9} ${jaw}Q${c-w-3} 21 ${c-w} -35`)+
+  const jaw=id==='white'?25:18
+  const outline=profile&&softJaw?(q>0?
+    'M-22 -40Q9 -68 44 -35L44 -3Q43 17 31 19Q-4 25 -22 -10Z':
+    'M-44 -35Q-18 -65 23 -36L17 -5Q3 22 -31 20Q-43 19 -44 -2Z'):
+    `M${c-w} -35Q${c} -84 ${c+w} -35L${c+w} -4Q${c+w-5} 21 ${c+13} ${jaw}L${c-9} ${jaw}Q${c-w-3} 21 ${c-w} -35`
+  const skin=path(face,outline)+
     path(brown?'#813338':'#b6594c',`M${c-w} -33L${c-12} -36L${c-17} -6L${c-4} 18Q${c-w} 15 ${c-w} -33`)+
-    path(honey,`M${c+w-8} -39L${c+w+1} -34L${c+w} 1L${c+w-10} 14L${c+w-3} -3Z`)
+    (profile&&softJaw&&q<0?'':path(honey,`M${c+w-8} -39L${c+w+1} -34L${c+w} 1L${c+w-10} 14L${c+w-3} -3Z`))
   const nose=place(x,-11,
     path(brown?'#964038':'#cc654b',`M-3 -6L${q*15-6} 7L${q*12+4} 8L5 -5Z`)+
     path(brown?'#e38951':'#ffbd7c',`M-3 -8L${q*15-6} 4L${q*15+4} 6L3 -11Z`)+
     stroke(honey,2,`M2 -6L${q*15+3} 4`))
   const features=(q>-.5?oval(cheek,x-22,-4,10,5):'')+(q<.5?oval(cheek,x+22,-4,10,5):'')
   const ear=side=>{
-    const ex=side*(41-32*q*q)+21*q
+    const ex=softJaw&&profile?-2*q:side*(41-32*q*q)+21*q
     return place(ex,-6,oval(brown?'#bd5f45':'#e58b63',0,0,8,11)+
       stroke('#a84f4b',2,'M-4 -1Q0 -7 3 2')+
       (bun||roll?oval('#ffd674',1,11,4,5):''))
@@ -136,8 +163,11 @@ export function head(id,frame){
   const ears=(q<.5?ear(1):'')+(q>-.5?ear(-1):'')
   const locks=q>0?path(hair,`M-45 -47L${q*33-36} -51L${q*33-33} -5L-35 -6Z`):
     path(hair,`M41 -46L${q*33+36} -49L${q*33+32} -2L39 -14Z`)
-  const temple=profile?path(hair,q>0?'M-41 -38L17 -49L11 -6L1 11L-31 5Z':'M-13 -46L41 -46L34 8L-8 3Z'):''
-  return knot+curl+scarf+oval(hair,0,-30,47,44)+(back?'':skin)+
+  const temple=profile&&softJaw?path(hair,q>0?
+    'M-41 -38L7 -49L0 -11L-16 3L-34 -1Z':'M-8 -47L41 -46L35 2L13 1L3 -10Z'):
+    profile?path(hair,q>0?'M-41 -38L17 -49L11 -6L1 11L-31 5Z':'M-13 -46L41 -46L34 8L-8 3Z'):''
+  const roots=roll?towelEnd(q)+oval(hair,0,-40,46,35):oval(hair,0,-30,47,44)
+  return knot+scarf+roots+(back?'':skin)+
     (back?'':profile?oval(cheek,x*.57,-4,9,5):features)+temple+
     (back?path(hair,'M-47 -42Q-3 -49 46 -50L37 3Q0 24 -39 6Z') :
       eye(id,-1,q,front)+eye(id,1,q,front)+nose+

@@ -40,17 +40,17 @@ export function scene(draw:Stamp,view:View,frame:Frame,wind:number){
   const sx=width/(small?1090:1600), sy=height/(small?2040:1080);
   const size=Math.min(sx,sy*(small?1.08:1.26));
   const t=frame.opening?frame.time:10;
-  const poolX=small?256:223, poolY=small?660:399;
+  const poolX=small?233:202, poolY=small?660:399;
   for(let i=0;i<3;i++){
     const p=(wind*.4+i/3)%1;
-    draw('steamPlume',(poolX+8*sin(p*PI*2))*sx,(poolY+80-p*46)*sy,0,
-      sx*(.78+.47*p),sy*(.91+p),sx*.16*cos(p*2*PI),.85*sin(p*PI));
+    draw('steamPlume',(poolX+29*p*p-3)*sx,(poolY+82-p*34)*sy,0,
+      sx*(.76+.4*p),sy*(.88+.91*p),-sx*.11,.96*sin(p*PI));
   }
   if(t<=2.58)return;
   const flurry=0.34+.66*ease(t-5.6)*(1-ease(t-7));
   for(let i=0;i<3;i++){
     gust((key,x,y,r,k=1,h=k,s,a)=>draw(key,x*sx,(y+80)*sy,r,k*sx,h*sy,s,a),
-      small?907:1328,(small?1080:464)+i*27,wind*.43+i*.35,flurry);
+      small?907:1280,(small?1090:452)+i*27,wind*.43+i*.35,flurry);
   }
   const group=company.map((id,i)=>{
     const {wide,portrait,stop,turn}=cast[id];
@@ -86,7 +86,7 @@ export function scene(draw:Stamp,view:View,frame:Frame,wind:number){
     const stamp:Stamp=(key,dx,dy,a=0,w=1,h=w,s=0,opacity=1)=>{
       draw(key,x*sx+dx*scale,(y+80)*sy+dy*scale,a,w*scale,h*scale,s*scale,opacity);
     };
-    const gesture=id==='ice'?nod:
+    const gesture=small&&id==='ring'?ease(-beats/1.36):id==='ice'?nod:
       id==='white'||id==='laugh'?ease((t-turn-.08)/.55):0;
     return {stamp,id,pose,head,tilt,gesture,air,boot,beats,i,scale,x};
   });
@@ -109,4 +109,6 @@ export function scene(draw:Stamp,view:View,frame:Frame,wind:number){
       stamp('kick',f.x-15-30*phase,f.y-45*phase,0,.7+phase,1,0,1-phase/.54);
     }
   }
+  // Keep the nearest drift in front of the trailing slipper and its shadow.
+  if(!small)draw('near-bank',0,height-54*sy,0,sx,sy);
 }

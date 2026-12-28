@@ -6,8 +6,60 @@
 <linearGradient id="wold" x2="0" y2="1"><stop offset="0%" stop-color="#656998"/><stop offset="74%" stop-color="#b4b1cc"/><stop offset="100%" stop-color="#e3cee0"/></linearGradient>
 <linearGradient id="basin" x2="0" y2="1"><stop offset="0%" stop-color="#aaaacb"/><stop offset="55%" stop-color="#e5d9e7"/><stop offset="100%" stop-color="#f9d7ce"/></linearGradient>
 <linearGradient id="drift" x2="0" y2="1"><stop offset="0%" stop-color="#fff5d9"/><stop offset="12%" stop-color="#ffe5d9"/><stop offset="50%" stop-color="#d7d6ed"/><stop offset="100%" stop-color="#939ec9"/></linearGradient>
-<path id="bowl" d="M1302 458L1233 469Q1286 479 1177 511Q1105 522 1117 557C1120 586 1164 585 1156 617Q1163 627 1153 644Q1146 657 1111 667Q1100 680 1092 689C1070 707 1015 699 991 721C934 725 920 764 953 789Q980 804 969 821Q1006 835 918 898Q1070 956 1317 892L1600 832V483Q1451 439 1302 458Z"/>
+<!-- A wind-filled depression. Keep its footprint round in perspective, with
+     the same bank and the same direction of light in both compositions. -->
+<linearGradient id="snow-bed" x2=".21" y2="1">
+  <stop stop-color="#9ca7cb"/><stop offset=".33" stop-color="#c1cae3"/>
+  <stop offset=".78" stop-color="#eae5ed"/><stop offset="1" stop-color="#fcefe1"/>
+</linearGradient>
+<linearGradient id="powder-lip" x2=".18" y2="1">
+  <stop stop-color="#fff5dc"/><stop offset=".37" stop-color="#fff3de"/>
+  <stop offset="1" stop-color="#b4bfdc"/>
+</linearGradient>
+<path id="bowl" d="M1086 538C1084 504 1130 471 1195 469Q1228 455 1261 456C1379 450 1455 477 1470 512Q1491 532 1451 552C1416 590 1344 605 1271 610Q1213 621 1162 599C1122 595 1087 568 1086 538Z"/>
 <clipPath id="snowfield"><use href="#bowl"/></clipPath>
+<g id="dip" transform="rotate(-2.5 1280 530)">
+  <path fill="url(#powder-lip)" d="M948 610C1052 502 1117 454 1222 439C1356 424 1419 443 1480 464L1635 511V595Q1501 561 1426 593Q1287 621 1116 583Q1075 505 948 610Z"/>
+  <path fill="#fff7df" d="M1056 541C1057 496 1175 444 1272 445Q1181 452 1123 492C1086 515 1114 529 1092 559Z"/>
+  <use href="#bowl" fill="url(#snow-bed)"/>
+  <g clip-path="url(#snowfield)">
+    <!-- Loose drifts cross the floor. The leeward wall is in shade. -->
+    <path fill="#cfd3e7" d="M1061 543Q1118 531 1181 508Q1224 492 1308 494Q1215 501 1207 516Q1348 491 1511 537V644H1072Z"/>
+    <path fill="#e4e2ef" d="M1073 573Q1124 518 1243 524C1357 530 1394 495 1487 541V633H1074Z"/>
+    <path fill="#f8edec" d="M1104 559Q1232 505 1339 537Q1312 531 1293 539C1358 537 1424 512 1498 542V641H1089Z"/>
+    <path fill="#fff5e4" d="M1101 576C1211 528 1232 572 1387 539Q1338 555 1277 561Q1392 558 1477 536V649H1101Z"/>
+    <path fill="#efe2e5" d="M1102 575Q1162 558 1234 562Q1173 564 1152 573Q1167 569 1221 571L1147 586Z"/>
+    <path fill="#a7b0d4" d="M1067 524Q1124 464 1283 450Q1395 446 1501 508L1487 412H1062Z"/>
+    <path fill="#929ec5" d="M1144 498Q1186 468 1250 470Q1193 473 1144 498M1330 467Q1412 470 1453 507Q1405 476 1330 467"/>
+    <path fill="#c6cce2" d="M1107 517Q1143 489 1192 490Q1151 493 1107 517M1391 484Q1454 498 1462 522Q1449 503 1391 484"/>
+    <path fill="#98a4ca" opacity=".72" filter="url(#airbrush)" d="M1071 505C1116 617 1400 611 1498 503V632H1071Z"/>
+    <path fill="#8695c1" opacity=".46" filter="url(#soft)" d="M1072 539C1110 619 1396 614 1485 511V641H1072Z"/>
+    <path fill="#dee0ed" d="M1136 548Q1197 521 1254 526Q1194 527 1136 548M1315 537Q1380 523 1438 528Q1378 527 1315 537"/>
+    <path fill="#e2d5e0" d="M1226 570Q1205 565 1179 569Q1202 559 1226 570M1270 554L1314 544L1303 550ZM1378 551Q1406 539 1427 542Q1414 545 1378 551"/>
+    <g id="wind-dust"></g>
+  </g>
+  <path fill="url(#powder-lip)" d="M1046 594Q1088 572 1085 536Q1097 574 1149 589C1193 612 1231 600 1265 605Q1382 596 1442 552Q1477 536 1470 512Q1497 543 1604 529C1475 566 1427 613 1386 641Q1363 656 1314 664Q1357 646 1361 632Q1237 655 1151 612Q1094 576 1046 594"/>
+  <path fill="#f3e8e3" d="M1086 563Q1101 579 1149 589Q1184 613 1241 603L1220 612Q1121 611 1086 563"/>
+  <path fill="#eee5e7" d="M1260 642Q1376 597 1483 564L1432 592Q1505 558 1604 554V587Q1502 574 1382 632Q1411 607 1427 600Q1337 640 1260 642"/>
+  <path fill="#ced2e5" d="M1092 586Q1135 622 1232 630Q1163 633 1092 586M1364 621Q1447 605 1485 556Q1469 599 1364 621"/>
+  <g id="hare-tracks" opacity=".85">
+    <use href="#leap" transform="translate(1241 443) rotate(43) scale(.42)"/>
+    <use href="#leap" transform="translate(1252 460) rotate(58) scale(.46)"/>
+    <use href="#leap" transform="translate(1267 480) rotate(45) scale(.51)"/>
+    <use href="#leap" transform="translate(1290 501) rotate(30) scale(.54)"/>
+    <use href="#leap" transform="translate(1327 519) rotate(19) scale(.61)"/>
+    <use href="#leap" transform="translate(1371 534) rotate(9) scale(.69)"/>
+    <use href="#leap" transform="translate(1422 540) rotate(-6) scale(.77)"/>
+    <use href="#leap" transform="translate(1470 530) rotate(-16) scale(.83)"/>
+  </g>
+  <path fill="#9eacd2" d="M1118 551L1198 533L1222 536L1181 538Z"/>
+  <use href="#rye" transform="translate(1193 534) rotate(-9) scale(.44)"/>
+  <use href="#rye" transform="translate(1182 536) rotate(-25) scale(.22)"/>
+  <path fill="#eee6eb" d="M1167 543L1185 534L1206 534L1218 538Z"/>
+  <use href="#grass" transform="translate(1409 472) rotate(10) scale(.32)"/>
+  <use href="#stone" transform="translate(1406 472) scale(.44)"/>
+  <use href="#tuft" transform="translate(1148 595) rotate(-4) scale(.35)"/>
+</g>
 <g id="leap">
   <path fill="#fff7df" d="M-11 -3q-3 -5 5 -4q8 3 4 5q-3 2 -9 -1M-6 3q-2 -5 6 -3t4 5q-5 2 -10 -2M7 -2q1 -4 6 -1t-1 4q-5 0 -5 -3M15 4q0 -4 6 -3t0 5q-5 1 -6 -2"/>
   <path fill="#8291b3" d="M-12 -5q1 -5 9 -2q6 2 1 4q-5 2 -10 -2M-7 1q1 -4 8 -2t2 5q-5 0 -10 -3M7 -3q1 -5 7 -1q2 5 -6 2M16 3q1 -4 6 -2t-3 4Z"/>
@@ -240,57 +292,16 @@
 <!-- Only a narrow seam of ice shows between the snow lips. -->
 <path fill="url(#deepSnow)" d="M877 720Q1001 678 1062 561Q1105 498 1259 462L1457 886L955 929L757 893Z"/>
 <path fill="#fff4dc" d="M961 735Q980 706 1044 698Q1189 662 1113 585L1186 632L1076 729Z"/>
-<path fill="url(#frost)" d="M1204 505Q1065 540 1123 585Q1198 647 1086 683Q1070 699 1012 705Q936 714 901 786Q909 723 988 702Q1047 690 1064 677C1080 667 1184 655 1111 588Q1046 541 1204 505Z"/>
+<path fill="url(#frost)" d="M1101 571Q1109 578 1123 585Q1198 647 1086 683Q1070 699 1012 705Q936 714 901 786Q909 723 988 702Q1047 690 1064 677C1080 667 1184 655 1111 588Q1103 577 1101 571Z"/>
 <path fill="#e7e1df" d="M1136 627L1148 630L1124 650L1140 634M964 710L1045 693L1003 705Z"/>
 <path fill="none" stroke="#ede5d9" stroke-width="1.9" d="M1082 674L1078 682L1060 679M1078 682L1047 696L1032 691M1077 682L1070 691"/>
-<use href="#bowl" fill="#d0d3e7"/>
-<g clip-path="url(#snowfield)">
-<!-- The wind strips the high bank and drops snow in overlapping shelves below. -->
-<path fill="#b8bfdd" d="M1082 582Q1144 575 1205 527Q1266 493 1327 500Q1457 501 1512 545Q1585 588 1621 590V415H1090Z"/>
-<path fill="#a7afd1" opacity=".57" d="M1105 558Q1256 465 1371 479Q1245 483 1202 522Q1153 536 1105 558M1445 492Q1514 510 1542 540L1499 513Z"/>
-<path fill="#e4e0ee" d="M1078 620C1165 604 1170 547 1318 544Q1213 553 1213 573Q1282 563 1386 550C1469 546 1561 619 1624 604V944H911V703Z"/>
-<path fill="#ede8f2" d="M1074 625Q1159 620 1230 598Q1195 614 1220 613Q1354 572 1410 585Q1374 589 1352 604Q1502 567 1605 630V936H892V695Z"/>
-<path fill="#fff7e8" d="M1014 701Q1126 636 1207 637Q1273 639 1344 619Q1267 650 1232 650Q1335 645 1447 612Q1532 600 1602 634V930H860Z"/>
-<path fill="#f0e7e9" d="M874 789Q1002 711 1144 693Q1267 683 1319 654Q1270 689 1199 695Q1323 685 1449 646Q1532 624 1610 644V957H877Z"/>
-<path fill="#fff1de" d="M919 813Q984 762 1058 751C1218 729 1329 733 1461 662Q1415 704 1287 735Q1496 696 1587 655V902H889Z"/>
-<path fill="#f9dfd4" d="M877 849Q1052 812 1118 790Q1079 807 1069 815Q1201 799 1342 734Q1249 799 1030 851Q1090 851 1178 822L1048 927H873Z"/>
-<path fill="#a0afd4" d="M1192 546Q1239 508 1330 514Q1252 513 1192 546M1377 512Q1484 529 1513 564Q1457 523 1377 512M1510 580Q1563 604 1612 599L1606 605Q1553 602 1510 580"/>
-<path fill="#d8dceb" d="M1245 549Q1285 532 1340 537Q1287 538 1245 549M1413 566Q1491 565 1524 595Q1486 572 1413 566M1106 613Q1155 610 1199 573Q1183 599 1106 613"/>
-<path fill="#c0c8e0" d="M1201 670Q1242 670 1272 658Q1243 674 1201 670M1045 709Q1113 677 1196 677Q1128 679 1045 709M1441 627Q1491 607 1542 610Q1489 611 1441 627"/>
-<path fill="#ead8df" d="M1040 787Q1128 758 1197 758Q1125 764 1040 787M1320 710Q1362 701 1392 684Q1375 701 1320 710M1237 732Q1289 725 1328 712Q1298 727 1237 732"/>
-<g filter="url(#airbrush)">
-<path fill="#818fc3" opacity=".29" d="M1180 506C1283 507 1437 551 1593 605L1620 536Q1433 438 1180 506"/>
-<path fill="#e2e2f0" opacity=".42" d="M1152 618C1245 593 1322 559 1431 564Q1534 570 1621 633Q1458 557 1247 637L1141 668Z"/>
-<path fill="#fff3e1" opacity=".45" d="M1103 681Q1301 694 1479 644Q1379 705 1215 723Q1150 744 1018 743Z"/>
-</g>
-<g id="wind-dust"></g>
-<g id="hare-tracks" opacity=".82">
-<use href="#leap" transform="translate(1264 488) rotate(28) scale(.42)"/>
-<use href="#leap" transform="translate(1288 509) rotate(40) scale(.49)"/>
-<use href="#leap" transform="translate(1316 536) rotate(38) scale(.54)"/>
-<use href="#leap" transform="translate(1348 561) rotate(34) scale(.61)"/>
-<use href="#leap" transform="translate(1391 580) rotate(13) scale(.71)"/>
-<use href="#leap" transform="translate(1440 592) rotate(7) scale(.8)"/>
-<use href="#leap" transform="translate(1494 598) rotate(0) scale(.86)"/>
-<use href="#leap" transform="translate(1552 596) rotate(-8) scale(.94)"/>
-</g>
-<path fill="#939fc6" d="M1409 651Q1462 629 1503 628L1534 631Q1468 642 1409 651M1268 586L1325 568L1311 579Z"/>
-<use href="#rye" transform="translate(1518 630) rotate(15) scale(.62)"/>
-<use href="#rye" transform="translate(1534 633) rotate(28) scale(.34)"/>
-<use href="#stone" transform="translate(1493 637) scale(.89)"/>
-<path fill="#dedfeb" d="M1444 638Q1472 621 1490 631Q1507 633 1545 626Q1518 649 1444 638"/>
-<path fill="#fff3de" d="M1458 632Q1472 621 1499 630L1488 630Q1477 626 1458 632"/>
-<use href="#rye" transform="translate(1317 573) rotate(-12) scale(.39)"/>
-<use href="#rye" transform="translate(1307 576) rotate(-30) scale(.22)"/>
-<path fill="#e6e3eb" d="M1291 580Q1314 567 1338 572L1312 577Z"/>
+<path fill="url(#deepSnow)" d="M1111 528Q1321 422 1600 472V852L1239 919L918 898C961 869 986 808 948 783C926 747 975 721 1008 715Q1047 702 1092 689L1111 668C1173 643 1163 610 1123 585Q1094 558 1111 528"/>
+<path fill="#fff5de" d="M949 773Q1073 718 1213 676Q1186 692 1152 703Q1267 677 1396 627Q1357 681 1190 718L951 827Z"/>
+<path fill="#fff0e0" d="M1032 742Q1357 649 1528 581L1600 573V911L918 900Z"/>
+<path fill="#e7e0ed" d="M1238 723Q1368 704 1484 627Q1420 694 1238 723M966 756Q1036 713 1136 713Q1020 726 966 756"/>
 <use href="#rye" transform="translate(1121 727) rotate(12) scale(.53)"/>
 <path fill="#bbb3cb" d="M1057 744L1107 728L1093 724L1113 727L1105 716L1118 726L1126 720L1123 726L1132 725Z"/>
 <path fill="#f7eae3" d="M1099 737Q1110 723 1133 724L1149 728Z"/>
-</g>
-<use href="#stone" transform="translate(1213 496) rotate(0) scale(0.49)"/>
-<use href="#stone" transform="translate(1240 498) rotate(0) scale(0.27)"/>
-<use href="#stone" transform="translate(1141 558) rotate(0) scale(0.43)"/>
-<use href="#stone" transform="translate(1128 568) rotate(0) scale(0.18)"/>
 <use href="#stone" transform="translate(999 775) rotate(0) scale(0.67)"/>
 <use href="#stone" transform="translate(959 779) rotate(0) scale(0.39)"/>
 <use href="#stone" transform="translate(1011 791) rotate(0) scale(0.23)"/>

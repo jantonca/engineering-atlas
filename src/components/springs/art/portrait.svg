@@ -12,6 +12,7 @@
 <use href="#hollow" transform="translate(-352 490) rotate(0) scale(1)"/>
 <use href="#rim" transform="translate(-352 490) rotate(0) scale(1)"/>
 <use href="#rim-stems" transform="translate(-352 490)"/>
+<use href="#dip" transform="translate(-193 425) scale(.85 1.21)"/>
 <use href="#foreground" transform="translate(-352 490)"/>
 <path fill="url(#low)" d="M-100 1461Q349 1540 1220 1380V3000H-100Z"/>
 <path fill="#adb8d7" d="M0 1467Q364 1517 813 1446Q513 1521 0 1488ZM1202 1403Q1014 1404 815 1510Q1044 1412 1202 1439Z"/>

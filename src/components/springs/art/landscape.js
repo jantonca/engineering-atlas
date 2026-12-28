@@ -100,6 +100,7 @@ export function landscape(small){
   const shelf=id=>use(id,0,-370,0,1,1.54)
   const scene=small ? use('portrait') :
     ['sky','ridges','valley','village','slope','path'].map(id=>use(id)).join('')+
-    ['hollow','rim','rim-stems'].map(shelf).join('')+use('foreground')+use('lighting')
+    ['hollow','rim','rim-stems','dip'].map(shelf).join('')+
+    use('foreground')+use('lighting')+use('near-bank',0,946)
   return paint(defs,scene,0,-80,small?1090:1600,small?2040:1080,small?1:1.32)
 }

@@ -31,9 +31,11 @@ export function figure(draw:Stamp,id:Person,pose:ReturnType<typeof step>,turn:nu
       draw('shrug'+Math.round(gesture*12),x-62,y-297,-16*sway,.9);
       break;
     case 'ring': {
-      const a=(10*drag+2*breeze)*Math.PI/180;
-      draw('float',x-48-72*Math.cos(a)-45*Math.sin(a),y-277-72*Math.sin(a)+45*Math.cos(a),2+7*sway+1.5*breeze);
-      draw('sleeve',x-48,y-277,a*180/Math.PI);
+      // In portrait the ring comes into view in front, then settles by the hip.
+      const shoulder=y-277-18*Math.sin(gesture*Math.PI*.87);
+      const a=(10*drag+2*breeze-110*gesture)*Math.PI/180;
+      draw('float',x-48-72*Math.cos(a)-45*Math.sin(a),shoulder-72*Math.sin(a)+45*Math.cos(a),2+7*sway+1.5*breeze-22*gesture);
+      draw('sleeve',x-48,shoulder,a*180/Math.PI);
       break;
     }
     case 'ice':draw('towel',x-29,y-237,-12*sway+breeze*2);break;
