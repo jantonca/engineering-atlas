@@ -152,20 +152,18 @@ tile('monitor',device(false),-170,-144,340,294)
 tile('jets',rig(),-99,-89,198,141,2.75)
 tile('tub',inside(false)+hull('detail',false),-108,712,216,128,2.75)
 tile('cord',mooring(),-118,-37,236,76,2.5)
-const hand=path('M-235 180L-107 37L-81 -14Q-76 -24 -47 -20L-9 -14Q9 -9 -1 2L-58 1L-40 26L-37 53L-93 91L-119 186Z',skin)+
- path('M-219 157L-108 33L-54 90L-455 599L-585 552Z',teal)+
- line('M-107 37L-83 -15Q-75 -23 -50 -19L-8 -14','#ffda8a',3)+
- path('M-4 -11L-19 -12L-18 -4L-3 -4Z','#ffe2b1')+
- many(3,i=>stroke('M'+pt(-61+i*3,2+12*i)+'l22 9l-1 10','#6f3230',3))
-// A hand seen inside the family's video inset, reaching up from its
-// bottom edge. The height marks and snapshot belong to this screen alone.
+// The parent's sleeve comes over the left rail, in front of the screen.
+const point=stroke('M-115 -146Q-198 -127 -171 -32L-126 -22',teal,43)+
+ stroke('M-115 -158Q-203 -137 -184 -46','#ffcb76',4)+
+ path('M-142 -43L-113 -51L-85 -77Q-72 -82 -72 -67L-96 -36L-83 -22L-109 -6L-143 -10Z',skin)+
+ stroke('M-135 -44L-113 -50L-84 -77','#ffdea0',4)
 const snapshot=rect(-115,-90,230,174,ink,1,6)+rect(-110,-85,220,164,'#64859c')+
  oval(57,-43,26,26,'#ffe8a5')+path('M-110 29L-42 -20L23 11L65 -18L109 26V78H-110Z','#cda88d')+
  path('M-110 30L-51 17L8 42L63 6L109 34V78H-110Z','#214458')+
  line('M-93 -65V47M-103 -54L-93 -67L-83 -54','#fffde3',6)+
  many(4,i=>line('M-92 '+(-28+20*i)+'h15','#ffe5a9',4))
 tile('snapshot',snapshot,-120,-96,242,190,2)
-tile('tap',g('touch',hand,'rotate(-48)'),-44,-23,95,165,2)
+tile('point',point,-211,-177,155,186,2)
 tile('askingPhone',inHand(true,true),-291,-170,419,765,1.55)
 tile('askingSlate',inHand(false,true),-191,-149,557,754,1.45)
 // Parent and child sharing a screen in a lit window.
@@ -179,7 +177,10 @@ const frame=rect(-228,-310,456,462,pole)+rect(-207,-293,414,432,ink)+rect(-193,-
  many(2,i=>g('curtain',path('M-51 -3H50Q25 114 -18 148L29 320H-53Z',teal),'translate('+(i?143:-143)+' -280) scale('+(i?-1:1)+' 1)'))+
  spectator(-66,-203,1,teal)+spectator(64,-171,.67,camel)+device(false)+
  rect(-255,119,510,43,pole)+rect(-254,119,509,9,'#ffd989')+rect(-243,159,486,13,ink)
-tile('familyWindow',frame,-260,-318,520,496,1.38)
+const siding=rect(-275,-645,550,847,pole)+
+ many(17,i=>rect(-267,-638+i*49,534,46,camel))+
+ rect(-292,185,584,23,ink)+rect(-292,183,584,5,'#ffce7c')
+tile('familyWindow',siding+frame,-298,-645,596,858,1.4)
 tile('pilotHead',path('M-20 18L-11 8H7L21 18Z',teal)+
  path('M-12 -9L-7 -17H10L14 -4L17 1H13L9 9H-5Z',skin)+
  path('M-18 -1Q-20 -23 -2 -23Q9 -24 14 -12L24 -8L11 -7H-4L-5 9Z',ink)+

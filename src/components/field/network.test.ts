@@ -24,6 +24,14 @@ test('Only a keyed request has a cloth sample. A ready balloon has its passenger
   }
 });
 
+test('The repair crew uses striped cloth, never the booking key',()=>{
+  for(const t of [0,.25,.48,1]){
+    const {tiles}=frame('queue',4,t);
+    assert.ok(!tiles.includes('bigRoll')&&!tiles.includes('sample'));
+    assert.ok(tiles.includes(t===1?'patch':'bundle3'));
+  }
+});
+
 test('Each screen has its own projection of the booking',()=>{
   assert.deepEqual([record,phone,tablet,family].map(a=>a.length),[28,4,7,3]);
   for(const fields of [phone,tablet,family])assert.ok(fields.every(field=>record.includes(field)));

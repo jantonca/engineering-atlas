@@ -1,6 +1,6 @@
 import {phone,tablet,family,record,before,batched} from './network.ts';
 import {jobs,pattern} from './morning.ts';
-import {landscape,type Shot} from './views.ts';
+import {balloon,landscape,type Shot} from './views.ts';
 import {meadow} from './crews.ts';
 import {thread,type Point} from './threads.ts';
 import {ease,clamp} from './stage.ts';
@@ -63,7 +63,7 @@ function pilots(s:Shot,t:number){
   for(const [i,[x,y]] of centres.entries()){
     const n=pattern(i),k=size*(small?.91+.09*Math.cos(2.7*i):[1,.78,.91,.84,.96,.76,1,.85,1.05,.93,1.06,.84][i]);
     if(n===-1){
-      draw('silk60',x,y-822*k,k);draw('aboard',x,y-822*k,k);draw('burner',x,y-822*k,k);
+      balloon(s,x,y,k,1,n,true,1);
     }else draw('flight'+n,x,y-834*k,k);
   }
   draw('book',end[0],end[1]-h*.103,small?.37:.54,1,h*.000453);
@@ -108,15 +108,15 @@ export function contract(s:Shot,beat:number,t:number){
   const parts=[.21,.50,.68,.83].map((y,i):Point=>[w*.5,
     h*(top+(small?.66:.98)*([.21,.40,.51,.54][i]+spread*(y-[.21,.40,.51,.54][i])))]);
   const screens:Point[]=[[w*(small?.213:.237),h*(small?.804:.652)],[w*(small?.723:.77),h*(small?.815:.67)]];
-  if(ask)screens.push([w*(small?.77:.689),h*(small?.153:.264)]);
+  if(ask)screens.push([w*(small?.79:.699),h*(small?.146:.23)]);
   const devices=[phone,tablet,family];
   if(ask)label(w*(small?.28:.33),h*.071,'GraphQL','sky',small?41:49);
   for(const [j,[x,y]] of screens.entries()){
     const visible=all?[0,1,2,3]:j===1?[1,2,3]:[0];
     const start=j*.055;
     const p=ease(t,start,.5+start);
-    const k=j===2?Math.min(h*(small?.000396:.000776),small?.584:.7):scale*(j===0?1.15:1);
-    const tip:Point=ask?[x+[-37,113,-91][j]*k,y+[9,-2,-32][j]*k]:
+    const k=j===2?Math.min(h*(small?.000396:.000776),small?.52:.687):scale*(j===0?1.15:1);
+    const tip:Point=ask?[x+[-37,113,-79][j]*k,y+[9,-2,-70][j]*k]:
       [x+(j===0?66:-118)*k,y-95*k];
     for(const i of visible){
       const pos=parts[i];
@@ -132,9 +132,9 @@ export function contract(s:Shot,beat:number,t:number){
     if(!beat||p>.75)contents(s,j,all,[x,y],k);
     const count=(all?record:devices[j]).length;
     if((!beat||p>.75)&&j!==2)label(x,y+(j===0?116:94)*k,count+' fields','ink',32);
-    if(j===2)label(x,y+212*k,'Family · '+count+' fields','sky',small?31:35);
+    if(j===2)label(small?w*.285:x,small?h*.131:y+252*k,'Family · '+count+' fields','sky',small?31:35);
     if(ask){
-      if(j===2)draw('tap',...tip,k*.87);
+      if(j===2)draw('point',x,y,k);
       draw('glow',...tip,.56+.25*(1-p));
     }
   }

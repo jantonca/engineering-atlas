@@ -28,8 +28,8 @@ const rows=[
       <p data-start>Each couple has a pattern. Watch for an empty basket.</p>
       <div data-counts hidden>
         <span><b></b> <span>Balloons</span></span>
-        <span><b></b> <span>Couples</span> in the air or ready</span>
-        <span>Paid twice: <b></b> extra</span>
+        <span><b></b> <span>Couples</span> ready</span>
+        <span>Charged by mistake: <b></b></span>
       </div>
     </div>
   </div>
@@ -54,7 +54,7 @@ const rows=[
     <span class="sr-only" role="status" aria-atomic="true"></span>
   </div>
   <div class="fallback">
-    <p>Each row shows one couple. After “No reply” they tap again. A broken radio sends the same job back to the crews.</p>
+    <p>Each row ends with one couple ready. After “No reply” they tap again. A broken radio sends the job back. A €{price*2} total includes €{price} charged by mistake.</p>
     <table>
       <thead><tr><th>Trouble</th><th>Rule</th><th>Result</th></tr></thead>
       <tbody>{rows.map(([event,rule,outcome])=>
@@ -90,7 +90,7 @@ const rows=[
   header p {font-size:clamp(1rem,1.17vw,1.2rem);margin-top:.68rem;color:var(--ink-2);text-wrap:pretty}
   .view {grid-area:1/1/5;align-self:stretch;display:grid;grid-template-rows:minmax(0,1fr) auto}
   .painting {position:relative;overflow:clip;background:#27465d}
-  canvas {position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
+  canvas {position:absolute;inset:0;width:100%;height:100%}
   .phone {position:absolute;top:4%;left:50%;transform:translateX(-50%);background:#fff0c9;color:#122d3f;
     border:.2em solid #1c1b28;box-shadow:0 .18em .5em #10243d77;border-radius:.9em;
     padding:.88em .86em .43em;font:650 clamp(.89rem,1.45vw,1.4rem)/1.12 var(--font-display);white-space:nowrap}

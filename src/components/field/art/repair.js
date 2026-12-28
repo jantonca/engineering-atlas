@@ -1,4 +1,4 @@
-import {path,line,oval,grad,horizontal,many,pt} from './brush.js'
+import {path,line,oval,g,clip,grad,horizontal,many,pt} from './brush.js'
 
 // The far knee rests in the shadow. The near hand pulls thread through
 // the loose panel. Its moving forearm and needle are separate pieces.
@@ -32,8 +32,14 @@ export function sleeve(){
 }
 export function loose(){
  const rim='M-152 -12Q-146 -34 -137 -70L-55 -54L-30 -64L34 -55L82 -72L152 -52L177 -18L101 -5L4 -11L-61 -2Z'
- return path(rim,'#a20d39')+path('M-141 -60L-85 -36L-35 -55L20 -40L83 -64L143 -50L157 -29L82 -44L18 -19L-32 -34L-87 -18L-143 -43Z','#fff1bf')+
- line('M-141 -66L-85 -43L-34 -62L20 -47L81 -70L140 -55','#ffc165',3)+
+ return path(rim,'#446d9c')+
+ g('bands',many(6,i=>line('M'+pt(i*69-215,-2)+'l97 -80','#ffebb5',22)),'',clip('spread',rim))+
  many(9,i=>path('M'+pt(-112+i*32,-52-9*Math.sin(i*4))+'l-21 42 15 -4Z','#421632',.34)+line('M'+pt(-116+i*32,-50)+'l-18 36','#ffdc95',1.2,.8))+
  line(rim,'#571c34',1.7)
+}
+
+export function patch(){
+ const rim='M-39 -30L37 -28L43 28L-42 26Z'
+ return path(rim,'#315585')+path('M-40 9L5 -29L34 -28L-32 26H-42Z','#ffebb5')+
+   line(rim,'#192d4d',2)+line('M-34 -24L32 -22L37 22L-36 20Z','#ffe6a6',2,1,'stroke-dasharray="4 4"')
 }

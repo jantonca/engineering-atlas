@@ -1,5 +1,5 @@
 import {field,duration} from './launch-field';
-import {choices,defaults,goal,pay,report,timing,trouble,type Trouble,type Turn} from './launch-state';
+import {announceCounts,choices,defaults,goal,pay,report,timing,trouble,type Trouble,type Turn} from './launch-state';
 
 export async function run(root:HTMLElement){
   const get=(selector:string)=>root.querySelector<HTMLElement>(selector)!;
@@ -53,8 +53,7 @@ export async function run(root:HTMLElement){
     }
     action.textContent=done?'Another morning':'Next couple pays';
     result.textContent=cause||'Set the rules, then choose trouble for the next couple.';
-    const counts=state.couples+' '+(state.couples===1?'couple':'couples')+', '+state.balloons+' '+
-      (state.balloons===1?'balloon':'balloons')+' and €'+state.extra+' paid twice';
+    const counts=announceCounts(state);
     const detail=state.morning.at(-1)?.trouble==='clear'?'':' — '+cause.slice(0,-1);
     const outcome=done&&missing.length?', still to try '+missing.map(id=>trouble[id].toLowerCase()).join(' and '):'';
     status.textContent=state.couples?counts+detail+outcome+'.':'';

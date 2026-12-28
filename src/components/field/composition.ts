@@ -43,11 +43,11 @@ export function composition(s:Shot,beat:number,t:number){
   draw('sun',w*.769,h*.146,.57);
   const direct=beat===0;
   const k=Math.min(h/(small?1120:820),small?1:1.2);
-  const hut:Point=[w*(small?.296:.458),h*(small?.578:.726)];
+  const hut:Point=[w*(small?.296:.444),h*(small?.578:.806)];
   const phoneX=small?1.93:2.76;
   const phoneY=small?Math.min(h*.00123,2.07):Math.min(h*.00249,2.64);
   const mobile:Point=[w*(small?.292:.176),h-174*phoneY];
-  const spots:Point[]=small?[[.218,.352],[.624,.256],[.762,.505]]:[[.542,.419],[.723,.251],[.799,.701]];
+  const spots:Point[]=small?[[.218,.352],[.624,.256],[.762,.505]]:[[.53,.386],[.723,.251],[.799,.701]];
   const hill=spots[1];
   draw('hill',hill[0]*w,hill[1]*h,k*.49,1,k*.56);
   const nodes=spots.map(([a,b],i):Point=>{
@@ -92,10 +92,12 @@ export function composition(s:Shot,beat:number,t:number){
     if(direct&&p>0&&p<.67)draw('glow',...pos,1.62,.52+.44*Math.sin(t*131));
     if(failed&&t>=end){
       const remaining=clamp((wait-t)/(wait-end));
-      label(point[0],i===1?h*.06:point[1]-k*(small?144:184),remaining?'Waiting…':'No reply','ticket',small?33:38);
+      const alertX=i===1&&!small?w*.89:point[0];
+      const alertY=i===1?h*(small?.068:.145):point[1]-k*(small?144:184);
+      label(alertX,alertY,remaining?'Waiting…':'No reply','ticket',small?33:38);
       if(remaining>0){
-        const y=(i===1?h*.06:point[1]-k*(small?144:184))+32;
-        line(`M${point[0]-73} ${y}h${146*remaining}`,'#ffdc64',6);
+        const y=alertY+32;
+        line(`M${alertX-73} ${y}h${146*remaining}`,'#ffdc64',6);
       }
       continue;
     }

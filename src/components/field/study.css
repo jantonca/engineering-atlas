@@ -1,0 +1,8 @@
+/* The guide navigation already reserves its own height at anchor links. */
+.lesson:has([data-field]) .ref {scroll-margin-top:-1rem}
+@media (max-width:56rem) {
+  .lesson:has([data-field]) .ref {padding-block:1.8rem}
+  .lesson:has([data-field]) #review td:nth-child(2)::before {content:'Choose it when'}
+  .lesson:has([data-field]) #review td:nth-child(3)::before {content:'The price'}
+  .lesson:has([data-field]) #review .decisions li {padding-block:.75rem}
+}

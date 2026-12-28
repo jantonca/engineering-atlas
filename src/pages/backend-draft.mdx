@@ -8,11 +8,19 @@ nav:
   - { id: retry, n: "1", label: Retrying a payment }
   - { id: queue, n: "2", label: Queues }
   - { id: contract, n: "3", label: REST and GraphQL }
-  - { id: composition, n: "4", label: One hut }
+  - { id: composition, n: "4", label: When to add a BFF }
   - { id: placement, n: "5", label: Long trips }
   - { id: launch, n: "6", label: Your launch morning }
+  - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
+  - { id: quiz, label: Test yourself }
 ---
 
+import '../styles/lesson-reference.css';
+import '../components/field/study.css';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
 import Launch from '../components/field/Launch.astro';
 import Hero from '../components/field/Hero.astro';
 import { title, paid, price } from '../components/field/booking.ts';
@@ -56,13 +64,13 @@ import {opening,booking,duplicate,changedPrice,minutes,jobs,shift,waitMinutes,cr
   {title:'Same key, two limits.',text:`While the first request runs, the server replies “Still working”. It refuses a different amount, such as €${changedPrice}.`},
 ]} />
 
-An **idempotent** request has the same effect whether sent once or repeatedly.
+A request is **idempotent** if repeating it has the same effect as sending it once.
 
 Two requests can both find an empty place. A **unique constraint** in the database lets only one claim the key. Check it belongs to this buyer. Store the amount and result with it.
 
 Give the payment provider a stable key too. If the server crashes after charging but before saving, check the payment with the provider before trying again.
 
-<p class="mono-note">[Stripe API v1](https://docs.stripe.com/api/idempotent_requests) may delete keys after 24 hours. The [Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) is still an Internet-Draft. Checked 28 December 2026.</p>
+<p class="mono-note">[Stripe API v1](https://docs.stripe.com/api/idempotent_requests) may delete keys after 24 hours. The [Idempotency-Key header](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) is still an Internet-Draft.</p>
 
 <Say topic="Retrying a payment">I create the key before the first try, and the server stores it with the result.</Say>
 
@@ -82,7 +90,7 @@ Give the payment provider a stable key too. If the server crashes after charging
   {title:'Put a job that keeps failing aside.',text:`Another morning, a torn roll fails ${countWord(tries)} times. A dead-letter queue holds its job for inspection. The crews continue while someone patches the tear.`},
 ]} />
 
-An [outbox relay](https://microservices.io/patterns/data/transactional-outbox.html) can send a job twice. Many queues promise [at least one delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html). Checked 28 December 2026.
+An [outbox relay](https://microservices.io/patterns/data/transactional-outbox.html) can send a job twice. Many queues promise [at least one delivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html).
 
 Use the booking number as the crew’s key. Check and claim it in one step, or two crews could both start. After a crash, check what happened before resuming.
 
@@ -112,11 +120,9 @@ import {phone,tablet,family,record,before,batched,pilotReads,slowest,chain,near,
 
 Limit [how much one query can ask for](https://graphql.org/learn/security/). Even with [batching](https://graphql.org/learn/performance/), a deeply nested query can be expensive.
 
-Both APIs must [check who can read each field](/web-security-and-privacy/#access). REST can also let clients [choose fields](https://jsonapi.org/format/#fetching-sparse-fieldsets). The difference lies in conventions and tools.
+Both APIs must [check who can read each field](/web-security-and-privacy/#access). REST can also let clients [choose fields](https://jsonapi.org/format/#fetching-sparse-fieldsets).
 
 Adding a response field is usually safe. Removing or renaming one breaks clients that still read it.
-
-<p class="mono-note">[OpenAPI specification](https://spec.openapis.org/oas/latest.html) · [GraphQL queries](https://graphql.org/learn/queries/). Checked 28 December 2026.</p>
 
 <Say topic="REST and GraphQL">I start with the fields each screen needs. Few stable screens: REST views. Many changing ones: GraphQL, with batching and query limits.</Say>
 
@@ -136,11 +142,9 @@ Adding a response field is usually safe. Removing or renaming one breaks clients
   {title:'Every hut needs a keeper.',text:'Separate huts for the phone, tablet and website each need maintenance and someone on call. If the screens need the same facts, share one hut.'},
 ]} />
 
-The screen’s team should own its BFF. It can [keep the tokens on the server](/web-security-and-privacy/#keys) so service credentials stay off the phone.
+The screen’s team should own its BFF. The BFF can [keep the tokens on the server](/web-security-and-privacy/#keys) so service credentials stay off the phone.
 
 A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends). Measure waiting time and bytes before and after. GraphQL can also combine data and return just the requested fields.
-
-<p class="mono-note">Checked 28 December 2026.</p>
 
 <Say topic="Backend for frontend">I add a BFF when a screen needs its own shape of data and a team can run it, not only because there are three calls.</Say>
 
@@ -153,7 +157,7 @@ A BFF [adds a network hop](https://learn.microsoft.com/en-us/azure/architecture/
 ]} />
 
 <Decision kind="placement" captions={[
-  {title:'The hut stands near her.',text:'That evening, back home, they want to see their photos. The booking gives the flight. The flight gives its album. Only then can the hut ask for the list of photos.'},
+  {title:'The hut stands near her.',text:'That evening, back home, they want their photos. The booking identifies the flight. The flight identifies its album. Only then can the hut ask for the list of photos.'},
   {title:'Three crossings.',text:`Count network time only. One local round trip takes ${near} ms. Each of the ${chain.length} reads across the sea adds ${far} ms. Total time is ${duration(routes[1])} ms.`},
   {title:'Move the hut to the field.',text:`Only her phone’s request crosses the sea. The reads stay local. She waits ${duration(routes[2])} ms.`},
   {title:'Or ask one combined question.',text:`The nearby hut asks once. The field does all ${chain.length} reads locally. At ${duration(routes[3])} ms it’s almost as fast. Count the crossings first.`},
@@ -164,8 +168,231 @@ A regional server, container or function can run near the data. Serverless means
 
 A nearby copy can lag behind the main copy. After a change, read the main copy until the update arrives.
 
-<p class="mono-note">[Cloudflare Workers](https://developers.cloudflare.com/workers/configuration/placement/) supports placement hints and automatic placement. Checked 28 December 2026.</p>
+<p class="mono-note">[Cloudflare Workers](https://developers.cloudflare.com/workers/configuration/placement/) offers placement hints and automatic placement. The placement feature is in beta.</p>
 
 <Say topic="Code placement">I count dependent trips over the long link first. Then I move the code, combine the reads or keep a copy.</Say>
 
 <Launch />
+
+<RefSection id="review" kicker="Quick review" title="Six decisions to remember">
+
+<ol class="decisions">
+  <li><a href="#retry">What if the payment is sent twice?</a><p>A retry can charge her twice. With the same key, the server returns the saved result.</p></li>
+  <li><a href="#queue">What can wait?</a><p>Save the job with the booking. Confirm now and prepare the balloon later.</p></li>
+  <li><a href="#contract">REST or GraphQL?</a><p>Use REST for a few stable views. Choose GraphQL for many changing combinations of fields.</p></li>
+  <li><a href="#composition">When is a BFF worth it?</a><p>Add a server for one client when smaller replies or simpler code justify running it.</p></li>
+  <li><a href="#placement">Where should the code run?</a><p>Count dependent trips. Move the code near the data or combine the reads to cross the sea once.</p></li>
+  <li><a href="#launch">Why is one basket empty?</a><p>Two booking numbers suggest a second charge. One number on two jobs points to repeated work.</p></li>
+</ol>
+
+### Key terms
+
+<dl class="terms">
+  <div><dt>Idempotency key</dt><dd>An identifier for one intended action. Every retry carries the same key.</dd></div>
+  <div><dt>Unique constraint</dt><dd>A database rule that lets just one row claim a key, even during simultaneous writes.</dd></div>
+  <div><dt>Transaction</dt><dd>A group of changes that the database saves together or discards together.</dd></div>
+  <div><dt>Outbox</dt><dd>A table of messages saved in the same transaction as the booking. A relay sends them later.</dd></div>
+  <div><dt>At-least-once delivery</dt><dd>A message arrives one or more times. A lost confirmation can trigger another delivery.</dd></div>
+  <div><dt>Dead-letter queue</dt><dd>A place to inspect jobs that have failed too many times.</dd></div>
+  <div><dt>Contract</dt><dd>The requests a service accepts and the results and errors a client can expect.</dd></div>
+  <div><dt>Resolver</dt><dd>Code that supplies the value of a GraphQL field.</dd></div>
+  <div><dt>Batching and N+1</dt><dd>One list query followed by one lookup per item makes N+1 reads. Batching combines those lookups.</dd></div>
+  <div><dt>Backend for frontend (BFF)</dt><dd>A server that prepares replies for one kind of client, such as a mobile app.</dd></div>
+  <div><dt>Round trip</dt><dd>A request travelling to another machine and the reply coming back.</dd></div>
+  <div><dt>Edge</dt><dd>A network location near the reader where code can run or data can be stored.</dd></div>
+  <div><dt>Cache and freshness</dt><dd>A cache keeps a copy for reuse. Its freshness rule says how long to trust it without checking the source.</dd></div>
+  <div><dt>Serverless</dt><dd>The provider manages the machines. Check where the code runs and what limits apply.</dd></div>
+  <div><dt>Container</dt><dd>An isolated process running an application with the files and libraries it needs.</dd></div>
+</dl>
+
+### Trade-offs
+
+| Choice | Choose it when | The price |
+| --- | --- | --- |
+| REST or GraphQL | REST suits fixed views. GraphQL lets several clients choose related fields as their needs change. | REST views can multiply. GraphQL needs limits on query cost and careful batching. |
+| Shared API or BFF | Share an API for similar screens. Add a BFF if one client needs a much smaller reply. | A shared reply may waste bandwidth. A BFF adds a hop and needs an owner. |
+| Answer now or queue | Answer now for a quick decision the buyer needs. Queue work that can finish later. | A slow call keeps the buyer waiting. A queued job needs status updates and safe retries. |
+| Near the user or the data | Run near the user for local answers. Run near the data for dependent reads. | Each remote read adds delay. A distant server costs a long trip even for a simple answer. |
+| Copy or fresh read | Cache pattern photos. Ask the payment service for the latest refund status. | Copies can lag. Fresh reads depend on the source being available. |
+| Managed functions or containers | Use functions for bursts of events. Use a container service for a continuously running worker. | Functions have execution limits. Containers need image updates and capacity planning. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="Which tool fits the job?">
+
+Both labels are judgements. **Use** estimates how common a tool is for this job. The evidence includes [Postman](https://www.postman.com/state-of-api/2025/), [Stack Overflow](https://survey.stackoverflow.co/2026/technology), [Datadog](https://www.datadoghq.com/state-of-containers-and-serverless/) and [CNCF](https://www.cncf.io/reports/the-cncf-annual-cloud-native-survey/), plus project reports and [package downloads](#adoption). Downloads include automated installs. They offer only indirect evidence for **Growing**. **Maturity** reflects the named feature’s documentation and release history.
+
+<details class="tool-group">
+<summary>Describe an API</summary>
+
+<Tools items={[
+  {name:'REST with OpenAPI',href:'https://spec.openapis.org/oas/v3.2.1.html',use:'Standard',maturity:'Stable',
+    role:'Describe HTTP paths, inputs, responses and errors in OpenAPI 3.2.1.',
+    instead:'Clients need so many different views that a GraphQL schema would be simpler.'},
+  {name:'GraphQL',href:'https://spec.graphql.org/September2026/',use:'Growing',maturity:'Stable',
+    role:'Let clients select related fields from a typed schema.',
+    instead:'A few fixed REST responses cover every screen and fit HTTP caching.'},
+  {name:'Apollo Federation',href:'https://www.apollographql.com/docs/graphos/schema-design/federated-schemas/federation',use:'Growing',maturity:'Stable',
+    role:'Combine parts of a GraphQL schema that separate teams own.',
+    instead:'One team can maintain a single GraphQL service without a router.'},
+  {name:'tRPC',href:'https://trpc.io/docs',use:'Growing',maturity:'Stable',
+    role:'Share inferred TypeScript types between a client and server that ship together.',
+    instead:'External clients in several languages need an explicit contract such as OpenAPI.'},
+  {name:'gRPC',href:'https://grpc.io/docs/what-is-grpc/core-concepts/',use:'Growing',maturity:'Stable',
+    role:'Generate clients for typed service calls and streams across languages.',
+    instead:'A browser needs two-way streaming. Consider WebSockets.'}
+]}/>
+
+The [official gRPC-Web client](https://github.com/grpc/grpc-web#user-content-streaming-support) uses a proxy. It supports single replies. Server streaming requires `grpcwebtext` mode. Clients cannot stream requests or open two-way streams.
+
+With [tRPC v11](https://github.com/trpc/trpc/releases/tag/v11.37.2), still [validate inputs at runtime](https://trpc.io/docs/server/validators). [Apollo deprecated Federation 2.x versions before 2.15 in GraphOS](https://www.apollographql.com/blog/apollo-federation-version-and-non-ga-feature-deprecations-whats-changing-and-how-to-upgrade). Check router compatibility before support ends on 31 March 2027.
+
+In Postman’s 2025 survey, 93% of respondents used REST and 33% used GraphQL.
+
+</details>
+<details class="tool-group">
+<summary>Run code and deliver jobs</summary>
+
+<Tools items={[
+  {name:'AWS Lambda',href:'https://docs.aws.amazon.com/lambda/latest/dg/lambda-functions-chapter.html',use:'Standard',maturity:'Stable',
+    role:'Run a function for an event such as a photo upload.',
+    instead:'A continuous process needs to stay alive between events. Use a container service.'},
+  {name:'Cloudflare Workers',href:'https://developers.cloudflare.com/workers/',use:'Growing',maturity:'Stable',
+    role:'Run request handlers across a distributed network.',
+    instead:'Every request needs several trips to one database. Try a regional service beside it.'},
+  {name:'Amazon SQS standard queues',href:'https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues.html',use:'Standard',maturity:'Stable',
+    role:'Hold jobs until workers can take them. Allow for duplicates and changes in order.',
+    instead:'Several teams need to replay the same history. Consider Kafka.'},
+  {name:'Apache Kafka',href:'https://kafka.apache.org/intro/',use:'Standard',maturity:'Stable',
+    role:'Keep events for independent readers to replay. Ordering holds within a partition.',
+    instead:'A single worker pool just needs the outstanding jobs. Use a queue such as SQS.'}
+]}/>
+
+Lambda allows [up to 30 minutes for an on-demand Event Function](https://aws.amazon.com/blogs/compute/announcing-30-minute-timeout-for-on-demand-aws-lambda-event-functions/). An asynchronous [durable workflow](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html) can span a year using checkpoints and replay. [A payment step still needs its own key](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-idempotency.html).
+
+[AWS reports widespread SQS use](https://aws.amazon.com/blogs/aws/enhanced-dlq-management-sqs/). [Apache lists Kafka users](https://kafka.apache.org/powered-by/) across large companies. Those figures cover different populations.
+
+</details>
+<details class="tool-group">
+<summary>Store bookings and serve copies</summary>
+
+<Tools items={[
+  {name:'PostgreSQL',href:'https://www.postgresql.org/docs/current/tutorial-transactions.html',use:'Standard',maturity:'Stable',
+    role:'Keep the booking, payment key and outbox together with transactions and constraints.',
+    instead:'A small local store with one writer is enough. SQLite can run inside the app.'},
+  {name:'Redis',href:'https://redis.io/docs/latest/develop/reference/eviction/',use:'Standard',maturity:'Stable',
+    role:'Cache frequently read values by key. Memory pressure can cause eviction.',
+    instead:'You cannot reconstruct a lost record. Keep the authoritative booking in PostgreSQL.'},
+  {name:'SQLite at the edge · Cloudflare D1',href:'https://developers.cloudflare.com/d1/',use:'Growing',maturity:'Stable',
+    role:'Use a managed database with SQLite semantics from a Worker.',
+    instead:'Your app already relies on PostgreSQL features. Keep the database and place the code near it.'}
+]}/>
+
+[Redis Open Source 8](https://redis.io/legal/licenses/) offers a choice of AGPLv3, RSALv2 or SSPLv1. [Valkey](https://valkey.io/topics/migration/) forked from Redis OSS 7.2.4. Check data compatibility before migrating. [KeyDB](https://github.com/Snapchat/KeyDB) is another fork.
+
+Cloudflare reported [18 times as many daily active D1 databases](https://blog.cloudflare.com/d1-control-plane/) in October 2026 as a year earlier. D1’s Stable rating covers the core database. [D1 read replication](https://developers.cloudflare.com/d1/best-practices/read-replication/) is in beta. It needs the Sessions API. Writes go to the primary and replicas can lag.
+
+</details>
+<details class="tool-group">
+<summary>Define infrastructure and run containers</summary>
+
+<Tools items={[
+  {name:'Terraform',href:'https://developer.hashicorp.com/terraform/intro',use:'Standard',maturity:'Stable',
+    role:'Describe resources across providers. Preview changes before applying them.',
+    instead:'Your AWS team already shares tested AWS CDK components.'},
+  {name:'OpenTofu',href:'https://opentofu.org/docs/intro/',use:'Growing',maturity:'Stable',
+    role:'Manage infrastructure using an open-source tool with a plan and apply workflow.',
+    instead:'Your Terraform modules or providers have unresolved compatibility issues. Stay with Terraform until tested.'},
+  {name:'AWS CDK',href:'https://docs.aws.amazon.com/cdk/v2/guide/home.html',use:'Growing',maturity:'Stable',
+    role:'Use programming languages to define AWS resources and generate CloudFormation templates.',
+    instead:'You need one workflow across several clouds. Consider OpenTofu.'},
+  {name:'SST',href:'https://sst.dev/docs/linking/',use:'Growing',maturity:'Stable',
+    role:'Link an app to resources it uses, such as a storage bucket.',
+    instead:'A separate team owns those resources in Terraform. Keep one owner.'},
+  {name:'Containers',href:'https://www.docker.com/resources/what-container/',use:'Standard',maturity:'Stable',
+    role:'Package the worker and its libraries in an image that runs in different environments.',
+    instead:'A short event handler fits a managed function and needs no custom runtime.'},
+  {name:'Kubernetes',href:'https://kubernetes.io/docs/concepts/overview/',use:'Standard',maturity:'Stable',
+    role:'Schedule containers across machines and replace failed workloads.',
+    instead:'A managed container service can already run your one worker pool.'}
+]}/>
+
+[Terraform 1.17](https://github.com/hashicorp/terraform/releases/tag/v1.17.3) and [OpenTofu 1.13](https://github.com/opentofu/opentofu/releases/tag/v1.13.13) have separate releases. Follow the [migration checks](https://opentofu.org/docs/intro/migration/) before switching tools. [SST v4](https://sst.dev/docs/migrate-from-v3/) upgraded the Pulumi AWS provider from v6 to v7. Review the planned changes before deploying.
+
+Adoption estimates draw on the [infrastructure survey](https://www.firefly.ai/blog/the-maturing-state-of-infrastructure-as-code-in-2025) and [OpenTofu project figures](https://opentofu.org/blog/opentofu-1-10-0/).
+
+</details>
+
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="What if an assistant taps twice?">
+
+A booking assistant can call your purchase API. After a lost reply, it may try again. Give it a way to **look up the purchase**. Keep the same payment key across attempts. Return clear errors that distinguish “still working” from “amount differs from the original payment”. Limit retries and spending.
+
+Tools need a contract too. The Model Context Protocol (MCP) is at [version 2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning). Its [tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) describes required input schemas and optional output schemas. Check permission on every call and [limit what the assistant can do](/building-ai-features/#request).
+
+[An assistant can draft changes](https://docs.github.com/en/copilot/responsible-use/agents) to an API and its infrastructure together. Before accepting them, test a lost reply, verify that one buyer cannot read another’s fields and price the resources in the plan.
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="What would change your mind?">
+
+<Drill n="01" question="Can she safely pay again?" constraint="The server lost the payment record. The provider’s key has expired. You still have the merchant reference. What evidence would change your answer?">
+
+**Keep the payment pending.** Look up the merchant reference with the provider and check settlement records. The charge can outlive the key. Retrying with an expired key can create a new charge.
+
+If the payment succeeded, restore the booking. If the provider confirms a final failure, offer a new payment. If the evidence is incomplete, send it for manual review.
+
+</Drill>
+
+<Drill n="02" question="Should a queue decide who gets the last seat?" constraint="Two buyers want the last seat. The page must confirm the winner before payment. The database can reserve it in 20 ms. What evidence would change your answer?">
+
+**Reserve it in the request.** Make the availability check and reservation one atomic operation. Only the winner may pay. Queue the confirmation email.
+
+A queue could fit if buyers agreed to a waiting list and could return later for a decision.
+
+</Drill>
+
+<Drill n="03" question="Which API would you give eight partner apps?" constraint="Each partner changes its selection of related flight, crew and photo fields every week. New endpoints take a month. What evidence would change your answer?">
+
+**Choose GraphQL.** Partners can change queries within the published schema. Check access per field, batch pilot lookups and limit query cost.
+
+If request logs reveal just two stable views, compare two cacheable REST replies before committing to the extra work.
+
+</Drill>
+
+<Drill n="04" question="Where should the pattern gallery run?" constraint="Most visitors are overseas. The public pictures change weekly and can be one hour old. A round trip to the origin takes 280 ms. What evidence would change your answer?">
+
+**Serve cached copies at the edge.** Set a freshness limit of one hour. Measure how often a nearby copy answers the request and how long visitors wait.
+
+If each photo needs a fresh permission check at the origin, keep that decision near the records. A nearby copy cannot grant access.
+
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the evidence">
+
+Checked 28 December 2026. The field, prices, times and network delays are examples. Each tool links to its documentation. The surveys cover different groups of respondents.
+
+- **Repeating a payment.** [Stripe retry rules](https://docs.stripe.com/api/idempotent_requests) · [HTTP header draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/) · [Unique constraints](https://www.postgresql.org/docs/current/ddl-constraints.html)
+- **Delivering a job.** [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) · [Redelivery](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/standard-queues-at-least-once-delivery.html) · [Dead-letter queues](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html)
+- **Designing replies.** [GraphQL query costs](https://graphql.org/learn/security/) · [Batching](https://graphql.org/learn/performance/) · [Backends for frontends](https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends)
+- **Choosing a location.** [Worker placement](https://developers.cloudflare.com/workers/configuration/placement/) · [HTTP freshness](https://www.rfc-editor.org/rfc/rfc9111.html#section-4.2)
+- **Assistant actions.** [MCP tool calls and retries](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) · [Reviewing generated changes](/ai-assisted-engineering/#check)
+
+<details class="tool-group" id="adoption">
+<summary>What did the package downloads show?</summary>
+
+These rounded [npm counts](https://github.com/npm/registry/blob/main/docs/download-counts.md) compare 15–21 December 2025 with 14–20 December 2026. Repeated builds can download the same package. Two weeks of data cannot establish how many teams adopted a tool.
+
+- tRPC server went from [1.73m](https://api.npmjs.org/downloads/point/2025-12-15:2025-12-21/@trpc%2Fserver) to [8.96m](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@trpc%2Fserver).
+- Apollo subgraph went from [591k](https://api.npmjs.org/downloads/point/2025-12-15:2025-12-21/@apollo%2Fsubgraph) to [1.78m](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@apollo%2Fsubgraph).
+- gRPC for Node.js went from [21.2m](https://api.npmjs.org/downloads/point/2025-12-15:2025-12-21/@grpc%2Fgrpc-js) to [95.0m](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@grpc%2Fgrpc-js).
+- Workers types went from [1.46m](https://api.npmjs.org/downloads/point/2025-12-15:2025-12-21/@cloudflare%2Fworkers-types) to [41.8m](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@cloudflare%2Fworkers-types).
+- AWS CDK library went from [2.17m](https://api.npmjs.org/downloads/point/2025-12-15:2025-12-21/aws-cdk-lib) to [8.59m](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/aws-cdk-lib).
+- SST went from [244k](https://api.npmjs.org/downloads/point/2025-12-15:2025-12-21/sst) to [1.98m](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/sst).
+
+</details>
+
+</RefSection>

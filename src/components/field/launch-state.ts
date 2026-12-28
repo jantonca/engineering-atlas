@@ -42,6 +42,12 @@ export function totals(morning:Morning){
   return {couples,balloons,payments,extra,missing,done,won:done&&!missing.length&&balloons===goal&&!extra};
 }
 
+export function announceCounts({couples,balloons,extra}:ReturnType<typeof totals>){
+  const people=couples===1?'couple':'couples';
+  const craft=balloons===1?'balloon':'balloons';
+  return `${couples} ${people} ready, ${balloons} ${craft} and €${extra} charged by mistake`;
+}
+
 function consequence(morning:Morning,missing:Trouble[]){
   const {trouble:problem,bookings,launches}=morning.at(-1)!;
   if(bookings.length>1)return 'After “No reply” a new key gave crews two bookings, '+bookings.join(' and ')+'.';

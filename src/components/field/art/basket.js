@@ -80,8 +80,8 @@ function burner(){
  return p
 }
 function airborne(id){
- return g(id+'-left-wire',line('M-46 601L-77 747','#352635',6))+
-    g(id+'-right-wire',line('M46 601L77 747','#352635',6))+line('M-54 651H54','#352635',6)+rect(-25,632,50,23,'#422532')+
+ return g(id+'-left-wire',line('M-48 587L-77 747','#352635',9))+
+    g(id+'-right-wire',line('M48 587L77 747','#352635',9))+burner()+
     passenger(id+'-pilot',0,797)+passenger(id+'-a',-49,817)+passenger(id+'-b',48,825)+
     path('M-85 742H85L73 827H-73Z','#47303b')+rect(-86,742,172,13,'#2d2032')+
     path('M-85 755H-52L-49 820H-73Z','#d59252')+line('M-44 755V824M41 755V824','#241831',7)+line('M-80 785H79','#efa458',4,.7)

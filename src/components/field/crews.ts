@@ -165,11 +165,11 @@ function repair(s:Shot,t:number){
   const wx=x+67*k+74*person;
   draw('kneel',wx,y,person);
   if(open>0)draw('loose',x,y+6*k,k*open,1,k);
-  if(open<1)roll(s,chevron,x-104*k*open,y,k*(1-open),-.22*tug);
+  if(open<1)roll(s,3,x-104*k*open,y,k*(1-open),-.22*tug);
   const tear=`M${seam-26*k} ${y-(72+17*tug)*k}l${22*k} ${(20+17*tug)*k}l${-19*k} ${12*k}l${25*k} ${28*k}`;
   line(tear,'#ffe4a6',10*k);line(tear,'#231127',6*k);
   const sew=ease(t,.52,.66);
-  if(t>=.51)swatch(s,seam-10*k,yarn,k*.55,false);
+  if(t>=.51)draw('patch',seam-10*k,yarn,k);
   const a=.32*Math.sin(sew*Math.PI*5);
   draw('sleeve',wx-24*person,y-48*person,person,1,person,a);
   if(t>=.51){

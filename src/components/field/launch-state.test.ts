@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {choices,fabrics,goal,pay,report,totals,type Morning,type Trouble} from './launch-state.ts';
+import {announceCounts,choices,fabrics,goal,pay,report,totals,type Morning,type Trouble} from './launch-state.ts';
 
 const settings=[false,true].flatMap(key=>[false,true].map(crews=>({key,crews})));
 test('Two different booking numbers survive a crew check. Only a repeated number can be dropped.',()=>{
@@ -18,6 +18,13 @@ test('Two different booking numbers survive a crew check. Only a repeated number
     if(twice)assert.match(report([],turn,true).cause,charged?/B-01 and B-02/:/two crews/);
   }
 });
+test('The counters distinguish a repeated job from a second charge',()=>{
+  const first=pay([],settings[0],'radio');
+  assert.equal(announceCounts(totals([first])),'1 couple ready, 2 balloons and €0 charged by mistake');
+  const next=pay([first],settings[1],'reply');
+  assert.equal(announceCounts(totals([first,next])),'2 couples ready, 4 balloons and €240 charged by mistake');
+});
+
 test('All trouble orders for six couples, including a quiet morning and repeats',()=>{
   for(const rules of settings){
     function tryNext(morning:Morning,events:Trouble[]){
