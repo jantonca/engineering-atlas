@@ -92,6 +92,7 @@ export function tap(draw:Stamp,small:boolean,t:number,failed:boolean,chat:boolea
   }
   draw('night',0,0,1,close*.51*(report?1-ease(lower,.2,1):1));
   const press=ease(t,.04,arrive[0]);
+  draw(report?'uniform':'sleeve',x,y,s,1,1,1,angle);
   draw('hand',x,y,s,1,1,1,angle);
   draw(report?'onCall':chat?'chat':'plain',x,y,s,1,1,1,angle);
   if(report)draw('report',x,y,s,1,1,1,angle);
@@ -108,7 +109,7 @@ export function tap(draw:Stamp,small:boolean,t:number,failed:boolean,chat:boolea
     part('morning',-210*rollback,1-rollback);
     part('yesterday',210*(1-rollback),rollback);
   }
-  draw('thumb',x-(1-press)*21*s,y+(1-press)*23*s+report*62*s,s,1,1,1,angle);
+  draw(report?'bareThumb':'thumb',x-(1-press)*21*s,y+(1-press)*23*s+report*62*s,s,1,1,1,angle);
   if(report)draw('cuff',x+10*s,y-31*s,s);
   // The glint crosses the bezel before reaching the stone.
   if(!failed && t>departures[0] && t<.19){

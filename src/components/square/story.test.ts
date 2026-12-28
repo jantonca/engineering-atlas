@@ -75,6 +75,11 @@ for(const small of [false,true]){
   test(mode+' separates the two phones and brings the tour back after the check',()=>{
     const report=record('trace',.73).map(([key])=>key);
     assert.ok(report.includes('onCall')&&report.includes('cuff')&&!report.includes('chat'));
+    assert.ok(report.includes('uniform')&&!report.includes('sleeve')&&!report.includes('thumb'));
+    for(let i=0;i<100;i++){
+      const frame=record('incident',.39+.11*i/100).map(([key])=>key);
+      assert.ok(!(frame.includes('plaza')&&frame.includes('street')));
+    }
     assert.equal(count('incident',.48,/^chat$/),1);
     assert.ok(incidentStarts[4]-incidentStarts[3]>=.3);
     const end=record('incident',1).map(([key])=>key);

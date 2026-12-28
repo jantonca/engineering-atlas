@@ -15,18 +15,18 @@
 }
 
 /* Use the lesson's reading width and rules for each closed tool group. */
-#tools .city-tools {
+#tools .tool-group {
   border-top: 1px solid var(--line);
 }
 
-#tools .city-tools + .city-tools { margin-top: 0; }
+#tools .tool-group + .tool-group { margin-top: 0; }
 
-.city-tools > summary {
+.tool-group > summary {
   padding-block: .85rem;
   color: var(--ink);
   font-weight: 650;
   cursor: pointer;
 }
 
-.city-tools > p { margin-block: 1rem; font-size: 1rem; }
-.city-tools .tools { margin-top: 0; }
+.tool-group > p { margin-block: 1rem; font-size: 1rem; }
+.tool-group .tools { margin-top: 0; }

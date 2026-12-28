@@ -51,7 +51,7 @@ export function sunshine(m) {
  const {w,h}=dimensions(m)
  return '<defs>'+linear('sunlight',[['#fff9db',0,.85],['#ffffea',.68,.2],['#fff8ec',1,0]],-.3,1)+'</defs>'+
    path(m?'M234 -111L-148 695V981L81 981L544 -81V-111Z':'M882 -111L-466 795L-233 874H321L1670 -111Z','url(#sunlight)')+
-   path(m?'M427 235L94 844H243L407 545Z':'M1682 22L465 772H881L1652 269Z','url(#sunlight)',.69)+
+   path(m?'M627 -130L34 960H183L777 -130Z':'M2000 -174L206 932H636L2332 -174Z','url(#sunlight)',.69)+
    oval(w*.71,h*.06,w*.56,h*.68,'url(#rimLight)',.63)+shade(0,h,w*.67,h*.66,.5)+
    (m?'':shade(-25,10,800,650,.86))
 }

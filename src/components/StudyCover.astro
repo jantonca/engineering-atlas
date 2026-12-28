@@ -4,12 +4,11 @@ import CheckoutTill from './experiments/CheckoutTill.astro';
 import SpecimenPlate from './ai-features/SpecimenPlate.astro';
 import HarbourChart from './llms/HarbourChart.astro';
 import ContactSheet from './backend/ContactSheet.astro';
-import BoxOffice from './monitoring/BoxOffice.astro';
 import SystemCover from './system-design/SystemCover.astro';
 
 const covers = {
   fossil: FossilPlate, till: CheckoutTill,
-  specimen: SpecimenPlate, harbour: HarbourChart, darkroom: ContactSheet, boxoffice: BoxOffice,
+  specimen: SpecimenPlate, harbour: HarbourChart, darkroom: ContactSheet,
   system: SystemCover,
 };
 interface Props {
@@ -48,7 +47,6 @@ const CoverArt = example && covers[example.art];
   .cover-harbour { --swash: #abd8cc; }
   .cover-darkroom { --swash: #edb3a0; }
   .cover-darkroom h1 mark { display: inline-block; }
-  .cover-boxoffice { --swash: #e8bd98; }
   .folio {
     display: flex;
     align-items: baseline;

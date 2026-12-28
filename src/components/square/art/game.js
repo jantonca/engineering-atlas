@@ -4,7 +4,7 @@ import {writeFileSync} from 'node:fs'
 import {sharp,render} from './output.js'
 import {oval,group,move,line,rng,path} from './brush.js'
 import {rack,folded,pavement} from './square.js'
-import {shade,light,rect,sky,linear,ripples} from './daylight.js'
+import {shade,rect,sky,linear,ripples} from './daylight.js'
 import {canopy} from './umbrella.js'
 import {walker,legs} from './walkers.js'
 import {crew} from './staff.js'
@@ -36,9 +36,13 @@ for(const key of [false,true]){
 add('shadow',shade(0,0,40,12),-42,-14,84,28)
 add('echo',group(oval(0,9,30,20,'#ff5300',.7),'','filter="url(#soft)"'),-54,-27,108,78)
 add('figure',group(oval(0,-52,22,21,'#243847')+path('M-14 -48H14L19 -22L10 -19L8 2H2L-1 -14L-7 2H-14L-11 -20H-17Z','#102539'),'','filter="url(#soft)"'),-44,-100,88,114)
-let mist=light(0,0,120,98,.32)+light(1,-6,71,64,.14)
-for(let j=0;j<52;j++)mist+=oval(r(-55,55),r(-55,55),r(.4,2),r(.6,2.1),'#efffff',r(.09,.37))
-add('mist',mist,-106,-110,212,216)
+// Feather the edge of a single area of condensation across a group.
+const fog=rng(259)
+let mist='<defs><filter id="fog" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="21"/></filter></defs>'+
+ group(path('M-139 -92Q-123 -162 -58 -137T65 -141Q156 -164 139 -62T145 58Q150 135 86 127T-43 144Q-136 162 -130 91T-139 -92Z','#d6edfa',.4)+
+   path('M-142 -56Q-48 -111 108 -76L129 -8Q51 -35 -114 32ZM-96 128L90 66L127 112Z','#f5ffff',.15),'','filter="url(#fog)"')
+for(let j=0;j<660;j++)mist+=oval(fog(-144,144),fog(-135,135),fog(.4,1.8),fog(.6,2.1),'#efffff',fog(.06,.34))
+add('mist',mist,-200,-200,400,400)
 let glass=group(rainfall(),'scale(1.8 1.3)','opacity=".30"')
 for(let j=0;j<155;j++){
  const x=j<70?r(0,58):j<140?r(842,900):r(0,900),y=r(165,463),s=r(.22,1.04)
@@ -62,9 +66,9 @@ await save('game',sharp({create:{width:1820,height:H,channels:4,background:'#000
 let d='',defs=''
 const used=new Set()
 const people=layout(start('page'),'start')
-paintGame((key,x,y,k=1,a=1,f=1)=>{
+paintGame((key,x,y,k=1,a=1,f=1,h=1)=>{
  used.add(key)
- d+=group(`<use href="#g-${key}"/>`,`translate(${x} ${y}) scale(${f*k} ${k})`,`opacity="${a}"`)
+ d+=group(`<use href="#g-${key}"/>`,`translate(${x} ${y}) scale(${f*k} ${k*h})`,`opacity="${a}"`)
 },people,people,1)
 for(const key of used)defs+=`<g id="g-${key}">${sprites[key].d}</g>`
 await save('situation',render(sky+'<defs>'+defs+'</defs>'+d,0,0,900,620))

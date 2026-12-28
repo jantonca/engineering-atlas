@@ -81,7 +81,7 @@ import '../lessons/backend/scenes.css';
 
     **When can the phone stop waiting?** Once the lab confirms payment, save the paid order and a print-job record in one database transaction. A relay sends the job to a queue. This **transactional outbox** lets the relay recover if the queue is down. The phone can show “Paid · awaiting print” as soon as the transaction commits.
 
-    The queue may deliver a job twice. Give the print job a stable ID. If the printer accepts the job and the worker crashes, check the printer’s record before resending. A printer with no job lookup or deduplication needs a human to resolve an uncertain print. [Transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) · [Guide 13 on tracing an order](/monitoring-and-reliability/#trace)
+    The queue may deliver a job twice. Give the print job a stable ID. If the printer accepts the job and the worker crashes, check the printer’s record before resending. A printer with no job lookup or deduplication needs a human to resolve an uncertain print. [Transactional outbox](https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html) · [Guide 13 on tracing a single tap](/monitoring-and-reliability/#trace)
   </Fragment>
 </Chapter>
 

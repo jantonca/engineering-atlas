@@ -58,11 +58,17 @@ function hand(add){
  const skin='#ad8276', edge='#724f50', tint='#dbafa0'
  let d='<defs>'+linear('knit',[['#435567',0],['#203349',.42],['#09182b',1]],.7,.35)+linear('skin',[['#ebc5ad',0],['#b18479',.46],['#6e4549',1]],.67,.59)+linear('app',[['#ffffff',0],['#d7e4e6',1]])+'</defs>'
  // Sleeve and the palm behind the phone.
- d+=path('M-184 234Q-199 150 -156 103L-144 -46Q-146 -93 -119 -99Q-109 -97 -81 -72L79 -112Q130 -122 129 -102L93 133Q93 196 10 253Z','url(#skin)')
- d+=path('M-157 161Q-61 183 34 246L-38 528H-446Z','url(#knit)')+
+ const defs=d
+ const palm=(wrist)=>defs+path('M-184 234Q-199 150 -156 103L-144 -46Q-146 -93 -119 -99Q-109 -97 -81 -72L79 -112Q130 -122 129 -102L93 133Q93 196 '+wrist+'Z','url(#skin)')
+ d=path('M-157 161Q-61 183 34 246L-38 528H-446Z','url(#knit)')+
   path('M-192 160Q-167 143 -115 160L38 233Q48 242 15 308L-236 231Z','#253c51')+
   line('M-192 163Q-167 146 -115 163L38 236','#7995a5',4)
  for(let i=0;i<39;i++)d+=line('M'+(-180+i*5.6)+' '+(160+i*1.96)+'l-27 61','#0d243c',2,.56)
+ add('sleeve',palm('10 253')+d,-400,-130,540,650,1.5)
+ // The staff cuff ends at the left edge of the phone.
+ add('uniform',palm('-114 222')+
+   path('M-192 160Q-167 143 -115 160L-134 420H-367Z','#195368'),-372,-130,510,558,1.5)
+ d=defs
  // Bevels, speaker, glass, folded umbrellas drawn on the actual page.
  d+=rect(-125,-232,251,468,'#111e2d',1,38)+rect(-123,-237,249,468,'#8fa8af',1,38)+rect(-120,-236,243,465,'#091727',1,36)+
    rect(-110,-224,222,441,'url(#app)',1,27)+rect(-36,-215,74,14,ink,1,9)+oval(28,-208,4,4,'#395368')+
@@ -73,13 +79,14 @@ function hand(add){
    const finger='M129 '+(y-21)+'q15 -4 24 15q6 26 -11 40l-17 4q-17 0 -18 -16q-3 -14 15 -24Z'
    d+=path(finger,'url(#skin)')+line('M113 '+(y+15)+'q4 -9 13 -11',tint,3)+line('M137 '+(y+17)+'l6 -4',edge,1.6)
  }
- add('hand',d,-375,-241,538,720,2)
- d=d.slice(0,d.indexOf('</defs>')+7)
+ add('hand',d,-133,-241,296,482,2)
+ d=defs
  // Left thumb comes up over the lower corner of the screen.
  const thumb='M-182 188Q-185 141 -170 94Q-164 45 -144 33Q-131 23 -119 35L-82 64Q-45 87 -53 105Q-62 128 -91 111L-114 99Q-112 146 -135 199Z'
  d+=blur(shift(path(thumb,ink,.53),8,7))+path(thumb,'url(#skin)')+
    path('M-82 75Q-72 72 -59 87Q-51 95 -60 104Q-65 109 -77 101L-90 90Z','#efc6b7')+line('M-89 89Q-84 77 -79 76',tint,3)+
    line('M-141 33Q-129 25 -119 35L-84 64','#f2cec1',3)+line('M-111 77L-104 68M-108 80L-99 70M-146 121L-127 105',edge,2,.49)
+ add('bareThumb',d,-214,10,188,208,2)
  d+=path('M-251 222L-212 154Q-176 163 -113 186L-127 314L-227 395Z','url(#knit)')+line('M-212 155Q-165 167 -114 188','#8298a6',5)
  for(let j=0;j<16;j++)d+=line('M'+(-207+6*j)+' '+(161+2*j)+'l-14 41',ink,2.6,.6)
  add('thumb',d,-256,10,224,398,2)

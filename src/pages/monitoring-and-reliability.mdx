@@ -1,110 +1,380 @@
 ---
-layout: ../layouts/Guide.astro
-title: Monitoring and reliability
-description: Follow a missing theatre ticket from a browser signal to an incident. Measure who was affected, set a checkout target and verify recovery.
-lede: The box office saved every order. Eight buyers still have a blank screen. How would you find them before they call?
+layout: ../layouts/Lesson.astro
 number: '13'
-cover: { art: boxoffice, highlight: reliability }
+title: Monitoring and reliability
+description: Find the 24 people the server missed. Set a reliability target, trace a tap and take the on-call shift in a rainy square.
 nav:
-  - { id: map, label: Map }
-  - { id: audience, n: '1', label: Audience }
-  - { id: budget, n: '2', label: Budget }
-  - { id: trace, n: '3', label: Trace }
-  - { id: incident, n: '4', label: Incident }
+  - { id: top, label: The square }
+  - { id: audience, n: '1', label: Real users }
+  - { id: budget, n: '2', label: Target }
+  - { id: alert, n: '3', label: Alerts }
+  - { id: trace, n: '4', label: Trace }
+  - { id: incident, n: '5', label: Incident }
+  - { id: shower, n: '6', label: Your shower }
   - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
   - { id: quiz, label: Test yourself }
 ---
 
-import SceneIndex from '../components/SceneIndex.astro';
-import Chapter from '../components/Chapter.astro';
-import Review from '../components/Review.astro';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
+import '../styles/lesson-reference.css';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
+import ShowerGame from '../components/square/ShowerGame.astro';
+import Hero from '../components/square/Hero.astro';
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Say from '../components/lesson/Say.astro';
+import Stage from '../components/square/Stage.astro';
+import { checkedTaps, taps, answers, wet, nearDry, volume, days, target, allowed, seconds, quick, late, budget, shower, slow, quiet, callPercent, evenRate, threshold, recentMinutes } from '../components/square/counts';
 
-import Audience from '../components/monitoring/Audience.astro';
-import Budget from '../components/monitoring/Budget.astro';
-import OrderFilm from '../components/monitoring/OrderFilm.astro';
-import questions from '../lessons/monitoring/quiz.json';
-import { Content as Tools } from '../lessons/monitoring/tools.md';
-import '../styles/sim.css';
-import '../lessons/monitoring/scenes.css';
+<Hero>
+  <h1><span class="visually-hidden" data-pagefind-meta="title">Monitoring and reliability</span> The server saw no errors. <em>{wet} people got wet.</em></h1>
+  <p>{taps} people tapped Unlock on their phones. {answers} walked away under an umbrella. The other {wet} stood in the rain beside a rack that still had umbrellas.</p>
+  <p slot="server">{answers} requests. {answers} answers. 0 errors.</p>
+  <small slot="note">The square is fictional.</small>
+</Hero>
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">The missing tickets</h2>
-  <SceneIndex label="Investigate checkout" stops={[
-    ['audience', 'Find the buyers', 'Which browser lost the tickets?'],
-    ['budget', 'Count the misses', 'How much failure can checkout absorb?'],
-    ['trace', 'Follow one order', 'Where did the confirmation stop?'],
-    ['incident', 'Work the incident', 'When can the on-call team stand down?'],
-  ]} />
-</section>
+<SceneHead id="audience" n="01" topic="Real users" title="Count the people, not the requests." accent="not the requests." />
 
-<Chapter id="audience" n="1" topic="Audience" question="How do you know checkout works for real buyers?" title="Count the tickets people see.">
-  <Fragment slot="answer">A test buyer can book a seat. The order service looks healthy. Compare its confirmed orders with tickets displayed on real devices.</Fragment>
-  <Audience />
-  <Fragment slot="after">
-    A **synthetic check** runs a scripted purchase, even when the theatre is quiet. **Real-user monitoring** (RUM) records what happens during actual visits. Split the result by browser and release. A healthy test on a desktop can hide a broken in-app checkout.
+<Reveal text="The server counts the requests it receives. Ask each phone what happened next." marks={{ server: 'read', phone: 'live' }} length="145vh" />
 
-    Save the browser group and an opaque attempt ID with the order at submit. After the ticket renders, send the same ID and the elapsed time. Join the two records and count each order once. Keep names, seat-holder details and payment fields out of telemetry. [Guide 09 on collecting less data](/web-security-and-privacy/#sharing)
+<Figures items={[
+  { value: taps, label: 'Taps counted on phones' },
+  { value: answers, label: 'Unlock requests the server received', kind: 'read' },
+  { value: wet, label: 'Taps the server never saw', kind: 'private' },
+]} />
 
-    **Missing evidence needs a second check.** A blocked beacon, a closed tab or a broken collector can all leave a gap. Compare event volume with server traffic and reproduce the journey on an affected device before calling a missing event a blank screen.
-  </Fragment>
-</Chapter>
+The page sends a small report when someone taps Unlock and another when an umbrella comes free. Measuring what happens during real visits is called **real-user monitoring** (RUM).
 
-<Chapter id="budget" n="2" topic="Budget" question="What reliability target would you set for this checkout?" title="Give the promise a number.">
-  <Fragment slot="answer">For this theatre, aim to show the ticket within five seconds of submit for 99.9% of confirmed orders over a rolling 30 days. Agree on the wait with buyers and support before adopting the target.</Fragment>
-  <Budget />
-  <Fragment slot="after">
-    The **service level indicator (SLI)** is the number of confirmed orders with an on-time display event divided by all confirmed orders. Close each observation after its deadline and allow for delayed telemetry. Missing or late displays count against this target. Track telemetry loss alongside it. A payment decline falls outside this promise. Monitor submit-to-order failures separately so a broken payment path stays visible.
+<Predict id="audience" question={`All ${wet} wet people stand at the same rack. How can you tell whether the rack is broken?`} options={[
+  { label: 'Check the server for errors.', why: 'It shows zero errors. It only counts requests that reach it.' },
+  { label: 'Check whether anyone got an umbrella there.', right: true, why: `If anyone did, the whole rack can’t be down. Look for something else the ${wet} have in common.` },
+  { label: `Check the total. ${100*answers/taps}% got an umbrella.`, why: 'The total hides who went without an umbrella and where.' },
+]} />
 
-    The **service level objective (SLO)** sets the target and window. Its **error budget** is the allowed share of misses. At 99.9%, that is one per thousand. Here, 9,992 of 10,000 orders met the deadline. The 30-day result is 99.92%.
+<Stage kind="audience" captions={[
+  { title: `${wet} people are wet.`, text: 'For each tap on a phone, look for the report that an umbrella came free.' },
+  { title: 'Group them by rack.', text: 'Everyone who went without an umbrella used the near rack. Is it out of order?' },
+  { title: 'The same rack also worked.', text: `${nearDry} people got an umbrella there. The rack alone can’t explain who got wet.` },
+  { title: 'Now group them by browser.', text: 'The tour group tapped a link in a group chat. It opened in the chat app’s own browser, called an in-app browser.' },
+  { title: 'Test it at another rack.', text: 'One visitor tries the same page twice at the left rack. The phone stays the same. Only the browser changes.' },
+]} />
 
-    **Would you page with budget left?** In the five-minute sale, 8% missed against an allowance of 0.1%. That is an 80× **burn rate**. Check a longer window too. Page for sustained, urgent harm that someone can stop. File a ticket for slow burn. At low volume, inspect counts and run a probe before trusting a percentage. [Setting SLOs](https://sre.google/workbook/implementing-slos/) · [Alerting on burn rate](https://sre.google/workbook/alerting-on-slos/)
-  </Fragment>
-</Chapter>
+A **scripted check** (synthetic check) taps Unlock on a schedule, even on dry days. A check in a common browser would pass here. Run it alongside RUM.
 
-<Chapter id="trace" n="3" topic="Trace" question="The API returned success. Where did the ticket go?" title="Follow one saved order.">
-  <Fragment slot="answer">The metric shows how many people missed out. Pick one affected attempt. Read the browser events and service trace in time order.</Fragment>
-  <OrderFilm />
-  <Fragment slot="after">
-    A **trace** links timed operations, called **spans**, across a request. A structured error log can name the failing view and release. Join it to the trace with an ID. Here, the error occurred after the server committed. Retrying the purchase could charge the buyer twice. Retrieve the existing order instead. [Trace concepts](https://opentelemetry.io/docs/concepts/signals/traces/) · [Guide 01 on checkout retries](/frontend-system-design/#lost-reply)
+A blocker, closed tab or broken collector can hide a successful tap. Compare reports with server traffic and test on a similar device.
 
-    Keep the counts used for the SLO complete. Sample detailed traces to limit cost. A handful of examples can explain a failure, but they cannot tell you how common it is unless you know how they were selected.
-  </Fragment>
-</Chapter>
+Record the browser, release and a random attempt ID to match reports. Omit names and [other personal data](/web-security-and-privacy/#sharing).
 
-<Chapter id="incident" n="4" topic="Incident" question="You are on call. What do you do first, and when do you stop?" title="Restore the buyer’s ticket.">
-  <Fragment slot="answer">Confirm the blank screen on an affected browser. Assign one incident lead, one person to restore checkout and one to update support. Keep a shared record as the evidence changes.</Fragment>
-  <figure class="bo-sheet incident-log">
-    <h3>Box office incident log</h3>
-    <ol>
-      <li><time>19:05</time><div><b>Confirm impact</b><p>Eight confirmed orders lack a displayed ticket. Support reproduces the blank view in the app.</p></div></li>
-      <li><time>19:07</time><div><b>Protect buyers</b><p>Tell support how to retrieve a saved ticket. Tell buyers to check their order before paying again. Give a time for the next update.</p></div></li>
-      <li><time>19:11</time><div><b>Restore the view</b><p>Switch back to the compatible ticket view. Open order 041 in the affected browser and read its ticket.</p></div></li>
-      <li><time>19:20</time><div><b>Verify recovery</b><p>The next 12 confirmed in-app orders all display on time. Check that events still arrive. Contact the eight earlier buyers with their tickets.</p></div></li>
-    </ol>
-    <figcaption>Restoring the view helps new buyers. Delivering the eight missing tickets resolves the earlier harm.</figcaption>
-  </figure>
-  <Fragment slot="after">
-    **When can you close the incident?** Confirm recovery in the affected group, reconcile the original orders and update support. Record what delayed detection. Give an owner the follow-up to test checkout in the embedded browser and verify the alert. [Incident response](https://sre.google/workbook/incident-response/) · [Guide 12 on safe rollback](/delivery-and-developer-experience/#recovery)
+<p class="mono-note">[Implementing SLOs](https://sre.google/workbook/implementing-slos/) compares measurements from servers, scripted checks and browsers. Checked 28 December 2026.</p>
 
-    **Where can AI help?** It can draft a handover from the timeline. Check each time and count against the records. If the draft blames payments, order 041 is evidence to challenge it. The incident lead approves the update. [AI incident summaries](https://incident.io/changelog/incident-summaries-with-ai)
-  </Fragment>
-</Chapter>
+<Say topic="Real users">I count what happened on real devices. Then I split the failures by place, browser and release until one group stands alone, and I test that group.</Say>
 
-<Review id="review" title="Before you close the box office">
-  <ol class="rv-summary">
-    <li>Compare the server’s orders with tickets shown on real devices. Check who is missing from the average.</li>
-    <li>Define a good event, an eligible order and a time window. Page when the budget is burning fast enough to need action.</li>
-    <li>Use a trace and a browser error to locate one failure. Use counts to measure its reach.</li>
-    <li>Restore checkout, verify it in the affected group and help the people who already paid.</li>
-  </ol>
-  <Tools />
-</Review>
+<SceneHead id="budget" n="02" topic="Target" title="Decide how many people may get wet." accent="may get wet." />
 
-<Quiz id="quiz" storageKey="monitoring-and-reliability">
-  <Fragment slot="title">Take the on-call shift</Fragment>
-  <Fragment slot="intro">Defend each decision out loud. What evidence would change your answer?</Fragment>
-  {questions.map(({answer,...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 3 December 2026. The theatre, orders and incident times are teaching examples.</Fragment>
-</Quiz>
+<Predict id="budget" question="Which promise would you make for this service?" options={[
+  { label: `${target}% of requests to the server succeed.`, why: `The server would report 100% today. It never saw the ${wet} failed taps.` },
+  { label: 'Every tap gives an umbrella, always.', why: 'The first failure breaks that promise. It gives you no way to decide which failures need help now.' },
+  { label: `${target}% of taps give an umbrella within ${seconds} seconds.`, right: true, why: 'It counts what people get, includes the wait and leaves room for some failures.' },
+]} />
+
+<Stage kind="budget" captions={[
+  { title: 'A good tap.', text: `The umbrella opens after ${quick} seconds. That’s within the ${seconds} seconds we promised.` },
+  { title: 'Too late is also a miss.', text: `The server reports success. The person waits ${late} seconds, so the tap counts as a miss.` },
+  { title: `${target} of 100.`, text: `The share of good taps is the service level indicator (SLI). Our service level objective (SLO) is at least ${target}% over the last ${days} days.` },
+  { title: `Room for ${budget}.`, text: `With ${volume.toLocaleString('en-US')} taps in ${days} days, ${allowed}% can miss the target. Those ${budget} misses are the error budget. Each stone holds one person.` },
+  { title: `This shower used ${wet}.`, text: `That’s ${shower.spent}% of the budget. With no earlier misses in these ${days} days, ${shower.remaining} stones are still empty.` },
+]} />
+
+Decide which taps count first. Software can’t help at an empty rack. Count and report those taps separately.
+
+Choose a target people accept and the service can meet. Review it as traffic changes.
+
+For example, a checkout team could aim to show confirmation within 5 seconds for 99.9% of confirmed orders over 30 days.
+
+<p class="mono-note">[Implementing SLOs](https://sre.google/workbook/implementing-slos/) explains how to choose a target. Checked 28 December 2026.</p>
+
+<Say topic="Target">I start with the result people need. I divide good attempts by all eligible attempts and agree on a target and a time window. The target tells us how many misses we can afford.</Say>
+
+<SceneHead id="alert" n="03" topic="Alerts" title="Call someone for the shower." accent="for the shower." />
+
+<Predict id="alert" question="These happen in different months. Which should wake someone up?" options={[
+  { label: `${wet} of ${taps} taps fail in one shower.`, right: true, why: `That uses ${shower.spent}% of the budget in less than an hour, and people are still getting wet.` },
+  { label: `${slow.misses} of ${slow.attempts.toLocaleString('en-US')} taps fail over three days.`, why: 'More people got wet, but the losses came slowly. Investigate during working hours.' },
+  { label: 'The only tap at 3 a.m. fails. That’s 100% for the hour.', why: 'One failure gives us too little evidence of a wider problem.' },
+]} />
+
+<Stage kind="alert" captions={[
+  { title: `Three days. ${slow.misses} people.`, text: `That uses ${slow.spent}% of the budget. A ticket records work for the next working day. The phone stays quiet.` },
+  { title: 'Another month. One shower.', text: `Here we call when misses use ${callPercent}% of the budget within an hour. The phone rings at ${threshold} misses, before all ${wet} people arrive.` },
+  { title: 'How fast is it burning?', text: `Burn rate is the share of taps that fail divided by the share allowed to fail. Over three days it’s ${slow.rate}. In the shower it’s ${shower.rate}.` },
+  { title: 'One tap at 3 a.m.', text: `It failed. The burn rate is ${quiet.rate}, but we used just one stone. The phone stays quiet.` },
+  { title: 'Is it still happening?', text: `After the repair, the last hour still shows ${wet} misses. Everyone got an umbrella in the last ${recentMinutes} minutes. The call stops.` },
+]} />
+
+Call only if the hour reaches the limit **and** taps still fail in the last {recentMinutes} minutes.
+
+With even traffic, {callPercent}% of a {days}-day budget in one hour means a burn rate of {evenRate}. Rain brings more taps. This shower used {shower.spent}% at a rate of {shower.rate}. A rule set at {evenRate} would stay silent.
+
+Choose a rule for your traffic. With few taps, check counts too and run a scripted check.
+
+<p class="mono-note">[Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/) explains how to combine time windows. Checked 28 December 2026.</p>
+
+<Say topic="Alerts">I call someone who can act now when we’re using the budget quickly and failures continue. For slower losses, I open a ticket.</Say>
+
+<SceneHead id="trace" n="04" topic="Trace" title="Follow one tap." accent="one tap." />
+
+<Predict id="trace" question="Every failure is in the in-app browser. How do you find where the tap stops?" options={[
+  { label: 'Read the server log for 16:10.', why: `It records requests that arrived. These ${wet} never did.` },
+  { label: 'Compare a failed tap with a good one, step by step.', right: true, why: 'The first missing step tells you where to look.' },
+  { label: 'Plot the failures for each minute.', why: 'That tells you how many failed and when. Where did they stop?' },
+]} />
+
+<Stage kind="trace" captions={[
+  { title: 'A good tap.', text: `The page contacts the server. The server tells the rack to open a lock. These steps take ${quick} seconds. The record is a trace. Each timed step is a span.` },
+  { title: 'The same tap in the in-app browser.', text: 'The page records the tap. The server has no record of a request.' },
+  { title: 'The person on call reads the error report.', text: 'This morning’s Unlock code uses a feature this browser lacks. The code stops before it sends the request.' },
+  { title: `${wet} taps, the same stop.`, text: `One trace shows where one tap stopped. The other ${wet-1} error reports match the step, browser and release. Together they explain the group.` },
+]} />
+
+<div class="case-notes">
+
+The page sends the tap ID with the request to link browser and server steps. For a slow tap, inspect the longest span first.
+
+Load the error reporter separately. It must work without the new feature or it will stop too. If no script runs, even the tap goes missing. Compare page loads with taps.
+
+Count every tap. Keep traces with errors and a sample of successful traces. Omit names, messages and typed text.
+
+<p class="mono-note">[Sampling](https://opentelemetry.io/docs/concepts/sampling/) explains how to choose which traces to keep. Checked 28 December 2026.</p>
+
+</div>
+
+<Say topic="Trace">Counts tell me how many people had trouble. I compare a failed attempt with a good one and look for the first missing step.</Say>
+
+<SceneHead id="incident" n="05" topic="Incident" title="Get people dry first." accent="dry first." />
+
+<Predict id="incident" question="This morning’s page fails in one browser. What do you do first?" options={[
+  { label: 'Repair the code for that browser.', why: 'The repair takes time. People are still getting wet.' },
+  { label: 'Open the rack with a key, then restore the last good page.', right: true, why: 'People get help now. The next visitors get a working page.' },
+  { label: 'Find out who released the page.', why: 'A name won’t keep anyone dry. Review how the work was done later.' },
+]} />
+
+<Stage kind="incident" captions={[
+  { title: 'One leads.', text: 'One person decides what to do next. Another repairs the service. A third keeps the tour group informed.' },
+  { title: 'Open the rack.', text: `A staff member uses a key. All ${wet} get umbrellas while the page is still broken. Reducing harm before fixing the cause is called mitigation.` },
+  { title: 'Put the last good page back.', text: 'Yesterday’s page replaces this morning’s release. Restoring a working version is called a rollback.' },
+  { title: 'Check it with a tap.', text: `The in-app browser reaches the lock. The next ${checkedTaps} visitors all get umbrellas. Every tap here used to fail. That’s strong evidence. Keep watching.` },
+  { title: 'The rain stops.', text: `The ${wet} misses still count. Review what allowed the failure and why nobody spotted it sooner. Avoid blaming individuals.` },
+]} />
+
+<div class="case-notes">
+
+One person can do two jobs. Name each role and the next update time. Share one timeline.
+
+Before a rollback, check that the old version can read data the new one saved. [Guide 12 covers recovery.](/delivery-and-developer-experience/#recovery) Ask visitors to reload. Open pages keep the broken code.
+
+Give each action an owner and a date. Here, test every release in the in-app browser and monitor failures separately for each browser.
+
+<p class="mono-note">[Incident response](https://sre.google/workbook/incident-response/) and [Managing incidents](https://sre.google/sre-book/managing-incidents/) cover roles and coordination. Checked 28 December 2026.</p>
+
+</div>
+
+<Say topic="Incident">I assign roles, help people first and restore the last good version. I check it in the browser that failed. Once everyone is dry, we review what happened.</Say>
+
+<SceneHead id="shower" n="06" topic="Your shower" title="Now you are on call." accent="on call." />
+
+<ShowerGame />
+
+<RefSection id="review" kicker="Quick review" title="Six decisions to remember">
+
+<ol class="decisions">
+  <li><a href="#audience">Who missed out?</a><p>Compare results by browser and release. A server can miss a whole group.</p></li>
+  <li><a href="#budget">What counts as success?</a><p>Agree on a deadline and a target over time. An umbrella can arrive too late.</p></li>
+  <li><a href="#alert">Can it wait?</a><p>Check recent taps before calling. The last hour may include a fault we already fixed.</p></li>
+  <li><a href="#trace">Where did it stop?</a><p>Compare two attempts to find the first step that only the good one reached.</p></li>
+  <li><a href="#incident">Who needs help?</a><p>Give people umbrellas now. A repair helps future visitors but leaves this group wet.</p></li>
+  <li><a href="#shower">What would prove it?</a><p>Test the affected browser at the rack. A missing report can hide a working lock.</p></li>
+</ol>
+
+### Key terms
+
+<dl class="terms">
+  <div><dt>Real-user monitoring (RUM)</dt><dd>Measurements from actual visits. The phone records the tap and whether an umbrella came free.</dd></div>
+  <div><dt>Scripted (synthetic) check</dt><dd>A program repeats a task on a schedule, even when nobody visits.</dd></div>
+  <div><dt>Service level indicator (SLI)</dt><dd>The measured result. Here it’s the share of eligible taps that release an umbrella within {seconds} seconds.</dd></div>
+  <div><dt>Service level objective (SLO)</dt><dd>A reliability target for that result over a period. Here it’s at least {target}% over the last {days} days.</dd></div>
+  <div><dt>Error budget</dt><dd>The misses the target allows. At {volume.toLocaleString('en-US')} taps, {allowed}% leaves room for {budget} misses.</dd></div>
+  <div><dt>Burn rate</dt><dd>The actual failure rate divided by the allowed rate. At {shower.percent}% failures against {allowed}% allowed, the rate is {shower.rate}.</dd></div>
+  <div><dt>Trace and span</dt><dd>A trace links the steps of one attempt. A span records one operation and how long it took.</dd></div>
+  <div><dt>Mitigation</dt><dd>An action that limits harm. Staff can use a key while the page still fails.</dd></div>
+</dl>
+
+### Trade-offs
+
+| Choice | When it fits | What it costs |
+| --- | --- | --- |
+| Real visits or scripted checks | Use both. Real visits reveal unexpected browsers. A script also runs at night. | Visitors can block reports. A script tests only the browsers you choose. |
+| Call or open a ticket | Call when someone can stop urgent harm. Give slow losses a ticket. | Calls interrupt sleep. A ticket can wait too long if failures spread. |
+| Stricter or easier target | Tighten it when delays hurt buyers. Allow more time if people can wait. | A stricter target takes work to meet. A loose one can hide a poor experience. |
+| Every trace or a sample | Keep all traces at low volume. At scale, keep errors and sample successes. | Storage costs rise with traffic. Sampling can lose a rare slow attempt. |
+| Session replay or error reports | Replay shows what the visitor saw. Prefer an error report if the failing step is enough. | Replay sends more data, costs more and needs careful checks for private details. |
+| [Roll back or repair forward](/delivery-and-developer-experience/#recovery) | Restore a compatible version. Otherwise fix the current one. | Old code may misread new orders. A new fix takes time to test. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="What do you need to know?">
+
+**Use** estimates adoption. **Maturity** rates the feature described. Both are judgements. The [npm counts](https://github.com/npm/registry/blob/main/docs/download-counts.md) below cover 14–20 December 2026. They include automated installs and cannot tell us how many teams use a tool or how fast adoption is growing.
+
+<details class="tool-group">
+<summary>See what visitors experience</summary>
+
+<Tools items={[
+  {name:'Sentry',href:'https://docs.sentry.io/platforms/javascript/',use:'Standard',maturity:'Stable',
+    role:'Connect a browser error to its trace and a replay of the visit.',
+    instead:'A simple error log already identifies the failed step and release.'},
+  {name:'Datadog RUM',href:'https://docs.datadoghq.com/real_user_monitoring/enrich_rum_data/track_frontend_to_backend_traces/',use:'Standard',maturity:'Stable',
+    role:'Link a visit to server traces by listing your own origins in allowedTracingUrls.',
+    instead:'You only need a count of starts and outcomes for one action.'},
+  {name:'Grafana Faro',href:'https://grafana.com/docs/grafana-cloud/observe-and-act/monitor-applications/frontend-observability/instrument/faro/',use:'Growing',maturity:'Stable',
+    role:'Send browser errors and timings to Grafana and add tracing as a separate package.',
+    instead:'Your existing error tracker already records the browser, release and failed step.'}
+]}/>
+
+[Sentry masks text and inputs and blocks media by default](https://docs.sentry.io/platforms/javascript/session-replay/privacy/). Set [`replaysOnErrorSampleRate`](https://docs.sentry.io/platforms/javascript/session-replay/configuration/) above its default of zero to sample errors with up to a minute of earlier activity.
+
+In Datadog, `traceSampleRate` affects server traces only. The [Browser SDK upgrade guide](https://docs.datadoghq.com/real_user_monitoring/guide/browser-sdk-upgrade/) gives zero as the default replay rate since version 5. Set the rate explicitly.
+
+[Faro Web SDK releases](https://github.com/grafana/faro-web-sdk/releases) list 2.18.0. Add [`@grafana/faro-web-tracing`](https://github.com/grafana/faro-web-sdk/tree/main/packages/web-tracing) to capture spans.
+
+Weekly downloads for [Sentry Browser, 58 million](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@sentry%2Fbrowser), [Datadog Browser RUM, 10.4 million](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@datadog%2Fbrowser-rum) and [Faro Web SDK, 2.1 million](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@grafana%2Ffaro-web-sdk).
+
+</details>
+<details class="tool-group">
+<summary>Run a scripted check</summary>
+
+<Tools items={[
+  {name:'Checkly',href:'https://www.checklyhq.com/docs/detect/synthetic-monitoring/browser-checks/overview/',use:'Growing',maturity:'Stable',
+    role:'Run a scheduled Browser Check in Chromium or Chrome.',
+    instead:'You need to test a link inside the actual chat app on an affected phone.'}
+]}/>
+
+[Playwright Check Suites](https://www.checklyhq.com/changelog/playwright-check-suites-ga/) also support Firefox and WebKit. Choosing the same browser engine leaves the app itself untested. Open the link in the chat app on an affected phone.
+
+Weekly downloads for [Checkly, 513,000](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/checkly).
+
+</details>
+<details class="tool-group">
+<summary>Follow an attempt across services</summary>
+
+<Tools items={[
+  {name:'OpenTelemetry on Node.js',href:'https://opentelemetry.io/docs/languages/js/',use:'Standard',maturity:'Stable',
+    role:'Record server traces and metrics through a common JavaScript API.',
+    instead:'One service already records all the steps you need under the same attempt ID.'},
+  {name:'OpenTelemetry in the browser',href:'https://github.com/open-telemetry/opentelemetry-browser',use:'Growing',maturity:'Experimental',
+    role:'Start a trace on the page so you can see work before a request leaves the phone.',
+    instead:'A RUM provider already supports every browser you need.'},
+  {name:'Honeycomb',href:'https://docs.honeycomb.io/send-data/javascript-browser',use:'Growing',maturity:'Stable',
+    role:'Capture user interactions with the OpenTelemetry-based Web SDK to investigate a slow visit.',
+    instead:'Your existing metrics can already show failures by browser.'}
+]}/>
+
+OpenTelemetry calls browser instrumentation [experimental and mostly unspecified](https://opentelemetry.io/docs/languages/js/). The [browser project](https://github.com/open-telemetry/opentelemetry-browser) marks `browser-api`, `browser-instrumentation` and `browser-sdk` experimental. It marks the older Fetch and XMLHttpRequest packages deprecated. [Browser instrumentation 0.15.0](https://github.com/open-telemetry/opentelemetry-browser/releases/tag/browser-instrumentation-v0.15.0) shipped on 11 December 2026.
+
+Honeycomb includes [SLO burn alerts](https://docs.honeycomb.io/notify/slos/monitor) on Pro and Enterprise.
+
+Weekly downloads for [OpenTelemetry API, 178 million](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@opentelemetry%2Fapi), [Web Trace SDK, 14.6 million](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@opentelemetry%2Fsdk-trace-web), [browser instrumentation, 3.7 million](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@opentelemetry%2Fbrowser-instrumentation) and [Honeycomb Web SDK, 344,000](https://api.npmjs.org/downloads/point/2026-12-14:2026-12-20/@honeycombio%2Fopentelemetry-web). The API count includes uses outside the browser.
+
+</details>
+<details class="tool-group">
+<summary>Reach the person on call and coordinate a response</summary>
+
+<Tools items={[
+  {name:'PagerDuty',href:'https://www.pagerduty.com/platform/incident-management/',use:'Standard',maturity:'Stable',
+    role:'Call the person on duty and contact a backup if nobody answers.',
+    instead:'A ticket for the next working day gives the team enough time.'},
+  {name:'incident.io',href:'https://incident.io/solution/incident-management-software',use:'Growing',maturity:'Stable',
+    role:'Call responders and coordinate their decisions and updates in one incident record.',
+    instead:'Your current alert service, a named lead and a shared log already cover those jobs.'}
+]}/>
+
+For adoption, we used the companies’ own figures. [PagerDuty reported 15,327 paying customers](https://www.pagerduty.com/newsroom/pagerduty-announces-third-quarter-fiscal-2027-financial-results/) in October 2026. [incident.io reported over 2,000 companies](https://incident.io/blog/incident-io-launches-pager-duty-rescue-program). Both counts cover the whole product.
+
+[Grafana OnCall OSS is archived](https://github.com/grafana-cold-storage/oncall). Grafana offers [Cloud IRM](https://grafana.com/blog/grafana-oncall-maintenance-mode/) as its hosted replacement.
+
+Atlassian gives two end dates for Opsgenie. Its [licensing page says 5 April 2027](https://www.atlassian.com/licensing/opsgenie) and its [migration page says 15 December 2027](https://www.atlassian.com/software/opsgenie/migration). Check your deadline with Atlassian before planning the move.
+
+</details>
+
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="What would prove the assistant wrong?">
+
+An assistant can quickly group {wet} error reports by browser and release. But suppose only the reports disappeared. It might blame the page even though everyone got an umbrella.
+
+Ask for the evidence behind each conclusion and **one test that could disprove it**. Try Unlock inside the chat app. Watch the lock and check the report separately.
+
+If AI helps you release more often, you have more changes to watch. Agree in advance what it may do alone. A person decides whether to roll back and what to tell the public.
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="What would change your mind?">
+
+<Drill n="01" question="How do you know the page works for real users right now?" constraint="The server shows zero errors. A scripted check passes in one common browser. What evidence would change your answer?">
+
+Those two checks miss taps that never reach the server. I’d compare recent taps with on-time releases by browser and version. I’d check that new reports still arrive.
+
+If only one group has gaps, I’d **try Unlock in that browser**. A working lock with no report would make me investigate how the reports travel.
+
+</Drill>
+
+<Drill n="02" question="Which target would you set for checkout?" constraint="Last month 99.7% of 10,000 confirmed orders showed confirmation within five seconds. A manager wants 100%. What evidence would change your target?">
+
+If buyers accept that wait, I’d start with **at least 99.7% within five seconds of submit over 30 days**. Count each confirmed order once. At 10,000 orders that allows 30 misses. A 100% target allows none. Track orders that never reach confirmation separately.
+
+If late confirmations lead to duplicate payments, I’d seek a tighter target and plan the work to meet it. At 99.9%, only 10 misses fit.
+
+</Drill>
+
+<Drill n="03" question="It’s 02:00. What do you do in the first ten minutes?" constraint="Checkout has failed for 8% of buyers since a 01:30 release changed how orders are stored. What evidence would change your recovery plan?">
+
+**First two minutes.** Confirm the failures and stop the rollout. Name a lead, a repairer and someone to update buyers and support. Start a timeline.
+
+**By minute five.** Check saved orders before advising a retry. Give buyers a safe way to check their order and a time for the next update.
+
+**By minute ten.** Test whether the old code can read and update a new order safely. If it can, try the rollback on a small group. If it can’t, bypass the failing step or repair the current version. Verify new checkouts and reconcile earlier payments before closing the incident.
+
+</Drill>
+
+<Drill n="04" question="Successful taps fell 30% on the chart. Who is affected?" constraint="The browser sends the reports. A content blocker released a new version this morning. What evidence would change your explanation?">
+
+I’d compare page loads, server requests and success reports with the same period yesterday. Split them by browser and page release. Fewer visits alone could explain fewer successes.
+
+If traffic holds steady, I’d try the same tap **with and without the new blocker**. A working lock and a missing report point to lost data. If the lock stays shut too, I’d check how many visitors share that setup and treat it as a service failure.
+
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the evidence">
+
+Checked 28 December 2026. The square, its visitors and the checkout figures are teaching examples. The tool groups link to the product documentation and download counts.
+
+- **Targets and alerts.** [Choosing an SLO](https://sre.google/workbook/implementing-slos/) · [Alert windows and burn rates](https://sre.google/workbook/alerting-on-slos/)
+- **Tracing.** [How spans form a trace](https://opentelemetry.io/docs/concepts/signals/traces/) · [When to sample](https://opentelemetry.io/docs/concepts/sampling/)
+- **Incidents.** [Responding to an incident](https://sre.google/workbook/incident-response/) · [Roles and handovers](https://sre.google/sre-book/managing-incidents/)
+
+### AI during an incident
+
+These claims come from the makers. They have not been independently measured here. [Datadog Bits](https://docs.datadoghq.com/bits_ai/bits_investigation/investigate_issues/) can investigate RUM and SLO monitors and either give a conclusion or say the evidence is insufficient. [incident.io](https://docs.incident.io/investigations/trust-and-safety) links each finding to evidence and proposes code changes through a pull request. [PagerDuty](https://www.pagerduty.com/platform/ai-agents/sre/) waits for approval before a repair unless the team permits independent action.
+
+### Related guides
+
+- [Choosing what to test](/testing-and-quality/#boundary) · [Collecting less personal data](/web-security-and-privacy/#sharing).
+- [Safe recovery](/delivery-and-developer-experience/#recovery) · [Payment retries](/backend-api-and-cloud-basics/#retry)
+- [Reviewing AI changes](/ai-assisted-engineering/)
+
+</RefSection>

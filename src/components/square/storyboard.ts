@@ -44,10 +44,15 @@ export function story(kind:Story,small:boolean,heights:number[]) {
     if(beat<2){
       crowd(draw,beat?1:t,beat?t:0,fall,1,reverse);
     }else if(beat===2){
-      const up=ease(t,0,.27);
-      if(up<1)crowd(draw,1,1,fall);
-      if(up)tap(blend(draw,up),small,0,false,true,1,0,ease(t,.31,.627),1-up);
-      rain(draw,small,fall,.8*up);
+      // Change the view only under full cover. No two racks share a frame.
+      if(t<.13){
+        crowd(draw,1,1,fall);
+        draw('night',0,0,1,ease(t,0,.13));
+      }else{
+        tap(draw,small,0,false,true,1,0,ease(t,.36,.627),1-ease(t,.13,.36));
+        rain(draw,small,fall);
+        draw('night',0,0,1,1-ease(t,.13,.27));
+      }
     }else if(beat===3){
       const wide=ease(t,.394,.5);
       if(wide<1){

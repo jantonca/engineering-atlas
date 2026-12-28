@@ -79,7 +79,9 @@ test('the first picture conceals the outcome until a staff test explains the gro
       const people=layout(start(cause),view);
       const marks:unknown[][]=[];
       paintGame((...args)=>marks.push(args),people,people,1);
-      assert.equal(marks.filter(([key])=>key==='mist').length,12);
+      assert.equal(people.filter(p=>p.hidden).length,12);
+      const patches=view==='start'?1:view==='rack'?(cause==='locks'?1:3):cause==='locks'?2:1;
+      assert.equal(marks.filter(([key])=>key==='mist').length,patches);
       assert.equal(marks.filter(([key])=>String(key).startsWith('open')).length,48);
       return marks;
     };

@@ -25,7 +25,7 @@ export async function run(root:HTMLElement){
   let walk:Draw|undefined;
   const animate=async()=>{walk=(await surface(canvas)).draw};
   if(!reducedMotion())await animate();
-  const draw:Draw=(name,x,y,k=1,a=1,f=1)=>{
+  const draw:Draw=(name,x,y,k=1,a=1,f=1,height=1)=>{
     if(!tiles[name]&&walk){
       ctx.setTransform(1,0,0,1,0,0);
       walk(name,x,y,k,a,f);
@@ -34,7 +34,7 @@ export async function run(root:HTMLElement){
     const [u,v,w,h,dx,dy]=tiles[name]??tiles['legs0-2'];
     ctx.globalAlpha=a;
     ctx.setTransform(f,0,0,1,x,y);
-    ctx.drawImage(sheet,u,v,w,h,dx*k,dy*k,w*k,h*k);
+    ctx.drawImage(sheet,u,v,w,h,dx*k,dy*k*height,w*k,h*k*height);
   };
   const sort=[...root.querySelectorAll<HTMLButtonElement>('[data-sort]')];
   const selects=root.querySelectorAll('select');
