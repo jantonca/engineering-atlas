@@ -13,9 +13,13 @@ const file=name=>new URL('../plates/'+name,import.meta.url).pathname
 const {plan,patterns}=JSON.parse(readFileSync(file('tiles.json')))
 if(patterns.length!==scene(start(false)).balloons) throw Error('Check the flight path')
 const sheet=readFileSync(file('field.webp'))
-for(const small of [true,false]){
- const prefix=small?'small-':''
- const view=small?{w:1080,h:2040,small,bottom:215,copy:656}:{w:2016,h:970,small,bottom:48,copy:0}
+const stills=[
+ {prefix:'small-',w:1080,h:2040,small:true,bottom:215,copy:686},
+ {prefix:'tablet-',w:1570,h:2040,small:true,bottom:95,copy:825},
+ {prefix:'',w:2016,h:970,small:false,bottom:48,copy:420}
+]
+for(const view of stills){
+ const {small,prefix}=view
  const ids=new Map()
  for(const finish of [false,true]){
    let body=''
@@ -26,7 +30,7 @@ for(const small of [true,false]){
      const [left,top,width,height,dx,dy,w,h]=plate?
       (small?[0,0,0,0,0,-2360,1160,2360]:[0,0,0,0,0,-1320,2200,1320]):plan[key]
      if(!ids.has(key)){
-       const input=plate?sharp(file(prefix+key+'.webp')):sharp(sheet).extract({left,top,width,height})
+       const input=plate?sharp(file((small?'small-':'')+key+'.webp')):sharp(sheet).extract({left,top,width,height})
        ids.set(key,input.png().toBuffer().then(buffer=>buffer.toString('base64')))
      }
      crops.push(key)

@@ -1,4 +1,5 @@
-import {drawField, type Stamp, type Stroke, type View} from './drawing';
+import {drawField} from './drawing';
+import type {Stamp, Stroke, View} from './stage';
 import type {scene} from './booking';
 import tiles from './plates/tiles.json';
 import field from './plates/field.webp?url';
@@ -33,7 +34,7 @@ export async function surface(canvas:HTMLCanvasElement,small:boolean){
       return;
     }
     const [left,top,width,height,dx,dy,w,h]=bounds[key];
-    const sprite=key.startsWith('silk')&&key!=='silk0'&&key!=='silk'+tiles.frames?cloth:sheet;
+    const sprite=key.startsWith('silk')&&key!=='silk'+tiles.frames?cloth:sheet;
     if(angle||shear||s<0){
       ctx.save();
       ctx.translate(x,y);
@@ -49,7 +50,14 @@ export async function surface(canvas:HTMLCanvasElement,small:boolean){
     ctx.lineWidth=w;
     ctx.stroke(new Path2D(d));
   };
+  let first=true;
   return (view:View,frame:ReturnType<typeof scene>,wind:number)=>{
+    if(first){
+      // Submit both sheets and both landscapes on this canvas before
+      // playback. The opening sky covers the sample swatches.
+      for(const bitmap of [before,after,sheet,cloth])ctx.drawImage(bitmap,0,0,32,32,0,0,32,32);
+      first=false;
+    }
     ctx.setTransform(canvas.width/view.w,0,0,canvas.height/view.h,0,0);
     drawField(draw,stroke,view,frame,wind);
   };

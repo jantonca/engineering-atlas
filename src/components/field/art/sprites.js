@@ -1,10 +1,11 @@
 import { writeFileSync } from 'node:fs'
 import { render, sharp, g, at, oval, lamp, line, rect } from './brush.js'
 import { seedHeads } from './valley.js'
-import { traveller, companion, crew, walkingLegs } from './people.js'
+import { traveller, companion, crew, pilot, walkingLegs } from './people.js'
 import { inside, burner, hull, gate, airborne } from './basket.js'
-import { envelope, fan, patterns } from './silk.js'
+import { envelope, patterns } from './silk.js'
 import { hut, fire, marks, mist, shadow, sunrise } from './ground.js'
+import { fan, stand, roll, trolley, wheel } from './equipment.js'
 import { drape } from './drape.js'
 
 const file=name=>new URL('../plates/'+name,import.meta.url).pathname
@@ -23,7 +24,8 @@ for(let i=0;i<=14;i++)tile('gate'+i,gate((i-6)/8),-90,740,150,128)
 tile('man',traveller(),-32,-165,80,130,1.75)
 for(let i=0;i<=6;i++)tile('woman'+i,companion(i/6),-52,-160,104,128,1.75)
 for(let i=0;i<12;i++)tile('step'+i,walkingLegs(i*Math.PI/6),-40,-70,88,76,1.5)
-tile('pilot',crew(true),-40,-162,100,168,1.5)
+tile('pilot',pilot(),-46,-162,105,168,1.5)
+for(let i=0;i<7;i++)tile('push'+i,crew(i/7),-64,-162,100,102,1.25)
 tile('crew',crew(),-60,-162,100,168,1.5)
 tile('hut',hut(),-90,-120,290,154,1.25)
 tile('marks',marks(),-28,-84,312,100)
@@ -32,7 +34,11 @@ tile('glow',oval(0,0,50,50,lamp)+oval(0,0,6,6,'#ffffcf'),-50,-50,100,100)
 tile('shadow',shadow(),-138,-26,600,204,.5)
 tile('peg',line('M1 1l-5 -19','#352531',5)+line('M-1 1l-5 -19','#f2ab62',1)+rect(-6,-9,10,6,'#4e2f34')+
  line('M0 0q20 10 37 -2t27 6q-31 12 -61 1t-27 5q31 4 54 -4','#543433',2.4),-32,-24,106,42)
-tile('fan',fan(),-50,-42,100,90,1.25)
+tile('stand',stand(),-52,-4,106,62,1.25)
+for(let i=0;i<6;i++)tile('fan'+i,fan(12*i),-50,-56,106,102,1.25)
+tile('trolley',trolley(),-120,-16,256,28,1.25)
+tile('wheel',wheel(),-18,-18,36,36,1.5)
+tile('roll',roll(),-104,-96,212,102,1.25)
 tile('grass',seedHeads(),-38,838,695,190)
 patterns.forEach((id,i)=>{
  const cradle=g('basket'+i,airborne(id),at(0,183,.78))
@@ -57,10 +63,9 @@ async function pack(tiles,name,quality){
 }
 const frames=60
 tile('silk'+frames,envelope('silk'),-264,-10,528,636,1.24)
-tile('silk0',envelope('silk0',0),-10,720,220,120,1.25)
 await pack(tiles,'field',88)
 tiles.length=0
-for(let i=1;i<frames;i++){
+for(let i=5;i<frames;i++){
  const t=i/frames
  const {cy,y,depth}=drape(t)
  const top=Math.floor(cy)-(t<.2?32:10)

@@ -51,21 +51,25 @@ import { price } from './booking';
   }
   :global(.motion) header:not(.still) { background-image: url('./plates/start.webp'); }
   header [hidden] { display: none; }
-  canvas, header::after {
+  canvas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
     z-index: -2;
   }
+  /* Keep the footnote legible over the bright seed heads. */
   header::after {
     content: '';
+    position: absolute;
+    inset: auto auto 0 0;
+    width: 41%;
+    height: 3.1rem;
     z-index: -1;
-    background: radial-gradient(ellipse 48% 110% at 8% 0%, #0d2944f2 8%, #132c48de 70%, transparent 93%);
-    height: calc(var(--fade,41%) * 1.5);
-    mask-image: linear-gradient(black 51%, #000e 64%, transparent 84%);
+    background: linear-gradient(transparent, #091d31d9 52%, #091d31e6);
+    mask-image: linear-gradient(to right, black 54%, transparent);
   }
-  .copy { margin: 4.3svh 0 0 4.5%; width: 37%; }
+  .copy { margin: 3.65svh 0 0 4.5%; width: 37%; }
   .copy :global(h1) {
     font: 740 min(4.1vw,7.4svh)/1.02 var(--font-display);
     font-variation-settings: 'wdth' 88;
@@ -80,17 +84,23 @@ import { price } from './booking';
   .copy :global(p) {
     font: 480 clamp(1rem,1.24vw,1.5rem)/1.38 var(--font-body);
     max-width: 23em;
-    margin-top: .83rem;
+    margin-top: .59rem;
   }
   .copy :global(small) {
     display: block;
-    margin-top: .64rem;
+    position: absolute;
+    left: 4.5%;
+    bottom: 1.1%;
+    width: clamp(11.55rem,12.4vw,15rem);
+    text-align: center;
     font: 450 .9rem/1.3 var(--font-body);
     color: #e4f0f8;
   }
   .copy :global(.total) {
-    font-weight: 700;
-    margin-left: 1em;
+    display: block;
+    margin-top: .3rem;
+    font: 720 clamp(1.25rem,1.66vw,1.9rem)/1.21 var(--font-display);
+    letter-spacing: -.02em;
     color: #ffdfa6;
   }
   :global(.motion) header:not(.still, [data-paid]) .copy :global(.total),
@@ -110,7 +120,7 @@ import { price } from './booking';
     border-radius: 2rem;
     padding: 1.6rem .73rem .95rem;
     box-shadow: 0 1px 1px 1px #ffe8bf8f inset, 0 0 0 1px #c8cfcd, 0 9px 30px #09182370;
-    width: clamp(10.65rem,12.35vw,15rem);
+    width: clamp(11.55rem,12.4vw,15rem);
     text-align: center;
     position: relative;
   }
@@ -159,11 +169,18 @@ import { price } from './booking';
   @media (max-width: 900px), (max-aspect-ratio: 6/5) {
     header { min-height: 27rem; background-image: url('./plates/small-end.webp'); }
     :global(.motion) header:not(.still) { background-image: url('./plates/small-start.webp'); }
-    header::after { mask-image: none; height: 100%; background: linear-gradient(#0c233dd9, #132f488a 24%, transparent 46%, transparent 77%, #0a1c34b0); }
+    header::after {
+      inset: 0;
+      width: auto;
+      height: auto;
+      mask-image: none;
+      background: linear-gradient(#0c233d99, #132f4833 28%, transparent 48%, transparent 77%, #0a1c34b0);
+    }
     .copy { width: 90%; margin: clamp(1rem,3svh,3rem) auto 0; }
     .copy :global(h1) { font-size: min(9vw,5.6svh); }
     .copy :global(p) { max-width: 31em; margin-top: .7rem; font-size: clamp(1rem,3.96vw,1.25rem); line-height: 1.29; }
-    .copy :global(small) { margin-top: .48rem; font-size: .8125rem; }
+    .copy :global(.total) { margin-top: .36rem; }
+    .copy :global(small) { position: static; width: auto; text-align: left; margin-top: .26rem; font-size: .8125rem; }
     .desk {
       bottom: max(12px,env(safe-area-inset-bottom));
       inset-inline: 3%;
@@ -190,28 +207,37 @@ import { price } from './booking';
     .controls { position: absolute; gap: .25rem; right: 1%; bottom: calc(100svh - var(--header-h) - var(--localnav-h) - 4.1rem - env(safe-area-inset-bottom)); }
 
   }
+  @media (min-aspect-ratio: 5/9) and (max-aspect-ratio: 6/5) {
+    header { background-image: url('./plates/tablet-end.webp'); }
+    :global(.motion) header:not(.still) { background-image: url('./plates/tablet-start.webp'); }
+  }
   @media (max-width: 379px) {
     .action, .ticket, .result { font-size: .875rem; }
     .phone { padding: .52rem .6rem; }
-    .action { padding-inline: .2rem; }
+    .action { padding-inline: .12rem; }
     .controls { right: -1%; gap: .15rem; }
     .copy :global(h1) { font-size: 8.25vw; }
-    .copy :global(.total) { margin-left: .45em; color: #fff4d3; }
+    .copy :global(.total) { font-size: 1.1rem; }
   }
   @media (max-height: 660px) {
     .copy { margin-top: 12px; }
     .copy :global(p), .copy :global(small) { margin-top: .35rem; }
     .copy :global(p) { line-height: 1.22; }
     .desk { bottom: 10px; }
+    .copy :global(.total) { margin-top: .12rem; }
+    .copy :global(small) { margin-top: .12rem; }
   }
   @media (max-width: 480px) {
     .copy { margin-top: 1.56rem; }
+  }
+  @media (min-width: 901px) and (min-aspect-ratio: 6/5) and (max-height: 660px) {
+    .desk { bottom: 6%; }
   }
   @media (min-width: 901px) and (max-width: 1240px) and (min-aspect-ratio: 6/5) {
     .phone { padding-block: 1.26rem .64rem; }
     .ticket strong { font-size: 1.8rem; }
     .result { height: 1.85em; }
-    .desk { bottom: 2.5%; }
+    .desk { bottom: 6%; }
     .copy :global(small) { font-size: .83rem; }
   }
   /* At high zoom the shared navigation can leave just enough room for
@@ -227,7 +253,7 @@ import { price } from './booking';
     header::after { background: linear-gradient(#102840ed, #102840ce 43%, transparent 62%); }
   }
   @media (max-width: 900px) {
-    header:not(:has(.desk:not([hidden]))) { min-height: 38rem; }
+    header:not(:has(.desk:not([hidden]))) { min-height: 28.75rem; }
     header:not(:has(.desk:not([hidden]))) .copy { margin-top: 1rem; }
   }
   @media (forced-colors: active) {

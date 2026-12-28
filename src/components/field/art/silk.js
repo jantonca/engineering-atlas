@@ -1,4 +1,4 @@
-import { g,rect,path,line,oval,grad,clip,reseed,rand,range,pick,many,rad,wash,pt,horizontal,lamp } from './brush.js'
+import { g,path,line,oval,grad,clip,reseed,rand,range,pick,many,rad,wash,pt,horizontal,lamp } from './brush.js'
 const {sin,cos,PI,pow,abs}=Math
 const sunlight=rad('sunlight',[.04,.46,.74],[[0,'#fff6a5',.83],[.24,'#ffb452',.42],[.62,'#ff4852',.08],[1,'#521443',0]])
 const volume=grad('volume',[[0,'#ffec97',.9],[.035,'#ffbd55',.45],[.17,'#fa8259',.04],[.31,'#f53454',0],[.48,'#620f49',.05],[.678,'#150c39',.42],[.871,'#12122f',.63],[.98,'#1d2241',.51],[1,'#4a528b',.38]],horizontal)
@@ -27,8 +27,8 @@ function point(u,t){
   -(1-edge)*1.9*cos(PI*t)*radius/250+folds*(4*wrinkle+5*sin(7*u+4*t))
  // The underside settles into the dew long before it leaves the ground.
  const rest=Math.max(0,Math.min(1,(slack-.4)*2))
- const sag=rest*(1-z*z)*bulge
- return pt(X,Y+sag*Math.max(0,812-Y)*.72)
+ const sag=rest*(1-z*z)*bulge*(.72+.38*Math.max(0,Math.min(1,(cy-618)/100)))
+ return pt(X,Y+sag*Math.max(0,819-Y))
 }
 function curve(fn,n=30,a=0,b=1){
  let d=''
@@ -129,44 +129,12 @@ export function envelope(id,time=1){
    }
    seams+=line(fade,'#330e36',hero?1.3:1.7,.43)+line(meridian(i+.026),'#fff8c9',hero?1:1.5,.43)
  }
- const wrap=Math.max(0,1-time/.18)
  const skin=g('cloth',path(outline,hero?silk:fabrics[id][0])+g(id+'-panels',p+seams+(hero?stitching():'')+
  path(outline,hero?volume:farSide)+(hero?path(outline,sunlight)+path(outline,iceLight)+path(outline,bounce)+topLight():'')+oval(x-12,y,122,126,lamp,.92*(1-slack)**3)+
  band(.956,1,'#25132b',0,12,.73)+(hero?many(11,k=>line(meridian(k+1,.952,1),'#0d1426',2,.38)):''),'',cut)+oval(x,y,r,depth,'#38172d')+
  oval(x+1,y+depth*.18,r*.92,depth*.78,'#140e23',slack)+
- line('M'+pt(x-r,y)+'a'+pt(r,depth)+' 0 0 0 '+pt(2*r,0),'#ffb34c',3,.86*slack), '', wrap?clip('spill'+id,'M-300 '+(822-188*(1-wrap))+'h600v250h-600Z'):'')+
-  (wrap?g('bundle',roll(Math.min(1,wrap*3)),'translate('+(wrap-1)*110+' '+(wrap-1)*114+') translate(92 775) scale(1 '+(.48+.52*wrap)+') translate(-92 -775)'):'')
+ line('M'+pt(x-r,y)+'a'+pt(r,depth)+' 0 0 0 '+pt(2*r,0),'#ffb34c',3,.86*slack))
  return skin
-}
-const pack=grad('pack',[[0,'#741330'],[.16,'#ed3845'],[.58,'#ad1134'],[.87,'#501634'],[1,'#27192a']])
-function roll(opacity){
- const d='M18 738 Q40 732 55 736L87 732L143 736 Q183 731 190 769Q204 810 170 822L55 822L16 817Q-8 793 2 760Z'
- let body=path(d,pack)
- for(const x of [34,111]){
-   body+=path('M'+pt(x,736)+'q-19 18 0 54l17 -14 22 17q-16 -38 1 -59l-22 16Z','#ffe2ac')+
-   line('M'+pt(x,790)+'l17 -14 22 17','#ffc061',3)
- }
- body+=many(6,i=>line('M18 '+(744+i*13)+'q52 6 106 -1t39 2','#31122f',2,.34))
- for(const x of [25,104]){
-   const strap='M'+pt(x,735)+'q-20 32 2 83'
-   body+=line(strap,'#241a2c',11)+line(strap,'#ffbe73',1.2)+rect(x-13,776,14,13,'#ffb453',1,2)+rect(x-11,778,10,9,'#362535')
- }
- body+=oval(170,779,28,43,'#5c1833')+many(5,i=>line('M'+pt(168,740+i*8)+'a'+pt(25-i*5,39-i*8)+' 0 1 1 -3 1',i%2?'#e34441':'#f29865',4,.73))
- return g('roll',body,'','opacity="'+opacity+'"')
-}
-
-export function fan(){
- let blades=''
- for(let i=0;i<7;i++){
-  blades+=path('M-6 0L-12 -27Q0 -35 11 -27L5 -4Z','#cc792b',1,'transform="rotate('+i*360/7+')"')
- }
- return line('M-35 1L-42 37H41L33 4','#161c31',5)+
-   rect(-47,35,15,9,'#18162a',1,4)+rect(31,34,15,10,'#18162a',1,4)+
-   oval(0,0,38,38,'#182035')+oval(0,0,35,35,'#ebac58')+oval(0,0,32,32,'#232035')+
-   blades+many(5,i=>'<circle r="'+(8+i*6)+'" fill="none" stroke="#20182e" stroke-width="1.8"/>')+
-   line('M-34 0H34M0 -34V34M-23 23L23 -23M-23 -23L23 23','#26172b',2)+
-   oval(0,0,9,9,'#e8a042')+oval(1,2,5,5,'#462336')+
-   line('M-37 2A37 37 0 0 1 -1 -37','#fff6b1',2)
 }
 
 export const patterns=Object.keys(fabrics)

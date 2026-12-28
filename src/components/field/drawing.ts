@@ -1,17 +1,7 @@
-import {drape} from './art/drape.js';
-import {again, lost, others, pay, trip, replyAt, returnTrip, type scene} from './booking.ts';
-import tiles from './plates/tiles.json' with {type:'json'};
-const {frames}=tiles;
-
-export type Stamp = (key:string,x:number,y:number,scale?:number,alpha?:number,sy?:number,angle?:number,shear?:number)=>void;
-export type Stroke = (d:string,c:string,w:number,a?:number)=>void;
-export type View = {w:number;h:number;small:boolean;bottom:number;copy:number};
-const {sin,cos,PI,min,max}=Math;
-const clamp=(n:number)=>max(0,min(1,n));
-function ease(n:number,a:number,b:number){
-  const t=clamp((n-a)/(b-a));
-  return t*t*(3-2*t);
-}
+import { launch } from './inflation.ts';
+import {again, boarding, lost, others, pay, trip, replyAt, returnTrip, end, type scene} from './booking.ts';
+import {ease, clamp, type Stamp, type Stroke, type View} from './stage.ts';
+const {sin,cos,PI,max}=Math;
 
 // A loose flight path in the gap between the headline and the first crown.
 // The narrower view sends them up, into a separate current above the twins.
@@ -29,13 +19,14 @@ const tall=[
 function sky(draw:Stamp,v:View,top:number,t:number,wind:number){
   const {small,w,h,copy}=v;
   // A reader may wait as long as they like before the second tap.
-  const light=.42*ease(t,pay,lost)+.58*ease(t,again,8.37);
+  const light=.42*ease(t,pay,lost)+.58*ease(t,again,end-.17);
   const ground=top-48;
-  const sx=w/(small?1160:2200);
+  // Let the background bleed past the cut on both canvas and stills.
+  const sx=(w+12)/(small?1160:2200);
   const sy=max(1,(ground+1070)/(small?2360:1320), (h-ground)/1070);
   const edge=ground+1070*sy;
-  if(light<1)draw('dawn',0,edge,sx,1,sy);
-  if(light>0)draw('valley',0,edge,sx,light,sy);
+  if(light<1)draw('dawn',-6,edge,sx,1,sy);
+  if(light>0)draw('valley',-6,edge,sx,light,sy);
   draw('sun',w*(small?.5:.231),ground+495+40*(1-light),1,light);
   for(let i=0;i<others;i++){
     const [x,y,width]=(small?tall:wide)[i];
@@ -61,11 +52,20 @@ function sky(draw:Stamp,v:View,top:number,t:number,wind:number){
 function party(draw:Stamp,x:number,y:number,t:number,wind:number){
   // They approach the sill from the foreground. Their feet disappear behind
   // the rim as each steps inside. The gate only swings after the second step.
-  const enter=ease(t,6.69,7.3);
+  const front=()=>{
+    draw('rim',x,y);
+    draw('gate'+Math.round(ease(t,7.56,8.31)*14),x,y);
+  };
+  let crossing=t>=boarding;
 
   for(let i=0;i<2;i++){
-    const step=ease(t,5.76+i*.42,7.11+i*.42);
-    const X=x-81+48*i+step*(50-i*3)+sin(step*PI)*(i?9:34);
+    const step=ease(t,boarding+i*.42,boarding+1.35+i*.42);
+    // Change depth only while both shoulders clear the doorway.
+    if(crossing&&step<.61){
+      front();
+      crossing=false;
+    }
+    const X=x-81+48*i+step*(50-i*3)+sin(step*PI)*(i?9:57);
     const Y=y+893-step*68-4*Math.abs(sin(step*PI*3));
     draw('shadow',X,Y,.26,1-step);
     draw('step'+(Math.round(step*18)%12),X,Y);
@@ -73,72 +73,7 @@ function party(draw:Stamp,x:number,y:number,t:number,wind:number){
     draw(i?'woman'+Math.round(look):'man',X,Y);
   }
 
-  draw('rim',x,y,1,enter);
-  draw('gate'+Math.round(ease(t,7.56,8.31)*14),x,y,1,enter);
-}
-
-function rig(draw:Stamp,line:Stroke,x:number,y:number,p:number,angle:number){
-  const {r,x:mx,y:my,cx,cy}=drape(p);
-  const taut=ease(p,.58,.98);
-  for(const side of [-1,1]){
-    const anchor=x+side*208;
-    const foot=y+856;
-    draw('peg',anchor,foot,side===1?1:-1,1,1);
-    if(p<.55)continue;
-    // Peg lines take the load one panel above the mouth. Burner wires
-    // run from the mouth itself and stay inside the two peg lines.
-    const a=x+mx+(cx-mx)*.1+side*(r+32)+angle*53;
-    const b=y+my+(cy-my)*.1;
-
-    const opacity=ease(p,.55,.69);
-    const slack=(1-taut)*55;
-    const d=`M${a},${b} Q${(a+anchor)/2+side*slack},${(b+foot)/2+slack} ${anchor},${foot}`;
-    line(d,'#2c1e30',3,opacity);
-    line(d,'#ffd17e',.95,opacity*.89);
-    if(p<.78)continue;
-    for(const offset of [0,23]){
-      line(`M${x+mx+side*(r-offset)},${y+my}L${x+side*57},${y+640}`,'#321e29',offset?1.3:2,ease(p,.78,.86));
-    }
-  }
-}
-
-function launch(draw:Stamp,line:Stroke,x:number,y:number,t:number,wind:number,twin:boolean){
-  const elapsed=t-(twin?again:pay)-trip;
-  const p=clamp(elapsed/2.29);
-  const side=twin?1:-1;
-  const crewX=x+(twin?214:-188);
-  const angle=ease(p,.81,1)*(.013*sin(wind*.88+side)+side*.008);
-  const n=Math.round(frames*p);
-  const pose=drape(p), baked=drape(n/frames);
-  // Pin each sampled drawing at both the crown and the throat. Between
-  // poses use the continuous height so the lift follows the air, frame by frame.
-  const sy=(pose.y-pose.cy)/(baked.y-baked.cy);
-  const sx=pose.width/baked.width;
-  const shear=((pose.x-pose.cx)-sx*(baked.x-baked.cx))/(baked.y-baked.cy);
-  const X=x+pose.x-baked.x*sx-baked.y*shear+sin(angle)*pose.y-43*(1-ease(p,0,.24));
-  const Y=y+pose.cy-baked.cy*sy+14*(1-ease(p,.3,.5));
-  draw('marks',x-140,y+931,.94,.82);
-  draw('shadow',x,y+830);
-  draw('shadow',crewX,y+865,.42);
-  const revealed=ease(p,.29,.49);
-  if(revealed)draw(twin?'empty':'floor',x,y,1,revealed);
-  draw('silk'+n,X,Y,sx,1,sy,angle,shear);
-  rig(draw,line,x,y,p,angle);
-  // Keep the top of the frame below the lower lip as it opens.
-  const clearance=(740-pose.y-pose.depth-4)/117;
-  const lift=min(ease(p,.59,.78),clamp(clearance));
-  if(lift>0)draw('burner',x,y+740*(1-lift),1,1,lift);
-  if(!twin){
-    draw('shadow',x+213,y+830,.4);
-    draw('fan',x+213,y+794,.78);
-    if(revealed)draw('rim',x,y,1,revealed);
-    party(draw,x,y,t,wind);
-  }
-  if(p>.78){
-    const burst=sin(PI*ease(p,.78,.99));
-    draw('flame',x,y+625,1+burst*.54,ease(p,.78,.84),.92+burst*.94+.09*sin(wind*7));
-  }
-  draw(twin?'crew':'pilot',crewX,y+865);
+  if(crossing)front();
 }
 
 function signal(draw:Stamp,line:Stroke,x:number,y:number,hx:number,hy:number,elapsed:number,second:boolean){
@@ -163,8 +98,9 @@ export function drawField(draw:Stamp,line:Stroke,v:View,frame:ReturnType<typeof 
   const {hutX,hutY}=sky(draw,v,top,t,wind);
   const center=w*(small?.5:.705);
   const gap=small?271:max(275,w*.137);
-  launch(draw,line,center-gap,top,t,wind,false);
-  launch(draw,line,center+gap,top+19,t,wind,true);
+  launch(draw,line,v,center-gap,top,t,wind,false);
+  party(draw,center-gap,top,t,wind);
+  launch(draw,line,v,center+gap,top+19,t,wind,true);
   for(const tap of [pay,again]){
     const y=small?h-bottom+86:h*.79;
     signal(draw,line,small?w*.447:w*.132,y,hutX+16,hutY-46,t-tap,tap===again);

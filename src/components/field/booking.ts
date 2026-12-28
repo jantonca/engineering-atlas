@@ -6,8 +6,10 @@ const words: Record<number,string> = {12:'Twelve', 13:'Thirteen'};
 export const title = [words[couples]+' couples.', words[couples+1]+' balloons.'];
 
 // The opening compresses the wait and the crews' work into a few seconds.
-export const pay = 1.04, lost = 3.92, again = 5.54, end = 8.5;
+export const pay = 1.04, lost = 3.92, again = 5.54;
 export const trip = .58, replyAt = .76, returnTrip = .44;
+export const boarding = again + .22, delivery = 1.46, filling = 2.29;
+export const end = again + trip + delivery + filling + .17;
 const booked = again + replyAt + returnTrip;
 export type Play = {time:number; auto:boolean};
 
@@ -24,7 +26,7 @@ export function scene({time}:Play) {
   const total = price*payments;
   const result = state==='booked' ? 'Booked ✓' : state==='no reply' ? 'No reply' : '';
   const action = state==='ready' ? 'Pay' : state==='no reply' ? 'Pay again' :
-    state==='waiting' ? 'Waiting…' : 'Pay yourself';
+    state==='waiting' ? 'Waiting…' : 'Try it yourself';
   const announcement = state==='no reply' ? 'No reply. One balloon is ready for the couple.' :
     state==='booked' ? `Booked. Two balloons for one couple. Two payments totalling €${total}.` : '';
   return {time,state,requests,payments,balloons,total,result,action,announcement} as const;

@@ -1,6 +1,6 @@
 import { advance, press, scene, start, again, pay } from './booking';
 import { surface } from './surface';
-import type {View} from './drawing';
+import type {View} from './stage';
 
 export function opening(root:HTMLElement){
   const small=matchMedia('(max-width: 900px), (max-aspect-ratio: 6/5)');
@@ -16,7 +16,7 @@ export function opening(root:HTMLElement){
   let play=start(true,reduce.matches);
   let paint:Awaited<ReturnType<typeof surface>>|undefined;
   let view:View;
-  let visible=false, paused=false;
+  let visible=false, paused=false, ready=false;
   let last=0, wind=0, raf=0;
   let state='';
   let mountedSmall=small.matches;
@@ -25,8 +25,8 @@ export function opening(root:HTMLElement){
     if(!paint||!view)return;
     const frame=scene(play);
     paint(view,frame,wind);
+    root.toggleAttribute('data-paid',frame.payments===2);
     if(state!==frame.state){
-      root.toggleAttribute('data-paid',frame.state==='booked');
       action.textContent=frame.action;
       action.setAttribute('aria-disabled',String(frame.state==='waiting'));
       result.textContent=frame.result;
@@ -47,7 +47,7 @@ export function opening(root:HTMLElement){
   function schedule(){
     cancelAnimationFrame(raf);
     last=0;
-    if(visible&&paint&&!document.hidden&&!reduce.matches&&!paused)raf=requestAnimationFrame(tick);
+    if(visible&&ready&&paint&&!document.hidden&&!reduce.matches&&!paused)raf=requestAnimationFrame(tick);
   }
   function resize(){
     if(!paint||small.matches!==mountedSmall)return;
@@ -55,13 +55,13 @@ export function opening(root:HTMLElement){
     if(!width||!height)return;
     const portrait=small.matches;
     const caption=copy.offsetTop+copy.offsetHeight;
-    root.style.setProperty('--fade',caption+'px');
     const panel=desk.offsetTop<caption ? 52 : height-desk.offsetTop+20;
     const k=portrait?Math.min(width/1080,Math.max(1,height-caption-panel)/1120):
       Math.min(width/1850,height/970);
     const density=Math.min(2,(portrait?1480:940)/height,2300/width);
-    canvas.width=Math.round(width*density);
-    canvas.height=Math.round(height*density);
+    const pixels=Math.round(width*density), rows=Math.round(height*density);
+    if(canvas.width!==pixels)canvas.width=pixels;
+    if(canvas.height!==rows)canvas.height=rows;
     view={w:width/k,h:height/k,small:portrait,bottom:portrait?panel/k:48,copy:caption/k};
     render();
   }
@@ -105,6 +105,8 @@ export function opening(root:HTMLElement){
   const observer=new ResizeObserver(resize);
   async function mount(){
     const portrait=small.matches;
+    ready=false;
+    schedule();
     try{
       const next=await surface(canvas,portrait);
       if(small.matches!==portrait)return;
@@ -113,11 +115,17 @@ export function opening(root:HTMLElement){
       canvas.hidden=false;
       desk.hidden=false;
       controls();
+      observer.disconnect();
       observer.observe(canvas);
       observer.observe(copy);
       observer.observe(desk);
-      resize();
-      schedule();
+      // Let the first paint and the initial ResizeObserver notification
+      // finish before the playback clock starts.
+      requestAnimationFrame(()=>{
+        if(paint!==next)return;
+        ready=true;
+        schedule();
+      });
     }catch{
       if(small.matches!==portrait)return;
       root.classList.add('still');

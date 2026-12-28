@@ -46,6 +46,6 @@ export function mist(){
 }
 
 export function sunrise(){
- return oval(0,0,297,222,wash('halo',[[0,'#fffde5'],[.14,'#fff8ba',.77],[.59,'#ffbc69',.23],[1,'#ff865c',0]]))+
+ return oval(0,0,297,128,wash('halo',[[0,'#fffde5'],[.14,'#fff8ba',.77],[.59,'#ffbc69',.23],[1,'#ff865c',0]]))+
  oval(0,0,25,25,'#fffeed')
 }
