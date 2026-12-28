@@ -145,6 +145,10 @@
     }
     .controls .segmented button { padding-inline: clamp(.5rem, 3vw, 1rem); }
   }
+  /* Keep both views on the first screen of a portrait tablet. */
+  @media (min-width: 761px) and (max-width: 900px) and (max-aspect-ratio: 6/5) {
+    .square { min-height: min(127vw, 57rem); }
+  }
   @media (max-width: 359px) {
     .square { min-height: 36rem; }
     .story { margin-top: .85rem; }
