@@ -1,0 +1,80 @@
+---
+import '../../styles/sim.css';
+import './game.css';
+import {rules,questionSize,smallAnswer,reservation,gameNotice,ruleSize,shortChat,limit,num} from './budget';
+import {guests,solutions,visitorLabel} from './game';
+import {notice} from './story';
+const extras=[
+  ['rule','Say when you don’t know',ruleSize],
+  ['winter','Pool, this winter',gameNotice],
+  ['summer','Pool, last summer',gameNotice],
+  ['bus','Bus, this winter',gameNotice],
+] as const;
+---
+<section data-game="" aria-label="Load the cabin">
+  <script is:inline>
+    // Hide the answers before the parser reaches them. If the module itself
+    // fails, it won't have registered the lazy loader by DOMContentLoaded.
+    {
+      const game = document.currentScript.parentElement;
+      game.dataset.game = 'boot';
+      document.addEventListener('DOMContentLoaded', () => {
+        if (game.dataset.game === 'boot') game.dataset.game = '';
+      }, {once:true});
+    }
+  </script>
+  <div class="fallback" data-pagefind-ignore>
+    <p>Five loads that get everyone to the pool this Wednesday. Each includes the rules and question.</p>
+    <ol>{solutions.map((load,i)=><li><strong>{guests[i].name}</strong> — {
+      [...extras.filter(([name])=>load[name]).map(([,title])=>title),...(load.chat==='summary'?['chat summary']:[]),
+        load.space+'\u00a0tokens for the answer'].join(', ')
+    }.</li>)}</ol>
+  </div>
+  <div class="play">
+    <header>
+      <div class="eyebrow">{visitorLabel(0)}</div>
+      <h3>{guests[0].ask}</h3>
+    </header>
+    <div class="loading" role="status">Loading the cabin…</div>
+    <div class="map" aria-hidden="true"><canvas></canvas><div class="marks"></div></div>
+    <div class="desk">
+      <div class="panel">
+        <form autocomplete="off">
+          <div class="fixed">Rules {num(rules)} · Question {questionSize} · Always inside</div>
+          {extras.map(([name,title,size])=>
+            <label><input type="checkbox" name={name}/>
+              <span>{title}{name==='winter'&&<small>{notice.depth}</small>}</span>
+              <span>{num(size)}</span>
+            </label>
+          )}
+          <fieldset class="sx-ctl" data-chat hidden>
+            <legend>Chat</legend>
+            <label><input type="radio" name="chat" value="none" checked/>None</label>
+            <label><input type="radio" name="chat" value="all"/>All <span></span></label>
+            <label><input type="radio" name="chat" value="summary"/>Summary {shortChat}</label>
+          </fieldset>
+          <fieldset class="sx-ctl">
+            <legend>Answer</legend>
+            {[smallAnswer,reservation].map(n=><label><input type="radio" name="space" value={n} checked={n===smallAnswer}/>{n}</label>)}
+          </fieldset>
+        </form>
+        <div class="result" hidden>
+          <strong></strong><small data-excerpt></small><p data-answer></p><p data-reason></p>
+          <ol></ol>
+        </div>
+      </div>
+      <footer>
+        <div class="load"><b></b> / {num(limit)}&nbsp;tokens</div>
+        <button class="sx-btn" type="button">Send the cabin</button>
+      </footer>
+    </div>
+    <div class="visually-hidden" role="status" aria-atomic="true"></div>
+  </div>
+</section>
+<style>
+  section {width:min(100% - 2 * var(--gutter),82rem);margin:0 auto 4rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
+  .fallback {max-width:var(--measure);margin:auto;line-height:1.6}
+  ol {padding-left:1.4em}
+  @media(width < 760px),(max-width:960px) and (height > 440px){section{width:min(100% - 1.4rem,36rem)}}
+</style>

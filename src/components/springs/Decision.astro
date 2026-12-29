@@ -1,0 +1,144 @@
+---
+import {picture} from './picture';
+import {position,type Scene} from './view';
+interface Props {kind:Scene;captions:{title:string;text:string;detail?:string}[]}
+const {kind,captions}=Astro.props;
+const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?url',import:'default'});
+---
+<div class="track winter" data-story={kind} style={kind==='context'||kind==='cost'?'--length:280vh':'--length:320vh'}>
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="live" aria-hidden="true"></div>
+    <ol class="beats">
+      {captions.map(({title,text,detail},i)=>
+        <li class:list={[{'is-on':!i}]}>
+          {[false,true].map(small=>
+            <div data-pagefind-ignore aria-hidden={detail ? 'true' : undefined} class:list={['still',{small}]} style={`--image:url(${stills['./day/still-'+(small?'m-':'')+kind+i+'.webp']})`}>
+              {picture[kind](i,1,small).labels.map(word=>
+                <span class={word.kind||undefined} style={position(word)}>{word.text}</span>
+              )}
+            </div>
+          )}
+          <p><b>{title}</b> {text}{detail && <span class="visually-hidden" data-pagefind-ignore> {detail}</span>}</p>
+        </li>
+      )}
+    </ol>
+  </div>
+</div>
+<script>
+  import {onFirstView,motion,rise} from '../../scripts/scenes';
+  import {keepGameInView} from './game-view';
+  const reduced=matchMedia('(prefers-reduced-motion:reduce),(max-height:500px)');
+  const root=document.documentElement.classList;
+  function fallback(){root.remove('motion')}
+  if(reduced.matches)fallback();
+  reduced.onchange=()=>{
+    if(root.toggle('motion',!reduced.matches))rise();
+    dispatchEvent(new Event('resize'));
+  };
+  for(const track of document.querySelectorAll<HTMLElement>('[data-story]')){
+    const load=()=>{
+      if(!motion())reduced.addEventListener('change',load,{once:true});
+      else import('./player').then(player=>player.mount(track,fallback)).catch(fallback);
+    };
+    onFirstView(track,load,'80% 0px');
+  }
+  const game=document.querySelector<HTMLElement>('[data-game]');
+  if(game){
+    onFirstView(game,()=>{
+      keepGameInView(game);
+      import('./play').then(({start})=>start(game)).then(()=>{
+        game.dataset.game='ready';
+      }).catch(()=>{game.dataset.game=''});
+    },'55% 0px');
+    game.dataset.game='loading';
+  }
+</script>
+<style is:global>
+  .winter {margin-block:clamp(3rem,8vh,6rem)}
+  .winter .stage {width:100%;padding:0}
+  .winter :is(.still,.live) {position:relative;container-type:inline-size;--unit:calc(100cqw / 1500)}
+  .winter .still {aspect-ratio:1500/640;max-width:var(--page-max);margin-inline:auto;content-visibility:auto;background:#e4ebf8}
+  .winter .still::before {content:'';position:absolute;inset:0;background:var(--image) center/100% 100%}
+  .winter :is(.small,canvas,.live) {display:none}
+  .winter .beats > li {min-width:0}
+  .winter .beats p {width:min(100% - 2 * var(--gutter),60rem);margin:auto;text-align:center;padding-block:1.1rem}
+  :root.motion .winter .stage {padding:0;grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+  :root.motion .winter .beats {grid-area:1/1/3;grid-template-rows:subgrid}
+  :root.motion .winter .beats > li {display:grid;grid-area:1/1/3;grid-template-rows:subgrid;translate:none;transition:none}
+  :root.motion .winter .beats > li:not(.is-on) {pointer-events:none}
+  :root.motion .winter .beats p {grid-row:2}
+  :root.motion .winter .still {display:none}
+  :root.motion .winter :is(canvas,.live) {
+    position:absolute;display:block;inset:0;grid-area:1/1/2;width:100%;height:100%;
+  }
+  :root.motion .winter canvas {background:#e4ebf8}
+  :root.motion .winter .live {z-index:1}
+  .winter :where(.still,.live) > span {
+    position:absolute;translate:-50% -50%;white-space:pre;text-align:center;
+    color:#202745;font:650 max(13px,var(--fs) * var(--unit))/1.12 var(--font-display);
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  .winter :is(.piece,.choice) {
+    paint-order:stroke fill; -webkit-text-stroke:.093em #faf9fb;text-shadow:0 .045em .01em #fff,0 .05em .2em #dde6ff;
+  }
+  .winter :is(.piece,.board-text,.score,.hand) {
+    font-family:var(--font-serif); font-weight:700;
+  }
+  .winter .choice::first-line {font:700 1.4em/1.02 var(--font-serif)}
+  .winter .notice {line-height:1.27}
+  .winter .notice::first-line {font-weight:800;line-height:1.65}
+  .winter .picked {text-decoration:underline}
+  .winter .earlier {translate:-100% -50%}
+  .winter .latest {translate:0 -50%}
+  .winter .stop {font-weight:900;min-width:1.2em}
+  .winter .tag {background:#343659;color:#fffdf1;padding:.1em .38em}
+  .winter :is(.house,.postmark) {font-family:var(--font-serif)}
+  .winter .score {clip-path:inset(0 0 calc((1 - var(--written)) * 100%) 0)}
+  .winter .hand {font-style:italic}
+  .winter .postmark {font-style:italic;background:#fff5dbed;padding-inline:.26em}
+  .winter :is(.question,.answer,.source,.token) {
+    padding:.28em .55em; background:#fff9ea;border-radius:.16em;line-height:1.17;
+    box-shadow:0 .1em #b3a6a4,0 .23em .4em #27305338;
+  }
+  .winter .mile {color:#fffdf3;text-shadow:0 1px 3px #391d2e}
+  .winter .distance {background:#455371;padding:.07em .32em;border-radius:.35em}
+  .winter .fare-line {line-height:1.02}
+  .winter .uniform {color:#fffce4;font-weight:900;letter-spacing:.04em}
+  .winter .ticket {background:#fff5dc;padding:.28em .56em;border-radius:.18em;box-shadow:0 .13em #ae8769,0 .25em .34em #39375b36}
+  .winter .over {background:#ffbf77}
+  .winter .answer {background:#f4f9ff}
+  .winter .source {background:#ffde88}
+  .winter .token {padding:.16em .23em}
+  .winter .fresh {color:#852639;text-decoration:underline;text-underline-offset:.14em}
+  @media(max-width:760px),(max-aspect-ratio:6/5){
+    .winter .still,.winter .live {--unit:calc(100cqw / 390)}
+    .winter .still {display:none}
+    .winter .still.small {display:block;aspect-ratio:780/1040}
+    .winter .beats p {text-align:left;font-size:1rem;line-height:1.32;padding-block:.82rem}
+    .winter .beats b {display:block;margin-bottom:.16rem}
+  }
+  @media(max-width:360px),(max-height:700px) and (max-width:760px){
+    .winter .fare-line {font-size:12px;line-height:1;translate:-50% -54%}
+    .winter .fare-total {font-size:14px;translate:-50% -40%}
+  }
+  @media(max-height:700px) and (max-width:760px){
+    .winter .beats p {padding-block:.55rem}
+  }
+
+  .winter-question {scroll-margin-top:calc(var(--localnav-h) + 1.25rem);padding-top:2rem}
+  .lesson:has([data-story]) .predict {--bad:light-dark(#95491e,#ffbf74)}
+  .lesson:has([data-story]) .figures {grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:2rem}
+  .lesson:has([data-story]) .figure:nth-child(3) {border-top:0}
+  @media(max-width:56rem){
+    .lesson:has([data-story]) .figure {padding-inline:.3rem}
+    .lesson:has([data-story]) .figures .figure + .figure:nth-child(n) {padding-inline-start:.5rem;border-inline-start:1px solid var(--line)}
+    .lesson:has([data-story]) .figure dt {font-size:.85rem; overflow-wrap:anywhere}
+  }
+  @media(prefers-reduced-motion:reduce),(max-height:500px){
+    .lesson:has([data-story]) .statement span {opacity:1}
+    .lesson:has([data-story]) .figure [data-count] {font-size:0}
+    .lesson:has([data-story]) .figure [data-count]::after {content:attr(data-count) / "";font-size:clamp(2.2rem,5vw,4.5rem)}
+    .lesson:has([data-story]) [data-rise] {opacity:1;translate:none}
+  }
+</style>

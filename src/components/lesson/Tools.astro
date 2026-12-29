@@ -1,9 +1,9 @@
 ---
-// Current tools with the two separate labels the study plan asks for.
+// Show adoption separately from maturity when there is evidence for it.
 interface Tool {
   name: string;
   href: string;
-  use: 'Standard' | 'Growing' | 'New';
+  use?: 'Standard' | 'Growing' | 'New';
   maturity: 'Stable' | 'Experimental' | 'Draft' | 'Retired';
   role: string;
   instead: string;
@@ -17,7 +17,7 @@ const { items } = Astro.props;
       <div class="t-name">
         <a href={t.href}>{t.name}</a>
         <p class="labels">
-          <span class="label" title="How widely used">Use: {t.use}</span>
+          {t.use && <span class="label" title="How widely used">Use: {t.use}</span>}
           <span class:list={['label', { caution: t.maturity !== 'Stable' }]} title="How mature">Maturity: {t.maturity}</span>
         </p>
       </div>

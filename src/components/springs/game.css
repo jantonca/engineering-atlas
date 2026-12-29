@@ -1,0 +1,99 @@
+[data-game] {
+  /* Reserve the actual first turn, including its responsive map, while the art loads. */
+  &[data-game=""] .play, &:not([data-game=""]) .fallback,
+  &[data-game="ready"] .loading {display:none}
+  &:not([data-game="ready"]) .desk {visibility:hidden}
+  .loading {grid-area:2/1;place-self:center;z-index:1;color:#202745;font-weight:650}
+  .play {scroll-margin-top:-16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(22rem,31%);gap:0 3%;align-items:center}
+  h3 {font:700 clamp(1.2rem,2vw,2.25rem)/1.12 var(--font-display);letter-spacing:-.03em;margin:.3rem 0 1rem}
+  .map {grid-area:2/1;position:relative;aspect-ratio:15/8;container-type:inline-size;overflow:hidden;background:#e4ebf8}
+  .marks,canvas {position:absolute;inset:0;width:100%;height:100%}
+  @container(max-width:690px){.marks .office-name{display:none}}
+  .marks span {position:absolute;translate:-50% -50%;color:#35203b;background:#fff1cc;padding:.08em .2em;font:bold max(11px,1.7cqw) var(--font-display)}
+  .marks .office-name{background:none;font-size:1.38cqw}
+  .marks .excerpt{white-space:pre;text-align:center;font-size:max(13px,1.65cqw);border-radius:.3em}
+  .marks .walked {background:none;white-space:pre;color:#19234c;text-align:center;
+    font:700 max(16px,2.7cqw)/1.08 var(--font-serif);paint-order:stroke fill;-webkit-text-stroke:.12em white}
+  .desk {grid-area:1/2/3;align-self:center}
+  .panel {display:grid;align-items:center;min-height:20rem}
+  .panel > * {grid-area:1/1}
+  form {font-size:1rem}
+  .fixed {color:var(--ink-2);font-size:.88em;margin:.4em 0}
+  label,fieldset {display:flex;align-items:center}
+  form > label,fieldset.sx-ctl {border-top:1px solid var(--line)}
+  label {min-height:46px;gap:.52em;cursor:pointer}
+  label span:last-child {margin-left:auto;color:var(--ink-2)}
+  label small,[data-excerpt]:not(:empty) {display:block;color:var(--ink-2);line-height:1.3;font-size:.88em}
+  [data-excerpt]:not(:empty) {margin-top:.3em}
+  input {width:1.15em;height:1.15em;accent-color:var(--ink);margin:0}
+  label:focus-within,button:focus-visible {outline:3px solid var(--ink);outline-offset:1px}
+  fieldset.sx-ctl {justify-content:space-between}
+  fieldset label {gap:.28em;font-size:.88em}
+  legend {float:left;padding:0;font-weight:600}
+  footer {display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:.65rem}
+  .load {font-size:.84em}
+  .load.over {text-decoration:underline wavy; text-underline-offset:4px}
+  .load b {font-size:1.15em}
+  .result {font-size:1rem;line-height:1.35}
+  .result strong {text-transform:uppercase;font-size:.78em;letter-spacing:.08em}
+  [data-answer] {text-wrap:balance;font-size:1.35em;line-height:1.2;margin:.45em 0;font-weight:650;letter-spacing:-.02em}
+  [data-reason] {color:var(--ink-2)}
+  .result li {margin:.5em 0}
+  @media(min-width:961px){
+    [data-answer]:not(:empty){font-size:clamp(1.45rem,1.84vw,1.92rem);padding:.67em .72em;
+      border-radius:.82em .82em .82em .12em;background:light-dark(#dae3f2,#242f46);letter-spacing:-.03em}
+    [data-reason]{font-size:1.1rem;line-height:1.42}
+  }
+  @media(max-width:960px) and (min-height:501px){
+    .play.finished form{display:none}
+    .play.finished .panel {min-height:0;padding-block:.6rem}
+    .play.finished .map {height:min(100svh - 350px,79vw);aspect-ratio:auto}
+  }
+  @media(max-width:960px) and (min-height:740px){
+    .play.finished .map {height:min(100svh - 365px,127cqw,38rem)}
+    .play:not(.finished) .map {height:min(100svh - 472px,105cqw,35rem);aspect-ratio:auto}
+    .play:not(.finished) .panel {min-height:18rem}
+    .play:not(.finished) .eyebrow {display:block}
+    .play:not(.finished) .fixed {margin:.15em 0}
+    .play:not(.finished) label{min-height:44px}
+    .play:not(.finished) footer{padding-top:4px}
+  }
+  @media(max-width:960px){
+    .marks :is(.walked,.excerpt) {display:none}
+    h3 {margin:.2em 0 .4em}
+  }
+  /* A wide phone in landscape has room for the controls beside the map. */
+  @media(width < 760px),(max-width:960px) and (height > 440px){
+    .play {grid-template-columns:100%}
+    .desk {grid-area:3/1}
+    .panel {min-height:19rem}
+  }
+  @media(max-width:480px),(max-height:700px){
+    form,footer,.result {font-size:clamp(14px,4vw,16px)}
+    .fixed {font-size:.86em}
+    .panel {min-height:18rem}
+    label {min-height:44px}
+    footer {padding-top:.28rem}
+    button.sx-btn {min-height:44px;padding:0 .88em}
+    .result li{margin:.26em 0}
+  }
+  @media(max-height:720px) and (max-width:580px){
+    .map {height:clamp(119px,100svh - 450px,53vw);aspect-ratio:auto}
+    .eyebrow {display:block;font-size:.69rem;line-height:1.25;min-height:0;letter-spacing:.05em}
+    .fixed {margin:.16em 0}
+    .panel {min-height:17.9rem}
+    footer {padding-top:1px}
+    h3 {font-size:1.08rem}
+  }
+  @media(max-height:440px){
+    form{scroll-margin-top:var(--localnav-h)}
+    .play:has(.result:not([hidden])) .panel{min-height:0}
+    .play:has(.result:not([hidden])) form{display:none}
+    .result{font-size:.84rem}
+    [data-answer]{font-size:1.08em}
+  }
+  @media (760px <= width <= 960px) and (max-height:440px){
+    .panel {min-height:0}
+    .fixed {margin:0}
+  }
+}
