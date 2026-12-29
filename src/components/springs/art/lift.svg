@@ -8,9 +8,6 @@
 <linearGradient id="glass" x2=".32" y2="1">
 <stop stop-color="#313b60"/><stop offset=".29" stop-color="#7381a8"/><stop offset=".76" stop-color="#e9d5d4"/><stop offset="1" stop-color="#ffce9b"/>
 </linearGradient>
-<linearGradient id="poster" x2=".32" y2="1">
-<stop stop-color="#596897"/><stop offset=".75" stop-color="#ffd7b1"/><stop offset="1" stop-color="#ffe5bf"/>
-</linearGradient>
 <linearGradient id="brass" x2=".22" y2="1">
 <stop stop-color="#ffc26f"/><stop offset=".32" stop-color="#ffefb2"/><stop offset=".44" stop-color="#ffca73"/><stop offset=".8" stop-color="#a95237"/><stop offset="1" stop-color="#79334a"/>
 </linearGradient>

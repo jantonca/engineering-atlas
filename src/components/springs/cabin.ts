@@ -2,7 +2,7 @@ import {limit,type Parcel} from './budget.ts';
 import {interval,mix,type Picture} from './view.ts';
 
 const cargo={rules:'box',notices:'bundle',question:'slip',roll:'roll',summary:'slip',seat:'seat',rule:'slip'};
-export const equipment=['car','clamp','door','mail',...new Set(Object.values(cargo))];
+export const equipment=['car','clamp','door',...new Set(Object.values(cargo))];
 
 export type Grip={x:number,y:number,span:number,tilt:number,hold:number};
 // The open sill is exactly one window wide. Leave the seat on the right

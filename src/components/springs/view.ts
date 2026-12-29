@@ -13,9 +13,9 @@ export function interval(p:number,start:number,end:number){
 }
 export const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 export type Point=[number,number];
-export type Layer={aboveWater?:number,name:string,x:number,y:number,w:number,h:number,angle:number,alpha:number};
+type Layer={aboveWater?:number,name:string,x:number,y:number,w:number,h:number,angle:number,alpha:number};
 export type Label={text:string,x:number,y:number,size:number,kind:string,angle:number,alpha:number};
-export type Path={d:string,fill:string,alpha:number,width:number};
+type Path={d:string,fill:string,alpha:number,width:number};
 type Puppet={x:number,y:number,k:number,alpha:number,parts:{
   key:string,x:number,y:number,angle:number,w:number,h:number,shear:number,alpha:number
 }[]};

@@ -111,3 +111,17 @@ test('The running window and output charge include only tokens already generated
     assert.equal(previous,1050);
   }
 });
+
+test('The phone plough passes in front of the bill, clear of its total',()=>{
+  for(const beat of [0,1,2]){
+    for(let tick=0;tick<=120;tick++){
+      const {art,labels}=picture.cost(beat,tick/200,true);
+      const receipt=art.findIndex(item=>'name' in item&&item.name==='receipt');
+      const truck=art.findIndex(item=>'name' in item&&['truck','turn','west'].includes(item.name));
+      const light=art.find(item=>'name' in item&&item.name==='lantern');
+      const total=labels.find(label=>label.kind.includes('fare-total'));
+      assert.ok(receipt>=0&&truck>receipt);
+      assert.ok(light&&'h' in light&&total&&light.y-light.h/2>total.y);
+    }
+  }
+});

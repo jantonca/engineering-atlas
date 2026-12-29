@@ -3,7 +3,7 @@ import { figure } from './people.ts';
 import type { Person, Stamp } from './walk.ts';
 import type { Frame } from './phone.ts';
 
-export type View={width:number,height:number,small:boolean};
+type View={width:number,height:number,small:boolean};
 type Mark=[x:number,y:number,size:number];
 type Blocking={wide:Mark,portrait:Mark,stop:number,turn:number,tilt:number};
 

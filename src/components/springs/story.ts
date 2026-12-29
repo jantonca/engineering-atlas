@@ -29,7 +29,7 @@ export const villageForks=[
   fork('near',downhill[6],'by',[22,52,14,12]),
 ];
 // The fictional visit is a Wednesday in the winter season.
-export const visit='2026-01-14';
+const visit='2026-01-14';
 export const notice={
   season:'This winter',name:'Village pool',kind:'Open air',degrees:34,
   opens:'10:00',closes:'20:00',closed:'Tuesdays',start:'2025-12-01',end:'2026-03-31',

@@ -44,7 +44,7 @@ The numbers show the study order.
 | 12 | Delivery and Developer Experience | Done |
 | 13 | Monitoring and Reliability | Done |
 | 14 | Backend, API and cloud basics | Done |
-| 15 | How LLMs Work | Done |
+| 15 | How LLMs work | Done |
 | 16 | Building AI Features | Done |
 | 17 | Product Experiments | Done |
 | 18 | Graphics on the Web (optional) | Done |
@@ -96,8 +96,8 @@ Every guide covers these eight parts. The page can show them in any order and in
 2. **Common questions.** Questions asked in interviews and design reviews, each with a short answer. Some are scenarios: something has gone wrong, and you explain what you would do.
 3. **Key terms.** The words you should be able to explain.
 4. **Trade-offs.** When to choose X over Y.
-5. **Current tools.** What each tool is for, the main alternatives, and when not to use it. Each tool has two labels:
-   - **How widely used:** `Standard` (used by most teams), `Growing` (spreading quickly) or `New` (recently released).
+5. **Current tools.** What each tool is for, the main alternatives, and when not to use it. Show maturity and adoption separately.
+   - **How widely used:** `Standard` (used by most teams), `Growing` (spreading quickly) or `New` (recently released). Omit this label for concepts and when there is too little evidence. A single survey can show usage without establishing a trend.
    - **How mature:** `Stable`, `Experimental` (may still change), `Draft` (the standard is not final) or `Retired` (shut down or replaced; know what replaced it).
 6. **What AI has changed** in this area.
 7. **Test yourself.** Ask the reader to defend a decision out loud. Give a concrete constraint, then ask what evidence would change their answer.
@@ -314,7 +314,7 @@ Enough backend and cloud knowledge to make good frontend architecture decisions.
 
 ### 15. How LLMs work
 
-A practical understanding of large language models (LLMs), the AI models behind tools such as Claude and ChatGPT: what they do well, where they fail and what they cost.
+[How LLMs work](../src/pages/how-llms-work.mdx) follows seven visitors looking for a pool. It covers next-token prediction, invented facts, retrieval, fine-tuning, context limits and cost.
 
 **Common questions**
 

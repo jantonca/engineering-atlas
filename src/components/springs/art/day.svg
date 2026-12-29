@@ -22,15 +22,9 @@
   <ellipse cx="500" cy="259" rx="470" ry="131" fill="url(#pool-water)"/>
   <path fill="#bffff3" opacity=".73" d="M42 268Q101 209 252 227Q91 229 42 268M199 344Q452 389 534 352Q404 400 199 344M932 244L813 228L915 232Z"/>
 </g>
-<clipPath id="swim"><path d="M18 0H988V248Q547 327 18 254Z"/></clipPath>
 <g id="splash">
   <path d="M-83 13Q-37 23 20 12L57 22L90 9L62 29L-62 27ZM-60 -17Q-36 10 11 6Q-29 17 -60 -17Z" fill="#a6f6ea"/>
   <path fill="#fffef3" d="M-81 -59Q-48 -29 -65 -19Q-73 -22 -81 -59M-49 -26Q-48 -51 -61 -71Q-28 -39 -49 -26M33 -46Q38 -64 56 -69Q39 -31 33 -46M-101 37L-26 30L27 36Z"/>
   <circle cx="69" cy="-32" r="6" fill="#edfff8"/><circle cx="-49" cy="-87" r="4" fill="#fff"/>
-</g>
-<g id="splashes">
-  <path fill="#58e6d3" opacity=".55" d="M98 262Q373 303 948 257L878 321L571 363L492 328L337 361Z"/>
-  <use href="#splash" x="112" y="275"/><use href="#splash" x="398" y="306"/>
-  <use href="#splash" x="687" y="295"/><use href="#splash" x="876" y="268"/>
 </g>
 </svg>

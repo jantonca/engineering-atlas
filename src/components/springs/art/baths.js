@@ -7,7 +7,7 @@ const cloth=['#592b52','#9aa9c3','#637256','#df7a28','#24304b','#2e5243','#ecdfd
 const suit=['#51344e','#6675a0','#596744','#ffb234','#353e65','#d65b38','#39609e']
 const collar=(color,w,d)=>`<path stroke="${color}" stroke-width="${w}" stroke-linecap="round" d="${d}" fill="none"/>`
 
-export function bather(j,jump=false){
+function bather(j,jump=false){
   const id=cast[j],turn=[2,3,2,4,3,2,5][j]
   const skin='url(#'+(id==='ice'||id==='search'?'umber':'skin')+')'
   const face=terry(head(id,turn,id==='child'))

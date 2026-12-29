@@ -34,6 +34,9 @@ Write `design-brief.md` in the run folder, with the sections in [prompts/design-
 
 The errors keep coming, one or two per review round. Guide 10: orders called plants, a cost claim that was false at two changes, a migration said to validate single files when it validated groups, the MADR name and an old Mermaid version. Guide 11: a rotary knob in the pilot check of a website, an `!important` rule drawn as if it changed only one state when it matched every track, removing a callback said to save Off when the old handler simply never runs, "zero calls for 14 days" as the only test before removal (a caller that passes both callbacks never calls the old one but still fails to build), a patch release where the SemVer FAQ recommends a minor, and a promise that Enter activates a switch (Enter is optional). In guide 12, a lit street alone could not prove that the new rule ran. The old rule also gives light. Only the new one fades in. For every test the guide recommends, check that its result differs when the feature is broken or off. Check every number with arithmetic, and every tool name and version against its own page.
 
+- **Give every beat an action.** Have people walk and objects move. Hide the caption and check that the action explains the change.
+- **Test the numbers across scenes.** Calculate shared totals in one module. In guide 15, the brief allowed more reasoning tokens than the cabin could hold.
+- **Name model families and link the catalogue.** Date any examples. Individual models can change within weeks.
 - **Write story continuity into the brief.** Check each object’s state between scenes and put events in time order. In guide 14 the couple can look up their flight photos only after the flight.
 - **Draw the thing itself.** In guide 12 the software switches on the street lamps the reader sees. Light means the software works. If the reader must translate the story into the lesson, choose another story.
 - **Keep one meaning for each colour.** In guide 12 gold belongs only to a working street lamp, even in the game. Check buttons, labels and reflections too.
@@ -61,7 +64,7 @@ cd /private/tmp/atlas-guide-NN && CODEX_BIN=<path to codex> CODEX_MODEL=gpt-6.3-
 | 1 | `build NN` | Build the hero from the approved still and show it to the owner |
 | 2 | `direct NN /abs/path/notes-phase2.md "<commit message>"` | Once the hero works, apply the notes and build decisions 1 to 3 |
 | 3 | `direct NN /abs/path/notes-phase3.md "<commit message>"` | Notes, then decisions 4 and 5 and the game |
-| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections. Guide 14 kept the old page until the owner accepted the new one. |
+| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections. Guides 14 and 15 kept the old page until the owner accepted the replacement. |
 
 `direct` resumes the builder's session with your notes and commits the result. The script changes into the worktree, so give the notes file as an absolute path. If a run is interrupted, for example when the laptop sleeps, `resume` continues the build in the same session. Use `xhigh` from the start: at `high`, Codex skipped parts of the brief.
 

@@ -33,14 +33,15 @@ function signs(f:Picture,clock:number,truck?:Point){
 function receipt(f:Picture,cached:number,reason:number,readTokens:number,written:number){
   const {image,label,small:s}=f,sx=s?7.8:15,sy=s?10.4:6.4;
   const {saved,read,write,sum}=bill(cached,reason,readTokens,written);
-  const x=s?521:197,y=s?137:164;
-  image('receipt',x/sx,y/sy,(s?502:390)/sx,(s?280:310)/sy);
+  // Leave the first hairpin clear, including the plough’s roof light.
+  const x=s?538:197,y=s?94:164;
+  image('receipt',x/sx,y/sy,(s?461:390)/sx,(s?186:310)/sy);
   const prices=cached?[saved,read,write]:[read,write];
   const titles=cached?['Cached','Read','Write']:['Read','Write'];
   for(const [i,value] of prices.entries()){
-    const left=x+(i-(prices.length-1)/2)*(s?143:112);
-    // Each stack occupies six design pixels per dollar, including the top coin.
-    const height=value*6,cap=Math.min(15,height);
+    const left=x+(i-(prices.length-1)/2)*(s?137:112);
+    // Keep one scale per layout, including the top coin.
+    const height=value*(s?3.1:6),cap=Math.min(s?10:15,height);
     if(height){
       const base=y-39;
       // Only the top face is visible. Rims below it touch, even on a small screen.
@@ -49,9 +50,9 @@ function receipt(f:Picture,cached:number,reason:number,readTokens:number,written
       }
       image('fare',left/sx,(base-height+cap/2)/sy,52/sx,cap*1.08/sy);
     }
-    label(titles[i]+'\n'+money(value),left/sx,(y-7)/sy,s?14:25,'');
+    label(titles[i]+'\n'+money(value),left/sx,(y-(s?4:7))/sy,s?13:25,'fare-line');
   }
-  label(money(sum),x/sx,(y+(s?61:66))/sy,s?23:45,'board-text');
+  label(money(sum),x/sx,(y+(s?45:66))/sy,s?19:45,'board-text fare-total');
 }
 
 function compare(f:Picture,t:number){
@@ -162,6 +163,7 @@ export function cost(i:number,t:number,s:boolean){
   // Poles and lettering stand on the bank behind the working crew.
   const action=f.art.splice(signsAt);
   signs(f,move,truck);
+  receipt(f,first&&t<.115?prefix:cached,paths?.count??0,Math.round(clear),written);
   f.art.push(...action);
   const [tipX,tipY]=road(s).point(input+written);
   for(const j of [0,1]){
@@ -194,9 +196,8 @@ export function cost(i:number,t:number,s:boolean){
   }
   const roadLabel=s?45.5:86.1;
   if((cached||read>.75)&&(!truck||Math.abs(truck[1]-roadLabel*sy)>80)&&!(s&&move>.34&&move<.62)){
-    label(cached?num(prefix)+' cached':num(Math.round(read*input))+' read',s?47:49,roadLabel,s?14:23,cached?'mile':'read');
+    label(cached?num(prefix)+' cached':num(Math.round(read*input))+' read',s?47:49,roadLabel,s?14:23,cached?'mile':'mile distance');
   }
-  if(cached&&dig>.8&&!trial)label(num(exchange)+' new',s?55:66,s?82:21,s?13:20,'piece',s?-6:2);
-  receipt(f,first&&t<.115?prefix:cached,paths?.count??0,Math.round(clear),written);
+  if(cached&&dig>.8&&!trial)label(num(exchange)+' new',s?55:66,s?82:21,s?14:23,'mile distance',s?-6:2);
   return f;
 }

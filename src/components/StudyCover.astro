@@ -2,12 +2,11 @@
 import FossilPlate from './graphics/FossilPlate.astro';
 import CheckoutTill from './experiments/CheckoutTill.astro';
 import SpecimenPlate from './ai-features/SpecimenPlate.astro';
-import HarbourChart from './llms/HarbourChart.astro';
 import SystemCover from './system-design/SystemCover.astro';
 
 const covers = {
   fossil: FossilPlate, till: CheckoutTill,
-  specimen: SpecimenPlate, harbour: HarbourChart,
+  specimen: SpecimenPlate,
   system: SystemCover,
 };
 interface Props {
@@ -43,7 +42,6 @@ const CoverArt = example && covers[example.art];
   .cover-specimen { --swash: #bada9c; }
   .cover-fossil { --swash: #efbd87; }
   .cover-till { --swash: #dce9ac; }
-  .cover-harbour { --swash: #abd8cc; }
   .folio {
     display: flex;
     align-items: baseline;

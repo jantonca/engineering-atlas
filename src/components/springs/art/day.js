@@ -2,30 +2,13 @@ import {evening} from './evening.js'
 import {works} from './works.js'
 import {station} from './station.js'
 // Rebuild from src/components/springs with node art/day.js && node art/stories.js (Node 24).
-// Uses the opening's unmodified costume atlas. Text is always set in HTML.
-import { readFileSync, mkdirSync } from 'node:fs'
-import { sharp, paint, source, use } from './brush.js'
-import { figure } from '../people.ts'
-import { step } from '../walk.ts'
+import { mkdirSync } from 'node:fs'
+import { paint, source, use } from './brush.js'
 import { baths } from './baths.js'
 import { stationery } from './stationery.js'
 
 const file = name => new URL('../'+name,import.meta.url)
 mkdirSync(file('day'),{recursive:true})
-const tiles=JSON.parse(readFileSync(file('plates/tiles.json')))
-const cast=readFileSync(file('plates/cast.webp'))
-const pieces={}
-function person(id,x,y,k,turn=0,gesture=0,time=0){
-  const pose=step(id,time)
-  let parts=''
-  function draw(key,u,v,a=0,w=1,h=w,s=0,opacity=1){
-    const [left,top,width,height,dx,dy,r]=tiles[key]
-    pieces[key]??=sharp(cast).extract({left,top,width,height}).png().toBuffer()
-    parts+='<image href="data:image/png;base64,@'+key+'@" transform="translate('+u+' '+v+') rotate('+a+') matrix('+w+' 0 '+s+' '+h+' 0 0)" x="'+dx+'" y="'+dy+'" width="'+width/r+'" height="'+height/r+'" opacity="'+opacity+'"/>'
-  }
-  figure(draw,id,pose,turn,0,gesture,0,.31)
-  return '<g transform="translate('+x+' '+y+') scale('+k+') translate('+(-pose.x)+' 0)">'+parts+'</g>'
-}
 
 // The pool is in the foreground of some views.
 const houses=source('mountains').split('<g id="village"')[1].split('<g id="pool"')[0]
@@ -34,9 +17,6 @@ const defs='<g id="houses"'+houses+'</g>'+(source('fabric')+source('snow')+sourc
   .replaceAll('#e6d5e0','#c9e3ff').replaceAll('#fcd0bf','#fff9ec')+source('day')+source('office')+source('lift')
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
 async function save(name,body,w,h,k=1){
-  for(const [key,img] of Object.entries(pieces)){
-    if(body.includes('@'+key+'@'))body=body.replaceAll('@'+key+'@',(await img).toString('base64'))
-  }
   await paint(defs,body,0,0,w,h,k).webp({quality:90}).toFile(file('day/'+name+'.webp').pathname)
 }
 function pine(x,y,h){
@@ -80,7 +60,6 @@ const lip=`
   <path fill="#fffdf0" d="M14 256Q12 184 254 150Q188 176 125 190Q62 206 70 229Q35 229 37 276ZM540 122Q774 125 885 180Q828 170 778 174Q798 163 743 160Q648 152 540 122M245 384Q389 406 678 391Q648 370 549 382Q520 368 457 380Q385 387 245 370M848 359Q923 333 949 307Q893 328 861 329Q873 337 832 348Z"/>
   <path fill="#cfdae9" d="M228 365Q283 385 383 387L300 384ZM671 395Q771 373 805 368L773 383Z"/>`
 await save('spa',use('water')+lip+use('steamPlume',500,180,0,3.8),1000,420)
-await save('lost',person('ring',157,336,.7,4)+person('child',313,347,.72,3)+person('white',467,328,.71,3,1),600,375)
 await save('mist',use('steamPlume',120,160,0,2.6),300,180)
 for(const s of [false,true]){
   const w=s?780:1500,h=s?1040:640

@@ -59,7 +59,7 @@ export function paintFrame(canvas:HTMLCanvasElement,layer:HTMLElement,assets:Map
     }else{
       const img=assets.get(item.name)!;
       let a=item.w*w,b=item.h*h;
-      if(/^(lost|swim-)/.test(item.name)){
+      if(item.name.startsWith('swim-')){
         const ratio=img.naturalWidth/img.naturalHeight;
         a=Math.min(a,b*ratio);
         b=a/ratio;

@@ -6,10 +6,10 @@ The reader is a senior engineer refreshing for an interview. The guide should be
 
 ## Page order
 
-1. **Hero.** One takeaway sentence and one animated concept visual for the whole guide. The first decision opens with `Reveal` (words that light up) and `Figures` (numbers that count up).
+1. **Hero.** One takeaway sentence and one animated concept visual for the whole guide. Use `Reveal` for the opening thought. Place `Figures` where the numbers first matter, as [guide 15](../src/pages/how-llms-work.mdx) does with pool hours.
 2. **Five to seven decisions.** Each decision follows the same rhythm:
    - `SceneHead`: number, topic and a title that states the decision.
-   - `Predict`: a realistic question asked before the scene. Each answer has its reason. A wrong answer is a common misconception, and no answer is marked wrong if it can happen.
+   - `Predict`: a realistic question asked before the scene. Put the prediction before the heading if the heading gives away the answer. Each answer has its reason. A wrong answer is a common misconception, and no answer is marked wrong if it can happen.
    - **One scroll scene that answers it.** A sticky stage that changes as the reader scrolls, built with `.track`, `.stage`, `scrollScene` and `beats`, like every decision in guide 01. A game the reader controls can follow it. A game or a static card never replaces the scroll scene.
    - **Notes.** Only what the scene cannot show: a gotcha, a definition, a "Check it" line and links. Short paragraphs or a short list.
    - `Say`: one sentence to say in an interview. It adds a decision or a reason; it does not repeat the scene.
@@ -37,7 +37,7 @@ Use these from `src/components/lesson/`:
 | `Reveal` | A sentence whose words light up on scroll: `text`, `marks` (word to colour role), `length`. |
 | `Figures` | Scenario numbers that count up: `items` of `{ value, label, kind? }`. |
 | `Say` | The interview sentence. |
-| `RefSection`, `Tools`, `Drill` | Reference sections, the tool list with its two labels, and the test-yourself drills. |
+| `RefSection`, `Tools`, `Drill` | Reference sections, tool lists and self-test drills. Show maturity for each tool. Add an adoption label when the evidence supports it. |
 
 Use the layout `../layouts/Lesson.astro` with a `nav` list in the frontmatter. Scroll scenes use `scrollScene` and `beats` from `src/scripts/scenes.ts` with the `.track`, `.stage` and `.beats` classes in `src/styles/studio.css`. Controls use `.segmented` and `.pill-button` from the same file, and `src/styles/sim.css` and `src/scripts/sim.ts` for simulator parts.
 

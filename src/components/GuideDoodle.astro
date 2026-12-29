@@ -18,7 +18,7 @@ const symbols: Record<string, [string, string, string]> = {
   '12': ['M8 8l8-5 8 5-3 10-10 1z','M16 1v2M7 8l18-1m-12 1 1 10m5-10-1 10m-8 1 12-1m-6 1v9m-4 2 8-1M3 6l2 1m-3 7 3-1m22-7 2-2m-2 8 3 1','#ffdb86'],
   '13': ['M2 17Q3 6 15 4Q27 4 30 16Q25 12 23 17Q19 13 16 17Q12 13 9 17Q6 13 2 17Z','M15 2v2M9 16Q9 8 15 4Q22 8 23 16','#ff9958'],
   '14': ['M12 22C10 19 5 16 5 10C5-1 27-2 27 10Q27 15 20 22Z M12 26h8l-1 5h-6z','M6 9l10 6 10-6','#fa8c83'],
-  '15': ['M8 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M20 24a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M30 14a3 3 0 1 1-6 0 3 3 0 0 1 6 0z','m8 9 6-3m-7 7 8 9m4-14 5 4m-5 10 5-6','#c9b3df'],
+  '15': ['M9 11Q5 11 4 18l-1 6q0 5 5 5h16q5 0 5-5l-1-6q-1-7-5-7Z','M4 22h24M9 12l-1 10m8-11v11m7-10 1 10','#ffb45e'],
   '16': ['m3 6 26-1v21l-26 1z','M4 11h24m-11 2 2 4 4 2-4 1-2 4-2-3-3-2 4-2z','#b6dbe9'],
   '17': ['M6 4h20v11l4 9v5H2v-5l4-9z','M9 7h14v5H9zM3 23h26m-18-6h3m3 0h4m-12 3h4m3 0h6m-9 6h6','#f4ad88'],
   '18': ['M2 20h6v6H2z M24 6h6v6h-6z M9 3h5v5H9z','M6 20Q8 5 24 9M8 16l3-8m3-2 10 2','#f0bdd5'],
@@ -29,10 +29,11 @@ const symbol = symbols[number];
 <svg class="doodle" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="#2b2941" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   {number === '13' && <path class="handle" d="M16 16v10c0 5-8 5-8 0v-1" />}
   {number === '14' && <path class="ropes" d="M13 22v4m6-4v4" />}
+  {number === '15' && <path class="cable" d="M2 7L30 2M13 5l1 3h4l1 3" />}
   {symbol && <g stroke-width="1.75"><path d={symbol[0]} fill={symbol[2]} /><path d={symbol[1]} /></g>}
 </svg>
 
 <style>
-  .handle, .ropes { stroke: light-dark(#2b2941, #ffdbb7); }
+  .handle, .ropes, .cable { stroke: light-dark(#2b2941, #ffdbb7); }
   .doodle { display: block; width: 4.5rem; height: auto; }
 </style>

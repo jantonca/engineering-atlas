@@ -73,7 +73,7 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
     color:#202745;font:650 max(13px,var(--fs) * var(--unit))/1.12 var(--font-display);
     letter-spacing:-.02em;font-variant-numeric:tabular-nums;
   }
-  .winter :is(.piece,.choice,.read) {
+  .winter :is(.piece,.choice) {
     paint-order:stroke fill; -webkit-text-stroke:.093em #faf9fb;text-shadow:0 .045em .01em #fff,0 .05em .2em #dde6ff;
   }
   .winter :is(.piece,.board-text,.score,.hand) {
@@ -96,6 +96,8 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
     box-shadow:0 .1em #b3a6a4,0 .23em .4em #27305338;
   }
   .winter .mile {color:#fffdf3;text-shadow:0 1px 3px #391d2e}
+  .winter .distance {background:#455371;padding:.07em .32em;border-radius:.35em}
+  .winter .fare-line {line-height:1.02}
   .winter .uniform {color:#fffce4;font-weight:900;letter-spacing:.04em}
   .winter .ticket {background:#fff5dc;padding:.28em .56em;border-radius:.18em;box-shadow:0 .13em #ae8769,0 .25em .34em #39375b36}
   .winter .over {background:#ffbf77}
@@ -109,6 +111,10 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
     .winter .still.small {display:block;aspect-ratio:780/1040}
     .winter .beats p {text-align:left;font-size:1rem;line-height:1.32;padding-block:.82rem}
     .winter .beats b {display:block;margin-bottom:.16rem}
+  }
+  @media(max-width:360px),(max-height:700px) and (max-width:760px){
+    .winter .fare-line {font-size:12px;line-height:1;translate:-50% -54%}
+    .winter .fare-total {font-size:14px;translate:-50% -40%}
   }
   @media(max-height:700px) and (max-width:760px){
     .winter .beats p {padding-block:.55rem}
