@@ -13,25 +13,33 @@ export const mix=(a:number,b:number,t:number)=>a+(b-a)*t;
 export type Point=[number,number];
 export type Layer={name:string,x:number,y:number,w:number,h:number,angle:number,alpha:number};
 export type Label={text:string,x:number,y:number,size:number,kind:string,angle:number,alpha:number};
-export type Path={d:string,fill:string,alpha:number};
+export type Path={d:string,fill:string,alpha:number,width:number};
+type Puppet={x:number,y:number,k:number,alpha:number,parts:{
+  key:string,x:number,y:number,angle:number,w:number,h:number,shear:number,alpha:number
+}[]};
 
 // Positions are percentages of the composed picture. Only the scenery can
 // stretch to the viewport. Labels stay in HTML at their natural proportions.
 export function frame(small:boolean){
-  const art:(Layer|Path)[]=[], labels:Label[]=[];
-  const unit=small?390:1500;
+  const art:(Layer|Path|Puppet)[]=[], labels:Label[]=[];
+
   function image(name:string,x=50,y=50,w=100,h=100,angle=0,alpha=1){
     if(alpha>.001)art.push({name:small&&name.startsWith('@')?'m-'+name.slice(1):name.replace('@',''),x,y,w,h,angle,alpha});
   }
-  function path(d:string,fill:string,alpha=1){
-    if(alpha>.001)art.push({d,fill,alpha});
+  // Round strokes use design pixels so that paths have the same width
+  // around a bend in the canvas and in the pre-rendered still.
+  function line(d:string,fill:string,width:number){
+    if(width>.05)art.push({d,fill,width,alpha:1});
   }
   function label(text:string,x:number,y:number,px:number,kind='',angle=0,alpha=1){
-    if(alpha>.001)labels.push({text,x,y,size:px*100/unit,kind,angle,alpha});
+    if(alpha>.001)labels.push({text,x,y,size:px,kind,angle,alpha});
   }
-  return {art,labels,image,path,label,small};
+  return {art,labels,image,line,label,small};
 }
 export type Picture=ReturnType<typeof frame>;
-export function position({x,y,size,angle,alpha}:Label){
-  return `left:${x}%;top:${y}%;--fs:${size}cqw;rotate:${angle}deg;opacity:${alpha}`;
+export function position({x,y,size,angle,alpha,kind}:Label){
+  let style=`left:${x}%;top:${y}%;--fs:${size}`;
+  if(angle)style+=`;rotate:${angle}deg`;
+  if(kind==='score'||alpha<1)style+=`;${kind==='score'?'--written':'opacity'}:${alpha}`;
+  return style;
 }

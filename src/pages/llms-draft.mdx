@@ -101,7 +101,7 @@ Settings such as [`temperature`](https://ai.google.dev/gemini-api/docs/prompting
 <Decision kind="ground" captions={[
   {title:'It finds the meaning, not the words.',text:'An embedding is a list of numbers for a text. Nearby lists usually mean similar things. “Swim outside” finds “Village pool. Open air” without a shared word.'},
   {title:'Two notices are near. One is old.',text:`Last summer’s hours were ${hours(summer)}. The app filters by date. Only this winter’s notice remains, ${hours(notice)}.`},
-  {title:'The notice goes in with the question.',text:'The app finds a source and includes it with the question so the model can answer from it. That’s retrieval-augmented generation (RAG). It’s Wednesday. Everyone gets in.'},
+  {title:'The notice goes in with the question.',text:'The app puts the question, the notice and today’s date together, and the model answers from them. Finding a source to answer from is retrieval-augmented generation (RAG).'},
   {title:'No notice, no made-up answer.',text:'Nothing matches skating closely enough. The app sends the visitors to the tourist office.'},
   {title:'Fine-tuning changes how it speaks.',text:'Training on examples can teach the village’s tone. It can teach facts too, but it’s a poor way to keep changing hours current.'},
 ]} />

@@ -1,9 +1,12 @@
 // Run after day.js, and after changing any beat composition.
 import { sharp,paint } from './brush.js'
+import { readFileSync } from 'node:fs'
 import { picture } from '../picture.ts'
 
 const dir=name=>new URL('../day/'+name+'.webp',import.meta.url).pathname
 const cache=new Map()
+const atlas=new URL('../plates/cast.webp',import.meta.url).pathname
+const tiles=JSON.parse(readFileSync(new URL('../plates/tiles.json',import.meta.url)))
 async function bitmap(name){
   if(!cache.has(name)){
     const buf=await sharp(dir(name)).png().toBuffer()
@@ -16,8 +19,17 @@ for(const [kind,scene] of Object.entries(picture)){
     const w=s?780:1500,h=s?1040:640
     let body=''
     for(const item of scene(i,1,s).art){
-      if('d' in item){
-        body+='<path transform="scale('+w/100+' '+h/100+')" d="'+item.d+'" opacity="'+item.alpha+'" fill="'+item.fill+'"/>'
+      if('parts' in item){
+        body+='<g transform="translate('+item.x*w/100+' '+item.y*h/100+') scale('+item.k+')">'
+        for(const part of item.parts){
+          const {key,x,y,angle,w,h,shear,alpha}=part
+          const [left,top,width,height,dx,dy,r]=tiles[key]
+          if(!cache.has(key))cache.set(key,'data:image/png;base64,'+(await sharp(atlas).extract({left,top,width,height}).png().toBuffer()).toString('base64'))
+          body+=`<image href="${cache.get(key)}" transform="translate(${x} ${y}) rotate(${angle}) matrix(${w} 0 ${shear} ${h} 0 0)" opacity="${alpha}" x="${dx}" y="${dy}" width="${width/r}" height="${height/r}"/>`
+        }
+        body+='</g>'
+      }else if('d' in item){
+        body+=`<path d="${item.d}" stroke="${item.fill}" stroke-width="${item.width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
       }else{
         const {name,x,y,angle,alpha}=item,a=item.w*w/100,b=item.h*h/100
         body+='<image href="'+await bitmap(name)+'" transform="translate('+x*w/100+' '+y*h/100+') rotate('+angle+')" opacity="'+alpha+'" preserveAspectRatio="none" x="'+(-a/2)+'" y="'+(-b/2)+'" width="'+a+'" height="'+b+'"/>'

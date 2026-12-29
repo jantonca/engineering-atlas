@@ -1,124 +1,152 @@
 import {uphill,downhill,forks,villageForks,question,pool,springs} from './story.ts';
 import {frame,interval,mix,type Picture,type Point} from './view.ts';
+import {walk,swimmer,water} from './figures.ts';
+import {terrain,type Trail} from './trails.ts';
 
-const blue='#afbdda';
-function branch(f:Picture,index:number,share:number,opacity:number,grow:number,tread:number){
-  const {small:s,path,image}=f;
-  const [x,y]=s?[40,61]:[60,56];
-  const [u,v,bend]=(s?[[4,105,-7],[34,109,-5],[69,106,3],[106,83,11]]:
-    [[36,-5,-4],[60,-8,7],[87,-6,-3],[103,56,2]])[index];
-  const at=(t:number):Point=>[mix(x,u,t)+bend*t*(1-t)*3,mix(y,v,t)+t*(1-t)*(index===3?19:0)];
-  const [a,b]=at(grow),[c,d]=at(grow/2);
-  const cx=2*c-(x+a)/2,cy=2*d-(y+b)/2;
-  // Offset both banks perpendicular to the branch in picture space.
-  const ratio=s?.75:1500/640,angle=Math.atan2(v-y,(u-x)*ratio);
-  const width=share*(s?.20:.29),dx=width*Math.sin(angle)/ratio,dy=-width*Math.cos(angle);
-  const bank=(k:number)=>`Q${cx+dx*k} ${cy+dy*k} ${a+dx*k*.25} ${b+dy*k*.25}`;
-  const shape=`M${x+dx} ${y+dy}${bank(1)}L${a-dx*.25} ${b-dy*.25}Q${cx-dx} ${cy-dy} ${x-dx} ${y-dy}Z`;
-  path(shape,blue,opacity);
-  path(`M${x+dx} ${y+dy}${bank(1)}Q${cx+dx*.7} ${cy+dy*.7} ${x+dx*.89} ${y+dy*.89}Z`,'#8496bf',opacity*.7);
-  // Snow breaks along the edges. The chosen trail gets deep boot marks.
-  for(let i=0;i<4*grow;i++){
-    const p=(i+.32)/4,[px,py]=at(p),side=(1-p*.72)*(i%2?1:-1);
-    image('dust',px+side*dx,py+side*dy,s?18:10,s?3:5,angle*57.3,opacity*.83);
-  }
-  for(let i=0;i<18*grow;i++){
-    const t=i/18,[px,py]=at(t),lane=(1-t*.7)*(.4+.45*(i%3))*(i%2?-1:1);
-    const k=t<tread?1.83:1.15;
-    image('boot',px+lane*dx*.8,py+lane*dy*.8,(s?3:1.66)*k,(s?1.14:1.9)*k,angle*57.3+i%4*5,opacity*(t<tread?1:.52));
-  }
-}
-function prefix(f:Picture,pieces:readonly string[],n:number){
+const between=([x,y]:Point,[u,v]:Point,t:number):Point=>[mix(x,u,t),mix(y,v,t)];
+const bank=(share:number)=>9+share*1.96;
+const walkers=['child','ring','white'] as const;
+
+function line(f:Picture,pieces:readonly string[],count:number,x:number,y:number,advance=0){
   const {small:s,label}=f;
-  const prior=pieces.slice(0,n-1).join(''),last=pieces[n-1].trim();
-  const end=s?48:55;
-  const w=(s?1.29:.72)*last.length;
-  if(prior)label(prior,s?45:31,s?53.6:78,s?22:48,'piece',s?-1:-5);
-  label(last,prior?end-w*.58:s?45:52,s?62:63,s?25:49,'piece fresh',s?-8:-20);
+  const prior=pieces.slice(0,count-1).join(''),last=pieces[count-1].trim();
+  const size=s?24:44;
+  const at=x+(prior.length-last.length)*(s?1.02:.5)-Math.sin(advance*Math.PI)*(s?2:1);
+  if(prior)label(prior,at,y,size,'piece earlier');
+  label(last,at+(pieces[count-1].startsWith(' ')?(s?1.2:.55):0),y,size,'piece fresh latest');
 }
-function loop(f:Picture,progress:number,down:boolean){
-  const {small:s,image,label}=f;
-  const choices=down?villageForks:forks,pieces=down?downhill:uphill;
-  const times=down?[.11,.32,.407,.49,.56,.62,.68]:[0,.16,.3,.42,.52,.6,.67];
+
+function slope(f:Picture,d:number,down:boolean){
+  const {small:s,image}=f;
+  const t=d/6;
+  image('@fork',50-30*t,50+(down?-22:22)*(t-.5),160,124);
+  if(s){
+    for(let i=0;i<4;i++)image('fir',i%2?98:2,1+i*44+(down?-1:1)*62*t,18,24);
+  }else{
+    image('fir',34-64*t,32+14*t,10,38);
+    image('fir',92-87*t,103,13,43);
+  }
+}
+function fork(f:Picture,progress:number,down:boolean,approach=1){
+  const {small:s,label,image}=f;
+  const table=down?villageForks:forks,pieces=down?downhill:uphill;
+  const times=down?[.05,.32,.394,.456,.505,.55,.59]:[0,.16,.30,.42,.52,.60,.67];
   const step=Math.max(0,times.filter(t=>t<=progress).length-1);
   const local=(progress-times[step])/((times[step+1]??1)-times[step]);
-  image('@fork');
-  const points=s?[[12,85],[36,90],[62,86],[86,77]]:[[44,17],[62,18],[78,22],[88,54]];
-  const picking=step<6?interval(local,.23,.93):0;
-  // The camera stays at the latest junction. Bring the new banks up
-  // behind the approaching word, before the old banks disappear.
-  const next=choices[step+1],open=interval(local,.63,1);
-  if(next&&open>0){
-    next.forEach(({word,share},i)=>{
+  const pick=step===6?0:interval(local,.30,.88);
+  const travel=step+pick,finish=down?interval(progress,.585,.69):0;
+  slope(f,travel,down);
+  const root:Point=s?[55,56]:[44,67];
+  const ends:Point[]=s?[[-2,-6],[33,-6],[69,-6],[107,5]]:[[51,-6],[78,-6],[106,17],[107,68]];
+  const points:Point[]=s?[[18,26],[39,20],[64,21],[86,30]]:[[50,17],[68,19],[83,37],[87,67]];
+  const trails:Trail[]=[];
+  const next=table[step+1];
+  const picked=step<6?table[step].findIndex(b=>b.word===pieces[step+1].trim()):-1;
+  const origin:Point=s?[11,78]:[-10,82];
+  const merge=interval(pick,.79,1);
+  const start=between(between(root,s?[17,77]:[12,76],pick),origin,merge);
+  const target=points[picked]??root;
+  const joint=between(ends[picked]??root,between(target,root,Math.sqrt(pick)),interval(pick,0,.23));
+  const centre=between(root,s?[34,41]:[26,56],finish);
+  const fill=interval(local,.21,.68);
+  const grow=interval(local,.52,.99);
+  const bed:Trail=s?{from:origin,to:start,bend:4,width:181,prints:1}:
+    {from:origin,to:start,bend:-16,width:194,prints:1};
+  const rear=between(bed.from,s?[-6,34]:[-5,68],finish);
+  const elbow=between([12,90],[-24,56],finish);
+  if(s&&finish<1)trails.push({from:[112,94+finish*95],to:elbow,width:133*(1-finish),bend:19,prints:1},
+    {from:elbow,to:rear,width:143*(1-finish),bend:16,prints:1});
+  const fan=(index:number,origin:Point,k:number,arriving:boolean)=>{
+    if(k<=0)return;
+    table[index].forEach(({share,word},i)=>{
+      if(!arriving&&i===picked&&pick>0)return;
       const [x,y]=points[i];
-      branch(f,i,share,open,open,0);
-      label(word+'\n'+share+'%',x,y,s?19:36,'choice',s?0:[8,-5,-10,4][i],interval(open,.36,1));
+      const end=between(origin,ends[i],arriving?k:1);
+      trails.push({from:origin,to:end,bend:[-13,26,24,-24][i]*k,width:bank(share)*k,drift:arriving?0:1-k});
+      label(word+'\n'+share+'%',x,y,s?18:35,'choice',s?0:[-6,-8,-9,3][i],interval(k,.28,.87));
     });
-  }
-  if(step<6||!down){
-    choices[step].forEach(({word,share},i)=>{
-      const win=word===pieces[step+1].trim();
-      const opacity=win?1:1-picking;
-      const [px,py]=points[i];
-      const shift=win?interval(picking,.43,1):0;
-      branch(f,i,share,opacity*(1-shift*.94),1-shift*.84,win?picking:0);
-      const chosen=win&&picking>.32;
-      label(chosen?word:word+'\n'+share+'%',mix(px,s?46:53,shift),mix(py,s?62:63,shift),s?19:36,
-        chosen?'piece fresh':'choice',s?0:[8,-5,-10,4][i]*(1-shift),opacity);
-    });
-  }else{
-    const {path}=f;
-    path(s?'M32 64Q29 87 77 93L82 84Q47 82 48 59Z':
-      'M55 53Q73 49 82 75L77 82Q65 61 57 67Z',blue);
-    for(let j=0;j<15;j++){
-      const p=j/15;
-      image('boot',s?40+24*p*p:57+18*p,s?64+24*p:59+14*p*p,s?5:2,2,24+j%2*9);
+  };
+  if(finish<1){
+    if(step<6||!down)fan(step,start,step===6?1:(1-fill)*(.7+.3*approach),false);
+    if(pick>0){
+      const item=table[step][picked];
+      trails.push({from:start,to:joint,bend:mix([-13,26,24,-24][picked],mix(3,bed.bend,merge),interval(pick,0,.18)),width:mix(bank(item.share),bed.width,interval(pick,0,.46)),prints:1});
+      const tail=between(target,joint,pick);
+      if(pick<.42)label(item.word,tail[0],tail[1],s?24:44,'piece picked',0,1-interval(pick,.18,.4));
     }
-    choices[0].slice(0,2).forEach(({word,share},j)=>{
-      label(word+' '+share+'%',s?(j?31:19):(j?69:48),s?(j?83:71):(j?39:20),s?21:42,'piece'+(j?' picked':''));
-    });
-    image('spa',s?77:84,s?87:67,s?45:32,s?15:33);
+    if(next)fan(step+1,joint,grow,true);
+    if(!finish&&merge<1)trails.push(bed);
   }
-  f.path(s?'M31 60Q45 52 53 62L49 68L30 67Z':'M53 55L60 46Q65 49 64 61L58 67L52 63Z',blue);
-  image('wait',s?36:24,s?39:47,s?72:37,s?27:44);
-  label(question,s?48:18,s?8:10,s?21:32,'question');
-  if(down&&step===6){
-    label(pool,s?45:33,s?54:77,s?23:46,'piece',s?-1:-6);
-  }else if(picking>.32){
-    const prior=pieces.slice(0,step+1).join('');
-    label(prior,s?45:31,s?53.6:78,s?22:48,'piece',s?-1:-5);
-  }else prefix(f,pieces,step+1);
+  if(finish>0){
+    const a=centre,b=between(root,s?[64,70]:[75,68],finish);
+    const c:Point=s?[98,-7]:[70,-6];
+    const [hot,village]=table[0];
+    const open=interval(finish,0,.36);
+    trails.push({from:rear,to:a,bend:mix(bed.bend,-15,finish),width:mix(bed.width,124,finish),prints:1},
+      {from:a,to:between(a,c,open),bend:55*open,width:bank(hot.share)*open,prints:-1},
+      {from:a,to:b,bend:-14,width:bank(village.share),prints:1});
+    label(hot.word+' '+hot.share+'%',s?54:44,s?20:21,s?22:37,'piece',0,finish);
+    label(village.word+' '+village.share+'%',s?50:34,s?56:61,s?21:38,'piece picked',0,finish);
+  }
+  terrain(f,trails,travel*(s?160:278));
+  if(finish>0)water(f,mix(135,s?63:80,finish),s?69:63,s?65:35,s?23:37,finish);
+  walkers.forEach((id,i)=>{
+    const scale=s?.54:.64;
+    const stride=(1-approach)*-96+travel*(s?160:278);
+    const lunge=Math.sin(Math.PI*pick);
+    const rest=s?14+i*18:11+i*13;
+    const x=rest+lunge*(s?2:5)-(1-approach)*4;
+    const base=s?78-i*7:78-i*4;
+    // The lead boot steps onto the winning bank. The others reach
+    // the same bend later, in single file.
+    const into=interval(pick,.21,.47)*(1-interval(pick,.77,1));
+    const along=Math.max(0,Math.min(1,(x-start[0])/Math.max(9,joint[0]-start[0])));
+    const climb=mix(start[1],joint[1],along);
+    const y=mix(base,Math.min(base+3,Math.max(base-12,climb)),into);
+    const u=mix(x+into*Math.min(0,joint[0]-x),s?12+i*15:43+i*9,finish);
+    const v=mix(y,s?39+i*3.8:63+i*2.3,finish);
+    const k=scale*(1-.26*finish);
+    image('foot-shadow',u-3,v+1,s?18:12,s?3:6);
+    walk(f,id,u,v,k,(stride+(x-rest)*(s?7.8:15)+finish*(s?204:352))/scale);
+  });
+  label(question,s?50:18,s?6:10,s?19:30,'question');
+  if(finish>0)label(pool,s?50:mix(23,47,finish),mix(s?91:85,s?90:91,finish),s?23:44,'piece');
+  else line(f,pieces,step+1+(pick>.46?1:0),s?51:23,s?91:85,pick);
 }
-function tokens(f:Picture){
+
+function tokens(f:Picture,t:number){
   const {small:s,image,label}=f;
+  const p=interval(t,.08,.57);
   image('@valley');
   for(const j of [0,1]){
-    const x=50+(j?1:-1)*(s?22:14);
-    image('sign',x,s?45:51,s?44:27,s?27:48,j?6:-5);
-    label(uphill[2+j].trim(),x,s?40:42,s?52:108,'board-text',j?4:-7);
+    const side=j?1:-1,x=50+side*((s?20:12)+p*3);
+    image('board-'+j,x,(s?45:46)-p*side*2,s?40.25:24.1,s?27:48,side*7*p);
+    const centre=50- (s?2:1);
+    const offset=j?(s?8.5:4.5):(s?6.6:3.4);
+    label(uphill[2+j].trim(),mix(centre,x-side*offset,p),(s?40:37)-p*side*2,
+      s?49:100,'board-text '+(j?'latest':'earlier'),side*7*p);
   }
-  const xs=s?[12,32,49,67,87,10,33,56,71,86,96]:[8,17,25,34,43,51,63,74,82,91,97];
-  uphill.forEach((piece,i)=>label(piece.trim(),xs[i],s?(i<5?69:80):81,s?21:39,'token'+(i===10?' fresh':'')));
+  const xs=s?[14,32,49,67,86,10,28,46,59.5,75,89]:[12.7,19.9,26.9,34.4,41.9,48.4,57.5,66.7,73.55,81.4,88.3];
+  uphill.forEach((piece,i)=>label(piece.trim(),xs[i],s?(i<5?67:78):80,i===10?(s?22:43):(s?19:37),'token'+(i===10?' stop':'')));
 }
-function destinations(f:Picture){
-  const {small:s,image,label,path}=f;
+
+function destinations(f:Picture,t:number){
+  const {small:s,image,label}=f;
+  const p=interval(t,0,.58);
   image('@split');
-  path(s?'M43 104Q8 55 74 37Q30 62 67 104Z':'M44 104Q52 70 79 58Q60 74 56 105Z',blue);
-  path(s?'M44 105Q36 96 16 76Q53 88 68 105Z':'M46 104Q44 82 16 70Q52 72 56 104Z',blue);
-  for(let i=0;i<10;i++){
-    const u=i/10;
-    image('boot',s?51-u*6:51+u*u*22,s?98-56*u:99-36*u,s?5:2,2.4,-48+i%2*9);
-    image('boot',s?52-u*25:48-u*20,s?99-u*22:99-u*27,s?5:2,2.4,36+i%2*9);
-  }
-  image('lost',s?26:54,s?47:43,s?45:32,s?23:49);
-  image('lucky',s?47:20,s?70:56,s?81:38,s?28:39);
-  label(s?springs.replace(' 40','\n40'):springs,s?52:69,s?8:83,s?20:32,'piece');
-  label(pool,s?49:22,s?87:83,s?19:32,'piece');
+  terrain(f,[{from:s?[96,83]:[50,107],to:s?[66,45]:[73,67],bend:s?-58:18,width:75,prints:1},
+    {from:s?[96,83]:[50,107],to:s?[66,70]:[20,60],bend:27,width:81,prints:1}]);
+  image('lost',s?28:55,(s?48:43)-p*2,s?45:32,s?23:49);
+  const x=s?47:20,y=s?69:55;
+  water(f,x,y,s?82:37,s?28:40,p);
+  for(let i=0;i<4;i++)swimmer(f,i,x+(i-1.5)*(s?16:7),y+(i%2?1:0)*(s?4:7)+2,s?16:8,t);
+  label(springs.replace(' 40','\n40'),s?50:81,s?8:81,s?21:31,'piece');
+  label(pool,s?49:15,s?88:86,s?20:31,'piece');
 }
 export function predict(i:number,t:number,s:boolean){
   const f=frame(s);
-  if(i===2)tokens(f);
-  else if(i===4)destinations(f);
-  else loop(f,i===0?-1:t,i===3);
+  if(i===2)tokens(f,t);
+  else if(i===4)destinations(f,t);
+  else fork(f,i===0?0:t,i===3,i===0?interval(t,0,.59):1);
   return f;
 }
