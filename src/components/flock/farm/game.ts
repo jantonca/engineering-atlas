@@ -1,0 +1,143 @@
+import {reducedMotion,el} from '../../../scripts/sim'
+import {day,fresh,initial,modes,messages,type Decision} from './day'
+import {farmArt} from './extras'
+import {gameView,moving,nextGap} from './gameView'
+
+export async function start(root:HTMLElement){
+  const settings=initial(),art=await farmArt
+  const get=(selector:string)=>root.querySelector<HTMLElement>(selector)!
+  const canvas=root.querySelector('canvas')!
+  const paint=gameView(canvas.getContext('2d',{alpha:false})!,art)
+  const setup=get('[data-setup]'),play=get('[data-play]'),end=get('[data-end]')
+  const clock=get('.day-clock'),message=get('[data-message]'),result=get('[data-result]')
+  const action=(name:string)=>get('[data-action="'+name+'"]')
+  const motion=matchMedia('(prefers-reduced-motion:reduce)')
+  let answers=fresh(),state=day(settings),index=-1,progress=0
+  let phase:'setup'|'question'|'manual'|'move'|'report'|'end'='setup'
+  let stopAt=0
+  let current:Decision|undefined,handle=0,last=0,elapsed=0,visible=false
+  function draw(){
+    const small=canvas.clientWidth<680
+    const look=paint(settings,current,progress,phase==='setup'||phase==='end',small)
+    if(index<0||phase==='end')return
+    const time=messages[index][0]+(index===4?' · Look '+look:'')
+    if(clock.textContent!==time)clock.textContent=time
+  }
+  function fit(){
+    const k=Math.min(2,devicePixelRatio,1700/canvas.clientWidth)
+    canvas.width=Math.round(canvas.clientWidth*k);canvas.height=Math.round(canvas.clientHeight*k)
+    draw()
+  }
+  function buttons(names:string[],focus=false){
+    const active=document.activeElement
+    for(const b of play.querySelectorAll<HTMLElement>('[data-action]'))b.hidden=!names.includes(b.dataset.action!)
+    if(focus||active instanceof HTMLElement&&active.hidden&&play.contains(active))action(names[0]).focus({preventScroll:true})
+  }
+  function show(which:HTMLElement){
+    setup.hidden=which!==setup;play.hidden=which!==play;end.hidden=which!==end
+    clock.hidden=which!==play
+    get('[data-signs]').hidden=which!==setup
+  }
+  function cancel(){cancelAnimationFrame(handle);handle=0;last=0}
+  function schedule(){
+    cancel()
+    if(visible&&!document.hidden&&(phase==='move'||phase==='report')&&!reducedMotion())handle=requestAnimationFrame(tick)
+  }
+  function tick(now:number){
+    if(last)elapsed+=Math.min(80,now-last)
+    last=now
+    if(phase==='move'){
+      progress=Math.min(1,current?.halt?stopAt+(1-stopAt)*elapsed/1600:elapsed/(index===4?6800:5200))
+      draw()
+      if(progress===1){finish();return}
+    }else if(elapsed>=3450){advance();return}
+    handle=requestAnimationFrame(tick)
+  }
+  function finish(){
+    cancel()
+    phase='report';progress=1;elapsed=0
+    draw()
+    result.textContent=current!.line
+    buttons(['next']);schedule()
+  }
+  function travel(focus=false){
+    current=state.events[index];phase='move';progress=0;elapsed=0
+    result.textContent=index===4?'Checking the camera views…':index===3&&current.gate?'Opening for the lorry…':
+      moving(current)?index===5?'Bringing them home…':'The flock is moving…':current.line
+    if(current.manual&&index===0)result.textContent='The farmer opens gate 1 by hand…'
+    buttons(moving(current)&&!reducedMotion()?['stop','next']:['next'],focus)
+    if(reducedMotion()){finish();return}
+    draw();schedule()
+  }
+  function render(focus:boolean){
+    cancel()
+    state=day(settings,answers)
+    if(index===messages.length){
+      phase='end';show(end);draw()
+      const questions=state.questions.length
+      const title=get('[data-end] h3')
+      title.textContent='The day ended with '+questions+' question'+(questions===1?'':'s')+'.'
+      get('[data-end] ol').replaceChildren(...state.events.map(e=>{
+        const row=el('li','')
+        row.append(el('time','',messages[e.i][0]),e.line)
+        return row
+      }))
+      get('[data-end] p').textContent=state.summary
+      title.focus()
+      return
+    }
+    const [time,who,text]=messages[index]
+    message.textContent=time+' · '+who+' — “'+text+'”'
+    const q=state.pending
+    if(q?.i===index||index===5){
+      const ask=q?.i===index
+      phase=ask?'question':'manual'
+      current=state.events[index-1];progress=1
+      result.textContent=ask?q.text+'\nReason: '+q.reason+'.':'The assistant timed out. Use the normal gate control.'
+      buttons(ask?['yes','no']:['home'],true);draw()
+    }else travel(focus)
+  }
+  function advance(){index++;render(false)}
+  function replay(){
+    index=0;answers=fresh();show(play);render(true)
+    root.scrollIntoView({block:'start',behavior:'instant'})
+  }
+  for(const [j,b] of root.querySelectorAll<HTMLButtonElement>('.gate').entries()){
+    b.onclick=()=>{
+      const next=modes[(modes.indexOf(settings.gates[j])+1)%modes.length]
+      settings.gates[j]=next;b.querySelector('strong')!.textContent=next
+      draw()
+    }
+  }
+  for(const b of setup.querySelectorAll<HTMLButtonElement>('.segmented button')){
+    b.onclick=()=>{
+      if(b.dataset.read)settings.own=b.dataset.read==='own'
+      else settings.looks=Number(b.dataset.looks) as 0|3|8
+      for(const a of b.parentElement!.children)a.setAttribute('aria-pressed',String(a===b))
+    }
+  }
+  get('[data-start]').onclick=get('[data-replay]').onclick=replay
+  get('[data-change]').onclick=()=>{
+    cancel();index=-1;current=undefined;phase='setup';show(setup);draw()
+    get('.gate').focus({preventScroll:true});root.scrollIntoView({block:'start',behavior:'instant'})
+  }
+  for(const name of ['yes','no'])action(name).onclick=()=>{
+    answers.yes.push(name==='yes');render(true)
+  }
+  action('home').onclick=()=>travel(true)
+  action('stop').onclick=()=>{
+    answers.stops[index]=nextGap(current!,progress)
+    state=day(settings,answers);current=state.events[index]
+    stopAt=progress;elapsed=0
+    result.textContent='Stopping at the next gap and letting the way clear…'
+    buttons(['next'])
+    schedule()
+  }
+  action('next').onclick=advance
+  motion.onchange=()=>{if(phase==='move'&&motion.matches)finish();else schedule()}
+  document.addEventListener('visibilitychange',schedule)
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(root)
+  get('[data-live]').hidden=false;get('[data-table]').hidden=true
+  new ResizeObserver(fit).observe(canvas)
+  fit()
+}

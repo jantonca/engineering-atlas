@@ -13,21 +13,9 @@ export type Materials={land:CanvasImageSource,barn:CanvasImageSource,hands:Canva
 export function painter(c:CanvasRenderingContext2D,art:Materials){
   const pens=sprites(c,art.sheets)
   return (m:Moment,v:View)=>{
-    const {width,height,left,top}=v,z=c.canvas.width/width
+    const {width,height,left,top}=v,z=ground(c,v,art)
     const lettering=Math.min(z,(v.small?390:1512)/width)
-    c.setTransform(z,0,0,z,-z*left,-z*top)
-    c.drawImage(art.land,-world.width/2,-world.height/2,world.width,world.height)
-    if(left<0&&left+width>-13&&top<3&&top+height>-7)c.drawImage(art.barn,-13,-7,13,10)
     const {line,dot}=brushes(c)
-    // The net is open to the field on the left.
-    const post=(y:number)=>project(10,y,2)
-    for(let j=0;j<=22;j++){
-      const y=14.9+j*.29
-      line(post(y),project(12.52,y,0),.017,'#ffffe7a6')
-    }
-    for(let j=0;j<=10;j++)line(project(10+.252*j,14.9,2-.2*j),project(10+.252*j,21.28,2-.2*j),.019,'#ffffffb5')
-    for(const y of [14.9,21.28])line(post(y),project(10,y),.106,'#fffeea')
-    line(post(14.9),post(21.28),.102,'#ffffec')
     if(m.scene==='route')cameras(c,m)
     const sheep=flock(art.tracks[m.journey]!,m)
     if(m.scene==='note')delivery(c,m,true)
@@ -88,4 +76,22 @@ export function painter(c:CanvasRenderingContext2D,art:Materials){
       c.fillRect(left,top,width,height)
     }
   }
+}
+
+export function ground(c:CanvasRenderingContext2D,v:View,art:Materials){
+  const {width,height,left,top}=v,z=c.canvas.width/width
+  c.setTransform(z,0,0,z,-z*left,-z*top)
+  c.drawImage(art.land,-world.width/2,-world.height/2,world.width,world.height)
+  if(left<0&&left+width>-13&&top<3&&top+height>-7)c.drawImage(art.barn,-13,-7,13,10)
+  const {line}=brushes(c)
+  // The net is open to the field on the left.
+  const post=(y:number)=>project(10,y,2)
+  for(let j=0;j<=22;j++){
+    const y=14.9+j*.29
+    line(post(y),project(12.52,y,0),.017,'#ffffe7a6')
+  }
+  for(let j=0;j<=10;j++)line(project(10+.252*j,14.9,2-.2*j),project(10+.252*j,21.28,2-.2*j),.019,'#ffffffb5')
+  for(const y of [14.9,21.28])line(post(y),project(10,y),.106,'#fffeea')
+  line(post(14.9),post(21.28),.102,'#ffffec')
+  return z
 }

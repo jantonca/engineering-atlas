@@ -8,6 +8,9 @@ nav:
   - { id: limits, n: "1", label: Gate permissions }
   - { id: route, n: "2", label: Workflows and agents }
   - { id: note, n: "3", label: Prompt injection }
+  - { id: stop, n: "4", label: Stopping work }
+  - { id: release, n: "5", label: Testing changes }
+  - { id: your-gates, n: "6", label: Your gates }
 ---
 
 import Hero from '../components/flock/Hero.astro';
@@ -108,3 +111,63 @@ import {claim,post} from '../components/flock/farm/rules.ts';
 [No known defence](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) rules out every injection. [Try attacks](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks) in notes, emails and web pages before release.
 
 <Say topic="Prompt injection">I limit what a note can do by checking <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely">approval</a> in a record only the farmer can change.</Say>
+
+import {through,left} from '../components/flock/farm/stop.ts';
+
+<div class="farm-question" id="stop">
+<Predict id="stop" question={`You press Stop while ${through} of ${count} sheep are through. What should the app do?`} options={[
+  {label:'Hide the answer.',why:'The text disappears, but the motor can keep running.'},
+  {label:'Shut the gate and show where the sheep are.',right:true,why:'Wait for a gap, let the road clear and count the sheep on each side.'},
+  {label:'Bring all 60 back at once.',why:'Bringing them back is a new action. It needs its own decision.'}
+]} />
+</div>
+
+<SceneHead id="cancel-work" n="04" topic="Stopping work" title="Stop the text. And the gate." accent="And the gate." />
+
+<Decision kind="stop" captions={[
+  {title:'Only the text stops.',text:'The farmer approved the crossing, then pressed Stop. The button ends the connection to the screen. Nobody told the server or the gate, so the flock keeps walking.'},
+  {title:'Pass the signal on.',text:`The home gate shuts at a gap. The far gate stays open until the road clears. Now ${through} are in High Meadow and ${left} are home.`},
+  {title:'A late call arrives.',text:'The model asks to open gate 2 again. The app refuses because the request has ended. The farmer sees the count and decides what happens next.'},
+  {title:'A reply goes missing.',text:'A sheep chewed the reply cable. The gate opened anyway. Repeating “change” starts closing it. Checking first shows it’s already open.'},
+  {title:'The model times out.',text:'The farmer uses the normal gate button to bring the flock home. Essential controls still work without the assistant.'}
+]} />
+
+Limit time and steps per request. With the [AI SDK](https://ai-sdk.dev/docs/advanced/stopping-streams), the server must forward the browser’s stop signal to cancel generation. Handle the gate separately.
+
+[A lost reply](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) leaves the outcome unknown. Prefer [commands safe to repeat](/backend-api-and-cloud-basics/#retry). “Open” leaves an open gate alone.
+
+<Say topic="Stopping work">I pass Stop to the system doing the work and show the state it actually reached.</Say>
+
+import {old,next,total,repeats,tasks,unclear,streak} from '../components/flock/farm/release.ts';
+
+<div class="farm-question" id="release">
+<Predict id="release" question={`The new prompt passes ${next.passed} of ${total} test runs. The old one passed ${old.passed}. Is it ready?`} options={[
+  {label:'Yes, the total is better.',why:'A gain on common requests can hide a new mistake on important ones.'},
+  {label:'Not yet. Look at each kind of request.',right:true,why:'Check which requests improved and which got worse before deciding.'},
+  {label:'Yes, if one more run is good.',why:'One more success tells you little about the requests that failed.'}
+]} />
+</div>
+
+<SceneHead id="test-runs" n="05" topic="Testing changes" title="One good run proves little. Check each group." accent="Check each group." />
+
+<Decision kind="release" captions={[
+  {title:'One run looks good.',text:'“Find the sheep the best grass.” The flock reaches the meadow. This test copy opens every gate the model asks for. No real sheep move.'},
+  {title:'Repeat the same request.',text:'Nineteen flocks reach the meadow. One reaches the pitch. The same words can lead to different actions. These numbers are examples.'},
+  {title:'Check the result.',text:'The assistant says “Done.” The sheep are still home. The test checks where they ended up, so this run fails.'},
+  {title:'The total hides a problem.',text:`Run ${tasks} requests ${repeats} times each. Passes rise from ${old.passed} to ${next.passed} of ${total}. But on four unclear requests like “Move them”, ${next.ask} of ${unclear} runs ask “Where to?”, down from ${old.ask}. Three flocks move without asking. Hold the release.`},
+  {title:'Fix it and test again.',text:`${unclear} of ${unclear} now ask first. The next run can still fail. Keep the gate limits. Start with one real farm. Keep a switch to restore the old prompt.`}
+]} />
+
+At 90% success each evening, the chance of five good evenings in a row is only {streak}% if runs are independent (0.9⁵).
+
+[Start with 20 to 50 tasks](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) from real failures. Compare a model’s grades with a person’s.
+
+<Say topic="Testing changes">I repeat requests and check real outcomes in each important group before releasing a change.</Say>
+
+import Day from '../components/flock/Day.astro';
+
+<SceneHead id="your-gates" n="06" topic="Your turn" title="Set the gates. Then let the day run." accent="Then let the day run." />
+
+Tap a gate to change its rule. “Ask first” means you answer every time. The same six messages arrive each day. Only your rules and answers change. Use Stop to halt a crossing safely or Next to skip ahead. Several settings can work.
+
+<Day />

@@ -154,15 +154,19 @@ function plan(journey:Drive){
 }
 export const drove=(journey:Journey)=>journey==='pitch'||journey==='low'?meadow(journey):plan(journey)
 
-export function flock(tracks:Track[],m:Moment){
+export type Passage={scene:'passage',journey:'drive',i:number,p:number,q:number,travel:number,
+  time?:(id:number)=>number,shake?:number,look?:number}
+export function flock(tracks:Track[],m:Moment|Passage){
   const list:Sheep[]=[]
-  const t=m.travel*(tracks[0].x.length-1)
+  const last=tracks[0].x.length-1
   const field={angle:angle+(m.journey==='low'?-Math.PI/2:0),ground:(x:number,y:number)=>{
     const point=m.journey==='low'?project(-13-y,2+x):m.journey==='pitch'?project(x,10+y):project(x,y)
     return [...point,1]
   }}
   for(const p of tracks){
     const {id,phase,coat}=p
+    const trip=m.scene==='passage'?m:undefined
+    const t=(trip?.time?.(id)??m.travel)*last
     const lost=m.journey==='home'&&missing.includes(id)
     if(m.journey==='home'&&!lost&&m.travel>=homeTime(rankOf(id)))continue
     const cargo=m.journey==='lorry'&&id===hitchhiker
@@ -170,14 +174,16 @@ export function flock(tracks:Track[],m:Moment){
     if(m.journey==='home'&&m.i===1){
       waiting=1-ease(.16,.3,m.p)+ease(.46,.56,m.p)*(1-ease(.62,.69,m.p))
     }else if(m.journey==='high'||m.journey==='lorry')waiting=1-ease(0,.14,m.travel)
-    const rest=lost?1:id&&id%8===3?waiting:0
+    if(trip)waiting=1-ease(.005,.21,Math.abs(sample(p.stride,t+3)-sample(p.stride,t-3)))
+    const rest=lost?1:id&&id%8===3&&!(trip&&coat===3)?waiting:0
     const x=sample(p.x,t),y=sample(p.y,t),a=lost?-1.28+.23*(id%3):sample(p.yaw,t),s=sample(p.stride,t)
     const [X,Y]=field.ground(x,y),k=p.scale/82
-    const theta=a+field.angle,fx=sin(theta),fy=cos(theta)
+    const shake=(trip?.shake??0)*sin(m.p*269+phase*8)
+    const theta=a+field.angle+.14*shake,fx=sin(theta),fy=cos(theta)
     const walk=lost?0:(1-waiting)*ease(0,.35,Math.abs(sample(p.stride,t+3)-sample(p.stride,t-3)))
     const jaw=phase+26*(m.scene==='route'?m.p:m.q)
-    const bob=21*rest+walk*2.4*cos(2*tau*s-phase)
-    const feeding=cargo?ease(.84,.96,m.travel):id&&id%3===1?waiting*(1-ease(.02,.26,m.detour)):0
+    const bob=21*rest-4*shake+walk*2.4*cos(2*tau*s-phase)
+    const feeding=cargo?ease(.84,.96,m.travel):id&&id%3===1?waiting*(1-ease(.02,.26,m.scene==='note'?m.detour:0)):0
     const eat=Math.max(feeding,ease(p.end,p.end+.65,t/hz))*(.96+.04*sin(jaw))
     const glance=!id&&m.scene==='limits'&&m.i===4?2.53*ease(.16,.39,m.p)*(1-ease(.56,.71,m.p)):0
     let face=theta+glance+(.57-.47*walk)*sin(phase+6*m.p)
@@ -194,7 +200,9 @@ export function flock(tracks:Track[],m:Moment){
     }
     const refusal=!id&&m.scene==='limits'&&m.i===2&&m.request===4
     if(refusal){face=.54+.31*sin(jaw);lift=22*ease(.456,.56,m.p)}
-    const down=clamp(eat+.1*walk)
+    if(trip?.look)face+=delta(face,0)*trip.look
+    face+=.37*shake
+    const down=clamp(eat+.1*walk)*(1-(trip?.look??0))
     const headX=27*fx+(15+6*eat)*sin(face)
     const headY=.6*(27*fy+15*cos(face))-65+44*down+bob+rest*5-lift
     const feet=rest>.75?[]:hooves(field,p,s,x,y,a,X,Y,k)

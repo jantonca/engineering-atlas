@@ -1,11 +1,20 @@
 ---
 import {mark,moment,atRest,type Scene} from './farm/rules'
 import {view} from './farm/view'
-interface Props {kind:Scene; captions:{title:string;text:string;detail?:string}[]}
+import {stop,stopPrint} from './farm/stop'
+import {stopView} from './farm/stopView'
+import {release,releasePrint} from './farm/release'
+import {releaseView} from './farm/releaseView'
+interface Props {kind:Scene|'stop'|'release'; captions:{title:string;text:string;detail?:string}[]}
 const {kind,captions}=Astro.props
+function still(i:number,small:boolean){
+  if(kind==='stop')return stopView(stop(i,stopPrint[i]),small)
+  if(kind==='release')return releaseView(release(i,releasePrint[i]),small)
+  return view(moment(kind,i,atRest[kind][i]),small)
+}
 const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query:'?url',import:'default'})
 ---
-<div class="track farm" data-farm={kind} style={`--length:320vh;--sleeve:${JSON.stringify(mark)}`}>
+<div class="track farm" data-farm={kind} style={`--length:${kind==='stop'||kind==='release'?293:320}vh;--sleeve:${JSON.stringify(mark)}`}>
   <div class="stage">
     <div class="movie" aria-hidden="true"><canvas></canvas><div class="words"></div></div>
     <ol class="beats">
@@ -14,7 +23,7 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
           {[false,true].map(small=>
             <div class:list={['print',{small}]} aria-hidden="true" data-pagefind-ignore
               style={`--print:url(${assets['./pasture/'+kind+i+(small?'-phone':'')+'.webp']})`}>
-              {view(moment(kind,i,atRest[kind][i]),small).labels.map(({x,y,kind,text})=>
+              {still(i,small).labels.map(({x,y,kind,text})=>
                 <span class={kind} style={`left:${x*100}%;top:${y*100}%`}>{text}</span>)}
             </div>
           )}
@@ -118,5 +127,35 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
     .lesson:has(.farm) [data-rise]{opacity:1;translate:none}
     .lesson:has(.farm) [data-count]{font-size:0}
     .lesson:has(.farm) [data-count]::after{content:attr(data-count) / "";font-size:clamp(2.2rem,5vw,4.5rem)}
+  }
+  @media(max-width:359px){
+    :root.motion .farm:is([data-farm="stop"],[data-farm="release"]){height:224vh}
+  }
+  @media(max-width:359px) and (max-height:650px){
+    .lesson #stop~.scene-head{padding-block:2.5rem 1rem}
+    .lesson #stop~p{font-size:1rem;line-height:1.48}
+    .lesson #stop~.farm+p,.lesson #stop~.say,.lesson #your-gates+p{margin-top:1.35rem}
+    :root.motion .lesson #stop~.farm{height:190vh}
+  }
+  .farm .handset{font-size:clamp(14px,1.33cqw,21px);white-space:pre-line;line-height:1.48;text-shadow:none;
+    padding:1.05em .67em .55em;background:#233848;color:#fff6d2;border:.26em solid #15222e;box-shadow:0 .07em 0 .08em #92adaf,0 .5em 1.2em #14212c74;border-radius:.98em;rotate:-4deg}
+  .farm .handset:before{content:'';position:absolute;top:.27em;left:39%;width:22%;height:.18em;border-radius:1em;background:#0c1620}
+  .farm .handset::first-line{font-weight:500;color:white;line-height:1.75}
+  .farm .tapping{color:#ffcb7a}
+  .farm .choices{line-height:1.64;background:
+    linear-gradient(#3d5865,#3d5865) center bottom .54em / calc(100% - .74em) 1.48em no-repeat,
+    linear-gradient(#3d5865,#3d5865) center bottom 2.18em / calc(100% - .74em) 1.48em no-repeat,#233848}
+  .farm .choices::first-line{line-height:1.97}
+  @container (max-width:360px){
+    .farm .handset.choices{font-size:13px;rotate:-2deg;top:calc(100% - 54px)!important}
+  }
+  .farm .tally{font:700 italic 4.9cqw/1 var(--font-serif);letter-spacing:-.045em}
+  .farm .timber{background:linear-gradient(175deg,#8e512e,#633728);border-block:.11em solid #f2cd83;padding:.31em .91em;box-shadow:.12em .2em .22em #29202d88;rotate:-4deg}
+  .farm .query{color:#42280c;background:#fff1a8;border-radius:50% 50% 50% .1em;width:1.28em;line-height:1.28;text-shadow:none;font-size:clamp(13px,1.5cqw,24px);box-shadow:0 .08em .15em #56351f9e}
+  .farm .reply.done{width:max-content}
+  .farm .result,.farm .done{font-size:clamp(16px,1.98cqw,32px)}
+  @media(max-aspect-ratio:1/1),(max-width:700px){
+    .farm .tally{font-size:9.7cqw}
+    .farm .handset{width:max-content;max-width:93%}
   }
 </style>

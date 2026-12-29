@@ -4,7 +4,7 @@ import {ease} from '../math.ts'
 import type {Moment} from './rules.ts'
 import type {Point} from '../field.ts'
 
-export function delivery(c:CanvasRenderingContext2D,m:Moment,shadow=false){
+export function delivery(c:CanvasRenderingContext2D,m:Pick<Moment,'travel'|'lorryX'|'lorryY'>,shadow=false){
   const {line,dot,poly}=brushes(c)
   const a=-Math.PI*.5*(1-ease(.01,.32,m.travel))
   const s=Math.sin(a),t=Math.cos(a)

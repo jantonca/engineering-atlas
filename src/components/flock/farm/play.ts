@@ -6,7 +6,7 @@ import land from '../pasture/land.webp?url'
 import barn from '../pasture/barn.webp?url'
 import hands from '../pasture/hands.webp?url'
 
-async function image(url:string){
+export async function image(url:string){
   const response=await fetch(url)
   if(!response.ok)throw Error('Farm landscape unavailable')
   return createImageBitmap(await response.blob())
@@ -17,15 +17,21 @@ const prepared=new Promise<Pick<Materials,'sheets'|'tracks'>>((resolve,reject)=>
   worker.onerror=e=>{reject(e);worker.terminate()}
   worker.postMessage(['pitch','low','high','home','lorry'])
 })
-const shared=Promise.all([image(land),image(hands),image(barn),prepared])
+export const shared=Promise.all([image(land),image(hands),image(barn),prepared]).then(([land,hands,barn,art])=>({land,hands,barn,...art}))
 export async function mount(track:HTMLElement){
-  const [land,hands,barn,art]=await shared
   const canvas=track.querySelector('canvas')!
   const layer=track.querySelector<HTMLElement>('.words')!
-  const kind=track.dataset.farm as Scene
+  const kind=track.dataset.farm!
   const captions=beats(track.querySelector('.beats'),[0,.2,.4,.6,.8])
-  const draw=painter(canvas.getContext('2d',{alpha:false})!,{land,hands,barn,...art})
-  const spans=Array.from({length:12},()=>layer.appendChild(document.createElement('span')))
+  const context=canvas.getContext('2d',{alpha:false})!
+  const draw=painter(context,await shared)
+  const late=kind==='stop'||kind==='release'?(await import('./later')).later:null
+  const paint=late?await late(context,kind):(i:number,p:number,small:boolean)=>{
+    const m=moment(kind as Scene,i,p),v=view(m,small)
+    draw(m,v)
+    return v
+  }
+  const spans=Array.from({length:kind==='release'?22:12},()=>layer.appendChild(document.createElement('span')))
   const phone=matchMedia('(max-aspect-ratio:1/1), (max-width:700px)')
   const fit=()=>{
     const density=Math.min(2,devicePixelRatio,2100/canvas.clientWidth)
@@ -36,9 +42,8 @@ export async function mount(track:HTMLElement){
   function render(p:number){
     progress=p
     if(!motion()||!canvas.width)return
-    const n=Math.min(4,Math.floor(5*p)),m=moment(kind,n,5*p-n)
-    const scene=view(m,phone.matches)
-    draw(m,scene)
+    const n=Math.min(4,Math.floor(5*p))
+    const scene=paint(n,5*p-n,phone.matches)
     captions(p)
     spans.forEach((span,index)=>{
       const label=scene.labels[index]

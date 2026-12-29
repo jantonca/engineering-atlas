@@ -24,13 +24,14 @@ export function brushes(c:Surface){
   }
   return {dot,line,poly,glow}
 }
-export function yard(c:Surface,m:Moment,scale:number,front=false){
+export type Yard=Pick<Moment,'p'|'arm'|'rights'|'barnOpen'|'pulse'> & {request:Gate,farArm?:number}
+export function yard(c:Surface,m:Moment|Yard,scale:number,front=false){
   const {dot,line,glow,poly}=brushes(c)
   c.lineCap='round'
   const steel='#172534',white='#fff9d9'
   function door({x,y,gap,heading}:typeof far,id:Gate,back=false,second=false){
     const flip=second?-1:1,dx=Math.cos(heading)*flip,dy=-Math.sin(heading)*flip
-    const a=id===m.request?m.arm*(id===2?Math.PI*.501:1.84):0
+    const a=id===m.request?(back&&'farArm' in m?m.farArm??m.arm:m.arm)*(id===2?Math.PI*.501:1.84):0
     const t=back?1:-1
     const leaf=id===2?1:2
     const rail=(l:number,z:number)=>P(x+dx*gap*(1-l*leaf*Math.cos(a))+Math.sin(heading)*gap*l*leaf*Math.sin(a)*(id===2?t:1),
@@ -78,6 +79,7 @@ export function yard(c:Surface,m:Moment,scale:number,front=false){
     for(let i=0;i<4;i++)line(points[i],points[(i+1)%4],.09,'#ffde9a')
     line(points[1],points[3],.09,'#f9bf86')
   }
+  if(!('job' in m))return
   if(m.job==='help'){fieldNotes(c,m,scale);return}
   if(m.scene==='limits'&&m.i===2&&m.request===4||m.scene==='note'&&m.i===4&&m.p>=.2&&m.p<.554){
     cabinet(c,m)

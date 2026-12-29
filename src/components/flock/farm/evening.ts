@@ -1,3 +1,4 @@
+import {hedge} from './hedge.ts'
 import {project as P,breach,barn} from './map.ts'
 import {brushes} from './yard.ts'
 import {ease} from '../math.ts'
@@ -31,27 +32,7 @@ export function cameras(c:Surface,m:Moment){
       dot(lens,.087,'#e0fffc');glow(lens,.45,'#ffffc3')
     }
   }
-  // Flattened earth and paired hoof marks continue beyond both torn ends.
-  for(let j=0;j<68;j++){
-    const y=8.09+j*.065,x=6.56+.21*Math.sin(y*2)+.18*Math.sin(j*15)
-    dot(P(x,y),.35+.14*Math.sin(j*7),'#95603b46',.13)
-    for(let k=1;k<6;k++)dot(P(x+.39*Math.sin(k*17+j*49),y+.19*Math.sin(k*2.3)),.046,'#7243316e',.029)
-    if(j%4===0){
-      for(const d of [-1,1])dot(P(x+d*.046,y),.034,'#372928',.063)
-    }
-  }
-  // The torn ends and a tuft caught on the splinter.
-  const [bx,by]=breach
-  line(P(bx-.7,by,.71),P(bx+.18,by+.36),.12,'#563229')
-  line(P(bx-.7,by,.78),P(bx+.18,by+.36,.06),.057,'#edca8d')
-  line(P(bx+.7,by,.84),P(bx+.31,by+.19,.64),.075,'#633725')
-  for(let j=0;j<16;j++){
-    const a=P(bx+.41+.18*Math.sin(j*4),by+.17,.72+.17*Math.cos(j*2))
-    for(const tuft of [a,P(bx-.67+.16*Math.cos(j*2),by+.06,.65+.14*Math.sin(j*4))]){
-      dot(tuft,.112,j%2?'#d5b385':'#fffcda')
-      dot([tuft[0]-.01,tuft[1]-.027],.077,'#fffade')
-    }
-  }
+  hedge(c)
 }
 export function dusk(c:Surface,m:Moment,v:View){
   const {left,top,width,height}=v
