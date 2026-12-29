@@ -1,0 +1,101 @@
+---
+import {moment,atRest,type Scene} from './farm/rules'
+import {view} from './farm/view'
+interface Props {kind:Scene; captions:{title:string;text:string;detail?:string}[]}
+const {kind,captions}=Astro.props
+const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query:'?url',import:'default'})
+---
+<div class="track farm" data-farm={kind} style="--length:320vh">
+  <div class="stage">
+    <div class="movie" aria-hidden="true"><canvas></canvas><div class="words"></div></div>
+    <ol class="beats">
+      {captions.map(({title,text,detail},i)=>
+        <li class:list={[{'is-on':i===0}]}>
+          {[false,true].map(small=>
+            <div class:list={['print',{small}]} aria-hidden="true" data-pagefind-ignore
+              style={`--print:url(${assets['./pasture/'+kind+i+(small?'-phone':'')+'.webp']})`}>
+              {view(moment(kind,i,atRest[kind][i]),small).labels.map(({x,y,kind,text})=>
+                <span class={kind} style={`left:${x*100}%;top:${y*100}%`}>{text}</span>)}
+            </div>
+          )}
+          <p><b>{title}</b> {text}{detail && <span class="visually-hidden" data-pagefind-ignore> {detail}</span>}</p>
+        </li>)}
+    </ol>
+  </div>
+</div>
+<script>
+  import {motion,onFirstView,rise} from '../../scripts/scenes'
+  const root=document.documentElement.classList
+  const reduced=matchMedia('(prefers-reduced-motion:reduce),(max-height:500px)')
+  function fallback(){root.remove('motion')}
+  if(reduced.matches)fallback()
+  reduced.onchange=()=>{
+    if(root.toggle('motion',!reduced.matches))rise()
+    dispatchEvent(new Event('resize'))
+  }
+  for(const track of document.querySelectorAll<HTMLElement>('[data-farm]')){
+    function load(){
+      if(!motion())reduced.addEventListener('change',load,{once:true})
+      else import('./farm/play').then(player=>player.mount(track)).catch(fallback)
+    }
+    onFirstView(track,load,'85% 0px')
+  }
+</script>
+<style is:global>
+  .farm-question{scroll-margin-top:calc(var(--localnav-h) + 1rem);padding-top:1rem}
+  .lesson:has(.farm) .figures{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lesson:has(.farm) .figure:nth-child(3){border-top:0}
+  .farm{margin-block:clamp(2rem,6vh,5rem)}
+  .farm .stage{width:100%;padding:0}
+  .farm :is(.print,.movie){position:relative;width:min(100%,var(--page-max));margin:auto;aspect-ratio:2.48;container-type:inline-size;overflow:hidden}
+  .farm :is(.print.small,.movie){display:none}
+  .farm .print{content-visibility:auto}
+  .farm .print:before{content:"";position:absolute;inset:0;background:var(--print) center/100% 100%}
+  .farm .beats li{min-width:0}
+  .farm .beats p{max-width:54rem;width:calc(100% - 2 * var(--gutter));margin:auto;text-align:center;padding-block:1rem}
+  :root.motion .farm .stage{align-content:stretch;grid-template-rows:minmax(0,1fr) auto}
+  :root.motion .farm .print{display:none}
+  :root.motion .farm .movie{display:block;grid-area:1/1;width:min(100%,(100svh - var(--localnav-h) - 8.3rem)*2.48)}
+  .farm canvas,.farm .words{position:absolute;inset:0;width:100%;height:100%}
+  :root.motion .farm .beats{grid-area:2/1}
+  :root.motion .farm .beats li{translate:none;transition:none}
+  :root.motion .farm .beats li:not(.is-on){pointer-events:none}
+  .farm :where(.print,.words) > span{
+    position:absolute;translate:-50% -50%;text-align:center;white-space:pre;
+    color:#fffde9;font:660 clamp(12px,1.15cqw,21px)/1.16 var(--font-display);
+    text-shadow:0 1px 3px #102228,0 0 6px #0c2134;letter-spacing:-.01em
+  }
+  .farm .place,.farm .sign{background:#172b2ada;padding:.23em .48em;border-radius:.18em}
+  .farm .sign::first-line{font:bold italic 1.16em/1.22 var(--font-serif)}
+  .farm .report,.farm .paper{translate:0 -50%;text-align:left;text-shadow:none}
+  .farm .report{font-size:clamp(15px,1.57cqw,28px);padding:.26em .57em;background:#10252be8;border-left:.2em solid #ffe39b}
+  .farm .paper{
+    width:16em;padding:1.05em 1.2em;color:#292637;white-space:pre-line;background:linear-gradient(112deg,#fffdf1,#fff7da 86%,#efe2c1);
+    box-shadow:0 .14em #d0af81,0 .5em .82em #2924354a;rotate:-2deg;
+    font:560 clamp(14px,1.52cqw,26px)/1.28 var(--font-serif)
+  }
+  .farm .paper::first-line{font-weight:750}
+  .farm .paper::before{content:"";position:absolute;top:-.16em;left:44%;width:12%;height:.45em;background:#cca66894}
+  @media(max-width:56rem){
+    .lesson:has(.farm) .figure{padding-inline:.4rem}
+    .lesson:has(.farm) .figure+.figure:nth-child(n){padding-inline-start:.5rem;border-inline-start:1px solid var(--line)}
+    .lesson:has(.farm) .figure dt{font-size:.83rem;overflow-wrap:anywhere}
+  }
+  @media(max-aspect-ratio:1/1),(max-width:700px){
+    .farm .print{display:none}
+    .farm .print.small{display:block;max-width:35rem}
+    .farm :is(.print,.movie){aspect-ratio:390/554}
+    :root.motion .farm .movie{width:min(100%,(100svh - var(--localnav-h) - 10.5rem)*.704)}
+    .farm .report,.farm .paper{translate:-50% -50%;text-align:center}
+    .farm .report{font-size:max(14px,4.15cqw)}
+    .farm .paper{width:min(87%,19em);font-size:max(14px,4.2cqw);padding:.75em}
+    .farm .beats p{text-align:left;line-height:1.35;padding-block:.68rem;font-size:1rem}
+    .farm .beats b{display:block;margin-bottom:.15rem}
+  }
+  @media(prefers-reduced-motion:reduce),(max-height:500px){
+    .lesson:has(.farm) .statement span{opacity:1}
+    .lesson:has(.farm) [data-rise]{opacity:1;translate:none}
+    .lesson:has(.farm) [data-count]{font-size:0}
+    .lesson:has(.farm) [data-count]::after{content:attr(data-count) / "";font-size:clamp(2.2rem,5vw,4.5rem)}
+  }
+</style>

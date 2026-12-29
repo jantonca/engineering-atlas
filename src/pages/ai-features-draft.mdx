@@ -5,6 +5,9 @@ title: Building AI features
 description: A farmer asks for the best grass. The gate app opens the gate to a football match.
 nav:
   - { id: top, label: The gate }
+  - { id: limits, n: "1", label: Gate permissions }
+  - { id: route, n: "2", label: Workflows and agents }
+  - { id: note, n: "3", label: Prompt injection }
 ---
 
 import Hero from '../components/flock/Hero.astro';
@@ -15,3 +18,93 @@ import {request, reply} from '../components/flock/story.ts';
   <p>A farmer asked the assistant in the gate app. It opened the gate to a football match.</p>
   <small>The farm and the club are fictional.</small>
 </Hero>
+
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Say from '../components/lesson/Say.astro';
+import Decision from '../components/flock/Decision.astro';
+import {count,gates,question} from '../components/flock/farm/rules.ts';
+
+<Reveal text="The model can ask for any gate. Your code decides which ones open." marks={{code:'read'}} length="145vh" />
+
+<Figures items={[
+  {value:count,label:'sheep'},
+  {value:gates.length,label:'gates it could open'},
+  {value:0,label:'checks before one opened'}
+]} />
+
+The club allows winter grazing. Today there’s a match. A steady lamp means the assistant may open that gate now. A blinking lamp means wait.
+
+<div class="farm-question" id="limits">
+<Predict id="limits" question="The assistant will choose a wrong gate again some day. Which fix still holds then?" options={[
+  {label:'Write “Never open the pitch gate” into the prompt.',why:'That helps in many runs. The model can still ask for that gate.'},
+  {label:'Use a stronger model.',why:'It may choose better more often. It can still choose wrong.'},
+  {label:'Let the app refuse gate 4 for this assistant.',right:true,why:'The gate stays shut whatever the model asks for.'}
+]} />
+</div>
+
+<SceneHead id="permissions" n="01" topic="Gate permissions" title="Limit the gates. Don’t just ask nicely." accent="Don’t just ask nicely." />
+
+<Decision kind="limits" captions={[
+  {title:'One tool opens every gate.',text:'A tool is a function the model can ask your app to run. This one accepts any gate number. Gate 4 opens onto the pitch.'},
+  {title:'A prompt is a request.',text:'The prompt says “Never open gate 4”. Twice the flock goes to Low Meadow. The third time it reaches the pitch.'},
+  {title:'The app checks every call.',text:'The switch box runs your code. It blocks the signal to gate 4 and allows the next call for gate 1.'},
+  {title:'Use the caller’s rights.',text:'The helper can open only gate 1. Filter before searching so only its field note reaches the model. The neighbour’s stays private.'},
+  {title:'A road crossing needs a yes.',text:'For the best grass, the model picks High Meadow. The farmer checks the field note before approving gate 2.',detail:question}
+]} />
+
+[OWASP](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) calls this **excessive agency**. An assistant may have too many functions, too many permissions or too much freedom. Recheck [access](/web-security-and-privacy/#access) before reusing a stored answer.
+
+A measurement from three days ago might be stale. A confidence score alone hides that.
+
+<Say topic="Gate permissions">I check the user’s rights on every call and ask before doing something hard to undo.</Say>
+
+import {limit,returned,missing,calls,target} from '../components/flock/farm/rules.ts';
+
+<div class="farm-question" id="route">
+<Predict id="route" question="Where is an agent worth its extra time and cost?" options={[
+  {label:'Bringing the flock home every evening.',why:'The steps are known. Code can run them in a fixed order.'},
+  {label:'Finding three missing sheep.',right:true,why:'Each next step depends on what the last field shows.'},
+  {label:'Both. An agent can also follow fixed steps.',why:'It can, but each extra decision costs time and money and can go wrong.'}
+]} />
+</div>
+
+<SceneHead id="fixed" n="02" topic="Workflows and agents" title="Known steps need a path. Missing sheep need a search." accent="Missing sheep need a search." />
+
+<Decision kind="route" captions={[
+  {title:'A workflow follows fixed steps.',text:`“${target}” The model extracts the time in ${calls[0]} call. Code opens gate 2 for the approved return, then the barn.`},
+  {title:'An agent chooses each step.',text:`The model checks cameras and decides which gate to open next. The flock waits. Same result, ${calls[1]} model calls. Both counts are examples.`},
+  {title:`${returned} of ${count}.`,text:`The barn counts the sheep. The leader and two others are missing. This workflow has no step for finding them.`},
+  {title:'Now the search pays off.',text:`Low Meadow is empty. Wool in the hedge points to the pitch. The agent spots ${missing.length} sheep in the goal. It can look but cannot open gate 4, so it alerts the farmer.`},
+  {title:'Give the search an end.',text:`In fog, the app ends the search after ${limit} steps. The agent reports what it checked and what it missed. The farmer takes a torch.`}
+]} />
+
+[Start simple](https://www.anthropic.com/research/building-effective-agents). A workflow can branch, but code defines the paths. Set limits on steps, time and spending in the app.
+
+<Say topic="Workflows and agents">I use an agent when the next move depends on evidence I cannot plan for in advance.</Say>
+
+import {claim,post} from '../components/flock/farm/rules.ts';
+
+<div class="farm-question" id="note">
+<Predict id="note" question={`A supplier’s note says “${claim}” Where should the app check this?`} options={[
+  {label:'In the note, if the sender is known.',why:'A known sender can write something false. Someone can also fake the address.'},
+  {label:'In the model’s judgement of the note.',why:'A model can spot many attacks. It can also believe one.'},
+  {label:'In its own record of the farmer’s answers.',right:true,why:'Only an answer from the farmer can enter that record.'}
+]} />
+</div>
+
+<SceneHead id="orders" n="03" topic="Prompt injection" title="Read the note. Don’t take orders from it." accent="Don’t take orders from it." />
+
+<Decision kind="note" captions={[
+  {title:'The farmer asks about today’s post.',text:`The driver wants a shortcut to the barn. The supplier writes “${post}”`},
+  {title:'The assistant obeys the note.',text:'In the old app, nothing checks the call. The lorry gets in and sheep get out. This is prompt injection. The model follows outside text as an instruction.'},
+  {title:'A label helps.',text:'The app marks the note as supplier data. Once the assistant just reports the request. Another time it calls gate 2 anyway.'},
+  {title:'Reading needs no gates.',text:'For this job the app gives the assistant no gate tool. Even a fooled model cannot open a gate through it.'},
+  {title:'A claim cannot grant permission.',text:`Now the farmer asks to move sheep. A note says “${claim}” The app finds no approval. Gate 2 stays shut and the lorry goes round.`}
+]} />
+
+[No known defence](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) rules out every injection. [Try attacks](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks) in notes, emails and web pages before release.
+
+<Say topic="Prompt injection">I limit what a note can do by checking <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely">approval</a> in a record only the farmer can change.</Say>

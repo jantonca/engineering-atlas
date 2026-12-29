@@ -72,7 +72,7 @@ function foot(leg:Leg,s:number,scale:number){
   return [mix(a.x,b.x,w),mix(a.y,b.y,w),scale*(.105+.052*a.gait)*sin(PI*q)*min(1,(a.land-a.lift)*2.5),q,a.gait,mix(a.angle,b.angle,w)]
 }
 
-export function hooves(scene:Field,p:Track,s:number,x:number,y:number,a:number,X:number,Y:number,k:number) {
+export function hooves(scene:Pick<Field,"ground"|"angle">,p:Track,s:number,x:number,y:number,a:number,X:number,Y:number,k:number) {
   const feet=[]
   for(let leg of p.legs){
     const [u,v,h,q,gait,direction]=foot(leg,s,p.scale),[tx,ty,tk]=scene.ground(u,v)

@@ -1,0 +1,65 @@
+import {scrollScene,beats,motion} from '../../../scripts/scenes'
+import {view} from './view'
+import {moment,type Scene} from './rules'
+import {painter,type Materials} from './paint'
+import land from '../pasture/land.webp?url'
+import hands from '../pasture/hands.webp?url'
+
+async function image(url:string){
+  const response=await fetch(url)
+  if(!response.ok)throw Error('Farm landscape unavailable')
+  return createImageBitmap(await response.blob())
+}
+const prepared=new Promise<Pick<Materials,'sheets'|'tracks'>>((resolve,reject)=>{
+  const worker=new Worker(new URL('./prepare.ts',import.meta.url),{type:'module'})
+  worker.onmessage=e=>{resolve(e.data);worker.terminate()}
+  worker.onerror=e=>{reject(e);worker.terminate()}
+  worker.postMessage(['pitch','low','high','home','lorry'])
+})
+const shared=Promise.all([image(land),image(hands),prepared])
+export async function mount(track:HTMLElement){
+  const [land,hands,art]=await shared
+  const canvas=track.querySelector('canvas')!
+  const layer=track.querySelector<HTMLElement>('.words')!
+  const kind=track.dataset.farm as Scene
+  const captions=beats(track.querySelector('.beats'),[0,.2,.4,.6,.8])
+  const draw=painter(canvas.getContext('2d',{alpha:false})!,{land,hands,...art})
+  const spans=Array.from({length:12},()=>layer.appendChild(document.createElement('span')))
+  const phone=matchMedia('(max-aspect-ratio:1/1), (max-width:700px)')
+  const fit=()=>{
+    const density=Math.min(2,devicePixelRatio,2100/canvas.clientWidth)
+    canvas.width=Math.round(canvas.clientWidth*density)
+    canvas.height=Math.round(canvas.clientHeight*density)
+  }
+  let progress=0
+  function render(p:number){
+    progress=p
+    if(!motion()||!canvas.width)return
+    const n=Math.min(4,Math.floor(5*p)),m=moment(kind,n,5*p-n)
+    const scene=view(m,phone.matches)
+    draw(m,scene)
+    captions(p)
+    spans.forEach((span,index)=>{
+      const label=scene.labels[index]
+      if(!label){if(!span.hidden)span.hidden=true;return}
+      if(span.hidden)span.hidden=false
+      if(span.className!==label.kind)span.className=label.kind
+      if(span.textContent!==label.text)span.textContent=label.text
+      span.style.left=100*label.x+'%'
+      span.style.top=100*label.y+'%'
+    })
+  }
+  if(!motion()){
+    const resume=()=>{
+      if(!motion())return
+      removeEventListener('resize',resume)
+      fit()
+      scrollScene(track,render)
+    }
+    addEventListener('resize',resume)
+  }else{
+    fit()
+    scrollScene(track,render)
+  }
+  new ResizeObserver(()=>{fit();render(progress)}).observe(canvas)
+}
