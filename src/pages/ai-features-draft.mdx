@@ -35,7 +35,7 @@ import {count,gates,question} from '../components/flock/farm/rules.ts';
   {value:0,label:'checks before one opened'}
 ]} />
 
-The club allows winter grazing. Today there’s a match. A steady lamp means the assistant may open that gate now. A blinking lamp means wait.
+Why is the pitch in the app at all? The club lets the sheep graze there in winter. A steady lamp means the assistant may open that gate now. A blinking lamp means wait.
 
 <div class="farm-question" id="limits">
 <Predict id="limits" question="The assistant will choose a wrong gate again some day. Which fix still holds then?" options={[
@@ -49,10 +49,10 @@ The club allows winter grazing. Today there’s a match. A steady lamp means the
 
 <Decision kind="limits" captions={[
   {title:'One tool opens every gate.',text:'A tool is a function the model can ask your app to run. This one accepts any gate number. Gate 4 opens onto the pitch.'},
-  {title:'A prompt is a request.',text:'The prompt says “Never open gate 4”. Twice the flock goes to Low Meadow. The third time it reaches the pitch.'},
-  {title:'The app checks every call.',text:'The switch box runs your code. It blocks the signal to gate 4 and allows the next call for gate 1.'},
-  {title:'Use the caller’s rights.',text:'The helper can open only gate 1. Filter before searching so only its field note reaches the model. The neighbour’s stays private.'},
-  {title:'A road crossing needs a yes.',text:'For the best grass, the model picks High Meadow. The farmer checks the field note before approving gate 2.',detail:question}
+  {title:'A prompt is a request.',text:'The prompt says “Never open gate 4”. Twice the flock goes to Low Meadow. The third time the model asks for gate 4 anyway, and nothing stops it.'},
+  {title:'The app checks every call.',text:'Before a gate gets power, your code checks the call. Gate 4 is off the list, so it stays shut. The app tells the model, which asks for gate 1.'},
+  {title:'Use the caller’s rights.',text:'The helper may open only gate 1. The app applies the same rights before searching, so the neighbour’s private note never reaches the model.'},
+  {title:'A road crossing needs a yes.',text:'The model picks High Meadow. Once 60 sheep are on the road, they’re hard to call back. So gate 2 waits for the farmer.',detail:question}
 ]} />
 
 [OWASP](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) calls this **excessive agency**. An assistant may have too many functions, too many permissions or too much freedom. Recheck [access](/web-security-and-privacy/#access) before reusing a stored answer.
@@ -61,7 +61,7 @@ A measurement from three days ago might be stale. A confidence score alone hides
 
 <Say topic="Gate permissions">I check the user’s rights on every call and ask before doing something hard to undo.</Say>
 
-import {limit,returned,missing,calls,target} from '../components/flock/farm/rules.ts';
+import {limit,returned,missing,calls} from '../components/flock/farm/rules.ts';
 
 <div class="farm-question" id="route">
 <Predict id="route" question="Where is an agent worth its extra time and cost?" options={[
@@ -74,8 +74,8 @@ import {limit,returned,missing,calls,target} from '../components/flock/farm/rule
 <SceneHead id="fixed" n="02" topic="Workflows and agents" title="Known steps need a path. Missing sheep need a search." accent="Missing sheep need a search." />
 
 <Decision kind="route" captions={[
-  {title:'A workflow follows fixed steps.',text:`“${target}” The model extracts the time in ${calls[0]} call. Code opens gate 2 for the approved return, then the barn.`},
-  {title:'An agent chooses each step.',text:`The model checks cameras and decides which gate to open next. The flock waits. Same result, ${calls[1]} model calls. Both counts are examples.`},
+  {title:'A workflow follows fixed steps.',text:`The model finds the time in the farmer’s message. That’s its only job. For this approved trip, code opens gate 2, then the barn.`},
+  {title:'An agent chooses each step.',text:`Now the model looks, decides and calls again and again. The flock gets home too, but later, after ${calls[1]} model calls instead of ${calls[0]}. These counts are examples.`},
   {title:`${returned} of ${count}.`,text:`The barn counts the sheep. The leader and two others are missing. This workflow has no step for finding them.`},
   {title:'Now the search pays off.',text:`Low Meadow is empty. Wool in the hedge points to the pitch. The agent spots ${missing.length} sheep in the goal. It can look but cannot open gate 4, so it alerts the farmer.`},
   {title:'Give the search an end.',text:`In fog, the app ends the search after ${limit} steps. The agent reports what it checked and what it missed. The farmer takes a torch.`}
@@ -99,10 +99,10 @@ import {claim,post} from '../components/flock/farm/rules.ts';
 
 <Decision kind="note" captions={[
   {title:'The farmer asks about today’s post.',text:`The driver wants a shortcut to the barn. The supplier writes “${post}”`},
-  {title:'The assistant obeys the note.',text:'In the old app, nothing checks the call. The lorry gets in and sheep get out. This is prompt injection. The model follows outside text as an instruction.'},
-  {title:'A label helps.',text:'The app marks the note as supplier data. Once the assistant just reports the request. Another time it calls gate 2 anyway.'},
+  {title:'The assistant obeys the note.',text:'This version of the app has no check yet. The lorry gets in and sheep get out. This is prompt injection. The model follows outside text as an instruction.'},
+  {title:'A label helps.',text:'The app labels the supplier’s note. Once the assistant only reports what the note asks for. Another time it calls gate 2 anyway. A label lowers the risk. It does not remove it.'},
   {title:'Reading needs no gates.',text:'For this job the app gives the assistant no gate tool. Even a fooled model cannot open a gate through it.'},
-  {title:'A claim cannot grant permission.',text:`Now the farmer asks to move sheep. A note says “${claim}” The app finds no approval. Gate 2 stays shut and the lorry goes round.`}
+  {title:'A claim cannot grant permission.',text:`Now the farmer asks to move sheep. A note says “${claim}” Only the farmer’s own answer for today can fill today’s record. It’s blank, so gate 2 stays shut and the lorry goes round.`}
 ]} />
 
 [No known defence](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) rules out every injection. [Try attacks](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks) in notes, emails and web pages before release.

@@ -6,7 +6,7 @@ import {drove} from '../farm/drives.ts'
 import {view} from '../farm/view.ts'
 import {atRest,moment} from '../farm/rules.ts'
 
-const art={land:await loadImage(file('land.webp')),hands:await loadImage(file('hands.webp')),
+const art={barn:await loadImage(file('barn.webp')),land:await loadImage(file('land.webp')),hands:await loadImage(file('hands.webp')),
   sheets:drawings(1.62),tracks:{}}
 for(const scene of ['limits','route','note'])for(const small of [false,true]){
   const canvas=createCanvas(small?780:1538,small?1108:620)

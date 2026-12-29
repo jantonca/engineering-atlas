@@ -69,7 +69,7 @@ test('both routes bring the same sheep in, the search can look but never open',(
     const {state,sheep,leader}=sample('route',i,1)
     assert.deepEqual(sheep.map(a=>a.id).sort((a,b)=>a-b),missing)
     assert.equal(state.inBarn,returned)
-    assert.deepEqual([leader.X,leader.Y],project(Math.fround(9.43),Math.fround(18.4)))
+    assert.deepEqual([leader.X,leader.Y],project(Math.fround(10.86),Math.fround(18.35)))
     if(i<2)assert.equal(state.modelCalls,calls[i])
     if(i>=3)assert.equal(state.arm,0)
   }
@@ -106,5 +106,45 @@ test('the road, the pitch and Low Meadow stay clear until their gates are open',
         }
       }
     }
+  }
+})
+test('the refusal holds, the approved crossing reaches the road',()=>{
+  for(const t of [.05,.25,.413,.57]){
+    const {state,leader}=sample('limits',2,t)
+    assert.equal(state.request,4)
+    assert.equal(state.arm,0)
+    assert.equal(leader.onPitch,false)
+  }
+  const {state,sheep}=sample('limits',4,.88)
+  assert.ok(state.approved&&state.arm===1)
+  const onRoad=sheep.filter(a=>a.Y<project(0,-10)[1]&&a.Y>project(0,-14.6)[1])
+  assert.ok(onRoad.length>2&&onRoad.some(a=>a.id===0))
+})
+test('only the agent waits at the two closed doors',()=>{
+  for(const [a,b] of [[.155,.165],[.49,.6]]){
+    const agent=moment('route',1,a)
+    assert.equal(agent.travel,moment('route',1,b).travel)
+    assert.equal(agent.barnOpen,0)
+    assert.ok(moment('route',0,a).travel<moment('route',0,b).travel)
+  }
+  for(let step=0;step<limit;step++)assert.equal(moment('route',4,.104*step+.036).steps,step+1)
+})
+test('three inside the goal, one sheep on the sacks in the other story',()=>{
+  const home=drove('home')
+  for(const id of missing)assert.ok(home[id].x[0]>10&&home[id].x[0]<12.52&&home[id].y[0]>14.9&&home[id].y[0]<21.28)
+  const {sheep}=sample('note',1,.96)
+  assert.equal(sheep.filter(s=>s.depth-s.Y>1).length,1)
+  for(let t=0;t<=100;t++){
+    const m=moment('note',4,t/100)
+    assert.equal(m.arm,0)
+    assert.equal(m.approved,false)
+  }
+})
+test('every head follows the departing lorry and the flock stays on the grass',()=>{
+  const before=sample('note',4,.56),after=sample('note',4,1)
+  for(const a of before.sheep){
+    const b=after.sheep.find(p=>p.id===a.id)!
+    assert.deepEqual([a.X,a.Y],[b.X,b.Y])
+    assert.ok(Math.sin(b.face)<0)
   }
 })

@@ -2,8 +2,11 @@ import {createCanvas,write} from './canvas.js'
 import {project as P,world,crossings,far,wires} from '../farm/map.ts'
 import {randomStream,tau} from '../math.ts'
 
-const k=44,canvas=createCanvas(world.width*k,world.height*k),c=canvas.getContext('2d')
-c.translate(canvas.width/2,canvas.height/2);c.scale(k,k)
+// Replay the same seed for the larger plate so every board and shadow lines up.
+for(const detail of [false,true]) {
+const k=detail?176:44
+const canvas=createCanvas((detail?13:world.width)*k,(detail?10:world.height)*k),c=canvas.getContext('2d')
+c.translate(detail?13*k:canvas.width/2,detail?7*k:canvas.height/2);c.scale(k,k)
 c.lineJoin=c.lineCap='round'
 const r=randomStream(408),range=(a,b)=>a+r()*(b-a),pick=a=>a[Math.floor(r()*a.length)]
 function paint(pts,color,w){
@@ -195,4 +198,5 @@ for(let i=0;i<340;i++){
   for(let j=0;j<8;j++)path([[x,y],[x+range(-.15,.14),y,range(.075,.33)]],pick(['#51562e','#7a872e','#c6bd51','#fcf2a7']),.026)
 }
 for(let i=0;i<105000;i++)oval(range(-42,42),range(-28,28),r()*.031,.015,i%2?'#ffffff2b':'#1508291f')
-write(canvas,'land',79)
+write(canvas,detail?'barn':'land',detail?87:79)
+}

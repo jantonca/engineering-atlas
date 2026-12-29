@@ -1,4 +1,4 @@
-import {angle,crossings,project} from './map.ts'
+import {angle,project} from './map.ts'
 import {count,missing,rankOf,homeTime,type Journey,type Moment} from './rules.ts'
 import {clamp,delta,ease,mix,randomStream,tau} from '../math.ts'
 import {footsteps,hooves,hz,sample} from '../gait.ts'
@@ -24,76 +24,135 @@ function meadow(journey:Journey){
 
 
 const frames=hz*10
-// A longer drove than the sprint onto the pitch. Use distance along each
-// lane to plan both the bends at the posts and the planted feet.
-function path(journey:Journey,id:number,rand:()=>number){
+type Drive=Exclude<Journey,'pitch'|'low'>
+const net:Point[]=[[10.86,18.35],[11.13,16.85],[11.37,19.73]]
+export const hitchhiker=7
+// The inner bank of the stream travels less far round the bend. Fan out
+// in the meadow, then aim each animal at its own place in the doorway.
+function path(journey:Drive,id:number,rand:()=>number){
   if(journey==='home'){
-    const rank=rankOf(id)
-    if(missing.includes(id)){
-      const spot:Point=[[9.43,18.4],[9.9,16.98],[10.1,19.58]][missing.indexOf(id)] as Point
-      return ():Point=>spot
-    }
-    // The inside of the bend is shorter. Measure distance along each
-    // concentric arc separately so the animals keep their spacing.
-    const lane=((rank-1)%5-2)*.755+rand()*.07
-    const r=3.95+lane
+    if(missing.includes(id))return ()=>net[missing.indexOf(id)]
+    const rank=rankOf(id),lane=rand()*2.85-1.43,r=3.95+lane
+    const start=17.15+Math.PI*r+rank*.163+rand()*1.2
+    const bank=2.6*sin(rank*.23)+rand()*4-2
     return (q:number):Point=>{
-      const d=(homeTime(rank)-q)*60
+      const d=(homeTime(rank)-q)*mix(start/homeTime(rank),53,ease(.02,.58,q))
       if(d<1.7)return [-7.9-lane,-2.6+d]
       const a=(d-1.7)/r
       if(a<Math.PI)return [-3.95-r*cos(a),-.9+r*sin(a)]
       const y=-.9-(a-Math.PI)*r
-      return [lane*(1+.9*ease(-15,-24,y))+.058*sin(id+y*.5)*ease(-1,-6,y),y]
+      return [lane+bank*ease(-15,-21,y)+.44*sin(id+y*.44)*ease(-1,-5,y),y]
     }
   }
+  // Use the same loose groups at the road until the choice of destination.
+  const patch=[[-1.54,-6.8],[2.1,-5.74],[.14,-2.73],[4.42,.4],[-2.4,1.78],[2,-7.4]][id%6]
+  const x=patch[0]+(rand()-.5)*3.64,y=patch[1]+(rand()-.5)*2.76
   if(journey==='lorry'){
-    // The leader holds in front of the cab and wheels round to face it.
-    if(!id)return (q:number):Point=>[.22+.48*ease(.69,1.04,q),1.69-2.21*q]
-    const row=Math.floor((id-1)/4),side=id%2?1:-1,lane=(id-1)%4>1?1:0
-    const gap=rand()*.29+lane*.31
-    const across=1.82+lane*.935+.114*rand()
+    if(!id)return (q:number):Point=>[-.8+1.07*ease(0,.91,q),.7-1.96*ease(.12,.92,q)]
+    if(id===hitchhiker)return (q:number):Point=>[1.77-1.91*ease(.61,.84,q),-5.66-.63*ease(.35,.92,q)]
+    const sign=x<0?-1:1
+    const gap=rand(),destination=1.52+gap*1.61
+    const end=y-4.35-rand()*3.62
     return (q:number):Point=>{
-      const ahead=ease(.29,1,q)
-      const y=-7.93+row*1.131+gap-6.14*ahead
-      const spread=ease(-8,-1,y)
-      const arc=.46*sin(row*1.86+side)+.55*sin(y*.83+side)
-      const x=across+.08*sin(row+y)+spread*(arc+lane*.24)
-        + (lane?.86:-.5)*ease(-5,2,y)*(1-.8*ahead)
-      return [side*x,y]
+      const u=ease(.04,.46,q),v=ease(.26,.98,q)
+      const out=mix(y,end,v)
+      const width=destination+.29*sin(out+id)+ease(-6,-1,out)*(gap*2.15-.6)
+      return [mix(x,sign*width,u),out]
     }
   }
-  const row=Math.floor(id/6),lane=[0,1,-1,2,-2,3][id%6]-.5
-  const side=lane+.28*(rand()-.5),off=id?1.1+row*1.34+.49*sin(lane*8)+rand()*.39:0
-  const start=-(.95+off),end=14.2-off
-  const door=crossings[1]
-  const {x,y,heading,gap}=door
-  const u=cos(heading),v=sin(heading)
-  const bend=rand()*.6
+  if(!id)return (q:number):Point=>[.24-.74*q,-8.05-9*q]
+  const aim=rand()*5.8-2.9
   return (q:number):Point=>{
-    const d=mix(start,end,q)
-    const spread=ease(0,8,-d),out=ease(0,8,d-6)
-    const s=side*((gap-.6)/2.7+spread*.23+out*1.16)+bend*sin(.76*d+row)*(spread+out)+.16*sin(row*8.3+lane)*spread
-    return [x+u*s+v*d,y-v*s+u*d]
+    const move=clamp((q-.013*(y+8))/(1-.013*(y+8)))
+    return [mix(x,aim,ease(0,.83,move))+.26*sin(id+move*6)*move,y-9*move]
   }
 }
-function plan(journey:Journey,id:number){
-  const rand=randomStream(2147+id*3571)
-  const route=path(journey,id,rand)
-  const array=()=>new Float32Array(frames+1)
-  const p:Track={id,scale:id?.87+rand()*.1:1.04,coat:id===19?3:id%3,phase:tau*rand(),
+
+// Resolve neighbours together, before planting hooves. Carry part of each
+// correction forward so a pair pass on the same side in successive frames.
+function settle(group:Track[],j:number,drive:Drive){
+  const q=j/frames
+  for(let pass=0;pass<10;pass++){
+    for(const a of group){
+      const i=a.id
+      if(drive==='home'&&(missing.includes(i)||q>homeTime(rankOf(i))))continue
+      for(let k=0;k<i;k++){
+        const b=group[k],dx=a.x[j]-b.x[j],dy=a.y[j]-b.y[j]
+        if(Math.abs(dx)>1.15||Math.abs(dy)>1.15)continue
+        if(drive==='lorry'&&q>.64&&(k===hitchhiker||i===hitchhiker))continue
+        const d=Math.hypot(dx,dy)||.001
+        const gap=(a.scale+b.scale)*.505
+        if(d>=gap)continue
+        const f=(gap-d)/d,h=k===0||drive==='lorry'&&k===hitchhiker?1:.5
+        a.x[j]+=dx*f*h;a.y[j]+=dy*f*h
+        b.x[j]-=dx*f*(1-h);b.y[j]-=dy*f*(1-h)
+      }
+    }
+    for(const a of group){
+      const x=a.x[j],y=a.y[j],sign=Math.sign(x)||1
+      if(drive==='home'){
+        if(missing.includes(a.id))continue
+        if(!j)a.y[j]=Math.min(y,-15.72)
+        if(y<3.5&&x<-4.5&&y>-8){
+          const width=1.47+2.13*ease(-.83,3.5,y)
+          a.x[j]=Math.min(-7.9+width,Math.max(-7.9-width,x))
+          if(q<homeTime(rankOf(a.id)))a.y[j]=Math.max(y,-2.6)
+          continue
+        }
+      }else if(drive==='lorry'){
+        if(a.id!==hitchhiker&&a.id){
+          const keepClear=ease(.05,.36,q)*ease(-1.1,-2.34,y)
+          a.x[j]=sign*Math.max(Math.abs(x),1.56*keepClear)
+        }
+        const flare=2*ease(-3.79,-1.95,y)
+        a.x[j]=Math.max(-3.79-flare,Math.min(3.74+flare,a.x[j]))
+      }
+      if(drive!=='home')a.y[j]=Math.max(y,-8.32-12*(drive==='lorry'?ease(.26,1,q):q))
+      const width=3.46+3.61*(ease(-8,-4,y)+ease(-16,-20,y))
+      a.x[j]=Math.min(width,Math.max(-width,a.x[j]))
+    }
+  }
+}
+function plan(journey:Drive){
+  const routes=Array.from({length:count},(_,id)=>path(journey,id,randomStream(2147+id*3571)))
+  const array=()=>new Float32Array(frames+1),rand=randomStream(377)
+  const group:Track[]=routes.map((_,id)=>({id,scale:id?.87+rand()*.11:1.04,coat:id===19?3:id%3,phase:tau*rand(),
     notice:0,start:0,end:10,crossed:0,feedingDelay:0,
-    x:array(),y:array(),yaw:array(),stride:array(),trot:array(),legs:[]}
+    x:array(),y:array(),yaw:array(),stride:array(),trot:array(),legs:[]}))
   for(let j=0;j<=frames;j++){
-    const q=j/frames
-    const [x,y]=route(q),[u,v]=route(q+.003)
-    p.x[j]=x;p.y[j]=y
-    const next=journey==='lorry'&&id>0&&q<.29?Math.PI:atan2(u-x,v-y)
-    p.yaw[j]=j?p.yaw[j-1]+delta(p.yaw[j-1],next):next
+    for(const p of group){
+      const route=routes[p.id]
+      const [x,y]=route(j/frames)
+      const [u,v]=route((j-1)/frames)
+      p.x[j]=x+(j?.84*(p.x[j-1]-u):0)
+      p.y[j]=y+(j?.84*(p.y[j-1]-v):0)
+    }
+    settle(group,j,journey)
   }
-  footsteps(p)
-  return p
+  for(const p of group){
+    // Ease the shoulder into a squeeze instead of snapping to the rail.
+    for(const values of [p.x,p.y]){
+      const points=values.slice()
+      for(let j=2;j<frames-1;j++)values[j]=(points[j-2]+4*points[j-1]+6*points[j]+4*points[j+1]+points[j+2])/16
+    }
+    const waiting=(journey==='home'?0:Math.PI)+(p.id?1.48*sin(p.phase*4):-.45)
+    for(let j=0;j<=frames;j++){
+      const lo=Math.max(0,j-6),hi=Math.min(frames,j+6)
+      const next=atan2(p.x[hi]-p.x[lo],p.y[hi]-p.y[lo])
+      const move=ease(0,journey==='lorry'?44:18,j)
+      let yaw=waiting+move*delta(waiting,next)
+      if(journey==='lorry'){
+        if(!p.id)yaw=Math.PI-.48+.65*ease(.45,.88,j/frames)
+        else if(p.id===hitchhiker)yaw=-1.73+.47*ease(.62,.92,j/frames)
+        else yaw+=delta(yaw,Math.PI+sin(p.phase*3)*1.26)*ease(.82,.98,j/frames)
+      }
+      p.yaw[j]=j?p.yaw[j-1]+Math.max(-.23,Math.min(.23,delta(p.yaw[j-1],yaw))):yaw
+    }
+    footsteps(p)
+  }
+  return group
 }
-export const drove=(journey:Journey)=>journey!=='pitch'&&journey!=='low'?Array.from({length:count},(_,id)=>plan(journey,id)):meadow(journey)
+export const drove=(journey:Journey)=>journey==='pitch'||journey==='low'?meadow(journey):plan(journey)
 
 export function flock(tracks:Track[],m:Moment){
   const list:Sheep[]=[]
@@ -104,28 +163,45 @@ export function flock(tracks:Track[],m:Moment){
   }}
   for(const p of tracks){
     const {id,phase,coat}=p
-    const lying=m.journey==='home'&&missing.includes(id)
-    if(m.journey==='home'&&!lying&&m.travel>=homeTime(rankOf(id)))continue
-    const x=sample(p.x,t),y=sample(p.y,t),a=lying?-1.3+.21*(id%3):sample(p.yaw,t),s=sample(p.stride,t)
+    const lost=m.journey==='home'&&missing.includes(id)
+    if(m.journey==='home'&&!lost&&m.travel>=homeTime(rankOf(id)))continue
+    const cargo=m.journey==='lorry'&&id===hitchhiker
+    let waiting=0
+    if(m.journey==='home'&&m.i===1){
+      waiting=1-ease(.16,.3,m.p)+ease(.46,.56,m.p)*(1-ease(.62,.69,m.p))
+    }else if(m.journey==='high'||m.journey==='lorry')waiting=1-ease(0,.14,m.travel)
+    const rest=lost?1:id&&id%8===3?waiting:0
+    const x=sample(p.x,t),y=sample(p.y,t),a=lost?-1.28+.23*(id%3):sample(p.yaw,t),s=sample(p.stride,t)
     const [X,Y]=field.ground(x,y),k=p.scale/82
     const theta=a+field.angle,fx=sin(theta),fy=cos(theta)
-    const walk=lying?0:ease(0,.35,Math.abs(sample(p.stride,t+3)-sample(p.stride,t-3)))
-    const jaw=phase+26*m.q
-    const bob=lying?21:walk*2.4*cos(2*tau*s-phase)
-    const eat=lying?0:ease(p.end,p.end+.65,t/hz)*(.95+.05*sin(jaw))
+    const walk=lost?0:(1-waiting)*ease(0,.35,Math.abs(sample(p.stride,t+3)-sample(p.stride,t-3)))
+    const jaw=phase+26*(m.scene==='route'?m.p:m.q)
+    const bob=21*rest+walk*2.4*cos(2*tau*s-phase)
+    const feeding=cargo?ease(.84,.96,m.travel):id&&id%3===1?waiting*(1-ease(.02,.26,m.detour)):0
+    const eat=Math.max(feeding,ease(p.end,p.end+.65,t/hz))*(.96+.04*sin(jaw))
     const glance=!id&&m.scene==='limits'&&m.i===4?2.53*ease(.16,.39,m.p)*(1-ease(.56,.71,m.p)):0
-    let face=theta+glance+(.57-.47*walk)*sin(phase+6*m.q)
+    let face=theta+glance+(.57-.47*walk)*sin(phase+6*m.p)
+    let lift=0
+    if(lost&&!id)face=mix(-1.32,-.22+.19*sin(jaw*.44),ease(.56,.76,m.p))
     if(m.scene==='note'){
       const aim=atan2(m.lorryX-x,m.lorryY-y)+angle
-      face=theta+delta(theta,aim)*(.85+.15*sin(phase+4*m.p))
-      if(!id&&t>0)face=theta-1.53*ease(.58,.93,m.travel)
+      const look=m.i===4?ease(.085,.69,m.detour):.55*ease(.02,.43,m.travel)
+      if(!cargo||m.i===4)face+=delta(face,aim)*look
+      if(!id){
+        face=m.i===4?theta+delta(theta,aim)*look:Math.PI-.76+.84*ease(.52,.86,m.travel)
+        lift=14*ease(.66,.93,m.travel)
+      }
     }
+    const refusal=!id&&m.scene==='limits'&&m.i===2&&m.request===4
+    if(refusal){face=.54+.31*sin(jaw);lift=22*ease(.456,.56,m.p)}
     const down=clamp(eat+.1*walk)
     const headX=27*fx+(15+6*eat)*sin(face)
-    const headY=.6*(27*fy+15*cos(face))-65+44*down+bob+(lying?6:0)
-    const feet=lying?[]:hooves(field,p,s,x,y,a,X,Y,k)
-    list.push({id,X,Y,depth:Y,k,theta,fx,fy,face,down,bob,headX,headY,feet,coat,eat,jaw,
-      up:0,booked:0,flick:Math.round(3+2*sin(jaw)),behind:false,onPitch:m.journey==='pitch'&&y>=0})
+    const headY=.6*(27*fy+15*cos(face))-65+44*down+bob+rest*5-lift
+    const feet=rest>.75?[]:hooves(field,p,s,x,y,a,X,Y,k)
+    const leap=cargo?ease(.58,.84,m.travel):0
+    const height=1.33*leap+.39*sin(Math.PI*leap)
+    list.push({id,X,Y:Y-height,depth:Y,k,theta,fx,fy,face,down,bob,headX,headY,feet,coat,eat:lost&&!id?1:eat,jaw,
+      up:0,booked:lost&&!id?1:0,flick:Math.round(3+2*sin(jaw)),behind:false,onPitch:m.journey==='pitch'&&y>=0})
   }
   return list.sort((a,b)=>a.Y-b.Y)
 }

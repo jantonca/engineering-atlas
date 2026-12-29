@@ -4,7 +4,7 @@ import {ease} from '../math.ts'
 import type {Moment} from './rules.ts'
 import type {Point} from '../field.ts'
 
-export function delivery(c:CanvasRenderingContext2D,m:Moment){
+export function delivery(c:CanvasRenderingContext2D,m:Moment,shadow=false){
   const {line,dot,poly}=brushes(c)
   const a=-Math.PI*.5*(1-ease(.01,.32,m.travel))
   const s=Math.sin(a),t=Math.cos(a)
@@ -18,7 +18,7 @@ export function delivery(c:CanvasRenderingContext2D,m:Moment){
   }
   const teal='#168585',dark='#132537',light='#b9f3d6',ivory='#fff5d4'
   const shade=([u,v]:Point):Point=>[u+1.9,v+.54]
-  poly([p(-1.12,2.4),p(-1.12,-2.72),shade(p(1,-2.72)),shade(p(1,2.4)),p(1,2.4)],'#12263c7e')
+  if(shadow)return poly([p(-1.12,2.4),p(-1.12,-2.72),shade(p(1,-2.72)),shade(p(1,2.4)),p(1,2.4)],'#12263c7e')
   panel(-1,-2.63,2,5.04,.26,.73,dark,dark,'#445662')
   for(const x of [-1,1])for(const y of [-1.72,1.79]){
     const pos=p(x,y,.37)
@@ -68,7 +68,16 @@ export function delivery(c:CanvasRenderingContext2D,m:Moment){
   }
   dot([10,14],3.8,'#472730',4.45)
   line([-16,34],[18,31],6,dark)
-  dot([-13,32],5.3,'#ffbf7a');dot([16,32],5.5,'#ef9559')
+  const panic=ease(.57,.86,m.travel)
+  for(const hand of [-1,1]){
+    const elbow:Point=[hand*(24+22*panic),36-panic*16]
+    const palm:Point=[hand*(14+31*panic),32-61*panic]
+    line([hand*21,27],elbow,15,'#d58124')
+    line(elbow,palm,10,'#b05b41')
+    line(elbow,palm,7,'#ffa960')
+    dot(palm,7.3,'#ffce8a',8.6)
+    for(let f=-2;f<3;f++)line([palm[0]+f*2,palm[1]],[palm[0]+f*5*panic,palm[1]-(15-2*Math.abs(f))*panic],3.7,'#ffcf8c')
+  }
   c.restore()
   if(m.travel<.17){
     line(p(1.12,1.15,1.67),p(1.41,1.32,1.38),.18,'#eab34d')
