@@ -35,7 +35,7 @@ import Reveal from '../components/lesson/Reveal.astro';
 import Figures from '../components/lesson/Figures.astro';
 import Say from '../components/lesson/Say.astro';
 import Decision from '../components/springs/Decision.astro';
-import {forks,uphill,downhill,notice,hours,summer,marks} from '../components/springs/story.ts';
+import {forks,uphill,downhill,notice,hours,summer,marks,springs,reply} from '../components/springs/story.ts';
 
 <div class="winter-question" id="predict">
 <Predict id="predict" question="Two visitors start new chats with the same model, settings and words. Why can the answers differ?" options={[
@@ -52,9 +52,10 @@ import {forks,uphill,downhill,notice,hours,summer,marks} from '../components/spr
 <Decision kind="predict" captions={[
   {title:'It scores what could come next.',text:`The model sees the question and “${uphill[0]}”. Wider branches mean higher chances. “${forks[0][0].word}” has ${forks[0][0].share}%.`},
   {title:'One piece is added. Then it scores again.',text:'The model adds the chosen piece to the input, then scores what fits the longer text.'},
-  {title:'A piece can be part of a word.',text:`These pieces are called tokens. Models can split the same text differently. This answer has ${uphill.length} tokens, including the full stop.`},
+  {title:'A piece can be part of a word.',text:`These pieces are called tokens. Models can split the same text differently. This answer has ${uphill.length} tokens, including the full stop.`,
+    detail:`Here “${uphill[2].trim()+uphill[3]}” splits into “${uphill[2].trim()}” and “${uphill[3]}”.`},
   {title:'Same words, another pick.',text:`Back at the first fork, “${downhill[1].trim()}” wins with ${forks[0][1].share}%. The rest of the answer grows from that pick.`},
-  {title:'Neither answer was checked.',text:'Reaching the pool was luck because the assistant had no source or search tool.'},
+  {title:'Neither answer was checked.',text:'The model had never seen this village and had no source to check, so finding the pool was luck.'},
 ]} />
 
 A [transformer](https://developers.google.com/machine-learning/crash-course/llm/transformers) uses attention to weigh earlier tokens when it scores the next one. Its learned weights stay fixed while it answers.
@@ -119,7 +120,7 @@ Guide 16 covers [permissions](/building-ai-features/#records) and [testing](/bui
 
 <Say topic="Changing hours">For facts that change, I search first and give it the source. I fine-tune for style.</Say>
 
-import {request,total,limit,num,exchange,shortChat} from '../components/springs/budget.ts';
+import {request,total,limit,num,exchange,shortChat,rules,noticeSize,questionSize,reservation} from '../components/springs/budget.ts';
 
 <div class="winter-question" id="context">
 <Predict id="context" question="The ninth question takes the request 400 tokens over the limit of 8,000 tokens. What should the app shorten first to keep the source and leave room for the full answer?" options={[
@@ -134,11 +135,16 @@ import {request,total,limit,num,exchange,shortChat} from '../components/springs/
 <Reveal text="It does not remember the chat. The app sends it again every time." length="120vh" />
 
 <Decision kind="context" captions={[
-  {title:'Everything goes up together.',text:`The context window holds the input and space for the answer. The first trip takes ${num(total(request(1)))} of ${num(limit)} tokens.`},
-  {title:'The model starts fresh each time.',text:`The provider stores no chat, so the app resends the rules and notices, adding ${exchange} tokens per exchange. Question eight takes ${num(total(request(8)))}.`},
-  {title:'The ninth question does not fit.',text:`At ${num(total(request(9)))}, the door jams. This app leaves the notices behind, so ${num(total(request(9,'omit')))} fit.`},
-  {title:'Without the notice, it guesses again.',text:'The source stayed at the station. Recognise that path?'},
-  {title:'Shorten the old chat, keep the source.',text:`The app summarises the first six exchanges in ${shortChat} tokens. With the last two and the notices, the load fits at ${num(total(request(9,'short')))}.`},
+  {title:'Everything goes up together.',text:`The context window holds the input and space for the answer. The first trip takes ${num(total(request(1)))} of ${num(limit)} tokens.`,
+    detail:`The rules take ${num(rules)} tokens, the notices ${num(noticeSize)} and the question ${questionSize}. The app reserves ${reservation} for the answer.`},
+  {title:'The model starts fresh each time.',text:`The provider stores no chat, so the app resends the rules and notices, adding ${exchange} tokens per exchange. Question eight takes ${num(total(request(8)))}.`,
+    detail:`Only the answer comes back. Trips two to seven carry ${new Intl.ListFormat('en-GB').format([2,3,4,5,6,7].map(n=>num(total(request(n)))))} tokens. On trip eight, seven exchanges add ${num(7*exchange)} to the original ${num(total(request(1)))}.`},
+  {title:'The ninth question does not fit.',text:`At ${num(total(request(9)))}, the door jams. This app leaves the notices behind, so ${num(total(request(9,'omit')))} fit.`,
+    detail:`Eight exchanges take ${num(8*exchange)} tokens, putting the load ${num(total(request(9))-limit)} over the limit. Removing the notices saves ${num(noticeSize)}.`},
+  {title:'Without the notice, it guesses again.',text:'The source stayed at the station. Recognise that path?',
+    detail:`The cabin brings back “${springs}”`},
+  {title:'Shorten the old chat, keep the source.',text:`The app summarises the first six exchanges in ${shortChat} tokens. With the last two and the notices, the load fits at ${num(total(request(9,'short')))}.`,
+    detail:`The original ${num(total(request(1)))} tokens go back in. The summary replaces ${num(6*exchange)}, and the last two exchanges take ${num(2*exchange)}. The cabin brings back “${reply}” It cites this winter’s pool notice.`},
 ]} />
 
 Some [APIs store the chat](https://developers.openai.com/api/docs/guides/conversation-state) and send it back to the model. At the limit, the app can choose what to keep, a tool can shorten the chat or the API can reject it.
@@ -147,7 +153,7 @@ Summaries can lose details, but sending everything can fail too. In a [2023 stud
 
 <Say topic="Context window">The model only sees what I send this time. I keep the source and shorten the old chat.</Say>
 
-import {money,bill,prefix,input,output,thinking,rates,reservation,reasoningReservation,visitors} from '../components/springs/budget.ts';
+import {money,bill,prefix,input,output,thinking,rates,reasoningReservation,visitors} from '../components/springs/budget.ts';
 
 <div class="winter-question" id="cost">
 <Predict id="cost" question={`In this example a million tokens cost ${money(rates.input)} to read, ${money(rates.cached)} to read from cache or ${money(rates.output)} to write. With the cache working, which change costs the most for ${num(visitors)} visitors?`} options={[
@@ -161,12 +167,18 @@ import {money,bill,prefix,input,output,thinking,rates,reservation,reasoningReser
 
 Compare prices at [OpenAI](https://developers.openai.com/api/docs/pricing) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing).
 
+export const uncached = bill(0), cached = bill(prefix), withReasoning = bill(prefix,thinking);
+
 <Decision kind="cost" captions={[
-  {title:'Reading costs. Writing costs more per token.',text:`For question eight the model reads ${num(input)} tokens and writes ${output} per visitor. Without caching, the bill for ${num(visitors)} visitors is ${money(bill(0).sum)}.`},
-  {title:'The same start is still clear.',text:`The model reuses the first ${num(prefix)} tokens, so only ${input-prefix} input tokens are new. Writing ${output} tokens costs more than reading all ${num(input)}. Total ${money(bill(prefix).sum)}.`},
-  {title:'One change at the start covers it again.',text:'A new timestamp in the first line breaks the match. Put today’s date and time after the fixed text so the start can match again.'},
-  {title:'Thinking is digging too.',text:`The ${thinking} reasoning tokens share space with the ${output}-token reply, so the app raises the output limit from ${reservation} to ${num(reasoningReservation)}. That fills the window (${num(input)} + ${num(reasoningReservation)} = ${num(limit)}) and costs ${money(bill(prefix,thinking).sum)}.`},
-  {title:'Pay for thinking when it helps.',text:'You can look up opening time, but planning for seven means checking several constraints together.'},
+  {title:'Reading costs. Writing costs more per token.',text:`For question eight the model reads ${num(input)} tokens and writes ${output} per visitor. Without caching, the bill for ${num(visitors)} visitors is ${money(uncached.sum)}.`,
+    detail:`Reading costs ${money(uncached.read)} and writing costs ${money(uncached.write)}.`},
+  {title:'The same start is still clear.',text:`The model reuses the first ${num(prefix)} tokens, so only ${input-prefix} input tokens are new. Writing ${output} tokens costs more than reading all ${num(input)}. Total ${money(cached.sum)}.`,
+    detail:`Cached input costs ${money(cached.saved)}, new input ${money(cached.read)} and writing ${money(cached.write)}.`},
+  {title:'One change at the start covers it again.',text:'A new timestamp in the first line breaks the match. Put today’s date and time after the fixed text so the start can match again.',
+    detail:`Writing stays at ${money(cached.write)}. With the time first, reading costs ${money(uncached.read)} for a total of ${money(uncached.sum)}. With it last, reading costs ${money(cached.saved)} plus ${money(cached.read)} for a total of ${money(cached.sum)}.`},
+  {title:'Thinking is digging too.',text:`The ${thinking} reasoning tokens share space with the ${output}-token reply, so the app raises the output limit from ${reservation} to ${num(reasoningReservation)}. That fills the window (${num(input)} + ${num(reasoningReservation)} = ${num(limit)}) and costs ${money(withReasoning.sum)}.`,
+    detail:`Cached input costs ${money(withReasoning.saved)}, new input ${money(withReasoning.read)} and writing, including reasoning, ${money(withReasoning.write)}.`},
+  {title:'Pay for thinking when it helps.',text:'You can look up the opening time, but planning for seven means checking several constraints together.'},
 ]} />
 
 [OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) and [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) set different cache minimums and lifetimes. This example omits cache write fees. Cached input still takes space, and longer answers take more time.
@@ -177,7 +189,10 @@ import Game from '../components/springs/Game.astro';
 
 You are the app now. Load the cabin for each visitor and send it up.
 
-<SceneHead id="guide-them" n="06" topic="Your turn" title="Send them to the warm water." accent="the warm water." />
+<div class="cabin-heading">
+  <span id="guide-them"></span>
+  <SceneHead id="cabin-title" n="06" topic="Your turn" title="Send them to the warm water." accent="the warm water." />
+</div>
 
 <Game />
 

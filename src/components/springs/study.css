@@ -1,5 +1,12 @@
 .lesson:has([data-story]) {
   .scene-head {padding-top:clamp(3rem,7vh,5rem);scroll-margin-top:-1rem}
+  /* On short screens, land just below the title so the Send button fits.
+     Keep the anchor outside the heading's entrance animation. */
+  .cabin-heading {display:grid}
+  #guide-them {scroll-margin-top:-3rem}
+  @media(max-width:960px),(max-height:55rem){
+    #guide-them {order:1;scroll-margin-top:0}
+  }
   .winter {margin-block:clamp(2rem,5vh,4rem)}
   .ref {scroll-margin-top:-1rem;padding-block:2.25rem}
   #review .decisions li, #review .terms div {padding-block:.8rem}

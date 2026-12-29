@@ -1,7 +1,7 @@
 ---
 import {picture} from './picture';
 import {position,type Scene} from './view';
-interface Props {kind:Scene;captions:{title:string;text:string}[]}
+interface Props {kind:Scene;captions:{title:string;text:string;detail?:string}[]}
 const {kind,captions}=Astro.props;
 const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?url',import:'default'});
 ---
@@ -10,16 +10,16 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
     <canvas aria-hidden="true"></canvas>
     <div class="live" aria-hidden="true"></div>
     <ol class="beats">
-      {captions.map(({title,text},i)=>
+      {captions.map(({title,text,detail},i)=>
         <li class:list={[{'is-on':!i}]}>
           {[false,true].map(small=>
-            <div data-pagefind-ignore class:list={['still',{small}]} style={`--image:url(${stills['./day/still-'+(small?'m-':'')+kind+i+'.webp']})`}>
+            <div data-pagefind-ignore aria-hidden={detail ? 'true' : undefined} class:list={['still',{small}]} style={`--image:url(${stills['./day/still-'+(small?'m-':'')+kind+i+'.webp']})`}>
               {picture[kind](i,1,small).labels.map(word=>
                 <span class={word.kind||undefined} style={position(word)}>{word.text}</span>
               )}
             </div>
           )}
-          <p><b>{title}</b> {text}</p>
+          <p><b>{title}</b> {text}{detail && <span class="visually-hidden" data-pagefind-ignore> {detail}</span>}</p>
         </li>
       )}
     </ol>

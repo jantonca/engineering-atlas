@@ -4,6 +4,9 @@ import {input,bill,prefix,num,money} from './budget.ts';
 import {picture} from './picture.ts';
 import {moving} from './snowcrew.ts';
 import {cast} from './figures.ts';
+import {guests,solutions,send} from './game.ts';
+import {journey} from './journey.ts';
+import type {Picture} from './view.ts';
 import {hours,summer,notice,uphill} from './story.ts';
 
 test('The split keeps all eleven tokens, including the neutral full stop',()=>{
@@ -41,6 +44,28 @@ test('The pool is there from the start. Every arrival leaves the right robe',()=
         if(n===70)assert.ok(here);
       }
     }
+  }
+});
+
+test('The man in white enters on the shallow left and stays there',()=>{
+  function check(scene:Picture){
+    const pool=scene.art.find(item=>'name' in item&&item.name==='spa');
+    const man=scene.art.find(item=>'name' in item&&item.name==='swim-white');
+    assert.ok(pool&&'w' in pool&&man&&'w' in man);
+    assert.ok(man.x>=pool.x-pool.w/2);
+    assert.ok(man.x+man.w/2<pool.x);
+  }
+  const i=guests.findIndex(visitor=>visitor.id==='white');
+  const load=solutions[i],result=send(i,load);
+  for(const small of [true,false]){
+    for(let tick=0;tick<=100;tick++){
+      const t=tick/100;
+      if(t>=.09)check(picture.ground(2,t,small));
+      if(t>.83)check(journey(i,load,result,t,false,small,result.answer,860));
+    }
+    const last=guests.length-1;
+    check(journey(last,solutions[last],undefined,0,false,small,'',860));
+    check(journey(last,solutions[last],send(last,solutions[last]),1,true,small,'',860));
   }
 });
 

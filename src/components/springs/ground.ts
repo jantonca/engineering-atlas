@@ -78,6 +78,9 @@ function swim(f:Picture,t:number){
     image('hang-'+id,mix(dockX,robeX,toss),mix(dockY-(s?5:10),hy+(s?1:2),toss)-arc*(s?8:14),
       s?8:6,s?12:21,-26*arc+10*(1-toss)*Math.sin(8*toss));
   }
+  // The first visitor in the water stands behind the others on the shallow left.
+  const first=arrivals.at(-1)!;
+  if(t>=first.start)arrivals.unshift(arrivals.pop()!);
   for(const {id,j,start} of arrivals){
     const p=interval(t,start,start+.11+.009*j);
     if(t<start){
@@ -88,11 +91,14 @@ function swim(f:Picture,t:number){
         walk(f,id,px,dockY+(1-u)*(s?-29:36)+(s?0:2),k,px*(s?7.8:15)/k);
       }
     }else{
-      const u=x+w*[-.355,-.225,-.115,.026,.13,.268,.366][j];
-      const v=y+h*[.20,.015,.31,.10,.31,.04,.21][j];
+      const u=x+w*[-.355,-.225,-.115,.026,.13,.268,-.11][j];
+      const v=y+h*[.20,.015,.31,.10,.31,.04,-.062][j];
       const child=id==='child';
-      const px=mix(dockX,u,p);
-      const py=mix(dockY,v,p);
+      // He wades along the near edge until the child has jumped past him.
+      const px=mix(dockX,u,id==='white'?interval(t,start,start+.12):p);
+      const py=id==='white'?
+        mix(mix(dockY,y+h*.28,interval(t,start,start+.10)),v,interval(t,start+.116,start+.18)):
+        mix(dockY,v,p);
       const side=(s?15.5:9.2)*(j===2?.89:1);
       if(child&&p<.91){
         image('jump',px,py-(s?6:12)-Math.sin(p*Math.PI)*(s?6:15),side,side*(s?.95:2.88),p*15-9);

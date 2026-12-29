@@ -12,7 +12,7 @@ const ends:Record<Destination,Point>={
 const portrait:Record<Destination,Point>={
   station:[16,89],pool:[48,84],bench:[66,68],door:[39,67],snow:[34,87],lift:[26,57],hollow:[69,28],
 };
-const seats=[[60,78],[80,76],[68,85],[87,84],[71,72]];
+const seats=[[60,78],[80,76],[68,85],[57,85.5],[71,72]];
 
 // Lay the growing answer along the walked stretch. Long answers keep
 // their latest two lines here and the complete text in the message.
