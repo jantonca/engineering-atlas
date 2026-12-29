@@ -1,13 +1,14 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {advance,count,cue,finish,openAngle,replay} from './story.js'
-import {field} from './field.js'
-import {match} from './pitch.js'
-import {frame} from './scene.js'
+import {advance,count,cue,finish,openAngle,replay} from './story.ts'
+import {field} from './field.ts'
+import {frames} from './cast.ts'
+import {match} from './pitch.ts'
+import {frame} from './scene.ts'
 
 for(const phone of [false,true]){
   const scene=field(phone),cast=match(scene)
-  const at=time=>frame(scene,cast,{...replay(),time})
+  const at=(time:number)=>frame(scene,cast,{...replay(),time})
   const view=phone?'portrait':'wide'
   test(view+' keeps the whole flock and respects the gate',()=>{
     for(let i=0;i<16*60;i++){
@@ -32,6 +33,17 @@ for(const phone of [false,true]){
       }
     }
   })
+  test(view+' farmer comes to rest beside the gate before the card',()=>{
+    const farmer=(time:number)=>at(time).people.find(p=>p.role==='farmer')!
+    const running=farmer(cue.arrive-.25)
+    const stopped=farmer(cue.blow)
+    assert.match(running.key,/^dash/)
+    assert.ok(running.X>stopped.X)
+    assert.equal(stopped.key,'halt'+frames.halt)
+    assert.deepEqual(farmer(cue.done+6),stopped)
+    const [x,y]=scene.local(stopped.X,stopped.Y)
+    assert.ok(y<0&&x>scene.gap)
+  })
   test(view+' samples the same drawing in either direction',()=>{
     const times=[0,2.8,5.3,6.52,7.78,8.12,10.44,12,13.91,15,19]
     const forward=times.map(at)
@@ -44,7 +56,7 @@ for(const phone of [false,true]){
       const state=advance({time,whistle:0,paused:false},1)
       const raised=frame(scene,cast,state).sheep
       assert.equal(raised.filter(p=>p.up===1&&p.down===0&&Math.cos(p.face)>.999).length,count)
-      const positions=list=>list.map(({id,X,Y,onPitch})=>[id,X,Y,onPitch])
+      const positions=(list:typeof sheep)=>list.map(({id,X,Y,onPitch})=>[id,X,Y,onPitch])
       assert.deepEqual(positions(raised),positions(sheep))
       assert.deepEqual(frame(scene,cast,advance(state,2)).sheep,sheep)
     }

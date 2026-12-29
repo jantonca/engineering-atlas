@@ -1,14 +1,18 @@
-import {advance,cue,replay,finish,result} from './story.js'
-import {field} from './field.js'
-import {picture} from './picture.js'
+import {advance,cue,replay,finish,result} from './story.ts'
+import {field} from './field.ts'
+import {picture} from './picture.ts'
 import boxes from './plates/tiles.json'
 import cast from './plates/people.webp?url'
 import tall from './plates/tall.webp?url'
 import wide from './plates/wide.webp?url'
+import tallDetail from './plates/tall-detail.webp?url'
+import wideDetail from './plates/wide-detail.webp?url'
 import tallFence from './plates/tall-fence.webp?url'
 import wideFence from './plates/wide-fence.webp?url'
 
-async function image(url){
+import type {Prepared} from './prepare.ts'
+
+async function image(url:string){
   // Decode the large plates off the main thread before the first draw.
   const response=await fetch(url)
   if(!response.ok)throw new Error(`Could not load ${url} (${response.status})`)
@@ -17,10 +21,10 @@ async function image(url){
 
 // The layout may change during preparation. Keep at most one worker per view,
 // and reuse its drawings and paths if a phone turns back again.
-function prepareArt(phone){
-  return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./prepare.js',import.meta.url),{type:'module'})
-    worker.onmessage=({data})=>{
+function prepareArt(phone:boolean){
+  return new Promise<Prepared>((resolve,reject)=>{
+    const worker=new Worker(new URL('./prepare.ts',import.meta.url),{type:'module'})
+    worker.onmessage=({data}:MessageEvent<Prepared>)=>{
       worker.terminate()
       performance.measure('Flock sprites',{start:performance.now()-data.elapsed})
       resolve(data)
@@ -30,16 +34,16 @@ function prepareArt(phone){
   })
 }
 
-export function opening(root){
-  const get=s=>root.querySelector(s)
-  const canvas=get('canvas'),stage=get('.stage-art')
-  const controls=get('.actions'),pause=get('.pause'),again=get('.again'),whistle=get('.whistle')
+export function opening(root:HTMLElement){
+  const get=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!
+  const canvas=get<HTMLCanvasElement>('canvas'),stage=get('.stage-art')
+  const controls=get('.actions'),pause=get<HTMLButtonElement>('.pause'),again=get<HTMLButtonElement>('.again'),whistle=get<HTMLButtonElement>('.whistle')
   const status=get('[role=status]')
   const portrait=matchMedia('(max-aspect-ratio:1/1) and (min-height:501px), (max-width:440px)')
   const reduce=matchMedia('(prefers-reduced-motion:reduce)')
-  const players=image(cast),art=[]
-  let movie,visible=false,raf,last,serial=0
-  let width,height,density
+  const players=image(cast),art:Promise<[ImageBitmap,ImageBitmap,ImageBitmap,ImageBitmap,Prepared]>[]=[]
+  let movie:ReturnType<typeof picture>,visible=false,raf=0,last:number|undefined,serial=0
+  let width:number,height:number,density:number
   let state=reduce.matches?finish():replay()
 
   function draw(){
@@ -47,7 +51,7 @@ export function opening(root){
     if(root.dataset.beat!==beat)root.dataset.beat=beat
     movie.draw(state)
   }
-  function tick(now){
+  function tick(now:number){
     // update() already painted the starting frame. Set the clock only
     // after it has been shown, even on a slow load or returning to the tab.
     if(last===undefined){
@@ -71,7 +75,7 @@ export function opening(root){
   }
   function update(){
     if(!movie)return
-    if(reduce.matches&&[pause,again].includes(document.activeElement))whistle.focus({preventScroll:true})
+    if(reduce.matches&&(pause===document.activeElement||again===document.activeElement))whistle.focus({preventScroll:true})
     pause.hidden=again.hidden=reduce.matches
     pause.title=state.paused?'Resume':'Pause'
     pause.setAttribute('aria-label',pause.title)
@@ -110,11 +114,12 @@ export function opening(root){
     try{
       const variant=Number(scene.phone)
       art[variant]??=Promise.all([
-        image(scene.phone?tall:wide),image(scene.phone?tallFence:wideFence),players,prepareArt(scene.phone)
+        image(scene.phone?tall:wide),image(scene.phone?tallFence:wideFence),
+        image(scene.phone?tallDetail:wideDetail),players,prepareArt(scene.phone)
       ])
-      const [land,fence,people,{paths,pages}]=await art[variant]
+      const [land,fence,detail,people,{paths,pages}]=await art[variant]
       if(token!==serial)return
-      movie=picture(canvas,scene,paths,{land,fence,people,boxes},pages)
+      movie=picture(canvas,scene,paths,{land,fence,detail,people,boxes},pages)
       canvas.hidden=controls.hidden=false
       fit()
       update()

@@ -8,7 +8,7 @@ nav:
 ---
 
 import Hero from '../components/flock/Hero.astro';
-import {request, reply} from '../components/flock/story.js';
+import {request, reply} from '../components/flock/story.ts';
 
 <Hero>
   <h1 slot="title"><span class="visually-hidden" data-pagefind-meta="title">{frontmatter.title}</span>{' '}<span class="request">{request}</span>{' '}<em>{reply}</em></h1>

@@ -1,18 +1,22 @@
-import {tau,clamp,ease,smooth,mix} from './math.js'
+import {tau,clamp,ease,smooth,mix} from './math.ts'
+import type {Track} from './plan.ts'
+import type {Field} from './field.ts'
+
+type Step={plant:number,lift:number,land:number,gait:number,x:number,y:number,angle:number}
+export type Leg={front:number,reach:number,width:number,prints:Step[]}
 const {sin,cos,PI,abs,min,max,floor}=Math
 export const hz=16
 const stages=16
 // Between controls use the same curve for sampling both spines and footprints.
-export function sample(a,t){
+export function sample(a:Float32Array,t:number){
   const last=a.length-1
   const i=min(last-1,max(0,floor(t))),q=clamp(t-i)
   const b=a[i],c=a[i+1],d=(c-a[max(0,i-1)])*.5,e=(a[min(last,i+2)]-b)*.5
   return b+q*(d+q*(3*(c-b)-2*d-e+q*(2*(b-c)+d+e)))
 }
-export function footsteps(p){
+export function footsteps(p:Track){
   const last=p.x.length-1
-  const {x,y,yaw,scale}=p
-  const stride=p.stride=new Float32Array(last+1),trot=p.trot=new Float32Array(last+1)
+  const {x,y,yaw,scale,stride,trot}=p
   for(let i=0;i<=last;i++){
     let speed=Math.hypot(x[min(last,i+2)]-x[max(0,i-2)],y[min(last,i+2)]-y[max(0,i-2)])*hz/4
     trot[i]=ease(1.35,2.5,speed)
@@ -24,17 +28,16 @@ export function footsteps(p){
   const count=stride[last]
   // Each support interval owns one fixed point on the grass. Distance
   // determines when to change support, including the walk to diagonal trot.
-  function index(s){
+  function index(s:number){
     if(s<=0)return 0
     if(s>=count)return last
     let l=0,r=last
     while(l+1<r){let i=(l+r)>>1;if(stride[i]<s)l=i;else r=i}
     return l+(s-stride[l])/(stride[r]-stride[l])
   }
-  p.legs=[]
   for(let j=0;j<4;j++){
     const front=j&1,side=j<2?-1:1
-    const prints=[]
+    const prints:Step[]=[]
     const reach=(front ? .255:-.258)*scale,width=side*.147*scale
     const off=(p.phase/tau+(side>0 ? .5:0)+(front?0:.28))%1
     let planted=0
@@ -45,10 +48,10 @@ export function footsteps(p){
       const half=mix(.20,.27,gait)
       const lift=max(planted+.015,mid-half),land=min(count-.01,mid+half)
       if(land-lift<.09)continue
-      prints.push({plant:planted,lift,land,gait})
+      prints.push({x:0,y:0,angle:0,plant:planted,lift,land,gait})
       planted=land
     }
-    prints.push({plant:planted,lift:count+1,land:count+1,gait:0})
+    prints.push({x:0,y:0,angle:0,plant:planted,lift:count+1,land:count+1,gait:0})
     for(let k=0;k<prints.length;k++){
       const step=prints[k],i=index((step.plant+min(count,step.lift))*.5)
       let angle=sample(yaw,i)
@@ -59,7 +62,7 @@ export function footsteps(p){
     p.legs.push({front,reach,width,prints})
   }
 }
-function foot(leg,s,scale){
+function foot(leg:Leg,s:number,scale:number){
   const steps=leg.prints
   let k=0
   while(s>=steps[k].land)k++
@@ -69,7 +72,7 @@ function foot(leg,s,scale){
   return [mix(a.x,b.x,w),mix(a.y,b.y,w),scale*(.105+.052*a.gait)*sin(PI*q)*min(1,(a.land-a.lift)*2.5),q,a.gait,mix(a.angle,b.angle,w)]
 }
 
-export function hooves(scene,p,s,x,y,a,X,Y,k) {
+export function hooves(scene:Field,p:Track,s:number,x:number,y:number,a:number,X:number,Y:number,k:number) {
   const feet=[]
   for(let leg of p.legs){
     const [u,v,h,q,gait,direction]=foot(leg,s,p.scale),[tx,ty,tk]=scene.ground(u,v)

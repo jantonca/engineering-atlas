@@ -1,18 +1,28 @@
-import {tau,clamp,mix,randomStream} from './math.js'
+import {tau,clamp,mix,randomStream} from './math.ts'
+import type {Sheep} from './scene.ts'
+
+type Ink=(d:string|Path2D,color:string)=>void
+type Oval=(x:number,y:number,a:number,b:number,color:string)=>void
+type Paint=(i:number,j:number,c:OffscreenCanvasRenderingContext2D,ink:Ink,oval:Oval)=>void
+export type Sheets=ReturnType<typeof drawings>
 const {sin,cos,sqrt,round,floor,PI}=Math
-// Articulated sprite sheets. One drawing unit is 1/82 metre. The back,
-// cheek, muzzle, ears and hooves each have their own projected contour.
-function sheet(columns,rows,w,h,ratio,draw){
-  const sw=Math.ceil(w*ratio),sh=Math.ceil(h*ratio)
-  const page=new OffscreenCanvas(columns*sw,rows*sh)
-  const c=page.getContext('2d')
-  const ink=(d,color)=>{
+function pens(c:OffscreenCanvasRenderingContext2D){
+  const ink:Ink=(d,color)=>{
     c.fillStyle=color
     c.fill(typeof d==='string'?new Path2D(d):d)
   }
-  const oval=(x,y,a,b,color)=>{
+  const oval:Oval=(x,y,a,b,color)=>{
     c.beginPath();c.ellipse(x,y,a,b,0,0,tau);c.fillStyle=color;c.fill()
   }
+  return {ink,oval}
+}
+// Articulated sprite sheets. One drawing unit is 1/82 metre. The back,
+// cheek, muzzle, ears and hooves each have their own projected contour.
+function sheet(columns:number,rows:number,w:number,h:number,ratio:number,draw:Paint){
+  const sw=Math.ceil(w*ratio),sh=Math.ceil(h*ratio)
+  const page=new OffscreenCanvas(columns*sw,rows*sh)
+  const c=page.getContext('2d')!
+  const {ink,oval}=pens(c)
   for(let j=0;j<rows;j++)for(let i=0;i<columns;i++){
     c.setTransform(sw/w,0,0,sh/h,(i+.5)*sw,(j+.5)*sh)
     draw(i,j,c,ink,oval)
@@ -20,9 +30,9 @@ function sheet(columns,rows,w,h,ratio,draw){
   return {image:page.transferToImageBitmap(),sw,sh,w,h}
 }
 
-export function sprites(ctx,pages){
-  function brush({image:page,sw,sh,w,h}){
-    return function(i,j,x,y,k){
+export function sprites(ctx:CanvasRenderingContext2D,pages:Sheets){
+  function brush({image:page,sw,sh,w,h}:ReturnType<typeof sheet>){
+    return function(i:number,j:number,x:number,y:number,k:number){
       ctx.drawImage(page,i*sw,j*sh,sw,sh,x-w*k*.5,y-h*k*.5,w*k,h*k)
     }
   }
@@ -34,22 +44,47 @@ const fleeces=[
   ['#fff2ce','#f3dfbd','#d9c4a5','#b69fa0','#75687c'],
   ['#bca89a','#806c68','#53464d','#383442','#211f30']]
 const views=72
-const view=(a,n=views)=>(round(a*n/tau)%n+n)%n
+const view=(a:number,n=views)=>(round(a*n/tau)%n+n)%n
 
-export function drawings(density){
+export function drawings(density:number){
+  return parts((columns,rows,w,h,draw)=>sheet(columns,rows,w,h,density,draw))
+}
+
+// Only a handful of bearings appear in the close-up. Reuse the very same
+// drawings at the camera resolution for those tiles, without enlarging all seven sheets.
+export function closeUp(ctx:CanvasRenderingContext2D,density:number){
+  return parts((columns,_rows,w,h,draw)=>{
+    const tiles=new Map<number,OffscreenCanvas>()
+    return (i:number,j:number,x:number,y:number,k:number)=>{
+      const id=i+columns*j
+      let tile=tiles.get(id)
+      if(!tile){
+        tile=new OffscreenCanvas(Math.ceil(w*density),Math.ceil(h*density))
+        const c=tile.getContext('2d')!
+        const {ink,oval}=pens(c)
+        c.setTransform(tile.width/w,0,0,tile.height/h,tile.width/2,tile.height/2)
+        draw(i,j,c,ink,oval)
+        tiles.set(id,tile)
+      }
+      ctx.drawImage(tile,x-w*k*.5,y-h*k*.5,w*k,h*k)
+    }
+  })
+}
+
+function parts<T>(sheet:(columns:number,rows:number,w:number,h:number,draw:Paint)=>T){
   const stages=16
-  const body=sheet(views/2,8,100,86,density,(i,j,c,ink,oval)=>{
+  const body=sheet(views/2,8,100,86,(i,j,c,ink)=>{
     const t=tau*(i+j%2*views/2)/views,s=sin(t),f=cos(t)
     const coat=floor(j/2),[hi,lit,mid,shade,low]=fleeces[coat],rand=randomStream(41+coat)
     // Project an ellipsoid with longer wool around the belly. Sample the
     // support in each screen direction, then join with irregular locks.
     const xx=26**2+(41**2-26**2)*s*s,xy=(41**2-26**2)*s*f*.60
     const yy=24.8**2+(41**2-26**2)*f*f*.36
-    const at=(a,grow)=>{
+    const at=(a:number,grow:number)=>{
       const x=cos(a),y=sin(a),r=sqrt(xx*x*x+2*xy*x*y+yy*y*y)
       return [(xx*x+xy*y)/r+x*grow,(xy*x+yy*y)/r+y*grow]
     }
-    function contour(r,dx,dy,amount){
+    function contour(r:number,dx:number,dy:number,amount:number){
       let path=new Path2D()
       for(let j=0;j<19;j++){
         let a=tau*j/19,b=tau*(j+1)/19
@@ -111,9 +146,9 @@ export function drawings(density){
       c.restore()
     }
   })
-  function ears(i,c,ink,oval){
+  function ears(i:number,ink:Ink,oval:Oval){
     const s=sin(i*tau/views),f=cos(i*tau/views),black='#211e29'
-    function ear(side,flick=0){
+    function ear(side:number,flick=0){
       let x=side*f*9-s*3,y=-side*s*3-2
       let dx=side*f*18-s*15,dy=-side*s*4-f*2-1+side*1.5+flick
       if(Math.abs(dx)<6)dx=side*6
@@ -129,11 +164,11 @@ export function drawings(density){
   }
   // Independent ear twitches and bites let the sheep wait or graze with
   // the same planted hooves. Each has eight drawings per view.
-  const twitch=sheet(36,16,70,44,density,(i,j,c,ink,oval)=>{
+  const twitch=sheet(36,16,70,44,(i,j,_c,ink,oval)=>{
     const n=i+(j%2)*36
-    ears(n,c,ink,oval)(sin(n*tau/views)>=0?-1:1,floor(j/2)-3)
+    ears(n,ink,oval)(sin(n*tau/views)>=0?-1:1,floor(j/2)-3)
   })
-  const bite=sheet(24,8,36,24,density,(i,j,c,ink,oval)=>{
+  const bite=sheet(24,8,36,24,(i,j,c,ink,oval)=>{
     const s=sin(i*tau/24),phase=tau*j/8
     const jaw=1.3*cos(phase)+s
     c.translate(jaw,sin(phase))
@@ -143,11 +178,11 @@ export function drawings(density){
     ink('M1 0l'+(w+4)+' 3l-5 -3l3 6l-6 -5','#bfca4c')
   })
 
-  const head=sheet(36,14,72,66,density,(i,j,c,ink,oval)=>{
+  const head=sheet(36,14,72,66,(i,j,c,ink,oval)=>{
     const a=(i+j%2*36)*tau/views,s=sin(a),f=cos(a),down=floor(j/2)/6
     const black='#211e29',brown='#514140',shine='#917365'
     const nx=s*(21-10*down),ny=7+f*(10-7*down)+10*down
-    ears(i+j%2*36,c,ink,oval)(s>=0?1:-1,down*3)
+    ears(i+j%2*36,ink,oval)(s>=0?1:-1,down*3)
     // The bridge, cheeks and eye sockets turn about the poll, independently
     // of the shoulders. At profile the far eye passes behind the bridge.
     const ridge=new Path2D()
@@ -190,7 +225,7 @@ export function drawings(density){
   })
   // Flat hoof at the bottom of each tile. In flight the carpus folds
   // forward and the rear hock folds back, more sharply during a trot.
-  const legs=sheet(24,2*(1+stages*2),34,48,density,(i,j,c,ink,oval)=>{
+  const legs=sheet(24,2*(1+stages*2),34,48,(i,j,_c,ink,oval)=>{
     const s=sin(i*tau/24),f=cos(i*tau/24),front=j%2
     const frame=floor(j/2)-1,q=frame<0?0:(frame%stages+.5)/stages
     const flex=sin(q*PI)*(frame>=stages?9:6)
@@ -204,7 +239,7 @@ export function drawings(density){
     oval(-.4,16,1.85,1,'#836b5f')
   })
 
-  const collar=sheet(3,4,46,48,density,(i,j,c,ink)=>{
+  const collar=sheet(3,4,46,48,(i,j,c,ink)=>{
     const [hi,lit,mid,shade,low]=fleeces[j]
     c.scale(1-i*.12,1-i*.13)
     ink('M-17 -6Q-15 -19 -4 -17Q6 -22 12 -12Q21 -7 16 4Q19 13 12 13L9 18L6 16L1 20L-4 16Q-10 19 -12 12Q-21 9 -17 -6',low)
@@ -213,17 +248,17 @@ export function drawings(density){
     ink('M-18 -4Q-16 -20 -6 -17Q5 -23 13 -12L6 -13L3 -9L0 -11Q-7 -11 -7 -3L-11 -4L-14 1Z',lit)
     ink('M-16 -9Q-11 -20 -5 -17Q6 -23 11 -13Q6 -17 2 -15L0 -16L-4 -13Q-10 -16 -16 -9',hi)
   })
-  const contact=sheet(1,1,16,6,density,(i,j,c,ink,oval)=>oval(0,0,5.6,1.7,'rgba(10,27,37,.68)'))
+  const contact=sheet(1,1,16,6,(_i,_j,_c,_ink,oval)=>oval(0,0,5.6,1.7,'rgba(10,27,37,.68)'))
   return {body,head,legs,twitch,bite,collar,contact}
 }
-export function shadows(ctx,list){
+export function shadows(ctx:CanvasRenderingContext2D,list:Sheep[]){
   // Cast each leg from its actual footprint. One fill keeps overlapping
   // silhouettes from compounding into a black patch at the entrance.
   ctx.beginPath()
-  function blob(x,y,r,h){
+  function blob(x:number,y:number,r:number,h:number){
     ctx.moveTo(x+r,y);ctx.ellipse(x,y,r,h,0,0,tau)
   }
-  function band(x,y,X,Y,r,R){
+  function band(x:number,y:number,X:number,Y:number,r:number,R:number){
     let u=X-x,v=Y-y,m=1/(sqrt(u*u+v*v)||1)
     u*=m;v*=m
     ctx.moveTo(x+v*r,y-u*r);ctx.lineTo(X+v*R,Y-u*R)
@@ -245,9 +280,10 @@ export function shadows(ctx,list){
   }
   ctx.fillStyle='rgba(9,34,42,.56)';ctx.fill()
 }
-export function animal(ctx,p,sprites,z,offset){
+type Brushes=ReturnType<typeof sprites>
+export function animal(ctx:CanvasRenderingContext2D,p:Sheep,sprites:Brushes,z:number,offset:number,top=0){
   const {X,Y,k,theta,headX,headY,face,down,feet,bob,coat,fy,fx}=p
-  const scale=z*k,left=z*(X+offset),base=z*Y
+  const scale=z*k,left=z*(X+offset),base=z*(Y+top)
   ctx.save();ctx.setTransform(scale,0,0,scale,left,base)
   for(const f of feet)if(f.h<2)sprites.contact(0,0,f.ox+1,f.oy,1)
   for(const f of feet){

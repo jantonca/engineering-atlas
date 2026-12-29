@@ -34,11 +34,17 @@ export function landscape({phone,W,H,margin,P,world,L,edge,fence,hinge,latch}){
   for(let d of [rect(-14,edge,L,13),poly([0,edge],[0,13]),arc(0,0,phone?2.75:3.65),...phone?[rect(L,-4,L-2.1,4)]:[rect(L,-5,L-4.9,5),rect(L,-3.42,L-1.9,3.42),arc(L-3.4,0,2.36,2.26,4.02)]]){
     lines+=mark(d,phone?4:5)}
   lines+=path(arc(0,0,.145)+arc(L-3.4,0,.11),chalk)
-  defs+='<filter id="mist" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>'+
+  defs+='<filter id="mist" x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="49"/></filter>'+
     '<filter id="penumbra" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="1.25"/></filter>'
-  cloud=g('filter="url(#mist)"',path(phone?'M-90 540Q80 548 67 723T-24 1040Z':'M-130 321Q128 286 179 355Q333 355 304 491Q410 532 317 613Q312 743 141 752Q69 855 -115 817Z','#00385a','opacity=".46"')+
-    path('M1070 -128Q1070 57 1280 52Q1311 165 1425 158Q1465 275 1650 298L1700 -128Z','#233f50','opacity=".35"')+
-    path('M1420 1140Q1355 934 1612 832L1709 1235Z','#052b48','opacity=".5"'))
+  // Close the banks of cloud outside the full bleed, including the extra
+  // turf revealed by shallow windows. Only the soft lower edges cross the field.
+  cloud=g('filter="url(#mist)"',
+    path(phone?'M-460 498Q32 456 77 690T-460 1110Z':
+      'M-960 364C-640 293 -579 492 -355 389S-170 277 -5 370Q246 306 264 472C420 572 243 719 115 720Q-39 873 -273 697Q-519 666 -730 916L-960 944Z',
+      '#073e62','opacity=".36"')+
+    path('M965 -302Q991 -14 1223 36Q1311 159 1437 143Q1528 302 1778 245Q1963 404 2145 286L2582 380V-302Z',
+      '#233f50','opacity=".31"')+
+    path('M1290 1340Q1270 972 1572 895Q1713 721 1974 835T2577 671V1340Z','#052b48','opacity=".39"'))
   // Fine, irregular blade tips. Short strokes run along the cut, tufts across it.
   function grass(){
     let rows=Array.from({length:16},()=>''),swaths=['','','','']
@@ -133,14 +139,14 @@ export function landscape({phone,W,H,margin,P,world,L,edge,fence,hinge,latch}){
     const centre=(hinge+latch)/2
     let weeds='',stubble=['','','','']
     for(let j=0;j<470;j++){
-      let x=rand()*W,y=rand()*(phone?510:340)
+      let x=rand()*(W+2*margin)-margin,y=rand()*(phone?510:425)
       let [a,b]=world(x,y)
       if(b>fence-.4||x<(phone?780:619)&&y<(phone?228:196))continue
       let w=rand()*1.2+.2,h=rand()*.27+.05
       field+=path(poly([a-w,b],[a-w*.58,b-h*.38],[a-w*.53,b-h],[a+w*.4,b-h*.6],[a+w,b],[a+w*.35,b+h*.48],[a+.08,b+h],[a-w*.19,b+h*.45])+'Z',j%3?'#769142':'#fff3a6','opacity=".09"')
     }
     for(let j=0;j<3100;j++){
-      let x=rand()*W,y=rand()*(phone?510:350)
+      let x=rand()*(W+2*margin)-margin,y=rand()*(phone?510:445)
       let [p,q]=world(x,y)
       if(q>fence||x<620&&y<210&&rand()<.98||phone&&y<220&&x<760)continue
       let h=rand()*2.7+1.4
@@ -275,7 +281,7 @@ export function landscape({phone,W,H,margin,P,world,L,edge,fence,hinge,latch}){
   // Tiny clippings and bent grass, strongest in the foreground.
   let green='',butter=''
   for(let i=0;i<520;i++){
-    let x=rand()*W,y=H*(.36+.64*Math.sqrt(rand())),[p,q]=world(x,y)
+    let x=rand()*(W+2*margin)-margin,y=H*(.36+.64*Math.sqrt(rand())),[p,q]=world(x,y)
     if(p>L||q<edge)continue
     let w=rand()*2.2+.4
     green+='M'+pt([x,y])+'l'+pt([w*.3,-w*1.9])+'l'+pt([w*.3,w*1.7])+'l'+pt([w*1.48,-w*1.44])+'l'+pt([-w*.95,w*1.64])+'Z'

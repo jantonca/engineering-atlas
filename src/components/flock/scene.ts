@@ -1,11 +1,16 @@
-import {attention,cue,finalTime,gateAngle} from './story.js'
-import {actors} from './cast.js'
-import {sample,hz,hooves} from './gait.js'
-import {tau,clamp,delta,ease,mix} from './math.js'
+import type {Field} from './field.ts'
+import type {Match} from './pitch.ts'
+import type {Track} from './plan.ts'
+import type {State} from './story.ts'
+export type Sheep=ReturnType<typeof pose>
+import {attention,cue,finalTime,gateAngle} from './story.ts'
+import {actors} from './cast.ts'
+import {sample,hz,hooves} from './gait.ts'
+import {tau,clamp,delta,ease,mix} from './math.ts'
 
 const {sin,cos,max,round}=Math
 
-function pose(scene,p,t,whistle){
+function pose(scene:Field,p:Track,t:number,whistle:State['whistle']){
   const at=t*hz,s=sample(p.stride,at),trot=sample(p.trot,at)
   const x=sample(p.x,at),y=sample(p.y,at),a=sample(p.yaw,at)
   const [X,Y,K]=scene.ground(x,y),k=K*p.scale/82
@@ -50,7 +55,7 @@ function pose(scene,p,t,whistle){
     bob,coat:p.coat,eat,flick,jaw,up,booked:booked*(1-up)}
 }
 
-export function frame(scene,match,state){
+export function frame(scene:Field,match:Match,state:State){
   const t=finalTime(state.time)
   const sheep=match.flock.map(p=>pose(scene,p,t,state.whistle)).sort((a,b)=>a.depth-b.depth)
   return {sheep,people:actors(scene,match.team,t),lamp:t>=cue.lamp,angle:gateAngle(t)}

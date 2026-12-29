@@ -2,7 +2,7 @@
 import {createRequire} from 'node:module'
 import {writeFileSync} from 'node:fs'
 import {landscape} from './ground.js'
-import {field} from '../field.js'
+import {field} from '../field.ts'
 import {drawings} from './poses.js'
 const require=createRequire(import.meta.url)
 const sharp=require(require.resolve('sharp',{paths:[require.resolve('astro')]}))
@@ -15,19 +15,30 @@ function render(body,x,y,w,h,k=1){
 if(!process.argv.includes('--people')){
   for(const phone of [false,true]){
     const view=field(phone)
-    const {W,H,margin}=view
+    const {W,H,margin,detail}=view
     const {defs,land,gate}=landscape(view)
     const name=phone?'tall':'wide'
     const width=W+2*margin
     await render('<defs>'+defs+'</defs>'+land,-margin,0,width,H)
-      .webp({quality:92}).toFile(file(name+'.webp'))
-    await render(gate,-margin,0,width,phone?810:500)
-      .webp({quality:94}).toFile(file(name+'-fence.webp'))
+      .webp({quality:89}).toFile(file(name+'.webp'))
+    await render(gate,-margin,0,width,phone?810:500,phone?2:1.75)
+      .webp({quality:84}).toFile(file(name+'-fence.webp'))
+
+    // Feather only the outer rim so the grain meets the main plate smoothly.
+    const {x,y,w,h,density}=detail
+    const rim=render(`<defs><filter id="blend"><feGaussianBlur stdDeviation="6"/></filter></defs>
+      <rect x="17" y="17" width="${w-34}" height="${h-34}" filter="url(#blend)" fill="white"/>`,0,0,w,h,density)
+    await render('<defs>'+defs+'</defs>'+land,x,y,w,h,density)
+      .composite([{input:await rim.png().toBuffer(),blend:'dest-in'}])
+      .webp({quality:81,alphaQuality:65}).toFile(file(name+'-detail.webp'))
   }
 }
 const tiles=[],boxes={}
 for(const [key,{figure,shadow,contact}] of Object.entries(drawings())){
-  for(const [id,body,k] of [[key,figure,/^(fan|wait|save|seven|dash|appeal)/.test(key) ? .78:/^(card|push|nine[0-9]|captain)/.test(key)?1.22:1],['s'+key,shadow+contact,.42]]){
+  // Keep the three close-up poses and the hand on the hat crisp.
+  const density=/^(tap0|seven0|wait0|halt14)$/.test(key)?2.25:
+    /^(fan|wait|save|seven|dash|appeal)/.test(key) ? .78:/^(card|push|nine[0-9]|captain)/.test(key)?1.22:1
+  for(const [id,body,k] of [[key,figure,density],['s'+key,shadow+contact,.42]]){
     const {data,info}=await render(body,-100,-215,350,310,k)
       .trim({threshold:1,background:'#0000'}).png().toBuffer({resolveWithObject:true})
     const {width,height,trimOffsetLeft:x,trimOffsetTop:y}=info
@@ -46,4 +57,4 @@ for(const tile of tiles.sort((a,b)=>b.height-a.height)){
 }
 writeFileSync(file('tiles.json'),JSON.stringify(boxes)+'\n')
 await sharp({create:{width:3072,height,channels:4,background:'#0000'}}).composite(parts)
-  .webp({quality:75,alphaQuality:56,effort:5}).toFile(file('people.webp'))
+  .webp({quality:71,alphaQuality:54,effort:5}).toFile(file('people.webp'))

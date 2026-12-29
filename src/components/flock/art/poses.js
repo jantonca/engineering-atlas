@@ -1,8 +1,8 @@
 import {figure} from './figure.js'
 import {g,oval,path,line,trans,pts} from './brush.js'
-import {mix,ease} from '../math.js'
-import {reactions} from '../story.js'
-import {frames,phases} from '../cast.js'
+import {mix,ease} from '../math.ts'
+import {reactions} from '../story.ts'
+import {frames,phases} from '../cast.ts'
 
 const {sin,cos,PI}=Math
 // Kit, complexion, hair, shirt, collar, head, hands (elbow, wrist, angle), boots.
@@ -120,39 +120,44 @@ function official(blow,walk,card){
         path('M-10 -26H8L-10 -20Z','#fff877')+path('M-4 2L-6 -4L-4 -7L1 0Z','#efb080')):'')
   })
 }
-function farmer(p,run){
-  const lean=run?1:ease(4,9,p)
+function farmer(p,run,halt=0){
+  const plant=ease(0,.36,halt),sag=sin(PI*ease(0,.55,halt))
+  const hatHand=ease(.22,.92,halt),drop=ease(.04,.67,halt)
+  const lean=run?1-.82*ease(.18,.82,halt):ease(4,9,p)
   const tap=run?0:Math.min(1,p/4)
   return figure(4,0,({arm,head,neck,torso,footShadow})=>{
     const workBoot=path('M-8 -13L6 -13L7 5L3 7H-18Q-23 2 -17 -1L-9 -5Z','#33242b')+
       path('M-17 0L-6 -5L-3 -2L-8 2L-18 2Z','#80513b')+
       path('M-9 -12H6V-9H-9Z','#704936')+path('M-19 5H8V9H0V7H-18Z','#211d27')
     function boot(d){
-      const [u,h,a]=stride(p+(d>0 ? .5:0),123)
-      const hip=[8*d,-61],knee=[run?-u*.52-13:d*14,-34-h*(run ? .4:0)],ankle=[run?-u:13*d,run?-7-h:-8]
+      const [u,h,angle]=stride(p+(d>0 ? .5:0),123)
+      const a=run?angle*(1-plant):0
+      const hip=[8*d,-61+6*sag],knee=[run?mix(-u*.52-13,d*17,plant)-9*sag:d*14,-34-h*(run ? .4:0)*(1-plant)+4*sag]
+      const ankle=[run?mix(-u,d<0?-19.68:18,plant):13*d,run?-7-h*(1-plant):-8]
       footShadow(hip,knee,ankle,-1,-a)
       const bone='M'+pts([hip,knee,ankle])
       return line(bone,'#263547',20,'stroke-linejoin="round"')+line(bone,'#465a67',14)+
         line(bone,'#768381',3,'transform="translate(-6 0)"')+g('transform="translate('+pts([ankle])+') rotate('+(-a)+')"',workBoot)
     }
-    const x=-20*lean,y=-113+(run?4*cos(p*4*PI):0),nod=1-lean
+    const x=-20*lean-6*sag,y=-113+(run?4*cos(p*4*PI)*(1-plant)+8*sag+3*hatHand:0),nod=1-lean
     const hx=x-6-4*lean
-    const reach=run?sin(p*2*PI)*27:0
+    const reach=run?sin(p*2*PI)*27*(1-drop):0
     const hat=g('transform="translate('+hx+' '+(y-23+nod*4)+') rotate('+(-6-16*nod)+')"',
-oval(0,1,30,8,'#684535')+
+          oval(0,1,30,8,'#684535')+
           oval(0,-2,30,7,'#e3b875')+path('M-28 -2Q-19 -10 8 -8L-7 -4L-13 2Z','#ffe6a1')+
           path('M-16 -3L-12 -16Q-9 -19 10 -16L15 -3Q3 1 -16 -3Z','#c49957')+
           oval(-1,-16,11,2.8,'#f8dc95')+line('M-15 -6Q0 -2 14 -5','#513339',4))
-    const holding=[-39-lean*9-reach*.62,-96+14*lean]
-    const phone=g(trans(...holding),path('M-12 -17L3 -19L7 3L-8 6Z','#142537')+
+    const holding=[mix(-39-lean*9-reach*.62,-35,drop),mix(-96+14*lean,-43,drop)]
+    const phone=g('transform="translate('+pts([holding])+') rotate('+(-149*drop)+')"',path('M-12 -17L3 -19L7 3L-8 6Z','#142537')+
       path('M-10 -15L2 -16L5 1L-7 3Z','#b2eaf2')+
       line('M-7 -11L1 -12M-6 -7L2 -8','#214345',2)+oval(-1,-3,2.6,2,'#148477'))
     return boot(-1)+boot(1)+torso(x,y,-21*lean,'',false,53,1.07)+neck(x,y)+
       head(hx,y-13,-1,-11-20*nod,4,false,true)+hat+
       g(trans(x*.5,0),path('M-24 -98L-20 -106L-8 -85L1 -87L2 -110L7 -111L10 -87L17 -68L-9 -56L-15 -74Z','#334958')+
       line('M-15 -83L6 -88','#dfcb83',2))+
-      arm([x-15,y+10],[x-27-reach*.48,-76],holding,152)+phone+
-      arm([x+15,y+9],[16+lean*12+reach*.58,-76],[-27+lean*63+reach,-92+lean*5],90-165*lean)+
+      arm([x-15,y+10],[x-27-reach*.48,-76],holding,152*(1-drop))+phone+
+      arm([x+15,y+9],[mix(16+lean*12+reach*.58,42,hatHand),-76-48*hatHand],
+        [mix(-27+lean*63+reach,hx+9,hatHand)+15*sin(PI*hatHand),mix(-92+lean*5,y-39,hatHand)],mix(90-165*lean,69,hatHand),'wide')+
       (!run&&p<=4?line('M-26 -92L'+(-28-12*tap)+' '+(-107+8*tap),'#ffcc9c',5,'stroke-linecap="round"'):'')
   })
 }
@@ -167,6 +172,7 @@ export function drawings(){
   series('save',16,q=>footballer('keeper',0,false,q))
   series('tap',frames.tap,(_,i)=>farmer(i,false))
   series('dash',frames.dash,q=>farmer(q,true))
+  series('halt',frames.halt,q=>farmer(.375,true,q))
   series('blow',frames.blow,q=>official(q,0,0))
   series('walk',frames.walk,q=>official(1,q,0))
   series('card',frames.card,q=>official(1,1,q))

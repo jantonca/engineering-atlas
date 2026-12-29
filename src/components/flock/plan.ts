@@ -1,20 +1,38 @@
-import {clamp,delta,ease,mix,randomStream,tau} from './math.js'
-import {hz,footsteps} from './gait.js'
-import {count} from './story.js'
+import {clamp,delta,ease,mix,randomStream,tau} from './math.ts'
+import {hz,footsteps} from './gait.ts'
+import {count} from './story.ts'
+
+import type {Point} from './field.ts'
+import type {Leg} from './gait.ts'
+
+type Obstacle=[number,number,number]
+export type Patch=[number,number,number?,number?]
+export type Place={
+  patches:Patch[],obstacles:Obstacle[][],angle:number,deep?:boolean,finish:number
+  start?:(id:number,x:number,y:number)=>Point
+  spread?:(id:number,time:number)=>number
+  leadPath?:(time:number,gate:number,patch:{x:number,y:number},end:number)=>Point
+}
+type Door={gap:number,openAngle:number,walk:number,gateTime:number,follow:number,rush:number}
+export type Track={
+  id:number,scale:number,coat:number,phase:number,notice:number,start:number,end:number
+  crossed:number,feedingDelay:number,direction?:number
+  x:Float32Array,y:Float32Array,yaw:Float32Array,stride:Float32Array,trot:Float32Array,legs:Leg[]
+}
 
 const {sin,cos,PI,atan2,sqrt,abs,min,max,floor,round}=Math
 
 // Place supplies patches [x, y, optional size, final bearing] and moving
 // obstacles, all in metres relative to the gate. Positive y is through it.
-export function flockAt(place,door,number){
+export function flockAt(place:Place,door:Door,number:number){
   const {patches,obstacles,angle,deep=false,leadPath,finish}=place
   const {gap,openAngle,walk,gateTime,follow,rush}=door
   if(!Number.isInteger(number)||number<1||number>count||number>patches.length)throw RangeError('Invalid flock size')
   const last=Math.ceil((finish+1)*hz)
   const rand=randomStream(136)
-  const targets=patches.slice(0,number).map(([x,y,size,bearing],id)=>({x,y,id,size,direction:bearing,range:sqrt(x*x+y*y),bearing:atan2(x,y)}))
+  const targets=patches.slice(0,number).map(([x,y,size,bearing],id)=>({x,y,id,size,rank:0,side:0,direction:bearing,range:sqrt(x*x+y*y),bearing:atan2(x,y)}))
   const rowsPerLane=Math.ceil((number-1)/5)
-  const flock=[]
+  const flock:Track[]=[]
   const column=[0,0,0,0,0]
   // Start a loose fan behind the first sheep. Allocate gaps in order of
   // arrival. Neighbours influence the approach, then turn off at the grass.
@@ -46,9 +64,10 @@ export function flockAt(place,door,number){
     const run=Math.hypot(p.x-gate,p.y)
     const end=lead?finish-1.37:min(finish,crossed+.65+run/(deep?4.24+rand()*.43:3.32+rand()*.56)+rand()*.28)
     const phase=rand()*tau,feedingDelay=.28+.15*rand()
-    const track={id:p.id,scale,coat:p.id===19?3:p.id%3,phase,notice,start,end,crossed,feedingDelay,
+    const track:Track={id:p.id,scale,coat:p.id===19?3:p.id%3,phase,notice,start,end,crossed,feedingDelay,
       direction:p.direction===undefined?undefined:p.direction-angle,
-      x:new Float32Array(last+1),y:new Float32Array(last+1)}
+      x:new Float32Array(last+1),y:new Float32Array(last+1),yaw:new Float32Array(last+1),
+      stride:new Float32Array(last+1),trot:new Float32Array(last+1),legs:[]}
     const wait=lead?0:rand(),hesitate=.49+.055*sin(lane*3+n*.27)+.08*rand()
     const hold=n<3?0:(.178+.052*sin(n*.69+lane)+.035*wait)*min(1,(crossed-start)/3.25)
     const exit=atan2(p.x-gate,p.y)
@@ -80,6 +99,7 @@ export function flockAt(place,door,number){
         let bend=min(run*.56,deep?3.8:2.65),d=progress*run
         const turn=bend*clamp(d/bend)*(1-clamp(d/bend))**2
         const wander=sin(PI*progress)**2*(.35*sin(progress*7+phase)+.14*sin(progress*13+phase))
+          +(place.spread?.(p.id,t)??0)
         const left=run-d
         const curl=left*(1-ease(0,min(2.25,run*.7),left))**2
         track.x[i]=curl*(sin(exit)-sin(swing))+mix(gate,p.x,progress)-turn*(p.x-gate)/run+wander*p.y/run
@@ -119,8 +139,8 @@ export function flockAt(place,door,number){
 // Relax the whole sequence together. Two circles cover the shoulders and
 // hindquarters. This allows animals to queue nose-to-tail and press flank to
 // flank. Corrections propagate back in time so they slow before making contact.
-function settle(flock,players,gap,openAngle,last){
-  const obstacles=[]
+function settle(flock:Track[],players:Obstacle[][],gap:number,openAngle:number,last:number){
+  const obstacles:Obstacle[]=[]
   const count=flock.length
   for(let step=.2;step<gap*2+.3;step+=.26)
     obstacles.push([gap-cos(openAngle)*step,sin(openAngle)*step,.13])
@@ -134,7 +154,7 @@ function settle(flock,players,gap,openAngle,last){
     for(let i=0;i<=last;i++){
       for(let j=0;j<count;j++){
         const p=flock[j],lo=max(0,i-4),hi=min(last,i+4)
-        if(p.yaw){
+        if(pass>=15){
           dx[j]=sin(p.yaw[i])*.265*p.scale
           dy[j]=cos(p.yaw[i])*.265*p.scale
           continue
@@ -211,8 +231,8 @@ function settle(flock,players,gap,openAngle,last){
     }
   }
 }
-function headings(p,last){
-  const {x,y}=p,yaw=p.yaw=new Float32Array(last+1)
+function headings(p:Track,last:number){
+  const {x,y,yaw}=p
   const first=round(hz*p.start),stop=round(hz*p.end)
   let facing=0
   for(let i=0;i<=last;i++){
@@ -222,8 +242,8 @@ function headings(p,last){
       let aim=atan2(u,v)
       facing=i?facing+min(.153,max(-.153,delta(facing,aim))):aim
     }
-    const turn=p.direction===undefined?0:ease(p.end-1.04,p.end+.04,i/hz)
-    const desired=turn?facing+turn*delta(facing,p.direction):facing
+    const turn=ease(p.end-1.04,p.end+.04,i/hz)
+    const desired=p.direction===undefined?facing:facing+turn*delta(facing,p.direction)
     yaw[i]=i?yaw[i-1]+min(.16,max(-.16,delta(yaw[i-1],desired))):desired
   }
   for(let pass=0;pass<3;pass++){

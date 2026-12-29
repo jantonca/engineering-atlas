@@ -5,11 +5,11 @@
 // node src/components/flock/art/render.js && node src/components/flock/art/stills.js
 import {createRequire} from 'node:module'
 import {readFileSync,writeFileSync} from 'node:fs'
-import {field} from '../field.js'
-import {match} from '../pitch.js'
-import {drawings} from '../sheep.js'
-import {picture} from '../picture.js'
-import {finish,replay} from '../story.js'
+import {field} from '../field.ts'
+import {match} from '../pitch.ts'
+import {drawings} from '../sheep.ts'
+import {picture} from '../picture.ts'
+import {finish,replay} from '../story.ts'
 const require=createRequire(process.cwd()+'/.astro/flock-art/package.json')
 const {createCanvas,loadImage,Path2D}=require('@napi-rs/canvas')
 globalThis.Path2D=Path2D

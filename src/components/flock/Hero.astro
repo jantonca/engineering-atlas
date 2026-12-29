@@ -1,5 +1,5 @@
 ---
-import {count,home,pitch} from './story.js'
+import {count,home,pitch} from './story.ts'
 ---
 <header id="top" data-flock>
   <div class="stage-art">
@@ -52,7 +52,7 @@ import {count,home,pitch} from './story.js'
   /* Keep the same framing as picture.size, including the painted side margins. */
   header:not([data-ready=""]) .stage-art::before {
     content:"";position:absolute;inset:0;
-    background:url('./plates/wide-end.webp') center/max(100%,284cqh) 100% no-repeat;
+    background:url('./plates/wide-end.webp') center/clamp(100%,284cqh,127.93%) 100% no-repeat;
   }
   :global(.motion) header:not([data-ready]) .stage-art::before {background-image:url('./plates/wide-start.webp')}
   @media (scripting:enabled) and (prefers-reduced-motion:reduce) {
@@ -105,10 +105,10 @@ import {count,home,pitch} from './story.js'
   .pause[aria-label="Pause"] path:last-child,.pause[aria-label="Resume"] path:first-child{display:none}
   @media (max-aspect-ratio: 1/1) and (min-height:501px), (max-width:440px) {
     header:not([data-ready=""]) .stage-art::before {
-      background-image:url('./plates/tall-end.webp');background-size:max(100%,75.24cqh) 100%;
+      background-image:url('./plates/tall-end.webp');background-size:clamp(100%,75.24cqh,130.93%) 100%;
     }
     :global(.motion) header:not([data-ready]) .stage-art::before {background-image:url('./plates/tall-start.webp')}
-    .stage-art::after {background:linear-gradient(#eeebbd 0%,#eeebbd8c 10%,transparent 18%)}
+    .stage-art::after {background:linear-gradient(#eeebbd 0%,#eeebbdf2 6.5%,transparent 18%)}
     .stage-art :global(h1) {font-size:min(6.47cqw,max(1.06rem,4.15cqh));top:2.6%;left:4.5%}
     .stage-art :global(em) {font-size:min(2.22em,10.2cqh)}
   }
