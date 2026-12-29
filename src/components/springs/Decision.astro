@@ -27,6 +27,7 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
 </div>
 <script>
   import {onFirstView,motion,rise} from '../../scripts/scenes';
+  import {keepGameInView} from './game-view';
   const reduced=matchMedia('(prefers-reduced-motion:reduce),(max-height:500px)');
   const root=document.documentElement.classList;
   function fallback(){root.remove('motion')}
@@ -44,9 +45,12 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
   }
   const game=document.querySelector<HTMLElement>('[data-game]');
   if(game){
-    onFirstView(game,()=>import('./play').then(({start})=>start(game)).then(()=>{
-      game.dataset.game='ready';
-    }).catch(()=>{game.dataset.game=''}),'55% 0px');
+    onFirstView(game,()=>{
+      keepGameInView(game);
+      import('./play').then(({start})=>start(game)).then(()=>{
+        game.dataset.game='ready';
+      }).catch(()=>{game.dataset.game=''});
+    },'55% 0px');
     game.dataset.game='loading';
   }
 </script>

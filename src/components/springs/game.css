@@ -60,10 +60,13 @@
   }
   @media(max-width:960px){
     .marks :is(.walked,.excerpt) {display:none}
+    h3 {margin:.2em 0 .4em}
+  }
+  /* A wide phone in landscape has room for the controls beside the map. */
+  @media(width < 760px),(max-width:960px) and (height > 440px){
     .play {grid-template-columns:100%}
     .desk {grid-area:3/1}
     .panel {min-height:19rem}
-    h3 {margin:.2em 0 .4em}
   }
   @media(max-width:480px),(max-height:700px){
     form,footer,.result {font-size:clamp(14px,4vw,16px)}
@@ -88,5 +91,9 @@
     .play:has(.result:not([hidden])) form{display:none}
     .result{font-size:.84rem}
     [data-answer]{font-size:1.08em}
+  }
+  @media (760px <= width <= 960px) and (max-height:440px){
+    .panel {min-height:0}
+    .fixed {margin:0}
   }
 }

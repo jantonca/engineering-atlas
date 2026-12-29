@@ -28,7 +28,7 @@ export async function start(root:HTMLElement){
     const text=t===1?result?.answer:answer.textContent;
     paintFrame(canvas,map,assets,journey(i,choice,result,t,finished,small,text??'',map.clientWidth));
   }
-  narrow.addEventListener('change',async()=>{
+  async function changeView(){
     const portrait=narrow.matches;
     try{
       await loadImages(background(portrait),assets);
@@ -36,7 +36,8 @@ export async function start(root:HTMLElement){
     }catch{
       // The previous composition stays playable if a new plate fails.
     }
-  });
+  }
+  narrow.addEventListener('change',changeView);
   function weigh(){
     const data=new FormData(form);
     choice={rule:data.has('rule'),winter:data.has('winter'),summer:data.has('summer'),bus:data.has('bus'),
@@ -130,12 +131,14 @@ export async function start(root:HTMLElement){
     else if(t<1)complete();
     else if(result.right)next();
     else ask(false);
-    if(innerHeight<=440){
+    if(innerHeight<=440&&innerWidth<760){
       (result?button:form).scrollIntoView({block:result?'end':'start',behavior:'instant'});
     }else stage.scrollIntoView({block:'nearest',behavior:'instant'});
   };
   form.onchange=weigh;
   ask(true);
+  // The phone may have turned while the initial images were loading.
+  if(small!==narrow.matches)await changeView();
   new ResizeObserver(()=>{
     const d=Math.min(2,devicePixelRatio);
     canvas.width=Math.round(map.clientWidth*d);

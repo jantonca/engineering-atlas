@@ -3,6 +3,20 @@ import assert from 'node:assert/strict';
 import {guests,send,pack,solutions,empty} from './game.ts';
 import {total,limit} from './budget.ts';
 import {journey} from './journey.ts';
+import {gameTop} from './game-view.ts';
+
+test('Only restore a visible game after a width change or large height change',()=>{
+  const view={width:390,height:844,top:68,bottom:824};
+  const wide={width:844,height:390,top:-500,bottom:-250};
+  assert.equal(gameTop(view,wide,52),68);
+  assert.equal(gameTop({...view,top:140},wide,52),140);
+  assert.equal(gameTop({...view,top:-20},wide,52),52);
+  assert.equal(gameTop(view,{...wide,bottom:-164},52),54);
+  assert.equal(gameTop(view,{...view,height:664,bottom:651},52),68);
+  assert.equal(gameTop(view,{...view,height:784},52),undefined);
+  assert.equal(gameTop({...view,top:844,bottom:1600},wide,52),undefined);
+  assert.equal(gameTop({...view,top:-704,bottom:52},wide,52),undefined);
+});
 
 test('Every legal load has one repeatable destination and every visitor can arrive',()=>{
   let cases=0;

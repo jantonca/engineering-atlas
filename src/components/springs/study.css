@@ -2,7 +2,9 @@
   .scene-head {padding-top:clamp(3rem,7vh,5rem);scroll-margin-top:-1rem}
   /* On short screens, land just below the title so the Send button fits.
      Keep the anchor outside the heading's entrance animation. */
-  .cabin-heading {display:grid}
+  /* Let the browser anchor to the game, even when the bottom of its
+     animated heading is still just visible behind the navigation. */
+  .cabin-heading {display:grid;overflow-anchor:none}
   #guide-them {scroll-margin-top:-3rem}
   @media(max-width:960px),(max-height:55rem){
     #guide-them {order:1;scroll-margin-top:0}
