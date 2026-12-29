@@ -8,6 +8,7 @@ export const guests=[
   {id:'white',name:'Man in white',ask:'Which side is right for me?',history:8},
   {id:'peer',name:'Older woman',ask:'Is there a sauna?',history:0},
 ] as const;
+export const visitorLabel=(i:number)=>'Wednesday · '+(i+1)+' / '+guests.length+' · '+guests[i].name;
 export type Choice={rule:boolean,winter:boolean,summer:boolean,bus:boolean,chat:'all'|'summary'|'none',space:number};
 export const empty:Choice={rule:false,winter:false,summer:false,bus:false,chat:'none',space:smallAnswer};
 export function pack(i:number,c:Choice){
@@ -22,7 +23,7 @@ export function pack(i:number,c:Choice){
 }
 
 export type Destination='pool'|'bench'|'door'|'hollow'|'snow'|'station'|'lift';
-export type Result={place:Destination,answer:string,why:string,right:boolean};
+export type Result={place:Destination,answer:string,why:string,right:boolean,excerpt?:string};
 const stop=(place:Destination,answer:string,why:string):Result=>({place,answer,why,right:false});
 const arrive=(answer:string):Result=>({place:'pool',answer,why:'',right:true});
 export function send(i:number,c:Choice):Result{
@@ -44,9 +45,16 @@ export function send(i:number,c:Choice):Result{
   if(i===2?!c.bus:!c.winter)return stop(c.rule?'bench':'hollow',
     c.rule?"I can't find that. The tourist office can help.":[springs,'Yes. The springs stay open all night.','The bus stops by the hot springs.','Try the hot springs up the path.'][i],
     i===2?'The winter bus notice is missing.':'The current pool notice is missing.');
-  if(i===3&&c.space<reservation)return stop('snow','Stay on the left. Never go to the right side, because','The answer ran out of space. Reserve '+reservation+'\u00a0tokens.');
+  if(i===3){
+    const excerpt='End of a long answer · '+c.space+'\u00a0tokens reserved';
+    const tail='… Stay on the left. Never go to the right side, because';
+    const result=c.space<reservation?
+      stop('snow',tail,'The answer ran out of space. Reserve '+reservation+'\u00a0tokens.'):
+      arrive(tail+' the water is deep there.');
+    return {...result,excerpt};
+  }
   return arrive([reply,'No. It closes at '+notice.closes+'. Go now to get there in time.',
-    'Take the village bus to the pool stop.','Stay on the left. Never go to the right side, because the water is deep there. The shallow side is on the left.'][i]);
+    'Take the village bus to the pool stop.'][i]);
 }
 
 export const solutions=[

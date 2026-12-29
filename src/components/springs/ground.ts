@@ -3,7 +3,7 @@ import {frame,interval,mix,type Picture} from './view.ts';
 import {walk,water,swimmer,cast} from './figures.ts';
 import {terrain} from './trails.ts';
 
-const pinned=notice.season+'\n'+source.replace('°C. Open ','°C.\nOpen ').replace('. Closed ','.\nClosed ');
+const pinned=notice.season+'\n'+source;
 const brief=reply.replace(' Open','\nOpen').replace(' open','\nopen');
 const today='Today: Wednesday';
 
@@ -55,10 +55,10 @@ function swim(f:Picture,t:number){
   // The note and date tuck under the clip together. Only the loose
   // slip is dated. The pinned winter hours are reused for both answers.
   image('clipboard',cx,cy,s?86:36,s?35:55);
-  label(question,cx,s?7:11,s?17:28,'question');
-  image('plain',cx+1+(1-gather)*(s?9:10),cy,s?76:31,s?21:32,-2);
+  label(question,cx,s?5.7:11,s?17:28,'question');
+  image('plain',cx+1+(1-gather)*(s?9:10),cy,s?76:31,s?24:32,-2);
   label(pinned,cx+(1-gather)*(s?9:10),cy,s?15:25,'',-2);
-  label(today,cx-(1-gather)*(s?18:8),s?32:46,s?15:25,'source',2);
+  label(today,cx-(1-gather)*(s?18:8),s?33:46,s?15:25,'source',2);
   terrain(f,[{from:s?[-6,48]:[-6,89],to:s?[31,63]:[53,62],bend:s?-13:-15,width:s?79:78,prints:1}]);
   const x=s?56:69,y=s?63:55,w=s?87:57,h=s?30:50;
   water(f,x,y,w,h,t);

@@ -1,9 +1,8 @@
-import styles from './game.css?inline';
 import {el,reducedMotion} from '../../scripts/sim';
 import {journey,scenery} from './journey';
 import {loadImages,paintFrame} from './player';
 import {limit,num,total} from './budget';
-import {guests,chatSize,pack,send,type Choice,type Result} from './game';
+import {guests,visitorLabel,chatSize,pack,send,type Choice,type Result} from './game';
 import {uphill,springs} from './story';
 
 const destinations={station:'At the station',pool:'In the pool',bench:'At the tourist office',
@@ -13,12 +12,10 @@ export async function start(root:HTMLElement){
   const background=(s:boolean)=>['journey','evening','last'].map(name=>(s?'m-':'')+name);
   let small=narrow.matches;
   const assets=await loadImages([...scenery,...background(small)]);
-  // A regular CSS import makes Astro inline the game styles on the opening screen.
-  document.head.append(el('style','',styles));
   const get=(q:string)=>root.querySelector<HTMLElement>(q)!;
   const form=root.querySelector('form')!,canvas=root.querySelector('canvas')!;
   const button=root.querySelector('button')!,map=get('.marks'),stage=get('.play');
-  const answer=get('[data-answer]'),why=get('[data-reason]'),live=get('[role=status]');
+  const answer=get('[data-answer]'),why=get('[data-reason]'),live=get('.play .visually-hidden');
   let i=0,t=0,result:Result|undefined,finished=false;
   const history:string[]=[];
   let choice:Choice;
@@ -55,7 +52,7 @@ export async function start(root:HTMLElement){
     t=0;
     if(reset)form.reset();
     const visitor=guests[i];
-    get('.eyebrow').textContent='Wednesday · '+(i+1)+' / '+guests.length+' · '+visitor.name;
+    get('.eyebrow').textContent=visitorLabel(i);
     get('h3').textContent=visitor.ask;
     get('[data-chat]').hidden=!visitor.history;
     get('[data-chat] span').textContent=num(chatSize(i));
@@ -63,7 +60,7 @@ export async function start(root:HTMLElement){
     get('.load').hidden=false;
     get('.result ol').replaceChildren();
     button.textContent='Send the cabin';
-    form.style.visibility='visible';
+    form.style.visibility='';
     weigh();
     if(document.activeElement===button){
       live.textContent=visitor.name+'. '+visitor.ask;
@@ -81,7 +78,7 @@ export async function start(root:HTMLElement){
     why.textContent=result.why;
     const destination=destinations[result.place];
     get('.result strong').textContent=destination;
-    live.textContent=destination+'. '+result.answer+(result.place==='snow'?'… ':' ')+result.why;
+    live.textContent=destination+'. '+(result.excerpt?result.excerpt+'. ':'')+result.answer+(result.place==='snow'?'… ':' ')+result.why;
     button.textContent=result.right?(i===guests.length-1?'Join them':'Next visitor'):'Try again';
   }
   function tick(now:number){
@@ -103,6 +100,7 @@ export async function start(root:HTMLElement){
     form.style.visibility='hidden';
     get('.result').hidden=false;
     get('.result strong').textContent='On the way';
+    get('[data-excerpt]').textContent=result.excerpt??'';
     button.textContent='Finish walk';
     answer.textContent=why.textContent=live.textContent='';
     if(result.place==='station'||reducedMotion()||innerHeight<=440)complete();
@@ -137,8 +135,6 @@ export async function start(root:HTMLElement){
     }else stage.scrollIntoView({block:'nearest',behavior:'instant'});
   };
   form.onchange=weigh;
-  get('.fallback').hidden=true;
-  stage.hidden=false;
   ask(true);
   new ResizeObserver(()=>{
     const d=Math.min(2,devicePixelRatio);

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {guests,send,pack,solutions,empty} from './game.ts';
 import {total,limit} from './budget.ts';
+import {journey} from './journey.ts';
 
 test('Every legal load has one repeatable destination and every visitor can arrive',()=>{
   let cases=0;
@@ -31,9 +32,25 @@ test('The fourth visitor needs both history and answer room',()=>{
   const long={...empty,winter:true,chat:'all',space:900} as const;
   assert.equal(total(pack(3,long)),8100);
   assert.match(send(3,long).why,/100\u00a0tokens/);
-  assert.equal(send(3,{...long,space:200}).answer,'Stay on the left. Never go to the right side, because');
+  const short=send(3,{...long,space:200});
+  assert.equal(short.answer,'… Stay on the left. Never go to the right side, because');
+  assert.match(short.excerpt!,/End of a long answer · 200\u00a0tokens reserved/);
+  const full=send(3,solutions[3]);
+  assert.match(full.excerpt!,/900\u00a0tokens reserved/);
+  assert.equal(full.answer,short.answer+' the water is deep there.');
   assert.equal(total(pack(3,solutions[3])),4200);
   assert.equal(send(3,solutions[3]).place,'pool');
+});
+test('The walked excerpt keeps the warning and labels the chosen limit',()=>{
+  for(const space of [200,900]){
+    const choice={...solutions[3],space};
+    const result=send(3,choice);
+    const {labels}=journey(3,choice,result,1,false,false,result.answer,860);
+    assert.equal(labels.find(l=>l.kind==='excerpt')?.text.replace('\n',' · '),result.excerpt);
+    const message=labels.find(l=>l.kind==='walked')!.text;
+    assert.ok(message.startsWith('… '));
+    if(space===200)assert.match(message,/Never go to the\s+right side, because$/);
+  }
 });
 test('Wrong season, conflicting dates, missing destination and honest uncertainty',()=>{
   assert.equal(send(1,{...empty,summer:true}).place,'door');

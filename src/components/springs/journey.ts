@@ -19,17 +19,18 @@ const seats=[[60,78],[80,76],[68,85],[87,84],[71,72]];
 function words(f:ReturnType<typeof frame>,text:string,x:number,y:number,mapWidth:number){
   const w=x-9,h=(y-87)*.533,length=Math.hypot(w,h);
   const pixels=length*mapWidth/100;
+  const excerpt=text.startsWith('…');
   const capacity=Math.floor(pixels/(Math.max(16,mapWidth*.027)*.46));
   if(capacity<7)return;
   const lines=[''];
-  for(const word of text.trim().split(' ').reverse()){
+  for(const word of text.replace(/^…/,'').trim().split(' ').reverse()){
     if(word.length+lines[0].length+1>capacity){
       if(!lines[0]||lines.length===2)break;
       lines.unshift('');
     }
     lines[0]=(word+' '+lines[0]).trim();
   }
-  f.label(lines.join('\n'),3+w/2,87+(y-87)/2,30,'walked',Math.atan2(h,w)*180/Math.PI);
+  f.label((excerpt?'… ':'')+lines.join('\n'),3+w/2,87+(y-87)/2,30,'walked',Math.atan2(h,w)*180/Math.PI);
 }
 
 export function journey(i:number,c:Choice,result:Result|undefined,t:number,finished:boolean,s:boolean,text:string,mapWidth:number){
@@ -71,7 +72,10 @@ export function journey(i:number,c:Choice,result:Result|undefined,t:number,finis
     const width=s?83:114;
     terrain(f,[{from:[0,startY+1],to:span,bend:0,width,prints:1},
       {from:bend,to:[x,y],bend:s&&rest?18*rest:0,width:split?width*(s?.57:.72):0}]);
-    if(!s)words(f,text,span[0],span[1],mapWidth);
+    if(!s){
+      if(result?.excerpt&&x>=31)f.label(result.excerpt.replace(' · ','\n'),17,63,24,'excerpt');
+      words(f,text,span[0],span[1],mapWidth);
+    }
   }
   f.image('gate',s?46:45,s?58:57,s?19:16,s?14:22);
   f.image('@evening',50,50,100,100,0,i/(guests.length-1));

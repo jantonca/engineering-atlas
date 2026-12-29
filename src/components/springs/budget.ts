@@ -17,6 +17,8 @@ export function request(n:number,mode:'all'|'omit'|'short'='all'){
 // USD per million. The example assumes a warm cache, without write fees.
 export const rates={input:2,cached:.2,output:10};
 export const visitors=1000,thinking=600;
+// For the reasoning run the app raises the shared output limit before sending.
+export const reasoningReservation=thinking+output;
 export const input=total(request(8))-reservation;
 export const prefix=input-exchange;
 export const money=(amount:number)=>'$'+amount.toFixed(2);

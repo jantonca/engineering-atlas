@@ -1,11 +1,12 @@
 import {uphill,downhill,forks,villageForks,question,pool,springs} from './story.ts';
 import {frame,interval,mix,type Picture,type Point} from './view.ts';
-import {walk,swimmer,water} from './figures.ts';
+import {cast,walk,swimmer,water} from './figures.ts';
 import {terrain,type Trail} from './trails.ts';
 
 const between=([x,y]:Point,[u,v]:Point,t:number):Point=>[mix(x,u,t),mix(y,v,t)];
 const bank=(share:number)=>9+share*1.96;
-const walkers=['child','ring','white'] as const;
+const uphillGroup=['child','ring','white'] as const;
+const downhillGroup=cast.slice(0,4);
 
 function line(f:Picture,pieces:readonly string[],count:number,x:number,y:number,advance=0){
   const {small:s,label}=f;
@@ -92,25 +93,29 @@ function fork(f:Picture,progress:number,down:boolean,approach=1){
       {from:a,to:between(a,c,open),taper:s?1:0,bend:55*open,width:bank(hot.share)*open,prints:-1},
       {from:a,to:b,bend:-14,width:bank(village.share),prints:1});
     label(hot.word+' '+hot.share+'%',s?54:44,s?25:21,s?22:37,'piece',0,finish);
-    label(village.word+' '+village.share+'%',s?50:34,s?56:61,s?21:38,'piece picked',0,finish);
+    label(village.word+' '+village.share+'%',s?50:31,s?56:61,s?21:38,'piece picked',0,interval(finish,.7,1));
   }
   terrain(f,trails,travel*(s?160:278));
   if(finish>0)water(f,mix(135,s?63:80,finish),s?69:63,s?65:35,s?23:37,finish);
-  walkers.forEach((id,i)=>{
-    const scale=s?.54:.64;
+  const group=down?downhillGroup:uphillGroup;
+  group.forEach((id,i)=>{
+    const position=i/(group.length-1);
+    const scale=s?(down?.49:.54):.64;
     const stride=(1-approach)*-96+travel*(s?160:278);
     const lunge=Math.sin(Math.PI*pick);
-    const rest=s?14+i*18:11+i*13;
+    const rest=s?(down?11+position*39:14+position*36):11+position*26;
     const x=rest+lunge*(s?2:5)-(1-approach)*4;
-    const base=s?78-i*7:78-i*4;
+    const base=s?78-position*14:78-position*8;
     // The lead boot steps onto the winning bank. The others reach
     // the same bend later, in single file.
     const into=interval(pick,.21,.47)*(1-interval(pick,.77,1));
     const along=Math.max(0,Math.min(1,(x-start[0])/Math.max(9,joint[0]-start[0])));
     const climb=mix(start[1],joint[1],along);
     const y=mix(base,Math.min(base+3,Math.max(base-12,climb)),into);
-    const u=mix(x+into*Math.min(0,joint[0]-x),s?12+i*15:43+i*9,finish);
-    const v=mix(y,s?39+i*3.8:63+i*2.3,finish);
+    // On the tight downhill bend the whole line moves left together.
+    const shift=s&&down?Math.max(-5,Math.min(0,joint[0]-50)):Math.min(0,joint[0]-x);
+    const u=mix(x+into*shift,s?11+i*13:39+i*8,finish);
+    const v=mix(y,s?39+i*3.2:63+i*2,finish);
     const k=scale*(1-.26*finish);
     image('foot-shadow',u-3,v+1,s?18:12,s?3:6);
     walk(f,id,u,v,k,(stride+(x-rest)*(s?7.8:15)+finish*(s?204:352))/scale);
@@ -142,7 +147,7 @@ function destinations(f:Picture,t:number){
   image('@split');
   terrain(f,[{from:s?[96,83]:[50,107],to:s?[66,45]:[73,67],bend:s?-58:18,width:75,prints:1},
     {from:s?[96,83]:[50,107],to:s?[66,70]:[20,60],bend:27,width:81,prints:1}]);
-  walkers.forEach((id,j)=>{
+  uphillGroup.forEach((id,j)=>{
     const progress=interval(t,.05*j,.42+.06*j);
     const x=(s?15:44)+j*(s?16:10)-(s?9:12)*(1-progress);
     walk(f,id,x,(s?52:59)+4*(1-progress),s?.39:.54,(progress-1)*360,
@@ -150,7 +155,7 @@ function destinations(f:Picture,t:number){
   });
   const x=s?47:20,y=s?69:55;
   water(f,x,y,s?82:37,s?28:40,p);
-  for(let i=0;i<4;i++){
+  for(let i=0;i<downhillGroup.length;i++){
     const enter=interval(t,i*.11,i*.11+.31);
     const u=x+(i-1.5)*(s?16:7);
     if(enter>0)swimmer(f,i,u,y+(i%2)*(s?4:7)+2,s?16:8,t,Math.sin(Math.PI*enter),enter);

@@ -1,7 +1,9 @@
 ---
 import '../../styles/sim.css';
+import './game.css';
 import {rules,questionSize,smallAnswer,reservation,gameNotice,ruleSize,shortChat,limit,num} from './budget';
-import {guests,solutions} from './game';
+import {guests,solutions,visitorLabel} from './game';
+import {notice} from './story';
 const extras=[
   ['rule','Say when you don’t know',ruleSize],
   ['winter','Pool, this winter',gameNotice],
@@ -9,28 +11,43 @@ const extras=[
   ['bus','Bus, this winter',gameNotice],
 ] as const;
 ---
-<section data-game aria-label="Load the cabin">
-  <div class="fallback">
+<section data-game="" aria-label="Load the cabin">
+  <script is:inline>
+    // Hide the answers before the parser reaches them. If the module itself
+    // fails, it won't have registered the lazy loader by DOMContentLoaded.
+    {
+      const game = document.currentScript.parentElement;
+      game.dataset.game = 'boot';
+      document.addEventListener('DOMContentLoaded', () => {
+        if (game.dataset.game === 'boot') game.dataset.game = '';
+      }, {once:true});
+    }
+  </script>
+  <div class="fallback" data-pagefind-ignore>
     <p>Five loads that get everyone to the pool this Wednesday. Each includes the rules and question.</p>
     <ol>{solutions.map((load,i)=><li><strong>{guests[i].name}</strong> — {
       [...extras.filter(([name])=>load[name]).map(([,title])=>title),...(load.chat==='summary'?['chat summary']:[]),
         load.space+'\u00a0tokens for the answer'].join(', ')
     }.</li>)}</ol>
   </div>
-  <div class="play" hidden>
+  <div class="play">
     <header>
-      <div class="eyebrow"></div>
-      <h3></h3>
+      <div class="eyebrow">{visitorLabel(0)}</div>
+      <h3>{guests[0].ask}</h3>
     </header>
+    <div class="loading" role="status">Loading the cabin…</div>
     <div class="map" aria-hidden="true"><canvas></canvas><div class="marks"></div></div>
     <div class="desk">
       <div class="panel">
         <form autocomplete="off">
           <div class="fixed">Rules {num(rules)} · Question {questionSize} · Always inside</div>
           {extras.map(([name,title,size])=>
-            <label><input type="checkbox" name={name}/>{title}<span>{num(size)}</span></label>
+            <label><input type="checkbox" name={name}/>
+              <span>{title}{name==='winter'&&<small>{notice.depth}</small>}</span>
+              <span>{num(size)}</span>
+            </label>
           )}
-          <fieldset class="sx-ctl" data-chat>
+          <fieldset class="sx-ctl" data-chat hidden>
             <legend>Chat</legend>
             <label><input type="radio" name="chat" value="none" checked/>None</label>
             <label><input type="radio" name="chat" value="all"/>All <span></span></label>
@@ -42,7 +59,7 @@ const extras=[
           </fieldset>
         </form>
         <div class="result" hidden>
-          <strong></strong><p data-answer></p><p data-reason></p>
+          <strong></strong><small data-excerpt></small><p data-answer></p><p data-reason></p>
           <ol></ol>
         </div>
       </div>

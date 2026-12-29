@@ -314,7 +314,7 @@ Enough backend and cloud knowledge to make good frontend architecture decisions.
 
 ### 15. How LLMs work
 
-[How LLMs work](../src/pages/how-llms-work.mdx) follows seven visitors looking for a pool. It covers next-token prediction, invented facts, retrieval, fine-tuning, context limits and cost.
+A practical understanding of large language models (LLMs), the AI models behind tools such as Claude and ChatGPT: what they do well, where they fail and what they cost.
 
 **Common questions**
 

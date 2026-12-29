@@ -24,6 +24,7 @@ test('The date filter removes the summer hours. Today comes from a separate slip
     assert.ok(end.some(l=>l.text.includes(hours(notice))));
     for(const beat of [2,4]){
       const {labels}=picture.ground(beat,1,mobile);
+      assert.ok(labels.some(l=>l.text.includes('Left side shallow, right side deep.')));
       assert.deepEqual(labels.filter(l=>l.text.includes('Wednesday')).map(l=>l.text),['Today: Wednesday']);
     }
   }
@@ -59,6 +60,23 @@ test('The new scenes reach their loads and bills before the last third, in eithe
       const stages=Array.from({length:5},(_,i)=>[0,.12,.29,.48,.65,1].map(t=>({i,t}))).flat();
       const film=stages.map(({i,t})=>JSON.stringify(scene(i,t,small)));
       for(const {i,t} of stages.reverse())assert.equal(JSON.stringify(scene(i,t,small)),film.pop());
+    }
+  }
+});
+
+test('Each group stays on its own route from the first fork to the destination',()=>{
+  for(const small of [true,false]){
+    const scene=(beat:number,t:number)=>picture.predict(beat,t,small).art;
+    const walkers=(beat:number,t:number)=>scene(beat,t).flatMap(layer=>
+      'parts' in layer?cast.filter(id=>layer.parts.some(p=>p.key===id)):[]);
+    const swimming=scene(4,1).flatMap(layer=>'name' in layer&&layer.name.startsWith('swim-')?[layer.name.slice(5)]:[]);
+    const hollow=['child','ring','white'];
+    assert.deepEqual(walkers(4,1),hollow);
+    assert.deepEqual([...swimming,...hollow].sort(),[...cast].sort());
+    for(const t of [0,.12,.4,.58,.7,1]){
+      assert.deepEqual(walkers(0,t),hollow);
+      assert.deepEqual(walkers(1,t),hollow);
+      assert.deepEqual(walkers(3,t),swimming);
     }
   }
 });
@@ -109,6 +127,28 @@ test('The running window and output charge include only tokens already generated
       previous=generated;
     }
     assert.equal(previous,1050);
+  }
+});
+
+test('The phone bill keeps the same coin face and a proportional stack for every price',()=>{
+  let scale=0;
+  for(const beat of [0,1,3]){
+    const {art,labels}=picture.cost(beat,1,true);
+    const stacks=new Map<number,number[]>();
+    for(const coin of art){
+      if(!('name' in coin)||coin.name!=='fare')continue;
+      const ratio=coin.w*780/(coin.h*1040);
+      assert.ok(ratio>2&&ratio<3);
+      if(!stacks.has(coin.x))stacks.set(coin.x,[]);
+      stacks.get(coin.x)!.push(coin.y);
+    }
+    const amounts=labels.filter(l=>l.kind==='fare-line').map(l=>Number(l.text.split('$')[1]));
+    assert.equal(stacks.size,amounts.length);
+    for(const [i,ys] of [...stacks.values()].entries()){
+      const height=Math.max(...ys)-Math.min(...ys);
+      if(!scale)scale=height/amounts[i];
+      assert.ok(scale>0&&Math.abs(height-scale*amounts[i])<.001);
+    }
   }
 });
 

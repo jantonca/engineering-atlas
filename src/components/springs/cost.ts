@@ -40,9 +40,14 @@ function receipt(f:Picture,cached:number,reason:number,readTokens:number,written
   const titles=cached?['Cached','Read','Write']:['Read','Write'];
   for(const [i,value] of prices.entries()){
     const left=x+(i-(prices.length-1)/2)*(s?137:112);
-    // Keep one scale per layout, including the top coin.
-    const height=value*(s?3.1:6),cap=Math.min(s?10:15,height);
-    if(height){
+    if(s&&value){
+      // Beside the amount there's room for a full-height stack. The rim
+      // height carries the price and the top face keeps its perspective.
+      const cx=(left-45)/sx,base=y+13,height=value*5.3;
+      for(let h=0;h<height;h+=5)image('fare',cx,(base-h)/sy,39/sx,15/sy);
+      image('fare',cx,(base-height)/sy,39/sx,15/sy);
+    }else if(value){
+      const height=value*6,cap=Math.min(15,height);
       const base=y-39;
       // Only the top face is visible. Rims below it touch, even on a small screen.
       for(let h=0;h<height-cap;h+=5){
@@ -50,7 +55,7 @@ function receipt(f:Picture,cached:number,reason:number,readTokens:number,written
       }
       image('fare',left/sx,(base-height+cap/2)/sy,52/sx,cap*1.08/sy);
     }
-    label(titles[i]+'\n'+money(value),left/sx,(y-(s?4:7))/sy,s?13:25,'fare-line');
+    label(titles[i]+'\n'+money(value),(left+(s?19:0))/sx,(y-(s?21:7))/sy,s?13:25,'fare-line');
   }
   label(money(sum),x/sx,(y+(s?45:66))/sy,s?19:45,'board-text fare-total');
 }

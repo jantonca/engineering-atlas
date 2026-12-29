@@ -31,7 +31,7 @@ export const villageForks=[
 // The fictional visit is a Wednesday in the winter season.
 const visit='2026-01-14';
 export const notice={
-  season:'This winter',name:'Village pool',kind:'Open air',degrees:34,
+  season:'This winter',name:'Village pool',kind:'Open air',degrees:34,depth:'Left side shallow, right side deep.',
   opens:'10:00',closes:'20:00',closed:'Tuesdays',start:'2025-12-01',end:'2026-03-31',
 };
 export const summer={...notice,season:'Last summer',opens:'09:00',closes:'21:00',start:'2025-06-01',end:'2025-08-31'};
@@ -42,7 +42,10 @@ export function search(query:string,date:string|null=visit){
   return [notice,summer].filter(item=>date===null||(item.start<=date&&date<=item.end));
 }
 export const hours=(item:typeof notice)=>item.opens+' to '+item.closes;
-export const source=notice.name+'. '+notice.kind+', '+notice.degrees+'\u00a0°C. Open '+hours(notice)+'. Closed on '+notice.closed+'.';
+export const source=[
+  notice.name+'. '+notice.kind+', '+notice.degrees+'\u00a0°C.',
+  'Open '+hours(notice)+'.','Closed on '+notice.closed+'.',notice.depth,
+].join('\n');
 export const reply='The village pool. '+notice.kind+', '+notice.degrees+'\u00a0°C, open until '+notice.closes+' today.';
 export const formal='The village pool is an open-air facility. The water temperature is '+notice.degrees+'\u00a0°C. Today the pool closes at '+notice.closes+'.';
 export const noMatch="I can't find a notice about skating. The tourist office can help.";

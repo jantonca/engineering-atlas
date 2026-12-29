@@ -43,10 +43,12 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
     onFirstView(track,load,'80% 0px');
   }
   const game=document.querySelector<HTMLElement>('[data-game]');
-  if(game)onFirstView(game,()=>import('./play').then(({start})=>start(game)).catch(()=>{
-    game.querySelector<HTMLElement>('.fallback')!.hidden=false;
-    game.querySelector<HTMLElement>('.play')!.hidden=true;
-  }),'55% 0px');
+  if(game){
+    onFirstView(game,()=>import('./play').then(({start})=>start(game)).then(()=>{
+      game.dataset.game='ready';
+    }).catch(()=>{game.dataset.game=''}),'55% 0px');
+    game.dataset.game='loading';
+  }
 </script>
 <style is:global>
   .winter {margin-block:clamp(3rem,8vh,6rem)}
