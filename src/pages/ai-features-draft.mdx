@@ -1,0 +1,17 @@
+---
+layout: ../layouts/Lesson.astro
+number: '16'
+title: Building AI features
+description: A farmer asks for the best grass. The gate app opens the gate to a football match.
+nav:
+  - { id: top, label: The gate }
+---
+
+import Hero from '../components/flock/Hero.astro';
+import {request, reply} from '../components/flock/story.js';
+
+<Hero>
+  <h1 slot="title"><span class="visually-hidden" data-pagefind-meta="title">{frontmatter.title}</span>{' '}<span class="request">{request}</span>{' '}<em>{reply}</em></h1>
+  <p>A farmer asked the assistant in the gate app. It opened the gate to a football match.</p>
+  <small>The farm and the club are fictional.</small>
+</Hero>
