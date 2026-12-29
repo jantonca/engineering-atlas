@@ -30,7 +30,7 @@ for(const [kind,scene] of Object.entries(picture)){
         }
         body+='</g>'
       }else if('d' in item){
-        body+=`<path d="${item.d}" stroke="${item.fill}" stroke-width="${item.width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+        body+=item.width===0?`<path d="${item.d}" fill="${item.fill}"/>`:`<path d="${item.d}" stroke="${item.fill}" stroke-width="${item.width}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
       }else{
         const {name,x,y,angle,alpha}=item,a=item.w*w/100,b=item.h*h/100
         body+='<image href="'+await bitmap(name)+'" transform="translate('+x*w/100+' '+y*h/100+') rotate('+angle+')" opacity="'+alpha+'" preserveAspectRatio="none" x="'+(-a/2)+'" y="'+(-b/2)+'" width="'+a+'" height="'+b+'"/>'

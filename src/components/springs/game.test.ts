@@ -30,7 +30,7 @@ test('Every legal load has one repeatable destination and every visitor can arri
 test('The fourth visitor needs both history and answer room',()=>{
   const long={...empty,winter:true,chat:'all',space:900} as const;
   assert.equal(total(pack(3,long)),8100);
-  assert.match(send(3,long).why,/100 tokens/);
+  assert.match(send(3,long).why,/100\u00a0tokens/);
   assert.equal(send(3,{...long,space:200}).answer,'Stay on the left. Never go to the right side, because');
   assert.equal(total(pack(3,solutions[3])),4200);
   assert.equal(send(3,solutions[3]).place,'pool');

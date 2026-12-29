@@ -11,6 +11,9 @@ nav:
   - { id: context, n: "4", label: The cabin }
   - { id: cost, n: "5", label: The bill }
   - { id: guide-them, n: "6", label: Your turn }
+  - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
+  - { id: quiz, label: Test yourself }
 ---
 
 import Hero from '../components/springs/Hero.astro';
@@ -21,6 +24,11 @@ import Hero from '../components/springs/Hero.astro';
   <small>The village is fictional.</small>
 </Hero>
 
+import '../styles/lesson-reference.css';
+import '../components/springs/study.css';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
 import SceneHead from '../components/lesson/SceneHead.astro';
 import Predict from '../components/lesson/Predict.astro';
 import Reveal from '../components/lesson/Reveal.astro';
@@ -39,23 +47,21 @@ import {forks,uphill,downhill,notice,hours,summer,marks} from '../components/spr
 
 <SceneHead id="pieces" n="01" topic="Two answers" title="Pick a likely piece. Then do it again." accent="Then do it again." />
 
-<Reveal text="It does not write the sentence. It writes the next piece." length="145vh" />
+<Reveal text="It does not write the sentence. It writes the next piece." length="120vh" />
 
 <Decision kind="predict" captions={[
   {title:'It scores what could come next.',text:`The model sees the question and “${uphill[0]}”. Wider branches mean higher chances. “${forks[0][0].word}” has ${forks[0][0].share}%.`},
-  {title:'One piece is added. Then it scores again.',text:'The software adds the piece it picked. The model scores the next possibilities using the longer text, so the path forks again.'},
-  {title:'A piece can be part of a word.',text:`Models call these pieces tokens. Each model splits text its own way. This answer has ${uphill.length} tokens, including the full stop.`},
+  {title:'One piece is added. Then it scores again.',text:'The chosen piece becomes part of the input. The model scores what fits this longer text, so the path forks again.'},
+  {title:'A piece can be part of a word.',text:`Models call these pieces tokens. Each model splits text its own way. This answer has ${uphill.length} tokens, including the full stop.`},
   {title:'Same words, another pick.',text:`Back at the first fork, “${downhill[1].trim()}” wins with ${forks[0][1].share}%. The rest of the answer grows from that pick.`},
   {title:'Neither answer was checked.',text:'Reaching the pool was luck. This assistant had no source and no search tool.'},
 ]} />
 
 A [transformer](https://developers.google.com/machine-learning/crash-course/llm/transformers) uses attention to weigh earlier tokens when it scores the next one. Its learned weights stay fixed while it answers.
 
-Settings such as [`temperature`](https://ai.google.dev/gemini-api/docs/prompting-strategies) change how freely the software picks. Some [newer APIs](https://platform.claude.com/docs/en/about-claude/model-deprecations) no longer accept them. No setting makes a sentence true.
+Where the model supports it, a lower [temperature](https://ai.google.dev/gemini-api/docs/prompting-strategies) favours more predictable choices. It cannot make a claim true.
 
-<p class="mono-note">The percentages are teaching examples. Sources checked 29 December 2026.</p>
-
-<Say topic="Two answers">It scores the next token, picks one, adds it and repeats. Likely is not the same as true.</Say>
+<Say topic="Two answers">The same scores can lead to different answers. Neither pick proves the claim.</Say>
 
 <div class="winter-question" id="invent">
 <Predict id="invent" question="You ask five times, and five times the answer is the same hot springs. How sure are you now?" options={[
@@ -67,19 +73,17 @@ Settings such as [`temperature`](https://ai.google.dev/gemini-api/docs/prompting
 
 <SceneHead id="patterns" n="02" topic="Five guesses" title="It fills the gap with what usually fits." accent="what usually fits." />
 
-<Reveal text="Nobody wrote that there are hot springs here. It just fits mountain villages." length="145vh" />
+<Reveal text="Nobody wrote that there are hot springs here. It just fits mountain villages." length="120vh" />
 
 <Decision kind="invent" captions={[
   {title:'It has seen many mountain villages.',text:'Imagine the training examples as postcards. Many show hot springs. The clip for this village is empty.'},
   {title:'Training leaves patterns, not a card index.',text:'Training adjusts the weights so the model gets better at predicting tokens. It can still remember some texts word for word.'},
-  {title:'The gap gets the usual picture.',text:'After “mountain village”, hot springs fit the pattern. The model can write a confident falsehood, called a hallucination. Lift the grey-blue water and the hill is bare.'},
+  {title:'The gap gets the usual picture.',text:'After “mountain village”, hot springs fit the pattern. The grey-blue spring is a hallucination. Lift the sheet and the hill is bare.'},
   {title:'A test that rewards guessing.',text:'If only right answers earn points, a wrong guess costs no more than a blank. A lucky guess earns a point. That’s one reason models guess.'},
   {title:"Make 'I don't know' a good answer.",text:`Now a confident mistake costs a point. Leaving the answer blank still scores ${marks[0].points[1]}. The assistant can admit the gap and suggest who to ask.`},
 ]} />
 
-[OpenAI](https://openai.com/index/why-language-models-hallucinate/) explains how tests can reward guessing. Score confident errors below blanks. [Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) recommends allowing uncertainty and giving the model a source. Check the claim yourself. Errors remain possible even with a good source.
-
-<p class="mono-note">[Research on memorisation](https://arxiv.org/abs/2202.07646). Sources checked 29 December 2026.</p>
+[OpenAI](https://openai.com/index/why-language-models-hallucinate/) describes this incentive to guess. [Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) suggests asking for the exact passage that supports a claim. A model can misread a good source. Check the passage yourself.
 
 <Say topic="Five guesses">It fills a gap with what usually fits, so I give it a source and let it say 'I don't know'.</Say>
 
@@ -93,7 +97,7 @@ Settings such as [`temperature`](https://ai.google.dev/gemini-api/docs/prompting
 
 <SceneHead id="notice" n="03" topic="Changing hours" title="Give it the notice." accent="the notice." />
 
-<Reveal text="The answer was on the village's board all the time." length="145vh" />
+<Reveal text="The answer was on the village's board all the time." length="120vh" />
 
 <Figures items={[
   {value:notice.degrees,label:'Water temperature (°C)'},
@@ -109,18 +113,16 @@ Settings such as [`temperature`](https://ai.google.dev/gemini-api/docs/prompting
   {title:'Fine-tuning changes how it speaks.',text:'Training on examples can teach the village’s tone. It can teach facts too, but it’s a poor way to keep changing hours current.'},
 ]} />
 
-A photo or [PDF](https://developers.openai.com/api/docs/guides/file-inputs) also becomes tokens. A blurred 8 can become a 3. If the hours live in a database, read that field. A model can misread a good notice, so show it beside the answer.
+A photo or [PDF](https://developers.openai.com/api/docs/guides/file-inputs) also becomes tokens. A blurred 8 can become a 3. If the hours live in a database, read that field.
 
 Guide 16 covers [permissions](/building-ai-features/#records) and [testing](/building-ai-features/#release).
-
-<p class="mono-note">[Embeddings](https://developers.openai.com/api/docs/guides/embeddings), [search filters](https://developers.openai.com/api/docs/guides/retrieval) and [fine-tuning](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) checked 29 December 2026.</p>
 
 <Say topic="Changing hours">For facts that change, I search first and give it the source. I fine-tune for style.</Say>
 
 import {request,total,limit,num,exchange,shortChat} from '../components/springs/budget.ts';
 
 <div class="winter-question" id="context">
-<Predict id="context" question="This assistant can work with 8,000 tokens at once. The rules, the notices, the chat and the answer share them. At the ninth question it is 400 too many. What does the app shorten first?" options={[
+<Predict id="context" question="This assistant can work with 8,000 tokens at once. The rules, the notices, the chat and the answer share them. At the ninth question it is 400 too many. What does the app shorten first?" options={[
   {label:'The notices.',why:'Removing them would make room, but the answer would lose its source.'},
   {label:'The older part of the chat.',right:true,why:'A short summary can keep what still matters.'},
   {label:'The space for the answer.',why:'The answer can stop in the middle of a sentence.'},
@@ -129,21 +131,19 @@ import {request,total,limit,num,exchange,shortChat} from '../components/springs/
 
 <SceneHead id="window" n="04" topic="Context window" title="The cabin has one size." accent="one size." />
 
-<Reveal text="It does not remember the chat. The app sends it again every time." length="125vh" />
+<Reveal text="It does not remember the chat. The app sends it again every time." length="120vh" />
 
 <Decision kind="context" captions={[
-  {title:'Everything goes up together.',text:`The context window holds the input and space for the answer. The first trip takes ${num(total(request(1)))} of ${num(limit)} tokens.`},
-  {title:'The model starts fresh each time.',text:`Here the provider stores no chat. The app sends the rules and notices again, adding ${exchange} tokens per exchange. Question eight takes ${num(total(request(8)))}.`},
+  {title:'Everything goes up together.',text:`The context window holds the input and space for the answer. The first trip takes ${num(total(request(1)))} of ${num(limit)} tokens.`},
+  {title:'The model starts fresh each time.',text:`Here the provider stores no chat. The app sends the rules and notices again, adding ${exchange} tokens per exchange. Question eight takes ${num(total(request(8)))}.`},
   {title:'The ninth question does not fit.',text:`At ${num(total(request(9)))}, the door jams. This app leaves the notices behind. Now ${num(total(request(9,'omit')))} fit.`},
   {title:'Without the notice, it guesses again.',text:'The source stayed at the station. Recognise that path?'},
-  {title:'Shorten the old chat, keep the source.',text:`The app summarises the first six exchanges in ${shortChat} tokens. With the last two and the notices, the load fits at ${num(total(request(9,'short')))}.`},
+  {title:'Shorten the old chat, keep the source.',text:`The app summarises the first six exchanges in ${shortChat} tokens. With the last two and the notices, the load fits at ${num(total(request(9,'short')))}.`},
 ]} />
 
-Real [windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) can be much larger. [Reasoning tokens](https://developers.openai.com/api/docs/guides/reasoning) take space too. Some [APIs store the chat](https://developers.openai.com/api/docs/guides/conversation-state) and send it back to the model.
+Some [APIs store the chat](https://developers.openai.com/api/docs/guides/conversation-state) and send it back to the model. At the limit, the app can choose what to keep, a tool can shorten the chat or the API can reject it.
 
-At the limit, the app can choose what to keep, a tool can shorten the chat or the API can reject it. A summary can lose a detail. In a [2023 study](https://arxiv.org/abs/2307.03172), older models often missed facts in the middle of long inputs.
-
-<p class="mono-note">Sources checked 29 December 2026.</p>
+A summary can lose a detail. Sending everything has limits too. In a [2023 study](https://arxiv.org/abs/2307.03172), older models often missed facts in the middle of long inputs.
 
 <Say topic="Context window">The model only sees what I send this time. I keep the source and shorten the old chat.</Say>
 
@@ -151,27 +151,25 @@ import {money,bill,prefix,input,output,thinking,rates} from '../components/sprin
 
 <div class="winter-question" id="cost">
 <Predict id="cost" question="The cache works. Which adds the most to the bill for 1,000 visitors?" options={[
-  {label:'1,000 more tokens at the start that stay the same.',why:money(rates.cached)+' for cached input.'},
-  {label:'1,000 more tokens in the answer.',right:true,why:money(rates.output)+' for output.'},
-  {label:'1,000 more new tokens in the question.',why:money(rates.input)+' for fresh input.'},
+  {label:'1,000 more tokens at the start that stay the same.',why:money(rates.cached)+' for cached input.'},
+  {label:'1,000 more tokens in the answer.',right:true,why:money(rates.output)+' for output.'},
+  {label:'1,000 new tokens in the question.',why:money(rates.input)+' for fresh input.'},
 ]} />
 </div>
 
 <SceneHead id="price" n="05" topic="The bill" title="Keep the start the same. Keep the answer short." accent="Keep the answer short." />
 
-These are example prices per million tokens. Reading costs {money(rates.input)}, reading a cached start costs {money(rates.cached)} and writing costs {money(rates.output)}. Compare [OpenAI](https://developers.openai.com/api/docs/pricing) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing).
+These are example prices per million tokens. Reading costs {money(rates.input)}, reading a cached start costs {money(rates.cached)} and writing costs {money(rates.output)}. Compare [OpenAI](https://developers.openai.com/api/docs/pricing) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing).
 
 <Decision kind="cost" captions={[
-  {title:'Reading costs. Writing costs more.',text:`Question eight for 1,000 visitors. With no cache, reading ${num(input)} tokens and writing ${output} per visitor costs ${money(bill(0).sum)}.`},
-  {title:'The same start is still clear.',text:`The model can reuse work for the first ${num(prefix)} tokens. Only ${input-prefix} input tokens are new. Writing ${output} tokens costs more than reading all ${num(input)}. Total ${money(bill(prefix).sum)}.`},
+  {title:'Reading costs. Writing costs more.',text:`Question eight for 1,000 visitors. With no cache, reading ${num(input)} tokens and writing ${output} per visitor costs ${money(bill(0).sum)}.`},
+  {title:'The same start is still clear.',text:`The model can reuse work for the first ${num(prefix)} tokens. Only ${input-prefix} input tokens are new. Writing ${output} tokens costs more than reading all ${num(input)}. Total ${money(bill(prefix).sum)}.`},
   {title:'One change at the start covers it again.',text:'A new timestamp in the first line breaks the match. Put today’s date and time after the fixed text so the start can match again.'},
-  {title:'Thinking is digging too.',text:`Here ${thinking} hidden reasoning tokens count as output. That fills the window and brings the bill to ${money(bill(prefix,thinking).sum)}.`},
+  {title:'Thinking is digging too.',text:`Here ${thinking} reasoning tokens count as output. That fills the window and brings the bill to ${money(bill(prefix,thinking).sum)}.`},
   {title:'Pay for thinking when it helps.',text:'Opening time is a lookup. Planning for seven people means checking several constraints together.'},
 ]} />
 
-[OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) and [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) set different minimums and lifetimes. We left out extra charges for writing to a cache. Cached input still takes space. Longer answers take more time.
-
-<p class="mono-note">Prices are illustrative. Sources checked 29 December 2026.</p>
+[OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) and [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) set different minimums and lifetimes. We left out extra charges for writing to a cache. Cached input still takes space. Longer answers also take more time.
 
 <Say topic="The bill">I keep the start the same so it can be cached, and I pay for long answers and reasoning only when they help.</Say>
 
@@ -182,3 +180,187 @@ You are the app now. Load the cabin for each visitor and send it up.
 <SceneHead id="guide-them" n="06" topic="Your turn" title="Send them to the warm water." accent="the warm water." />
 
 <Game />
+
+<RefSection id="review" kicker="Quick review" title="Six decisions to remember">
+
+<ol class="decisions">
+  <li><a href="#predict">Explain how an LLM works to a product manager.</a><p>A large language model reads the text so far. It scores possible next pieces using patterns it learned during training. The software picks one piece, adds it and repeats. It only looks things up if the app gives it a source or a tool.</p></li>
+  <li><a href="#invent">Why do models invent facts, and how do you reduce it?</a><p>The model predicts what fits, even when it has no evidence. Give the model a reliable source, let it say “I don’t know” and check each claim against the source.</p></li>
+  <li><a href="#ground">When would you use RAG instead of fine-tuning?</a><p>Use RAG when facts change or readers need proof. Replace the document once and the next search can find it. Fine-tune for behaviour that should stay the same.</p></li>
+  <li><a href="#context">What can I leave out?</a><p>Keep the current source and the user’s constraints. Reserve room for the reply before deciding how much history fits.</p></li>
+  <li><a href="#cost">Why did a short question cost so much?</a><p>Count the whole request. Check how much of its start was reused and how many tokens went into reasoning and the reply.</p></li>
+  <li><a href="#guide-them">When should the assistant ask for more detail?</a><p>When “there” could mean two places, ask which one. A confident guess can send the child to the wrong stop.</p></li>
+</ol>
+
+### Key terms
+
+<dl class="terms">
+  <div><dt>Token</dt><dd>A unit the model processes. A word may take several.</dd></div>
+  <div><dt>Weights</dt><dd>Numbers that capture patterns the model learned.</dd></div>
+  <div><dt>Training and inference</dt><dd>Training changes the weights. Inference uses them to make predictions.</dd></div>
+  <div><dt>Attention</dt><dd>How the model gives some earlier pieces more influence than others. It can connect “there” to “the pool”.</dd></div>
+  <div><dt>Temperature</dt><dd>A setting that controls how much chance a less likely piece gets.</dd></div>
+  <div><dt>Hallucination</dt><dd>A plausible claim the model invents, such as a train that never runs.</dd></div>
+  <div><dt>Embedding</dt><dd>A list of numbers that lets software compare meaning, even across different words.</dd></div>
+  <div><dt>RAG</dt><dd>Retrieval-augmented generation. The app finds relevant material and sends it with the question.</dd></div>
+  <div><dt>Fine-tuning</dt><dd>Further training on examples of the behaviour you want.</dd></div>
+  <div><dt>Context window</dt><dd>The token limit for a single request, including its output.</dd></div>
+  <div><dt>Prompt caching</dt><dd>Reusing work on the same start of a request. The reply is still generated afresh.</dd></div>
+  <div><dt>Reasoning tokens</dt><dd>Extra pieces a model generates while working towards an answer. The reader may never see them.</dd></div>
+  <div><dt>Open weights</dt><dd>You can download the learned numbers. The licence can limit use, so the model may not be open source.</dd></div>
+  <div><dt>Multimodal input</dt><dd>More than one kind of input, such as a photo and a written question about it.</dd></div>
+</dl>
+
+### Trade-offs
+
+| Choice | Choose it when | The price |
+| --- | --- | --- |
+| RAG or fine-tuning | Retrieve the latest policy. Train on examples if instructions alone fail to teach the style. | Search can miss a change. Training needs good examples and another round of testing. |
+| Search or a database field | Search for a clause. Read a field for the exact status of order 72. | Search can find a similar order. A field cannot explain an exception buried in prose. |
+| Whole chat or summary | Keep exact wording for a dispute. Summarise routine exchanges. | Full history takes space. A summary may drop a promise. |
+| Small or large model | Start small. Move up if a larger model resolves failures on real cases. | A small model may need retries. A larger one can cost more per call. |
+| Reasoning on or off | Try it for plans with competing limits. Skip it for simple lookups. | More thinking takes time and can add to the bill. |
+| Hosted API or open weights | Use a service for a quick start. Run weights yourself when data must stay on your machines. | A provider controls model changes. If you host, you manage capacity and updates. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="Which tool fits the job?">
+
+Checked 29 December 2026. **Standard** means a majority of [survey respondents answering the LLM question](https://survey.stackoverflow.co/2026/technology) used the provider. That is a rough guide to family use. **Unknown** means the sources show no clear trend. **Stable** means the example is a released model or supported feature. It can still be replaced.
+
+<details class="tool-group">
+<summary>Hosted families · Claude, GPT and Gemini</summary>
+
+The survey reports Anthropic at 74.6%, OpenAI at 74.3% and Google AI at 54.5%. Check the [OpenAI](https://developers.openai.com/api/docs/deprecations) and [Google](https://ai.google.dev/gemini-api/docs/deprecations) retirement lists before choosing a version.
+
+<Tools items={[
+  {name:'Claude',href:'https://platform.claude.com/docs/en/models/overview',use:'Standard',maturity:'Stable',
+    role:'Try Sonnet 5.6 for writing and code, or Haiku 5.5 for fast classification.',
+    instead:'Use a local model such as Qwen if the document must stay on your network.'},
+  {name:'GPT',href:'https://developers.openai.com/api/docs/models',use:'Standard',maturity:'Stable',
+    role:'GPT-6.3 Astra handles complex reasoning and code. GPT-6 Luna suits repeated, focused tasks.',
+    instead:'Use a database query when the caller needs one exact value.'},
+  {name:'Gemini',href:'https://ai.google.dev/gemini-api/docs/models',use:'Standard',maturity:'Stable',
+    role:'Gemini Carbon can combine a diagram with written instructions to explain a design.',
+    instead:'Use a file parser if the same data already exists in a structured export.'},
+]} />
+</details>
+
+<details class="tool-group">
+<summary>Open weights · Llama, Qwen, DeepSeek and Mistral</summary>
+
+Check the licence for the exact download. These examples use the [Llama 4 Community Licence](https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct/blob/main/LICENSE), [Apache 2.0](https://huggingface.co/Qwen/Qwen4-35B-A3B/blob/main/LICENSE) for Qwen, [MIT](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash/blob/main/LICENSE) for DeepSeek and [Mistral’s own terms](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B/blob/main/LICENSE).
+
+<Tools items={[
+  {name:'Llama',href:'https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct',use:'Unknown',maturity:'Stable',
+    role:'Llama 4 Scout Instruct supports chat about images and text in multiple languages.',
+    instead:'Consider Qwen if your distribution needs an Apache 2.0 licence.'},
+  {name:'Qwen',href:'https://huggingface.co/Qwen/Qwen4-35B-A3B',use:'Unknown',maturity:'Stable',
+    role:'Qwen4-35B-A3B lets you adjust thinking effort or switch it off for simple tasks.',
+    instead:'Use a hosted API if your team cannot run the model reliably.'},
+  {name:'DeepSeek',href:'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash',use:'Unknown',maturity:'Stable',
+    role:'DeepSeek V4.1 Flash supports adjustable reasoning for tasks such as analysing code.',
+    instead:'Use a compiler for a syntax check. It gives a repeatable result.'},
+  {name:'Mistral',href:'https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B',use:'Unknown',maturity:'Stable',
+    role:'Mistral Large 4 can follow instructions, write code and call tools.',
+    instead:'Compare a smaller model such as Qwen if the full model exceeds your hardware budget.'},
+]} />
+</details>
+
+<details class="tool-group">
+<summary>Request size, reasoning and cost</summary>
+
+<Tools items={[
+  {name:'Context windows',href:'https://platform.claude.com/docs/en/build-with-claude/context-windows',use:'Unknown',maturity:'Stable',
+    role:'Fit related material together. Current large models can take about a million tokens. The cabin uses 8,000 tokens for teaching.',
+    instead:'Retrieve selected passages if most of the file is unrelated.'},
+  {name:'Reasoning models',href:'https://developers.openai.com/api/docs/guides/reasoning',use:'Unknown',maturity:'Stable',
+    role:'Allow extra work for problems with several dependent steps.',
+    instead:'Use a faster direct answer if it passes the same tests.'},
+  {name:'Prompt caching',href:'https://developers.openai.com/api/docs/guides/prompt-caching',use:'Unknown',maturity:'Stable',
+    role:'Reuse the work of reading long, repeated instructions.',
+    instead:'Shorten the input if every request starts differently.'},
+  {name:'Cost per token',href:'https://developers.openai.com/api/docs/pricing',use:'Unknown',maturity:'Stable',
+    role:'Estimate a request from its new input, cached input and output at their separate rates.',
+    instead:'Compare total cost per solved case when retries and tool calls matter.'},
+]} />
+</details>
+
+<details class="tool-group">
+<summary>Search, images and files</summary>
+
+<Tools items={[
+  {name:'Embeddings',href:'https://ai.google.dev/gemini-api/docs/models/gemini-embedding-2',use:'Unknown',maturity:'Stable',
+    role:'Gemini Embedding 2 can match a written description to a similar image.',
+    instead:'Use an exact lookup for a part number. Similar codes can name different parts.'},
+  {name:'Image and file input',href:'https://developers.openai.com/api/docs/guides/file-inputs',use:'Unknown',maturity:'Stable',
+    role:'A model that reads images can interpret a PDF chart alongside the page text.',
+    instead:'Read the original spreadsheet for exact figures, especially when labels are faint.'},
+]} />
+</details>
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="What changed since the first chat assistants?">
+
+- Many models now offer [adjustable reasoning](https://developers.openai.com/api/docs/guides/reasoning). OpenAI bills those extra tokens as output.
+- Assistants can [use tools such as web search and return links](https://developers.openai.com/api/docs/guides/tools-web-search). Open the cited page and check the claim.
+- [Longer inputs](https://ai.google.dev/gemini-api/docs/long-context) still make it hard to find several scattered facts. Choose the passages that matter.
+- [Claude’s API version 2026-10-21](https://platform.claude.com/docs/en/about-claude/model-deprecations) removed temperature and two other sampling settings. Check the version before copying an old request.
+
+See guide 02 for [checking AI work](/ai-assisted-engineering/#check) and guide 16 for [building a feature with tools](/building-ai-features/#request).
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="What would change your mind?">
+
+<Drill n="01" question="Can you publish the refund deadline?" constraint="Five replies say 30 days. A customer says 60 days. All five replies came from one model without the policy. What evidence would change your answer?">
+
+Hold the reply. Five runs can repeat one mistake. Find the policy that applied on the purchase date.
+
+**I would publish** if the clause covers this product, region and purchase date. Otherwise ask support.
+
+</Drill>
+
+<Drill n="02" question="Should the newsroom train on yesterday’s stories?" constraint="The facts change daily. Even with style examples in the prompt, editors still rewrite most headlines. What evidence would change your answer?">
+
+Retrieve today’s reporting for facts. Try fine-tuning on approved headlines for style. Compare both versions on stories the model never trained on.
+
+**I would skip training** if editors accept just as many headlines with a better template.
+
+</Drill>
+
+<Drill n="03" question="Does the parcel tracker need RAG?" constraint="An authorised API already returns the parcel’s status and arrival date by tracking number. What evidence would change your answer?">
+
+Read those fields and display them directly. There is no need to search documents or generate a date.
+
+**I would add search** if customers also ask about exceptions that appear only in the carrier’s written policy.
+
+</Drill>
+
+<Drill n="04" question="Why did the bill rise by $5?" constraint={`Across 1,000 requests, either a timestamp broke a 1,000-token cache match or each reply grew by 500 tokens. A million tokens cost ${money(rates.input)} new, ${money(rates.cached)} cached or ${money(rates.output)} written. What evidence would change your answer?`}>
+
+Check output counts first. An extra 500,000 output tokens at {money(rates.output)} per million adds {money(rates.output/2)}. Losing a million cached tokens adds only {money(rates.input-rates.cached)}.
+
+**I would investigate the timestamp** if output stayed flat and cached input fell. That would still leave {money(rates.output/2-rates.input+rates.cached)} unexplained.
+
+</Drill>
+
+<Drill n="05" question="Should every support reply use reasoning?" constraint="Nine calls in ten ask for one order status. The rest require a plan for several missing items. Replies must start in two seconds. What evidence would change your answer?">
+
+Read the status directly. Test reasoning on the difficult cases. Measure correct resolutions, time to first reply and cost per resolution.
+
+**I would turn it off** if the simpler route solves as many cases or reasoning misses the time limit.
+
+</Drill>
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the evidence">
+
+Checked 29 December 2026. The village, fork percentages, prices and 8,000-token window are examples. The [tool groups](#tools) link to the catalogues, model cards and licences.
+
+- **Prediction and errors.** [Attention](https://developers.google.com/machine-learning/crash-course/llm/transformers) · [Memorisation](https://arxiv.org/abs/2202.07646) · [Guessing](https://openai.com/index/why-language-models-hallucinate/) · [Reducing errors](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations)
+- **Finding facts.** [Embeddings](https://developers.openai.com/api/docs/guides/embeddings) · [Search filters](https://developers.openai.com/api/docs/guides/retrieval) · [Retrieval and fine-tuning](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy)
+- **Space and cost.** [Lost in the Middle](https://arxiv.org/abs/2307.03172) · [OpenAI caching](https://developers.openai.com/api/docs/guides/prompt-caching) · [Claude caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching)
+- **Adoption.** [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/technology)
+
+</RefSection>

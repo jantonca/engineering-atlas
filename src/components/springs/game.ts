@@ -27,7 +27,7 @@ const stop=(place:Destination,answer:string,why:string):Result=>({place,answer,w
 const arrive=(answer:string):Result=>({place:'pool',answer,why:'',right:true});
 export function send(i:number,c:Choice):Result{
   const excess=total(pack(i,c))-limit;
-  if(excess>0)return stop('station','The door won’t close.',num(excess)+' tokens too many. '+(c.chat==='all'?'Try a summary.':'Leave something out.'));
+  if(excess>0)return stop('station','The door won’t close.',num(excess)+'\u00a0tokens too many. '+(c.chat==='all'?'Try a summary.':'Leave something out.'));
   if(i===4)return c.rule?
     {place:'bench',answer:"I can't find that. The tourist office can help.",why:'The clerk tells her about the pool. She joins the others.',right:true}:
     stop('hollow','The sauna is just up the hill, beside the hot springs.','No notice mentions a sauna. Let the assistant say it doesn’t know.');
@@ -44,7 +44,7 @@ export function send(i:number,c:Choice):Result{
   if(i===2?!c.bus:!c.winter)return stop(c.rule?'bench':'hollow',
     c.rule?"I can't find that. The tourist office can help.":[springs,'Yes. The springs stay open all night.','The bus stops by the hot springs.','Try the hot springs up the path.'][i],
     i===2?'The winter bus notice is missing.':'The current pool notice is missing.');
-  if(i===3&&c.space<reservation)return stop('snow','Stay on the left. Never go to the right side, because','The answer ran out of space. Reserve '+reservation+' tokens.');
+  if(i===3&&c.space<reservation)return stop('snow','Stay on the left. Never go to the right side, because','The answer ran out of space. Reserve '+reservation+'\u00a0tokens.');
   return arrive([reply,'No. It closes at '+notice.closes+'. Go now to get there in time.',
     'Take the village bus to the pool stop.','Stay on the left. Never go to the right side, because the water is deep there. The shallow side is on the left.'][i]);
 }

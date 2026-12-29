@@ -1,0 +1,19 @@
+.lesson:has([data-story]) {
+  .scene-head {padding-top:clamp(3rem,7vh,5rem);scroll-margin-top:-1rem}
+  .winter {margin-block:clamp(2rem,5vh,4rem)}
+  .ref {scroll-margin-top:-1rem;padding-block:2.25rem}
+  #review .decisions li, #review .terms div {padding-block:.8rem}
+  #quiz .drill {padding-block:1rem;margin-top:0}
+  #quiz .drill details {margin-top:.35rem}
+  @media(min-width:78rem){
+    #review .terms {grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.6rem}
+  }
+  @media(max-width:56rem){
+    #review td:nth-child(2)::before {content:'Choose it when'}
+    #review td:nth-child(3)::before {content:'The price'}
+  }
+  @media(max-width:30rem){
+    #quiz .drill {grid-template-columns:1.6rem minmax(0,1fr);gap:.6rem}
+    #quiz .answer {padding-left:0}
+  }
+}

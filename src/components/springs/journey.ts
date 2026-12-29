@@ -4,7 +4,7 @@ import {cast,walk,water,swimmer} from './figures.ts';
 import {terrain} from './trails.ts';
 import {guests,pack,type Result,type Choice,type Destination} from './game.ts';
 
-export const scenery=[...equipment,'last','gate','cast','boot','dust','drift','foot-shadow',
+export const scenery=[...equipment,'gate','cast','boot','dust','drift','foot-shadow',
   'spa','ripples','splash','mist',...cast.map(id=>'swim-'+id)];
 const ends:Record<Destination,Point>={
   station:[13,86],pool:[52,79],bench:[62,63],door:[36,68],snow:[33,84],lift:[32,54],hollow:[79,30],
@@ -16,14 +16,15 @@ const seats=[[60,78],[80,76],[68,85],[87,84],[71,72]];
 
 // Lay the growing answer along the walked stretch. Long answers keep
 // their latest two lines here and the complete text in the message.
-function words(f:ReturnType<typeof frame>,text:string,x:number,y:number){
+function words(f:ReturnType<typeof frame>,text:string,x:number,y:number,mapWidth:number){
   const w=x-9,h=(y-87)*.533,length=Math.hypot(w,h);
-  const capacity=Math.floor(length/.99);
+  const pixels=length*mapWidth/100;
+  const capacity=Math.floor(pixels/(Math.max(16,mapWidth*.027)*.46));
   if(capacity<7)return;
   const lines=[''];
   for(const word of text.trim().split(' ').reverse()){
     if(word.length+lines[0].length+1>capacity){
-      if(lines.length===2)break;
+      if(!lines[0]||lines.length===2)break;
       lines.unshift('');
     }
     lines[0]=(word+' '+lines[0]).trim();
@@ -31,10 +32,18 @@ function words(f:ReturnType<typeof frame>,text:string,x:number,y:number){
   f.label(lines.join('\n'),3+w/2,87+(y-87)/2,30,'walked',Math.atan2(h,w)*180/Math.PI);
 }
 
-export function journey(i:number,c:Choice,result:Result|undefined,t:number,finished:boolean,s:boolean,text:string){
-  const f=frame(s&&!finished);
+export function journey(i:number,c:Choice,result:Result|undefined,t:number,finished:boolean,s:boolean,text:string,mapWidth:number){
+  const f=frame(s);
   if(finished){
-    f.image('last');
+    f.image('@last');
+    if(s){
+      water(f,50,64,110,55,t);
+      for(const [j,x,y,w] of [[0,28,56,22],[4,70,56,23],[2,49,60,22],
+        [6,15,70,23],[3,85,70,22],[5,60,80,22],[1,37,78,22]]){
+        swimmer(f,j,x,y,w,t);
+      }
+      return f;
+    }
     water(f,50,66,88,65,t);
     for(const [j,x,y,w] of [[0,29,61,13],[4,67,61,14],[2,48,58,12],[6,17,74,15],
       [3,80,76,15],[5,57,83,14],[1,37,81,15]]){
@@ -62,7 +71,7 @@ export function journey(i:number,c:Choice,result:Result|undefined,t:number,finis
     const width=s?83:114;
     terrain(f,[{from:[0,startY+1],to:span,bend:0,width,prints:1},
       {from:bend,to:[x,y],bend:s&&rest?18*rest:0,width:split?width*(s?.57:.72):0}]);
-    if(!s)words(f,text,span[0],span[1]);
+    if(!s)words(f,text,span[0],span[1],mapWidth);
   }
   f.image('gate',s?46:45,s?58:57,s?19:16,s?14:22);
   f.image('@evening',50,50,100,100,0,i/(guests.length-1));

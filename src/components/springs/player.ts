@@ -47,6 +47,11 @@ export function paintFrame(canvas:HTMLCanvasElement,layer:HTMLElement,assets:Map
       }
     }else if('d' in item){
       ctx.setTransform(w/(small?7.8:15),0,0,h/(small?10.4:6.4),0,0);
+      if(!item.width){
+        ctx.fillStyle=item.fill;
+        ctx.fill(new Path2D(item.d));
+        continue;
+      }
       ctx.strokeStyle=item.fill;
       ctx.lineWidth=item.width;
       ctx.lineCap=ctx.lineJoin='round';

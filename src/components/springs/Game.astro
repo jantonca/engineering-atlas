@@ -14,7 +14,7 @@ const extras=[
     <p>Five loads that get everyone to the pool this Wednesday. Each includes the rules and question.</p>
     <ol>{solutions.map((load,i)=><li><strong>{guests[i].name}</strong> — {
       [...extras.filter(([name])=>load[name]).map(([,title])=>title),...(load.chat==='summary'?['chat summary']:[]),
-        load.space+' tokens for the answer'].join(', ')
+        load.space+'\u00a0tokens for the answer'].join(', ')
     }.</li>)}</ol>
   </div>
   <div class="play" hidden>
@@ -47,7 +47,7 @@ const extras=[
         </div>
       </div>
       <footer>
-        <div class="load"><b></b> / {num(limit)} tokens</div>
+        <div class="load"><b></b> / {num(limit)}&nbsp;tokens</div>
         <button class="sx-btn" type="button">Send the cabin</button>
       </footer>
     </div>

@@ -42,7 +42,8 @@ function fork(f:Picture,progress:number,down:boolean,approach=1){
   const travel=step+pick,finish=down?interval(progress,.585,.69):0;
   slope(f,travel,down);
   const root:Point=s?[55,56]:[44,67];
-  const ends:Point[]=s?[[5,20],[33,20],[69,20],[95,20]]:[[51,-6],[78,-6],[106,17],[107,68]];
+  const crest=17.3+(down?-3:3)*(travel/6-.5);
+  const ends:Point[]=s?[[2,crest],[33,crest],[69,crest],[98,crest-1]]:[[51,-6],[78,-6],[106,17],[107,68]];
   const points:Point[]=s?[[18,28],[39,25],[64,25],[86,30]]:[[50,17],[68,19],[83,37],[87,67]];
   const trails:Trail[]=[];
   const next=table[step+1];
@@ -67,7 +68,7 @@ function fork(f:Picture,progress:number,down:boolean,approach=1){
       if(!arriving&&i===picked&&pick>0)return;
       const [x,y]=points[i];
       const end=between(origin,ends[i],arriving?k:1);
-      trails.push({from:origin,to:end,bend:[-13,26,24,-24][i]*k,width:bank(share)*k,drift:arriving?0:1-k});
+      trails.push({from:origin,to:end,taper:s?1:0,bend:[-13,26,24,-24][i]*k,width:bank(share)*k,drift:arriving?0:1-k});
       label(word+'\n'+share+'%',x,y,s?18:35,'choice',s?0:[-6,-8,-9,3][i],interval(k,.28,.87));
     });
   };
@@ -75,7 +76,7 @@ function fork(f:Picture,progress:number,down:boolean,approach=1){
     if(step<6||!down)fan(step,start,step===6?1:(1-fill)*(.7+.3*approach),false);
     if(pick>0){
       const item=table[step][picked];
-      trails.push({from:start,to:joint,bend:mix([-13,26,24,-24][picked],mix(3,bed.bend,merge),interval(pick,0,.18)),width:mix(bank(item.share),bed.width,interval(pick,0,.46)),prints:1});
+      trails.push({from:start,to:joint,taper:s?1-interval(pick,0,.23):0,bend:mix([-13,26,24,-24][picked],mix(3,bed.bend,merge),interval(pick,0,.18)),width:mix(bank(item.share),bed.width,interval(pick,0,.46)),prints:1});
       const tail=between(target,joint,pick);
       if(pick<.42)label(item.word,tail[0],tail[1],s?24:44,'piece picked',0,1-interval(pick,.18,.4));
     }
@@ -84,11 +85,11 @@ function fork(f:Picture,progress:number,down:boolean,approach=1){
   }
   if(finish>0){
     const a=centre,b=between(root,s?[64,70]:[75,68],finish);
-    const c:Point=s?[98,19]:[70,-6];
+    const c:Point=s?[105,15]:[70,-6];
     const [hot,village]=table[0];
     const open=interval(finish,0,.36);
     trails.push({from:rear,to:a,bend:mix(bed.bend,-15,finish),width:mix(bed.width,124,finish),prints:1},
-      {from:a,to:between(a,c,open),bend:55*open,width:bank(hot.share)*open,prints:-1},
+      {from:a,to:between(a,c,open),taper:s?1:0,bend:55*open,width:bank(hot.share)*open,prints:-1},
       {from:a,to:b,bend:-14,width:bank(village.share),prints:1});
     label(hot.word+' '+hot.share+'%',s?54:44,s?25:21,s?22:37,'piece',0,finish);
     label(village.word+' '+village.share+'%',s?50:34,s?56:61,s?21:38,'piece picked',0,finish);

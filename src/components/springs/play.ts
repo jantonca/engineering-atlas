@@ -10,7 +10,7 @@ const destinations={station:'At the station',pool:'In the pool',bench:'At the to
   door:'At the closed door',lift:'At the ski lift',snow:'In deep snow',hollow:'At the empty hollow'};
 export async function start(root:HTMLElement){
   const narrow=matchMedia('(max-width:960px) and (min-height:740px)');
-  const background=(s:boolean)=>['journey','evening'].map(name=>(s?'m-':'')+name);
+  const background=(s:boolean)=>['journey','evening','last'].map(name=>(s?'m-':'')+name);
   let small=narrow.matches;
   const assets=await loadImages([...scenery,...background(small)]);
   // A regular CSS import makes Astro inline the game styles on the opening screen.
@@ -29,7 +29,7 @@ export async function start(root:HTMLElement){
       answer.textContent=pieces.slice(0,n).join('');
     }
     const text=t===1?result?.answer:answer.textContent;
-    paintFrame(canvas,map,assets,journey(i,choice,result,t,finished,small,text??''));
+    paintFrame(canvas,map,assets,journey(i,choice,result,t,finished,small,text??'',map.clientWidth));
   }
   narrow.addEventListener('change',async()=>{
     const portrait=narrow.matches;
@@ -99,7 +99,7 @@ export async function start(root:HTMLElement){
   }
   function depart(){
     result=send(i,choice);
-    pieces=result.answer===springs?[...uphill]:result.answer.match(/\S+\s*/g)??[];
+    pieces=result.answer===springs?[...uphill]:result.answer.match(/[^ \n]+[ \n]*/g)??[];
     form.style.visibility='hidden';
     get('.result').hidden=false;
     get('.result strong').textContent='On the way';

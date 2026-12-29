@@ -42,9 +42,9 @@ export function search(query:string,date:string|null=visit){
   return [notice,summer].filter(item=>date===null||(item.start<=date&&date<=item.end));
 }
 export const hours=(item:typeof notice)=>item.opens+' to '+item.closes;
-export const source=notice.name+'. '+notice.kind+', '+notice.degrees+' °C. Open '+hours(notice)+'. Closed on '+notice.closed+'.';
-export const reply='The village pool. '+notice.kind+', '+notice.degrees+' °C, open until '+notice.closes+' today.';
-export const formal='The village pool is an open-air facility. The water temperature is '+notice.degrees+' °C. Today the pool closes at '+notice.closes+'.';
+export const source=notice.name+'. '+notice.kind+', '+notice.degrees+'\u00a0°C. Open '+hours(notice)+'. Closed on '+notice.closed+'.';
+export const reply='The village pool. '+notice.kind+', '+notice.degrees+'\u00a0°C, open until '+notice.closes+' today.';
+export const formal='The village pool is an open-air facility. The water temperature is '+notice.degrees+'\u00a0°C. Today the pool closes at '+notice.closes+'.';
 export const noMatch="I can't find a notice about skating. The tourist office can help.";
 export const honest="I don't know. Ask the tourist office.";
 export const marks=[

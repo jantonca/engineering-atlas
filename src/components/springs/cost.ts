@@ -102,7 +102,7 @@ function surface(f:Picture,start:number,clear:number,cached:number,written:numbe
   }
 }
 
-function trials(f:Picture,t:number){
+function trials(f:Picture,t:number,written:number){
   const {small:s,image,label}=f;
   const {unit,point}=road(s);
   const p=interval(t,.02,.42);
@@ -126,7 +126,8 @@ function trials(f:Picture,t:number){
   walk(f,'ice',s?7:97,s?87:32,.27,0,4);
   const count=Math.round(thinking*p);
   label(num(count)+' thinking',s?69:59,s?58:41,s?14:22,'ticket');
-  label(num(input)+' + '+num(output+count)+' = '+num(input+output+count),s?70:62,s?52:94,s?14:25,'ticket');
+  const generated=count+written;
+  label(num(input)+' + '+num(generated)+' = '+num(input+generated),s?70:62,s?52:94,s?14:25,'ticket');
   return {count,ends};
 }
 
@@ -145,13 +146,13 @@ export function cost(i:number,t:number,s:boolean){
   const clear=first&&t<.115?input:Math.max(drive,cached);
   const dig=time?(first?interval(t,.292,.33):interval(t,.59,.677)):interval(t,trial?.445:i===0?.265:.21,.658);
   const steps=(Math.floor(dig*7)+interval((dig*7)%1,.16,.9))/7;
-  const written=output*(first&&t<.115?1-interval(t,.1,.115):steps);
+  const written=Math.round(output*(first&&t<.115?1-interval(t,.1,.115):steps));
   surface(f,start,clear,cached,written);
   image('car',s?17:10,s?22:70,s?16:8,s?5.4:8);
   image('spa',s?14:92,s?89:16,s?27:15,s?12:19);
   const signsAt=f.art.length;
   let truck:Point|undefined;
-  const paths=trial?trials(f,t):undefined;
+  const paths=trial?trials(f,t,written):undefined;
   if(!trial){
     const park=interval(dig,0,.2);
     const reverse=time&&!first?interval(t,.44,.48):0;
@@ -193,9 +194,9 @@ export function cost(i:number,t:number,s:boolean){
   }
   const roadLabel=s?45.5:86.1;
   if((cached||read>.75)&&(!truck||Math.abs(truck[1]-roadLabel*sy)>80)&&!(s&&move>.34&&move<.62)){
-    label(cached?num(prefix)+' cached':num(Math.round(read*input))+' read',s?47:49,roadLabel,s?14:23,cached?'mile':'piece');
+    label(cached?num(prefix)+' cached':num(Math.round(read*input))+' read',s?47:49,roadLabel,s?14:23,cached?'mile':'read');
   }
   if(cached&&dig>.8&&!trial)label(num(exchange)+' new',s?55:66,s?82:21,s?13:20,'piece',s?-6:2);
-  receipt(f,first&&t<.115?prefix:cached,paths?.count??0,Math.round(clear),Math.round(written));
+  receipt(f,first&&t<.115?prefix:cached,paths?.count??0,Math.round(clear),written);
   return f;
 }

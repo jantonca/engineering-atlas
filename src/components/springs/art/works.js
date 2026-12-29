@@ -129,6 +129,6 @@ export async function works({save,repeat,pine,snow,valley,town}){
       <path d="${d}" stroke="#faf9f1" stroke-width="62" transform="translate(0 -3)"/>
       <path d="${d}" stroke="#c5d0eb" stroke-width="52" stroke-dasharray="3 38 2 18" opacity=".3"/>
       <path d="${d}" stroke="#fffcf0" stroke-width="52" stroke-dasharray="13 25 7 42" transform="translate(-4 -4)"/></g>`
-    await save((s?'m-':'')+'aerial',hill+buried+poles+station,w,h,1.25)
+    await save((s?'m-':'')+'aerial',hill+`<rect width="${w}" height="${h}" fill="#f4f7ff" opacity=".28"/>`+buried+poles+station,w,h,1.25)
   }
 }

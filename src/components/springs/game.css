@@ -7,7 +7,7 @@
   .marks span {position:absolute;translate:-50% -50%;color:#35203b;background:#fff1cc;padding:.08em .2em;font:bold max(11px,1.7cqw) var(--font-display)}
   .marks .office-name{background:none;font-size:1.38cqw}
   .marks .walked {background:none;white-space:pre;color:#19234c;text-align:center;
-    font:700 2.1cqw/1.08 var(--font-serif);paint-order:stroke fill;-webkit-text-stroke:.12em white}
+    font:700 max(16px,2.7cqw)/1.08 var(--font-serif);paint-order:stroke fill;-webkit-text-stroke:.12em white}
   .desk {grid-area:1/2/3;align-self:center}
   .panel {display:grid;align-items:center;min-height:20rem}
   .panel > * {grid-area:1/1}
@@ -36,7 +36,13 @@
       border-radius:.82em .82em .82em .12em;background:light-dark(#dae3f2,#242f46);letter-spacing:-.03em}
     [data-reason]{font-size:1.1rem;line-height:1.42}
   }
+  @media(max-width:960px) and (min-height:501px){
+    .play.finished form{display:none}
+    .play.finished .panel {min-height:0;padding-block:.6rem}
+    .play.finished .map {height:min(100svh - 350px,79vw);aspect-ratio:auto}
+  }
   @media(max-width:960px) and (min-height:740px){
+    .play.finished .map {height:min(100svh - 365px,127cqw,38rem)}
     .play:not(.finished) .map {height:min(100svh - 472px,105cqw,35rem);aspect-ratio:auto}
     .play:not(.finished) .panel {min-height:18rem}
     .play:not(.finished) .eyebrow {display:block}

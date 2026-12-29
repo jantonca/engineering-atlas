@@ -61,6 +61,17 @@ export async function evening({save,valley,pine,town,repeat,edge}){
     const x=30+i*80,y=48+91*Math.sin(i*Math.PI/18)
     return glow(x,y,33)+`<ellipse cx="${x}" cy="${y}" rx="6" ry="8" fill="#ffef97"/>`
   })
+  const garland=repeat(13,i=>{
+    const x=12+i*63,y=38+80*Math.sin(i*Math.PI/12)
+    return glow(x,y,39)+`<ellipse cx="${x}" cy="${y}" rx="6" ry="9" fill="#fff3a5"/>`
+  })
+  await save('m-last',night+'<rect width="780" height="1000" fill="url(#deepSnow)"/>'+
+    valley(780,395)+town(383,391,1.48)+pine(32,477,356)+pine(752,478,413)+edge(780,1000)+
+    '<rect width="780" height="1000" fill="url(#nightfall)" opacity=".69"/>'+stars+
+    repeat(20,i=>glow(154+i*24,383+18*Math.sin(i*2),11+i%4*4))+
+    '<path d="M0 35Q390 201 780 35" fill="none" stroke="#202448" stroke-width="5"/>'+garland+
+    lantern(83,516)+lantern(698,516)+
+    '<path transform="translate(-537 48)" fill="#fffde5" d="M1107 96Q1076 150 1140 157Q1072 183 1071 124Q1077 102 1107 96"/>',780,1000,1.25)
   await save('last',night+snow+valley(1500,368)+town(721,361,1.52)+ridge+
     repeat(7,i=>pine(i<4?i*75:1500-(i-4)*85,456+i%3*44,574-i%4*123))+
     edge(1500,800)+'<rect width="1500" height="800" fill="url(#nightfall)" opacity=".69"/>'+stars+

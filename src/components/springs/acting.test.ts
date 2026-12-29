@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {input,bill,prefix,num,money} from './budget.ts';
 import {picture} from './picture.ts';
 import {moving} from './snowcrew.ts';
 import {cast} from './figures.ts';
@@ -88,5 +89,25 @@ test('Both road layouts preload every moving sprite, including the return direct
         if('name' in layer)assert.ok(names.has(layer.name),layer.name);
       }
     }
+  }
+});
+
+test('The running window and output charge include only tokens already generated',()=>{
+  for(const small of [true,false]){
+    let previous=0;
+    for(let n=0;n<=400;n++){
+      const labels=picture.cost(3,n/400,small).labels.map(l=>l.text);
+      const equation=labels.find(l=>l.includes(' + '))!;
+      const generated=Number(equation.split(' ')[2].replace(',',''));
+      const thinking=Number(labels.find(l=>l.endsWith(' thinking'))!.split(' ')[0]);
+      assert.ok(generated>=previous);
+      if(thinking<600)assert.equal(generated,thinking);
+      assert.equal(equation,num(input)+' + '+num(generated)+' = '+num(input+generated));
+      const charge=bill(prefix,thinking,input,generated-thinking);
+      assert.ok(labels.includes('Write\n'+money(charge.write)));
+      assert.ok(labels.includes(money(charge.sum)));
+      previous=generated;
+    }
+    assert.equal(previous,1050);
   }
 });

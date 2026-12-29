@@ -73,7 +73,7 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
     color:#202745;font:650 max(13px,var(--fs) * var(--unit))/1.12 var(--font-display);
     letter-spacing:-.02em;font-variant-numeric:tabular-nums;
   }
-  .winter :is(.piece,.choice) {
+  .winter :is(.piece,.choice,.read) {
     paint-order:stroke fill; -webkit-text-stroke:.093em #faf9fb;text-shadow:0 .045em .01em #fff,0 .05em .2em #dde6ff;
   }
   .winter :is(.piece,.board-text,.score,.hand) {
