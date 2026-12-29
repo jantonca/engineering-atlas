@@ -18,7 +18,7 @@ export async function start(root:HTMLElement){
   let current:Decision|undefined,handle=0,last=0,elapsed=0,visible=false
   function draw(){
     const small=canvas.clientWidth<680
-    const look=paint(settings,current,progress,phase==='setup'||phase==='end',small)
+    const look=paint(settings,current,progress,phase==='setup',small,phase==='end'?state.marks:undefined)
     if(index<0||phase==='end')return
     const time=messages[index][0]+(index===4?' · Look '+look:'')
     if(clock.textContent!==time)clock.textContent=time
@@ -41,16 +41,14 @@ export async function start(root:HTMLElement){
   function cancel(){cancelAnimationFrame(handle);handle=0;last=0}
   function schedule(){
     cancel()
-    if(visible&&!document.hidden&&(phase==='move'||phase==='report')&&!reducedMotion())handle=requestAnimationFrame(tick)
+    if(visible&&!document.hidden&&phase==='move'&&!reducedMotion())handle=requestAnimationFrame(tick)
   }
   function tick(now:number){
     if(last)elapsed+=Math.min(80,now-last)
     last=now
-    if(phase==='move'){
-      progress=Math.min(1,current?.halt?stopAt+(1-stopAt)*elapsed/1600:elapsed/(index===4?6800:5200))
-      draw()
-      if(progress===1){finish();return}
-    }else if(elapsed>=3450){advance();return}
+    progress=Math.min(1,current?.halt?stopAt+(1-stopAt)*elapsed/1600:elapsed/(index===4?6800:5200))
+    if(progress===1){finish();return}
+    draw()
     handle=requestAnimationFrame(tick)
   }
   function finish(){
@@ -58,7 +56,7 @@ export async function start(root:HTMLElement){
     phase='report';progress=1;elapsed=0
     draw()
     result.textContent=current!.line
-    buttons(['next']);schedule()
+    buttons(['next'])
   }
   function travel(focus=false){
     current=state.events[index];phase='move';progress=0;elapsed=0
@@ -83,11 +81,12 @@ export async function start(root:HTMLElement){
         return row
       }))
       get('[data-end] p').textContent=state.summary
-      title.focus()
+      title.focus({preventScroll:true})
+      root.scrollIntoView({block:'start',behavior:'instant'})
       return
     }
     const [time,who,text]=messages[index]
-    message.textContent=time+' · '+who+' — “'+text+'”'
+    message.textContent=time+' · '+who+': “'+text+'”'
     const q=state.pending
     if(q?.i===index||index===5){
       const ask=q?.i===index

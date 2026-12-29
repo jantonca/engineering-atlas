@@ -50,7 +50,14 @@ export async function mount(track:HTMLElement){
       if(!label){if(!span.hidden)span.hidden=true;return}
       if(span.hidden)span.hidden=false
       if(span.className!==label.kind)span.className=label.kind
-      if(span.textContent!==label.text)span.textContent=label.text
+      if(span.textContent!==label.text){
+        if(label.kind.startsWith('tally')){
+          const digits=document.createElement('b'),word=document.createElement('em')
+          const [n,where]=label.text.split(' ')
+          digits.textContent=n;word.textContent=where
+          span.replaceChildren(digits,' ',word)
+        }else span.textContent=label.text
+      }
       span.style.left=100*label.x+'%'
       span.style.top=100*label.y+'%'
     })

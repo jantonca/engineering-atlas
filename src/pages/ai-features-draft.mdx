@@ -128,7 +128,7 @@ import {through,left} from '../components/flock/farm/stop.ts';
   {title:'Only the text stops.',text:'The farmer approved the crossing, then pressed Stop. The button ends the connection to the screen. Nobody told the server or the gate, so the flock keeps walking.'},
   {title:'Pass the signal on.',text:`The home gate shuts at a gap. The far gate stays open until the road clears. Now ${through} are in High Meadow and ${left} are home.`},
   {title:'A late call arrives.',text:'The model asks to open gate 2 again. The app refuses because the request has ended. The farmer sees the count and decides what happens next.'},
-  {title:'A reply goes missing.',text:'A sheep chewed the reply cable. The gate opened anyway. Repeating “change” starts closing it. Checking first shows it’s already open.'},
+  {title:'A reply goes missing.',text:'A sheep has chewed through the reply cable. The gate opened, but the app doesn’t know that. If it sends “change” again, the gate starts to close. If it checks first, it sees the gate is already open.'},
   {title:'The model times out.',text:'The farmer uses the normal gate button to bring the flock home. Essential controls still work without the assistant.'}
 ]} />
 
@@ -168,6 +168,6 @@ import Day from '../components/flock/Day.astro';
 
 <SceneHead id="your-gates" n="06" topic="Your turn" title="Set the gates. Then let the day run." accent="Then let the day run." />
 
-Tap a gate to change its rule. “Ask first” means you answer every time. The same six messages arrive each day. Only your rules and answers change. Use Stop to halt a crossing safely or Next to skip ahead. Several settings can work.
+“Ask first” means you answer every time. The same six messages arrive each day. Only your rules and answers change. Use Stop to halt a crossing safely or Next to skip ahead. Several settings can work.
 
 <Day />

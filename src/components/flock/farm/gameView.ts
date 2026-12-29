@@ -1,13 +1,14 @@
-import {gap,type Decision,type Location,type Settings} from './day.ts'
+import {gap,type Decision,type Traces,type Location,type Settings} from './day.ts'
 import {fieldwork,herd,wash,type FarmArt,type Surface} from './fieldwork.ts'
 import {hold} from './passage.ts'
 import {frame,pan} from './camera.ts'
-import {type Gate,count,ids,limit,returned} from './rules.ts'
+import {moment,type Gate,count,ids,limit,returned} from './rules.ts'
 import {project as P} from './map.ts'
 import {brushes} from './yard.ts'
 import {ease} from '../math.ts'
 import {hedge} from './hedge.ts'
-import {delivery} from './lorry.ts'
+import {match,duskYard} from './dayArt.ts'
+import {flock} from './drives.ts'
 import type {Shot} from './view.ts'
 import type {Sheep} from '../scene.ts'
 
@@ -28,9 +29,10 @@ export function nextGap(e:Decision,p:number){
 }
 export function gameView(c:Surface,art:FarmArt){
   const draw=fieldwork(c,art)
+  const firstHoof=Math.min(...art.out[3].map(a=>a.y.findIndex(y=>y>=10)/(a.y.length-1)))
   const {line,poly,glow,dot}=brushes(c)
-  return (s:Settings,e:Decision|undefined,p:number,overview:boolean,small:boolean)=>{
-    const i=e?.i??-1,night=overview&&!!e
+  return (s:Settings,e:Decision|undefined,p:number,setup:boolean,small:boolean,night?:Traces)=>{
+    const i=e?.i??-1
     const wide:Shot=small?[0,0,39]:[0,0,53]
     const focus:Record<Gate,Shot>=small?{1:[-12,2,24],2:[0,-13,24],3:[13,2,24],4:[0,10,25]}:
       {1:[-12,2,33],2:[0,-13,37],3:[13,2,34],4:[0,10,32]}
@@ -55,19 +57,32 @@ export function gameView(c:Surface,art:FarmArt){
       else arm=shut
     }
     if(night)arm=farArm=0
-    let shot=wide
+    let shot:Shot=night?small?[1,2,41]:[0,3.7,54]:wide
     const t=ease(0,.136,p)
     if(run&&!night){
       const target:Shot=returning?wide:small?focus[gate]:gate===2?[0,-13.5,46.2]:focus[gate]
       shot=pan(pan(wide,focus[gate],t),target,ease(.8,1,p))
     }
-    if(truck)shot=pan(wide,small?[.4,-6.13,13]:[.4,-7,21],t)
+    const crowd=truck&&e.before.includes(0)
+    const van=moment('note',1,p)
+    const lorry=crowd?van:truck?{
+      travel:.204*ease(.21,.79,p),
+      lorryX:2.45*(1-ease(.21,.46,p)),
+      lorryY:-12+2.8*ease(.28,.84,p)
+    }:{travel:.098*ease(.09,.37,p)*(1-ease(.37,.62,p)),
+        lorryX:5-4.71*ease(0,.43,p)-9.9*ease(.48,.98,p),lorryY:-12.48+.69*Math.sin(Math.PI*p)}
+    if(i===3){
+      if(crowd)arm=farArm=van.arm
+      const goal:Shot=truck?crowd?(small?[0,-5,13]:[0,-6.44,22]):(small?[0,-9.14,13]:[0,-9.65,24]):
+        [-4*ease(.44,.98,p),-11.98,small?19:28]
+      shot=pan(wide,goal,t)
+    }
     if(i===2)shot=pan(wide,small?[12,1,9]:[12,1,16],t)
     const steps=e?.looks||limit+3
     const look=Math.min(steps,1+Math.floor(p*steps))
     const clue=search&&look>=6
     if(clue)shot=pan(wide,small?[6.38,10,8]:[6.6,10,16],ease(5/steps,6/steps,p)*(s.looks?1:1-ease(6/steps,7/steps,p)))
-    const v=frame(small,shot,i===2?[11.09,2.23]:[-7.64,-1.66],i===2?10:3)
+    const v=frame(small,shot,i===2?[11.09,2.23]:[-7.64,-1.66],i===2?10:night&&!night.awake?21:3)
     const h=v.width*c.canvas.height/c.canvas.width
     v.top+=(v.height-h)/2;v.height=h
     const rights=s.gates.map(rule=>rule==='Never'?'off':rule==='Ask first'?'ask':'allowed')
@@ -78,7 +93,7 @@ export function gameView(c:Surface,art:FarmArt){
       return travel
     }
     const herdAt=(g:Location,amount:number,back=false)=>{
-      const path=(back?art.back:art.out)[(g||(truck?1:2))-1]
+      const path=(back?art.back:art.out)[(g||(night?1:2))-1]
       return herd(path,p,amount,halt&&run&&!night&&(back||!returning)?stopLine:undefined)
     }
     let sheep:Sheep[]=[]
@@ -89,22 +104,25 @@ export function gameView(c:Surface,art:FarmArt){
         sheep.push(...animals.filter(a=>places[a.id]===g))
       }
     }
-    if(!e)sheep=herdAt(2,0)
+    if(!e||setup)sheep=herdAt(2,0)
     else if(night)byPlace(e.after,false)
     else if(run&&returning)byPlace(e.before,true)
     else if(run)sheep=herdAt(gate,travel)
     else byPlace(e.before,false)
+    if(crowd){
+      const visitors=flock(art.tracks.lorry!,van).filter(a=>e.before[a.id]===0)
+      sheep=sheep.filter(a=>e.before[a.id]!==0).concat(visitors)
+    }
+    if(night&&e)for(const a of sheep){
+      if(a.id<returned||e.after[a.id])continue
+      const [x,y]=P([-2.2,-.59,1.1][a.id-returned],6.39)
+      Object.assign(a,{X:x,Y:y,feet:[],bob:20,headY:a.headY+20})
+    }
     if(search||e?.missing)sheep=sheep.filter(a=>a.id<returned||e?.looks===limit&&p>.88)
     sheep.sort((a,b)=>a.Y-b.Y)
-    const lorry={travel:ease(.216,.91,p),lorryX:2.45*(1-ease(.2,.414,p)),lorryY:-12+7.05*ease(.33,.895,p)}
     function before(){
-      if(i===1&&gate===4){
-        for(const [j,[x,y]] of [[-5,16],[-7,20],[-8,14],[4.9,13],[3.7,20],[8,18],[-4.5,16]].entries()){
-          const [u,b]=P(x,y)
-          c.drawImage(art.motorist,195*j,350,195,190,u-1.42,b-2.75,3.7,3.61)
-        }
-      }
-      if(truck)delivery(c,lorry,true)
+      if(i===1&&gate===4)match(c,art.motorist,p,stopLine(1)-firstHoof)
+      if(night)duskYard(c,night)
       if(search){
         hedge(c)
         const targets=[[0,-16],[-12,2],[2,4],[-6,-1],[0,14],[6.6,10],[-7,11],[0,1],[-15,3],[8,-6],[-7,-12]]
@@ -116,7 +134,6 @@ export function gameView(c:Surface,art:FarmArt){
       }
     }
     function after(){
-      if(truck)delivery(c,lorry)
       if(i===2){
         const [x,y]=P(10.63,2.2,1.53)
         if(e?.read){
@@ -131,7 +148,7 @@ export function gameView(c:Surface,art:FarmArt){
         }
       }
     }
-    draw(v,{sheep,before,after,light:night||i===5?1:search?p*.89:0,gates:{arm,farArm,request:gate,rights,p,barnOpen:0,pulse:0}})
+    draw(v,{sheep,before,after,lorry:i===3?lorry:undefined,light:night||i===5?1:search?p*.89:0,gates:{arm,farArm,request:gate,rights,p,barnOpen:0,pulse:0}})
     if(search&&!s.looks){
       c.fillStyle='rgba(11,24,61,'+p*.46+')';c.fillRect(v.left,v.top,v.width,v.height)
     }

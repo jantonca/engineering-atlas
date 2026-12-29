@@ -14,6 +14,7 @@ import {messages} from './farm/day'
     <div class="day-map">
       <canvas aria-hidden="true"></canvas>
       <div data-signs>
+        <p class="day-tip">Tap a gate to change its rule.</p>
         {ids.map(id=><button type="button" class="gate" data-id={id}>
           <span>{id} · {gates[id-1].replace(/^./,a=>a.toUpperCase())}</span>
           <strong>May open</strong>
@@ -71,7 +72,7 @@ import {messages} from './farm/day'
 <style is:global>
   .farm-day{width:min(calc(100% - 2 * var(--gutter)),var(--page-max));margin:2rem auto 6rem;scroll-margin-top:.5rem;font:500 1rem/1.42 var(--font-body)}
   .farm-day [hidden]{display:none!important}
-  .farm-day button{min-height:44px;min-width:44px;cursor:pointer}
+  .farm-day button,.farm-day .segmented button{min-height:44px;min-width:44px;cursor:pointer}
   .farm-day button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
   .farm-day .gate:focus-visible{outline-color:white;box-shadow:0 0 0 9px #152b34}
   .farm-day :is(table,p){margin:0}
@@ -80,7 +81,7 @@ import {messages} from './farm/day'
   .farm-day [data-table] p{margin-block:1rem;max-width:66ch}
   .day-map{position:relative;aspect-ratio:2.48;width:min(100%, 135vh);margin:auto;container-type:inline-size}
   .day-map canvas{width:100%;height:100%;display:block}
-  .day-map .gate,.day-clock{position:absolute;background:#10262deF;color:#fffdf2;border-radius:.3rem;box-shadow:0 3px 0 #142426,0 6px 15px #14263352;border:1px solid #fff8cc96;padding:.39em .79em;font:600 clamp(13px,1.35cqw,18px)/1.22 var(--font-display);text-align:left}
+  .day-map .gate,.day-clock,.day-tip{position:absolute;background:#10262deF;color:#fffdf2;border-radius:.3rem;box-shadow:0 3px 0 #142426,0 6px 15px #14263352;border:1px solid #fff8cc96;padding:.39em .79em;font:600 clamp(13px,1.35cqw,18px)/1.22 var(--font-display);text-align:left}
   .gate[data-id="1"]{left:4%;top:58%}
   .gate[data-id="2"]{left:45%;top:4%}
   .gate[data-id="3"]{right:2%;top:30%}
@@ -88,6 +89,7 @@ import {messages} from './farm/day'
   .gate strong{display:block;color:#ffdc85;margin-top:.17rem}
   .gate strong:before{content:'↻ ';font-weight:500}
   .gate:hover{background:#21434b}
+  .day-tip{left:2%;top:4%}
   .day-clock{top:4%;left:3%;font-variant-numeric:tabular-nums}
   .farm-day .switches,.farm-day [data-play]:not([hidden]),.day-actions{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
   .farm-day .switches,.farm-day [data-play]{padding-top:1rem;justify-content:space-between}
@@ -102,14 +104,23 @@ import {messages} from './farm/day'
   .farm-day [data-end] ol{list-style:none;padding:0}
   .farm-day [data-end] li{padding:.46rem 0;border-block-end:1px solid var(--line)}
   .farm-day [data-end] time{font-weight:bold;font-variant-numeric:tabular-nums;margin-right:1rem}
+  @media(min-width:841px) and (min-aspect-ratio:1/1) and (min-height:501px){
+    .farm-day{width:min(100%,(100svh - var(--localnav-h) - 8rem)*2.48)}
+    .day-map{width:100%}
+    .farm-day :is(.switches,[data-play]){padding: .65rem var(--gutter) 0}
+    .farm-day .day-text{line-height:1.32}
+    .farm-day [data-end]{margin-inline:auto;padding:0 var(--gutter)}
+    .gate[data-id="2"]{left:56%}
+  }
   @media(max-width:840px),(max-aspect-ratio:1/1){
     .farm-day{width:min(100%,36rem)}
     .day-map{aspect-ratio:1}
+    .farm-day .day-tip{top:auto;bottom:2%;left:2%;font-size:13px;background:#132932dd}
     .day-map .gate{max-width:46%;padding:.38em .5em;font-size:13px}
     .gate[data-id="1"]{left:2%;top:62%}
     .gate[data-id="2"]{left:27%;top:7%}
     .gate[data-id="3"]{top:23%}
-    .gate[data-id="4"]{right:8%;bottom:8%}
+    .gate[data-id="4"]{right:8%;bottom:13%}
     .farm-day :is(.switches,[data-play],[data-end],[data-table]){padding-inline:var(--gutter)}
     .farm-day .segmented{border-radius:1.4rem}
     .farm-day .segmented button{font-size:.83rem;padding:.38rem .56rem}
@@ -123,6 +134,7 @@ import {messages} from './farm/day'
     .farm-day .segmented button{padding:.2rem .37rem}
   }
   @media(max-height:500px) and (min-width:700px){
+    .farm-day .day-tip{top:3%;left:auto;right:2%;font-size:13px}
     .farm-day [data-live]{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:.8rem}
     .farm-day .day-map{width:100%;aspect-ratio:1.3}
     .farm-day .gate{font-size:13px;padding:.26em .45em;max-width:45%}

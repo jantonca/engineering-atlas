@@ -1,14 +1,15 @@
 import {project} from './map.ts'
 
-// In projected metres. Houses sit on the bends of three winding lanes.
+// Projected metres. The first farm lines up exactly with the close view.
+export const firstFarm=5
 export const farms=[
-  [-88,-33,.84],[-38,-39,.75],[4,-26,.71],[45,-38,.96],[91,-32,.83],
-  [-101,-7,1.03],[-56,-17,.79],[-16,-4,1],[35,-11,.78],[74,-9,.88],[111,-14,.71],
-  [-81,17,1],[-27,13,.86],[15,17,.84],[61,11,.93],[110,15,.8],
-  [-97,39,.87],[-48,36,1],[3,39,.89],[78,36,.97]
+  [-111,-31,.79],[-49,-32,.87],[6,-41,.77],[49,-30,.89],[101,-39,.83],
+  [-91,-7,1],[-26,-14,.75],[5,1,.88],[35,-7,.8],[78,-15,.79],[117,-5,.73],
+  [-106,19,.85],[-57,10,1],[29,21,.86],[68,9,.89],[111,25,.92],
+  [-77,36,.86],[-31,31,.82],[8,41,.82],[78,38,.92]
 ]
-export const valley={w:320,h:146}
-export const tilt=(id:number)=>.205*Math.sin(3.98*id+.42)
+export const valley={w:320,h:186}
+export const tilt=(id:number)=>id===firstFarm?0:.255*Math.sin(3.98*id+.42)
 export function local(id:number,x:number,y:number,z=0){
   const [u,v,k]=farms[id], [a,b]=project(x,y,z)
   const c=Math.cos(tilt(id)),s=Math.sin(tilt(id))

@@ -21,9 +21,10 @@ export function stop(i:number,p:number){
   const arm=i===0?1:i===1?1-ease(.416,.539,p):i===2?0:i===3?
     ease(.08,.32,q)-(jammed?.25*ease(.56,.76,q):0):ease(.25,.384,p)
   const farArm=i===1?1-ease(.746,.818,p):arm
-  const travel=i<=1?ease(0,.91,p):home?ease(.39,.85,p):0
+  const tap=i===0&&p>.23?Math.max(0,Math.cos(2*Math.PI*(p-press)/.149)):0
+  const travel=i===0?p*(.94+.06*p):i===1?ease(0,.91,p):home?ease(.39,.85,p):0
   const split=i===1||i===2
   const showCount=i===1&&p>=.818
-  return {i,p,q,run,flash,message,press,signal,blocked,jammed,rain,arm,farArm,travel,split,showCount,home}
+  return {i,p,q,run,flash,message,tap,press,signal,blocked,jammed,rain,arm,farArm,travel,split,showCount,home}
 }
 export type Stop=ReturnType<typeof stop>

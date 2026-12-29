@@ -1,6 +1,7 @@
 import {brushes} from './yard.ts'
 import {project as P,box} from './map.ts'
 import {type Stop,through} from './stop.ts'
+import {lateCall} from './stopView.ts'
 import {hold} from './passage.ts'
 import {ease,mix} from '../math.ts'
 import {fieldwork,herd,wash,type Surface,type FarmArt} from './fieldwork.ts'
@@ -13,9 +14,13 @@ export function shower(c:Surface,art:FarmArt){
   return (state:Stop,v:View)=>{
     const {p,i,q,travel,rain,arm,farArm,signal,home,split}=state
     const sun=home?ease(.54,.825,p):0
-    const time=(id:number)=>i===2?id<through?1:hold:split&&id>=through?Math.min(hold,travel):travel
+    const time=(id:number)=>i===0&&id===59?travel**2.18:i===2?id<through?1:hold:split&&id>=through?Math.min(hold,travel):travel
     const shake=home?ease(.737,.84,p)*(1-ease(.94,1,p)):0
     const sheep=herd((home?art.back:art.out)[1],p,travel,time,i===3&&state.jammed?ease(.59,.8,q):0,shake)
+    if(split)for(const a of sheep){
+      // The path beside the box stays free for the farmer.
+      if(a.id>=through)a.X+=.99*ease(-2.3,-5,a.X)*ease(-5,-3,a.Y)
+    }
     const leader=sheep.find(a=>!a.id)!
     if(split&&time(0)>.42){
       leader.face*=1-ease(.42,.66,time(0))
@@ -82,12 +87,14 @@ export function shower(c:Surface,art:FarmArt){
       }
       if(i===2&&p<.556){
         const [a,b]=P(...box,1.31)
-        const t=p<.32?ease(.009,.32,p):1-ease(.32,.475,p)
-        const tip:Point=[a+.35+2.42*(1-t),b+(p>.32?1.73:-1.29)*(1-t)]
+        const wire=lateCall(p),{tip}=wire
+        for(const [from,to] of [[wire.a,wire.b],[wire.b,wire.end]]){
+          line(from,to,.087,'#242437');line(from,to,.032,'#8a867b')
+        }
         if(p<.475){
-          line([tip[0]+.7,tip[1]-.25],tip,.061,'#ffe390')
-          glow(tip,.52,'#ffb643');dot(tip,.114,'#fff8be')
-          if(t>.8)for(let j=0;j<7;j++)line([a+.41,b],[a+.65+.34*Math.cos(j),b+.59*Math.sin(j)],.025,'#fff6ac')
+          if(p<=.32)line([wire.a[0],Math.max(wire.a[1],tip[1]-.41)],tip,.055,'#ffc341')
+          glow(tip,.52,'#ffb643');dot(tip,.105,'#fff8be')
+          if(p>.303&&p<.36)for(let j=0;j<7;j++)line([a+.41,b],[a+.65+.34*Math.cos(j),b+.59*Math.sin(j)],.025,'#fff6ac')
         }
         if(state.blocked){
           const x=a+.45

@@ -1,36 +1,53 @@
 import {type Stop,through,left,choices} from './stop.ts'
 import {frame,pan,label} from './camera.ts'
+import {project,box} from './map.ts'
 import {ease} from '../math.ts'
 import type {Shot,Label} from './view.ts'
 import type {Point} from '../field.ts'
 
+// Follow the return cable down the corner of the barn. After contact
+// the refused call drops under gravity instead of reaching the motor.
+export function lateCall(p:number){
+  const [x,y]=project(...box,1.31)
+  const a:Point=[x+.68,y-2.22],b:Point=[x+.68,y],end:Point=[x+.35,y]
+  const fall=ease(.338,.478,p),t=ease(.012,.32,p)
+  const tip:Point=[b[0]-.33*ease(.82,1,t)+.21*fall,a[1]+2.22*Math.min(1,t/.82)+1.26*fall*fall]
+  return {a,b,end,tip}
+}
 export function stopView(state:Stop,small:boolean){
   const {i,p,run,q,message,press,showCount}=state
   const labels:Label[]=[]
   const person:Point=[4.93,-7.85]
   const road:Shot=small?[.07,-13.31,17.59]:[.8,-13.18,46.2]
   const near:Shot=small?[.89,-9.26,12.59]:[1.21,-9.3,20.5]
-  const wall:Shot=small?[-5.16,-4.2,5.4]:[-5.33,-4.11,10]
+  const wall:Shot=small?[-5.14,-4.57,5.41]:[-5.28,-4.81,10.73]
   let camera=road,pose=0
   const say=(text:string)=>labels.push(label(small?.5:.029,.088,text))
   const screen=(text:string,kind='')=>labels.push(label(small?.5:.137,small?(i===2?.888:.872):.754,text,'handset '+kind))
   if(i<=1){
-    pose=Math.round(4*Math.abs(Math.sin(35*Math.max(0,p-.235))))
+    pose=Math.round(4*(i===0?state.tap:ease(.23,press,p)))
     camera=pan(near,road,ease(.215,.505,p))
+    const handset=()=>labels.push(label(small?.697:.824,small?.801:.76,message+'…\nStop','handset button-stop '+(state.tap>.52?'tapping':'')))
     if(i===0){
-      screen(message+'…\nStop',p>=press?'tapping':'')
+      camera=pan(camera,small?[2.95,-9.3,8.7]:[2.9,-9.87,14.6],ease(.48,.754,p))
+      handset()
       if(p>=press)say('Text stopped')
     }else if(showCount){
-      labels.push(label(small?.73:.829,small?.105:.151,through+' there','tally'),
-        label(small?.238:.16,small?.91:.863,left+' here','tally near'))
-    }else if(p<press)screen(message+'…\nStop')
+      labels.push(label(small?.685:.676,small?.074:.18,through+' there','tally'),
+        label(small?.292:.72,small?.919:.88,left+' here','tally near'))
+    }else if(p<press)handset()
     else say(p<.415?'Stop sent':p<.729?'Clear the road':'Road clear')
   }
   if(i===2){
     camera=pan(wall,road,ease(.419,.615,p))
     person[0]=-7;person[1]=-1.56
     if(p<.52){
-      say(p<.317?'Late call · Open gate 2':'Request ended · Refused')
+      say(p<.32?'Late call · Request ended':'Request ended · Refused')
+      if(p<.456){
+        const v=frame(small,camera,person)
+        const [x,y]=lateCall(p).tip
+        labels.push(label((x-v.left)/v.width-.015,(y-v.top)/v.height,'Open gate 2','place late'))
+      }
     }else{
       screen(through+' there, '+left+' here\n'+choices.join('\n'),'choices')
       say('Waiting for the farmer')

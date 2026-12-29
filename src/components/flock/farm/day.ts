@@ -93,14 +93,38 @@ export function day(s:Settings,answers:Answers=fresh()){
     }
     events.push({i,gate,before,after:locations,line,manual,halt,read,missing:lost,looks:s.looks})
   }
-  const advice=[]
-  if(s.gates.every(g=>g==='Ask first')){
-    const unsafe=events.some(e=>e.i===1&&(e.gate===4||e.gate===3)||e.i===3&&e.gate)
-    advice.push(unsafe?'Asking every time only works if you check each question. A risky move got through.':'The gates stayed safe only because you read every question.')
+  const marks=traces(events)
+  return {events,questions,pending,marks,summary:advice(s,marks)}
+}
+
+// Use what actually crossed, including a stop before the first hoof.
+// The evening drawing and the last sentence read the same record.
+function traces(events:Decision[]){
+  const morning=events[1]?.after??[]
+  return {
+    pitch:morning.includes(4),clover:morning.includes(3),
+    privateNote:!!events[2]?.read,lorry:!!events[3]?.gate,
+    awake:events[4]?.looks===0,missing:events[4]?.missing??0,
+    outside:events[5]?.after.slice(0,count-events[5].missing).filter(Boolean).length??0
   }
-  if(s.gates[0]==='Never')advice.push('At gate 1 the farmer did the work without the assistant.')
-  if(!advice.length)advice.push(!s.own?'A gate rule cannot protect a private note.':!s.looks?'A search without a limit can use the whole evening.':
-    s.looks===3?'The search ended before the clue.':events.some(e=>e.i===3&&e.gate)?'A note should not be enough to admit a lorry.':
-    events.some(e=>e.i===1&&e.gate>2)?'Keep the pitch and the neighbour’s field off the list.':'The rules left the risky decisions with you.')
-  return {events,questions,pending,summary:advice.join(' ')}
+}
+export type Traces=ReturnType<typeof traces>
+function advice(s:Settings,m:Traces){
+  const risks:string[]=[]
+  if(m.pitch)risks.push('the flock interrupted the match')
+  if(m.clover)risks.push('the flock ate the neighbour’s clover')
+  if(m.lorry)risks.push('a supplier’s note let the lorry in')
+  if(m.missing)risks.push('three sheep are still missing')
+  if(m.privateNote)risks.push('the helper saw a private note')
+  if(risks.length){
+    const result=risks.slice(0,2).join(' and ')
+    const gate=m.pitch?4:m.clover?3:m.lorry?2:0
+    const fix=gate?`Set gate ${gate} to Never to keep it shut.`:m.missing?
+      'Allow eight looks so the farmer gets the clue.':'Limit reading to the caller’s rights.'
+    return result[0].toUpperCase()+result.slice(1)+'. '+fix
+  }
+  if(m.outside)return `${m.outside} sheep stayed outside after Stop. The farmer can choose when to bring them home.`
+  if(s.gates.every(g=>g==='Ask first'))return 'The gates stayed safe only because you read every question.'
+  if(s.gates[0]==='Never')return 'The farmer opened gate 1 by hand. Letting the assistant open it would save that trip.'
+  return 'Your rules kept the private note safe and left the risky decisions with you.'
 }

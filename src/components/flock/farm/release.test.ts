@@ -1,6 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {farms} from './valley.ts'
+import {farms,firstFarm,valley} from './valley.ts'
+import {releaseView} from './releaseView.ts'
 import {release,old,next,total,unclear,streak} from './release.ts'
 test('the total improves while the unclear group regresses',()=>{
   assert.equal(total,200)
@@ -17,4 +18,18 @@ test('the total improves while the unclear group regresses',()=>{
   assert.equal(release(3,.92).trials.filter(t=>t.travel===1).length,3)
   assert.equal(release(4,.21).trials.filter(t=>t.ask).length,20)
   assert.ok(release(4,1).real)
+})
+
+test('the rising shot keeps the first flock and stays inside the valley',()=>{
+  for(const small of [false,true]){
+    for(let n=0;n<=100;n++){
+      const m=release(1,n/100)
+      const v=releaseView(m,small)
+      assert.equal(m.trials[firstFarm].travel,1)
+      assert.ok(v.left>=-valley.w/2&&v.left+v.width<=valley.w/2)
+      assert.ok(v.top>=-valley.h/2&&v.top+v.height<=valley.h/2)
+    }
+  }
+  const finished=release(3,.93)
+  assert.equal(finished.trials.filter(t=>t.shine>0&&!t.ask).length,3)
 })

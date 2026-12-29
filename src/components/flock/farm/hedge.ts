@@ -23,9 +23,11 @@ function draw(){
   // The path narrows to single file at the break, then turns towards the net.
   const path=(d:number)=>.27*d+.14*d*d
   for(let i=0;i<5900;i++){
-    const d=r()*3.73-1.55,u=path(d)+(r()+r()-1)*(.44+.15*Math.abs(d))
-    c.globalAlpha=Math.min(1,(d+1.55)*1.74,(2.18-d)*.91)
-    leaf(u,d,.014+r()*.079,.008+r()*.03,-.14,['#bb9250aa','#86603299','#f7c07766','#402f242e'][i%4])
+    const d=r()*3.73-1.55,offset=r()+r()-1
+    const u=path(d)+offset*(.28+.51*Math.abs(d)+.055*Math.sin(d*13))
+    const wear=Math.max(0,1-Math.abs(d+.24)/1.39)
+    c.globalAlpha=wear**1.5*(1-Math.abs(offset))*.66
+    leaf(u,d,.022+r()*.038,.014+r()*.023,d*4,['#bf934a','#926b36','#eabc77','#493d2699'][i%4])
   }
   c.globalAlpha=1
   for(const [i,d] of [-1.03,-.66,-.49,.11,.53,1.14,1.52].entries()){

@@ -1,12 +1,29 @@
 import {fieldwork,herd,wash,type Surface,type FarmArt} from './fieldwork.ts'
-import {farms,local,tilt,valley} from './valley.ts'
-import {mistake,type Release} from './release.ts'
+import {farms,firstFarm,tilt,valley} from './valley.ts'
+import {type Release} from './release.ts'
 import {ease} from '../math.ts'
 import {project as P} from './map.ts'
 import {brushes} from './yard.ts'
 import type {View} from './view.ts'
 
-export function trials(c:Surface,art:FarmArt,land:CanvasImageSource){
+export function trials(c:Surface,art:FarmArt,land:CanvasImageSource,canvas=()=>document.createElement('canvas')){
+  // Keep the foreground sharp while the lens rises. The edges of this
+  // local drawing fade into the hills in the same projected coordinates.
+  let foreground:HTMLCanvasElement|undefined
+  function firstPlate(){
+    const tile=canvas()
+    tile.width=1848;tile.height=1232
+    const ctx=tile.getContext('2d')!
+    const draw=fieldwork(ctx,art)
+    draw({left:-42,top:-28,width:84,height:56,person:[-11,-1.24],pose:21,labels:[],small:false},
+      {sheep:herd(art.out[0],1,1),gates:{request:1,arm:1,barnOpen:0,pulse:0,p:1,rights:['allowed','off','off','allowed']}})
+    ctx.globalCompositeOperation='destination-in'
+    ctx.translate(-6,2);ctx.scale(1.34,1)
+    const mask=ctx.createRadialGradient(0,0,21,0,0,26)
+    mask.addColorStop(0,'#000');mask.addColorStop(1,'#0000')
+    ctx.fillStyle=mask;ctx.fillRect(-40,-40,80,80)
+    return tile
+  }
   const draw=fieldwork(c,art)
   const {line,glow,dot}=brushes(c)
   // The high camera sees the same tracks. Stamp the lit backs and their
@@ -18,9 +35,24 @@ export function trials(c:Surface,art:FarmArt,land:CanvasImageSource){
   const stamp=tile.transferToImageBitmap()
   return (m:Release,v:View)=>{
     const {i,p,real}=m,{left,top,width,height}=v
-    if(i===0||i===2||real){
+    const [fx,fy]=farms[firstFarm]
+    const rising=i===1&&width<(v.small?24:40)
+    if(rising){
+      draw({...v,left:left-fx,top:top-fy,pose:21,person:[-11,-1.24]},{
+        sheep:herd(art.out[0],1,1),gates:{request:1,arm:1,barnOpen:0,pulse:0,p:1,rights:['allowed','off','off','allowed']}})
+      const z=c.canvas.width/width
+      c.setTransform(z,0,0,z,-z*left,-z*top)
+    }else if(i===0||i===2||real){
       const sheep=herd(art.out[0],p,m.trials[0].travel,undefined,i===2?ease(.256,.63,p):0)
       draw(v,{sheep,gates:{request:1,arm:i===0?ease(.029,.118,p):0,barnOpen:0,pulse:0,p,rights:['allowed','off','off',real?'off':'allowed']},light:real?1:0})
+      if(i===2){
+        const [x,y]=P(-13,4.6,1.16)
+        const k=1+.16*ease(.23,.34,p)
+        c.save();c.translate(x,y);c.scale(k/56,k/56)
+        c.fillStyle='#142333';c.fillRect(-25,-25,50,50)
+        c.textAlign='center';c.font='bold 42px Arial';c.fillStyle='#fff7cb';c.fillText('1',0,15)
+        c.restore()
+      }
       if(real){
         const [a,b]=P(-5.49,-2.6,1.23)
         line([a-.24,b+.09],[a+.18,b+.036],.21,'#112633')
@@ -39,13 +71,20 @@ export function trials(c:Surface,art:FarmArt,land:CanvasImageSource){
       c.drawImage(land,-valley.w/2,-valley.h/2,valley.w,valley.h)
       for(const [id,[x,y,k]] of farms.entries()){
         if(x<left-20||x>left+width+32||y<top-18||y>top+height+13)continue
-        const {pitch,travel}=m.trials[id]
-        if(id===mistake&&m.focus){
-          const [a,b]=local(id,0,15)
-          c.save();c.globalAlpha=m.focus
-          glow([a,b],17,'#fff763');c.restore()
-        }
+        const {pitch,travel,shine}=m.trials[id]
+        if(i===1&&id===firstFarm&&width<100)continue
         c.save();c.translate(x,y);c.rotate(tilt(id));c.scale(k,k)
+        if(shine){
+          c.save();c.globalAlpha=shine
+          glow(pitch?P(0,15):P(-10-10*travel,2),17,'#fff763')
+          if(!pitch){
+            for(let j=0;j<36*travel;j++){
+              const [u,v]=P(-6-j*.413,2+1.09*Math.sin(j*.23)+.71*Math.sin(j*43))
+              dot([u,v],1.35,'#f6a721d4',.73);dot([u,v],.67,'#fff7bb',.37)
+            }
+          }
+          c.restore()
+        }
         const t=ease(0,.06,travel)
         for(const low of [true,false]){
           const open=low!==pitch?t:0
@@ -65,6 +104,12 @@ export function trials(c:Surface,art:FarmArt,land:CanvasImageSource){
           const offset=.58*Math.sin(a.id*5+id*7)
           c.drawImage(stamp,u-.55+offset,v-.64+offset*.49,2.09,1.07)
         }
+        c.restore()
+      }
+      if(i===1&&width<151){
+        foreground??=firstPlate()
+        c.save();c.globalAlpha=1-ease(100,151,width)
+        c.drawImage(foreground,fx-42,fy-28,84,56)
         c.restore()
       }
     }

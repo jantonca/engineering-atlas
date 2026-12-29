@@ -83,10 +83,18 @@ const driver=path('M173 -30Q201 -42 202 -7H152Z','#44596a')+
   path('M83 -6L93 -6L102 7L93 9L88 3L76 3Z',dark)+oval(81,-3,11,6,chrome)+oval(85,-3,8,5,'#57747a')
 const art=hood+wheel(52)+wheel(292)+coach+cabin+driver
 const poses=drawings()
-const players=['nine9','captain6','card12','seven9','appeal9','keeper9','ball'].map((id,j)=>{
+// Three running strides, first surprise and the full reaction.
+const cast=[
+  ['nineRun0','captain0','blow0','seven0','appealRun0','save0','ball'],
+  ['nineRun5','captain0','blow0','seven0','appealRun5','save5'],
+  ['nineRun11','captain0','blow0','seven0','appealRun11','save11'],
+  ['nine4','captain3','blow8','seven4','appeal4','keeper4'],
+  ['nine9','captain6','card12','seven9','appeal9','keeper9']
+]
+const players=cast.map((row,i)=>row.map((id,j)=>{
   const {figure,contact,shadow}=poses[id]
-  return g(trans(j*195+75,495,.76),g('opacity=".5"',contact+shadow)+figure)
-}).join('')
-const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1365" height="540"><defs>'+defs+'</defs>'+
+  return g(trans(j*144+55,i*148+463,.587),g('opacity=".5"',contact+shadow)+figure)
+}).join('')).join('')
+const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1008" height="1089"><defs>'+defs+'</defs>'+
   g(trans(30,242,1.29),art)+players+'</svg>'
-await sharp(Buffer.from(svg)).webp({quality:89}).toFile(file('motorist.webp'))
+await sharp(Buffer.from(svg)).webp({quality:82}).toFile(file('motorist.webp'))

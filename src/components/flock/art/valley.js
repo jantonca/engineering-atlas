@@ -4,7 +4,7 @@ import {valley,farms,tilt} from '../farm/valley.ts'
 import {randomStream,tau} from '../math.ts'
 import {project as P} from '../farm/map.ts'
 
-const r=randomStream(7173),k=9
+const r=randomStream(7173),k=8
 const canvas=createCanvas(valley.w*k,valley.h*k),c=canvas.getContext('2d')
 c.translate(canvas.width/2,canvas.height/2);c.scale(k,k);c.lineCap=c.lineJoin='round'
 function path(pts,col,w=0){
@@ -31,31 +31,57 @@ function tree(x,y,s){
       ['#143432','#2b5234','#6b822b','#a7a934','#e7c652'][Math.min(4,Math.max(0,Math.floor(1.85-u*1.52-v*1.29+r()*.73)))])
   }
 }
-c.fillStyle='#7c9237';c.fillRect(-160,-73,320,146)
-for(let j=0;j<126;j++)pool(r()*320-160,r()*146-73,12+r()*74,4+r()*38,
+c.fillStyle='#7c9237';c.fillRect(-160,-93,320,186)
+for(let j=0;j<126;j++)pool(r()*320-160,r()*186-93,12+r()*74,4+r()*38,
   ['#0e4559d6','#ffcf4bd2','#103738bc','#50762691'][j%4],r()*.77-.45)
 function contour(h,d){
   return Array.from({length:163},(_,i)=>[i*2-162,h+d*Math.sin(i*.182+h)+1.4*Math.cos(i*.267-h)])
 }
 for(let j=0;j<70;j++){
-  const x=r()*320-160,y=r()*146-73,w=10+r()*38
+  const x=r()*320-160,y=r()*186-93,w=10+r()*38
   path([[x,y],[x+w,y-4],[x+w-4,y+9],[x+6,y+13]],j%2?'#ffe46024':'#19383625')
 }
 for(let i=0;i<20;i++)path(contour(r()*144-72,3),'#ffe38718',.21+2*r())
-for(let j=0;j<44000;j++)spot(r()*320-160,r()*146-73,r()*.42,.053,j%3?'#e3d46841':'#2e3c3145',-.22)
-for(const h of [-43,-19,5,28,53]){
-  const road=contour(h,2.91)
-  path(road,'#1636318e',2.4);path(road,'#b79265',1.61);path(road,'#eace97',.82)
-  for(const [x,y] of road)if(r()<.18)tree(x,y+1.51,.41+r()*1.15)
+for(let j=0;j<44000;j++)spot(r()*320-160,r()*186-93,r()*.42,.053,j%3?'#e3d46841':'#2e3c3145',-.22)
+// The brook cuts across the valley floor. The high pasture catches
+// the last sun, while the hollow beyond the bridge is already in shade.
+pool(2,-38,53,25,'#193842f8',.24)
+for(let j=0;j<7;j++)pool(2,-44-j,38-j*1.4,12-j*.44,'#ffcd5880',.21)
+const stream=Array.from({length:325},(_,j)=>{
+  const x=j-162
+  return [x,30+.135*x+6*Math.sin(x*.055+.52)+3.6*Math.sin(x*.095)]
+})
+for(const [w,col] of [[7,'#39603180'],[4,'#253d39'],[3.35,'#b8c06e'],[2.9,'#376167'],[2.16,'#70aea0'],[1.16,'#b3d2be']])path(stream,col,w)
+for(const [x,y] of stream){
+  spot(x,y+r()-.5,.25+r(),.069,'#fff8c7c4',.14)
+  if(r()<.29)tree(x,y+3,.55+r()**2*1.8)
 }
+function lane(points,w=1){
+  const curve=[]
+  for(let j=1;j<points.length;j++){
+    const a=points[j-2]??points[0],b=points[j-1],e=points[j],d=points[j+1]??e
+    for(let k=0;k<24;k++){
+      const t=k/24
+      curve.push(b.map((v,i)=>v+(e[i]-v)*t*t*(3-2*t)+t*(1-t)*((1-t)*(e[i]-a[i])-t*(d[i]-v))*.5))
+    }
+  }
+  path(curve,'#172d278e',w*1.98);path(curve,'#aa834e',w*1.48);path(curve,'#e6c68e',w*.83)
+  for(const [x,y] of curve)if(r()<.102)tree(x,y+.91,.45+r()**2*1.37)
+}
+lane([[-165,-21],[-127,-17],[-82,-25],[-70,-19],[-73,-6],[-47,1],[-11,-2],[-8,-24],[18,-22],[33,-19],[63,-30],[105,-23],[119,-31],[160,-32]])
+lane([[-70,-19],[-57,-26],[-31,-30],[-15,-47],[-3,-44]],.72)
+lane([[-47,1],[-44,18],[-37,28],[-63,46],[-85,58],[-90,94]],.85)
+lane([[-8,-24],[5,-14],[35,-19],[47,3],[42,21],[57,27],[86,21],[116,20]],.9)
+lane([[42,21],[6,30],[-37,28]],.64)
+lane([[-127,-17],[-137,3],[-116,15],[-76,23],[-63,46]],.62)
+lane([[86,21],[93,37],[126,51],[155,74]],.71)
 for(let j=0;j<32;j++){
   const x=r()*320-160,y=r()*140-70
   for(let i=0;i<24;i++)tree(x+Math.sin(i*.19)*3+i*.5,y+i*.92,.3+r()**3*1.8)
 }
 for(const [id,[u,v,s]] of farms.entries()){
-  const h=[-43,-19,5,28].filter(n=>n<v).at(-1)
-  const lane=contour(h,2.91)[Math.round((u-10)/2+81)]
-  path([lane,[u-12,v-7],[u-7,v-3]],'#d7be83',.68)
+  const turn=[[-127,-17],[-57,-26],[-3,-44],[33,-19],[105,-23],[-82,-25],[-8,-24],[-11,-2],[33,-19],[63,-30],[105,-23],[-116,15],[-47,1],[42,21],[47,3],[116,20],[-76,23],[-37,28],[6,30],[93,37]][id]
+  path([turn,[u-11,v-7],[u-7,v-3]],'#d7be83',.68)
   for(let i=0;i<14;i++)tree(u+13+r()*5,v-7+r()*11,.48+1.8*r())
   c.save();c.translate(u,v);c.rotate(tilt(id));c.scale(s,s)
   const world=(ps,col,w)=>path(ps.map(p=>P(...p)),col,w)

@@ -34,7 +34,7 @@ const valley=await loadImage(file('valley.webp'))
 for(const small of [false,true]){
   const canvas=createCanvas(small?500:986,small?710:398)
   const c=canvas.getContext('2d')
-  const rain=shower(c,farm),test=trials(c,farm,valley)
+  const rain=shower(c,farm),test=trials(c,farm,valley,()=>createCanvas(1,1))
   for(let i=0;i<5;i++){
     const a=stop(i,stopPrint[i]),b=release(i,releasePrint[i])
     rain(a,stopView(a,small))
