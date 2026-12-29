@@ -5,7 +5,7 @@ interface Props {kind:Scene;captions:{title:string;text:string}[]}
 const {kind,captions}=Astro.props;
 const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?url',import:'default'});
 ---
-<div class="track winter" data-story={kind} style="--length:320vh">
+<div class="track winter" data-story={kind} style={kind==='context'||kind==='cost'?'--length:280vh':'--length:320vh'}>
   <div class="stage">
     <canvas aria-hidden="true"></canvas>
     <div class="live" aria-hidden="true"></div>
@@ -42,6 +42,11 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
     };
     onFirstView(track,load,'80% 0px');
   }
+  const game=document.querySelector<HTMLElement>('[data-game]');
+  if(game)onFirstView(game,()=>import('./play').then(({start})=>start(game)).catch(()=>{
+    game.querySelector<HTMLElement>('.fallback')!.hidden=false;
+    game.querySelector<HTMLElement>('.play')!.hidden=true;
+  }),'55% 0px');
 </script>
 <style is:global>
   .winter {margin-block:clamp(3rem,8vh,6rem)}
@@ -90,6 +95,9 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
     padding:.28em .55em; background:#fff9ea;border-radius:.16em;line-height:1.17;
     box-shadow:0 .1em #b3a6a4,0 .23em .4em #27305338;
   }
+  .winter .uniform {color:#fffce4;font-weight:900;letter-spacing:.04em}
+  .winter .ticket {background:#fff5dc;padding:.28em .56em;border-radius:.18em;box-shadow:0 .13em #ae8769,0 .25em .34em #39375b36}
+  .winter .over {background:#ffbf77}
   .winter .answer {background:#f4f9ff}
   .winter .source {background:#ffde88}
   .winter .token {padding:.16em .23em}

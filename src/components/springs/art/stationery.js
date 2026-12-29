@@ -29,7 +29,10 @@ export async function stationery({save,repeat,valley,pine,village,snow}){
   // The imagined pool has no warm-water pigment, even in the highlights.
   const imagined='<g id="dream"><ellipse cx="270" cy="197" rx="112" ry="31" fill="url(#grey)"/><path fill="#eff4ff" d="M184 197Q266 223 355 202Q301 230 184 197M285 183L357 192L270 189Z"/>'+steam+'</g>'
   await save('dream',blue+imagined,450,306,2.4)
-  await save('curl','<path fill="#49415c" opacity=".24" d="M4 63Q170 85 344 74L392 52L339 80H12Z"/><path fill="url(#deepSnow)" d="M0 67Q241 75 390 18Q391 65 326 76L6 75Z"/><path fill="#fffdf0" d="M0 67Q224 71 390 18Q379 35 319 49Q212 80 0 67Z"/>',400,82,2)
+  await save('curl',`<path fill="#3c3757" opacity=".38" d="M3 46Q244 73 396 12Q398 75 328 81L5 59Z"/>
+    <path fill="#fffbea" stroke="#c9b897" stroke-width="2" d="M1 40Q218 62 396 2Q392 54 329 62L1 49Z"/>
+    <path fill="#dfcfb4" d="M16 45Q262 62 378 18Q342 57 272 54Z"/>
+    <path fill="#fffdf7" d="M252 50L396 2Q360 37 351 43L305 57Z"/>`,400,85,2)
   const pattern=scene(valley(450,165)+'<path d="M18 184L163 42L197 82L219 68L419 179Z" fill="#7d89b2"/><path fill="#fff9f0" d="M71 130L163 42L197 82L219 68L309 119L223 84L189 106L162 68L129 112L128 94Z"/>'+pine(37,227,196)+pine(87,207,146)+blue+imagined)
   await save('pattern',pattern,450,306,2.35)
   await save('blur','<filter id="blur"><feGaussianBlur stdDeviation="6"/></filter><g filter="url(#blur)">'+pattern+'</g>',450,306)

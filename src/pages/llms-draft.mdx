@@ -8,6 +8,9 @@ nav:
   - { id: predict, n: "1", label: Two answers }
   - { id: invent, n: "2", label: Five guesses }
   - { id: ground, n: "3", label: Changing hours }
+  - { id: context, n: "4", label: The cabin }
+  - { id: cost, n: "5", label: The bill }
+  - { id: guide-them, n: "6", label: Your turn }
 ---
 
 import Hero from '../components/springs/Hero.astro';
@@ -40,7 +43,7 @@ import {forks,uphill,downhill,notice,hours,summer,marks} from '../components/spr
 
 <Decision kind="predict" captions={[
   {title:'It scores what could come next.',text:`The model sees the question and “${uphill[0]}”. Wider branches mean higher chances. “${forks[0][0].word}” has ${forks[0][0].share}%.`},
-  {title:'One piece is added. Then it scores again.',text:`The software picks “${uphill[1].trim()}”. The model now sees “${uphill.slice(0,2).join('')}”. Each pick changes the text it scores from, so the path forks again.`},
+  {title:'One piece is added. Then it scores again.',text:'The software adds the piece it picked. The model scores the next possibilities using the longer text, so the path forks again.'},
   {title:'A piece can be part of a word.',text:`Models call these pieces tokens. Each model splits text its own way. This answer has ${uphill.length} tokens, including the full stop.`},
   {title:'Same words, another pick.',text:`Back at the first fork, “${downhill[1].trim()}” wins with ${forks[0][1].share}%. The rest of the answer grows from that pick.`},
   {title:'Neither answer was checked.',text:'Reaching the pool was luck. This assistant had no source and no search tool.'},
@@ -113,3 +116,69 @@ Guide 16 covers [permissions](/building-ai-features/#records) and [testing](/bui
 <p class="mono-note">[Embeddings](https://developers.openai.com/api/docs/guides/embeddings), [search filters](https://developers.openai.com/api/docs/guides/retrieval) and [fine-tuning](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) checked 29 December 2026.</p>
 
 <Say topic="Changing hours">For facts that change, I search first and give it the source. I fine-tune for style.</Say>
+
+import {request,total,limit,num,exchange,shortChat} from '../components/springs/budget.ts';
+
+<div class="winter-question" id="context">
+<Predict id="context" question="This assistant can work with 8,000 tokens at once. The rules, the notices, the chat and the answer share them. At the ninth question it is 400 too many. What does the app shorten first?" options={[
+  {label:'The notices.',why:'Removing them would make room, but the answer would lose its source.'},
+  {label:'The older part of the chat.',right:true,why:'A short summary can keep what still matters.'},
+  {label:'The space for the answer.',why:'The answer can stop in the middle of a sentence.'},
+]} />
+</div>
+
+<SceneHead id="window" n="04" topic="Context window" title="The cabin has one size." accent="one size." />
+
+<Reveal text="It does not remember the chat. The app sends it again every time." length="125vh" />
+
+<Decision kind="context" captions={[
+  {title:'Everything goes up together.',text:`The context window holds the input and space for the answer. The first trip takes ${num(total(request(1)))} of ${num(limit)} tokens.`},
+  {title:'The model starts fresh each time.',text:`Here the provider stores no chat. The app sends the rules and notices again, adding ${exchange} tokens per exchange. Question eight takes ${num(total(request(8)))}.`},
+  {title:'The ninth question does not fit.',text:`At ${num(total(request(9)))}, the door jams. This app leaves the notices behind. Now ${num(total(request(9,'omit')))} fit.`},
+  {title:'Without the notice, it guesses again.',text:'The source stayed at the station. Recognise that path?'},
+  {title:'Shorten the old chat, keep the source.',text:`The app summarises the first six exchanges in ${shortChat} tokens. With the last two and the notices, the load fits at ${num(total(request(9,'short')))}.`},
+]} />
+
+Real [windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) can be much larger. [Reasoning tokens](https://developers.openai.com/api/docs/guides/reasoning) take space too. Some [APIs store the chat](https://developers.openai.com/api/docs/guides/conversation-state) and send it back to the model.
+
+At the limit, the app can choose what to keep, a tool can shorten the chat or the API can reject it. A summary can lose a detail. In a [2023 study](https://arxiv.org/abs/2307.03172), older models often missed facts in the middle of long inputs.
+
+<p class="mono-note">Sources checked 29 December 2026.</p>
+
+<Say topic="Context window">The model only sees what I send this time. I keep the source and shorten the old chat.</Say>
+
+import {money,bill,prefix,input,output,thinking,rates} from '../components/springs/budget.ts';
+
+<div class="winter-question" id="cost">
+<Predict id="cost" question="The cache works. Which adds the most to the bill for 1,000 visitors?" options={[
+  {label:'1,000 more tokens at the start that stay the same.',why:money(rates.cached)+' for cached input.'},
+  {label:'1,000 more tokens in the answer.',right:true,why:money(rates.output)+' for output.'},
+  {label:'1,000 more new tokens in the question.',why:money(rates.input)+' for fresh input.'},
+]} />
+</div>
+
+<SceneHead id="price" n="05" topic="The bill" title="Keep the start the same. Keep the answer short." accent="Keep the answer short." />
+
+These are example prices per million tokens. Reading costs {money(rates.input)}, reading a cached start costs {money(rates.cached)} and writing costs {money(rates.output)}. Compare [OpenAI](https://developers.openai.com/api/docs/pricing) and [Anthropic](https://platform.claude.com/docs/en/about-claude/pricing).
+
+<Decision kind="cost" captions={[
+  {title:'Reading costs. Writing costs more.',text:`Question eight for 1,000 visitors. With no cache, reading ${num(input)} tokens and writing ${output} per visitor costs ${money(bill(0).sum)}.`},
+  {title:'The same start is still clear.',text:`The model can reuse work for the first ${num(prefix)} tokens. Only ${input-prefix} input tokens are new. The same answers now cost ${money(bill(prefix).sum)}.`},
+  {title:'One change at the start covers it again.',text:'A new timestamp in the first line breaks the match. Put today’s date and time after the fixed text so the start can match again.'},
+  {title:'Thinking is digging too.',text:`Here ${thinking} hidden reasoning tokens count as output. That fills the window and brings the bill to ${money(bill(prefix,thinking).sum)}.`},
+  {title:'Pay for thinking when it helps.',text:'Opening time is a lookup. Planning for seven people means checking several constraints together.'},
+]} />
+
+[OpenAI](https://developers.openai.com/api/docs/guides/prompt-caching) and [Anthropic](https://platform.claude.com/docs/en/build-with-claude/prompt-caching) set different minimums and lifetimes. We left out extra charges for writing to a cache. Cached input still takes space. Longer answers take more time.
+
+<p class="mono-note">Prices are illustrative. Sources checked 29 December 2026.</p>
+
+<Say topic="The bill">I keep the start the same so it can be cached, and I pay for long answers and reasoning only when they help.</Say>
+
+import Game from '../components/springs/Game.astro';
+
+You are the app now. Load the cabin for each visitor and send it up.
+
+<SceneHead id="guide-them" n="06" topic="Your turn" title="Send them to the warm water." accent="the warm water." />
+
+<Game />

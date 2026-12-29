@@ -10,7 +10,7 @@ const collar=(color,w,d)=>`<path stroke="${color}" stroke-width="${w}" stroke-li
 export function bather(j,jump=false){
   const id=cast[j],turn=[2,3,2,4,3,2,5][j]
   const skin='url(#'+(id==='ice'||id==='search'?'umber':'skin')+')'
-  const face=terry(head(id,turn))
+  const face=terry(head(id,turn,id==='child'))
     .replace('M-11 8Q2 4 11 8','M-12 5Q1 17 11 4')
     .replace('M-6 4L9 4','M-7 3Q1 10 9 2')
   const ring=id==='ring'?`<ellipse cy="76" rx="101" ry="34" fill="url(#ring-white)"/>

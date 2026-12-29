@@ -40,3 +40,23 @@ test('The pool is there from the start. Every arrival leaves the right robe',()=
     }
   }
 });
+
+test('The new scenes reach their loads and bills before the last third, in either direction',()=>{
+  for(const small of [true,false]){
+    const cabin=['4,000','7,850','6,900','hot springs','5,600'];
+    const costs=['$18.40','$6.88','$6.88','$12.88',notice.opens];
+    for(const [i,amount] of cabin.entries()){
+      for(const time of [.69,1]){
+        assert.ok(picture.context(i,time,small).labels.some(l=>l.text.includes(amount)));
+        assert.ok(picture.cost(i,time,small).labels.some(l=>l.text===costs[i]));
+      }
+    }
+    assert.ok(picture.context(2,.24,small).labels.some(l=>l.text.includes('400 too many')));
+    assert.ok(picture.cost(2,.34,small).labels.some(l=>l.text==='$18.40'));
+    for(const scene of [picture.context,picture.cost]){
+      const stages=Array.from({length:5},(_,i)=>[0,.12,.29,.48,.65,1].map(t=>({i,t}))).flat();
+      const film=stages.map(({i,t})=>JSON.stringify(scene(i,t,small)));
+      for(const {i,t} of stages.reverse())assert.equal(JSON.stringify(scene(i,t,small)),film.pop());
+    }
+  }
+});

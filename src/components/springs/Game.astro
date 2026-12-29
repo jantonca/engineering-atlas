@@ -1,0 +1,63 @@
+---
+import '../../styles/sim.css';
+import {rules,questionSize,smallAnswer,reservation,gameNotice,ruleSize,shortChat,limit,num} from './budget';
+import {guests,solutions} from './game';
+const extras=[
+  ['rule','Say when you don’t know',ruleSize],
+  ['winter','Pool, this winter',gameNotice],
+  ['summer','Pool, last summer',gameNotice],
+  ['bus','Bus, this winter',gameNotice],
+] as const;
+---
+<section data-game aria-label="Load the cabin">
+  <div class="fallback">
+    <p>Five loads that get everyone to the pool this Wednesday. Each includes the rules and question.</p>
+    <ol>{solutions.map((load,i)=><li><strong>{guests[i].name}</strong> — {
+      [...extras.filter(([name])=>load[name]).map(([,title])=>title),...(load.chat==='summary'?['chat summary']:[]),
+        load.space+' tokens for the answer'].join(', ')
+    }.</li>)}</ol>
+  </div>
+  <div class="play" hidden>
+    <header>
+      <div class="eyebrow"></div>
+      <h3></h3>
+    </header>
+    <div class="map" aria-hidden="true"><canvas></canvas><div class="marks"></div></div>
+    <div class="desk">
+      <div class="panel">
+        <form autocomplete="off">
+          <div class="fixed">Rules {num(rules)} · Question {questionSize} · Always inside</div>
+          {extras.map(([name,title,size])=>
+            <label><input type="checkbox" name={name}/>{title}<span>{num(size)}</span></label>
+          )}
+          <fieldset class="sx-ctl" data-chat>
+            <legend>Chat</legend>
+            <label><input type="radio" name="chat" value="none" checked/>None</label>
+            <label><input type="radio" name="chat" value="all"/>All <span></span></label>
+            <label><input type="radio" name="chat" value="summary"/>Summary {shortChat}</label>
+          </fieldset>
+          <fieldset class="sx-ctl">
+            <legend>Answer</legend>
+            {[smallAnswer,reservation].map(n=><label><input type="radio" name="space" value={n} checked={n===smallAnswer}/>{n}</label>)}
+          </fieldset>
+        </form>
+        <div class="result" hidden>
+          <strong></strong><p data-answer></p><p data-reason></p>
+          <ol></ol>
+        </div>
+      </div>
+      <footer>
+        <div class="load"><b></b> / {num(limit)} tokens</div>
+        <button class="sx-btn" type="button">Send the cabin</button>
+      </footer>
+    </div>
+    <div class="visually-hidden" role="status" aria-atomic="true"></div>
+  </div>
+</section>
+<style>
+  section {width:min(100% - 2 * var(--gutter),82rem);margin:0 auto 4rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  [hidden]{display:none!important}
+  .fallback {max-width:var(--measure);margin:auto;line-height:1.6}
+  ol {padding-left:1.4em}
+  @media(max-width:960px){section{width:min(100% - 1.4rem,36rem)}}
+</style>

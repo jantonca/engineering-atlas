@@ -126,7 +126,7 @@ function mouth(id,front){
 }
 
 // Draw the silhouette, then the planes of the face, then the hair over the temples.
-export function head(id,frame){
+export function head(id,frame,joy=false){
   const q=[1,.72,.41,0,-.4,-.7,-1,-1.05][frame]
   const brown=id==='search'||id==='ice'
   const face=brown?'url(#umber)':'url(#skin)'
@@ -170,8 +170,8 @@ export function head(id,frame){
   return knot+scarf+roots+(back?'':skin)+
     (back?'':profile?oval(cheek,x*.57,-4,9,5):features)+temple+
     (back?path(hair,'M-47 -42Q-3 -49 46 -50L37 3Q0 24 -39 6Z') :
-      eye(id,-1,q,front)+eye(id,1,q,front)+nose+
-      place(x*.77,2,mouth(id,front),q*5))+
+      (joy?place(x,-15,stroke(ink,3,'M-24 2Q-16 -10 -8 1M7 1Q15 -10 22 1')):eye(id,-1,q,front)+eye(id,1,q,front))+nose+
+      place(x*.77,2,joy?path('#823846','M-16 -1Q0 5 16 -2Q1 27 -16 -1')+path(cream,'M-13 0Q0 4 13 0Q2 10 -13 0'):mouth(id,front),q*5))+
     (profile?'':locks)+
     ears+crown(id,q)
 }

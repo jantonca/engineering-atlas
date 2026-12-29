@@ -1,7 +1,9 @@
-export type Scene='predict'|'invent'|'ground';
+export type Scene='predict'|'invent'|'ground'|'context'|'cost';
 export const starts={
   predict:[0,.13,.49,.62,.86],
   invent:[0,.19,.39,.65,.82],
+  cost:[0,.2,.4,.6,.8],
+  context:[0,.19,.43,.64,.79],
   ground:[0,.18,.36,.64,.81],
 };
 const clamp=(p:number)=>Math.max(0,Math.min(1,p));

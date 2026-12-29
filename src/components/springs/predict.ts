@@ -21,7 +21,7 @@ function slope(f:Picture,d:number,down:boolean){
   const t=d/6;
   image('@fork',50-30*t,50+(down?-22:22)*(t-.5),160,124);
   if(s){
-    for(let i=0;i<4;i++)image('fir',i%2?98:2,1+i*44+(down?-1:1)*62*t,18,24);
+    for(let i=0;i<4;i++)image('fir',i%2?105:-6,1+i*44+(down?-1:1)*62*t,18,24);
   }else{
     image('fir',34-64*t,32+14*t,10,38);
     image('fir',92-87*t,103,13,43);
@@ -136,10 +136,19 @@ function destinations(f:Picture,t:number){
   image('@split');
   terrain(f,[{from:s?[96,83]:[50,107],to:s?[66,45]:[73,67],bend:s?-58:18,width:75,prints:1},
     {from:s?[96,83]:[50,107],to:s?[66,70]:[20,60],bend:27,width:81,prints:1}]);
-  image('lost',s?28:55,(s?48:43)-p*2,s?45:32,s?23:49);
+  walkers.forEach((id,j)=>{
+    const progress=interval(t,.05*j,.42+.06*j);
+    const x=(s?15:44)+j*(s?16:10)-(s?9:12)*(1-progress);
+    walk(f,id,x,(s?52:59)+4*(1-progress),s?.39:.54,(progress-1)*360,
+      Math.round(3*interval(progress,.56,1)),j===2?progress:0);
+  });
   const x=s?47:20,y=s?69:55;
   water(f,x,y,s?82:37,s?28:40,p);
-  for(let i=0;i<4;i++)swimmer(f,i,x+(i-1.5)*(s?16:7),y+(i%2?1:0)*(s?4:7)+2,s?16:8,t);
+  for(let i=0;i<4;i++){
+    const enter=interval(t,i*.11,i*.11+.31);
+    const u=x+(i-1.5)*(s?16:7);
+    if(enter>0)swimmer(f,i,u,mix(y+8,y+(i%2)*(s?4:7)+2,enter),enter*(s?16:8),t,Math.sin(Math.PI*enter));
+  }
   label(springs.replace(' 40','\n40'),s?50:81,s?8:81,s?21:31,'piece');
   label(pool,s?49:15,s?88:86,s?20:31,'piece');
 }

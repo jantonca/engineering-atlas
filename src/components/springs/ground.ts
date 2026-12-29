@@ -49,24 +49,24 @@ function notices(f:Picture,i:number,t:number){
 
 function swim(f:Picture,t:number){
   const {image,label,small:s}=f;
-  image('@valley');
+  image('@baths');
   const gather=interval(t,0,.24),show=interval(t,.2,.45);
   const cx=s?50:20,cy=s?19:29;
   // The note and date tuck under the clip together. Only the loose
   // slip is dated. The pinned winter hours are reused for both answers.
-  image('clipboard',cx,cy,s?92:36,s?37:55);
+  image('clipboard',cx,cy,s?86:36,s?35:55);
   label(question,cx,s?7:11,s?17:28,'question');
   image('plain',cx+1+(1-gather)*(s?9:10),cy,s?76:31,s?21:32,-2);
   label(pinned,cx+(1-gather)*(s?9:10),cy,s?15:25,'',-2);
   label(today,cx-(1-gather)*(s?18:8),s?32:46,s?15:25,'source',2);
-  terrain(f,[{from:s?[-6,62]:[-6,89],to:s?[28,63]:[53,62],bend:s?-7:-15,width:s?56:78,prints:1}]);
-  const x=s?51:69,y=s?63:55,w=s?94:57,h=s?30:50;
+  terrain(f,[{from:s?[-6,48]:[-6,89],to:s?[31,63]:[53,62],bend:s?-13:-15,width:s?79:78,prints:1}]);
+  const x=s?56:69,y=s?63:55,w=s?87:57,h=s?30:50;
   water(f,x,y,w,h,t);
-  const hx=s?70:72,hy=s?40:15;
+  const hx=s?70:72,hy=s?44:15;
   image('rail',hx,hy,s?55:41,s?14:24);
   // Walk in single file. Each robe stays on the hook from the moment
   // its owner reaches the bank. The child jumps over the near rim.
-  const dockX=s?22:46,dockY=s?62:65;
+  const dockX=s?29:46,dockY=s?62:65;
   const arrivals=cast.map((id,j)=>({id,j,start:.09+(6-j)*.065}));
   // Throw each coat up behind the swimmers. Keeping the hook above the
   // arc of the jump leaves the child's face clear all the way across.
@@ -85,7 +85,7 @@ function swim(f:Picture,t:number){
       const px=mix(s?-62:-37,dockX,u);
       if(px>-14){
         const k=s?.35:.34;
-        walk(f,id,px,dockY+(1-u)*(s?1:36)+(s?0:2),k,px*(s?7.8:15)/k);
+        walk(f,id,px,dockY+(1-u)*(s?-29:36)+(s?0:2),k,px*(s?7.8:15)/k);
       }
     }else{
       const u=x+w*[-.355,-.225,-.115,.026,.13,.268,.366][j];
@@ -137,8 +137,8 @@ function style(f:Picture,t:number){
   label(long,s?50:65,s?54:34,s?15:25,'',2);
   const p=interval(t,.07,.61),x=(s?51:66)+(1-p)*65;
   image('butter',x,s?79:70,s?84:39,s?25:35,-2-7*(1-p));
-  label('After fine-tuning',s?35:60,s?70:59,s?14:23,'tag',-2,interval(p,.84,1));
-  label(brief,s?50:65,s?80:72,s?17:30,'',-2,interval(p,.87,1));
+  label('After fine-tuning',s?30:56,s?70:59,s?14:23,'tag',-2,interval(p,.84,1));
+  label(brief,s?50:65,s?81:73,s?17:30,'',-2,interval(p,.87,1));
 }
 export function ground(i:number,t:number,s:boolean){
   const f=frame(s);
