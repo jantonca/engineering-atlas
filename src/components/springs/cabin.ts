@@ -1,20 +1,21 @@
 import {limit,type Parcel} from './budget.ts';
-import {mix,type Picture,type Point} from './view.ts';
+import {interval,mix,type Picture} from './view.ts';
 
 const cargo={rules:'box',notices:'bundle',question:'slip',roll:'roll',summary:'slip',seat:'seat',rule:'slip'};
 export const equipment=['car','clamp','door','mail',...new Set(Object.values(cargo))];
 
+export type Grip={x:number,y:number,span:number,tilt:number,hold:number};
 // The open sill is exactly one window wide. Leave the seat on the right
 // even if the parcel next to it would push it through the door.
 export function cabin(f:Picture,x:number,y:number,w:number,h:number,load:Parcel[],closed:number,
-  placed=load.length,returning=false,angle=0,gap=0){
+  placed=load.length,returning=false,angle=0,gap=0,loading=false){
   const {image,small:s}=f;
   const unit=w*.875/limit;
   const left=x-w*.44, floor=y+h*.224;
   const slope=Math.tan(angle*Math.PI/180)*(s?.75:1500/640);
   image('clamp',x,y-h*.513,w*.32,h*.38,s?-15:-6);
   image('car',x,y,w,h,angle);
-  let grip:Point|undefined;
+  let grip:Grip|undefined;
   let position=0;
   for(const [index,item] of load.entries()){
     const part=Math.max(0,Math.min(1,placed-index));
@@ -23,13 +24,17 @@ export function cabin(f:Picture,x:number,y:number,w:number,h:number,load:Parcel[
     const u=left+(position+item.size/2)*unit;
     const v=floor+(u-x)*slope;
     const height=h*(item.kind==='question'?.27:item.kind==='seat'?.31:item.kind==='roll'?.42:.39);
-    const lift=1-part;
-    if(part>0||item.kind==='seat'){
-      const carrying=item.kind==='seat'?0:lift;
-      const px=u-w*.068*carrying;
-      const base=v+h*(s?.9:.59)*carrying-Math.sin(Math.PI*carrying)*h*.08;
-      image(cargo[item.kind],px,base-height/2,item.size*unit,height,angle-14*carrying);
-      if(carrying>0)grip=[px+item.size*unit*.25,base-.7];
+    if(part>0||item.kind==='seat'||(loading&&placed===index)){
+      const lift=item.kind==='seat'?1:interval(part,.1,.71);
+      const settle=interval(part,.68,.81);
+      const px=u+w*(s?(index===0?.102:.025):-.018)*(1-lift);
+      const base=v+h*((s?.585:.43)*(1-lift)-.045*(lift-settle));
+      const tilt=angle-6*(1-lift),width=item.size*unit;
+      image(cargo[item.kind],px,base-height/2,width,height,tilt);
+      if(part<1&&item.kind!=='seat'){
+        const hold=(index===0?1:interval(part,0,.1))*(1-interval(part,.81,1));
+        grip={x:px,y:base-height*.065,span:Math.max(width*.31,s?1.95:1.16),tilt,hold};
+      }
     }
     position+=item.size;
   }

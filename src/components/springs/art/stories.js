@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { picture } from '../picture.ts'
 
 const dir=name=>new URL('../day/'+name+'.webp',import.meta.url).pathname
-const cache=new Map()
+// The child's costume and the paper cargo both have a drawing called "roll".
+const cache=new Map(),costumes=new Map()
 const atlas=new URL('../plates/cast.webp',import.meta.url).pathname
 const tiles=JSON.parse(readFileSync(new URL('../plates/tiles.json',import.meta.url)))
 async function bitmap(name){
@@ -24,8 +25,8 @@ for(const [kind,scene] of Object.entries(picture)){
         for(const part of item.parts){
           const {key,x,y,angle,w,h,shear,alpha}=part
           const [left,top,width,height,dx,dy,r]=tiles[key]
-          if(!cache.has(key))cache.set(key,'data:image/png;base64,'+(await sharp(atlas).extract({left,top,width,height}).png().toBuffer()).toString('base64'))
-          body+=`<image href="${cache.get(key)}" transform="translate(${x} ${y}) rotate(${angle}) matrix(${w} 0 ${shear} ${h} 0 0)" opacity="${alpha}" x="${dx}" y="${dy}" width="${width/r}" height="${height/r}"/>`
+          if(!costumes.has(key))costumes.set(key,'data:image/png;base64,'+(await sharp(atlas).extract({left,top,width,height}).png().toBuffer()).toString('base64'))
+          body+=`<image href="${costumes.get(key)}" transform="translate(${x} ${y}) rotate(${angle}) matrix(${w} 0 ${shear} ${h} 0 0)" opacity="${alpha}" x="${dx}" y="${dy}" width="${width/r}" height="${height/r}"/>`
         }
         body+='</g>'
       }else if('d' in item){

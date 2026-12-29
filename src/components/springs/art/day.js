@@ -62,8 +62,8 @@ function edge(w,h){
     use('stone',w-85,h-66,0,1.12)+use('rye',w-13,h-118)+use('tuft',w-128,h-51)+use('stone',w-198,h-39,0,.5)+
     use('grass',29,h-62)+use('stone',28,h-39)+use('rye',94,h-24)
 }
+await works({save,repeat,pine,snow,valley,town})
 await evening({save,valley,pine,town,repeat,edge})
-await works({save,repeat,pine,snow})
 await station({save,repeat,valley,pine,snow,edge})
 await baths(save)
 await save('fir',pine(90,333,320),180,342)
@@ -85,9 +85,12 @@ await save('mist',use('steamPlume',120,160,0,2.6),300,180)
 for(const s of [false,true]){
   const w=s?780:1500,h=s?1040:640
   const plate=(name,art)=>save((s?'m-':'')+name,art,w,h,s?1:1.25)
-  const fw=w*1.6,base=s?45:183
+  const fw=w*1.6,base=s?191:183
   const banks='<path d="M0 '+base+' Q530 '+(base+64)+' '+(fw*.392)+' 45T'+fw+' -30V'+h+'H0Z" fill="url(#day-slope)"/>'
-  await save((s?'m-':'')+'fork',snow(fw,h)+valley(fw,base)+(s?'':town(fw*.225,base,.95))+banks+
+  await save((s?'m-':'')+'fork',snow(fw,h)+valley(fw,base)+(s?
+    town(594,base-11,1.33)+pine(894,188,112)+pine(954,181,157)+
+    '<path fill="url(#day-slope)" d="M0 193Q445 219 813 192T1248 207V1040H0Z"/>':
+    town(fw*.225,base,.95)+banks)+
     pine(27,base+120,320)+pine(fw*.18,base+29,170)+pine(fw*.2,base+20,231)+
     use('stone',fw*.27,h*.96)+use('grass',fw*.56,h*.997)+use('tuft',fw*.78,h*.96)+use('stone',fw*.79,h*.985),fw,h)
   const high=s?334:218

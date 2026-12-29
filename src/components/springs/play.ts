@@ -9,7 +9,10 @@ import {uphill,springs} from './story';
 const destinations={station:'At the station',pool:'In the pool',bench:'At the tourist office',
   door:'At the closed door',lift:'At the ski lift',snow:'In deep snow',hollow:'At the empty hollow'};
 export async function start(root:HTMLElement){
-  const assets=await loadImages(scenery);
+  const narrow=matchMedia('(max-width:960px) and (min-height:740px)');
+  const background=(s:boolean)=>['journey','evening'].map(name=>(s?'m-':'')+name);
+  let small=narrow.matches;
+  const assets=await loadImages([...scenery,...background(small)]);
   // A regular CSS import makes Astro inline the game styles on the opening screen.
   document.head.append(el('style','',styles));
   const get=(q:string)=>root.querySelector<HTMLElement>(q)!;
@@ -20,15 +23,23 @@ export async function start(root:HTMLElement){
   const history:string[]=[];
   let choice:Choice;
   function draw(){
-    const scene=journey(i,choice,result,t,finished);
+    stage.classList.toggle('finished',finished);
     if(result&&t>0&&t<1){
       const n=Math.max(0,Math.ceil((t-.11)*pieces.length/.65));
       answer.textContent=pieces.slice(0,n).join('');
-      const latest=pieces[n-1];
-      if(latest)scene.label(latest.trim(),Math.min(36,11+n*2.4),93,36,'added');
     }
-    paintFrame(canvas,map,assets,scene);
+    const text=t===1?result?.answer:answer.textContent;
+    paintFrame(canvas,map,assets,journey(i,choice,result,t,finished,small,text??''));
   }
+  narrow.addEventListener('change',async()=>{
+    const portrait=narrow.matches;
+    try{
+      await loadImages(background(portrait),assets);
+      if(narrow.matches===portrait){small=portrait;draw()}
+    }catch{
+      // The previous composition stays playable if a new plate fails.
+    }
+  });
   function weigh(){
     const data=new FormData(form);
     choice={rule:data.has('rule'),winter:data.has('winter'),summer:data.has('summer'),bus:data.has('bus'),
@@ -94,7 +105,7 @@ export async function start(root:HTMLElement){
     get('.result strong').textContent='On the way';
     button.textContent='Finish walk';
     answer.textContent=why.textContent=live.textContent='';
-    if(result.place==='station'||reducedMotion())complete();
+    if(result.place==='station'||reducedMotion()||innerHeight<=440)complete();
     else resume();
   }
   function next(){
@@ -121,7 +132,9 @@ export async function start(root:HTMLElement){
     else if(t<1)complete();
     else if(result.right)next();
     else ask(false);
-    stage.scrollIntoView({block:'nearest',behavior:'instant'});
+    if(innerHeight<=440){
+      (result?button:form).scrollIntoView({block:result?'end':'start',behavior:'instant'});
+    }else stage.scrollIntoView({block:'nearest',behavior:'instant'});
   };
   form.onchange=weigh;
   get('.fallback').hidden=true;

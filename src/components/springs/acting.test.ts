@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {picture} from './picture.ts';
+import {moving} from './snowcrew.ts';
 import {cast} from './figures.ts';
 import {hours,summer,notice,uphill} from './story.ts';
 
@@ -57,6 +58,35 @@ test('The new scenes reach their loads and bills before the last third, in eithe
       const stages=Array.from({length:5},(_,i)=>[0,.12,.29,.48,.65,1].map(t=>({i,t}))).flat();
       const film=stages.map(({i,t})=>JSON.stringify(scene(i,t,small)));
       for(const {i,t} of stages.reverse())assert.equal(JSON.stringify(scene(i,t,small)),film.pop());
+    }
+  }
+});
+
+test('Swimmers break the surface at their full size',()=>{
+  for(const small of [true,false]){
+    const sizes=new Map<string,number>();
+    for(let n=65;n>=0;n--){
+      for(const layer of picture.predict(4,n/100,small).art){
+        if(!('name' in layer)||!layer.name.startsWith('swim-'))continue;
+        if(!sizes.has(layer.name))sizes.set(layer.name,layer.w);
+        assert.equal(layer.w,sizes.get(layer.name));
+        assert.ok(layer.aboveWater!>0&&layer.aboveWater!<=1);
+      }
+    }
+    assert.equal(sizes.size,4);
+  }
+});
+
+test('Both road layouts preload every moving sprite, including the return direction',()=>{
+  for(const small of [true,false]){
+    const names=new Set(moving);
+    for(let i=0;i<5;i++){
+      for(const layer of picture.cost(i,1,small).art)if('name' in layer)names.add(layer.name);
+    }
+    for(let i=0;i<5;i++)for(let n=0;n<70;n++){
+      for(const layer of picture.cost(i,n/100,small).art){
+        if('name' in layer)assert.ok(names.has(layer.name),layer.name);
+      }
     }
   }
 });

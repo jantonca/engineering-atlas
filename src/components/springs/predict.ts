@@ -19,10 +19,15 @@ function line(f:Picture,pieces:readonly string[],count:number,x:number,y:number,
 function slope(f:Picture,d:number,down:boolean){
   const {small:s,image}=f;
   const t=d/6;
-  image('@fork',50-30*t,50+(down?-22:22)*(t-.5),160,124);
   if(s){
-    for(let i=0;i<4;i++)image('fir',i%2?105:-6,1+i*44+(down?-1:1)*62*t,18,24);
+    const shift=(down?-1:1)*(t-.5);
+    image('@fork',50-20*t,50+shift*3,160,104);
+    image('fir',11-1.7*t,43+shift*5-(down?18*t**8:0),16,22);
+    image('fir',17-1.7*t,46+shift*5-(down?18*t**8:0),9,13);
+    image('fir',90-1*t,54+shift*8,17,23);
+    image('fir',84-2*t,59+shift*8,11,15);
   }else{
+    image('@fork',50-30*t,50+(down?-22:22)*(t-.5),160,124);
     image('fir',34-64*t,32+14*t,10,38);
     image('fir',92-87*t,103,13,43);
   }
@@ -37,8 +42,8 @@ function fork(f:Picture,progress:number,down:boolean,approach=1){
   const travel=step+pick,finish=down?interval(progress,.585,.69):0;
   slope(f,travel,down);
   const root:Point=s?[55,56]:[44,67];
-  const ends:Point[]=s?[[-2,-6],[33,-6],[69,-6],[107,5]]:[[51,-6],[78,-6],[106,17],[107,68]];
-  const points:Point[]=s?[[18,26],[39,20],[64,21],[86,30]]:[[50,17],[68,19],[83,37],[87,67]];
+  const ends:Point[]=s?[[5,20],[33,20],[69,20],[95,20]]:[[51,-6],[78,-6],[106,17],[107,68]];
+  const points:Point[]=s?[[18,28],[39,25],[64,25],[86,30]]:[[50,17],[68,19],[83,37],[87,67]];
   const trails:Trail[]=[];
   const next=table[step+1];
   const picked=step<6?table[step].findIndex(b=>b.word===pieces[step+1].trim()):-1;
@@ -79,13 +84,13 @@ function fork(f:Picture,progress:number,down:boolean,approach=1){
   }
   if(finish>0){
     const a=centre,b=between(root,s?[64,70]:[75,68],finish);
-    const c:Point=s?[98,-7]:[70,-6];
+    const c:Point=s?[98,19]:[70,-6];
     const [hot,village]=table[0];
     const open=interval(finish,0,.36);
     trails.push({from:rear,to:a,bend:mix(bed.bend,-15,finish),width:mix(bed.width,124,finish),prints:1},
       {from:a,to:between(a,c,open),bend:55*open,width:bank(hot.share)*open,prints:-1},
       {from:a,to:b,bend:-14,width:bank(village.share),prints:1});
-    label(hot.word+' '+hot.share+'%',s?54:44,s?20:21,s?22:37,'piece',0,finish);
+    label(hot.word+' '+hot.share+'%',s?54:44,s?25:21,s?22:37,'piece',0,finish);
     label(village.word+' '+village.share+'%',s?50:34,s?56:61,s?21:38,'piece picked',0,finish);
   }
   terrain(f,trails,travel*(s?160:278));
@@ -147,7 +152,7 @@ function destinations(f:Picture,t:number){
   for(let i=0;i<4;i++){
     const enter=interval(t,i*.11,i*.11+.31);
     const u=x+(i-1.5)*(s?16:7);
-    if(enter>0)swimmer(f,i,u,mix(y+8,y+(i%2)*(s?4:7)+2,enter),enter*(s?16:8),t,Math.sin(Math.PI*enter));
+    if(enter>0)swimmer(f,i,u,y+(i%2)*(s?4:7)+2,s?16:8,t,Math.sin(Math.PI*enter),enter);
   }
   label(springs.replace(' 40','\n40'),s?50:81,s?8:81,s?21:31,'piece');
   label(pool,s?49:15,s?88:86,s?20:31,'piece');

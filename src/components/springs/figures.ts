@@ -22,10 +22,10 @@ export function water(f:Picture,x:number,y:number,w:number,h:number,t:number){
 }
 
 // Coordinates are measured from the centre of the water plate, not its rim.
-export function swimmer(f:Picture,j:number,x:number,y:number,width:number,t:number,splash=0){
+export function swimmer(f:Picture,j:number,x:number,y:number,width:number,t:number,splash=0,rise=1){
   const h=width*(f.small?.75:1500/640);
   const bob=Math.sin(t*16+j*7);
-  f.image('swim-'+cast[j],x,y-h*(.32+.02*bob),width,h*.81,bob*2);
+  f.image('swim-'+cast[j],x,y-h*(.32+.02*bob),width,h*.81,bob*2,1,rise);
   f.image('ripples',x,y,width*(1.1+.12*bob),h*.19);
   if(splash>0)f.image('splash',x,y+h*.03,width*(1.45-splash*.15),h*.44*splash);
 }

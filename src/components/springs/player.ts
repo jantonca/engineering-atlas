@@ -1,3 +1,4 @@
+import {moving} from './snowcrew.ts';
 import {equipment} from './cabin.ts';
 import atlas from './plates/cast.webp?url';
 import tiles from './plates/tiles.json';
@@ -60,7 +61,10 @@ export function paintFrame(canvas:HTMLCanvasElement,layer:HTMLElement,assets:Map
       }
       ctx.setTransform(1,0,0,1,item.x*w,item.y*h);
       ctx.rotate(item.angle*Math.PI/180);
-      ctx.drawImage(img,-a/2,-b/2,a,b);
+      // Draw a full-size head rising through a fixed waterline.
+      const rise=item.aboveWater??1;
+      if(rise<1)ctx.drawImage(img,0,0,img.naturalWidth,img.naturalHeight*rise,-a/2,b*(.41-rise),a,b*rise);
+      else ctx.drawImage(img,-a/2,-b/2,a,b);
     }
   }
   annotate(layer,labels);
@@ -94,7 +98,8 @@ export function mount(track:HTMLElement,fallback:()=>void){
       }
       // Moving props absent from the resting pictures.
       if(scene==='invent')names.add('blur');
-      else if(scene!=='cost')names.add('cast');
+      else if(scene==='cost')moving.forEach(name=>names.add(name));
+      else names.add('cast');
       if(scene==='predict')names.add('flurry');
       if(scene==='context')equipment.forEach(name=>names.add(name));
       if(scene==='predict'||scene==='ground')names.add('splash');

@@ -25,6 +25,12 @@ export async function station({save,repeat,valley,pine,snow,edge}){
   await save('seat','<path fill="#493855" d="M7 71H116V161H107V97H17V161H7Z"/><path fill="url(#book)" d="M6 85V17Q6 2 22 2H103Q115 2 115 17V89Z"/><path fill="#ffa243" d="M1 75H121V98H1Z"/><path stroke="#ffd687" stroke-width="7" fill="none" d="M3 11Q64 126 118 11M9 14L3 14V133M109 16H118V137"/>',123,163,2)
   await save('counter',use('bench',22,141),377,163,1.7)
   await save('mail','<path fill="url(#paper)" d="M0 0H218V126H0Z"/><path fill="#c8987d" d="M1 0L108 87L217 0L108 101Z"/><path fill="#fff4dc" d="M0 0H218L108 89Z"/><circle cx="108" cy="88" r="15" fill="#585778"/>',218,127,2)
+  await save('step',`<path fill="#393651" d="M0 16H523V88H0Z"/>
+    <path fill="url(#cedar)" d="M0 32H520V63H0ZM0 68H520V92H0Z"/>
+    <path fill="#5b3947" d="M0 90H520V99H0Z"/>
+    <path fill="url(#bank)" d="M0 0H508L542 31H0Z"/>
+    <path fill="#fffdf4" d="M0 19Q160 15 239 22T409 23L514 12Q538 12 544 33L472 29L438 41L393 31H0Z"/>
+    ${repeat(6,i=>`<circle cx="${i*84+64}" cy="47" r="4.5" fill="#503946"/><circle cx="${i*84+53}" cy="79" r="3.6" fill="#47324a"/>`)}`,550,104)
   await save('porter',porter,174,302,1.7)
   for(const side of [0,1]){
     await save('leg-'+side,`<path fill="#302d48" d="M17 0H66L59 103H18Z"/>
@@ -34,7 +40,15 @@ export async function station({save,repeat,valley,pine,snow,edge}){
         <path fill="#22243c" d="M14 120H77V128H14Z"/>
       </g>`,80,130,2)
   }
-  await save('sleeve',sleeve,146,59,2)
+  for(const side of [0,1]){
+    await save('mitt-'+side,`<g transform="translate(${side?0:54} 0) scale(${side?1:-1} 1)">
+      <path fill="#393148" d="M3 29L6 48L45 55L49 34Z"/>
+      <path fill="url(#leather)" d="M7 36Q-2 16 11 8Q21 1 37 5Q50 8 48 26Q44 41 37 44Z"/>
+      <path fill="#824938" d="M11 32Q-4 14 6 13Q12 10 21 24Z"/>
+      <path fill="#dc965b" d="M15 8Q39 -1 45 14Q37 10 26 11Z"/>
+      <path fill="#633e48" d="M13 34L40 40L38 47L9 42Z"/>
+      </g>`,54,56,2)
+  }
 }
 
 export const porter=`
@@ -42,10 +56,8 @@ export const porter=`
   <path fill="#553746" d="M44 29H116V76L99 103H55Z"/>
   <path fill="url(#book)" d="M27 188L32 115Q34 86 70 78H112Q143 85 147 123L149 193Q67 212 27 188Z"/>
   <path fill="#6781a7" d="M31 178L40 108Q59 88 119 91L141 110L130 187L83 192Z"/>
-  <path fill="url(#leather)" d="M12 158L42 165L36 186Q29 208 14 196Q0 189 12 158"/>
-  <path fill="#476388" d="M29 103Q9 120 6 171L44 178L54 120L45 103M51 151L63 187L110 190L130 165L66 176Z"/>
+  <path fill="#476388" d="M51 151L63 187L110 190L130 165L66 176Z"/>
   <path fill="#ffb652" d="M33 79Q70 93 129 73L137 91Q88 112 34 97Z"/>
   <path fill="#3b3c5d" d="M32 59Q15 6 79 4Q122 0 132 40L122 55Z"/>
   <path fill="#869abb" d="M24 52Q73 32 132 33L135 55Q67 51 29 71Z"/>
   <path fill="#ffda91" d="M36 54L114 38L133 40L38 60Z"/>`
-export const sleeve='<path fill="#40577d" d="M3 16Q16 0 33 7L106 22L103 53L14 48Q-3 44 3 16"/><path fill="#89a2c6" d="M12 13Q22 5 102 22L91 31L27 19Z"/><path fill="url(#leather)" d="M96 20L114 10Q129 6 121 22Q145 16 145 32Q145 51 120 51L97 48Z"/>'

@@ -163,7 +163,7 @@ These are example prices per million tokens. Reading costs {money(rates.input)},
 
 <Decision kind="cost" captions={[
   {title:'Reading costs. Writing costs more.',text:`Question eight for 1,000 visitors. With no cache, reading ${num(input)} tokens and writing ${output} per visitor costs ${money(bill(0).sum)}.`},
-  {title:'The same start is still clear.',text:`The model can reuse work for the first ${num(prefix)} tokens. Only ${input-prefix} input tokens are new. The same answers now cost ${money(bill(prefix).sum)}.`},
+  {title:'The same start is still clear.',text:`The model can reuse work for the first ${num(prefix)} tokens. Only ${input-prefix} input tokens are new. Writing ${output} tokens costs more than reading all ${num(input)}. Total ${money(bill(prefix).sum)}.`},
   {title:'One change at the start covers it again.',text:'A new timestamp in the first line breaks the match. Put today’s date and time after the fixed text so the start can match again.'},
   {title:'Thinking is digging too.',text:`Here ${thinking} hidden reasoning tokens count as output. That fills the window and brings the bill to ${money(bill(prefix,thinking).sum)}.`},
   {title:'Pay for thinking when it helps.',text:'Opening time is a lookup. Planning for seven people means checking several constraints together.'},

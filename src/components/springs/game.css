@@ -6,8 +6,8 @@
   @container(max-width:690px){.marks .office-name{display:none}}
   .marks span {position:absolute;translate:-50% -50%;color:#35203b;background:#fff1cc;padding:.08em .2em;font:bold max(11px,1.7cqw) var(--font-display)}
   .marks .office-name{background:none;font-size:1.38cqw}
-  .marks .added {color:#852639;background:none;text-decoration:underline;font:700 max(14px,3.2cqw) var(--font-serif);
-    paint-order:stroke fill;-webkit-text-stroke:.11em white}
+  .marks .walked {background:none;white-space:pre;color:#19234c;text-align:center;
+    font:700 2.1cqw/1.08 var(--font-serif);paint-order:stroke fill;-webkit-text-stroke:.12em white}
   .desk {grid-area:1/2/3;align-self:center}
   .panel {display:grid;align-items:center;min-height:20rem}
   .panel > * {grid-area:1/1}
@@ -28,10 +28,24 @@
   .load b {font-size:1.15em}
   .result {font-size:1rem;line-height:1.35}
   .result strong {text-transform:uppercase;font-size:.78em;letter-spacing:.08em}
-  [data-answer] {font-size:1.35em;line-height:1.2;margin:.45em 0;font-weight:650;letter-spacing:-.02em}
+  [data-answer] {text-wrap:balance;font-size:1.35em;line-height:1.2;margin:.45em 0;font-weight:650;letter-spacing:-.02em}
   [data-reason] {color:var(--ink-2)}
   .result li {margin:.5em 0}
+  @media(min-width:961px){
+    [data-answer]:not(:empty){font-size:clamp(1.45rem,1.84vw,1.92rem);padding:.67em .72em;
+      border-radius:.82em .82em .82em .12em;background:light-dark(#dae3f2,#242f46);letter-spacing:-.03em}
+    [data-reason]{font-size:1.1rem;line-height:1.42}
+  }
+  @media(max-width:960px) and (min-height:740px){
+    .play:not(.finished) .map {height:min(100svh - 472px,105cqw,35rem);aspect-ratio:auto}
+    .play:not(.finished) .panel {min-height:18rem}
+    .play:not(.finished) .eyebrow {display:block}
+    .play:not(.finished) .fixed {margin:.15em 0}
+    .play:not(.finished) label{min-height:44px}
+    .play:not(.finished) footer{padding-top:4px}
+  }
   @media(max-width:960px){
+    .marks .walked {display:none}
     .play {grid-template-columns:100%}
     .desk {grid-area:3/1}
     .panel {min-height:19rem}
@@ -55,6 +69,7 @@
     h3 {font-size:1.08rem}
   }
   @media(max-height:440px){
+    form{scroll-margin-top:var(--localnav-h)}
     .play:has(.result:not([hidden])) .panel{min-height:0}
     .play:has(.result:not([hidden])) form{display:none}
     .result{font-size:.84rem}
