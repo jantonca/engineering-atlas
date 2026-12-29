@@ -1,0 +1,88 @@
+import {scrollScene,beats,motion} from '../../scripts/scenes';
+import {starts,position,type Scene,type Label} from './view';
+import {picture} from './picture';
+
+const files=import.meta.glob<string>(['./day/*.webp','!./day/still-*'],{eager:true,query:'?url',import:'default'});
+const portrait=matchMedia('(max-width:760px), (max-aspect-ratio:6/5)');
+
+function annotate(layer:HTMLElement,labels:Label[]){
+  while(layer.children.length>labels.length)layer.lastElementChild!.remove();
+  for(const [i,label] of labels.entries()){
+    const span=layer.children[i] as HTMLElement??layer.appendChild(document.createElement('span'));
+    if(span.textContent!==label.text)span.textContent=label.text;
+    const classes='word '+label.kind,style=position(label);
+    if(span.className!==classes)span.className=classes;
+    if(span.getAttribute('style')!==style)span.setAttribute('style',style);
+  }
+}
+export function mount(track:HTMLElement,fallback:()=>void){
+  const scene=track.dataset.story as Scene;
+  const canvas=track.querySelector('canvas')!;
+  const layer=track.querySelector<HTMLElement>('.live')!;
+  const ctx=canvas.getContext('2d',{alpha:false})!;
+  const schedule=starts[scene];
+  const select=beats(track.querySelector('.beats'),schedule);
+  const assets=new Map<string,HTMLImageElement>();
+  let last=0,revision=0,small=false,loaded=false;
+  function render(p:number){
+    last=p;
+    if(!loaded||!motion())return;
+    const i=schedule.filter(v=>p>=v).length-1;
+    const t=(p-schedule[i])/((schedule[i+1]??1)-schedule[i]);
+    const {art,labels}=picture[scene](i,t,small);
+    select(p);
+    const w=canvas.width/100,h=canvas.height/100;
+    for(const item of art){
+      ctx.globalAlpha=item.alpha;
+      if('d' in item){
+        ctx.setTransform(w,0,0,h,0,0);
+        ctx.fillStyle=item.fill;
+        ctx.fill(new Path2D(item.d));
+      }else{
+        const img=assets.get(item.name)!;
+        let a=item.w*w,b=item.h*h;
+        if(/^(wait|lost|lucky|swimmers|walk)/.test(item.name)){
+          const ratio=img.naturalWidth/img.naturalHeight;
+          a=Math.min(a,b*ratio);
+          b=a/ratio;
+        }
+        ctx.setTransform(1,0,0,1,item.x*w,item.y*h);
+        ctx.rotate(item.angle*Math.PI/180);
+        ctx.drawImage(img,-a/2,-b/2,a,b);
+      }
+    }
+    annotate(layer,labels);
+  }
+  async function resize(){
+    const id=++revision;
+    const {width,height}=layer.getBoundingClientRect();
+    if(!width||!height||!motion())return;
+    const mobile=portrait.matches;
+    if(!loaded||mobile!==small){
+      const names=new Set<string>();
+      for(let i=0;i<5;i++){
+        for(const item of picture[scene](i,1,mobile).art)if('name' in item)names.add(item.name);
+      }
+      if(scene==='invent')names.add('blur');
+      if(scene==='ground'){
+        names.add('spray');
+        for(let j=0;j<8;j++)names.add('walk'+j);
+      }
+      await Promise.all([...names].map(async name=>{
+        const img=assets.get(name)??new Image();
+        if(!assets.has(name))img.src=files['./day/'+name+'.webp'];
+        assets.set(name,img);
+        await img.decode();
+      }));
+    }
+    if(id!==revision)return;
+    loaded=true;
+    small=mobile;
+    const density=Math.min(devicePixelRatio,2,2560/width,1792/height);
+    canvas.width=Math.round(width*density);
+    canvas.height=Math.round(height*density);
+    render(last);
+  }
+  new ResizeObserver(()=>resize().catch(fallback)).observe(layer);
+  scrollScene(track,render);
+}

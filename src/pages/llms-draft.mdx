@@ -5,6 +5,9 @@ title: How LLMs work
 description: You asked where to swim outside. Follow seven visitors up a snowy path to see where the village assistant’s answer leads.
 nav:
   - { id: top, label: The hot springs }
+  - { id: predict, n: "1", label: Two answers }
+  - { id: invent, n: "2", label: Five guesses }
+  - { id: ground, n: "3", label: Changing hours }
 ---
 
 import Hero from '../components/springs/Hero.astro';
@@ -14,3 +17,99 @@ import Hero from '../components/springs/Hero.astro';
   <p>You asked the village's assistant where to swim outside. Seven people followed the answer.</p>
   <small>The village is fictional.</small>
 </Hero>
+
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Say from '../components/lesson/Say.astro';
+import Decision from '../components/springs/Decision.astro';
+import {forks,uphill,downhill,notice,hours,summer,marks} from '../components/springs/story.ts';
+
+<div class="winter-question" id="predict">
+<Predict id="predict" question="Two visitors type the same words to the same assistant. They get two different answers. Why?" options={[
+  {label:'Somebody changed the model between the two questions.',why:'That can happen, but the same model can do this.'},
+  {label:'The software picks from likely pieces, so it can pick another one.',right:true,why:'The scores can be the same and the pick can still differ.'},
+  {label:'One of them asked it wrongly.',why:'Other words can change an answer, but these words were the same.'},
+]} />
+</div>
+
+<SceneHead id="pieces" n="01" topic="Two answers" title="Pick a likely piece. Then do it again." accent="Then do it again." />
+
+<Reveal text="It does not write the sentence. It writes the next piece." length="145vh" />
+
+<Decision kind="predict" captions={[
+  {title:'It scores what could come next.',text:`The model sees the question and “${uphill[0]}”. Wider branches mean higher chances. “${forks[0][0].word}” has ${forks[0][0].share}%.`},
+  {title:'One piece is added. Then it scores again.',text:`The software picks “${uphill[1].trim()}”. The model now sees “${uphill.slice(0,2).join('')}”. Each pick changes the text it scores from, so the path forks again.`},
+  {title:'A piece can be part of a word.',text:`Models call these pieces tokens. Each model splits text its own way. This answer has ${uphill.length} tokens, including the full stop.`},
+  {title:'Same words, another pick.',text:`Back at the first fork, “${downhill[1].trim()}” wins with ${forks[0][1].share}%. The rest of the answer grows from that pick.`},
+  {title:'Neither answer was checked.',text:'Reaching the pool was luck. This assistant had no source and no search tool.'},
+]} />
+
+A [transformer](https://developers.google.com/machine-learning/crash-course/llm/transformers) uses attention to weigh earlier tokens when it scores the next one. Its learned weights stay fixed while it answers.
+
+Settings such as [`temperature`](https://ai.google.dev/gemini-api/docs/prompting-strategies) change how freely the software picks. Some [newer APIs](https://platform.claude.com/docs/en/about-claude/model-deprecations) no longer accept them. No setting makes a sentence true.
+
+<p class="mono-note">The percentages are teaching examples. Sources checked 29 December 2026.</p>
+
+<Say topic="Two answers">It scores the next token, picks one, adds it and repeats. Likely is not the same as true.</Say>
+
+<div class="winter-question" id="invent">
+<Predict id="invent" question="You ask five times, and five times the answer is the same hot springs. How sure are you now?" options={[
+  {label:'Not surer about the village.',right:true,why:'All five runs come from the same model with the same gap.'},
+  {label:'Much surer. Five answers agree.',why:'Agreement shows that the model often picks this answer. It is not a second source.'},
+  {label:'Something is broken. They should all differ.',why:'A likely answer can come back many times.'},
+]} />
+</div>
+
+<SceneHead id="patterns" n="02" topic="Five guesses" title="It fills the gap with what usually fits." accent="what usually fits." />
+
+<Reveal text="Nobody wrote that there are hot springs here. It just fits mountain villages." length="145vh" />
+
+<Decision kind="invent" captions={[
+  {title:'It has seen many mountain villages.',text:'Imagine the training examples as postcards. Many show hot springs. The clip for this village is empty.'},
+  {title:'Training leaves patterns, not a card index.',text:'Training adjusts the weights so the model gets better at predicting tokens. It can still remember some texts word for word.'},
+  {title:'The gap gets the usual picture.',text:'After “mountain village”, hot springs fit the pattern. The model can write a confident falsehood, called a hallucination. Lift the grey-blue water and the hill is bare.'},
+  {title:'A test that rewards guessing.',text:'If only right answers earn points, a wrong guess costs no more than a blank. A lucky guess earns a point. That’s one reason models guess.'},
+  {title:"Make 'I don't know' a good answer.",text:`Now a confident mistake costs a point. Leaving the answer blank still scores ${marks[0].points[1]}. The assistant can admit the gap and suggest who to ask.`},
+]} />
+
+[OpenAI](https://openai.com/index/why-language-models-hallucinate/) explains how tests can reward guessing. Score confident errors below blanks. [Anthropic](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations) recommends allowing uncertainty and giving the model a source. Check the claim yourself. Errors remain possible even with a good source.
+
+<p class="mono-note">[Research on memorisation](https://arxiv.org/abs/2202.07646). Sources checked 29 December 2026.</p>
+
+<Say topic="Five guesses">It fills a gap with what usually fits, so I give it a source and let it say 'I don't know'.</Say>
+
+<div class="winter-question" id="ground">
+<Predict id="ground" question="The pool changes its hours a few times a year. The assistant keeps giving old hours. What do you do first?" options={[
+  {label:'Fine-tune the model on the notices.',why:'You’d have to train it again after every change. It could still mix old and new hours.'},
+  {label:'Use a larger model.',why:"A larger model may not know this month’s hours either."},
+  {label:'Search the current notice for each question.',right:true,why:'A new notice works at once, and the answer can show where it comes from.'},
+]} />
+</div>
+
+<SceneHead id="notice" n="03" topic="Changing hours" title="Give it the notice." accent="the notice." />
+
+<Reveal text="The answer was on the village's board all the time." length="145vh" />
+
+<Figures items={[
+  {value:notice.degrees,label:'Water temperature (°C)'},
+  {value:Number(notice.opens.slice(0,2)),label:'Opens on Wednesday (hour)'},
+  {value:Number(notice.closes.slice(0,2)),label:'Closes on Wednesday (hour)'},
+]} />
+
+<Decision kind="ground" captions={[
+  {title:'It finds the meaning, not the words.',text:'An embedding is a list of numbers for a text. Nearby lists usually mean similar things. “Swim outside” finds “Village pool. Open air” without a shared word.'},
+  {title:'Two notices are near. One is old.',text:`Last summer’s hours were ${hours(summer)}. The app filters by date. Only this winter’s notice remains, ${hours(notice)}.`},
+  {title:'The notice goes in with the question.',text:'The app finds a source and includes it with the question so the model can answer from it. That’s retrieval-augmented generation (RAG). It’s Wednesday. Everyone gets in.'},
+  {title:'No notice, no made-up answer.',text:'Nothing matches skating closely enough. The app sends the visitors to the tourist office.'},
+  {title:'Fine-tuning changes how it speaks.',text:'Training on examples can teach the village’s tone. It can teach facts too, but it’s a poor way to keep changing hours current.'},
+]} />
+
+A photo or [PDF](https://developers.openai.com/api/docs/guides/file-inputs) also becomes tokens. A blurred 8 can become a 3. If the hours live in a database, read that field. A model can misread a good notice, so show it beside the answer.
+
+Guide 16 covers [permissions](/building-ai-features/#records) and [testing](/building-ai-features/#release).
+
+<p class="mono-note">[Embeddings](https://developers.openai.com/api/docs/guides/embeddings), [search filters](https://developers.openai.com/api/docs/guides/retrieval) and [fine-tuning](https://developers.openai.com/api/docs/guides/optimizing-llm-accuracy) checked 29 December 2026.</p>
+
+<Say topic="Changing hours">For facts that change, I search first and give it the source. I fine-tune for style.</Say>
