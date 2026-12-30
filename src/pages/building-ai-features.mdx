@@ -355,7 +355,7 @@ The [assistant-ui policy](https://www.assistant-ui.com/docs/migrations/deprecati
 <RefSection id="ai" kicker="What AI has changed" title="What changed when assistants began to act?">
 
 - A reply can now trigger a [function in your app](https://developers.openai.com/api/docs/guides/function-calling). Check the caller and the inputs before changing data.
-- SDKs can pause for approval. In [Vercel AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling), use `toolApproval`. The older `needsApproval` setting on tools is deprecated.
+- SDKs can pause for approval. In [Vercel AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling), use `toolApproval` for tools the SDK runs locally. Tools run by the provider bypass this setting. The older `needsApproval` setting on tools is deprecated.
 - [MCP servers](https://modelcontextprotocol.io/specification/2026-07-28) can offer tools written by strangers. Treat their descriptions as untrusted unless you trust the server.
 - [Agent tests](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) can check what changed. A booking confirmation means little without a reservation.
 

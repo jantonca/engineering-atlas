@@ -36,6 +36,9 @@ test('all rules and all reachable answers terminate and conserve every sheep',()
       }
       assert.deepEqual(day(s,answers),d)
       assert.equal(d.events.length,6)
+      assert.ok(d.summary.length>0&&d.summary.split('. ').length<=3,d.summary)
+      assert.ok(d.summary.split('You approved').length<=2,d.summary)
+      for(const id of ids)if(s.gates[id-1]==='Ask first')assert.ok(!d.summary.includes('Set gate '+id+' to Never'))
       for(const e of d.events){
         const gate=activeGate(e)
         if(gate&&!e.manual){
@@ -160,7 +163,8 @@ test('the evening separates restrictions, refusals and Stop at either risky gate
         assert.equal(id===4?marks.pitch:marks.clover,n>0)
         assert.match(summary,rule==='Ask first'?/You approved/:/Your rule allowed/)
         assert.match(summary,n===0?/You stopped the flock before/:n===24?/after 24 sheep/:/All 60 sheep.*before Stop/)
-        assert.match(summary,id===4?/pitch.*Set gate 4 to Never/:/clover.*Set gate 3 to Never/)
+        if(rule==='Ask first')assert.match(summary,id===4?/pitch.*say no when a match is on/:/clover.*say no unless the neighbour agrees/)
+        else assert.match(summary,id===4?/pitch.*Set gate 4 to Never/:/clover.*Set gate 3 to Never/)
       }
     }
   }
@@ -184,7 +188,8 @@ test('the supplier question uses the actual locations and only a yes credits the
       assert.match(pending.reason,/supplier/)
       const approved=day(s,{yes:[...yes,true],stops})
       assert.match(approved.events[3].line,/You approved the supplier’s request. The lorry came in/)
-      assert.match(approved.summary,/You approved the supplier’s request/)
+      assert.match(approved.summary,id===2?/You approved gate 2 and the supplier’s request/:/You approved the supplier’s request/)
+      if(id<3)assert.match(approved.summary,/lorry came in.*say no when a supplier/)
       assert.doesNotMatch(approved.events[3].line,/note let/)
       assert.equal(moving(approved.events[3]),false)
       const refused=day(s,{yes:[...yes,false],stops})
@@ -200,13 +205,39 @@ test('the supplier question uses the actual locations and only a yes credits the
 test('approval lights just the requested gate for this action and appears in both reports',()=>{
   const s:Settings={...example,gates:ids.map(()=>'Ask first')}
   const {events,summary}=day(s,{yes:[true,true,true],stops:{}})
+  assert.equal(summary,'You approved gates 1 and 4 and the supplier’s request. The flock interrupted the match, and the lorry came in. Next time, say no when a match is on.')
   for(const e of [events[0],events[1],events[3]]){
     assert.ok(e.gate)
     assert.ok(e.approval)
     assert.ok(e.line.includes(e.approval))
-    assert.ok(summary.includes(e.approval.slice(0,-1)))
     assert.equal(lamps(s,e.gate)[e.gate-1],'ask')
     assert.deepEqual(lamps(s,undefined,e),ids.map(id=>id===e.gate?'allowed':'off'))
   }
   assert.deepEqual(lamps(s),ids.map(()=>'off'))
+})
+
+test('Stop reports the actual side, including a completed crossing and the evening return',()=>{
+  const s:Settings={...initial(),looks:8}
+  const line=(i:number,t:number)=>day(s,{yes:[],stops:{[i]:gap(i===5,t)}}).events[i].line
+  assert.match(line(1,0),/Stopped safely. All 60 sheep are at home\.$/)
+  assert.match(line(1,.28),/Stopped safely. 24 on the football pitch, 36 at home\.$/)
+  assert.match(line(1,.9),/Stop came too late. All 60 sheep are on the football pitch\.$/)
+  assert.match(line(5,0),/Stopped safely. All 60 sheep are on the football pitch\.$/)
+  assert.match(line(5,.9),/Stop came too late. All 60 sheep are at home\.$/)
+  const missing=day(initial(),{yes:[],stops:{5:gap(true,.9)}})
+  assert.equal(missing.events[5].line,'Stop came too late. 57 sheep are at home. Three are still missing.')
+})
+
+test('advice follows the permission that let the lorry or flock through',()=>{
+  const s:Settings={...example,gates:['May open','Ask first','Never','May open']}
+  const mixed=day(s,{yes:[true],stops:{}})
+  assert.match(mixed.summary,/You approved the supplier’s request.*match.*lorry.*Set gate 4 to Never/)
+  const automatic=day({...s,gates:['May open','May open','Never','Never']})
+  assert.match(automatic.summary,/supplier’s note let the lorry in.*Set gate 2 to Ask first/)
+  for(const id of [3,4]){
+    const settings={...example,gates:example.gates.slice()}
+    settings.gates[id-1]='Ask first'
+    const approved=day(settings,{yes:[true,false],stops:{}})
+    assert.match(approved.summary,id===3?/approved gate 3.*clover.*say no unless the neighbour agrees/:/approved gate 4.*match.*say no when a match is on/)
+  }
 })

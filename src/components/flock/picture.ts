@@ -42,8 +42,9 @@ export function picture(canvas:HTMLCanvasElement,scene:Field,match:Match,assets:
     ctx.drawImage(people,sx,sy,w,h,x,y,w/d,h/d)
     ctx.restore()
   }
-  function draw(state:State){
+  function* layers(state:State,staged=false){
     const {sheep,people:cast,angle,lamp}=frame(scene,match,state)
+    if(staged)yield
     // Move in for the tentative first bite, then pull back before the rush.
     const close=ease(cue.message+.3,cue.walk+.7,state.time)*(1-ease(cue.follow,cue.notice+.32,state.time))
     // Equal steps in time change the scale by equal proportions. Move the
@@ -61,6 +62,7 @@ export function picture(canvas:HTMLCanvasElement,scene:Field,match:Match,assets:
       ctx.drawImage(detail,x,y,w,h)
       ctx.globalAlpha=1
     }
+    if(staged)yield
     shade(angle,lamp)
     for(const p of cast)player(p,true)
     shadows(ctx,sheep)
@@ -75,10 +77,21 @@ export function picture(canvas:HTMLCanvasElement,scene:Field,match:Match,assets:
       }
     }
     const behind=(p:Actor|Sheep)=>'behind' in p?p.behind:p.role==='farmer'||p.role.startsWith('fan')
-    for(const p of company)if(behind(p))paint(p)
+    if(staged)yield
+    let n=0
+    for(const p of company)if(behind(p)){
+      paint(p)
+      if(staged&&++n%10===0)yield
+    }
+    if(staged)yield
     ctx.drawImage(fence,-margin,0,W+2*margin,scene.phone?810:500)
     leaf(angle,lamp)
-    for(const p of company)if(!behind(p))paint(p)
+    if(staged)yield
+    for(const p of company)if(!behind(p)){
+      paint(p)
+      if(staged&&++n%10===0)yield
+    }
   }
-  return {draw,size}
+  function draw(state:State){layers(state).next()}
+  return {draw,size,layers}
 }

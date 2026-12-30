@@ -12,14 +12,17 @@ export async function image(url:string){
   if(!response.ok)throw Error('Farm landscape unavailable')
   return createImageBitmap(await response.blob())
 }
-const prepared=new Promise<Pick<Materials,'sheets'|'tracks'>>((resolve,reject)=>{
+const prepared=new Promise<Pick<Materials,'land'|'sheets'|'tracks'>>((resolve,reject)=>{
   const worker=new Worker(new URL('./prepare.ts',import.meta.url),{type:'module'})
   const tracks:Materials['tracks']={}
+  let landscape:ImageBitmap
   const request=()=>worker.postMessage(null)
   worker.onmessage=({data}:MessageEvent<Part>)=>{
+    if('error' in data){worker.terminate();reject(Error(data.error));return}
+    if('land' in data){landscape=data.land;requestAnimationFrame(request);return}
     if('sheets' in data){
       worker.terminate()
-      resolve({tracks,sheets:data.sheets})
+      resolve({land:landscape,tracks,sheets:data.sheets})
       return
     }
     const group=tracks[data.journey]??=[]
@@ -27,9 +30,9 @@ const prepared=new Promise<Pick<Materials,'sheets'|'tracks'>>((resolve,reject)=>
     requestAnimationFrame(request)
   }
   worker.onerror=e=>{reject(e);worker.terminate()}
-  request()
+  worker.postMessage(land)
 })
-export const shared=Promise.all([image(land),image(hands),image(barn),prepared]).then(([land,hands,barn,art])=>({land,hands,barn,...art}))
+export const shared=Promise.all([image(hands),image(barn),prepared]).then(([hands,barn,art])=>({hands,barn,...art}))
 const nextFrame=()=>new Promise(requestAnimationFrame)
 
 export async function mount(track:HTMLElement){
@@ -64,6 +67,7 @@ export async function mount(track:HTMLElement){
     if(!motion()||!canvas.width||painted&&progress===p)return
     const n=Math.min(4,Math.floor(5*p))
     const scene=paint(n,5*p-n,phone.matches)
+    if(!painted&&kind==='limits')track.dataset.painted=''
     progress=p;painted=true
     captions(p)
     spans.forEach((span,index)=>{
@@ -83,17 +87,20 @@ export async function mount(track:HTMLElement){
       span.style.top=100*label.y+'%'
     })
   }
-  if(first&&motion()&&(kind==='limits'||kind==='route')&&track.getBoundingClientRect().top>innerHeight){
+  // The opening lesson has a still over the canvas. Finish each layer
+  // even if a fast scroll reaches it before the worker does.
+  const canStage=()=>motion()&&(kind==='limits'||track.getBoundingClientRect().top>innerHeight)
+  if(first&&(kind==='limits'||kind==='route')&&canStage()){
     fit()
     const state=moment(kind,0,0),camera=view(state,phone.matches)
     const layers=first.layers(state,camera,true)
-    while(motion()&&track.getBoundingClientRect().top>innerHeight){
+    while(canStage()){
       await nextFrame()
       if(layers.next().done){
         await nextFrame()
         // Paint in one pass once the textures are resident, just as on
         // reverse scroll. Some browsers round edges between layers.
-        render(0)
+        if(track.getBoundingClientRect().top>innerHeight)render(0)
         break
       }
     }

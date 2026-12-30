@@ -16,7 +16,9 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
 ---
 <div class="track farm" data-farm={kind} style={`--length:${kind==='stop'||kind==='release'?293:320}vh;--sleeve:${JSON.stringify(mark)}`}>
   <div class="stage">
-    <div class="movie" aria-hidden="true"><canvas></canvas><div class="words"></div></div>
+    <div class="movie" aria-hidden="true" style={kind==='limits'?`--still:url(${assets['./pasture/limits0.webp']});--portrait:url(${assets['./pasture/limits0-phone.webp']})`:undefined}>
+      <canvas></canvas><div class="words"></div>
+    </div>
     <ol class="beats">
       {captions.map(({title,text,detail},i)=>
         <li class:list={[{'is-on':i===0}]}>
@@ -47,8 +49,18 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
       if(!motion())reduced.addEventListener('change',load,{once:true})
       else import('./farm/play').then(player=>player.mount(track)).catch(fallback)
     }
-    const later=track.dataset.farm==='stop'||track.dataset.farm==='release'
-    onFirstView(track,load,later||track.dataset.farm==='limits'?'150% 0px':'85% 0px')
+    const hero=document.querySelector<HTMLElement>('[data-flock]')
+    if(track.dataset.farm==='limits'&&hero){
+      const start=()=>requestAnimationFrame(()=>{
+        if('requestIdleCallback' in window)requestIdleCallback(load,{timeout:150})
+        else load()
+      })
+      if(hero.hasAttribute('data-ready'))start()
+      else hero.addEventListener('flock-ready',start,{once:true})
+    }else{
+      const later=track.dataset.farm==='stop'||track.dataset.farm==='release'
+      onFirstView(track,load,later?'150% 0px':'85% 0px')
+    }
   }
 </script>
 <style is:global>
@@ -67,6 +79,11 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
   :root.motion .farm .print{display:none}
   :root.motion .farm .movie{display:block;grid-area:1/1;min-height:0;max-height:100%;width:min(100%,(100svh - var(--localnav-h) - 8rem)*2.48)}
   .farm canvas,.farm .words{position:absolute;inset:0;width:100%;height:100%}
+  :root.motion .farm[data-farm="limits"] .movie::after{
+    content:"";position:absolute;inset:0;background:var(--still) center/100% 100%;pointer-events:none;
+    transition:opacity .16s
+  }
+  .farm[data-painted] .movie::after{opacity:0}
   :root.motion .farm .beats{grid-area:2/1}
   :root.motion .farm .beats li{translate:none;transition:none}
   :root.motion .farm .beats li:not(.is-on){pointer-events:none}
@@ -101,6 +118,7 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
     .lesson:has(.farm) .figure dt{font-size:.83rem;overflow-wrap:anywhere}
   }
   @media(max-aspect-ratio:1/1),(max-width:700px){
+    :root.motion .farm[data-farm="limits"] .movie::after{background-image:var(--portrait)}
     .farm .print{display:none}
     .farm .print.small{display:block;max-width:35rem}
     .farm :is(.print,.movie){aspect-ratio:390/554}
