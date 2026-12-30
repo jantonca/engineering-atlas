@@ -57,7 +57,10 @@ export function gameView(c:Surface,art:FarmArt){
       else arm=shut
     }
     if(night)arm=farArm=0
-    let shot:Shot=night?small?[1,2,41]:[0,3.7,54]:wide
+    // Keep the three beds and the torn turf large in portrait. Only
+    // the clover incident needs the extra field on the right.
+    const evening:Shot=small?(night?.clover?[3.3,4,35.8]:[-.35,4.6,27.5]):[0,3.7,54]
+    let shot:Shot=night?evening:wide
     const t=ease(0,.136,p)
     if(run&&!night){
       const target:Shot=returning?wide:small?focus[gate]:gate===2?[0,-13.5,46.2]:focus[gate]

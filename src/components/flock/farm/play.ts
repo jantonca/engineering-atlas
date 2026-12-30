@@ -24,19 +24,24 @@ export async function mount(track:HTMLElement){
   const kind=track.dataset.farm!
   const captions=beats(track.querySelector('.beats'),[0,.2,.4,.6,.8])
   const context=canvas.getContext('2d',{alpha:false})!
-  const draw=painter(context,await shared)
-  const late=kind==='stop'||kind==='release'?(await import('./later')).later:null
-  const paint=late?await late(context,kind):(i:number,p:number,small:boolean)=>{
-    const m=moment(kind as Scene,i,p),v=view(m,small)
-    draw(m,v)
-    return v
+  async function renderer(){
+    if(kind==='stop'||kind==='release')return (await import('./later')).later(context,kind)
+    const draw=painter(context,await shared)
+    return (i:number,p:number,small:boolean)=>{
+      const m=moment(kind as Scene,i,p),v=view(m,small)
+      draw(m,v)
+      return v
+    }
   }
+  const paint=await renderer()
   const spans=Array.from({length:kind==='release'?22:12},()=>layer.appendChild(document.createElement('span')))
   const phone=matchMedia('(max-aspect-ratio:1/1), (max-width:700px)')
   const fit=()=>{
     const density=Math.min(2,devicePixelRatio,2100/canvas.clientWidth)
-    canvas.width=Math.round(canvas.clientWidth*density)
-    canvas.height=Math.round(canvas.clientHeight*density)
+    const width=Math.round(canvas.clientWidth*density),height=Math.round(canvas.clientHeight*density)
+    if(width===canvas.width&&height===canvas.height)return false
+    canvas.width=width;canvas.height=height
+    return true
   }
   let progress=0
   function render(p:number){
@@ -72,7 +77,13 @@ export async function mount(track:HTMLElement){
     addEventListener('resize',resume)
   }else{
     fit()
+    // Decoding alone leaves the first scaled draw on the scroll frame.
+    // Use the actual canvas while it is off screen. scrollScene draws
+    // the current position on the next frame, so never paint it twice.
+    if((kind==='stop'||kind==='release')&&track.getBoundingClientRect().top>=innerHeight-1){
+      paint(1,kind==='stop'?.92:.31,phone.matches)
+    }
     scrollScene(track,render)
   }
-  new ResizeObserver(()=>{fit();render(progress)}).observe(canvas)
+  new ResizeObserver(()=>{if(fit())render(progress)}).observe(canvas)
 }

@@ -25,7 +25,9 @@ export async function start(root:HTMLElement){
   }
   function fit(){
     const k=Math.min(2,devicePixelRatio,1700/canvas.clientWidth)
-    canvas.width=Math.round(canvas.clientWidth*k);canvas.height=Math.round(canvas.clientHeight*k)
+    const w=Math.round(canvas.clientWidth*k),h=Math.round(canvas.clientHeight*k)
+    if(canvas.width===w&&canvas.height===h)return
+    canvas.width=w;canvas.height=h
     draw()
   }
   function buttons(names:string[],focus=false){

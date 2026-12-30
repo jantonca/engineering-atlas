@@ -1,0 +1,40 @@
+.lesson:has(.farm-day) {
+  .ref {padding-block:2.25rem;scroll-margin-top:-1rem}
+  #review .decisions li, #review .terms div {padding-block:.8rem}
+  #review .decisions p a {font:inherit;text-decoration:underline;text-underline-offset:.15em}
+  #quiz .drill {padding-block:1rem;margin-top:0}
+  #quiz .drill details {margin-top:.35rem}
+  @media(min-width:78rem){
+    #review .terms {grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.6rem}
+  }
+  @media(max-width:56rem){
+    #review td:nth-child(2)::before {content:'Choose it when'}
+    #review td:nth-child(3)::before {content:'The price'}
+  }
+  @media(max-width:30rem){
+    #quiz .drill {grid-template-columns:1.6rem minmax(0,1fr);gap:.6rem}
+    #quiz .answer {padding-left:0}
+  }
+}
+
+/* With stills, every caption and picture takes up space in the page. */
+:root:not(.motion) .lesson:has(.farm-day) {
+  .scene-head {padding-block:3rem .75rem;scroll-margin-top:var(--localnav-h)}
+  .scene-head h2 {font-size:clamp(2.45rem,5vw,4.5rem)}
+  .farm {margin-block:1.25rem}
+  .farm .beats p {padding-block:.75rem 1rem;font-size:1.0625rem;line-height:1.4}
+  .farm .beats p b {display:inline}
+  .farm-question .predict {margin-top:1.5rem}
+  .say {margin-top:1.75rem;padding-top:1.25rem}
+  > p {margin-top:1.5rem}
+  > p + p {margin-top:.75rem}
+  @media(min-width:701px) and (min-aspect-ratio:1/1) {
+    .tally {font-size:7.6cqw}
+  }
+  @media(max-aspect-ratio:1/1),(max-width:700px) {
+    .farm .beats p {font-size:1rem;line-height:1.35}
+    .farm .print.small {width:clamp(min(100%,20rem),100% - 2 * var(--gutter),35rem)}
+    .farm .tally {font-size:16.8cqw}
+    .farm-question .sx-choice {padding-block:.75rem}
+  }
+}

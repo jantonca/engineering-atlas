@@ -47,7 +47,8 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
       if(!motion())reduced.addEventListener('change',load,{once:true})
       else import('./farm/play').then(player=>player.mount(track)).catch(fallback)
     }
-    onFirstView(track,load,'85% 0px')
+    const later=track.dataset.farm==='stop'||track.dataset.farm==='release'
+    onFirstView(track,load,later?'150% 0px':'85% 0px')
   }
 </script>
 <style is:global>
@@ -141,7 +142,6 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
     padding:1.05em .67em .55em;background:#233848;color:#fff6d2;border:.26em solid #15222e;box-shadow:0 .07em 0 .08em #92adaf,0 .5em 1.2em #14212c74;border-radius:.98em;rotate:-4deg}
   .farm .handset:before{content:'';position:absolute;top:.27em;left:39%;width:22%;height:.18em;border-radius:1em;background:#0c1620}
   .farm .handset::first-line{font-weight:500;color:white;line-height:1.75}
-  .farm .tapping{color:#ffcb7a}
   .farm .choices{line-height:1.64;background:
     linear-gradient(#3d5865,#3d5865) center bottom .54em / calc(100% - .74em) 1.48em no-repeat,
     linear-gradient(#3d5865,#3d5865) center bottom 2.18em / calc(100% - .74em) 1.48em no-repeat,#233848}
@@ -155,10 +155,6 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
   .farm .late{translate:28% -50%;background:#122836f2}
   .farm .button-stop{width:11.6em;background:linear-gradient(#386168,#386168) center bottom .55em / 65% 1.58em no-repeat,#223443;padding-bottom:.64em}
   .farm .button-stop.tapping{background:linear-gradient(#b5401a,#b5401a) center bottom .55em / 65% 1.58em no-repeat,#223443;color:white}
-  .farm .button-stop:after{content:'';position:absolute;bottom:-.19em;right:-.87em;width:3.38em;height:1.42em;
-    background:radial-gradient(ellipse .53em .4em at .83em .54em,#ffdab2 90%,transparent),linear-gradient(#ffcd94,#d6835b 76%,#9e503f);
-    border:.09em solid #723d32;border-radius:1.1em .4em .6em 1.1em;rotate:36deg;box-shadow:.12em .25em .31em #15233188}
-  .farm .button-stop.tapping:after{transform:translate(-1.03em,.13em) rotate(-7deg)}
   .farm .timber{background:linear-gradient(175deg,#8e512e,#633728);border-block:.11em solid #f2cd83;padding:.31em .91em;box-shadow:.12em .2em .22em #29202d88;rotate:-4deg}
   .farm .query{color:#42280c;background:#fff1a8;border-radius:50% 50% 50% .1em;width:1.28em;line-height:1.28;text-shadow:none;font-size:clamp(13px,1.5cqw,24px);box-shadow:0 .08em .15em #56351f9e}
   .farm .reply.done{width:max-content;translate:calc(-100% - .36em) -100%;border-radius:.84em .84em 0 .84em}
