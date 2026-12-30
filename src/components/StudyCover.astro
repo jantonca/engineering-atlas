@@ -1,12 +1,10 @@
 ---
 import FossilPlate from './graphics/FossilPlate.astro';
 import CheckoutTill from './experiments/CheckoutTill.astro';
-import SpecimenPlate from './ai-features/SpecimenPlate.astro';
 import SystemCover from './system-design/SystemCover.astro';
 
 const covers = {
   fossil: FossilPlate, till: CheckoutTill,
-  specimen: SpecimenPlate,
   system: SystemCover,
 };
 interface Props {
@@ -39,7 +37,6 @@ const CoverArt = example && covers[example.art];
     gap: clamp(1.4rem, 3vw, 2.7rem);
     padding: clamp(1.55rem, 3.6vw, 3rem) var(--gutter);
   }
-  .cover-specimen { --swash: #bada9c; }
   .cover-fossil { --swash: #efbd87; }
   .cover-till { --swash: #dce9ac; }
   .folio {

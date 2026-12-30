@@ -4,11 +4,11 @@ export {count,gates,home}
 
 export type Gate=1|2|3|4
 export const ids:Gate[]=[1,2,3,4]
-export type Job='original'|'graze'|'help'|'read'|'return'|'search'|'delivery'
+type Job='original'|'graze'|'help'|'read'|'return'|'search'|'delivery'
 export const notes=[gates[0]+' · 9 cm',gates[1]+' · 12 cm','Private','Club · Winter only']
-export const evidence='Grass: 12 cm, measured 3 days ago.'
+const evidence='Grass: 12 cm, measured 3 days ago.'
 export const question=`Open gate 2?\n${count} sheep cross the road to ${gates[1]}.\n${evidence}`
-export const farmer='farmer',helper='helper'
+const farmer='farmer',helper='helper'
 export const canRead=(user:typeof farmer|typeof helper,id:Gate)=>user===helper?id===1:id!==3
 export function access(job:Job,id:Gate,approved=false){
   if(job==='original')return 'allowed'

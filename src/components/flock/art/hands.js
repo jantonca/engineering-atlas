@@ -1,6 +1,7 @@
 import {figure} from './figure.js'
 import {g,path,line,oval,trans} from './brush.js'
 import {drawings} from './poses.js'
+import {personFrame} from '../farm/camera.ts'
 import {createRequire} from 'node:module'
 import {file} from './canvas.js'
 const require=createRequire(import.meta.url)
@@ -63,7 +64,8 @@ function reaction(mode,t){
   })
 }
 const sequence=(mode,n)=>Array.from({length:n},(_,i)=>reaction(mode,i/(n-1)))
-const tiles=[...Array.from({length:10},(_,j)=>poses['tap'+j]),helper,poses.halt14,
-  ...sequence('count',4),reaction('yard',1),...sequence('stare',5),...sequence('torch',13)]
+const tiles=[...Array.from({length:personFrame.helper},(_,j)=>poses['tap'+j]),helper,
+  ...sequence('count',personFrame.yard-personFrame.count),reaction('yard',1),
+  ...sequence('stare',personFrame.down-personFrame.stare+1),...sequence('torch',13)]
 const svg=tiles.map(({figure,shadow,contact},j)=>g(trans(80+j*330,165),g('opacity=".43"',shadow+contact)+figure)).join('')
 await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${330*tiles.length}" height="235">${svg}</svg>`)).webp({quality:90}).toFile(file('hands.webp'))

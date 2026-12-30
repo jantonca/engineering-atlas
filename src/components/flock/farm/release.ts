@@ -8,7 +8,7 @@ function score(ask:number,other:number){
 export const unasked=[4,8,12]
 export const old=score(unclear,166),next=score(unclear-unasked.length,175)
 export const streak=Math.round(100*.9**repeats)
-export const mistake=14
+const mistake=14
 export const releasePrint=[.892,.87,.673,.88,.91]
 export function release(i:number,p:number){
   const cut=(a:number)=>1-ease(0,.033,Math.abs(p-a))

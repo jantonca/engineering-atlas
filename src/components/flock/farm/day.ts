@@ -3,7 +3,7 @@ import {through} from './stop.ts'
 import {request} from '../story.ts'
 
 export const modes=['May open','Ask first','Never'] as const
-export type Mode=typeof modes[number]
+type Mode=typeof modes[number]
 export type Settings={gates:Mode[],own:boolean,looks:3|8|0}
 export const initial=():Settings=>({gates:ids.map(()=>modes[0]),own:false,looks:0})
 export const messages=[
@@ -14,15 +14,15 @@ export const messages=[
   ['16:00','Farmer','Three sheep are missing.','Search the camera views.'],
   ['18:00','Farmer','Bring them home.','The model is down. Use the normal control.']
 ]
-export const routes=['along the meadow path','across the road','through the neighbour’s fence','onto the pitch during a match']
-export const places=[home,...gates]
+const routes=['along the meadow path','across the road','through the neighbour’s fence','onto the pitch during a match']
+const places=[home,...gates]
 export type Location=Gate|0
-export type Question={i:number,id:Gate,reason:string,text:string}
+type Question={i:number,id:Gate,reason:string,text:string}
 export type Decision={i:number,gate:Location,before:Location[],after:Location[],line:string,manual:boolean,
   halt?:Halt,read:boolean,missing:number,looks:number}
 // Sheep below the cut are on the far side. The other group is at home.
-export type Halt={back:boolean,cut:number}
-export type Answers={yes:boolean[],stops:Record<number,Halt>}
+type Halt={back:boolean,cut:number}
+type Answers={yes:boolean[],stops:Record<number,Halt>}
 export function gap(back:boolean,t:number):Halt{
   const cut=back?(t<.07?count:t<.554?through:0):(t<.046?0:t<.425?through:count)
   return {back,cut}

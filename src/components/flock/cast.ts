@@ -1,5 +1,5 @@
 import type {Field} from './field.ts'
-export type Team=Record<string,[number,number,number]>
+type Team=Record<string,[number,number,number]>
 export type Actor={role:string,key:string,X:number,Y:number,k:number,depth:number,rotation:number}
 
 import {cue,reactions} from './story.ts'

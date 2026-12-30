@@ -147,7 +147,7 @@ export function landscape({phone,W,H,margin,P,world,L,edge,fence,hinge,latch}){
     }
     for(let j=0;j<3100;j++){
       let x=rand()*(W+2*margin)-margin,y=rand()*(phone?510:445)
-      let [p,q]=world(x,y)
+      const [,q]=world(x,y)
       if(q>fence||x<620&&y<210&&rand()<.98||phone&&y<220&&x<760)continue
       let h=rand()*2.7+1.4
       stubble[j%4]+='M'+pt([x,y])+'l'+pt([-2,-h*.8])+'l1.9 1.3l.3 -1.9l.6 2.1l1.8 -1.9l-1.1 '+f(h)+'Z'

@@ -168,8 +168,9 @@ function parts<T>(sheet:(columns:number,rows:number,w:number,h:number,draw:Paint
     const n=i+(j%2)*36
     ears(n,ink,oval)(sin(n*tau/views)>=0?-1:1,floor(j/2)-3)
   })
-  const bite=sheet(24,8,36,24,(i,j,c,ink,oval)=>{
-    const s=sin(i*tau/24),phase=tau*j/8
+  // The muzzle hides the bite beyond 120 degrees either side of the camera.
+  const bite=sheet(17,8,36,24,(i,j,c,ink,oval)=>{
+    const s=sin((i-8)*tau/24),phase=tau*j/8
     const jaw=1.3*cos(phase)+s
     c.translate(jaw,sin(phase))
     oval(0,0,5,2.4,'#1c1924')
@@ -308,7 +309,7 @@ export function animal(ctx:CanvasRenderingContext2D,p:Sheep,sprites:Brushes,z:nu
     sprites.head(j%36,2*round(clamp(down)*6)+floor(j/36),headX,headY,1.14)
     sprites.twitch(j%36,2*p.flick+floor(j/36),headX,headY,1.14)
     if(p.eat>.9&&cos(face)>-.52)
-      sprites.bite(view(face,24),view(p.jaw,8),headX+12*sin(face),headY+23+3*cos(face),1)
+      sprites.bite((view(face,24)+8)%24,view(p.jaw,8),headX+12*sin(face),headY+23+3*cos(face),1)
     if(p.booked>.5){
       ctx.save()
       ctx.translate(headX+22*sin(face),headY+13+sin(p.jaw))

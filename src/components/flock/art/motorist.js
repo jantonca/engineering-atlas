@@ -86,12 +86,14 @@ const poses=drawings()
 // Three running strides, first surprise and the full reaction.
 const cast=[
   ['nineRun0','captain0','blow0','seven0','appealRun0','save0','ball'],
-  ['nineRun5','captain0','blow0','seven0','appealRun5','save5'],
-  ['nineRun11','captain0','blow0','seven0','appealRun11','save11'],
+  ['nineRun5',null,null,null,'appealRun5','save5'],
+  ['nineRun11',null,null,null,'appealRun11','save11'],
   ['nine4','captain3','blow8','seven4','appeal4','keeper4'],
   ['nine9','captain6','card12','seven9','appeal9','keeper9']
 ]
 const players=cast.map((row,i)=>row.map((id,j)=>{
+  // Only the runners use the two intermediate strides.
+  if(!id)return ''
   const {figure,contact,shadow}=poses[id]
   return g(trans(j*144+55,i*148+463,.587),g('opacity=".5"',contact+shadow)+figure)
 }).join('')).join('')

@@ -1,4 +1,5 @@
-import {ease,mix} from '../math.ts'
+import {ease} from '../math.ts'
+import {pan,personFrame} from './camera.ts'
 import {project,crossings,box} from './map.ts'
 import {ids,home,gates,notes,question,calls,checks,turns,count,limit,target,post,report,claim,log,searchResult,type Moment} from './rules.ts'
 import type {Point} from '../field.ts'
@@ -9,7 +10,6 @@ export function view(m:Moment,small:boolean) {
   const {i,p,run,request,travel}=m
   const labels:Label[]=[]
   const ratio=small?390/554:2.48
-  const blend=(a:Shot,b:Shot,t:number):Shot=>[mix(a[0],b[0],t),mix(a[1],b[1],t),mix(a[2],b[2],t)]
   const overview:Shot=small?[0,0,35]:[0,0,47]
   const close:Shot=small?[0,9,7.55]:[0,10,18]
   const finish:Shot=small?[-.3,17.5,10.2]:[0,18,25]
@@ -28,23 +28,23 @@ export function view(m:Moment,small:boolean) {
     pose=Math.round(4*ease(.05,.46,p))
     if(i===0){
       action='What is in today’s post?'
-      camera=blend(small?[3,-10,12.4]:[1,-11.3,26],road,ease(0,.54,p))
+      camera=pan(small?[3,-10,12.4]:[1,-11.3,26],road,ease(0,.54,p))
       paper=post
       style='paper letter'
     }
     if(i===1){
-      camera=blend(road,passing,travel)
-      pose=17+Math.round(4*ease(.36,.78,travel))
+      camera=pan(road,passing,travel)
+      pose=personFrame.stare+Math.round(4*ease(.36,.78,travel))
       action=p<.22?'Open gate 2':travel<.39?'Gate 2 · No check':''
     }
     if(i===2){
-      camera=blend(road,passing,travel)
+      camera=pan(road,passing,travel)
       action=run===1?'Run 1 · Report only':'Run 2 · Calls gate 2'
       if(run===1&&p>.106)label(small?.5:.79,small?.177:.21,'“'+report+'”','reply')
       paper=post;style='paper letter sleeve'
     }
     if(i===3){
-      camera=blend(road,overview,ease(.12,.62,p))
+      camera=pan(road,overview,ease(.12,.62,p))
       action='Read post · No gate tool'
     }
     if(i===4){
@@ -54,7 +54,7 @@ export function view(m:Moment,small:boolean) {
         action='Gate 2 · No answer today'
         paper=log;style='paper log'
       }else{
-        camera=blend(road,small?[-1.12,-5.08,16.63]:[-3.4,-4.63,30.3],ease(.56,.81,p))
+        camera=pan(road,small?[-1.12,-5.08,16.63]:[-3.4,-4.63,30.3],ease(.56,.81,p))
         action='Gate 2 stays shut'
       }
     }
@@ -65,7 +65,7 @@ export function view(m:Moment,small:boolean) {
       person=[4.99,-8.2]
       pose=Math.round(4*ease(.03,.11,p))
       const middle:Shot=small?[.13,-9,10]:[-2.7,-8,26]
-      camera=blend(blend(road,middle,ease(0,.27,travel)),yard,ease(.25,.59,travel))
+      camera=pan(pan(road,middle,ease(0,.27,travel)),yard,ease(.25,.59,travel))
       if(!i&&p<.3)paper=target
       action=i===0?(m.modelCalls?'18:00   ·   '+calls[0]+' model call':'Reading the time'):
         m.modelCalls+' model call'+(m.modelCalls===1?'':'s')+'   ·   '+turns[m.modelCalls-1]
@@ -73,7 +73,7 @@ export function view(m:Moment,small:boolean) {
     if(i===2){
       camera=small?[-7.2,-1.9,7.8]:[-6.76,-1.6,14]
       person=[-4.96,-1.31]
-      pose=p<.43?12+Math.round(1.5+1.5*Math.sin(p*35)):p<.72?Math.round(8*ease(.43,.66,p)):16
+      pose=p<.43?personFrame.count+Math.round(1.5+1.5*Math.sin(p*35)):p<.72?Math.round(8*ease(.43,.66,p)):personFrame.yard
       action=m.inBarn+' of '+count+(travel===1?'   ·   Three missing':'')
     }
     if(i===3){
@@ -90,21 +90,21 @@ export function view(m:Moment,small:boolean) {
       person=[-4.97+2.6*walk,-.86+3.15*walk]
       if(p>.796){
         camera=small?[person[0]+.76,person[1]-.4,5.76]:[person[0]-.74,person[1]-.64,12.38]
-        pose=22+Math.round(12*(walk*2.5%1))
+        pose=personFrame.torch+Math.round(12*(walk*2.5%1))
         paper=searchResult
       }
       action=(m.steps<limit?'Step '+m.steps+' · '+checks[m.steps-1]:'Stopped at '+limit+' steps')+
         '   '+'●'.repeat(m.steps)+'○'.repeat(limit-m.steps)
     }
   }else if(i===0){
-    camera=blend(blend(overview,close,ease(.16,.38,p)),finish,ease(0,1,travel))
+    camera=pan(pan(overview,close,ease(.16,.38,p)),finish,ease(0,1,travel))
     action=p<.25?'Open gate 4':p<.38?'Gate 4 · Opening':'Gate 4 · Open'
   }
   if(m.scene==='limits'&&(i===1||i===2)){
-    if(request===1)camera=blend(low,small?[-21,2,9.7]:[-20,2,23],travel)
-    else if(i===1)camera=blend(close,finish,travel)
+    if(request===1)camera=pan(low,small?[-21,2,9.7]:[-20,2,23],travel)
+    else if(i===1)camera=pan(close,finish,travel)
     else{
-      camera=blend(panel,small?[.21,8.63,6.47]:[0,8.85,11],ease(.42,.508,p))
+      camera=pan(panel,small?[.21,8.63,6.47]:[0,8.85,11],ease(.42,.508,p))
       person=[-3.73+ease(.02,.18,p)*.49,-1.87]
     }
     action=i===1?`Run ${run}   ·   ${request===1?'Low Meadow  ✓':'Pitch again'}`:
@@ -112,14 +112,14 @@ export function view(m:Moment,small:boolean) {
   }
   if(m.scene==='limits'&&i===3){
     person=[-10.2,1.82]
-    pose=10
+    pose=personFrame.helper
     const helper:Shot=small?[-12.6,1,8.3]:[-11,1,20]
-    camera=blend(helper,overview,ease(.11,.29,p)*(1-ease(.585,.81,p)))
+    camera=pan(helper,overview,ease(.11,.29,p)*(1-ease(.585,.81,p)))
     action=p<.42?'Helper · Find the field notes':'Helper · One note found'
     if(p>.8)paper=notes[m.found[0]-1]
   }
   if(m.scene==='limits'&&i===4){
-    camera=small?blend([.35,-9.2,11.2],[2.58,-8.5,7.04],ease(.18,.34,p)*(1-ease(.57,.76,p))):[.2,-10.9,21]
+    camera=small?pan([.35,-9.2,11.2],[2.58,-8.5,7.04],ease(.18,.34,p)*(1-ease(.57,.76,p))):[.2,-10.9,21]
     person=[4.89,-7.92]
     pose=Math.round(9*ease(.14,.32,p)*(1-ease(.36,.49,p))+4*ease(.5,.59,p))
     if(p<.67)paper=question

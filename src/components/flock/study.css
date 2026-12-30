@@ -8,6 +8,8 @@
     #review .terms {grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.6rem}
   }
   @media(max-width:56rem){
+    #review tr {padding-block:.7rem}
+    #review td::before {display:inline;margin:0 .65rem 0 0}
     #review td:nth-child(2)::before {content:'Choose it when'}
     #review td:nth-child(3)::before {content:'The price'}
   }

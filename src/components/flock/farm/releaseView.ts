@@ -1,5 +1,5 @@
 import {ease,mix} from '../math.ts'
-import {frame,pan,label} from './camera.ts'
+import {frame,pan,label,personFrame} from './camera.ts'
 import {next,old,total,unasked,type Release} from './release.ts'
 import {local,farms,firstFarm,valley} from './valley.ts'
 import type {Label,Shot} from './view.ts'
@@ -12,7 +12,7 @@ export function releaseView(m:Release,small:boolean){
   const say=(text:string)=>labels.push(label(small?.5:.029,small&&i===3?.044:.079,text))
   const timber=(text:string)=>labels.push(label(small?.5:.88,small?.908:.118,text,'timber'))
   if(i===0){
-    const view=frame(small,pan(small?[-10,1,13]:[-9.5,2,26],small?[-16,1,17]:[-16,1,30],ease(.24,.78,p)),[-11,-1.24],p>.59?17+Math.round(4*ease(.59,.79,p)):Math.round(4*ease(0,.16,p)),labels)
+    const view=frame(small,pan(small?[-10,1,13]:[-9.5,2,26],small?[-16,1,17]:[-16,1,30],ease(.24,.78,p)),[-11,-1.24],p>.59?personFrame.stare+Math.round(4*ease(.59,.79,p)):Math.round(4*ease(0,.16,p)),labels)
     say(p<.57?request:'Low Meadow')
     timber('Test farm')
     return view

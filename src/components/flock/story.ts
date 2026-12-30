@@ -26,7 +26,7 @@ export const finalTime=(t:number)=>Math.min(cue.done,t)+Math.max(0,t-cue.quiet)
 export type State={time:number,whistle:number|null,paused:boolean}
 export const replay=():State=>({time:cue.kick,whistle:null,paused:false})
 export const finish=():State=>({...replay(),time:cue.done,paused:true})
-export const duration=2.84
+const duration=2.84
 export function advance(state:State,dt:number):State{
   if(state.whistle!==null){
     const w=state.whistle+dt

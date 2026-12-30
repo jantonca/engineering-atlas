@@ -154,7 +154,7 @@ function plan(journey:Drive){
 }
 export const drove=(journey:Journey)=>journey==='pitch'||journey==='low'?meadow(journey):plan(journey)
 
-export type Passage={scene:'passage',journey:'drive',i:number,p:number,q:number,travel:number,
+type Passage={scene:'passage',journey:'drive',i:number,p:number,q:number,travel:number,
   time?:(id:number)=>number,shake?:number,look?:number}
 export function flock(tracks:Track[],m:Moment|Passage){
   const list:Sheep[]=[]

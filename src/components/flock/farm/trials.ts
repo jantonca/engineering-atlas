@@ -3,6 +3,7 @@ import {farms,firstFarm,tilt,valley} from './valley.ts'
 import {type Release} from './release.ts'
 import {ease} from '../math.ts'
 import {project as P} from './map.ts'
+import {personFrame} from './camera.ts'
 import {brushes} from './yard.ts'
 import type {View} from './view.ts'
 
@@ -15,7 +16,7 @@ export function trials(c:Surface,art:FarmArt,land:CanvasImageSource,canvas=()=>d
     tile.width=1848;tile.height=1232
     const ctx=tile.getContext('2d')!
     const draw=fieldwork(ctx,art)
-    draw({left:-42,top:-28,width:84,height:56,person:[-11,-1.24],pose:21,labels:[],small:false},
+    draw({left:-42,top:-28,width:84,height:56,person:[-11,-1.24],pose:personFrame.down,labels:[],small:false},
       {sheep:herd(art.out[0],1,1),gates:{request:1,arm:1,barnOpen:0,pulse:0,p:1,rights:['allowed','off','off','allowed']}})
     ctx.globalCompositeOperation='destination-in'
     ctx.translate(-6,2);ctx.scale(1.34,1)
@@ -38,7 +39,7 @@ export function trials(c:Surface,art:FarmArt,land:CanvasImageSource,canvas=()=>d
     const [fx,fy]=farms[firstFarm]
     const rising=i===1&&width<(v.small?24:40)
     if(rising){
-      draw({...v,left:left-fx,top:top-fy,pose:21,person:[-11,-1.24]},{
+      draw({...v,left:left-fx,top:top-fy,pose:personFrame.down,person:[-11,-1.24]},{
         sheep:herd(art.out[0],1,1),gates:{request:1,arm:1,barnOpen:0,pulse:0,p:1,rights:['allowed','off','off','allowed']}})
       const z=c.canvas.width/width
       c.setTransform(z,0,0,z,-z*left,-z*top)

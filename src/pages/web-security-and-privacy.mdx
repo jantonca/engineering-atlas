@@ -141,7 +141,7 @@ Under the [GDPR](https://commission.europa.eu/law/law-topic/data-protection/info
 
 Australia’s [APP 11](https://www.legislation.gov.au/C2004A03712/latest/text) requires reasonable steps to protect personal information and destroy or de-identify unneeded data, subject to exceptions. The [serious privacy invasion tort](https://www.legislation.gov.au/C2024A00128/asmade/text) began 10 June 2025. From 10 December 2026, covered entities must disclose [qualifying automated decisions](https://ministers.ag.gov.au/media-centre/australians-gain-greater-visibility-ai-and-automated-decisions-10-12-2026) in privacy policies.
 
-Check what leaves the browser before and after consent changes. Get legal advice for your use case. See [telemetry](/monitoring-and-reliability/#trace) and [prompt injection](/building-ai-features/#request).
+Check what leaves the browser before and after consent changes. Get legal advice for your use case. Check [telemetry](/monitoring-and-reliability/#trace) for personal data. If an assistant reads guest messages, test for [prompt injection](/building-ai-features/#note).
 
 <Say>“I allowlist fields at the source and set a purpose and deletion date for every copy, including the model’s.”</Say>
 
@@ -249,7 +249,7 @@ Check [browser support](/web-platform-foundations/#browser-support) on the devic
 
 A triage assistant turns a support message into a second data export. A booking ID can still identify a guest through a lookup. Give the model only the fields it needs and check what the provider stores.
 
-Treat the reply like another guest note. Render it as text. If the assistant asks to refund a booking, check the caller’s permission again before acting. See [prompt injection](/building-ai-features/#request).
+Treat the reply like another guest note. Render it as text. If the assistant asks to refund a booking, check the caller’s permission again before acting. See [prompt injection](/building-ai-features/#note).
 
 </RefSection>
 

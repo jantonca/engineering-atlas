@@ -1,7 +1,7 @@
 import {gap,type Decision,type Traces,type Location,type Settings} from './day.ts'
 import {fieldwork,herd,wash,type FarmArt,type Surface} from './fieldwork.ts'
 import {hold} from './passage.ts'
-import {frame,pan} from './camera.ts'
+import {frame,pan,personFrame} from './camera.ts'
 import {moment,type Gate,count,ids,limit,returned} from './rules.ts'
 import {project as P} from './map.ts'
 import {brushes} from './yard.ts'
@@ -85,7 +85,7 @@ export function gameView(c:Surface,art:FarmArt){
     const look=Math.min(steps,1+Math.floor(p*steps))
     const clue=search&&look>=6
     if(clue)shot=pan(wide,small?[6.38,10,8]:[6.6,10,16],ease(5/steps,6/steps,p)*(s.looks?1:1-ease(6/steps,7/steps,p)))
-    const v=frame(small,shot,i===2?[11.09,2.23]:[-7.64,-1.66],i===2?10:night&&!night.awake?21:3)
+    const v=frame(small,shot,i===2?[11.09,2.23]:[-7.64,-1.66],i===2?personFrame.helper:night&&!night.awake?personFrame.down:3)
     const h=v.width*c.canvas.height/c.canvas.width
     v.top+=(v.height-h)/2;v.height=h
     const rights=s.gates.map(rule=>rule==='Never'?'off':rule==='Ask first'?'ask':'allowed')

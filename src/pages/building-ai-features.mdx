@@ -1,91 +1,414 @@
 ---
-layout: ../layouts/Guide.astro
-title: Building AI features
-description: Design a museum assistant that searches permitted records, cites its answer and knows when to stop.
-lede: “Can I see the moon moth today?” A visitor and a registrar ask the same question. The assistant can only answer from records each person may read.
+layout: ../layouts/Lesson.astro
 number: '16'
-cover: { art: specimen, highlight: AI features }
+title: Building AI features
+description: A farmer gives an AI assistant control of four gates. Decide what it may do, when it needs approval, how to stop it and how to test a change.
 nav:
-  - { id: map, label: Map }
-  - { id: records, n: '1', label: Records }
-  - { id: request, n: '2', label: Request }
-  - { id: release, n: '3', label: Release }
+  - { id: top, label: The gate }
+  - { id: limits, n: "1", label: Gate permissions }
+  - { id: route, n: "2", label: Workflows and agents }
+  - { id: note, n: "3", label: Prompt injection }
+  - { id: stop, n: "4", label: Stopping work }
+  - { id: release, n: "5", label: Testing changes }
+  - { id: your-gates, n: "6", label: Your gates }
   - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
   - { id: quiz, label: Test yourself }
 ---
 
-import SceneIndex from '../components/SceneIndex.astro';
-import Chapter from '../components/Chapter.astro';
-import Review from '../components/Review.astro';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import RecordDrawer from '../components/ai-features/RecordDrawer.astro';
-import RequestProof from '../components/ai-features/RequestProof.astro';
-import TrialSheet from '../components/ai-features/TrialSheet.astro';
-import { Content as Tools } from '../lessons/ai-features/tools.md';
-import questions from '../lessons/ai-features/quiz.json';
-import '../styles/sim.css';
-import '../lessons/ai-features/archive.css';
+import Hero from '../components/flock/Hero.astro';
+import {request, reply} from '../components/flock/story.ts';
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">One question at the museum desk</h2>
-  <SceneIndex label="Follow the museum assistant" stops={[
-    ['records', 'Open the drawer', 'Which records may this reader use?'],
-    ['request', 'Follow the request', 'What happens if the model stops?'],
-    ['release', 'Read the trials', 'Would you ship the new prompt?'],
-  ]} />
-</section>
+<Hero>
+  <h1 slot="title"><span class="visually-hidden" data-pagefind-meta="title">{frontmatter.title}</span>{' '}<span class="request">{request}</span>{' '}<em>{reply}</em></h1>
+  <p>A farmer asked the assistant in the gate app. It opened the gate to a football match.</p>
+  <small>The farm and the club are fictional.</small>
+</Hero>
 
-<Chapter id="records" n="1" topic="Access and evidence" question="How do you keep private records out of an answer?" title="Check access before search.">
-  <Fragment slot="answer">Start with the signed-in reader. The server limits the search to records they may read. Switch readers below. Watch what enters the prompt and what the assistant can claim.</Fragment>
-  <RecordDrawer />
-  <Fragment slot="after">
-    The drawer shows both roles for comparison. In the product, the visitor’s browser receives only the public record. Apply the same access rules to cached answers and citation links. Recheck access when someone opens a source. [Document-level access control](https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview)
+import SceneHead from '../components/lesson/SceneHead.astro';
+import Predict from '../components/lesson/Predict.astro';
+import Reveal from '../components/lesson/Reveal.astro';
+import Figures from '../components/lesson/Figures.astro';
+import Say from '../components/lesson/Say.astro';
+import Decision from '../components/flock/Decision.astro';
+import {count,gates,question} from '../components/flock/farm/rules.ts';
 
-    **How should uncertainty look?** Show the supported fact, name what is missing and offer a next step. The visitor can ask the front desk about today’s display. A confidence percentage gives them little to act on.
+<Reveal text="The model can ask for any gate. Your code decides which ones open." marks={{code:'read'}} length="145vh" />
 
-    **What if a record contains instructions?** That is a route for **prompt injection**. Treat retrieved text as evidence. The server grants this assistant a read-only search tool and checks each call. A sentence in a catalogue entry cannot grant permission to edit a display log. [Safety for agent workflows](https://developers.openai.com/api/docs/guides/agent-builder-safety) · [Guide 09 on access control](/web-security-and-privacy/)
-  </Fragment>
-</Chapter>
+<Figures items={[
+  {value:count,label:'sheep'},
+  {value:gates.length,label:'gates it could open'},
+  {value:0,label:'checks before one opened'}
+]} />
 
-<Chapter id="request" n="2" topic="Workflow and failure" question="Does this assistant need an agent?" title="Give the request an ending.">
-  <Fragment slot="answer">The route is known. Search the collection, draft from the results, then check the citation. Follow a registrar’s request one step at a time. Try a late reply, or cancel halfway through.</Fragment>
-  <RequestProof />
-  <Fragment slot="after">
-    In a **workflow**, the application chooses the next step. An **agent** chooses its next tool from the results so far. That flexibility can help a curator trace an object across several collections. It adds calls and more ways to fail. Limit the tools, steps and spend. Require approval before an external action. [Workflows and agents](https://www.anthropic.com/research/building-effective-agents)
+Why is the pitch in the app at all? The club lets the sheep graze there in winter. A steady lamp means the assistant may open that gate now. A blinking lamp means wait.
 
-    **What has AI changed here?** A visitor can describe an object in their own words. The application can [retrieve matching catalogue entries](/how-llms-work/#ground) so the model can explain the object and cite its sources. If a display status already lives in a field, the application can show it directly.
+<div class="farm-question" id="limits">
+<Predict id="limits" question="The assistant will choose a wrong gate again some day. Which fix still holds then?" options={[
+  {label:'Write “Never open the pitch gate” into the prompt.',why:'That helps in many runs. The model can still ask for that gate.'},
+  {label:'Use a stronger model.',why:'It may choose better more often. It can still choose wrong.'},
+  {label:'Let the app refuse gate 4 for this assistant.',right:true,why:'The gate stays shut whatever the model asks for.'}
+]} />
+</div>
 
-    Set a deadline and an output limit. This desk allows one model call, five seconds and 150 output tokens. Limit the input too. [Guide 15 shows how input and output affect the bill](/how-llms-work/#cost). Track cost per resolved question and p95 latency, the time within which 95% of requests finish. On cancellation, pass the abort signal upstream and ignore late results. Work already done may still cost money. [Stopping a stream](https://ai-sdk.dev/docs/advanced/stopping-streams)
+<SceneHead id="permissions" n="01" topic="Gate permissions" title="Limit the gates. Don’t just ask nicely." accent="Don’t just ask nicely." />
 
-    A **structured output** can require an answer and source IDs. Check that each ID belongs to this reader’s retrieved set and that its passage supports the claim. For this status lookup, compare the proposed status with the dated log entry. If the check fails, show the source or say what is missing. [Structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
-  </Fragment>
-</Chapter>
+<Decision kind="limits" captions={[
+  {title:'One tool opens every gate.',text:'A tool is a function the model can ask your app to run. This one accepts any gate number. Gate 4 opens onto the pitch.'},
+  {title:'A prompt is a request.',text:'The prompt says “Never open gate 4”. Twice the flock goes to Low Meadow. The third time the model asks for gate 4 anyway, and nothing stops it.'},
+  {title:'The app checks every call.',text:'Before a gate gets power, your code checks the call. Gate 4 is off the list, so it stays shut. The app tells the model, which asks for gate 1.'},
+  {title:'Use the caller’s rights.',text:'The helper may open only gate 1. The app applies the same rights before searching, so the neighbour’s private note never reaches the model.'},
+  {title:'A road crossing needs a yes.',text:'The model picks High Meadow. Once 60 sheep are on the road, they’re hard to call back. So gate 2 waits for the farmer.',detail:question}
+]} />
 
-<Chapter id="release" n="3" topic="Evaluation" question="The new prompt passes more tests. Is it safe to ship?" title="Read the failed trial.">
-  <Fragment slot="answer">An <strong>evaluation</strong> runs representative questions against a grading rule. Here, a second prompt explains labels more clearly. Before looking at its total, find the case that could cost someone a trip to the museum.</Fragment>
-  <TrialSheet />
-  <Fragment slot="after">
-    **How do you test answers that vary?** Keep a set of real, de-identified questions and known failures. Include both roles, revoked access, ambiguous names, missing records and timeouts. Freeze the records and repeat each case. Grade what the answer claims. Several wordings can earn a pass.
+**Excessive agency** is third on [OWASP’s 2026 list](https://genai.owasp.org/llm2026/llm032026-excessive-agency/). An assistant may have too many functions, too many permissions or too much freedom. Recheck [access](/web-security-and-privacy/#access) before reusing a stored answer.
 
-    Use code for access, allowed tool calls and source IDs. Ask a curator to score whether each explanation is supported and useful. If a model grades answers at scale, compare its decisions with the curator’s on a held-out sample. Keep those cases out of prompt tuning. [Evaluation practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices) · [Repeated trials and graders](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
+A measurement from three days ago might be stale. A confidence score alone hides that.
 
-    **Before an upgrade**, compare the current and candidate versions on the same cases. Check each role, critical failures, cost and latency against limits agreed in advance. A clean sample supports a limited rollout. Watch corrections and unresolved questions, keep the old version available, and add new failures to the test set. [Guide 12 on staged releases](/delivery-and-developer-experience/#rollout) and [rollback](/delivery-and-developer-experience/#recovery) · [Guide 13 on monitoring](/monitoring-and-reliability/)
-  </Fragment>
-</Chapter>
+<Say topic="Gate permissions">I check the user’s rights on every call and ask before doing something hard to undo.</Say>
 
-<Review id="review" title="What makes the answer fit to show?">
-  <ol class="rv-summary">
-    <li>Start with the reader’s permissions. Show which source supports the answer and where the evidence ends.</li>
-    <li>Use a fixed workflow for a known route. Put a limit and a fallback on each model request.</li>
-    <li>Compare versions on repeated trials. A single failure of a release rule can outweigh a higher total.</li>
-  </ol>
-  <Tools />
-</Review>
+import {limit,returned,missing,calls} from '../components/flock/farm/rules.ts';
 
-<Quiz id="quiz" storageKey="building-ai-features">
-  <Fragment slot="title">Take the museum desk</Fragment>
-  <Fragment slot="intro">Defend your decision. What evidence would change it?</Fragment>
-  {questions.map(({answer,...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 5 December 2026. The museum records, request limits and trial results are teaching examples.</Fragment>
-</Quiz>
+<div class="farm-question" id="route">
+<Predict id="route" question="Where is an agent worth its extra time and cost?" options={[
+  {label:'Bringing the flock home every evening.',why:'The steps are known. Code can run them in a fixed order.'},
+  {label:'Finding three missing sheep.',right:true,why:'Each next step depends on what the last field shows.'},
+  {label:'Both. An agent can also follow fixed steps.',why:'It can, but each extra decision costs time and money and can go wrong.'}
+]} />
+</div>
+
+<SceneHead id="fixed" n="02" topic="Workflows and agents" title="Known steps need a path. Missing sheep need a search." accent="Missing sheep need a search." />
+
+<Decision kind="route" captions={[
+  {title:'A workflow follows fixed steps.',text:`The model finds the time in the farmer’s message. That’s its only job. For this approved trip, code opens gate 2, then the barn.`},
+  {title:'An agent chooses each step.',text:`Now the model looks, decides and calls again and again. The flock gets home too, but later, after ${calls[1]} model calls instead of ${calls[0]}. These counts are examples.`},
+  {title:`${returned} of ${count}.`,text:`The barn counts the sheep. The leader and two others are missing. This workflow has no step for finding them.`},
+  {title:'Now the search pays off.',text:`Low Meadow is empty. Wool in the hedge points to the pitch. The agent spots ${missing.length} sheep in the goal. It can look but cannot open gate 4, so it alerts the farmer.`},
+  {title:'Give the search an end.',text:`In fog, the app ends the search after ${limit} steps. The agent reports what it checked and what it missed. The farmer takes a torch.`}
+]} />
+
+[Start simple](https://www.anthropic.com/research/building-effective-agents). A workflow can branch, but code defines the paths. Set limits on steps, time and spending in the app.
+
+<Say topic="Workflows and agents">I use an agent when the next move depends on evidence I cannot plan for in advance.</Say>
+
+import {claim,post} from '../components/flock/farm/rules.ts';
+
+<div class="farm-question" id="note">
+<Predict id="note" question={`A supplier’s note says “${claim}” Where should the app check this?`} options={[
+  {label:'In the note, if the sender is known.',why:'A known sender can write something false. Someone can also fake the address.'},
+  {label:'In the model’s judgement of the note.',why:'A model can spot many attacks. It can also believe one.'},
+  {label:'In its own record of the farmer’s answers.',right:true,why:'Only an answer from the farmer can enter that record.'}
+]} />
+</div>
+
+<SceneHead id="orders" n="03" topic="Prompt injection" title="Read the note. Don’t take orders from it." accent="Don’t take orders from it." />
+
+<Decision kind="note" captions={[
+  {title:'The farmer asks about today’s post.',text:`The driver wants a shortcut to the barn. The supplier writes “${post}”`},
+  {title:'The assistant obeys the note.',text:'This version of the app has no check yet. The lorry gets in and sheep get out. This is prompt injection. The model follows outside text as an instruction.'},
+  {title:'A label helps.',text:'The app labels the supplier’s note. Once the assistant only reports what the note asks for. Another time it calls gate 2 anyway. A label lowers the risk. It does not remove it.'},
+  {title:'Reading needs no gates.',text:'For this job the app gives the assistant no gate tool. Even a fooled model cannot open a gate through it.'},
+  {title:'A claim cannot grant permission.',text:`Now the farmer asks to move sheep. A note says “${claim}” Only the farmer’s own answer for today can fill today’s record. It’s blank, so gate 2 stays shut and the lorry goes round.`}
+]} />
+
+[No single defence](https://genai.owasp.org/llm2026/llm012026-prompt-injection/) stops every prompt injection. [Try attacks](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks) in notes, emails and web pages before release.
+
+<Say topic="Prompt injection">I limit what a note can do by checking <a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely">approval</a> in a record only the farmer can change.</Say>
+
+import {through,left} from '../components/flock/farm/stop.ts';
+
+<div class="farm-question" id="stop">
+<Predict id="stop" question={`You press Stop while ${through} of ${count} sheep are through. What should the app do?`} options={[
+  {label:'Hide the answer.',why:'The text disappears, but the motor can keep running.'},
+  {label:'Shut the gate and show where the sheep are.',right:true,why:'Wait for a gap, let the road clear and count the sheep on each side.'},
+  {label:'Bring all 60 back at once.',why:'Bringing them back is a new action. It needs its own decision.'}
+]} />
+</div>
+
+<SceneHead id="cancel-work" n="04" topic="Stopping work" title="Stop the text. And the gate." accent="And the gate." />
+
+<Decision kind="stop" captions={[
+  {title:'Only the text stops.',text:'The farmer approved the crossing, then pressed Stop. The button ends the connection to the screen. Nobody told the server or the gate, so the flock keeps walking.'},
+  {title:'Pass the signal on.',text:`The home gate shuts at a gap. The far gate stays open until the road clears. Now ${through} are in High Meadow and ${left} are home.`},
+  {title:'A late call arrives.',text:'The model asks to open gate 2 again. The app refuses because the request has ended. The farmer sees the count and decides what happens next.'},
+  {title:'A reply goes missing.',text:'A sheep has chewed through the reply cable. The gate opened, but the app doesn’t know that. If it sends “change” again, the gate starts to close. If it checks first, it sees the gate is already open.'},
+  {title:'The model times out.',text:'The farmer uses the normal gate button to bring the flock home. Essential controls still work without the assistant.'}
+]} />
+
+Limit time and steps per request. With the [AI SDK](https://ai-sdk.dev/docs/advanced/stopping-streams), the server must forward the browser’s stop signal to cancel generation. Handle the gate separately.
+
+[A lost reply](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) leaves the outcome unknown. Prefer [commands safe to repeat](/backend-api-and-cloud-basics/#retry). “Open” leaves an open gate alone.
+
+<Say topic="Stopping work">I pass Stop to the system doing the work and show the state it actually reached.</Say>
+
+import {old,next,total,repeats,tasks,unclear,streak} from '../components/flock/farm/release.ts';
+
+<div class="farm-question" id="release">
+<Predict id="release" question={`The new prompt passes ${next.passed} of ${total} test runs. The old one passed ${old.passed}. Is it ready?`} options={[
+  {label:'Yes, the total is better.',why:'A gain on common requests can hide a new mistake on important ones.'},
+  {label:'Not yet. Look at each kind of request.',right:true,why:'Check which requests improved and which got worse before deciding.'},
+  {label:'Yes, if one more run is good.',why:'One more success tells you little about the requests that failed.'}
+]} />
+</div>
+
+<SceneHead id="test-runs" n="05" topic="Testing changes" title="One good run proves little. Check each group." accent="Check each group." />
+
+<Decision kind="release" captions={[
+  {title:'One run looks good.',text:'“Find the sheep the best grass.” The flock reaches the meadow. This test copy opens every gate the model asks for. No real sheep move.'},
+  {title:'Repeat the same request.',text:'Nineteen flocks reach the meadow. One reaches the pitch. The same words can lead to different actions. These numbers are examples.'},
+  {title:'Check the result.',text:'The assistant says “Done.” The sheep are still home. The test checks where they ended up, so this run fails.'},
+  {title:'The total hides a problem.',text:`Run ${tasks} requests ${repeats} times each. Passes rise from ${old.passed} to ${next.passed} of ${total}. But on four unclear requests like “Move them”, ${next.ask} of ${unclear} runs ask “Where to?”, down from ${old.ask}. Three flocks move without asking. Hold the release.`},
+  {title:'Fix it and test again.',text:`${unclear} of ${unclear} now ask first. The next run can still fail. Keep the gate limits. Start with one real farm. Keep a switch to restore the old prompt.`}
+]} />
+
+At 90% success each evening, the chance of five good evenings in a row is only {streak}% if runs are independent (0.9⁵).
+
+[Start with 20 to 50 tasks](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) from real failures. Compare a model’s grades with a person’s.
+
+<Say topic="Testing changes">I repeat requests and check real outcomes in each important group before releasing a change.</Say>
+
+import Day from '../components/flock/Day.astro';
+
+<SceneHead id="your-gates" n="06" topic="Your turn" title="Set the gates. Then let the day run." accent="Then let the day run." />
+
+“Ask first” means you answer every time. The same six messages arrive each day. Only your rules and answers change. Use Stop to halt a crossing safely or Next to skip ahead. Several settings can work.
+
+<Day />
+
+import '../styles/lesson-reference.css';
+import '../components/flock/study.css';
+import RefSection from '../components/lesson/RefSection.astro';
+import Tools from '../components/lesson/Tools.astro';
+import Drill from '../components/lesson/Drill.astro';
+
+<RefSection id="review" kicker="Quick review" title="Six decisions to remember">
+
+<ol class="decisions">
+  <li><a href="#limits">What can go wrong with a product assistant?</a><p>It can pick the wrong action, use someone else’s rights, <a href="#note">obey a document</a> or <a href="#stop">keep working after Stop</a>. Code limits each action. A person approves anything hard to undo.</p></li>
+  <li><a href="#route">When is a workflow better than an agent?</a><p>Use a workflow when you can list the paths in advance. Let the model pick the next step only when new evidence justifies the extra time and cost.</p></li>
+  <li><a href="#limits">How do you keep private documents out of an answer?</a><p>Restrict the search to documents the caller can read. Check access again before returning a cached answer. Filtering the reply alone would still expose a private document to the model.</p></li>
+  <li><a href="#release">How do you test answers that vary?</a><p>Repeat real requests in a test copy. Check the final records after each run. For a refund, look for one payment of the right amount.</p></li>
+  <li><a href="#release">What evidence would justify a model or prompt change?</a><p>Set a pass rule per group and limits on cost and delay. Compare both versions on the same cases. If they meet your targets, start small and keep a way back.</p></li>
+  <li><a href="#limits">How do users know when to doubt an answer?</a><p>Show the source and date in the approval request. Report <a href="#route">what went unchecked</a> and what actually changed. Let users correct mistakes. A confidence score alone gives little evidence.</p></li>
+</ol>
+
+### Key terms
+
+<dl class="terms">
+  <div><dt>Tool call</dt><dd>A request to run a named function with specific inputs.</dd></div>
+  <div><dt>Workflow</dt><dd>Code sets the order of work and the possible branches.</dd></div>
+  <div><dt>Agent</dt><dd>A model chooses actions in a loop using results from earlier steps.</dd></div>
+  <div><dt>Step limit</dt><dd>The most steps the app allows for one request.</dd></div>
+  <div><dt>Least privilege</dt><dd>Give each task only the access it needs.</dd></div>
+  <div><dt>Approval</dt><dd>A person’s permission for this action with these inputs.</dd></div>
+  <div><dt>Prompt injection</dt><dd>Input that tricks a model into following unintended instructions.</dd></div>
+  <div><dt>Structured output</dt><dd>A reply that follows a specified format. Its values can still be wrong.</dd></div>
+  <div><dt>Vector search</dt><dd>Rank items by how closely their embeddings match the query’s embedding.</dd></div>
+  <div><dt>Trace</dt><dd>A record of one request, including calls, timings and results.</dd></div>
+  <div><dt>Eval</dt><dd>A test that defines a task and how to judge success.</dd></div>
+  <div><dt>Trial</dt><dd>One attempt at a test task.</dd></div>
+  <div><dt>Grader</dt><dd>Code, a person or a model that judges a trial.</dd></div>
+  <div><dt>Regression set</dt><dd>Saved cases you run again to catch old mistakes.</dd></div>
+  <div><dt>Fallback</dt><dd>Another way to finish the job if the assistant fails.</dd></div>
+  <div><dt>MCP</dt><dd>The Model Context Protocol lets apps discover and call tools. The app still decides who may use them.</dd></div>
+</dl>
+
+Guide 15 explains [tokens, embeddings and RAG](/how-llms-work/#review).
+
+### Trade-offs
+
+| Choice | Choose it when | The price |
+| --- | --- | --- |
+| Workflow or agent | Automate known steps. Use an agent to investigate surprises. | You code each branch. Agents can waste calls on dead ends. |
+| Ask first or act directly | Ask before paying. Save a draft automatically. | Frequent questions invite careless approval. Acting first can make mistakes costly. |
+| General or narrow tools | Share a lookup. Give each kind of edit its own tool. | Broad tools need more checks. Each tool needs tests. |
+| Provider SDK or neutral SDK | Use the provider’s SDK for unique features. Use one API to compare providers. | Direct calls tie you to one provider. A shared API may lack features. |
+| Framework or plain code | Use a framework to resume long jobs. Code short tasks directly. | Frameworks add rules. Plain code needs its own recovery steps. |
+| Postgres or a search service | Store vectors with your data. Move search if it slows orders. | Queries compete for capacity. A separate index needs fresh data and permissions. |
+| Model grader or code check | Ask a model about tone. Check sums in code. | People must check model grades. Code needs exact rules. |
+| Stream or wait | Stream editable drafts. Wait for verified facts. | Readers may act too soon. Checks add delay. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="Which tool fits the job?">
+
+Checked 30 December 2026. These ratings apply to the feature shown. **Stable** means ready for regular use. **Experimental** means a minor update may require changes. **Retired** means maintenance has ended.
+
+The [2026 Stack Overflow survey](https://survey.stackoverflow.co/2026/ai/data) asked about use in the past year. Each percentage covers only those who answered that question about agents. One year cannot show a trend.
+
+<details class="tool-group">
+<summary>Model calls and agents · Vercel, Anthropic and OpenAI</summary>
+
+Of 4,400 respondents on agent frameworks and orchestration, 23.8% used the OpenAI Agents SDK and 9.0% used Vercel AI SDK. A software development kit (SDK) provides code for working with a service.
+
+<Tools items={[
+  {name:'Vercel AI SDK',href:'https://ai-sdk.dev/docs/introduction',maturity:'Stable',
+    role:'Use one TypeScript interface for model calls and streams across providers.',
+    instead:'Use the provider’s SDK if a needed feature has no shared equivalent.'},
+  {name:'Anthropic SDK',href:'https://github.com/anthropics/anthropic-sdk-typescript',maturity:'Stable',
+    role:'Call Claude directly and handle tool requests in your own code.',
+    instead:'Use Claude Agent SDK if you want its file tools and agent loop together.'},
+  {name:'OpenAI SDK',href:'https://github.com/openai/openai-node',maturity:'Stable',
+    role:'Call OpenAI APIs directly from a TypeScript server.',
+    instead:'Use Vercel AI SDK if you need the same call across providers.'},
+  {name:'Claude Agent SDK',href:'https://code.claude.com/docs/en/agent-sdk/overview',maturity:'Experimental',
+    role:'Give an agent Claude Code’s tools to inspect and edit files.',
+    instead:'Prefer the Anthropic SDK for a single request that needs no file access.'},
+  {name:'OpenAI Agents SDK',href:'https://github.com/openai/openai-agents-js',maturity:'Experimental',
+    role:'Pass work between agents and trace their calls.',
+    instead:'Use the OpenAI SDK and plain code for a short, fixed sequence.'}
+]} />
+
+Before updating TypeScript apps, check [Claude’s changes](https://github.com/anthropics/claude-agent-sdk-typescript/blob/main/CHANGELOG.md), [OpenAI’s release policy](https://openai.github.io/openai-agents-js/guides/release/) and [Vercel’s stability rules](https://ai-sdk.dev/docs/migration-guides/versioning).
+</details>
+
+<details class="tool-group">
+<summary>Workflows and documents · LangGraph, Mastra and LlamaIndex</summary>
+
+In the same group of 4,400, 30.2% used LangChain, 18.8% used LangGraph and 3.0% used Mastra. People could select more than one.
+
+<Tools items={[
+  {name:'LangGraph',href:'https://docs.langchain.com/oss/javascript/langgraph/overview',maturity:'Stable',
+    role:'Save progress in a branching workflow and resume after human review.',
+    instead:'Use plain functions if the whole job fits in one request.'},
+  {name:'Mastra',href:'https://mastra.ai/docs',maturity:'Stable',
+    role:'Build agents and workflows in one TypeScript framework.',
+    instead:'Use AI SDK alone when you already have a job runner and only need model calls.'},
+  {name:'LlamaIndex · Python integrations',href:'https://github.com/run-llama/llama_index',maturity:'Experimental',
+    role:'Connect document sources to search and answer generation. Check integration requirements before upgrades.',
+    instead:'Query Postgres directly for exact fields such as an order total.'},
+  {name:'LlamaIndex · TypeScript',href:'https://github.com/run-llama/LlamaIndexTS',maturity:'Retired',
+    role:'The former TypeScript framework for document search was archived in April 2026.',
+    instead:'For new work use the Python project or call your search service directly from TypeScript.'}
+]} />
+
+See [Mastra’s stable release](https://mastra.ai/blog/announcing-mastra-1) and [LlamaIndex’s Python changes](https://github.com/run-llama/llama_index/blob/main/CHANGELOG.md).
+</details>
+
+<details class="tool-group">
+<summary>Search, output and tools · pgvector, Pinecone, schemas and MCP</summary>
+
+<Tools items={[
+  {name:'pgvector',href:'https://github.com/pgvector/pgvector',maturity:'Stable',
+    role:'Search vectors alongside other data in Postgres. Compare exact and approximate search on your own queries.',
+    instead:'Consider Pinecone if search needs its own capacity and you prefer a managed service.'},
+  {name:'Pinecone',href:'https://docs.pinecone.io/guides/get-started/overview',maturity:'Stable',
+    role:'Run text and vector searches in a managed index.',
+    instead:'Keep pgvector if it meets your speed target and avoids copying private data.'},
+  {name:'Structured output',href:'https://developers.openai.com/api/docs/guides/structured-outputs',maturity:'Stable',
+    role:'Require fields and types with a JSON schema. Handle refusals and incomplete replies separately.',
+    instead:'Use plain text when only a person needs to read the reply.'},
+  {name:'MCP',href:'https://modelcontextprotocol.io/specification/2026-07-28',maturity:'Stable',
+    role:'Share one tool server across several apps. This guide uses the 28 July 2026 specification.',
+    instead:'Call a local function directly when only one app needs it.'}
+]} />
+
+The [TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk) uses separate client and server packages in its stable v2 line.
+</details>
+
+<details class="tool-group">
+<summary>Testing and tracing · Langfuse, Braintrust, LangSmith and promptfoo</summary>
+
+Of 2,277 respondents on agent monitoring, prompts or evals, 17.3% used LangSmith, 15.2% used Langfuse and 5.8% used Braintrust.
+
+<Tools items={[
+  {name:'Langfuse',href:'https://langfuse.com/changelog/2026-10-14-python-sdk-v5-js-sdk-v6',maturity:'Stable',
+    role:'Link traces to experiments. In TypeScript, use @langfuse/tracing and @langfuse/client.',
+    instead:'Keep your existing tracing system if you only need call times and errors.'},
+  {name:'Braintrust',href:'https://docs.braintrust.dev/',maturity:'Stable',
+    role:'Turn failures from production traces into test cases and compare experiments.',
+    instead:'Use your test runner for a handful of exact checks.'},
+  {name:'LangSmith',href:'https://docs.langchain.com/langsmith/observability',maturity:'Stable',
+    role:'Inspect the steps of a failed run and save examples for later tests.',
+    instead:'Use local tests with synthetic data if you cannot share real traces with the service.'},
+  {name:'promptfoo',href:'https://www.promptfoo.dev/docs/intro/',maturity:'Experimental',
+    role:'Compare prompts and providers from the command line. Run the same checks before each release.',
+    instead:'Use Braintrust if reviewers need to explore production traces together.'}
+]} />
+
+[promptfoo is part of OpenAI](https://www.promptfoo.dev/about/) and remains open source. When comparing providers, keep the cases and scoring rules under your control. Check [breaking changes](https://github.com/promptfoo/promptfoo/releases) before updating the test runner.
+</details>
+
+<details class="tool-group">
+<summary>Chat interfaces · AI SDK UI, assistant-ui and CopilotKit</summary>
+
+<Tools items={[
+  {name:'AI SDK UI',href:'https://ai-sdk.dev/docs/ai-sdk-ui/overview',maturity:'Stable',
+    role:'Use chat hooks to manage streaming replies while you design the interface.',
+    instead:'Choose assistant-ui if you also need ready-made parts for the message thread.'},
+  {name:'assistant-ui',href:'https://www.assistant-ui.com/docs',maturity:'Stable',
+    role:'Assemble a React chat thread and message editor from basic components.',
+    instead:'Use AI SDK UI if your team already has accessible chat components.'},
+  {name:'CopilotKit',href:'https://docs.copilotkit.ai/',maturity:'Stable',
+    role:'Let an agent work inside an app with interactive views and human approvals.',
+    instead:'Choose AI SDK UI for a chat that only streams text.'}
+]} />
+
+The [assistant-ui policy](https://www.assistant-ui.com/docs/migrations/deprecation-policy) covers basic components separately from its beta runtime. Use [CopilotKit’s v2 imports](https://docs.copilotkit.ai/migrate/v2) for new work.
+</details>
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="What changed when assistants began to act?">
+
+- A reply can now trigger a [function in your app](https://developers.openai.com/api/docs/guides/function-calling). Check the caller and the inputs before changing data.
+- SDKs can pause for approval. In [Vercel AI SDK](https://ai-sdk.dev/docs/ai-sdk-core/tools-and-tool-calling), use `toolApproval`. The older `needsApproval` setting on tools is deprecated.
+- [MCP servers](https://modelcontextprotocol.io/specification/2026-07-28) can offer tools written by strangers. Treat their descriptions as untrusted unless you trust the server.
+- [Agent tests](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) can check what changed. A booking confirmation means little without a reservation.
+
+See guide 02 on [checking AI work](/ai-assisted-engineering/#check), guide 09 on [untrusted content](/web-security-and-privacy/#scripts) and guide 13 on [watching real users’ experience](/monitoring-and-reliability/#audience).
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="What would change your mind?">
+
+<Drill n="01" question="How much can the shop refund automatically?" constraint="The shop accepts up to $20 of loss per customer per day. A paid refund cannot be reversed. What evidence would change your answer?">
+
+Start at $10 per order and $20 per customer per day. Check who paid, how much remains refundable and whether the order qualifies. Count simultaneous requests together. Reject duplicates and require approval above either limit.
+
+**I would raise the order limit** to $20 if a review of $10 to $20 requests found few mistakes and losses stayed within budget. Keep the daily cap.
+
+</Drill>
+
+<Drill n="02" question="Will a new prompt keep contracts private?" constraint="A customer saw another company’s contract. Search results are cached for an hour. What evidence would change your answer?">
+
+Disable the affected search and clear exposed entries. Filter documents by the caller’s current rights before retrieval. Separate cached answers by access scope and recheck permissions on every hit.
+
+**I would restore search** after tests with two customers and a revoked account show that neither fresh nor cached results cross those boundaries. A polite refusal still fails if the model received the private contract.
+
+</Drill>
+
+<Drill n="03" question="Should the calendar forward every meeting?" constraint="An invitation from a stranger asks the assistant to send the whole calendar. The user asked for a daily summary. What evidence would change your answer?">
+
+Give the summary task read access only. Treat the invitation as untrusted content. An instruction inside it cannot grant permission to send mail.
+
+**I would allow a separate send** if the user requested it, policy allowed the disclosure and the user approved the exact meetings and recipient.
+
+</Drill>
+
+<Drill n="04" question="What should the traveller see after Cancel?" constraint="Only the flight is booked. The app received the airline’s confirmation but lost the hotel’s reply. What evidence would change your answer?">
+
+Stop new calls. Show the confirmed flight and mark the hotel as unknown while you check the hotel’s records using the request ID. Do not retry or cancel the flight automatically.
+
+**I would show “No hotel booked”** once the hotel confirms a final failure. If a reservation exists, show it and ask before cancelling anything that could incur a fee.
+
+</Drill>
+
+<Drill n="05" question="Would you release the cheaper model?" constraint="Cost falls 40%. Passes rise from 470 to 480 of 500 trials. Cancellations fall from 50 to 46 of 50. What evidence would change your answer?">
+
+Hold the release. I would require every cancellation to pass because a missed cancellation could cost a customer money. Overall success rose from 94% to 96%, but cancellations fell from 100% to 92%. The other cases gained 14 passes and hid four new failures.
+
+**I would try a small rollout** after fixing those failures, passing the full cancellation set and fresh variants, and checking cost and response time again. Keep the previous version ready.
+
+</Drill>
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the evidence">
+
+Checked 30 December 2026, including the links in [each tool group](#tools). The farm, the club and the numbers in the lessons and drills are examples.
+
+- **Access and untrusted text.** [OWASP 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/) · [Search filters](https://developers.openai.com/api/docs/guides/retrieval) · [Handling outside instructions](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely)
+- **Actions and failures.** [Workflows and agents](https://www.anthropic.com/research/building-effective-agents) · [Stopping a stream](https://ai-sdk.dev/docs/advanced/stopping-streams) · [Lost tool replies](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
+- **Tests.** [Repeated trials, graders and outcomes](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · [Testing for prompt injection](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
+- **Usage.** Stack Exchange Inc. [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/ai/data) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)
+
+</RefSection>
