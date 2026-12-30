@@ -8,7 +8,7 @@ nav:
 ---
 
 import Hero from '../components/maze/Hero.astro'
-import {text} from '../components/maze/play.js'
+import {text} from '../components/maze/play.ts'
 
 <Hero>
   <h1 slot="title"><span class="visually-hidden" data-pagefind-meta="title">{frontmatter.title}</span>{' '}<span class="claim">{text.claim}</span>{' '}<em>{text.question}</em></h1>

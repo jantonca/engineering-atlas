@@ -1,8 +1,11 @@
-import {advance,cue,finish,replay,text} from './play.js'
-import {ramp} from './maze.js'
-import {picture} from './picture.js'
+import {advance,cue,finish,replay,text} from './play.ts'
+import {ramp} from './maze.ts'
+import {picture} from './picture.ts'
 import tiles from './plates/tiles.json'
 import cast from './plates/cast.webp?url'
+
+import type {Field,Part} from './field.ts'
+type Movie=ReturnType<typeof picture>
 
 async function image(){
   const response=await fetch(cast)
@@ -11,40 +14,42 @@ async function image(){
   // Upload the full sheet once. Otherwise Chrome can stall on the first
   // few small crops while it moves the entire decoded image to the GPU.
   const sheet=new OffscreenCanvas(decoded.width,decoded.height)
-  sheet.getContext('2d').drawImage(decoded,0,0)
+  sheet.getContext('2d')!.drawImage(decoded,0,0)
   decoded.close()
   return sheet.transferToImageBitmap()
 }
-function field(tall){
+function field(tall:boolean):Promise<Field>{
   return new Promise((resolve,reject)=>{
-    const worker=new Worker(new URL('./prepare.js',import.meta.url),{type:'module'})
-    const art={rows:[]}
-    worker.onmessage=({data})=>{
-      if(data.row)art.rows.push(data.row)
+    const worker=new Worker(new URL('./prepare.ts',import.meta.url),{type:'module'})
+    const art:Partial<Field>={rows:[]}
+    worker.onmessage=({data}:MessageEvent<Part<ImageBitmap>>)=>{
+      if('row' in data)art.rows!.push(data.row)
       else Object.assign(art,data)
-      if(data.live){
+      if('live' in data){
         worker.terminate()
-        resolve(art)
+        if(art.rows&&art.glow&&art.floor&&art.lane&&art.sheet)
+          resolve({rows:art.rows,glow:art.glow,floor:art.floor,lane:art.lane,sheet:art.sheet,live:data.live})
+        else reject(Error('Incomplete maze drawing'))
       }else requestAnimationFrame(()=>worker.postMessage(tall))
     }
     worker.onerror=e=>{worker.terminate();reject(e.error??Error(e.message))}
     worker.postMessage(tall)
   })
 }
-export function opening(root){
-  const get=s=>root.querySelector(s)
-  const canvas=get('canvas'),stage=get('.picture'),controls=get('.actions')
-  const pause=get('.pause'),again=get('.again'),turn=get('.turn'),status=get('[role=status]')
+export function opening(root:HTMLElement){
+  const get=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!
+  const canvas=get<HTMLCanvasElement>('canvas'),stage=get('.picture'),controls=get('.actions')
+  const pause=get<HTMLButtonElement>('.pause'),again=get<HTMLButtonElement>('.again'),turn=get<HTMLButtonElement>('.turn'),status=get('[role=status]')
   const reduced=matchMedia('(prefers-reduced-motion:reduce)')
   const portrait=matchMedia('(max-aspect-ratio:1/1) and (min-height:501px), (max-width:540px)')
-  const people=image(),fields=[]
-  let movie,visible=false,raf=0,last,serial=0
+  const people=image(),fields:Promise<Field>[]=[]
+  let movie:Movie,visible=false,raf=0,last:number|undefined,serial=0
   let state=reduced.matches?finish():replay()
   function draw(){
     const rise=ramp(cue.ship-.56,cue.ship,state.time)
     const ship=ramp(cue.ship,cue.ship+.29,state.time)
-    if(stage.style.getPropertyValue('--rise')!==String(rise))stage.style.setProperty('--rise',rise)
-    if(stage.style.getPropertyValue('--ship')!==String(ship))stage.style.setProperty('--ship',ship)
+    if(stage.style.getPropertyValue('--rise')!==String(rise))stage.style.setProperty('--rise',String(rise))
+    if(stage.style.getPropertyValue('--ship')!==String(ship))stage.style.setProperty('--ship',String(ship))
     const result=state.turned&&state.turn>=cue.turn?text.result:''
     if(status.textContent!==result)status.textContent=result
     movie.draw(state)
@@ -52,7 +57,7 @@ export function opening(root){
   function running(){
     return !state.paused||state.turn!==(state.turned?cue.turn:0)
   }
-  function tick(now){
+  function tick(now:number){
     if(last!==undefined){
       state=advance(state,(now-last)/1000)
       draw()
@@ -67,7 +72,7 @@ export function opening(root){
   }
   function update(){
     if(!movie)return
-    if(reduced.matches&&[pause,again].includes(document.activeElement))turn.focus({preventScroll:true})
+    if(reduced.matches&&(pause===document.activeElement||again===document.activeElement))turn.focus({preventScroll:true})
     pause.hidden=again.hidden=reduced.matches
     pause.title=state.paused?'Resume':'Pause'
     pause.setAttribute('aria-label',pause.title)
@@ -85,7 +90,7 @@ export function opening(root){
   pause.onclick=()=>{state.paused=!state.paused;update()}
   again.onclick=()=>{state=replay();update()}
   reduced.onchange=()=>{state={...finish(),turned:state.turned,turn:state.turned?cue.turn:0};update()}
-  function fit(target){
+  function fit(target:Movie){
     target.size(stage.clientWidth,stage.clientHeight,Math.min(devicePixelRatio,2))
   }
   async function prepare(){

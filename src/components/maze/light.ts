@@ -1,10 +1,10 @@
-import {surface} from './corn.js'
+import {surface} from './corn.ts'
 export const light={
   morning:{soil:['#ffdb9d','#d79d60','#a36543'],sky:'#ffe9c572',sun:'#fffbc273',air:'#72518628',shadow:'#54334b61'},
   noon:{soil:['#ffe0a0','#d4944e','#bf7544'],sky:'#fee49b45',sun:'#fffaaa52',air:'#e88f1909',shadow:'#45294772'},
   dusk:{soil:['#d49053','#ae6039','#814536'],sky:'#ffbc8242',sun:'#ffd98751',air:'#2413354a',shadow:'#241d4291'}
 }
-export function wash(w,h,colors){
+export function wash(w:number,h:number,colors:typeof light.dusk){
   const q=surface(w,h)
   const sky=q.createLinearGradient(0,0,0,h)
   sky.addColorStop(0,colors.sky)

@@ -1,12 +1,18 @@
-import {projection,open,width,length,clamp} from './maze.js'
-import {light,wash} from './light.js'
-import {nursery,surface,stamp} from './corn.js'
+import {projection,open,width,length,clamp,ramp} from './maze.ts'
+import {light,wash} from './light.ts'
+import {nursery,surface,stamp} from './corn.ts'
+import type {Plant} from './corn.ts'
+type View=ReturnType<typeof projection>
+type Random=()=>number
+export type Band<T>={y:number;top:number;scale:number;img:T}
+export type Field={glow:ImageBitmap;lane:ImageBitmap;floor:ImageBitmap;sheet:ImageBitmap;live:Plant[];rows:Band<ImageBitmap>[]}
+export type Part<T>={row:Band<T>}|{live:Plant[]}|{glow:T}|{lane:T}|{floor:T}|{sheet:T}
 const {sin,cos}=Math
 function stream(){
   let seed=241
   return ()=> (seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296
 }
-function soil(q,colors,rnd){
+function soil(q:OffscreenCanvasRenderingContext2D,colors:typeof light.dusk,rnd:Random){
   const {width:w,height:h}=q.canvas
   const dirt=q.createLinearGradient(0,0,0,h)
   colors.soil.forEach((color,i)=>dirt.addColorStop(i/2,color))
@@ -21,7 +27,7 @@ function soil(q,colors,rnd){
 }
 // The same strip of light crosses soil and corn. Soil shows through
 // between the walls. Split stumps only appear where plants grew.
-function litter(view,rnd){
+function litter(view:View,rnd:Random){
   const {w,h,project,tall}=view
   const q=surface(w,h)
   for(let d=0;d<length;d+=4){
@@ -52,7 +58,7 @@ function litter(view,rnd){
 }
 // Cache shallow bands. The live plants use exactly the same nursery,
 // lighting and spacing as their neighbours until the moment of impact.
-export function* prepare(tall,time='dusk'){
+export function* prepare(tall:boolean,time:keyof typeof light='dusk'):Generator<Part<OffscreenCanvas>>{
   const view=projection(tall),colors=light[time],rnd=stream()
   const {w,h,inverse,project}=view
   const floor=surface(w,h),shadow=surface(w,h)
@@ -60,7 +66,7 @@ export function* prepare(tall,time='dusk'){
   const sheet=nursery()
   yield {glow:wash(w,h,colors)}
   yield {lane:litter(view,rnd)}
-  const rows=new Map(),live=[]
+  const rows=new Map<number,Plant[]>(),live:Plant[]=[]
   for(let y=0;y<h+240;){
     const p=inverse(w/2,y),{s}=project(p.d,p.u)
     for(let x=-40*s;x<w+40*s;x+=12.1*s){
@@ -71,21 +77,27 @@ export function* prepare(tall,time='dusk'){
       const wave=.15*sin(.018*d+.015*u)+.072*cos(.048*u-.012*d)+.076*sin(.036*d-.008*u)
       const tone=clamp(.55+wave+.31*rnd()+.24*(a/w-b/h))
       const col=Math.floor(rnd()*8)+(front?0:8)
-      const p={x:a,y:b,s,d,u,bx:col*122,by:Math.round(tone*7)*246,tilt:(rnd()-.5)*.19,
+      const p:Plant={x:a,y:b,s,d,u,bx:col*122,by:Math.round(tone*7)*246,tilt:(rnd()-.5)*.19,
         size:s*(.86+rnd()*.22),fat:s*(.86+rnd()*.39),noise:rnd(),phase:rnd()*7}
       if(open(d-41,u-60)||open(d-17,u-28)){
         shadow.setTransform(s,0,0,s,a,b)
         stamp(shadow,'M0 -7L-84 12L-92 17L-108 14L-99 20L-121 29L-111 32L-114 36L-58 32L0 6Z',colors.shadow)
       }
+      // Draw the near rows straight from the nursery at camera resolution.
+      // Only the far field needs to be flattened into horizontal bands.
+      const detail=(1-ramp(380,520,d))*ramp(-210,-125,d)*(1-ramp(255,335,Math.abs(u)))
+      if(detail>0)p.detail=detail
       const edge=Math.abs(u)-width(d,u)
       if(edge<49&&d>0&&d<length){
         p.bank=edge>=0
         p.skew=(rnd()-.5)*15+Math.abs(u)*.07+6
         live.push(p)
+      }else if(detail>0){
+        live.push(p)
       }else{
         const key=Math.floor(b/(tall?22:32))
         if(!rows.has(key))rows.set(key,[])
-        rows.get(key).push(p)
+        rows.get(key)!.push(p)
         if(p.noise<.013&&b>52*s)live.push({...p,wind:true})
       }
     }
@@ -97,7 +109,7 @@ export function* prepare(tall,time='dusk'){
   const scale=tall?1.12:1
   for(const plants of rows.values()){
     plants.sort((a,b)=>a.y-b.y)
-    const bottom=plants.at(-1),top=Math.floor(plants[0].y-bottom.s*145)
+    const bottom=plants.at(-1)!,top=Math.floor(plants[0].y-bottom.s*145)
     if(top>h)continue
     const q=surface(w*scale,(bottom.y+bottom.s*8-top)*scale)
     for(const p of plants){
@@ -107,30 +119,6 @@ export function* prepare(tall,time='dusk'){
     }
     yield {row:{y:bottom.y,top,scale,img:q.canvas}}
   }
-  yield {close:closePlate(sheet,colors,rnd)}
   yield {sheet}
   yield {live}
-}
-
-// The insert looks along the first cross path, at the same opening
-// from the side. Draw the far side of the path beyond the moving wall.
-function closePlate(sheet,colors,rnd){
-  const q=surface(1800,1200)
-  soil(q,colors,rnd)
-  for(let row=0;row<22;row++){
-    for(let x=-30;x<1880;x+=23){
-      const y=160+row*23+rnd()*26
-      const scale=2+row*.048
-      q.setTransform(scale,0,rnd()-.5,scale,x+rnd()*20,y)
-      q.drawImage(sheet,Math.floor(rnd()*8)*122,(2+Math.floor(rnd()*6))*246,122,246,-28,-114,56,118)
-    }
-  }
-  q.setTransform(1,0,0,1,0,0)
-  const haze=q.createLinearGradient(0,0,0,1200)
-  haze.addColorStop(0,'#ffcc7abc')
-  haze.addColorStop(.53,'#7f493d38')
-  haze.addColorStop(1,'#25152eaa')
-  q.fillStyle=haze
-  q.fillRect(0,0,1800,1200)
-  return q.canvas
 }

@@ -1,5 +1,5 @@
 import {seq,g,at,path,oval,line,box,cream,ink,round} from './brush.js'
-export function keeperFace(turn,joy){
+export function keeperFace(turn,joy,settled=false){
  const warm='#ef985e',light='#ffcb83',dark='#803635'
  const hair=
  path('M-40 34Q-65 18 -54 -8Q-68 -33 -31 -48L27 -40Q44 -36 40 -17L35 11L-7 37Z','#514253')+
@@ -68,7 +68,12 @@ export function keeperFace(turn,joy){
    line('M-34 -14L-27 -18L-21 -17M-25 0L-17 -3',cream,1.5,round)+
    eye(-25,-8,1.16)+line('M-11 -9L-5 -12M-12 -6L-8 -6M-12 -5L-6 -3M-31 14Q-26 17 -27 23M-34 29L-29 30',dark,1.2)+
    seq(8,i=>oval(-21+i*1.9,6+4*Math.sin(i*4),1,1,dark))+
-   path('M-40 20Q-34 15 -32 22Q-34 27 -39 25Z','#5f2730')
+   (settled?
+     line('M-40 22Q-34 21 -30 18','#5f2730',3,round)+
+     line('M-37 26L-33 25',light,2)+
+     path('M-36 -10L-19 -19L-15 -15Z','#693036')+
+     path('M-35 -8Q-26 -19 -18 -12L-18 -9Q-26 -13 -35 -6Z',warm):
+     path('M-41 19Q-33 12 -31 21Q-31 29 -40 27Z','#5f2730'))
   const grey=path('M26 25Q9 2 19 -15L25 -35L49 -29L48 -11Q61 -1 50 8L52 14Q50 30 34 34L23 33Z','#665769')+
    path('M31 -24Q19 -9 30 14Q28 5 41 1Q68 -13 39 -32L43 -14Z','#cdb6a1')+
    path('M44 -21Q64 -1 38 8Q52 -7 44 -21M51 7Q55 26 31 26Q48 16 51 7',cream)+

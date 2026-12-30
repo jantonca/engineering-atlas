@@ -1,13 +1,20 @@
-import {clamp,ramp} from './maze.js'
-import {collapse} from './play.js'
+import {clamp,ramp,type projection} from './maze.ts'
+import {collapse,walls} from './play.ts'
 const {sin,cos,PI:pi}=Math
-export function surface(w,h){
-  return new OffscreenCanvas(Math.ceil(w),Math.ceil(h)).getContext('2d')
+import type {Sprite} from './walkers.ts'
+type Context=CanvasRenderingContext2D
+type Matrix=(a:number,b:number,c:number,d:number,x:number,y:number)=>void
+export type Plant={
+  x:number;y:number;s:number;d:number;u:number;bx:number;by:number;tilt:number
+  size:number;fat:number;noise:number;phase:number;detail?:number;wind?:boolean;bank?:boolean;skew?:number
 }
-const color=(a,b,t)=>a.map((c,i)=>Math.round(c+(b[i]-c)*clamp(t)))
-const rgb=a=>'rgb('+a.join(',')+')'
-const parts={}
-export function stamp(q,d,c){
+export function surface(w:number,h:number){
+  return new OffscreenCanvas(Math.ceil(w),Math.ceil(h)).getContext('2d')!
+}
+const color=(a:number[],b:number[],t:number)=>a.map((c,i)=>Math.round(c+(b[i]-c)*clamp(t)))
+const rgb=(a:number[])=>'rgb('+a.join(',')+')'
+const parts:Record<string,Path2D>={}
+export function stamp(q:Context|OffscreenCanvasRenderingContext2D,d:string,c:string){
  q.fillStyle=c;q.fill(parts[d]??=new Path2D(d))
 }
 // Three different leaf habits: narrow and upright, broad and folded,
@@ -23,7 +30,7 @@ const sunlight=[[36,31,52],[73,42,46],[122,67,39],[155,83,36],[177,92,33],[203,1
 const shade=[[23,22,44],[32,28,56],[42,37,67],[50,44,72],[56,49,80],[71,62,86],[80,68,83],[98,77,76],[124,89,58],[169,119,62]]
 const palette=Array.from({length:13},(_,i)=>shade.map((a,k)=>rgb(color(a,sunlight[k],i/12))))
 const olive=Array.from({length:13},(_,i)=>shade.map((a,k)=>rgb(color(a,sunlight[k].map((v,j)=>v*[.75,.93,.87][j]),i/12))))
-function stalk(q,m,k,style,variant,leafTone){
+function stalk(q:OffscreenCanvasRenderingContext2D,m:number,k:number,style:number,variant:number,leafTone:string[][]){
  const c=leafTone[m],a=leafTone[k]
  stamp(q,'M-4 -4L-9 -31L-1 -41L7 -29L5 -9Z',c[2])
  stamp(q,'M-1.4 1L-.6 -59L1 2Z',c[2])
@@ -67,11 +74,11 @@ export function nursery(){
   }
   return sheet.canvas
 }
-export function crop(ctx,sheet,matrix){
-function plant(p,t,f){
+export function crop(ctx:Context,sheet:ImageBitmap,matrix:Matrix){
+function plant(p:Plant,t:number,f:number,scale=1){
 
   let a=p.tilt+.043*sin(2.9*t-.019*p.x+p.y*.012)+.012*sin(t*5+p.phase)
-  let v=p.size
+  const v=p.size*scale,thickness=p.fat*(.48+.52*scale)
   if(p.wind){
     matrix(p.fat,0,-v*a,v,p.x,p.y)
     ctx.drawImage(sheet,p.bx,p.by,122,100,-28,-114,56,48)
@@ -80,7 +87,7 @@ function plant(p,t,f){
   const sign=p.u>0?1:-1,delta=f-p.d
   if(p.bank){
     a+=sign*ramp(-38,24,delta)*(.51+p.noise*.42)+sin(t*23+p.phase)*.12*ramp(-55,-17,delta)*(1-ramp(0,60,delta))
-  }else if(delta>-90){
+  }else if(p.skew!==undefined&&delta>-90){
     const age=delta-p.skew
     const {push,snap,land}=collapse(age)
     a=p.tilt+(a-p.tilt)*(1-push)
@@ -91,9 +98,9 @@ function plant(p,t,f){
       // the fibres split and the crown drops beside the standing stub.
       const joint=15*v*(1-.87*land)
       const dx=sin(a),dy=cos(a)
-      const k=p.fat*(1-land*.52),len=v*(1-.57*snap)
-      if(land<1||p.noise<.31){
-        matrix(p.s,0,-sign*.21*p.s,p.s,p.x,p.y)
+      const k=thickness*(1-land*.52),len=v*(1-.57*snap)
+      if(snap>0&&(land<1||p.noise<.31)){
+        matrix(v,0,-sign*.21*v,v,p.x,p.y)
         stamp(ctx,'M-2 3L-3 -16L0 -8L3 -19L2 2Z','#a66023')
         stamp(ctx,'M0 2L-1 -9L4 -20L2 1Z','#ffd470')
       }
@@ -109,7 +116,7 @@ function plant(p,t,f){
     }
   }
   const c=cos(a),s=sin(a)
-  matrix(p.fat*c,p.fat*s*.72,-v*s,v*c,p.x,p.y)
+  matrix(thickness*c,thickness*s*.72,-v*s,v*c,p.x,p.y)
   ctx.drawImage(sheet,p.bx,p.by,122,246,-28,-114,56,118)
 }
 
@@ -118,7 +125,7 @@ function plant(p,t,f){
 
 // Ripe ears on both banks of the break. The outer stalks catch the
 // light only as the crown turns over. Hide them in the standing crop.
-export function fringe(ctx,put,side,age,index){
+export function fringe(ctx:Context,put:Sprite,side:number,age:number,index:number){
   const push=ramp(-53,-12,age)
   const snap=ramp(-19,22,age)
   const settle=ramp(20,57,age)
@@ -127,4 +134,27 @@ export function fringe(ctx,put,side,age,index){
   ctx.rotate(angle)
   put('ear'+index%2,0,0,.83+.09*sin(index*3)-settle*.08)
   ctx.globalAlpha=1
+}
+
+// Pieces of dry leaf spin out of the first wall, then lie on the path.
+// Their landing points stay fixed as the camera moves back.
+export function husks(ctx:Context,project:ReturnType<typeof projection>['project'],t:number,detail:number){
+  const [start,end]=walls[0]
+  ctx.save()
+  ctx.globalAlpha=detail*.8
+  for(let i=0;i<50;i++){
+    const age=t-4.54-.12*(i%9)
+    if(age<=0)continue
+    const f=clamp(age/(.58+(i%4)*.11))
+    const d=start+(end-start)*(i%11)/10+f*(9+sin(i*43)*47)
+    const u=cos(i*11)*(24+f*54)
+    const {x,y,s}=project(d,u)
+    ctx.save()
+    ctx.translate(x,y-s*4*f*(1-f)*(20+18*cos(i*23)))
+    ctx.rotate(i+f*4)
+    ctx.scale(s*.52,s*.65)
+    stamp(ctx,'M0 1L-2 -4L1 -11L1 -4L5 -8Z',i%2?'#ffca57':'#ffea9c')
+    ctx.restore()
+  }
+  ctx.restore()
 }

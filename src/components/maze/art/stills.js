@@ -2,10 +2,10 @@
 // run node src/components/maze/art/stills.js to rebuild both posters.
 import {createCanvas,loadImage} from './node.js'
 import {writeFileSync} from 'node:fs'
-import {prepare} from '../field.js'
-import {projection} from '../maze.js'
-import {picture} from '../picture.js'
-import {finish,replay} from '../play.js'
+import {prepare} from '../field.ts'
+import {projection} from '../maze.ts'
+import {picture} from '../picture.ts'
+import {finish,replay} from '../play.ts'
 import tiles from '../plates/tiles.json' with {type:'json'}
 const file=name=>new URL('../plates/'+name,import.meta.url).pathname
 const cast=await loadImage(file('cast.webp'))

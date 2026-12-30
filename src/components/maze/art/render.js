@@ -6,7 +6,7 @@ import {visitor,spaniel} from './visitors.js'
 import {keeperFace,keeperBody,tally} from './keeper.js'
 import {archway,lookout,crow,maize} from './farm.js'
 import {g,at} from './brush.js'
-import {groups} from '../play.js'
+import {groups} from '../play.ts'
 const file=name=>new URL('../plates/'+name,import.meta.url).pathname
 const tiles=[]
 function add(key,body,k,x=-48,y=-102,w=135,h=116){
@@ -18,7 +18,7 @@ for(const {members,map} of groups){
     if(kind==='dog')continue
     const role=kind+Number(flag)+Number(phone)
     const lead=kind==='dad'||kind==='mum'
-    const scale=lead?2.43:1.02
+    const scale=lead?2.43:kind==='scout'?1.82:1.02
     const pose=(key,options,s=scale)=>add(role+key,visitor(kind,{flag,phone,...options}),s,-44,-100,kind==='mum'?134:kind==='dad'?120:92,112)
     if(!roles.has(role)){
       roles.add(role)
@@ -44,6 +44,7 @@ add('arm',arm,1.3,33,-277,140,148)
 add('suit',suit,1.35,-116,-261,211,194)
 add('boots',boots,1.25,-75,-129,165,146)
 for(let j=0;j<=8;j++)add('face'+j,keeperFace(j/8,0),1.48,-82,-95,174,155)
+add('understood',keeperFace(1,0,true),1.48,-82,-95,174,155)
 add('smile',keeperFace(0,.5),1.48,-82,-95,174,155)
 add('grin',keeperFace(0,1),1.48,-82,-95,174,155)
 for(let i=0;i<2;i++){

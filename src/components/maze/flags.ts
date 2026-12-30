@@ -1,29 +1,30 @@
-import {ramp} from './maze.js'
+import type {Walker} from './play.ts'
+import {ramp} from './maze.ts'
 const {sin,cos,PI:pi}=Math
 const ink='#24202d'
-export function flags(ctx){
-function ellipse(x,y,w,h,c){
+export function flags(ctx:CanvasRenderingContext2D){
+function ellipse(x:number,y:number,w:number,h:number,c:string){
   ctx.fillStyle=c
   ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,2*pi);ctx.fill()
 }
-function segment(x,y,a,b,c,width){
+function segment(x:number,y:number,a:number,b:number,c:string,width:number){
   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b)
   ctx.lineWidth=width;ctx.strokeStyle=c;ctx.stroke()
 }
-function shape(c,...pts){
+function shape(c:string,...pts:number[]){
   ctx.beginPath()
   for(let i=0;i<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1])
   ctx.closePath()
   ctx.fillStyle=c;ctx.fill()
 }
 
-function flag(a,t,x,y,aim){
-  const {p,phase,pace}=a
+function flag(p:Walker,t:number,x:number,y:number,aim:number){
+  const phase=p.phase*2,pace=p.walk
   const fresh=p.map==='new'
   const lag=sin(pi*(phase-.24))
   // Raise the pole after clearing the lintel.
-  const gate=fresh?1-ramp(-6,36,a.d):0
-  const tilt=(p.kind==='scout'?-.41:p.kind==='dad'?(a.d>400?-.22:-.06):.012)+.034*lag*pace+aim*.31-.26*gate
+  const gate=fresh?1-ramp(-6,36,p.d):0
+  const tilt=(p.kind==='scout'?-.41:p.kind==='dad'?-.06-.16*ramp(370,430,p.d):.012)+.034*lag*pace+aim*.31-.26*gate
   const h=(p.kind==='dad'?112:127)-55*gate
   const xx=x+h*sin(tilt),yy=y-h*cos(tilt)+1.5*lag*pace
   segment(x-17*sin(tilt),y+17,xx,yy,ink,2.7)
@@ -36,7 +37,7 @@ function flag(a,t,x,y,aim){
   const end=3*w-3*lag*pace
   const n=fresh?1:.9
   ctx.scale(n*(1+.037*w),n)
-  function cloth(c,h){
+  function cloth(c:string,h:number){
     ctx.beginPath();ctx.moveTo(0,0)
     ctx.bezierCurveTo(16,-6-w*2,26,7+w*3,50,fresh?end:14+end)
     if(fresh){

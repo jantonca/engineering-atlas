@@ -165,7 +165,7 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
  function leg(i){
    const lift=stride?Math.max(i*step,0)*(child?11:8):0
    const x=i*(7+15*swing*yaw*(1-kick))+(i===1?kick*40:0)
-   const y=-lift-(i===1?kick*22:0)
+   const y=-lift+(i===1?kick*4:0)
    const k=x*.46+(3+lift*.57)*yaw
    const bend=-15-lift*.68+k*.03
    const d='M'+(i*5)+' '+(-31+bob)+'L'+k+' '+bend+'L'+x+' '+(y-5)
@@ -175,7 +175,7 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
       path('M2 -8L6 -8L9 -4L14 -2L14 0L8 -2Z',father?'#db682c':'#615369')+
       line('M4 -6L2 -3M7 -5L5 -2',cream,1.2)+
       path('M-6 -1L7 0L14 -1V3H-6Z',father?'#ffb054':trim),
-      at(x,y,father?1.15:1,(-i*step*swing*29-12*kick)*yaw)+' scale('+(yaw<0?-1:1)+' 1)')
+      at(x,y,father?1.15+(i===1?.32*kick:0):1,(-i*step*swing*29-12*kick)*yaw)+' scale('+(yaw<0?-1:1)+' 1)')
  }
  function arm(far){
    const dir=yaw
