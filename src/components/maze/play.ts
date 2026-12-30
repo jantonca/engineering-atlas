@@ -12,6 +12,11 @@ for(let d=1;d<length;d++){
   if(!open(d,0)&&open(d-1,0))walls.push([d])
   if(open(d,0)&&!open(d-1,0))walls.at(-1)!.push(d)
 }
+export function contact(cut:number,d:number,skew:number){
+  // The last few roots catch on the first boot before giving way.
+  const snag=d<walls[0][1]+18?14*ramp(199,232,d):0
+  return cut-d-skew-snag
+}
 export function collapse(age:number){
   return {push:ramp(-36,0,age),snap:ramp(-6,23,age),land:ramp(16,41,age)}
 }
@@ -56,43 +61,68 @@ function patrol(id:number,t:number,tall:boolean){
 }
 // After the title lands, let the queue spread out. Re-enter well
 // beyond the gate, after both the flag and the last walker have left.
-function onward(t:number,id:number,d:number){
+const destination=(id:number)=>id?1060-227*(id-1):front(cue.end)
+function onward(t:number,id:number){
   const elapsed=integral(t,cue.end+.25,cue.end+.75)
   const gap=430
   const travel=elapsed*60+Math.min(1,elapsed/25)*(2-id)*(gap-227)
   const end=1730
   const circuit=gap*families.length
-  return (d+travel+circuit-end)%circuit+end-circuit
+  const d=(destination(id)+travel+circuit-end)%circuit+end-circuit
+  // Once past the counter, walk out of shot before the next party arrives.
+  return Math.min(end,d+1.25*Math.max(0,d-1320))
+}
+// Stop in the next gap in the queue. The wind and the old-map visitors
+// keep their own time while the woman looks back.
+export function clearExit(t:number){
+  return families.every((_,id)=>{
+    const d=onward(t,id)
+    return d<1190||d>1570
+  })
+}
+function queueTime(clock:number,dt:number,turning:boolean){
+  if(!turning)return clock+dt
+  // Bounded steps also find the first gap after a long frame.
+  const end=clock+Math.min(dt*2,6)
+  while(clock<end&&!clearExit(clock))clock=Math.min(clock+.04,end)
+  return clock
 }
 // Keep the buggy on the left of the flag through the first opening.
 // The dog runs ahead when the family reaches the clearing at the exit.
 function familyPosition(t:number,track:number,tall:boolean,kind:typeof groups[number]['members'][number]['kind']){
   const near=1-ramp(5.05,6.78,t)
   const exit=ramp(1190,1310,track)
-  const lead=track-(tall?35:49)*(1-ramp(cue.go,5.25,t))
-  if(kind==='dog')return {d:lead-52+exit*71+30*near,u:-36+(tall?0:16)*near}
+  const lead=track-49*(1-ramp(cue.go,5.25,t))
+  if(kind==='dog'){
+    // He hangs back as the stalks shake, then runs out with the cob.
+    const wait=(tall?46:29)*(ramp(4.5,5.14,t)-ramp(5.64,6.15,t))
+    return {d:lead-52+exit*71+(tall?47:30)*near-wait,u:-36+(tall?0:16)*near}
+  }
   if(kind==='mum'){
     const entry=tall?-38:-63
-    const side=tall?-32:-19
-    const u=entry+(side-entry)*ramp(4.48,5.43,t)+(20-side)*ramp(6.9,8.5,t)-36*exit
-    return {d:lead-108+31*exit+32*near,u}
+    const side=tall?-37:-19
+    const cross=tall?ramp(8.15,9.45,t):ramp(7.87,9.02,t)
+    const u=entry+(side-entry)*ramp(4.48,5.43,t)+(20-side)*cross-36*exit
+    const catchUp=tall?12*(ramp(5.74,6.29,t)-ramp(7.6,8.24,t)):0
+    return {d:lead-108+31*exit+(tall?51:32)*near+catchUp,u}
   }
   return {d:lead,u:3+exit*19+15*near}
 }
-export function frame(t:number,turn=0,tall=false){
+export function frame(t:number,turn=0,tall=false,clock=t,waiting=false){
   const f=front(t)
   // On the vertical route, carry the flag clear of the pushchair.
   const aim=ramp(3.48,3.91,t)-ramp(4.36,4.69,t)
-    +(tall?1.35*(ramp(5.83,6.55,t)-ramp(7.6,8.24,t)):0)
+    +(tall?2.25*(ramp(4.77,6.06,t)-ramp(8.38,9.25,t))
+      :1.65*(ramp(6.65,7.42,t)-ramp(8.2,8.98,t)))
   const actors=[]
   for(const {id,map,members} of groups){
     const route=map==='old'?patrol(id-families.length,t,tall):null
-    const destination=id?1060-227*(id-1):front(cue.end)
+    const stop=destination(id)
     const queue=f-241-227*(id-1)-155*(1-ramp(5.87,8.26,t))
-    const arrival=id?Math.min(destination,queue):f
-    const track=!route&&t>cue.end?onward(t,id,arrival):arrival
-    const walk=route?route.walk:t>cue.end?ramp(cue.end+.25,cue.end+.75,t):
-      clamp((destination-track)/20)*clamp((front(t+.12)-front(t-.12))/12)
+    const arrival=id?Math.min(stop,queue):f
+    const track=!route&&t>cue.end?onward(clock,id):arrival
+    const walk=route?route.walk:waiting?0:t>cue.end?ramp(cue.end+.25,cue.end+.75,clock):
+      clamp((stop-track)/20)*clamp((front(t+.12)-front(t-.12))/12)
     for(const [i,person] of members.entries()){
       const {kind}=person
       const dog=kind==='dog'
@@ -107,9 +137,9 @@ export function frame(t:number,turn=0,tall=false){
       actors.push({...person,id,map,d,u,walk,down,yaw:route?.yaw??1,
         phase:route?route.angle/7:d/(dog?49:77),
         size:dog?.68:(kind==='kid'||kind==='junior')?.72:!id?i?1.02:1.16:1,
-        aim:!id?aim:0,
+        aim:!id?aim:kind==='scout'&&!tall?-1.63*(ramp(7.6,8.75,t)-ramp(10.25,11.63,t)):0,
         look:dog?ramp(2.22,2.8,t)-ramp(3.92,4.3,t):0,
-        leaves:!id&&d>(dog?194:kind==='mum'?156:207),
+        leaves:!id&&d>(dog?211:kind==='mum'?156:207),
         kick:kind==='dad'?ramp(4.91,cue.boot,t)-ramp(5.68,6.08,t):0,
         wave:kind==='boy'&&t>cue.end?Math.max(0,Math.sin(t*2.4)):0})
     }
@@ -127,8 +157,12 @@ export const replay=()=>({time:0,turn:0,turned:false,paused:false})
 export const finish=()=>({...replay(),time:cue.end})
 export type Scene=ReturnType<typeof frame>
 export type Walker=Scene['actors'][number]
-export type State=ReturnType<typeof replay>
+export type State=ReturnType<typeof replay>&{clock?:number}
 export function advance(state:State,dt:number){
   const {time,turn,turned,paused}=state
-  return {...state,time:time+(paused?0:dt),turn:clamp((turn+dt*(turned?1:-3))/cue.turn)*cue.turn}
+  const next:State={...state,time:time+(paused?0:dt),turn:clamp((turn+dt*(turned?1:-3))/cue.turn)*cue.turn}
+  if(turned||state.clock!==undefined){
+    next.clock=queueTime(state.clock??time,paused&&(!turned||time===cue.end)?0:dt,turned)
+  }
+  return next
 }

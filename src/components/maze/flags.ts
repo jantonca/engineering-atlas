@@ -25,7 +25,7 @@ function flag(p:Walker,t:number,x:number,y:number,aim:number){
   // Raise the pole after clearing the lintel.
   const gate=fresh?1-ramp(-6,36,p.d):0
   const tilt=(p.kind==='scout'?-.41:p.kind==='dad'?-.06-.16*ramp(370,430,p.d):.012)+.034*lag*pace+aim*.31-.26*gate
-  const h=(p.kind==='dad'?112:127)-55*gate
+  const h=(p.kind==='dad'?112+24*p.kick:127)-55*gate-(fresh?88*ramp(1330,1435,p.d):0)
   const xx=x+h*sin(tilt),yy=y-h*cos(tilt)+1.5*lag*pace
   segment(x-17*sin(tilt),y+17,xx,yy,ink,2.7)
   segment(x+.6,y,xx+.6,yy,'#ffbf67',.95)

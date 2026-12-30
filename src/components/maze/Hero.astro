@@ -48,7 +48,13 @@ import {text} from './play.ts'
   canvas {width:100%;height:100%;display:block}
   .picture::after {
     content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse 39% calc(29% + 27% * var(--rise,1)) at 20.5% 96%,#1c182d 8%,#1c182deb 72%,transparent 100%);
+    background:linear-gradient(to top,
+      #171326,
+      #1a1529ef calc(9% + 19.5% * var(--rise,1)),
+      #21172eb2 calc(20% + 19% * var(--rise,1)),
+      #261c3329 calc(34% + 16% * var(--rise,1)),
+      transparent calc(50% + 13% * var(--rise,1)));
+    mask-image:linear-gradient(to right,#000,#000e 37.5%,#000c 45%,#0004 53.5%,transparent 64%);
   }
   .picture :global(h1) {
     z-index:1;position:absolute;bottom:4%;left:4%;
@@ -94,7 +100,7 @@ import {text} from './play.ts'
       background-image:url('./plates/tall-end.webp');background-size:clamp(100%,105.26cqh,195%) 100%;
     }
     :global(.motion) header:not([data-ready],[data-failed]) .picture::before {background-image:url('./plates/tall-start.webp')}
-    .picture::after {background:linear-gradient(#1c182d,#21192bfa calc(5.8% + 11% * var(--rise,1)),transparent calc(12% + 12% * var(--rise,1)))}
+    .picture::after {mask-image:none;background:linear-gradient(#1c182d,#21192bfa calc(5.8% + 11% * var(--rise,1)),transparent calc(12% + 12% * var(--rise,1)))}
     .picture :global(h1) {left:5%;bottom:auto;top:2.4%;font-size:min(4.75cqw,max(14px,3.3cqh))}
     .picture :global(.claim) {transform:none}
     .picture :global(em) {font-size:min(4.92em,12cqh)}

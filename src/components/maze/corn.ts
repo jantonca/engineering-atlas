@@ -1,5 +1,5 @@
 import {clamp,ramp,type projection} from './maze.ts'
-import {collapse,walls} from './play.ts'
+import {collapse,contact,walls} from './play.ts'
 const {sin,cos,PI:pi}=Math
 import type {Sprite} from './walkers.ts'
 type Context=CanvasRenderingContext2D
@@ -59,8 +59,30 @@ function stalk(q:OffscreenCanvasRenderingContext2D,m:number,k:number,style:numbe
  stamp(q,'M-1 -49L-1 -61L0 -69L.4 -53L4 -64L1 -51L-1 -50L-5 -61Z',a[8])
 }
 
+// Flattened plants have snapped shafts, folded leaves and exposed pith.
+// Leave gaps in the foliage so that the earth shows between the stems.
+function straw(q:OffscreenCanvasRenderingContext2D,i:number){
+  const skin=['#b76e30','#e09945','#dc9042','#a95d28'][i%4]
+  const pith=['#ffde8a','#f9cc74','#ffe7a0','#f4ae53'][i%4]
+  stamp(q,'M3 1L-1 -35L-4 -61L-5 -62L-4 -31L0 2Z','#55243686')
+  stamp(q,'M-2 1L-2 -31L-6 -61L-4 -58L-4 -64L-2 -60L1 -31L2 -1Z',skin)
+  stamp(q,'M-2 1L-2 -31L-6 -61L-4 -58L0 -31L0 -2Z',pith)
+  stamp(q,'M-2 -17L2 -18L2 -16L-2 -15ZM-3 -33L1 -34L1 -32L-3 -31Z','#8b4925')
+  if(i%3){
+    stamp(q,'M0 -17L-8 -24Q-17 -30 -17 -43L-10 -34L-11 -39L-6 -30Z',skin)
+    stamp(q,'M0 -17L-8 -24Q-17 -30 -17 -43L-9 -29Z',pith)
+  }
+  if(i%2){
+    stamp(q,'M-2 -34Q7 -56 18 -54L14 -51L17 -51L6 -44Z',pith)
+    stamp(q,'M-2 -34Q8 -48 17 -51L9 -45L7 -39Z',skin)
+  }
+  if(i%5<2){
+    stamp(q,'M8 -9L3 -21L4 -25L12 -17L13 -3L10 -8L10 -6Z',pith)
+    stamp(q,'M4 -25L12 -17L13 -3L9 -15Z',skin)
+  }
+}
 export function nursery(){
-  const sheet=surface(16*122,9*246)
+  const sheet=surface(16*122,10*246)
 
   // One texture atlas for the complete field, including falling plants.
   for(let i=0;i<144;i++){
@@ -72,11 +94,15 @@ export function nursery(){
     }else stalk(sheet,Math.max(0,light-3-(i%16<8?4:0)),light+5,i%4,(i%8<4)?-1:1,i%3?palette:olive)
 
   }
+  for(let i=0;i<16;i++){
+    sheet.setTransform(2.9,0,0,3.4,i*122+61,9*246+235)
+    straw(sheet,i)
+  }
   return sheet.canvas
 }
 export function crop(ctx:Context,sheet:ImageBitmap,matrix:Matrix){
-function plant(p:Plant,t:number,f:number,scale=1){
-
+function plant(p:Plant,t:number,f:number,detail:number){
+  const scale=1-.30*detail
   let a=p.tilt+.043*sin(2.9*t-.019*p.x+p.y*.012)+.012*sin(t*5+p.phase)
   const v=p.size*scale,thickness=p.fat*(.48+.52*scale)
   if(p.wind){
@@ -88,7 +114,7 @@ function plant(p:Plant,t:number,f:number,scale=1){
   if(p.bank){
     a+=sign*ramp(-38,24,delta)*(.51+p.noise*.42)+sin(t*23+p.phase)*.12*ramp(-55,-17,delta)*(1-ramp(0,60,delta))
   }else if(p.skew!==undefined&&delta>-90){
-    const age=delta-p.skew
+    const age=contact(f,p.d,p.skew)
     const {push,snap,land}=collapse(age)
     a=p.tilt+(a-p.tilt)*(1-push)
     a+=sin(24*t+p.phase)*ramp(-75,-28,age)*(1-push)*.137
@@ -100,16 +126,28 @@ function plant(p:Plant,t:number,f:number,scale=1){
       const dx=sin(a),dy=cos(a)
       const k=thickness*(1-land*.52),len=v*(1-.57*snap)
       if(snap>0&&(land<1||p.noise<.31)){
-        matrix(v,0,-sign*.21*v,v,p.x,p.y)
+        const stub=v*(1-detail*p.noise)
+        matrix(stub,0,-sign*.21*stub,stub,p.x,p.y)
         stamp(ctx,'M-2 3L-3 -16L0 -8L3 -19L2 2Z','#a66023')
         stamp(ctx,'M0 2L-1 -9L4 -20L2 1Z','#ffd470')
       }
       matrix(k*dy,k*dx*.65,-len*dx,len*dy,
         p.x+sign*push*v*3,p.y-joint)
       if(snap<1)ctx.drawImage(sheet,p.bx,p.by,122,210,-28,-99,56,101)
-      if(snap>0){
-        ctx.globalAlpha=snap
+      if(snap>0&&detail<1){
+        ctx.globalAlpha=snap*(1-detail)
         ctx.drawImage(sheet,p.bx,8*246,122,210,-28,-99,56,101)
+        ctx.globalAlpha=1
+      }
+      if(snap>0&&detail){
+        // Continue through the fall, landing at a slightly different
+        // angle and length for every root in the path.
+        const angle=a+land*(p.noise-.42)*1.35
+        const c=cos(angle),s=sin(angle)
+        const long=v*(.9+.32*sin(p.phase)-.34*land)
+        matrix(v*c,v*s*.63,-long*s,long*c*.7,p.x,p.y-joint)
+        ctx.globalAlpha=snap*detail
+        ctx.drawImage(sheet,Math.floor(p.noise*16)*122,9*246,122,246,-21,-69,42,72)
         ctx.globalAlpha=1
       }
       return

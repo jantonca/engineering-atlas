@@ -5,8 +5,8 @@ import type {Plant} from './corn.ts'
 type View=ReturnType<typeof projection>
 type Random=()=>number
 export type Band<T>={y:number;top:number;scale:number;img:T}
-export type Field={glow:ImageBitmap;lane:ImageBitmap;floor:ImageBitmap;sheet:ImageBitmap;live:Plant[];rows:Band<ImageBitmap>[]}
-export type Part<T>={row:Band<T>}|{live:Plant[]}|{glow:T}|{lane:T}|{floor:T}|{sheet:T}
+export type Field={colors:typeof light.dusk;glow:ImageBitmap;lane:ImageBitmap;floor:ImageBitmap;sheet:ImageBitmap;live:Plant[];rows:Band<ImageBitmap>[]}
+export type Part<T>={row:Band<T>}|{live:Plant[];colors:typeof light.dusk}|{glow:T}|{lane:T}|{floor:T}|{sheet:T}
 const {sin,cos}=Math
 function stream(){
   let seed=241
@@ -85,7 +85,7 @@ export function* prepare(tall:boolean,time:keyof typeof light='dusk'):Generator<
       }
       // Draw the near rows straight from the nursery at camera resolution.
       // Only the far field needs to be flattened into horizontal bands.
-      const detail=(1-ramp(380,520,d))*ramp(-210,-125,d)*(1-ramp(255,335,Math.abs(u)))
+      const detail=(1-ramp(515,705,d))*ramp(-210,-125,d)*(1-ramp(255,335,Math.abs(u)))
       if(detail>0)p.detail=detail
       const edge=Math.abs(u)-width(d,u)
       if(edge<49&&d>0&&d<length){
@@ -120,5 +120,5 @@ export function* prepare(tall:boolean,time:keyof typeof light='dusk'):Generator<
     yield {row:{y:bottom.y,top,scale,img:q.canvas}}
   }
   yield {sheet}
-  yield {live}
+  yield {live,colors}
 }

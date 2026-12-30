@@ -28,7 +28,7 @@ function field(tall:boolean):Promise<Field>{
       if('live' in data){
         worker.terminate()
         if(art.rows&&art.glow&&art.floor&&art.lane&&art.sheet)
-          resolve({rows:art.rows,glow:art.glow,floor:art.floor,lane:art.lane,sheet:art.sheet,live:data.live})
+          resolve({colors:data.colors,rows:art.rows,glow:art.glow,floor:art.floor,lane:art.lane,sheet:art.sheet,live:data.live})
         else reject(Error('Incomplete maze drawing'))
       }else requestAnimationFrame(()=>worker.postMessage(tall))
     }

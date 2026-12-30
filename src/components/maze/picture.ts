@@ -1,8 +1,9 @@
 import {projection,ring,ramp,length} from './maze.ts'
 import {crop,fringe,husks} from './corn.ts'
 import {sprite,shadow,walkers,keeper,pose} from './walkers.ts'
+import {earth,sunlight} from './light.ts'
 import {camera} from './insert.ts'
-import {frame,cue,walls,type Walker,type State} from './play.ts'
+import {frame,clearExit,cue,walls,type Walker,type State} from './play.ts'
 import type {Field} from './field.ts'
 import type {Tiles} from './walkers.ts'
 type Subject={
@@ -16,10 +17,11 @@ export function picture(canvas:HTMLCanvasElement,tall:boolean,art:Field&{cast:Im
   const put=sprite(ctx,art.cast,tiles)
   const walk=walkers(ctx,put)
   const rows=[...art.rows,...art.live].sort((a,b)=>a.y-b.y)
-  let tx:number,ty:number,z:number,span:number
+  let tx:number,ty:number,z:number,pitch:number,span:number
   function matrix(a=1,b=0,c=0,d=1,x=0,y=0){
-    ctx.setTransform(z*a,z*b,z*c,z*d,tx+x*z,ty+y*z)
+    ctx.setTransform(z*a,z*b,z*c,z*d,tx+x*z,ty+y*z*pitch)
   }
+  const ground=earth(art.live,h,art.colors)
   const plant=crop(ctx,art.sheet,matrix)
   function size(width:number,height:number,density:number){
     span=Math.max(tall?718:1610,Math.min(w,h*width/height))
@@ -27,18 +29,27 @@ export function picture(canvas:HTMLCanvasElement,tall:boolean,art:Field&{cast:Im
     canvas.width=Math.round(canvas.height*span/h)
   }
   function* layers(state:State,staged=false){
-    const scene=frame(state.time,state.turn,tall)
+    const waiting=state.turned&&state.clock!==undefined&&clearExit(state.clock)
+    const scene=frame(state.time,state.turn,tall,state.clock,waiting)
     const {actors,t,cut,woman}=scene
     const {left,top,height,width,zoom,detail,keeperX,joy}=camera(view,span,state)
     z=canvas.height/h*zoom
     tx=-left*z
-    ty=-top*z
+    // A higher view opens a little more ground between rows. Scale
+    // distances on the ground, keeping vertical figures upright.
+    pitch=1+(tall?.32:.68)*detail
+    ty=-z*(top*pitch+height*.59*(pitch-1))
     // As we move in, drop the extra height used to keep the distant
     // silhouettes legible. All feet and stalks stay on their own roots.
     const scale=1-.51*detail
-    matrix()
-    ctx.drawImage(art.floor,0,0)
-    if(cut>0){
+    matrix(1,0,0,pitch)
+    const near=ramp(.12,.9,detail)
+    if(near<1)ctx.drawImage(art.floor,0,0)
+    if(near)ground(ctx,w,near,cut)
+    // Let the broad wash of light take over from the separate stalks
+    // only as the third wall fills the leading edge of the lane.
+    const trail=ramp(walls[2][0]-27,walls[2][0]+48,cut)
+    if(trail){
       ctx.save()
       ctx.beginPath()
       for(const [d,u] of [[-12,-150],[-12,150],[cut,150],[cut,-150]]){
@@ -47,7 +58,7 @@ export function picture(canvas:HTMLCanvasElement,tall:boolean,art:Field&{cast:Im
       }
       ctx.closePath()
       ctx.clip()
-      ctx.globalAlpha=ramp(5.08,6.1,t)*(1-.8*detail)
+      ctx.globalAlpha=trail
       ctx.drawImage(art.lane,0,0)
       ctx.restore()
     }
@@ -55,11 +66,12 @@ export function picture(canvas:HTMLCanvasElement,tall:boolean,art:Field&{cast:Im
     const cast:Subject[]=actors.filter(p=>t>=cue.close||p.map==='old').map(p=>{
       const {x,y,s}=project(p.d,p.u)
       const old=p.map==='old'
-      // Sort newcomers by their feet under the lintel. Further along the
-      // path, let their upper bodies show above the nearer standing row.
-      const slip=p.id===0?ramp(4.34,4.87,t)-ramp(5.42,5.86,t):0
-      const feet=old?76*scale:78*ramp(-16,45,p.d)*(1-detail)+49*ramp(-16,22,p.d)*detail
-      const depth=y+s*(feet-66*slip)
+      // The lead walker has to clear the roots before his boots show.
+      // Followers are walking on the straw in the opening he has made.
+      const following=14*ramp(-16,22,p.d)
+      const feet=old?76*scale:p.kind==='dad'?-17*p.kick:p.kind==='dog'?0:
+        p.kind==='mum'?following:78*ramp(-16,45,p.d)*(1-detail)+following*detail
+      const depth=y+s*feet
       const scout=p.kind==='scout'?1.14+(tall?.66:.13)*(ramp(8,9.45,t)-ramp(11.65,12.87,t)):1
       return {p,x,y,s:s*p.size*scale*scout*(old&&p.kind!=='scout'?.98:1),depth}
     })
@@ -88,7 +100,16 @@ export function picture(canvas:HTMLCanvasElement,tall:boolean,art:Field&{cast:Im
       else {
         ctx.globalAlpha=t<cue.end?ramp(-135,-62,a.p.d):ramp(-825,-565,a.p.d)
         if(!a.p.id)ctx.globalAlpha*=ramp(cue.close,1.24,t)
-        walk(a.p,t)
+        // His planted foot stays inside the wall until the leaves part.
+        // Only the leading boot gets its own pass over the front row.
+        if(a.p.kick){
+          ctx.save()
+          ctx.beginPath()
+          ctx.rect(-80,-180,180,191-36*a.p.kick)
+          ctx.clip()
+          walk(a.p,t)
+          ctx.restore()
+        }else walk(a.p,t)
         ctx.globalAlpha=1
       }
     }
@@ -96,36 +117,52 @@ export function picture(canvas:HTMLCanvasElement,tall:boolean,art:Field&{cast:Im
     for(const p of rows){
       while(i<cast.length&&cast[i].depth<p.y)actor(cast[i++])
       if('img' in p){
-        matrix()
+        matrix(1,0,0,pitch)
         ctx.drawImage(p.img,0,p.top,p.img.width/p.scale,p.img.height/p.scale)
         if(staged&&++n%5===0)yield
       }else if(p.x>left-130&&p.x<left+width+130&&p.y>top-70&&p.y<top+height+190){
-        plant(p,t,cut,1-.51*detail*(p.detail??0))
+        plant(p,t,cut,detail*(p.detail??0))
       }
     }
     while(i<cast.length)actor(cast[i++])
     // The toe clears the outer row a beat before the man.
     const toe=cast.find(a=>'p' in a&&a.p.kick>0)
-    if(toe&&'p' in toe){
+    if(t>5.17&&toe&&'p' in toe){
       matrix(toe.s,0,0,toe.s,toe.x,toe.y)
       ctx.save()
       ctx.beginPath()
-      ctx.rect(17+30*(1-toe.p.kick),-24,60,36)
+      ctx.rect(10,-25,68,36)
       ctx.clip()
-      put(pose(toe.p))
+      put(pose(toe.p),-49*(1-ramp(5.17,5.54,t)))
       ctx.restore()
     }
     if(detail>0&&t>4.5){
-      matrix()
+      matrix(1,0,0,pitch)
       husks(ctx,project,t,detail)
     }
-    matrix()
-    ctx.drawImage(art.glow,0,0)
+    matrix(1,0,0,pitch)
+    if(near){
+      ctx.globalAlpha=near
+      sunlight(ctx,w,h,art.colors)
+      ctx.globalAlpha=1
+    }
+    if(near<1){
+      ctx.globalAlpha=1-near
+      ctx.drawImage(art.glow,0,0)
+      ctx.globalAlpha=1
+    }
     for(const [d,u] of [[.36,-50],[.49,-54],[.71,-48],[.84,43]]){
       if(cut<d*length+104)continue
       const {x,y,s}=project(d*length,u)
       matrix(u>0?-s:s,0,0,s,x,y)
+      // Give passing walkers the patch of ground the crow was pecking.
+      let space=90
+      for(const a of cast){
+        if('p' in a&&a.p.map==='new')space=Math.min(space,Math.hypot(x-a.x,y-a.y+40*a.s)/s)
+      }
+      ctx.globalAlpha=ramp(32,70,space)
       put('crow'+Number(Math.sin(t*4+u)>.44))
+      ctx.globalAlpha=1
     }
     const k=(tall?.72:.87)*(1+joy*.14)
     matrix(k,0,0,k,keeperX,h*.946)

@@ -21,7 +21,7 @@ export function camera(view:View,span:number,{time:t,turn}:State){
   const pan=(1-1/closeZoom**approach)/(1-1/closeZoom)
   const follow=1-ramp(8.35,10.71,t)
   const eyeX=lead.x-(tall?0:width*.06)
-  const eyeY=lead.y-(tall?11:25)-27*Math.sin(Math.PI*near)*approach
+  const eyeY=lead.y-(tall?11+7*(1-ramp(4.18,5.34,t)):25)-27*Math.sin(Math.PI*near)*approach
   const keeperX=w/2+(tall?185:Math.min(span*.316,620))
   const targetX=keeperX+(tall?155:Math.min(228,width*.223))-width*.5
   const closeX=mix(w/2,eyeX,pan*follow)

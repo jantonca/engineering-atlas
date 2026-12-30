@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {camera} from './insert.ts'
 import {open,width,projection} from './maze.ts'
-import {groups,walls,frame,collapse,cue,replay,advance} from './play.ts'
+import {groups,walls,frame,contact,collapse,cue,replay,advance} from './play.ts'
 import {pose} from './walkers.ts'
 import tiles from './plates/tiles.json' with {type:'json'}
 
@@ -24,7 +24,7 @@ test('only the first family can be in standing corn',()=>{
         if(open(d,u))continue
         assert.equal(p.map,'new')
         assert.ok(Math.abs(u)<=width(d,u))
-        if(p.id)assert.equal(collapse(cut-d-20).land,1)
+        if(p.id)assert.equal(collapse(contact(cut,d,20)).land,1)
       }
     }
   }
@@ -36,7 +36,7 @@ test('the cut is invisible until contact and fallen walls stay down',()=>{
     for(let i=0;i<=60*18;i++){
       const t=i/60,{cut}=frame(t)
       if(t<cue.go)assert.equal(cut,0)
-      const {land}=collapse(cut-end-13)
+      const {land}=collapse(contact(cut,end,20))
       assert.ok(land>=previous)
       previous=land
     }
@@ -96,5 +96,26 @@ test('one continuous camera keeps every edge inside the field',()=>{
       assert.ok(hole.x<prev.keeperX&&prev.keeperX<prev.left+prev.width)
       if(!tall)assert.equal(prev.zoom,1.8)
     }
+  }
+})
+
+test('the exit clears for the turn, stays clear, then the queue resumes',()=>{
+  // Try pressing at different points in a complete circuit of the queue.
+  for(let i=140;i<710;i++){
+    const start={...replay(),time:i/10,turned:true}
+    const turned=advance(start,cue.turn)
+    const held=advance(turned,5)
+    assert.equal(held.clock,turned.clock)
+    assert.ok(held.time>turned.time)
+    for(const tall of [false,true]){
+      const {actors}=frame(held.time,held.turn,tall,held.clock,true)
+      for(const p of actors.filter(p=>p.map==='new')){
+        assert.ok(p.d<1190||p.d>1490)
+        assert.ok(Object.hasOwn(tiles,pose(p)))
+      }
+    }
+    const back=advance({...held,turned:false},1)
+    assert.equal(back.clock,held.clock!+1)
+    assert.equal(back.turn,0)
   }
 })
