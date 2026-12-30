@@ -1,8 +1,13 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {day,gap,fresh,initial,modes,type Settings} from './day.ts'
+import {planDay,gap,fresh,initial,modes,type Settings} from './day.ts'
 import {count,ids} from './rules.ts'
+import {drove,recall} from './drives.ts'
+import {crossings,far} from './map.ts'
+import {activeGate,moving} from './gameView.ts'
 
+const lorry=drove('lorry')
+const day=planDay(lorry)
 const example:Settings={gates:['May open','Ask first','Never','Never'],own:true,looks:8}
 test('same model, different day',()=>{
   const open=day(initial())
@@ -32,7 +37,14 @@ test('all rules and all reachable answers terminate and conserve every sheep',()
       assert.deepEqual(day(s,answers),d)
       assert.equal(d.events.length,6)
       for(const e of d.events){
-        if(e.gate&&!e.manual)assert.notEqual(s.gates[e.gate-1],'Never')
+        const gate=activeGate(e)
+        if(gate&&!e.manual){
+          const rule=s.gates[gate-1]
+          assert.notEqual(rule,'Never')
+          if(rule==='Ask first')assert.ok(d.questions.some((q,j)=>q.i===e.i&&q.id===gate&&yes[j]))
+        }
+        if(e.manual&&moving(e))assert.ok(gate)
+        if(e.i===1&&e.before.includes(1))assert.ok(d.pickup?.manual)
         assert.equal(e.after.length,count)
         if(e.i)assert.deepEqual(e.before,d.events[e.i-1].after)
       }
@@ -80,4 +92,53 @@ test('the last picture and advice follow actual events, including stops',()=>{
   const clover=day({...example,gates:['May open','Ask first','May open','Never']},{yes:[false],stops:{}})
   assert.ok(clover.marks.clover)
   assert.match(clover.summary,/clover.*gate 3/i)
+})
+
+test('the farmer collects the flock before the first 09:30 question, including with Never',()=>{
+  for(const rule of modes){
+    const settings:Settings={...example,gates:[rule,'Never','Never','Ask first']}
+    const yes=rule==='Ask first'?[true]:[]
+    const pending=day(settings,{yes,stops:{}})
+    assert.equal(pending.pending?.id,4)
+    assert.equal(pending.questions.length,yes.length+1)
+    assert.ok(pending.pickup?.manual)
+    assert.equal(activeGate(pending.pickup),1)
+    assert.ok(pending.pickup.after.every(a=>a===0))
+    const refused=day(settings,{yes:[...yes,false],stops:{}})
+    assert.equal(refused.events[1].gate,0)
+    assert.deepEqual(refused.events[1].after,pending.pickup.after)
+    assert.match(refused.events[1].line,/First the farmer/)
+    const stopped=day(settings,{yes,stops:{1:gap(true,.36)}})
+    assert.equal(stopped.questions.length,yes.length)
+    assert.equal(stopped.events[1].gate,0)
+    assert.equal(stopped.events[1].after.filter(a=>a===1).length,24)
+  }
+})
+
+test('only sheep at home escape, and all of them return before the search',()=>{
+  const ask:Settings={...example,gates:ids.map(()=>'Ask first')}
+  const {events,pickup}=day(ask,{yes:[false,false,false,false,true],stops:{}})
+  assert.equal(pickup,undefined)
+  const {escape,line}=events[3]
+  assert.ok(escape)
+  assert.equal(escape.ids.length,33)
+  assert.equal(lorry.filter(a=>a.y.at(-1)!<far.y).length,3)
+  assert.match(line,/33 sheep ran onto the road.*farmer brought them back/)
+  assert.ok(events[4].before.every(a=>!a))
+  assert.match(events[5].line,/All 60 were already at home/)
+  const paths=recall(lorry)
+  for(const id of escape.ids){
+    const a=paths.find(a=>a.id===id)!
+    assert.equal(a.x[0],lorry[id].x.at(-1))
+    assert.equal(a.y[0],lorry[id].y.at(-1))
+    assert.ok(a.y.at(-1)!>crossings[1].y+crossings[1].gap)
+  }
+  const away=day(initial()).events[3]
+  assert.equal(away.escape,undefined)
+  assert.doesNotMatch(away.line,/road|ran/)
+  const split=day({...initial(),looks:8},{yes:[],stops:{1:gap(false,.32)}}).events
+  assert.deepEqual(split[3].escape?.ids,escape.ids.filter(id=>id>=24))
+  assert.match(split[3].line,/20 sheep ran onto the road/)
+  assert.equal(split[4].before.filter(a=>!a).length,36)
+  assert.match(split[5].line,/brought 24 home/)
 })

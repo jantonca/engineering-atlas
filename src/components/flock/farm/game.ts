@@ -1,10 +1,11 @@
 import {reducedMotion,el} from '../../../scripts/sim'
-import {day,fresh,initial,modes,messages,type Decision} from './day'
+import {planDay,fresh,initial,modes,messages,type Decision} from './day'
 import {farmArt} from './extras'
-import {gameView,moving,nextGap} from './gameView'
+import {gameView,moving,nextGap,activeGate} from './gameView'
 
 export async function start(root:HTMLElement){
   const settings=initial(),art=await farmArt
+  const day=planDay(art.tracks.lorry!)
   const get=(selector:string)=>root.querySelector<HTMLElement>(selector)!
   const canvas=root.querySelector('canvas')!
   const paint=gameView(canvas.getContext('2d',{alpha:false})!,art)
@@ -14,13 +15,17 @@ export async function start(root:HTMLElement){
   const motion=matchMedia('(prefers-reduced-motion:reduce)')
   let answers=fresh(),state=day(settings),index=-1,progress=0
   let phase:'setup'|'question'|'manual'|'move'|'report'|'end'='setup'
-  let stopAt=0
+  let stopAt=0,recalling=false
   let current:Decision|undefined,handle=0,last=0,elapsed=0,visible=false
   function draw(){
     const small=canvas.clientWidth<680
-    const look=paint(settings,current,progress,phase==='setup',small,phase==='end'?state.marks:undefined)
+    const look=paint(settings,current,progress,phase==='setup',small,recalling,phase==='end'?state.marks:undefined)
     if(index<0||phase==='end')return
-    const time=messages[index][0]+(index===4?' · Look '+look:'')
+    let time=messages[index][0]
+    if(phase==='question'&&state.pending)time+=' · Gate '+state.pending.id+'?'
+    else if(index===4)time+=' · Look '+look
+    else if(recalling)time+=' · Farmer · Gate 2'
+    else if(current?.i===index&&current.manual&&moving(current))time+=' · Farmer · Gate '+activeGate(current)
     if(clock.textContent!==time)clock.textContent=time
   }
   function fit(){
@@ -57,20 +62,32 @@ export async function start(root:HTMLElement){
     cancel()
     phase='report';progress=1;elapsed=0
     draw()
+    if(current===state.pickup&&!current?.halt){render(false);return}
+    if(current?.escape&&!recalling){
+      result.textContent=current.escape.line
+      action('home').textContent='Bring them back'
+      buttons(['home'])
+      return
+    }
     result.textContent=current!.line
     buttons(['next'])
   }
-  function travel(focus=false){
-    current=state.events[index];phase='move';progress=0;elapsed=0
-    result.textContent=index===4?'Checking the camera views…':index===3&&current.gate?'Opening for the lorry…':
-      moving(current)?index===5?'Bringing them home…':'The flock is moving…':current.line
-    if(current.manual&&index===0)result.textContent='The farmer opens gate 1 by hand…'
+  function travel(focus=false,event=state.events[index]){
+    current=event;phase='move';progress=0;elapsed=0
+    let text=current.line
+    if(recalling)text='The farmer is bringing the sheep back from the road…'
+    else if(index===4)text='Checking the camera views…'
+    else if(index===3&&current.gate)text='Opening for the lorry…'
+    else if(current.manual&&index===0)text='The farmer opens gate 1 by hand…'
+    else if(moving(current)&&current!==state.pickup)text=index===5?'The farmer is bringing them home…':'The flock is moving…'
+    result.textContent=text
     buttons(moving(current)&&!reducedMotion()?['stop','next']:['next'],focus)
     if(reducedMotion()){finish();return}
     draw();schedule()
   }
-  function render(focus:boolean){
+  function render(focus:boolean,collect=false){
     cancel()
+    recalling=false
     state=day(settings,answers)
     if(index===messages.length){
       phase='end';show(end);draw()
@@ -89,16 +106,22 @@ export async function start(root:HTMLElement){
     }
     const [time,who,text]=messages[index]
     message.textContent=time+' · '+who+': “'+text+'”'
+    const pickup=index===1?state.pickup:undefined
+    if(collect&&pickup){travel(focus,pickup);return}
     const q=state.pending
     if(q?.i===index||index===5){
       const ask=q?.i===index
       phase=ask?'question':'manual'
-      current=state.events[index-1];progress=1
-      result.textContent=ask?q.text+'\nReason: '+q.reason+'.':'The assistant timed out. Use the normal gate control.'
+      current=pickup??state.events[index-1];progress=1
+      if(!ask)action('home').textContent='Bring them home'
+      result.textContent=ask?(pickup?pickup.line+'\n':'')+q.text+'\nReason: '+q.reason+'.':'The assistant timed out. Use the normal gate control.'
       buttons(ask?['yes','no']:['home'],true);draw()
     }else travel(focus)
   }
-  function advance(){index++;render(false)}
+  function advance(){
+    if(phase==='move'&&(current===state.pickup||current?.escape&&!recalling)){finish();return}
+    index++;render(false,true)
+  }
   function replay(){
     index=0;answers=fresh();show(play);render(true)
     root.scrollIntoView({block:'start',behavior:'instant'})
@@ -125,7 +148,7 @@ export async function start(root:HTMLElement){
   for(const name of ['yes','no'])action(name).onclick=()=>{
     answers.yes.push(name==='yes');render(true)
   }
-  action('home').onclick=()=>travel(true)
+  action('home').onclick=()=>{recalling=index===3;travel(true)}
   action('stop').onclick=()=>{
     answers.stops[index]=nextGap(current!,progress)
     state=day(settings,answers);current=state.events[index]

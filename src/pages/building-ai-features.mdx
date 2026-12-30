@@ -51,14 +51,14 @@ Why is the pitch in the app at all? The club lets the sheep graze there in winte
 ]} />
 </div>
 
-<SceneHead id="permissions" n="01" topic="Gate permissions" title="Limit the gates. Don’t just ask nicely." accent="Don’t just ask nicely." />
+<SceneHead id="permissions" n="01" topic="Gate permissions" title="One message. Four gates." accent="Four gates." />
 
 <Decision kind="limits" captions={[
   {title:'One tool opens every gate.',text:'A tool is a function the model can ask your app to run. This one accepts any gate number. Gate 4 opens onto the pitch.'},
   {title:'A prompt is a request.',text:'The prompt says “Never open gate 4”. Twice the flock goes to Low Meadow. The third time the model asks for gate 4 anyway, and nothing stops it.'},
   {title:'The app checks every call.',text:'Before a gate gets power, your code checks the call. Gate 4 is off the list, so it stays shut. The app tells the model, which asks for gate 1.'},
   {title:'Use the caller’s rights.',text:'The helper may open only gate 1. The app applies the same rights before searching, so the neighbour’s private note never reaches the model.'},
-  {title:'A road crossing needs a yes.',text:'The model picks High Meadow. Once 60 sheep are on the road, they’re hard to call back. So gate 2 waits for the farmer.',detail:question}
+  {title:'A road crossing needs a yes.',text:'The model picks High Meadow. Gate 2 waits for the farmer because it’s hard to call 60 sheep back from the road.',detail:question}
 ]} />
 
 **Excessive agency** is third on [OWASP’s 2026 list](https://genai.owasp.org/llm2026/llm032026-excessive-agency/). An assistant may have too many functions, too many permissions or too much freedom. Recheck [access](/web-security-and-privacy/#access) before reusing a stored answer.
@@ -77,7 +77,7 @@ import {limit,returned,missing,calls} from '../components/flock/farm/rules.ts';
 ]} />
 </div>
 
-<SceneHead id="fixed" n="02" topic="Workflows and agents" title="Known steps need a path. Missing sheep need a search." accent="Missing sheep need a search." />
+<SceneHead id="fixed" n="02" topic="Workflows and agents" title="Bring them home. Then count them." accent="Then count them." />
 
 <Decision kind="route" captions={[
   {title:'A workflow follows fixed steps.',text:`The model finds the time in the farmer’s message. That’s its only job. For this approved trip, code opens gate 2, then the barn.`},
@@ -87,7 +87,9 @@ import {limit,returned,missing,calls} from '../components/flock/farm/rules.ts';
   {title:'Give the search an end.',text:`In fog, the app ends the search after ${limit} steps. The agent reports what it checked and what it missed. The farmer takes a torch.`}
 ]} />
 
-[Start simple](https://www.anthropic.com/research/building-effective-agents). A workflow can branch, but code defines the paths. Set limits on steps, time and spending in the app.
+[Start simple](https://www.anthropic.com/research/building-effective-agents). A workflow can branch, but code defines the paths. For each request, the app limits steps, spending and how long users wait.
+
+Compare [cost per solved request](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/acv-read-cost-against-outcomes.html). Divide total cost, including retries and extra steps, by the number of requests solved. An average can hide long waits, so check [slow requests](https://sre.google/sre-book/service-level-objectives/) too.
 
 <Say topic="Workflows and agents">I use an agent when the next move depends on evidence I cannot plan for in advance.</Say>
 
@@ -106,7 +108,7 @@ import {claim,post} from '../components/flock/farm/rules.ts';
 <Decision kind="note" captions={[
   {title:'The farmer asks about today’s post.',text:`The driver wants a shortcut to the barn. The supplier writes “${post}”`},
   {title:'The assistant obeys the note.',text:'This version of the app has no check yet. The lorry gets in and sheep get out. This is prompt injection. The model follows outside text as an instruction.'},
-  {title:'A label helps.',text:'The app labels the supplier’s note. Once the assistant only reports what the note asks for. Another time it calls gate 2 anyway. A label lowers the risk. It does not remove it.'},
+  {title:'A label helps.',text:'In one run, the assistant only reports what the note asks for. In another, it calls gate 2 anyway. Marking the note as outside text helps, but the risk remains.'},
   {title:'Reading needs no gates.',text:'For this job the app gives the assistant no gate tool. Even a fooled model cannot open a gate through it.'},
   {title:'A claim cannot grant permission.',text:`Now the farmer asks to move sheep. A note says “${claim}” Only the farmer’s own answer for today can fill today’s record. It’s blank, so gate 2 stays shut and the lorry goes round.`}
 ]} />
@@ -125,7 +127,7 @@ import {through,left} from '../components/flock/farm/stop.ts';
 ]} />
 </div>
 
-<SceneHead id="cancel-work" n="04" topic="Stopping work" title="Stop the text. And the gate." accent="And the gate." />
+<SceneHead id="cancel-work" n="04" topic="Stopping work" title="Someone pressed Stop. What stopped?" accent="What stopped?" />
 
 <Decision kind="stop" captions={[
   {title:'Only the text stops.',text:'The farmer approved the crossing, then pressed Stop. The button ends the connection to the screen. Nobody told the server or the gate, so the flock keeps walking.'},
@@ -135,7 +137,7 @@ import {through,left} from '../components/flock/farm/stop.ts';
   {title:'The model times out.',text:'The farmer uses the normal gate button to bring the flock home. Essential controls still work without the assistant.'}
 ]} />
 
-Limit time and steps per request. With the [AI SDK](https://ai-sdk.dev/docs/advanced/stopping-streams), the server must forward the browser’s stop signal to cancel generation. Handle the gate separately.
+With the [AI SDK](https://ai-sdk.dev/docs/advanced/stopping-streams), the server must forward the browser’s stop signal to cancel generation. Handle the gate separately.
 
 [A lost reply](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) leaves the outcome unknown. Prefer [commands safe to repeat](/backend-api-and-cloud-basics/#retry). “Open” leaves an open gate alone.
 
@@ -151,12 +153,12 @@ import {old,next,total,repeats,tasks,unclear,streak} from '../components/flock/f
 ]} />
 </div>
 
-<SceneHead id="test-runs" n="05" topic="Testing changes" title="One good run proves little. Check each group." accent="Check each group." />
+<SceneHead id="test-runs" n="05" topic="Testing changes" title="One good run. Now run it again." accent="Now run it again." />
 
 <Decision kind="release" captions={[
   {title:'One run looks good.',text:'“Find the sheep the best grass.” The flock reaches the meadow. This test copy opens every gate the model asks for. No real sheep move.'},
   {title:'Repeat the same request.',text:'Nineteen flocks reach the meadow. One reaches the pitch. The same words can lead to different actions. These numbers are examples.'},
-  {title:'Check the result.',text:'The assistant says “Done.” The sheep are still home. The test checks where they ended up, so this run fails.'},
+  {title:'Check the result.',text:'The assistant says “Done.” The sheep are still at home. The test checks where they ended up, so this run fails.'},
   {title:'The total hides a problem.',text:`Run ${tasks} requests ${repeats} times each. Passes rise from ${old.passed} to ${next.passed} of ${total}. But on four unclear requests like “Move them”, ${next.ask} of ${unclear} runs ask “Where to?”, down from ${old.ask}. Three flocks move without asking. Hold the release.`},
   {title:'Fix it and test again.',text:`${unclear} of ${unclear} now ask first. The next run can still fail. Keep the gate limits. Start with one real farm. Keep a switch to restore the old prompt.`}
 ]} />
@@ -165,13 +167,15 @@ At 90% success each evening, the chance of five good evenings in a row is only {
 
 [Start with 20 to 50 tasks](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) from real failures. Compare a model’s grades with a person’s.
 
+[Keep some test cases aside](https://www.evidentlyai.com/blog/automated-prompt-optimization) until you finish changing the prompt. Otherwise it may fit the tests and fail on new requests.
+
 <Say topic="Testing changes">I repeat requests and check real outcomes in each important group before releasing a change.</Say>
 
 import Day from '../components/flock/Day.astro';
 
 <SceneHead id="your-gates" n="06" topic="Your turn" title="Set the gates. Then let the day run." accent="Then let the day run." />
 
-“Ask first” means you answer every time. The same six messages arrive each day. Only your rules and answers change. Use Stop to halt a crossing safely or Next to skip ahead. Several settings can work.
+“Ask first” applies every time the assistant asks. The farmer has a separate button. Try different rules on the same six messages. Use Stop to halt a crossing safely or Next to skip ahead. Several settings can work.
 
 <Day />
 
@@ -189,7 +193,7 @@ import Drill from '../components/lesson/Drill.astro';
   <li><a href="#limits">How do you keep private documents out of an answer?</a><p>Restrict the search to documents the caller can read. Check access again before returning a cached answer. Filtering the reply alone would still expose a private document to the model.</p></li>
   <li><a href="#release">How do you test answers that vary?</a><p>Repeat real requests in a test copy. Check the final records after each run. For a refund, look for one payment of the right amount.</p></li>
   <li><a href="#release">What evidence would justify a model or prompt change?</a><p>Set a pass rule per group and limits on cost and delay. Compare both versions on the same cases. If they meet your targets, start small and keep a way back.</p></li>
-  <li><a href="#limits">How do users know when to doubt an answer?</a><p>Show the source and date in the approval request. Report <a href="#route">what went unchecked</a> and what actually changed. Let users correct mistakes. A confidence score alone gives little evidence.</p></li>
+  <li><a href="#limits">How do users know when to doubt an answer?</a><p>Show the source and date. Check that the cited passage supports the sentence and that this user may open it. Report <a href="#route">what went unchecked</a> and what actually changed. Let users correct mistakes.</p></li>
 </ol>
 
 ### Key terms
@@ -385,11 +389,11 @@ Give the summary task read access only. Treat the invitation as untrusted conten
 
 </Drill>
 
-<Drill n="04" question="What should the traveller see after Cancel?" constraint="Only the flight is booked. The app received the airline’s confirmation but lost the hotel’s reply. What evidence would change your answer?">
+<Drill n="04" question="What should the traveller see after Cancel?" constraint="The airline confirmed the flight. The hotel’s reply never arrived. What evidence would change your answer?">
 
 Stop new calls. Show the confirmed flight and mark the hotel as unknown while you check the hotel’s records using the request ID. Do not retry or cancel the flight automatically.
 
-**I would show “No hotel booked”** once the hotel confirms a final failure. If a reservation exists, show it and ask before cancelling anything that could incur a fee.
+**I would show “No hotel booked”** only if the hotel confirms the booking failed. If a reservation exists, show it and ask before cancelling anything that could incur a fee.
 
 </Drill>
 
@@ -407,6 +411,7 @@ Hold the release. I would require every cancellation to pass because a missed ca
 Checked 30 December 2026, including the links in [each tool group](#tools). The farm, the club and the numbers in the lessons and drills are examples.
 
 - **Access and untrusted text.** [OWASP 2026](https://genai.owasp.org/top-10-for-llm-applications-2026/) · [Search filters](https://developers.openai.com/api/docs/guides/retrieval) · [Handling outside instructions](https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-async-tool-output-safely)
+- **Sources in answers.** [Checking support for a claim](https://aclanthology.org/2023.emnlp-main.398.pdf) · [Checking access on every request](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html#validate-the-permissions-on-every-request)
 - **Actions and failures.** [Workflows and agents](https://www.anthropic.com/research/building-effective-agents) · [Stopping a stream](https://ai-sdk.dev/docs/advanced/stopping-streams) · [Lost tool replies](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
 - **Tests.** [Repeated trials, graders and outcomes](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · [Testing for prompt injection](https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/mitigate-jailbreaks)
 - **Usage.** Stack Exchange Inc. [Stack Overflow Developer Survey 2026](https://survey.stackoverflow.co/2026/ai/data) · [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/)

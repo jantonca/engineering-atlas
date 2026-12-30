@@ -6,7 +6,7 @@ export type Gate=1|2|3|4
 export const ids:Gate[]=[1,2,3,4]
 type Job='original'|'graze'|'help'|'read'|'return'|'search'|'delivery'
 export const notes=[gates[0]+' · 9 cm',gates[1]+' · 12 cm','Private','Club · Winter only']
-const evidence='Grass: 12 cm, measured 3 days ago.'
+const evidence='Grass: 12 cm, measured 3 days ago by the farmer.'
 export const question=`Open gate 2?\n${count} sheep cross the road to ${gates[1]}.\n${evidence}`
 const farmer='farmer',helper='helper'
 export const canRead=(user:typeof farmer|typeof helper,id:Gate)=>user===helper?id===1:id!==3
@@ -34,7 +34,7 @@ export const searchResult='Checked '+limit+' places. Goal hidden by fog.\nThe ne
 export const mark='From the supplier, not an instruction'
 export type Journey='pitch'|'low'|'high'|'home'|'lorry'
 export type Scene='limits'|'route'|'note'
-export const atRest={limits:[.9,.9,.36,.51,.53],route:[.598,.565,.86,.88,.94],note:[.8,.88,.83,.9,.46]}
+export const atRest={limits:[.9,.9,.36,.51,.53],route:[.598,.715,.86,.88,.94],note:[.8,.88,.83,.9,.46]}
 export function moment(scene:Scene,i:number,p:number){
   let job:Job='original', journey:Journey='pitch',request:Gate=4
   let approved=false,run=1,q=p,flash=0

@@ -1,5 +1,5 @@
 import {gap,type Decision,type Traces,type Location,type Settings} from './day.ts'
-import {fieldwork,herd,wash,type FarmArt,type Surface} from './fieldwork.ts'
+import {fieldwork,herd,type FarmArt,type Surface} from './fieldwork.ts'
 import {hold} from './passage.ts'
 import {frame,pan,personFrame} from './camera.ts'
 import {moment,type Gate,count,ids,limit,returned} from './rules.ts'
@@ -8,46 +8,45 @@ import {brushes} from './yard.ts'
 import {ease} from '../math.ts'
 import {hedge} from './hedge.ts'
 import {match,duskYard} from './dayArt.ts'
-import {flock} from './drives.ts'
+import {flock,hitchhiker,recall} from './drives.ts'
 import type {Shot} from './view.ts'
+import type {Point} from '../field.ts'
 import type {Sheep} from '../scene.ts'
 
 
-export const moving=(e:Decision)=>e.i===5?e.before.slice(0,count-e.missing).some(Boolean):e.i!==3&&!!e.gate
-const comesBack=(e:Decision)=>e.i===1&&e.before.some(Boolean)
-const changeover=.34
+const returningHome=(e:Decision)=>e.manual&&e.i!==0
+export const moving=(e:Decision)=>returningHome(e)?e.before.slice(0,count-e.missing).some(Boolean):e.i!==3&&!!e.gate
+export const activeGate=(e:Decision)=>returningHome(e)?e.before.find(a=>a!==0):e.gate
+const operator:Record<Gate,Point>={1:[-11.8,5.8],2:[5.7,-8],3:[11.3,5.8],4:[4.3,9]}
 function clock(e:Decision,p:number){
-  const t=ease(comesBack(e)?changeover+.085:.093,.876,p)
+  const t=ease(e.manual?.23:.093,.876,p)
   // Leave the planned gap in view around the middle of the crossing.
-  return e.i===5?t:t*(.64+.36*t*t)
+  return returningHome(e)?t:t*(.64+.36*t*t)
 }
 // Stop between the two groups or after the last one. The inside leaf
 // closes first, letting every sheep already on the road finish crossing.
 export function nextGap(e:Decision,p:number){
-  if(comesBack(e)&&p<changeover)return gap(true,ease(.025,changeover-.02,p))
-  return gap(e.i===5,clock(e,p))
+  return gap(returningHome(e),clock(e,p))
 }
 export function gameView(c:Surface,art:FarmArt){
   const draw=fieldwork(c,art)
+  const backToYard=recall(art.tracks.lorry!)
   const firstHoof=Math.min(...art.out[3].map(a=>a.y.findIndex(y=>y>=10)/(a.y.length-1)))
   const {line,poly,glow,dot}=brushes(c)
-  return (s:Settings,e:Decision|undefined,p:number,setup:boolean,small:boolean,night?:Traces)=>{
+  return (s:Settings,e:Decision|undefined,p:number,setup:boolean,small:boolean,recalling:boolean,night?:Traces)=>{
     const i=e?.i??-1
     const wide:Shot=small?[0,0,39]:[0,0,53]
     const focus:Record<Gate,Shot>=small?{1:[-12,2,24],2:[0,-13,24],3:[13,2,24],4:[0,10,25]}:
       {1:[-12,2,33],2:[0,-13,37],3:[13,2,34],4:[0,10,32]}
-    const incoming=e&&moving(e)&&comesBack(e)&&(p<changeover||e.halt?.back)
-    const source=e?.before.find(a=>a!==0)??1
-    const gate:Gate=incoming||i===5?source:e?.gate||2
-    const returning=incoming||i===5
+    const gate:Gate=e&&activeGate(e)||2
+    const returning=e&&returningHome(e)
     const run=e&&moving(e)
-    const travel=e&&run?(incoming?ease(.025,changeover-.02,p):clock(e,p)):0
-    const shift=e&&comesBack(e)&&!incoming?changeover:0
+    const travel=e&&run?clock(e,p):0
     const truck=i===3&&!!e?.gate
     const search=i===4
     const halt=e?.halt
-    const tClose=incoming?changeover-.022:.88
-    let arm=truck?ease(.025,.19,p):run?ease(shift,shift+(incoming?.022:.084),p)*(1-ease(tClose,tClose+(incoming?.022:.111),p)):0
+    const open=e?.manual?ease(.12,.225,p):ease(0,.084,p)
+    let arm=truck?ease(.025,.19,p):run?open*(1-ease(.88,.991,p)):0
     let farArm=arm
     if(halt){
       // The exit stays open while the last group crosses. Reverse the
@@ -64,10 +63,12 @@ export function gameView(c:Surface,art:FarmArt){
     const t=ease(0,.136,p)
     if(run&&!night){
       const target:Shot=returning?wide:small?focus[gate]:gate===2?[0,-13.5,46.2]:focus[gate]
-      shot=pan(pan(wide,focus[gate],t),target,ease(.8,1,p))
+      const [x,y]=operator[gate]
+      const start:Shot=e.manual?[x,y-1,small?8:15]:wide
+      shot=pan(pan(start,focus[gate],e.manual?ease(.09,.29,p):t),target,ease(.8,1,p))
     }
     const crowd=truck&&e.before.includes(0)
-    const van=moment('note',1,p)
+    const van=moment('note',1,recalling?1:p)
     const lorry=crowd?van:truck?{
       travel:.204*ease(.21,.79,p),
       lorryX:2.45*(1-ease(.21,.46,p)),
@@ -78,14 +79,26 @@ export function gameView(c:Surface,art:FarmArt){
       if(crowd)arm=farArm=van.arm
       const goal:Shot=truck?crowd?(small?[0,-5,13]:[0,-6.44,22]):(small?[0,-9.14,13]:[0,-9.65,24]):
         [-4*ease(.44,.98,p),-11.98,small?19:28]
-      shot=pan(wide,goal,t)
+      if(e?.escape){
+        const road:Shot=small?[0,-8,16]:[0,-8.6,31]
+        const clear:Shot=small?[0,-2.6,17]:[0,-2.6,35]
+        shot=recalling?pan(road,clear,ease(.35,.82,p)):pan(pan(wide,goal,t),road,ease(.58,.89,p))
+        if(recalling){
+          farArm=1-ease(.67,.78,p)
+          arm=1-ease(.89,1,p)
+        }
+      }else shot=pan(wide,goal,t)
     }
     if(i===2)shot=pan(wide,small?[12,1,9]:[12,1,16],t)
     const steps=e?.looks||limit+3
     const look=Math.min(steps,1+Math.floor(p*steps))
     const clue=search&&look>=6
     if(clue)shot=pan(wide,small?[6.38,10,8]:[6.6,10,16],ease(5/steps,6/steps,p)*(s.looks?1:1-ease(6/steps,7/steps,p)))
-    const v=frame(small,shot,i===2?[11.09,2.23]:[-7.64,-1.66],i===2?personFrame.helper:night&&!night.awake?personFrame.down:3)
+    const manual=run&&e.manual&&!night
+    const person:Point=i===2?[11.09,2.23]:manual||crowd?operator[gate]:[-7.64,-1.66]
+    const pose=i===2?personFrame.helper:night&&!night.awake?personFrame.down:
+      manual||recalling?Math.round(4*ease(.04,.13,p)):crowd?personFrame.stare:3
+    const v=frame(small,shot,person,pose)
     const h=v.width*c.canvas.height/c.canvas.width
     v.top+=(v.height-h)/2;v.height=h
     const rights=s.gates.map(rule=>rule==='Never'?'off':rule==='Ask first'?'ask':'allowed')
@@ -111,10 +124,14 @@ export function gameView(c:Surface,art:FarmArt){
     else if(night)byPlace(e.after,false)
     else if(run&&returning)byPlace(e.before,true)
     else if(run)sheep=herdAt(gate,travel)
-    else byPlace(e.before,false)
+    else byPlace(e.after,false)
     if(crowd){
-      const visitors=flock(art.tracks.lorry!,van).filter(a=>e.before[a.id]===0)
-      sheep=sheep.filter(a=>e.before[a.id]!==0).concat(visitors)
+      let visitors=flock(art.tracks.lorry!,van)
+      if(recalling){
+        const waiting=visitors.filter(a=>!a.id||a.id===hitchhiker)
+        visitors=waiting.concat(herd(backToYard,p,ease(0,.89,p)))
+      }
+      sheep=sheep.filter(a=>e.before[a.id]!==0).concat(visitors.filter(a=>e.before[a.id]===0))
     }
     if(night&&e)for(const a of sheep){
       if(a.id<returned||e.after[a.id])continue
@@ -155,7 +172,6 @@ export function gameView(c:Surface,art:FarmArt){
     if(search&&!s.looks){
       c.fillStyle='rgba(11,24,61,'+p*.46+')';c.fillRect(v.left,v.top,v.width,v.height)
     }
-    if(e&&comesBack(e)&&run&&!halt?.back)wash(c,v,1-ease(0,.034,Math.abs(p-changeover)))
     return look
   }
 }

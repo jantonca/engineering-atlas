@@ -70,7 +70,10 @@ test('both routes bring the same sheep in, the search can look but never open',(
     assert.deepEqual(sheep.map(a=>a.id).sort((a,b)=>a-b),missing)
     assert.equal(state.inBarn,returned)
     assert.deepEqual([leader.X,leader.Y],project(Math.fround(10.86),Math.fround(18.35)))
-    if(i<2)assert.equal(state.modelCalls,calls[i])
+    if(i<2){
+      assert.equal(state.modelCalls,calls[i])
+      assert.equal(moment('route',i,atRest.route[i]).modelCalls,calls[i])
+    }
     if(i>=3)assert.equal(state.arm,0)
   }
   assert.equal(moment('route',3,.9).lens,4)

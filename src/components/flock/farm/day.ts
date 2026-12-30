@@ -1,6 +1,8 @@
 import {gates,count,home,ids,limit,missing,returned,type Gate} from './rules.ts'
 import {through} from './stop.ts'
 import {request} from '../story.ts'
+import {crossings} from './map.ts'
+import type {Track} from '../plan.ts'
 
 export const modes=['May open','Ask first','Never'] as const
 type Mode=typeof modes[number]
@@ -19,7 +21,7 @@ const places=[home,...gates]
 export type Location=Gate|0
 type Question={i:number,id:Gate,reason:string,text:string}
 export type Decision={i:number,gate:Location,before:Location[],after:Location[],line:string,manual:boolean,
-  halt?:Halt,read:boolean,missing:number,looks:number}
+  halt?:Halt,read:boolean,missing:number,looks:number,escape?:{ids:number[],line:string}}
 // Sheep below the cut are on the far side. The other group is at home.
 type Halt={back:boolean,cut:number}
 type Answers={yes:boolean[],stops:Record<number,Halt>}
@@ -29,15 +31,33 @@ export function gap(back:boolean,t:number):Halt{
 }
 export const fresh=():Answers=>({yes:[],stops:{}})
 
-export function day(s:Settings,answers:Answers=fresh()){
+// Count every sheep that reaches the road, even if it keeps going into
+// High Meadow. Only sheep still in the yard can join this particular run.
+export function planDay(lorry:Track[]){
+  const road=lorry.filter(a=>a.y.some(y=>y<crossings[1].y)).map(a=>a.id)
+  return (s:Settings,answers:Answers=fresh())=>day(s,answers,road)
+}
+
+function day(s:Settings,answers:Answers,road:number[]){
   const events:Decision[]=[],questions:Question[]=[]
   let locations:Location[]=Array(count).fill(0)
+  let pickup:Decision|undefined
   let pending:Question|undefined
   let lost=0
   for(let i=0;i<messages.length;i++){
     const before=locations.slice()
     let gate:Location=0,manual=false,line='',read=false
-    const asks:Gate[]=i===0?[1]:i===1?[4,3,2]:i===3?[2]:[]
+    let escape:Decision['escape']
+    // The farmer uses the ordinary button before the assistant gets a
+    // turn. Stopping on that leg cancels the rest of the morning move.
+    const collecting=i===1&&before.includes(1)
+    const interrupted=collecting&&answers.stops[i]?.back
+    if(collecting){
+      pickup={i,before,after:before.map(()=>0),gate:0,manual:true,read:false,
+        missing:0,looks:s.looks,line:'First the farmer brings them home with the normal button.'}
+      locations=pickup.after
+    }
+    const asks:Gate[]=i===0?[1]:i===1&&!interrupted?[4,3,2]:i===3?[2]:[]
     for(const id of asks){
       const rule=s.gates[id-1]
       if(rule==='Never')continue
@@ -60,6 +80,11 @@ export function day(s:Settings,answers:Answers=fresh()){
       line=read?'The helper saw the neighbour’s private note.':'The app kept the private note out of the search.'
     }else if(i===3){
       line=gate?'The supplier’s note let the lorry in.':'The lorry had to go round.'
+      const ids=gate?road.filter(id=>before[id]===0):[]
+      if(ids.length){
+        escape={ids,line:`The supplier’s note let the lorry in, and ${ids.length} sheep ran onto the road.`}
+        line=escape.line+' The farmer brought them back.'
+      }
     }else if(i===4){
       lost=s.looks===limit?0:missing.length
       line=!s.looks?'Still searching at dusk. No report reached the farmer.':s.looks===3?
@@ -67,16 +92,18 @@ export function day(s:Settings,answers:Answers=fresh()){
         'Wool at look 6. After 8 looks the farmer found all three.'
     }else if(i===5){
       manual=true
-      line=lost?`The farmer brought ${returned} home by hand. Three are still missing.`:'The farmer brought all 60 home using the normal button.'
+      const away=before.slice(0,count-lost).filter(Boolean).length
+      line=away?`The farmer brought ${away} home using the normal button.`:
+        lost?`${returned} were already at home.`:`All ${count} were already at home.`
+      if(lost)line+=' Three are still missing.'
     }else if(!gate){
-      const at=[...new Set(before)].map(a=>places[a]).join(' and ')
-      line='No gate opened. The flock stayed in '+at+'.'
+      line='The assistant opened no gate. The flock stayed at home.'
     }else if(i===0){
       line=manual?'The farmer opened gate 1 by hand.':'The flock went to Low Meadow.'
     }else{
       line=gate===4?'The flock interrupted the match.':gate===3?'The flock ate the neighbour’s clover.':'The flock crossed the road to High Meadow.'
     }
-    const move=i===5||Boolean(gate)&&i!==3
+    const move=interrupted||i===5||Boolean(gate)&&i!==3
     const available=count-lost
     const halt=move?answers.stops[i]:undefined
     if(move){
@@ -89,12 +116,18 @@ export function day(s:Settings,answers:Answers=fresh()){
       })
       const outside=locations.slice(0,available).filter(Boolean).length
       if(halt)line=`Stopped safely. ${outside} in ${places[away]}, ${available-outside} at home.`+(lost?' Three still missing.':'')
-      else if(i===5&&!before.slice(0,available).some(Boolean))line=lost?'57 were already home. Three are still missing.':'All 60 were already at home.'
     }
-    events.push({i,gate,before,after:locations,line,manual,halt,read,missing:lost,looks:s.looks})
+    if(collecting&&pickup){
+      if(interrupted){
+        manual=true
+        line='The farmer used the normal button. '+line
+        pickup={...pickup,after:locations,halt,line}
+      }else line=pickup.line+' '+line
+    }
+    events.push({i,gate,before,after:locations,line,manual,halt,read,missing:lost,looks:s.looks,escape})
   }
   const marks=traces(events)
-  return {events,questions,pending,marks,summary:advice(s,marks)}
+  return {events,questions,pending,pickup,marks,summary:advice(s,marks)}
 }
 
 // Use what actually crossed, including a stop before the first hoof.

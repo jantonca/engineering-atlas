@@ -154,6 +154,34 @@ function plan(journey:Drive){
 }
 export const drove=(journey:Journey)=>journey==='pitch'||journey==='low'?meadow(journey):plan(journey)
 
+// Leave the lorry parked. Turn on the spot, follow the same lanes past
+// the cab, then move well into the yard so both leaves can swing shut.
+export function recall(lorry:Track[]){
+  return lorry.filter(a=>a.id!==hitchhiker&&a.id!==0).map(a=>{
+    const array=()=>new Float32Array(frames+1)
+    const track:Track={...a,x:array(),y:array(),yaw:array(),stride:array(),trot:array(),legs:[]}
+    const {x,y,yaw}=track
+    for(let j=0;j<=frames;j++){
+      const t=j/frames
+      const k=frames*(1-.64*ease(.13,.94,t))
+      const lane=sample(a.x,k)
+      const row=sample(a.y,k)
+      // Those already in the yard need less room to clear the motor.
+      // Keep the front of the flock short of the trees by the pitch.
+      y[j]=row+(4.4-1.82*ease(-8.5,3,row))*ease(.38,1,t)
+      x[j]=Math.sign(lane)*Math.max(Math.abs(lane),1.57*ease(-1,-2.4,y[j])*ease(0,.2,t))
+    }
+    yaw[0]=a.yaw[frames]
+    for(let j=1;j<=frames;j++){
+      const end=Math.min(frames,j+6)
+      const heading=atan2(x[end]-x[j],y[end]-y[j])
+      yaw[j]=yaw[j-1]+Math.max(-.19,Math.min(.19,delta(yaw[j-1],heading)))
+    }
+    footsteps(track)
+    return track
+  })
+}
+
 type Passage={scene:'passage',journey:'drive',i:number,p:number,q:number,travel:number,
   time?:(id:number)=>number,shake?:number,look?:number}
 export function flock(tracks:Track[],m:Moment|Passage){
