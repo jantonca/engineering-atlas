@@ -337,7 +337,7 @@ Adoption estimates draw on the [infrastructure survey](https://www.firefly.ai/bl
 
 A booking assistant can call your purchase API. After a lost reply, it may try again. Let it **look up the purchase** and reuse the payment key. Return the receipt if paid. While the outcome is pending or uncertain, show that state. Allow another payment only after confirmed failure. Return clear errors that distinguish “still working” from “amount differs from the original payment”. Limit retries and spending.
 
-Tools need a contract too. The Model Context Protocol (MCP) is at [version 2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning). Its [tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) describes required input schemas and optional output schemas. Check permission on every call and [limit what the assistant can do](/building-ai-features/#request).
+Tools need a contract too. The Model Context Protocol (MCP) is at [version 2026-07-28](https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning). Its [tools specification](https://modelcontextprotocol.io/specification/2026-07-28/server/tools) describes required input schemas and optional output schemas. Check permission on every call and [limit what the assistant can do](/building-ai-features/#limits).
 
 [An assistant can draft changes](https://docs.github.com/en/copilot/responsible-use/agents) to an API and its infrastructure together. Before accepting them, test a lost reply, verify that one buyer cannot read another’s fields and price the resources in the plan.
 

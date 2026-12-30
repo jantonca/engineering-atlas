@@ -45,7 +45,7 @@ The numbers show the study order.
 | 13 | Monitoring and Reliability | Done |
 | 14 | Backend, API and cloud basics | Done |
 | 15 | How LLMs work | Done |
-| 16 | Building AI Features | Done |
+| 16 | Building AI features | Done |
 | 17 | Product Experiments | Done |
 | 18 | Graphics on the Web (optional) | Done |
 
@@ -326,7 +326,7 @@ A practical understanding of large language models (LLMs), the AI models behind 
 
 ### 16. Building AI features
 
-Adding AI to a product so it is useful, safe, testable and affordable.
+Adding AI to a product so it is useful, safe, testable and affordable. [Guide 16](../src/pages/building-ai-features.mdx) uses a farm assistant to show who can authorise an action, how to stop it and how to test a change.
 
 **Common questions**
 
