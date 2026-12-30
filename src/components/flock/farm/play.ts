@@ -1,6 +1,7 @@
 import {scrollScene,beats,motion} from '../../../scripts/scenes'
 import {view} from './view'
 import {moment,type Scene} from './rules'
+import type {Part} from './prepare'
 import {painter,type Materials} from './paint'
 import land from '../pasture/land.webp?url'
 import barn from '../pasture/barn.webp?url'
@@ -13,20 +14,35 @@ export async function image(url:string){
 }
 const prepared=new Promise<Pick<Materials,'sheets'|'tracks'>>((resolve,reject)=>{
   const worker=new Worker(new URL('./prepare.ts',import.meta.url),{type:'module'})
-  worker.onmessage=e=>{resolve(e.data);worker.terminate()}
+  const tracks:Materials['tracks']={}
+  const request=()=>worker.postMessage(null)
+  worker.onmessage=({data}:MessageEvent<Part>)=>{
+    if('sheets' in data){
+      worker.terminate()
+      resolve({tracks,sheets:data.sheets})
+      return
+    }
+    const group=tracks[data.journey]??=[]
+    group.push(...data.tracks)
+    requestAnimationFrame(request)
+  }
   worker.onerror=e=>{reject(e);worker.terminate()}
-  worker.postMessage(['pitch','low','high','home','lorry'])
+  request()
 })
 export const shared=Promise.all([image(land),image(hands),image(barn),prepared]).then(([land,hands,barn,art])=>({land,hands,barn,...art}))
+const nextFrame=()=>new Promise(requestAnimationFrame)
+
 export async function mount(track:HTMLElement){
   const canvas=track.querySelector('canvas')!
   const layer=track.querySelector<HTMLElement>('.words')!
   const kind=track.dataset.farm!
   const captions=beats(track.querySelector('.beats'),[0,.2,.4,.6,.8])
   const context=canvas.getContext('2d',{alpha:false})!
+  let first:ReturnType<typeof painter>|undefined
   async function renderer(){
     if(kind==='stop'||kind==='release')return (await import('./later')).later(context,kind)
     const draw=painter(context,await shared)
+    first=draw
     return (i:number,p:number,small:boolean)=>{
       const m=moment(kind as Scene,i,p),v=view(m,small)
       draw(m,v)
@@ -40,15 +56,15 @@ export async function mount(track:HTMLElement){
     const density=Math.min(2,devicePixelRatio,2100/canvas.clientWidth)
     const width=Math.round(canvas.clientWidth*density),height=Math.round(canvas.clientHeight*density)
     if(width===canvas.width&&height===canvas.height)return false
-    canvas.width=width;canvas.height=height
+    canvas.width=width;canvas.height=height;painted=false
     return true
   }
-  let progress=0
+  let progress=0,painted=false
   function render(p:number){
-    progress=p
-    if(!motion()||!canvas.width)return
+    if(!motion()||!canvas.width||painted&&progress===p)return
     const n=Math.min(4,Math.floor(5*p))
     const scene=paint(n,5*p-n,phone.matches)
+    progress=p;painted=true
     captions(p)
     spans.forEach((span,index)=>{
       const label=scene.labels[index]
@@ -66,6 +82,21 @@ export async function mount(track:HTMLElement){
       span.style.left=100*label.x+'%'
       span.style.top=100*label.y+'%'
     })
+  }
+  if(first&&motion()&&(kind==='limits'||kind==='route')&&track.getBoundingClientRect().top>innerHeight){
+    fit()
+    const state=moment(kind,0,0),camera=view(state,phone.matches)
+    const layers=first.layers(state,camera,true)
+    while(motion()&&track.getBoundingClientRect().top>innerHeight){
+      await nextFrame()
+      if(layers.next().done){
+        await nextFrame()
+        // Paint in one pass once the textures are resident, just as on
+        // reverse scroll. Some browsers round edges between layers.
+        render(0)
+        break
+      }
+    }
   }
   if(!motion()){
     const resume=()=>{

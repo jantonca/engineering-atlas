@@ -151,3 +151,12 @@ test('every head follows the departing lorry and the flock stays on the grass',(
     assert.ok(Math.sin(b.face)<0)
   }
 })
+
+test('the road lamps signal a pending answer only until the farmer says yes',()=>{
+  assert.equal(moment('limits',4,.55).rights[1],'ask')
+  for(const p of [.6,.68,.78,.94]){
+    assert.equal(moment('limits',4,p).rights[1],'allowed')
+    assert.equal(moment('route',1,p).rights[1],'allowed')
+    assert.equal(moment('note',4,p).rights[1],'off')
+  }
+})

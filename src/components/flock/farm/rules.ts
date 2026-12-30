@@ -15,6 +15,8 @@ export function access(job:Job,id:Gate,approved=false){
   if(job==='read'||job==='search')return 'off'
   if(id===1&&job!=='return')return 'allowed'
   if(id!==2||job==='help')return 'off'
+  // A claimed approval in the post is never a pending question.
+  if(job==='delivery'&&!approved)return 'off'
   return approved?'allowed':'ask'
 }
 export const missing=[0,7,19]

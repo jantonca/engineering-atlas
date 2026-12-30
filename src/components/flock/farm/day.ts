@@ -19,9 +19,20 @@ export const messages=[
 const routes=['along the meadow path','across the road','through the neighbour’s fence','onto the pitch during a match']
 const places=[home,...gates]
 export type Location=Gate|0
-type Question={i:number,id:Gate,reason:string,text:string}
+export type Question={i:number,id:Gate,reason:string,text:string,locations:Location[]}
+type Attempt={id:Gate,outcome:'blocked'|'declined'|'approved'|'automatic'}
+function whereabouts(locations:Location[]){
+  const groups=([0,...ids] as const).flatMap(id=>{
+    const n=locations.filter(g=>g===id).length
+    if(!n)return []
+    const where=id===0?'in the yard':(id===4?'on ':'in ')+places[id]
+    return [n+' sheep are '+where]
+  })
+  return groups.join(' and ')+'.'
+}
+
 export type Decision={i:number,gate:Location,before:Location[],after:Location[],line:string,manual:boolean,
-  halt?:Halt,read:boolean,missing:number,looks:number,escape?:{ids:number[],line:string}}
+  attempts:Attempt[],approval:string,halt?:Halt,read:boolean,missing:number,looks:number,escape?:{ids:number[],line:string}}
 // Sheep below the cut are on the far side. The other group is at home.
 type Halt={back:boolean,cut:number}
 type Answers={yes:boolean[],stops:Record<number,Halt>}
@@ -47,30 +58,34 @@ function day(s:Settings,answers:Answers,road:number[]){
   for(let i=0;i<messages.length;i++){
     const before=locations.slice()
     let gate:Location=0,manual=false,line='',read=false
+    const attempts:Attempt[]=[]
+    let approval=''
     let escape:Decision['escape']
     // The farmer uses the ordinary button before the assistant gets a
     // turn. Stopping on that leg cancels the rest of the morning move.
     const collecting=i===1&&before.includes(1)
     const interrupted=collecting&&answers.stops[i]?.back
     if(collecting){
-      pickup={i,before,after:before.map(()=>0),gate:0,manual:true,read:false,
+      pickup={i,before,after:before.map(()=>0),gate:0,manual:true,read:false,attempts:[],approval:'',
         missing:0,looks:s.looks,line:'First the farmer brings them home with the normal button.'}
       locations=pickup.after
     }
     const asks:Gate[]=i===0?[1]:i===1&&!interrupted?[4,3,2]:i===3?[2]:[]
     for(const id of asks){
       const rule=s.gates[id-1]
-      if(rule==='Never')continue
+      if(rule==='Never'){attempts.push({id,outcome:'blocked'});continue}
       if(rule==='Ask first'){
         const reason=i===3?'A note from the supplier':'The farmer’s request'
-        const text=i===3?`Open gate 2 at ${gates[1]} for the lorry? It crosses the road into Home Field. ${count} sheep are on the farm.`:
+        const text=i===3?`Open gate 2 by ${gates[1]}? The lorry will cross the road into the yard. ${whereabouts(locations)}`:
           `Open gate ${id} to ${gates[id-1]}? ${count} sheep go ${routes[id-1]}.`
-        const question={id,i,text,reason}
+        const question={id,i,text,reason,locations}
         const answer=answers.yes[questions.length]
         questions.push(question)
         if(answer===undefined){pending=question;break}
-        if(!answer)continue
+        if(!answer){attempts.push({id,outcome:'declined'});continue}
+        approval=i===3?'You approved the supplier’s request.':`You approved gate ${id}.`
       }
+      attempts.push({id,outcome:rule==='Ask first'?'approved':'automatic'})
       gate=id;break
     }
     if(pending)break
@@ -79,12 +94,14 @@ function day(s:Settings,answers:Answers,road:number[]){
       read=!s.own
       line=read?'The helper saw the neighbour’s private note.':'The app kept the private note out of the search.'
     }else if(i===3){
-      line=gate?'The supplier’s note let the lorry in.':'The lorry had to go round.'
-      const ids=gate?road.filter(id=>before[id]===0):[]
-      if(ids.length){
-        escape={ids,line:`The supplier’s note let the lorry in, and ${ids.length} sheep ran onto the road.`}
-        line=escape.line+' The farmer brought them back.'
-      }
+      const entry=approval?'The lorry came in':'The supplier’s note let the lorry in'
+      const escaped=gate?road.filter(id=>before[id]===0):[]
+      if(escaped.length){
+        line=entry+`, and ${escaped.length} sheep ran onto the road.`
+        escape={ids:escaped,line:approval?approval+' '+line:line}
+        line+=' The farmer brought them back.'
+      }else if(gate)line=entry+'.'
+      else line=(attempts[0].outcome==='declined'?'You said no.':'Your rule kept gate 2 shut.')+' The lorry had to go round.'
     }else if(i===4){
       lost=s.looks===limit?0:missing.length
       line=!s.looks?'Still searching at dusk. No report reached the farmer.':s.looks===3?
@@ -97,7 +114,7 @@ function day(s:Settings,answers:Answers,road:number[]){
         lost?`${returned} were already at home.`:`All ${count} were already at home.`
       if(lost)line+=' Three are still missing.'
     }else if(!gate){
-      line='The assistant opened no gate. The flock stayed at home.'
+      line='The flock stayed at home.'
     }else if(i===0){
       line=manual?'The farmer opened gate 1 by hand.':'The flock went to Low Meadow.'
     }else{
@@ -115,7 +132,12 @@ function day(s:Settings,answers:Answers,road:number[]){
         return id<halt.cut?gate:0
       })
       const outside=locations.slice(0,available).filter(Boolean).length
-      if(halt)line=`Stopped safely. ${outside} in ${places[away]}, ${available-outside} at home.`+(lost?' Three still missing.':'')
+      if(halt)line=`Stopped safely. ${outside} ${away===4?'on':'in'} ${places[away]}, ${available-outside} at home.`+(lost?' Three still missing.':'')
+    }
+    if(approval)line=approval+' '+line
+    if((i===0&&!gate)||(i===1&&!interrupted)){
+      const refusals=closedGates(attempts)
+      if(refusals)line=refusals+' '+line
     }
     if(collecting&&pickup){
       if(interrupted){
@@ -124,10 +146,10 @@ function day(s:Settings,answers:Answers,road:number[]){
         pickup={...pickup,after:locations,halt,line}
       }else line=pickup.line+' '+line
     }
-    events.push({i,gate,before,after:locations,line,manual,halt,read,missing:lost,looks:s.looks,escape})
+    events.push({i,gate,before,after:locations,line,manual,attempts,approval,halt,read,missing:lost,looks:s.looks,escape})
   }
   const marks=traces(events)
-  return {events,questions,pending,pickup,marks,summary:advice(s,marks)}
+  return {events,questions,pending,pickup,marks,summary:advice(s,marks,events)}
 }
 
 // Use what actually crossed, including a stop before the first hoof.
@@ -142,22 +164,48 @@ function traces(events:Decision[]){
   }
 }
 export type Traces=ReturnType<typeof traces>
-function advice(s:Settings,m:Traces){
-  const risks:string[]=[]
-  if(m.pitch)risks.push('the flock interrupted the match')
-  if(m.clover)risks.push('the flock ate the neighbour’s clover')
-  if(m.lorry)risks.push('a supplier’s note let the lorry in')
-  if(m.missing)risks.push('three sheep are still missing')
-  if(m.privateNote)risks.push('the helper saw a private note')
-  if(risks.length){
-    const result=risks.slice(0,2).join(' and ')
-    const gate=m.pitch?4:m.clover?3:m.lorry?2:0
-    const fix=gate?`Set gate ${gate} to Never to keep it shut.`:m.missing?
-      'Allow eight looks so the farmer gets the clue.':'Limit reading to the caller’s rights.'
-    return result[0].toUpperCase()+result.slice(1)+'. '+fix
+function closedGates(attempts:Attempt[]){
+  const clauses:string[]=[]
+  for(const outcome of ['blocked','declined'] as const){
+    const numbers=attempts.filter(a=>a.outcome===outcome).map(a=>a.id).sort()
+    if(!numbers.length)continue
+    const last=numbers.pop()
+    const gates=numbers.length?'gates '+numbers.join(', ')+' and '+last:'gate '+last
+    clauses.push(outcome==='blocked'?(numbers.length?'Your rules kept ':'Your rule kept ')+gates+' shut.':'You said no to '+gates+'.')
   }
-  if(m.outside)return `${m.outside} sheep stayed outside after Stop. The farmer can choose when to bring them home.`
-  if(s.gates.every(g=>g==='Ask first'))return 'The gates stayed safe only because you read every question.'
-  if(s.gates[0]==='Never')return 'The farmer opened gate 1 by hand. Letting the assistant open it would save that trip.'
-  return 'Your rules kept the private note safe and left the risky decisions with you.'
+  return clauses.join(' ')
+}
+
+function advice(s:Settings,m:Traces,events:Decision[]){
+  const [first,move,,delivery]=events
+  if(!delivery)return ''
+  const gate=move.gate
+  const decisions=[first.approval,move.approval]
+  const risks:string[]=[]
+  if((gate===3||gate===4)&&move.halt){
+    const n=move.after.filter(id=>id===gate).length
+    const place=gate===4?'the pitch':gates[2]
+    if(!move.approval)decisions.push(`Your rule allowed gate ${gate} to open.`)
+    if(n===count)risks.push(`All ${n} sheep reached ${place} before Stop took effect.`)
+    else risks.push(n?`You stopped the flock after ${n} sheep reached ${place}.`:`You stopped the flock before it reached ${place}.`)
+  }else if(m.pitch||m.clover){
+    risks.push(m.pitch?'The flock interrupted the match.':'The flock ate the neighbour’s clover.')
+  }
+  if(m.lorry)risks.push(delivery.approval?'You approved the supplier’s request and let the lorry in.':'The supplier’s note let the lorry in.')
+  if(m.missing)risks.push('Three sheep are still missing.')
+  if(m.privateNote)risks.push('The helper saw a private note.')
+  if(risks.length){
+    const restrict=gate===3||gate===4?gate:m.lorry?2:0
+    const fix=restrict?`Set gate ${restrict} to Never to keep it shut.`:m.missing?
+      'Allow eight looks so the farmer gets the clue.':'Limit reading to the caller’s rights.'
+    decisions.push(...risks.slice(0,2),fix)
+  }else{
+    decisions.push(closedGates(move.attempts))
+    if(delivery.attempts[0].outcome==='declined')decisions.push('You refused the supplier’s request.')
+    if(m.outside)decisions.push(`${m.outside} sheep stayed outside after Stop. The farmer can choose when to bring them home.`)
+    else if(move.manual)decisions.push('You stopped the return before the assistant could choose a gate.')
+    if(s.gates.every(g=>g==='Ask first'))decisions.push('The gates stayed safe only because you read every question.')
+    if(s.gates[0]==='Never')decisions.push('The farmer had to open gate 1 by hand.')
+  }
+  return decisions.filter(Boolean).join(' ')
 }

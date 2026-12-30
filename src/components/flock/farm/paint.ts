@@ -12,8 +12,13 @@ import {returned,type Journey,type Moment} from './rules.ts'
 export type Materials={land:CanvasImageSource,barn:CanvasImageSource,hands:CanvasImageSource,sheets:Sheets,tracks:Partial<Record<Journey,Track[]>>}
 export function painter(c:CanvasRenderingContext2D,art:Materials){
   const pens=sprites(c,art.sheets)
-  return (m:Moment,v:View)=>{
-    const {width,height,left,top}=v,z=ground(c,v,art)
+  // The first picture can be built layer by layer before it comes into view.
+  // During scrolling draw the same layers in a single pass.
+  function* layers(m:Moment,v:View,staged=false){
+    const {width,height,left,top}=v,z=landscape(c,v,art)
+    if(staged)yield
+    buildings(c,v,art)
+    if(staged)yield
     const lettering=Math.min(z,(v.small?390:1512)/width)
     const {line,dot}=brushes(c)
     if(m.scene==='route')cameras(c,m)
@@ -26,6 +31,7 @@ export function painter(c:CanvasRenderingContext2D,art:Materials){
       dot([a.X,a.Y-.05],.49*a.k*82,'#08162194',.135)
       line([a.X-.3,a.Y-.03],[a.X-.46,a.Y-.02],.072,'#231e2a')
     }
+    if(staged)yield
     yard(c,m,lettering)
     function draw(a:typeof sheep[number]){
       animal(c,a,pens,z,-left,-top)
@@ -48,12 +54,17 @@ export function painter(c:CanvasRenderingContext2D,art:Materials){
     }
     const [X,Y]=project(...v.person),k=.0136
     c.drawImage(art.hands,v.pose*330,0,330,235,X-80*k,Y-165*k,330*k,235*k)
+    if(staged)yield
+    let batch=0
     let truck=m.scene==='note'
     const bumper=project(m.lorryX,m.lorryY+2.16)[1]
     for(const a of sheep){
       if(a===passenger)continue
       if(truck&&a.Y>bumper){delivery(c,m);truck=false}
-      if(a.X>left-1&&a.X<left+width+1&&a.Y>top-.4&&a.Y<top+height+1.6)draw(a)
+      if(a.X>left-1&&a.X<left+width+1&&a.Y>top-.4&&a.Y<top+height+1.6){
+        draw(a)
+        if(staged&&++batch%10===0)yield
+      }
     }
     if(truck)delivery(c,m)
     if(passenger)draw(passenger)
@@ -76,12 +87,19 @@ export function painter(c:CanvasRenderingContext2D,art:Materials){
       c.fillRect(left,top,width,height)
     }
   }
+  function draw(m:Moment,v:View){layers(m,v).next()}
+  return Object.assign(draw,{layers})
 }
 
-export function ground(c:CanvasRenderingContext2D,v:View,art:Materials){
-  const {width,height,left,top}=v,z=c.canvas.width/width
+function landscape(c:CanvasRenderingContext2D,v:View,art:Materials){
+  const {width,left,top}=v,z=c.canvas.width/width
   c.setTransform(z,0,0,z,-z*left,-z*top)
   c.drawImage(art.land,-world.width/2,-world.height/2,world.width,world.height)
+  return z
+}
+
+function buildings(c:CanvasRenderingContext2D,v:View,art:Materials){
+  const {width,height,left,top}=v
   if(left<0&&left+width>-13&&top<3&&top+height>-7)c.drawImage(art.barn,-13,-7,13,10)
   const {line}=brushes(c)
   // The net is open to the field on the left.
@@ -93,5 +111,10 @@ export function ground(c:CanvasRenderingContext2D,v:View,art:Materials){
   for(let j=0;j<=10;j++)line(project(10+.252*j,14.9,2-.2*j),project(10+.252*j,21.28,2-.2*j),.019,'#ffffffb5')
   for(const y of [14.9,21.28])line(post(y),project(10,y),.106,'#fffeea')
   line(post(14.9),post(21.28),.102,'#ffffec')
+}
+
+export function ground(c:CanvasRenderingContext2D,v:View,art:Materials){
+  const z=landscape(c,v,art)
+  buildings(c,v,art)
   return z
 }

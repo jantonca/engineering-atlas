@@ -48,7 +48,7 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
       else import('./farm/play').then(player=>player.mount(track)).catch(fallback)
     }
     const later=track.dataset.farm==='stop'||track.dataset.farm==='release'
-    onFirstView(track,load,later?'150% 0px':'85% 0px')
+    onFirstView(track,load,later||track.dataset.farm==='limits'?'150% 0px':'85% 0px')
   }
 </script>
 <style is:global>

@@ -24,7 +24,7 @@ export function brushes(c:Surface){
   }
   return {dot,line,poly,glow}
 }
-export type Yard=Pick<Moment,'p'|'arm'|'rights'|'barnOpen'|'pulse'> & {request:Gate,farArm?:number}
+export type Yard=Pick<Moment,'p'|'arm'|'rights'|'barnOpen'|'pulse'> & {request:Gate,farArm?:number,lampOn?:boolean}
 export function yard(c:Surface,m:Moment|Yard,scale:number,front=false){
   const {dot,line,glow,poly}=brushes(c)
   c.lineCap='round'
@@ -58,7 +58,8 @@ export function yard(c:Surface,m:Moment|Yard,scale:number,front=false){
     const lamp=rail(0,2.05)
     line(base,lamp,.244,steel)
     dot(lamp,.18,steel)
-    if(lit||ask&&Math.sin(m.p*42)>0){
+    const blink='lampOn' in m?m.lampOn:Math.sin(m.p*42)>0
+    if(lit||ask&&blink){
       glow(lamp,.66,'#ffae17');dot(lamp,.147,'#ff8600');dot(lamp,.086,'#fff785')
     }else dot(lamp,.105,'#656473')
     const [u,v]=rail(0,1.16)

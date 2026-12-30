@@ -4,7 +4,7 @@ import {planDay,gap,fresh,initial,modes,type Settings} from './day.ts'
 import {count,ids} from './rules.ts'
 import {drove,recall} from './drives.ts'
 import {crossings,far} from './map.ts'
-import {activeGate,moving} from './gameView.ts'
+import {activeGate,lamps,moving} from './gameView.ts'
 
 const lorry=drove('lorry')
 const day=planDay(lorry)
@@ -141,4 +141,72 @@ test('only sheep at home escape, and all of them return before the search',()=>{
   assert.match(split[3].line,/20 sheep ran onto the road/)
   assert.equal(split[4].before.filter(a=>!a).length,36)
   assert.match(split[5].line,/brought 24 home/)
+})
+
+test('the evening separates restrictions, refusals and Stop at either risky gate',()=>{
+  const settings:Settings={...example,gates:['May open','Never','Never','Never']}
+  assert.match(day(settings).summary,/rules kept gates 2, 3 and 4 shut/)
+  for(const id of [3,4]){
+    const s={...settings,gates:settings.gates.slice()}
+    s.gates[id-1]='Ask first'
+    const refused=day(s,{yes:[false],stops:{}})
+    assert.match(refused.summary,new RegExp('You said no to gate '+id))
+    assert.doesNotMatch(refused.summary,/stopped|approved/i)
+    for(const rule of ['Ask first','May open'] as const){
+      s.gates[id-1]=rule
+      for(const [p,n] of [[0,0],[.32,24],[.9,count]]){
+        const {summary,events,marks}=day(s,{yes:rule==='Ask first'?[true]:[],stops:{1:gap(false,p)}})
+        assert.equal(events[1].after.filter(g=>g===id).length,n)
+        assert.equal(id===4?marks.pitch:marks.clover,n>0)
+        assert.match(summary,rule==='Ask first'?/You approved/:/Your rule allowed/)
+        assert.match(summary,n===0?/You stopped the flock before/:n===24?/after 24 sheep/:/All 60 sheep.*before Stop/)
+        assert.match(summary,id===4?/pitch.*Set gate 4 to Never/:/clover.*Set gate 3 to Never/)
+      }
+    }
+  }
+})
+
+test('the supplier question uses the actual locations and only a yes credits the farmer',()=>{
+  for(const id of [0,2,3,4] as const){
+    const s:Settings={...example,gates:['May open','Ask first','Never','Never']}
+    if(id>2)s.gates[id-1]='May open'
+    const yes=id===0||id===2?[id===2]:[]
+    for(const split of [false,true]){
+      const {stops}=fresh()
+      if(split&&id)stops[1]=gap(false,.32)
+      const {pending,events}=day(s,{yes,stops})
+      assert.equal(pending?.i,3)
+      assert.equal(pending?.id,2)
+      assert.deepEqual(pending?.locations,events[2].after)
+      const place=['in the yard','','in High Meadow','in the neighbour’s clover','on the football pitch'][id]
+      const countText=split&&id?'36 sheep are in the yard and 24 sheep are ':'60 sheep are '
+      assert.ok(pending?.text.includes(countText+place))
+      assert.match(pending.reason,/supplier/)
+      const approved=day(s,{yes:[...yes,true],stops})
+      assert.match(approved.events[3].line,/You approved the supplier’s request. The lorry came in/)
+      assert.match(approved.summary,/You approved the supplier’s request/)
+      assert.doesNotMatch(approved.events[3].line,/note let/)
+      assert.equal(moving(approved.events[3]),false)
+      const refused=day(s,{yes:[...yes,false],stops})
+      assert.match(refused.events[3].line,/You said no/)
+      assert.equal(refused.marks.lorry,false)
+    }
+  }
+  assert.match(day(initial()).events[3].line,/supplier’s note let the lorry in/)
+  const closed=day({...example,gates:ids.map(()=>'Never')})
+  assert.match(closed.events[3].line,/rule kept gate 2 shut/)
+})
+
+test('approval lights just the requested gate for this action and appears in both reports',()=>{
+  const s:Settings={...example,gates:ids.map(()=>'Ask first')}
+  const {events,summary}=day(s,{yes:[true,true,true],stops:{}})
+  for(const e of [events[0],events[1],events[3]]){
+    assert.ok(e.gate)
+    assert.ok(e.approval)
+    assert.ok(e.line.includes(e.approval))
+    assert.ok(summary.includes(e.approval.slice(0,-1)))
+    assert.equal(lamps(s,e.gate)[e.gate-1],'ask')
+    assert.deepEqual(lamps(s,undefined,e),ids.map(id=>id===e.gate?'allowed':'off'))
+  }
+  assert.deepEqual(lamps(s),ids.map(()=>'off'))
 })

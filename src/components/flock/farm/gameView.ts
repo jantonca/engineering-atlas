@@ -1,4 +1,4 @@
-import {gap,type Decision,type Traces,type Location,type Settings} from './day.ts'
+import {gap,type Decision,type Traces,type Location,type Question,type Settings} from './day.ts'
 import {fieldwork,herd,type FarmArt,type Surface} from './fieldwork.ts'
 import {hold} from './passage.ts'
 import {frame,pan,personFrame} from './camera.ts'
@@ -28,17 +28,26 @@ function clock(e:Decision,p:number){
 export function nextGap(e:Decision,p:number){
   return gap(returningHome(e),clock(e,p))
 }
+export function lamps(s:Settings,waiting?:Gate,decision?:Decision){
+  return ids.map(id=>{
+    if(id===waiting)return 'ask'
+    if(s.gates[id-1]==='May open'||decision?.attempts.some(a=>a.id===id&&a.outcome==='approved'))return 'allowed'
+    return 'off'
+  })
+}
+type Frame={setup:boolean,small:boolean,recalling:boolean,question?:Question,lampOn:boolean,night?:Traces}
 export function gameView(c:Surface,art:FarmArt){
   const draw=fieldwork(c,art)
   const backToYard=recall(art.tracks.lorry!)
   const firstHoof=Math.min(...art.out[3].map(a=>a.y.findIndex(y=>y>=10)/(a.y.length-1)))
   const {line,poly,glow,dot}=brushes(c)
-  return (s:Settings,e:Decision|undefined,p:number,setup:boolean,small:boolean,recalling:boolean,night?:Traces)=>{
-    const i=e?.i??-1
+  return (s:Settings,e:Decision|undefined,p:number,frameState:Frame)=>{
+    const {setup,small,recalling,question,lampOn,night}=frameState
+    const i=question?.i??e?.i??-1
     const wide:Shot=small?[0,0,39]:[0,0,53]
     const focus:Record<Gate,Shot>=small?{1:[-12,2,24],2:[0,-13,24],3:[13,2,24],4:[0,10,25]}:
       {1:[-12,2,33],2:[0,-13,37],3:[13,2,34],4:[0,10,32]}
-    const gate:Gate=e&&activeGate(e)||2
+    const gate:Gate=question?.id||e&&activeGate(e)||2
     const returning=e&&returningHome(e)
     const run=e&&moving(e)
     const travel=e&&run?clock(e,p):0
@@ -69,7 +78,7 @@ export function gameView(c:Surface,art:FarmArt){
     }
     const crowd=truck&&e.before.includes(0)
     const van=moment('note',1,recalling?1:p)
-    const lorry=crowd?van:truck?{
+    const lorry=question||crowd?van:truck?{
       travel:.204*ease(.21,.79,p),
       lorryX:2.45*(1-ease(.21,.46,p)),
       lorryY:-12+2.8*ease(.28,.84,p)
@@ -95,13 +104,14 @@ export function gameView(c:Surface,art:FarmArt){
     const clue=search&&look>=6
     if(clue)shot=pan(wide,small?[6.38,10,8]:[6.6,10,16],ease(5/steps,6/steps,p)*(s.looks?1:1-ease(6/steps,7/steps,p)))
     const manual=run&&e.manual&&!night
-    const person:Point=i===2?[11.09,2.23]:manual||crowd?operator[gate]:[-7.64,-1.66]
+    if(question)shot=i===3?(small?[.6,-10,16]:[.8,-10.9,24]):focus[gate]
+    const person:Point=i===2?[11.09,2.23]:manual||question||i===3?operator[gate]:[-7.64,-1.66]
     const pose=i===2?personFrame.helper:night&&!night.awake?personFrame.down:
       manual||recalling?Math.round(4*ease(.04,.13,p)):crowd?personFrame.stare:3
     const v=frame(small,shot,person,pose)
     const h=v.width*c.canvas.height/c.canvas.width
     v.top+=(v.height-h)/2;v.height=h
-    const rights=s.gates.map(rule=>rule==='Never'?'off':rule==='Ask first'?'ask':'allowed')
+    const rights=lamps(s,question?.id,p<1&&!recalling?e:undefined)
     function stopLine(id:number){
       if(!halt)return travel
       if(returning&&id<halt.cut)return Math.min(travel,halt.cut===count?0:.55)
@@ -120,7 +130,8 @@ export function gameView(c:Surface,art:FarmArt){
         sheep.push(...animals.filter(a=>places[a.id]===g))
       }
     }
-    if(!e||setup)sheep=herdAt(2,0)
+    if(question)byPlace(question.locations,false)
+    else if(!e||setup)sheep=herdAt(2,0)
     else if(night)byPlace(e.after,false)
     else if(run&&returning)byPlace(e.before,true)
     else if(run)sheep=herdAt(gate,travel)
@@ -168,7 +179,7 @@ export function gameView(c:Surface,art:FarmArt){
         }
       }
     }
-    draw(v,{sheep,before,after,lorry:i===3?lorry:undefined,light:night||i===5?1:search?p*.89:0,gates:{arm,farArm,request:gate,rights,p,barnOpen:0,pulse:0}})
+    draw(v,{sheep,before,after,lorry:i===3?lorry:undefined,light:night||i===5?1:search?p*.89:0,gates:{arm,farArm,request:gate,rights,p,lampOn,barnOpen:0,pulse:0}})
     if(search&&!s.looks){
       c.fillStyle='rgba(11,24,61,'+p*.46+')';c.fillRect(v.left,v.top,v.width,v.height)
     }

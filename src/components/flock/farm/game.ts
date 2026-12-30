@@ -16,10 +16,12 @@ export async function start(root:HTMLElement){
   let answers=fresh(),state=day(settings),index=-1,progress=0
   let phase:'setup'|'question'|'manual'|'move'|'report'|'end'='setup'
   let stopAt=0,recalling=false
+  let blink=0,lampOn=true
   let current:Decision|undefined,handle=0,last=0,elapsed=0,visible=false
   function draw(){
     const small=canvas.clientWidth<680
-    const look=paint(settings,current,progress,phase==='setup',small,recalling,phase==='end'?state.marks:undefined)
+    const look=paint(settings,current,progress,{setup:phase==='setup',small,recalling,lampOn,
+      question:phase==='question'?state.pending:undefined,night:phase==='end'?state.marks:undefined})
     if(index<0||phase==='end')return
     let time=messages[index][0]
     if(phase==='question'&&state.pending)time+=' · Gate '+state.pending.id+'?'
@@ -35,6 +37,24 @@ export async function start(root:HTMLElement){
     canvas.width=w;canvas.height=h
     draw()
   }
+  // The five tracks above the game change height with the viewport.
+  // Keep the reader's place only if a reflow actually moved the game.
+  function position(){
+    const {top,bottom}=root.getBoundingClientRect()
+    return {top,bottom,page:top+scrollY,width:innerWidth,height:innerHeight}
+  }
+  let anchor=position()
+  addEventListener('scroll',()=>{
+    if(index>=0&&anchor.width===innerWidth&&anchor.height===innerHeight)anchor=position()
+  },{passive:true})
+  addEventListener('resize',()=>{
+    const next=position()
+    if(index>=0&&phase!=='end'&&anchor.bottom>0&&anchor.top<anchor.height&&Math.abs(next.page-anchor.page)>1){
+      const change=next.top-anchor.top
+      if(Math.abs(change)>1)scrollBy({top:change,behavior:'instant'})
+    }
+    anchor=position()
+  })
   function buttons(names:string[],focus=false){
     const active=document.activeElement
     for(const b of play.querySelectorAll<HTMLElement>('[data-action]'))b.hidden=!names.includes(b.dataset.action!)
@@ -45,10 +65,12 @@ export async function start(root:HTMLElement){
     clock.hidden=which!==play
     get('[data-signs]').hidden=which!==setup
   }
-  function cancel(){cancelAnimationFrame(handle);handle=0;last=0}
+  function cancel(){cancelAnimationFrame(handle);clearTimeout(blink);handle=0;last=0}
   function schedule(){
     cancel()
-    if(visible&&!document.hidden&&phase==='move'&&!reducedMotion())handle=requestAnimationFrame(tick)
+    if(!visible||document.hidden||reducedMotion())return
+    if(phase==='move')handle=requestAnimationFrame(tick)
+    if(phase==='question')blink=window.setTimeout(()=>{lampOn=!lampOn;draw();schedule()},500)
   }
   function tick(now:number){
     if(last)elapsed+=Math.min(80,now-last)
@@ -80,6 +102,7 @@ export async function start(root:HTMLElement){
     else if(index===3&&current.gate)text='Opening for the lorry…'
     else if(current.manual&&index===0)text='The farmer opens gate 1 by hand…'
     else if(moving(current)&&current!==state.pickup)text=index===5?'The farmer is bringing them home…':'The flock is moving…'
+    if(current.approval&&!recalling)text=current.approval+' '+text
     result.textContent=text
     buttons(moving(current)&&!reducedMotion()?['stop','next']:['next'],focus)
     if(reducedMotion()){finish();return}
@@ -112,10 +135,10 @@ export async function start(root:HTMLElement){
     if(q?.i===index||index===5){
       const ask=q?.i===index
       phase=ask?'question':'manual'
-      current=pickup??state.events[index-1];progress=1
+      current=ask?undefined:state.events[index-1];progress=ask?0:1;lampOn=true
       if(!ask)action('home').textContent='Bring them home'
       result.textContent=ask?(pickup?pickup.line+'\n':'')+q.text+'\nReason: '+q.reason+'.':'The assistant timed out. Use the normal gate control.'
-      buttons(ask?['yes','no']:['home'],true);draw()
+      buttons(ask?['yes','no']:['home'],true);draw();schedule()
     }else travel(focus)
   }
   function advance(){
@@ -125,6 +148,7 @@ export async function start(root:HTMLElement){
   function replay(){
     index=0;answers=fresh();show(play);render(true)
     root.scrollIntoView({block:'start',behavior:'instant'})
+    anchor=position()
   }
   for(const [j,b] of root.querySelectorAll<HTMLButtonElement>('.gate').entries()){
     b.onclick=()=>{
@@ -158,7 +182,11 @@ export async function start(root:HTMLElement){
     schedule()
   }
   action('next').onclick=advance
-  motion.onchange=()=>{if(phase==='move'&&motion.matches)finish();else schedule()}
+  motion.onchange=()=>{
+    if(phase==='move'&&motion.matches){finish();return}
+    if(phase==='question'){lampOn=true;draw()}
+    schedule()
+  }
   document.addEventListener('visibilitychange',schedule)
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;schedule()}).observe(root)
   get('[data-live]').hidden=false;get('[data-table]').hidden=true
