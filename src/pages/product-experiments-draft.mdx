@@ -1,0 +1,17 @@
+---
+layout: ../layouts/Lesson.astro
+number: '17'
+title: Product experiments
+description: A farm is testing a new map for its corn maze. Should it keep it?
+nav:
+  - { id: top, label: The maze }
+---
+
+import Hero from '../components/maze/Hero.astro'
+import {text} from '../components/maze/play.js'
+
+<Hero>
+  <h1 slot="title"><span class="visually-hidden" data-pagefind-meta="title">{frontmatter.title}</span>{' '}<span class="claim">{text.claim}</span>{' '}<em>{text.question}</em></h1>
+  <p>A farm is testing a new map for its corn maze. Half of the groups get it.</p>
+  <small>The farm is fictional.</small>
+</Hero>
