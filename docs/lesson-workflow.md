@@ -36,6 +36,8 @@ The errors keep coming, one or two per review round. Guide 10: orders called pla
 
 - **Give every beat an action.** Have people walk and objects move. Hide the caption and check that the action explains the change.
 - **Stay close for the key action.** Give it the most time. As the view widens, keep the detailed drawing until it looks small.
+- **Keep the scale fixed when length carries meaning.** In guide 17 the rope must visibly shorten before the camera moves closer.
+- **Return to the opening view** when the ending answers the first question. The reader can see what changed.
 - **Break crowds into uneven groups.** Leave gaps and vary where people look. Equal spacing makes them look like soldiers.
 - **Let the reader advance the game.** Wait for Next after each result. The last picture should show the effects of this reader’s choices.
 - **Test the numbers across scenes.** Calculate shared totals in one module. In guide 15, the brief allowed more reasoning tokens than the cabin could hold.
@@ -67,7 +69,7 @@ cd /private/tmp/atlas-guide-NN && CODEX_BIN=<path to codex> CODEX_MODEL=gpt-6.3-
 | 1 | `build NN` | Build the hero from the approved still and show it to the owner |
 | 2 | `direct NN /abs/path/notes-phase2.md "<commit message>"` | Once the hero works, apply the notes and build decisions 1 to 3 |
 | 3 | `direct NN /abs/path/notes-phase3.md "<commit message>"` | Notes, then decisions 4 and 5 and the game |
-| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections. Guides 14 to 16 kept the old page until the owner accepted the replacement. |
+| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections. Guides 14 to 17 kept the old page until the owner accepted the replacement. |
 | 5 | `direct NN /abs/path/notes-phase5.md "<commit message>"` | Replace the old guide and check incoming links, the index and search. |
 
 `direct` resumes the builder's session with your notes and commits the result. The script changes into the worktree, so give the notes file as an absolute path. If a run is interrupted, for example when the laptop sleeps, `resume` continues the build in the same session. Use `xhigh` from the start: at `high`, Codex skipped parts of the brief.
@@ -101,6 +103,7 @@ Do not trust the report. Open the page in Chrome DevTools and check it against t
 - On the phone, press each game control and check that its result is on screen at the same time.
 - Look for: a picture that runs behind its caption, a mechanism told in the caption but not shown, labels in bars under the stage instead of on objects, labels that overlap, a focal object that is too small, empty halves in phone compositions, stages of different sizes, and text below the contrast or size minimum.
 - Check a suspicious edge line at pixel ratios 2 and 3 before changing the drawing. A screenshot at 1.5 can repeat a column of pixels.
+- If a background image ends inside the scene, soften its edge and check it at several window widths.
 - Screenshots cannot show the motion between sections. Ask Codex for frame samples of each hand-off (snap, size jump, double animation, longest frame), and say that you did not judge it by eye.
 
 Write the notes for the next phase in the style of the earlier runs: what works, then numbered fixes with what you saw and the change you want, then the next phase's scope, then the checks.

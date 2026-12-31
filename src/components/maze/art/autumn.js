@@ -81,7 +81,7 @@ function gather(step){
 }
 for(let j=0;j<=3;j++)add('low'+j,measure(false,0,j/3),2.6,-93,-100,119,115)
 for(let i=0;i<=4;i++)add('high'+i,measure(true,i*9),2.6,-38,-102,131,118)
-for(let i=0;i<5;i++)add('coil'+i,gather(i),2.6)
+for(const i of [0,1,2,4])add('coil'+i,gather(i),2.6)
 for(let i=0;i<4;i++)for(const high of [true,false]){
   const body=limbs([1,2,4,0][i],'#263254',cream)+path('M-17 -23Q-22 -46 -10 -59L9 -59L19 -27L14 -23Z','#992c29')+
     path('M-14 -28Q-15 -56 0 -59L10 -55L16 -33Z','#de5026')+line('M-12 -58L12 -56','#ffe191',5)+

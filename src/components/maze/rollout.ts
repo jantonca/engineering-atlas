@@ -18,7 +18,7 @@ export function trail(m:boolean,i:number,t:number){
   const [r,a,b]=routes(m)[i],p=ring(r,a+(b-a)*t)
   return {...p,...projection(m).project(p.d,p.u)}
 }
-export function signpost(s:Stage,x:number,y:number,k:number){
+function signpost(s:Stage,x:number,y:number,k:number){
   s.spot(x,y,k,()=>{
     const {c}=s
     path(c,'#38183766','M-108 65L83 65L-18 93L-216 85Z')

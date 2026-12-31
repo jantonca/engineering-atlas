@@ -25,7 +25,11 @@ for(const {members,map} of groups){
       for(const leaves of (lead?[false,true]:[false])){
         for(let j=0;j<12;j++)pose((leaves?'h':'w')+j,{stride:(j+.1)*Math.PI/6,leaves,down:lead?leaves?.88:.1:.72},scale)
       }
-      for(let j=0;j<= (lead||kind==='scout'?6:0);j++)pose('s'+j,{down:lead||kind==='scout'?j/6:.72})
+      // The old-map patrol keeps walking except for the scout. The
+      // junior also stands at the rail in the counting scene.
+      if(lead||kind==='scout'){
+        for(let j=0;j<=6;j++)pose('s'+j,{down:j/6})
+      }else if(map==='new'||kind==='junior')pose('s0',{down:.72})
       if(kind==='dad')for(let j=0;j<6;j++)pose('k'+j,{leaves:true,kick:(j+1)/6,down:.84})
       if(kind==='boy')for(let j=0;j<4;j++)pose('a'+j,{wave:(j+1)/4})
     }

@@ -50,7 +50,7 @@ add('nap',nap,2.55)
 add('sit',sitting,2.4)
 for(let i=-3;i<=3;i++){
   add('pull'+i,visitor('mum',{alone:true,phone:true,down:.95,yaw:i/3,flag:true,arrow:true}),2.25)
-  add('pram'+i,buggy(false,i/3),2.25)
+  if(i>=0)add('pram'+i,buggy(false,i/3),2.25)
 }
 for(let i=0;i<=5;i++){
   add('left'+i,visitor('dad',{down:i/5,flag:true,phone:true,arrow:true}),2.15)
@@ -82,8 +82,13 @@ for(const who of ['dad','mum','elder','friend','boy','student','runner','mate','
     else add(who+'walk'+i,drawing,2)
   }
   if(who==='mum')for(let i=0;i<=6;i++)add('mumlook'+i,visitor('mum',{down:i/6}),2)
-  if(large)for(let i=0;i<8;i++)add(who+'b'+i,pose(-1,(i+.2)*Math.PI/4),large?2:1.55)
-  if(fast||who==='aunt'||who==='uncle')for(let i=0;i<9;i++)add(who+'w'+i,pose(1,i===8?0:(i+.2)*Math.PI/4))
+  if(large)for(let i=0;i<8;i++)add(who+'b'+i,pose(-1,(i+.2)*Math.PI/4),2)
+  if(fast||who==='aunt'||who==='uncle'){
+    // The aunt stops after 51 units, just before the last stride.
+    const steps=who==='aunt'?7:8
+    for(let i=0;i<steps;i++)add(who+'w'+i,pose(1,(i+.2)*Math.PI/4))
+    if(who!=='mate'&&who!=='jog')add(who+'w8',pose(1))
+  }
 }
 for(const role of ['scout','dad','teen']){
   for(let j=0;j<=(role==='dad'?0:5);j++)add(role+'up'+j,visitor(role,{flag:true,raise:(j+.01)/5,down:.88-j*.17}),2)

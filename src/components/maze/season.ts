@@ -30,7 +30,7 @@ export const rows=(['old','new'] as const).map(flag=>Array.from({length:places},
   id:i+1+(flag==='new'?places:0),flag,back:flag==='old'||!missing.includes(i)
 })))
 export const waiting=rows[1].filter(place=>!place.back)
-export const nextDraw:Flag[]=['old','new','old']
+const nextDraw:Flag[]=['old','new','old']
 export const checkout=rows.flatMap(row=>row.slice(0,4))
 // The camera sees only these six check-ins before the full rail.
 export const leftEnd=[[true,false,false],[true,false,true]]

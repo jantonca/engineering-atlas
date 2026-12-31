@@ -33,29 +33,27 @@ export function walkers(ctx:Context,put:Sprite){
     put(pose(p))
   }
 }
-export function keeper(ctx:Context,put:Sprite,{look,drop,raise,joy,click,check}:Scene['woman'],t:number,free=false){
+export function keeper(ctx:Context,put:Sprite,{look,drop,raise,joy,click,check}:Scene['woman'],t:number){
   stamp(ctx,'M64 -13L36 -11L1 4L-62 15L-122 36L-158 40Q-182 71 -207 58L-218 42L-200 27L-226 12L-270 6Q-290 -9 -268 -19L-249 -9L-218 -4L-176 10L-129 5L-64 -6L-32 3L-15 -8L27 -19Z','#1f183488')
   stamp(ctx,'M-73 0Q-8 -18 37 0Q1 18 -73 0','#28183487')
   put('boots')
   ctx.translate(0,-104)
   ctx.rotate(-.09*look+.06*check-.027*joy)
   ctx.translate(0,104+8*drop-4*joy+1.5*Math.sin(t*2))
-  if(!free){
-    ctx.save()
-    ctx.translate(61,-205)
-    const angle=.69*(1-raise)+.16*click+.14*check+1.65*drop
-    ctx.rotate(angle)
-    ctx.translate(-61,205)
-    put('arm')
-    ctx.translate(146,-294+4*click)
-    ctx.rotate(-angle*.54)
-    put('count'+Number(click>.45))
-    if(click>.35){
-      ctx.globalAlpha=(click-.35)/.65
-      stamp(ctx,'M-33 -39L-53 -52L-49 -59ZM-13 -46L-15 -72L-8 -68ZM9 -45L21 -64L27 -60Z','#fff0ad')
-    }
-    ctx.restore()
+  ctx.save()
+  ctx.translate(61,-205)
+  const angle=.69*(1-raise)+.16*click+.14*check+1.65*drop
+  ctx.rotate(angle)
+  ctx.translate(-61,205)
+  put('arm')
+  ctx.translate(146,-294+4*click)
+  ctx.rotate(-angle*.54)
+  put('count'+Number(click>.45))
+  if(click>.35){
+    ctx.globalAlpha=(click-.35)/.65
+    stamp(ctx,'M-33 -39L-53 -52L-49 -59ZM-13 -46L-15 -72L-8 -68ZM9 -45L21 -64L27 -60Z','#fff0ad')
   }
+  ctx.restore()
   put('suit')
   ctx.translate(-5-24*look+12*check,-260-10*joy+6*check)
   ctx.rotate(-joy*.23+check*.25+.29*look+.014*Math.sin(2.3*t))

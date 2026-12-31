@@ -1,4 +1,4 @@
-import {seq,g,at,path,oval,line,box,cream,ink,round} from './brush.js'
+import {seq,g,at,path,oval,line,ink} from './brush.js'
 export function archway(){
  const arch=path('M-57 0L-129 24L-111 27L-37 7L30 -3L55 -15L45 -23L-40 2Z',ink,'opacity=".55"')+
  path('M-62 2L-62 -97L-50 -97L-50 1ZM47 -19V-115H59V-20Z','#69322b')+

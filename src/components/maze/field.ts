@@ -4,7 +4,7 @@ import {nursery,surface,stamp} from './corn.ts'
 import type {Plant} from './corn.ts'
 type View=ReturnType<typeof projection>
 type Random=()=>number
-export type Band<T>={y:number;top:number;scale:number;img:T}
+type Band<T>={y:number;top:number;scale:number;img:T}
 export type Field={colors:typeof light.dusk;glow:ImageBitmap;lane:ImageBitmap;floor:ImageBitmap;sheet:ImageBitmap;live:Plant[];rows:Band<ImageBitmap>[]}
 export type Part<T>={row:Band<T>}|{live:Plant[];colors:typeof light.dusk}|{glow:T}|{lane:T}|{floor:T}|{sheet:T}
 const {sin,cos}=Math

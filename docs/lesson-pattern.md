@@ -74,7 +74,7 @@ Found in guide 02:
 - A marker placed with `offset-path: url(#…)` inside a stretched SVG (`preserveAspectRatio="none"`) travelled through empty space. Position it with `getPointAtLength` and the SVG's screen transform.
 - A scene that taught another guide's idea (a stale-response race in the learning decision) and a scene that taught the next decision's idea (enforcement in the context decision).
 - Scenes drawn as boxes of monospace text next to illustrated scenes.
-- A game that showed its answers before the reader acted, and started with choices already made.
+- A game that showed its answers before the reader acted. If choices are already set, give them a reason in the story. In [guide 17](../src/pages/product-experiments.mdx) the reader starts with the farm’s original plan and can change it before playing.
 - Estimated values plotted as if reported (group means read off a figure).
 - A scene that grew too tall for 1366×720 and lost its scroll animation without any error.
 

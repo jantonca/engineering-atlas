@@ -12,7 +12,7 @@ const roles:Record<string,string>={
   student:'student11',boy:'boy00',scout:'scout11',teacher:'teacher11',junior:'junior00'
 }
 export type Stage=ReturnType<typeof stage>
-type Action={map?:Flag;walk?:number;yaw?:number;look?:number;leaves?:boolean;lean?:number;wave?:number;aim?:number;raised?:number;noShadow?:boolean}
+type Action={map?:Flag;walk?:number;yaw?:number;look?:number;leaves?:boolean;lean?:number;wave?:number;raised?:number;noShadow?:boolean}
 export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0,w=width(m)){
   const put=sprite(c,art.cast,art.tiles),pose=sprite(c,art.extra,art.poses)
   const prop=art.props?sprite(c,art.props.image,art.props.tiles):pose
@@ -21,12 +21,12 @@ export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0,w=wid
   const spot=(x:number,y:number,k:number,draw:()=>void,r=0)=>at(c,x,y,k,draw,r)
   const wind=Math.sin(t*14)
   function person(role:string,x:number,y:number,k:number,a:Action={}){
-    const {walk,yaw=1,look=.52,leaves=false,map,lean=0,wave=0,aim=0}=a
+    const {walk,yaw=1,look=.52,leaves=false,map,lean=0,wave=0}=a
     const base=roles[role],f=walk===undefined?-1:Math.abs(walk)/64
     spot(x,y,k,()=>{
       if(!a.noShadow)shadow(c)
       if(map){
-        const tilt=.035*wind+aim
+        const tilt=.035*wind
         flag(c,map,-21+86*Math.sin(tilt),-43-86*Math.cos(tilt),1,tilt)
       }
       if(a.raised!==undefined){
@@ -100,7 +100,7 @@ export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0,w=wid
     }
     spot(left,top,1,()=>sunlight(c,full,bottom-top,colors))
   }
-  function windowAt(x:number,y:number,k:number,mode:'basket'|'draw'|'book'|'old',angle=0,entries?:Parameters<typeof ledger>[2]){
+  function windowAt(x:number,y:number,k:number,mode:'basket'|'draw'|'book',angle=0,entries?:Parameters<typeof ledger>[2]){
     spot(x,y,k,()=>{
       path(c,'#361e394b','M194 90L-43 148L-405 144L-189 58Z')
       booth(c)
@@ -114,7 +114,6 @@ export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0,w=wid
       }else{
         spot(-97,-2,1,()=>drum(c,angle))
         if(mode!=='book')spot(90,-1,.83,()=>{c.scale(1,.68);ledger(c,-1,entries)})
-        if(mode==='old')for(let i=0;i<4;i++)flag(c,'old',-29+16*i,-82+i*5,.8,i*.11)
       }
     })
   }
