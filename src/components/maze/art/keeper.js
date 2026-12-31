@@ -83,7 +83,7 @@ export function keeperFace(turn,joy,settled=false){
  return g('',(q>.72?profile:hair+base+(q<.46?locks:'')+features)+(q>.35?g('',grey,at(23*(1-q),0)):'')+
    g('',wool,at(16*q,-2*q,1,26*q))+(q>.55?line('M-8 -19L27 -7','#422336',3):'')+g('',glasses,at(-33*q,-8*q,1-.32*q,17*q)))
 }
-export function keeperBody(){
+export function keeperBody(step=0){
  const jumper='#d7a276',shine='#ffe4ad',rust='#99553b'
  const boots=path('M-59 -121L52 -121L52 -65L39 -28L16 -24L-3 -86L-14 -29L-47 -26L-59 -69Z','#4c3740')+
  path('M27 -102L53 -111L54 -71L49 -59L28 -47L39 -68L24 -62Z','#936044')+
@@ -93,7 +93,7 @@ export function keeperBody(){
  path('M11 -49L17 -55L14 -20L28 -15L7 -16Z','#776953')+
  path('M6 -10Q32 -22 41 -6L31 -9L16 -5Z','#79615a')+
  path('M-21 -58L19 -60L18 -53L-19 -50Z','#835044')+
- line('M-18 -57L17 -59M23 -12L32 -12','#e39960',2)+line('M-15 -4Q12 3 39 -3','#554558',3),at(x,i?-17:0,1,i?-7:4))).join('')
+ line('M-18 -57L17 -59M23 -12L32 -12','#e39960',2)+line('M-15 -4Q12 3 39 -3','#554558',3),at(x+(i?1:-1)*step*13,(i?-17:0)-Math.max(0,step*(i?-1:1))*19,1,(i?-7:4)+step*(i?9:-9)))).join('')
  const trophyArm=
  path('M42 -226Q76 -238 98 -191L110 -224L117 -262L162 -248Q167 -232 158 -217L161 -205Q142 -148 109 -148Q73 -141 51 -165Z',rust)+
  path('M52 -226Q79 -243 97 -192L107 -214L105 -220L114 -256L161 -247L158 -227L161 -221L149 -187Q137 -159 107 -155L83 -161L72 -188Z',jumper)+

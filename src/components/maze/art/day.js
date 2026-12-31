@@ -1,0 +1,68 @@
+// From the root, with art/node.js set up, run node src/components/maze/art/day.js.
+// Cut the two distant views from the same field as the opening.
+import {createCanvas,loadImage} from './node.js'
+import {writeFileSync} from 'node:fs'
+import {sharp,render} from './contact.js'
+import {visitor,wardrobe,spaniel} from './visitors.js'
+import {keeperBody} from './keeper.js'
+import {at,g,line} from './brush.js'
+import {prepare} from '../field.ts'
+import {projection,ring} from '../maze.ts'
+import {sprite} from '../walkers.ts'
+import tiles from '../plates/tiles.json' with {type:'json'}
+const file=name=>new URL('../day/'+name,import.meta.url).pathname
+const cast=await loadImage(new URL('../plates/cast.webp',import.meta.url).pathname)
+if(!process.argv.includes('--poses'))for(const tall of [false,true]){
+  const {w,h,project}=projection(tall)
+  const canvas=createCanvas(w,h),c=canvas.getContext('2d'),put=sprite(c,cast,tiles)
+  let layers=[],sheet
+  for(const bit of prepare(tall,'noon')){
+    if(bit.floor)c.drawImage(bit.floor,0,0)
+    if(bit.row)layers.push(bit.row)
+    if(bit.sheet)sheet=bit.sheet
+    if(bit.live)layers.push(...bit.live.filter(p=>!p.wind))
+  }
+  const center=ring(0,0)
+  layers.push({...project(-39,0),key:'gate'},{...project(center.d,center.u),key:'tower'})
+  for(const p of layers.sort((a,b)=>a.y-b.y)){
+    if(p.key)put(p.key,p.x,p.y,p.s)
+    else if(p.img)c.drawImage(p.img,0,p.top,w,p.img.height/p.scale)
+    else{
+      c.save();c.setTransform(p.fat,0,-p.tilt*p.size,p.size,p.x,p.y)
+      c.drawImage(sheet,p.bx,p.by,122,246,-28,-114,56,118);c.restore()
+    }
+  }
+  await sharp(canvas.toBuffer('image/png')).resize(tall?740:1550).webp({quality:78}).toFile(file(tall?'portrait.webp':'valley.webp'))
+}
+const boxes={},drawings=[],width=2048
+let x=0,y=0,height=0
+function add(key,body,k=1.52){
+  const dx=-90,dy=-104,w=Math.ceil(184*k),h=Math.ceil(120*k)
+  if(x+w>width){x=0;y=height}
+  boxes[key]=[x,y,w,h,dx,dy,k]
+  drawings.push(g('',body,at(x-k*dx,y-k*dy,k)))
+  x+=w+3;height=Math.max(height,y+h+3)
+}
+for(const who of ['dad','mum','elder','friend','boy','student','runner','mate','jog','aunt','uncle']){
+  let role=who
+  if(who==='aunt'){role='mum';wardrobe.mum=['oak',1,'long',2,'bag']}
+  if(who==='uncle'){role='elder';wardrobe.elder=['blue',1,'curls',4,'glass']}
+  const fast=['runner','mate','jog'].includes(who)
+  if(fast)wardrobe[who]=who==='mate'?['blue',2,'bun',0,'']:who==='runner'?['ivory',0,'sweep',1,'']:['brick',1,'curls',0,'']
+  const large=who==='dad'||who==='mum'
+  const pose=(yaw,stride=0)=>visitor(role,{yaw,stride,flag:['dad','elder','runner','jog','student','uncle'].includes(who),phone:['dad','friend'].includes(who),down:.17})+
+    (fast?line('M-9 -73L11 -76','#ffe3a7',4):'')
+  if(!fast)for(let i=-3;i<=3;i++)add(who+'t'+i,pose(i/3),large?2:1.55)
+  if(large||who==='elder')for(let i=0;i<8;i++)add(who+'b'+i,pose(-1,(i+.2)*Math.PI/4),large?2:1.55)
+  if(fast||who==='aunt'||who==='uncle')for(let i=0;i<9;i++)add(who+'w'+i,pose(1,i===8?0:(i+.2)*Math.PI/4))
+}
+for(const role of ['scout','dad','teen']){
+  for(let j=0;j<=5;j++)add(role+'up'+j,visitor(role,{flag:true,raise:(j+.01)/5,down:.88-j*.17}),2)
+  for(let i=0;i<8;i++)add(role+'torch'+i,visitor(role,{flag:true,raise:.04,stride:Math.PI*(i+.2)/4}),1.43)
+}
+for(let i=-3;i<=3;i++)add('dogt'+i,spaniel(.6,0,1,i/3),1.72)
+for(let i=0;i<8;i++)add('dogb'+i,spaniel(.6,0,Math.sin(i*Math.PI/4),-1),1.52)
+for(let j=-3;j<=3;j++)add('step'+j,g('',keeperBody(j/3).boots,at(0,0,.8)),1.5)
+const png=await render(drawings.join(''),width,height).png().toBuffer()
+await sharp(png).webp({quality:78,alphaQuality:70}).toFile(file('poses.webp'))
+writeFileSync(file('poses.json'),JSON.stringify(boxes)+'\n')

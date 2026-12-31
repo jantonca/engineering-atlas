@@ -152,7 +152,7 @@ export const wardrobe={
  artist:['blue',3,'sweep',2,'glass'],
  guard:['brick',3,'sweep',3,'']
 }
-export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0}={}){
+export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0,raise=0}={}){
  const [coat,tone,cut,h,spec]=wardrobe[who]
  const [dark,mid,hi,trim]=coats[coat],[u,v,w]=complexions[tone]
  const father=who==='dad',mum=who==='mum',old=who==='elder',child=who==='kid'
@@ -180,6 +180,7 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
  function arm(far){
    const dir=yaw
    const sx=far?-5:1, [ex,ey,hx,hy]=far&&flag?[-16,-34,-21,-43]:
+    !far&&raise?[19,-39-raise*16,28,-45-raise*33]:
     mum?[8*dir,-39,26*dir+(far?-10:10)*(1-Math.abs(dir)),-44]:!far&&phone?[6*dir,-34,26*dir+3,-36-down*9]:
     !far&&wave?[14,-51,20+wave*7,-69]:!far&&old?[8*dir,-41,23*dir,-42]:
     [sx+(far?1:-1)*swing*10,-37,sx+(far?1:-1)*swing*21,-27-6*Math.abs(swing)]

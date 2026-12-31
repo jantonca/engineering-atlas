@@ -1,0 +1,77 @@
+import {scrollScene,beats,motion} from '../../scripts/scenes'
+import {visitors} from './opening'
+import {stage,height,width,type Art,type Stage} from './stage'
+import {signs,position} from './signs'
+import type {Lesson} from './season'
+import {ramp} from './maze'
+import poses from './day/poses.json'
+import tiles from './plates/tiles.json'
+import portrait from './day/portrait.webp?url'
+import valley from './day/valley.webp?url'
+import people from './day/poses.webp?url'
+import earsUrl from './day/ears.webp?url'
+
+const scenes=import.meta.glob<Record<string,(s:Stage,i:number)=>void>>(['./assignment.ts','./success.ts','./counting.ts'])
+const phone=matchMedia('(max-width:620px),(max-aspect-ratio:4/5)')
+const loaded=new Map<string,Promise<ImageBitmap>>()
+function read(url:string){
+  if(!loaded.has(url))loaded.set(url,fetch(url).then(async r=>{
+    if(!r.ok)throw Error('Missing drawing')
+    return createImageBitmap(await r.blob())
+  }))
+  return loaded.get(url)!
+}
+export async function mount(track:HTMLElement,fallback:()=>void){
+  const kind=track.dataset.mazeLesson as Lesson
+  const canvas=track.querySelector('canvas')!
+  const words=track.querySelector<HTMLElement>('.words')!
+  const c=canvas.getContext('2d',{alpha:false})!
+  const caption=beats(track.querySelector('ol'),[0,.2,.4,.6,.8])
+  const [module,cast,extra,ears]=await Promise.all([scenes['./'+kind+'.ts'](),visitors(),read(people),read(earsUrl)])
+  let art:Art,m:boolean,last='',p=0
+  function paint(progress:number){
+    p=progress
+    if(!motion()||!art)return
+    const w=width(m),i=Math.min(4,Math.floor(p*5)),t=p*5-i
+    const scale=Math.min(2,canvas.clientWidth*devicePixelRatio/w)
+    if(!scale)return
+    if(canvas.width!==Math.round(scale*w)){
+      canvas.width=Math.round(scale*w);canvas.height=Math.round(scale*height)
+    }
+    caption(p)
+    c.setTransform(canvas.width/w,0,0,canvas.height/height,0,0)
+    module[kind](stage(c,art,m,t),i)
+    // A warm light change separates cuts to another time or place.
+    const pan=kind==='counting'&&(i===2&&t>.87||i===3&&t<.23)
+    const light=pan?0:(i?1-ramp(0,.083,t):0)+(i<4?ramp(.934,1,t):0)
+    if(light){
+      c.fillStyle='rgba(255,225,165,'+light*.6+')'
+      c.fillRect(0,0,w,height)
+    }
+    const labels=signs(kind,i,t,m),key=JSON.stringify(labels)
+    if(key!==last){
+      last=key
+      words.replaceChildren(...labels.map(word=>{
+        const el=document.createElement('span')
+        el.className=word.style;el.textContent=word.text;el.style.cssText=position(word,m)
+        return el
+      }))
+    }
+  }
+  async function resize(){
+    const small=phone.matches
+    const field=await read(small?portrait:valley)
+    if(small===phone.matches){
+      m=small;art={cast,extra,ears,field,poses,tiles};paint(p)
+    }
+  }
+  phone.addEventListener('change',()=>resize().catch(fallback))
+  await resize()
+  function listen(){
+    if(!motion())return
+    removeEventListener('resize',listen)
+    scrollScene(track,paint)
+  }
+  if(motion())listen()
+  else addEventListener('resize',listen)
+}

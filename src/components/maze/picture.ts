@@ -127,13 +127,15 @@ export function picture(canvas:HTMLCanvasElement,tall:boolean,art:Field&{cast:Im
     while(i<cast.length)actor(cast[i++])
     // The toe clears the outer row a beat before the man.
     const toe=cast.find(a=>'p' in a&&a.p.kick>0)
-    if(t>5.17&&toe&&'p' in toe){
-      matrix(toe.s,0,0,toe.s,toe.x,toe.y)
+    const boot=tall?5.05:5.17
+    if(t>boot&&toe&&'p' in toe){
+      const size=toe.s*(tall?1+.42*(1-ramp(5.37,5.67,t)):1)
+      matrix(size,0,0,size,toe.x,toe.y)
       ctx.save()
       ctx.beginPath()
       ctx.rect(10,-25,68,36)
       ctx.clip()
-      put(pose(toe.p),-49*(1-ramp(5.17,5.54,t)))
+      put(pose(toe.p),-49*(1-ramp(boot,tall?5.32:5.54,t)))
       ctx.restore()
     }
     if(detail>0&&t>4.5){

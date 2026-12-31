@@ -18,6 +18,9 @@ async function image(){
   decoded.close()
   return sheet.transferToImageBitmap()
 }
+let sheet:Promise<ImageBitmap>|undefined
+export function visitors(){return sheet??=image()}
+
 function field(tall:boolean):Promise<Field>{
   return new Promise((resolve,reject)=>{
     const worker=new Worker(new URL('./prepare.ts',import.meta.url),{type:'module'})
@@ -42,7 +45,7 @@ export function opening(root:HTMLElement){
   const pause=get<HTMLButtonElement>('.pause'),again=get<HTMLButtonElement>('.again'),turn=get<HTMLButtonElement>('.turn'),status=get('[role=status]')
   const reduced=matchMedia('(prefers-reduced-motion:reduce)')
   const portrait=matchMedia('(max-aspect-ratio:1/1) and (min-height:501px), (max-width:540px)')
-  const people=image(),fields:Promise<Field>[]=[]
+  const people=visitors(),fields:Promise<Field>[]=[]
   let movie:Movie,visible=false,raf=0,last:number|undefined,serial=0
   let state=reduced.matches?finish():replay()
   function draw(){
