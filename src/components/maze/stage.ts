@@ -4,7 +4,7 @@ import {at,box,dot,flag,path,line,booth,drum,ledger,type Brush} from './timber.t
 import {light,sunlight} from './light.ts'
 import type {Flag} from './season.ts'
 
-export type Art={props?:{image:ImageBitmap;banks?:ImageBitmap;tiles:Tiles};ears:ImageBitmap;cast:ImageBitmap;extra:ImageBitmap;field:ImageBitmap;tiles:Tiles;poses:Tiles}
+export type Art={chalk?:Record<string,ImageBitmap>;props?:{image:ImageBitmap;banks?:ImageBitmap;tiles:Tiles};ears:ImageBitmap;cast:ImageBitmap;extra:ImageBitmap;field:ImageBitmap;tiles:Tiles;poses:Tiles}
 export const height=510
 export const width=(phone:boolean)=>phone?390:1100
 const roles:Record<string,string>={
@@ -60,7 +60,11 @@ export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0,w=wid
     spot(x,y,k,()=>{
       dot(c,'#2e1a3866',-61,0,124,11)
       dot(c,'#21152980',2,-3,71,11)
-      pose(key)
+      const chalk=art.chalk?.[key]
+      if(chalk){
+        const [,,w,h,dx,dy,density]=art.poses[key]
+        c.drawImage(chalk,dx,dy,w/density,h/density)
+      }else pose(key)
     })
   }
   function corn(x:number,y:number,k:number,i:number,tilt=0){

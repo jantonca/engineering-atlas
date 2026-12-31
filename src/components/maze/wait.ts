@@ -1,7 +1,7 @@
 import type {Stage} from './stage.ts'
 import {watch} from './watch.ts'
 import {vines,beds} from './crops.ts'
-import {board,box,dot,line} from './timber.ts'
+import {board,box,dot,line,path} from './timber.ts'
 import {glow,meadow,measure} from './rope.ts'
 import {planLift,evening,lit,readingAt} from './waiting.ts'
 
@@ -86,24 +86,24 @@ function plan(s:Stage){
   const {m,c,beat,spot,act,windowAt,right,left}=s
   meadow(s,true)
   const far=beat(.45,.77),lift=planLift(s.t,m)
-  beds(s,left,310-lift,right-left,230,far,far)
+  beds(s,left,302-lift,right-left,230,far,far)
   windowAt(m?87:216,(m?128:176)-lift,m?.427:.74,'draw',s.t*4)
-  const x=m?252:705,y=(m?151:171)-lift
-  spot(x,y,m?.734:1.33,()=>board(c,4))
-  act(beat(.1,.3)>.8?'written':'write2',m?79:378,(m?301:371)-lift,m?.48:.81)
-  for(let j=0;j<2;j++){
-    const dy=m?352:369
-    const v=dy+68*j
-    const n=m?3:6
-    for(let a=0;a<n;a++){
-      const u=left+(right-left)*a/n
-      line(c,'#431d31',5,u,v+15,u+(right-left)/n,v+15)
-      line(c,'#efaa5e',2,u,v+13,u+(right-left)/n,v+13)
-      for(let b=0;b<10;b++)dot(c,'#291932',u+b*(right-left)/n/10,v+11,4,2)
-    }
+  // Leave a strip of bare earth between the board and the front beds.
+  const n=m?3:6,span=(right-left)/n
+  for(let a=0;a<n;a++)for(let j=0;j<2;j++){
+    const v=m?336+87*j:398+44*j
+    const x=left+a*span
+    line(c,'#431d31',5,x,v+15,x+span,v+15)
+    line(c,'#efaa5e',2,x,v+13,x+span,v+13)
+    for(let b=0;b<10;b++)dot(c,'#291932',x+(b+.5)*span/10,v+11,4,2)
   }
-  const fill=beat(.18,.42)
-  beds(s,left,443,right-left,(m?122:80)+(m?89:43)*far,fill,far)
+  beds(s,left,454,right-left,m?112+45*far:55+13*far,beat(.18,.42),far)
+  spot(m?252:705,(m?151:171)-lift,m?.734:1.33,()=>{
+    path(c,'#361a3a50','M-137 159L-192 180L-166 181L-114 165ZM113 160L38 182L65 182L136 166Z')
+    board(c,4)
+    for(const x of [-125,124])dot(c,'#341b2c99',x,165,17,3)
+  })
+  act(beat(.1,.3)>.8?'written':'write2',m?79:378,(m?301:371)-lift,m?.48:.81)
 }
 export function wait(s:Stage,i:number,capped=false){
   if(i<2)parade(s,i===1,capped)

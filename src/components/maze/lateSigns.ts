@@ -62,7 +62,7 @@ export function lateSigns(kind:'wait'|'decide',i:number,t:number,m:boolean){
     }
   }else{
     const n=release(t)
-    if(n)add(n===1?'One group in ten':n===5?'Half the groups':'Every group',m?285:892,36,m?16:23,'new')
+    if(n)add(n===1?'One group in ten':n===5?'Half the groups':'Every group',m?302:892,m?20:36,m?16:23,'new')
     add('We can switch back',m?95:659,m?451:440,m?14:21,'chalk')
   }
   return words

@@ -10,7 +10,10 @@ nav:
   - { id: counting, n: "3", label: Missing groups }
   - { id: wait, n: "4", label: When to look }
   - { id: decide, n: "5", label: The decision }
-  - { id: your-test, label: Your test }
+  - { id: your-test, n: "6", label: Your test }
+  - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
+  - { id: quiz, label: Test yourself }
 ---
 
 import Hero from '../components/maze/Hero.astro'
@@ -159,3 +162,170 @@ import {tiny,slices,atLeastOne} from '../components/maze/decision.ts'
 <SceneHead id="your-test" n="06" topic="Your test" title="Plan four weekends." accent="four weekends." />
 
 <Game />
+
+import '../styles/lesson-reference.css'
+import RefSection from '../components/lesson/RefSection.astro'
+import Tools from '../components/lesson/Tools.astro'
+import Drill from '../components/lesson/Drill.astro'
+
+<RefSection id="review" kicker="Quick review" title="Six decisions to remember">
+
+<ol class="decisions">
+  <li><a href="#assignment">How would you run an A/B test on the checkout?</a><p>Measure the share who pay. <a href="#success">Set the minimum gain</a>, error limit and end date. Draw and count each shopper once at checkout entry. Keep their version on return visits.</p></li>
+  <li><a href="#counting">What could make the result wrong?</a><p>Check the split first. Then follow one shopper through each version. Could they choose, see both versions, disappear after a crash or count twice?</p></li>
+  <li><a href="#counting">The groups are uneven. Can you read the result?</a><p>Small gaps are normal. If the split is unlikely by chance, investigate first. Weights alone cannot recover missing outcomes. Rebuild from complete logs or repeat the test.</p></li>
+  <li><a href="#wait">When may you look?</a><p>Watch for harm throughout. Decide on a gain at the planned end unless you chose a sequential test before the start.</p></li>
+  <li><a href="#decide">How do you decide whether a feature worked?</a><p>Check the limits first. Compare the range with zero, then with the gain that pays. Ship if the whole range pays. Keep the old version if none of it pays. Otherwise the decision is open.</p></li>
+  <li><a href="#wait">What else could explain a positive result?</a><p>Check the counts, then the tracking. Did someone stop early or pick the best of many groups? Check whether the gain fades as people get used to the change.</p></li>
+</ol>
+
+### Key terms
+
+<dl class="terms">
+  <div><dt>Control and variant</dt><dd>The control is the version you compare against. The variant is the change you test.</dd></div>
+  <div><dt>Randomisation unit</dt><dd>Each unit gets one independent draw. It might be a shopper or a workspace.</dd></div>
+  <div><dt>Exposure event</dt><dd>A record of when a unit encountered its assigned version. Assignment alone does not prove it loaded.</dd></div>
+  <div><dt>Primary metric</dt><dd>This is the main measure you choose before the test.</dd></div>
+  <div><dt>Guardrail metric</dt><dd>A measure of possible harm with a limit set in advance.</dd></div>
+  <div><dt>Sample size</dt><dd>The number of independent units in the comparison. Say whether you mean per version or in total.</dd></div>
+  <div><dt>Minimum detectable effect</dt><dd>The smallest change the test is designed to detect at the chosen power. It can differ from the gain that pays.</dd></div>
+  <div><dt>Power</dt><dd>The chance that the test detects a specified effect if it is real.</dd></div>
+  <div><dt>Statistical significance</dt><dd>The result meets the test’s evidence threshold against no effect. A tiny gain can meet it.</dd></div>
+  <div><dt>p-value</dt><dd>If there were no effect and the test assumptions held, this is the probability of a test result at least as extreme as the one observed.</dd></div>
+  <div><dt>Confidence interval</dt><dd>The interval estimates how large the effect could be. With a valid 95% method, about 95% of intervals from repeated tests cover the true effect.</dd></div>
+  <div><dt>False positive</dt><dd>The test finds evidence of an effect when none exists.</dd></div>
+  <div><dt>Peeking</dt><dd>You use early results to decide when to stop a test meant to end on a fixed date or at a fixed size.</dd></div>
+  <div><dt>Sequential test</dt><dd>A test with rules that account for repeated decisions as data arrives.</dd></div>
+  <div><dt>Sample ratio mismatch</dt><dd>The counts differ from the planned split by more than you would reasonably expect from chance.</dd></div>
+  <div><dt>Novelty effect</dt><dd>People behave differently because a feature is new. The effect can fade.</dd></div>
+</dl>
+
+### Trade-offs
+
+| Choice | Choose it when | The price |
+| --- | --- | --- |
+| Person, account or place | Draw by person for private settings, by account for shared work or by shop for a new queue. | Larger units leave fewer independent draws. |
+| Fixed end or sequential | Fix the end if you can wait. Plan a sequential test if an early decision matters. | Waiting costs time. Repeated decisions usually need stronger evidence early on. |
+| One measure or a combined score | Use one outcome if it captures success. Combine outcomes if you can justify their weights. | A score can hide harm. Keep critical limits separate. |
+| A/B test or release in steps | Test to learn what caused a change. Use a [staged release](/delivery-and-developer-experience/#rollout) to limit risk. | Without a comparison, a busy week can look like a product win. |
+| Server or browser | Assign on the server before the first page loads. Use the browser for a local interaction. | Server rules need an identity in time. A late browser switch can show both versions. |
+| Tool’s data or your warehouse | Use the tool for events it already collects. Use your warehouse to include refunds or renewals. | Copied data can drift. Warehouse queries need maintenance. |
+| Frequentist or Bayesian | Choose frequentist tests to control false alarms over many tests. Choose Bayesian analysis for the probability that a gain pays. | Repeated looks need a rule. A Bayesian answer depends on the model and what you assumed before seeing the data. |
+| Too few users | Test only changes large enough to detect. Interview users to learn why they struggle. | Interviews cannot measure the gain. A before-and-after comparison can confuse it with a seasonal change. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="Where will you run the test?">
+
+Checked 31 December 2026. **Stable** means the feature is ready for regular use. I found no independent survey showing how widely product teams use these tools for experiments.
+
+<details class="tool-group">
+<summary>Events and warehouse data · PostHog and GrowthBook</summary>
+
+<Tools items={[
+  {name:'PostHog',href:'https://posthog.com/docs/experiments/start-here',maturity:'Stable',
+    role:'Use existing events and session replays to investigate a change. Bayesian analysis is the default.',
+    instead:'Use GrowthBook if another service already records assignments in your warehouse.'},
+  {name:'GrowthBook',href:'https://docs.growthbook.io/statistics/overview',maturity:'Stable',
+    role:'Analyse experiments in your warehouse. Bayesian analysis is the default. You can choose frequentist tests.',
+    instead:'Use PostHog if you need to collect events and see session replays too.'}
+]} />
+
+[GrowthBook can read existing assignments](https://docs.growthbook.io/experiments). For frequentist tests, both [GrowthBook](https://docs.growthbook.io/statistics/sequential) and [PostHog](https://posthog.com/docs/experiments/statistics-frequentist) offer a fixed end or sequential testing.
+
+</details>
+
+<details class="tool-group">
+<summary>Feature experiments · Statsig and Amplitude</summary>
+
+<Tools items={[
+  {name:'Statsig',href:'https://docs.statsig.com/experiments/advanced-setup/sequential-testing',maturity:'Stable',
+    role:'Use feature flags with frequentist analysis by default. You can enable sequential testing or choose Bayesian analysis.',
+    instead:'Stay with Amplitude Experiment if your team already runs tests there and only needs to share data.'},
+  {name:'Amplitude Experiment',href:'https://amplitude.com/docs/feature-experiment/overview',maturity:'Stable',
+    role:'Compare changes using Amplitude events. Sequential testing is the default. A fixed t-test is available.',
+    instead:'Use Statsig if you need a separate service to assign versions while you keep events in Amplitude.'}
+]} />
+
+In May 2026, [Amplitude acquired](https://www.sec.gov/Archives/edgar/data/1866692/000119312526447817/ampl-20260930.htm) assets tied to customer contracts, the Statsig name and a non-exclusive technology licence. The [original team stayed at OpenAI](https://www.statsig.com/blog/openai-acquisition). Teams can [move to Statsig or use both](https://docs.statsig.com/guides/migrate-from-amplitude-experiment). Whether the products will merge remains open. Ask about support and migration before a long contract.
+
+</details>
+
+<details class="tool-group">
+<summary>Web tests and reporting · Optimizely and GA4</summary>
+
+<Tools items={[
+  {name:'Optimizely',href:'https://docs.optimizely.com/feature-experimentation/docs/new-ab-results-page-overview',maturity:'Stable',
+    role:'Run web or feature tests. Eligible A/B tests also offer fixed and Bayesian analysis.',
+    instead:'Use GA4 for reporting if a partner tool already runs the test and sends the data.'},
+  {name:'Google Analytics 4 (GA4)',href:'https://support.google.com/analytics/answer/13468470',maturity:'Stable',
+    role:'Compare results from a partner tool. That tool assigns versions and runs the test.',
+    instead:'Use Optimizely if you also need to assign visitors and decide when the evidence is strong enough.'}
+]} />
+
+Optimizely [defaults to sequential testing](https://docs.optimizely.com/analytics/docs/sample-size-calculator-overview). Its size calculator assumes a fixed end. [Google Optimize ended in September 2023](https://support.google.com/analytics/answer/12979939). [Firebase A/B Testing](https://firebase.google.com/docs/ab-testing) is a separate option for apps.
+
+</details>
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="Who approves the test?">
+
+- An agent can [create, launch and read a PostHog test](https://posthog.com/docs/experiments/surfaces/mcp) through the Model Context Protocol (MCP). We recommend that a person approve the plan and launch. [GrowthBook](https://docs.growthbook.io/integrations/mcp) offers read-only access. [Optimizely](https://support.optimizely.com/hc/en-us/articles/45320607594893) asks for confirmation before changes.
+- If an assistant drafts ten headlines, testing them all gives you [more chances for a false alarm](https://docs.growthbook.io/statistics/multiple-corrections). Choose one before the draw or allow for multiple comparisons.
+- AI answers vary. [Repeat the same tasks](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) in an [evaluation before launch](/building-ai-features/#release). Then test whether users finish more tasks. Set limits on cost and [the delay users experience](/monitoring-and-reliability/#audience).
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="What would change your mind?">
+
+<Drill n="01" question="How long would you test a new checkout?" constraint="Each week 10,000 new shoppers reach checkout and 40% pay. A gain of two points pays for the work. What evidence would change your answer?">
+
+Plan two full weeks with an even split. For 80% power and a two-sided 5% significance level, detecting a rise from 40% to 42% takes about 9,500 shoppers per version. Allow time for the last payments to arrive.
+
+**I would plan eight weeks** if we needed to detect one point. That takes about 37,800 per version. Detecting a gain and proving it covers the cost are different goals.
+
+</Drill>
+
+<Drill n="02" question="Can you trust the signup win?" constraint="You planned an even split. The report shows 50,600 people on the old page and 49,400 on the new one. What evidence would change your answer?">
+
+Set the win aside. With independent fair draws, the chance of a gap this large or larger in either direction is about 0.00015. Compare assignment logs with page loads and signups. Check redirects, missing events, bot filters and crashes.
+
+**I would use a rebuilt report** if independent logs recover every assignment and outcome. Otherwise fix the cause and repeat the test.
+
+</Drill>
+
+<Drill n="03" question="The director wants to ship on day three. Would you?" constraint="The plan says 14 days. Of 1,500 readers per version, 600 subscribed on the old page and 660 on the new one. What evidence would change your answer?">
+
+Wait. The gain is +4.0 points with a range of +0.5 to +7.5. The team chose a fixed end. Acting on the first good day would change the rule.
+
+**I would consider an early win** if the original plan used a sequential test and the result met its boundary. Here the final counts are 2,800 and 2,842 of 7,000 each. The gain is +0.6 points, with a range of −1.0 to +2.2.
+
+</Drill>
+
+<Drill n="04" question="Would you pay for the new search service?" constraint="Of 8,000 shoppers per version, 2,400 found a product with the old search and 2,520 with the new one. The annual fee pays from one point. What evidence would change your answer?">
+
+The gain is +1.5 points. The range of +0.1 to +2.9 clears zero, so the result is statistically significant. But some gains in that range would lose money. I would keep the decision open.
+
+**I would sign** if a lower fee made even a gain of 0.1 points worthwhile and the service met our speed limit.
+
+</Drill>
+
+<Drill n="05" question="Who gets the same comment feature?" constraint="There are 12,000 people in 400 workspaces. People on the old version cannot see comments written on the new one. What evidence would change your answer?">
+
+Draw once per workspace so teammates can read each other’s comments. Analyse at that level. We have 400 independent units if the teams are separate. Check whether that gives enough power for a useful gain.
+
+**I would draw by person** if both versions showed every comment and the change affected only a private setting, such as the writer’s font size.
+
+</Drill>
+
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the evidence">
+
+Checked 31 December 2026, including the links under [tools](#tools) and [AI](#ai). The farm, products and numbers in the lessons and drills are examples. The 95% ranges use a normal approximation for the difference between two independent proportions. All gains are in percentage points.
+
+- **Design.** [Assignment and shared effects](https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-pre-experiment-stage/) · [Alternating by time](https://arxiv.org/abs/2009.00148) · [Choosing a measure](https://www.microsoft.com/en-us/research/articles/stedii-properties-of-a-good-metric/)
+- **Checks.** [Limits and novelty](https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/) · [Uneven counts](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/)
+- **Statistics.** [Sample size and power](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/power.prop.test.html) · [p-values](https://www.itl.nist.gov/div898/handbook/prc/section1/prc131.htm) · [Confidence intervals](https://www.itl.nist.gov/div898/handbook/prc/section1/prc14.htm) · [Repeated decisions](https://arxiv.org/abs/1512.04922)
+
+</RefSection>

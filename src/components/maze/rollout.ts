@@ -36,18 +36,19 @@ export function whole(s:Stage){
   const view=projection(m)
   const {banks,tiles}=s.art.props!
   const fringe=sprite(c,banks!,tiles)
-  const z=m?.434:.588
-  const dx=w*.5-view.w*z*.5,dy=510-view.h*z
+  const z=m?.507:.588
+  const dx=w*.5-view.w*z*.5,dy=m?-110:510-view.h*z
   const plate=s.art.field
   // Paint the open country outside the original crop using its own
   // banks of corn. Keep the projected gate and tower in their old seats.
   box(c,'#c68651',left,top,right-left,bottom-top)
   c.drawImage(plate,dx,dy,view.w*z,view.h*z)
   if(top<dy)c.drawImage(plate,0,0,plate.width,55,dx,top,view.w*z,dy-top)
-  if(bottom>510){
-    const floor=c.createLinearGradient(0,466,0,bottom)
-    floor.addColorStop(0,'#c0774300');floor.addColorStop(44/(bottom-466),'#c07743');floor.addColorStop(1,'#8a4631')
-    c.fillStyle=floor;c.fillRect(left,466,right-left,bottom-466)
+  const limit=dy+view.h*z
+  if(bottom>limit){
+    const floor=c.createLinearGradient(0,limit-44,0,bottom)
+    floor.addColorStop(0,'#c0774300');floor.addColorStop(44/(bottom-limit+44),'#c07743');floor.addColorStop(1,'#8a4631')
+    c.fillStyle=floor;c.fillRect(left,limit-44,right-left,bottom-limit+44)
   }
   for(const side of [-1,1]){
     const x=side<0?dx:w-dx,gap=dx-left
@@ -76,13 +77,17 @@ export function whole(s:Stage){
   c.fillStyle=light;c.fillRect(left,top,right-left,bottom-top)
   glow(s,right,top,530,'#fff5ad8e')
   const roles=['elder','teen','runner','dad','student','teacher','mate','jog','scout','uncle']
-  const walkers=roles.map((role,i)=>({...trail(m,i,t),role,i})).sort((a,b)=>a.y-b.y)
-  for(const {role,i,x,y,s:size} of walkers){
+  const walkers=roles.map((role,i)=>{
+    // End the near-right walk before the visitor reaches the raised counter.
+    const progress=m&&i===4?t*.43:t
+    return {...trail(m,i,progress),role,i,progress}
+  }).sort((a,b)=>a.y-b.y)
+  for(const {role,i,progress,x,y,s:size} of walkers){
     const u=dx+x*z,v=dy+y*z
-    const k=Math.min((v-6)/136,(m?.34:.43)+size*(m?.24:.34))
+    const k=Math.min((v-6)/136,(m?.42:.43)+size*(m?.337:.34))
     dot(c,'#2a173472',u-8*k,v+1,27*k,5*k)
     if(!m&&i%3===0)person(i?'kid':'friend',u-28*k,v+4,k*.86,{walk:85*t+i*9,noShadow:true})
-    person(role,u,v,k,{walk:t*96+i*21,noShadow:true,map:i<release(t)?'new':'old'})
+    person(role,u,v,k,{walk:progress*96+i*21,noShadow:true,map:i<release(t)?'new':'old'})
     // The nearest leaves hide the walkers' feet, as in the opening.
     fringe('bank'+Number(m)+'-'+i,dx,dy,z)
   }

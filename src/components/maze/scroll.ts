@@ -28,6 +28,16 @@ export async function loadArt(small:boolean,extended:boolean,foreground=false):P
   ])
   return {cast,extra,ears,field,props,poses,tiles}
 }
+// The first large portrait from the tall poses sheet can stall a frame.
+// Prepare just the two chalk poses while the lesson is still below the fold.
+let writer:Promise<Record<string,ImageBitmap>>|undefined
+async function chalkPoses(sheet:ImageBitmap){
+  const cuts=await Promise.all((['write2','written'] as const).map(async key=>{
+    const [x,y,w,h]=poses[key]
+    return [key,await createImageBitmap(sheet,x,y,w,h)] as const
+  }))
+  return Object.fromEntries(cuts)
+}
 export async function mount(track:HTMLElement,fallback:()=>void){
   const kind=track.dataset.mazeLesson as Chapter
   const canvas=track.querySelector('canvas')!
@@ -75,6 +85,7 @@ export async function mount(track:HTMLElement,fallback:()=>void){
   async function resize(){
     const small=phone.matches
     const images=await loadArt(small,extended,kind==='decide')
+    if(kind==='wait')images.chalk=await (writer??=chalkPoses(images.extra))
     if(small===phone.matches){
       m=small;art=images;paint(p)
     }

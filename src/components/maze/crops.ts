@@ -41,6 +41,14 @@ export function beds(s:Stage,x:number,y:number,w:number,h:number,growth:number,f
       if(pop)prop('pennant'+(seed%6),a,b,k*pop)
     }
   }
+  // On the right of the noon scene the mist disperses before the first bed.
+  if(x>s.left){
+    if(!far)return
+    const haze=c.createRadialGradient(x+w*.64,y-h,0,x+w*.64,y-h,w*.7)
+    haze.addColorStop(0,'#fae2bcb0');haze.addColorStop(1,'#fae2bc00')
+    c.save();c.globalAlpha=far;c.fillStyle=haze;c.fillRect(s.left,s.top,s.right-s.left,s.bottom-s.top);c.restore()
+    return
+  }
   const mist=c.createLinearGradient(0,y-h-45,0,y-10)
   mist.addColorStop(0,'#ffe8c900');mist.addColorStop(.21,'#fae2bcad')
   mist.addColorStop(.69,'#f3c58826');mist.addColorStop(1,'#f5daae00')
