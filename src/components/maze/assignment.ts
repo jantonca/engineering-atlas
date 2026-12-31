@@ -78,23 +78,48 @@ function together(s:Stage){
 function drinks(s:Stage){
   const {m,c,beat,spot,person,windowAt}=s
   const k=m?1.21:1.86
-  windowAt(m?189:687,m?173:245,m?.79:1.17,'book')
+  // On the phone follow the family to the drinks and pan back to the book.
+  const out=beat(.02,.227),returning=beat(.306,.638)
+  const pan=m?134*(out-returning):0
+  windowAt(m?189+pan:687,m?173:245,m?.79:1.17,'book')
   const gone=beat(.02,.25)-beat(.28,.63)
   const perch=beat(.14,.28)-beat(.51,.66)
-  if(perch)s.put('crow'+Number(Math.sin(s.t*28)>.3),(m?167:635)-130*(1-perch),(m?168:238)-118*(1-perch),m?1.18:1.75)
-  const x=(m?97:299)-gone*(m?250:420),y=m?422:364
-  const walk=gone>0?gone*310:undefined,yaw=1-2*(beat(0,.085)-beat(.2,.38))
+  if(perch)s.put('crow'+Number(Math.sin(s.t*28)>.3),(m?167+pan:635)-130*(1-perch),(m?168:238)-118*(1-perch),m?1.18:1.75)
+  const x=m?285-95*out-93*returning:299-gone*420
+  const y=m?365+35*out+22*returning:364
+  const yaw=1-2*(beat(0,.085)-beat(.2,.38))
+  const walk=m?(out>0&&out<1||returning>0&&returning<1?95*out+93*returning:undefined)
+    :gone>0?gone*310:undefined
   person('mum',x-60*k,y-32*k,k,{walk,yaw})
   person('dad',x,y,k,{walk,map:returnVisit.flag,yaw,look:.76,raised:s.t>.26?0:undefined})
   person('dog',x+30*k,y+44*k,k*.56,{walk,yaw})
-  if(s.t>.26)spot(x+24*k,y-40*k,k,()=>{
+  const take=beat(.255,.38)
+  if(pan>0){
+    const edge=pan-12
+    for(const post of [edge-19,edge-103]){
+      dot(c,'#461e3780',post-32,544,49,6)
+      box(c,'#572a2c',post-8,434,16,109)
+      box(c,'#af5730',post-2,434,8,106)
+    }
+    box(c,'#622736',edge-136,430,144,24)
+    box(c,'#b55723',edge-136,426,144,19)
+    box(c,'#f6af55',edge-136,426,144,7)
+    for(let i=0;i<3;i++){
+      const u=edge-87+i*18
+      box(c,'#973327',u,405,16,21)
+      dot(c,'#ffdc9e',u+8,405,8,3)
+      line(c,'#ffda8a',2,u+1,411,u+15,411)
+    }
+  }
+  const cup=m?take:1
+  if(m||s.t>.26)spot((pan-28)*(1-cup)+(x+24*k)*cup,422*(1-cup)+(y-40*k)*cup-25*Math.sin(cup*Math.PI),k,()=>{
     dot(c,'#923527',10,-5,7);dot(c,'#ffbe69',10,-5,4)
     box(c,'#b33318',-8,-14,18,17);dot(c,'#ffe5ad',1,-14,10,3);dot(c,'#683229',1,-14,8,2)
     for(let i=0;i<2;i++)line(c,'#fff6c7b8',2,i*7,-19,i*7-4,-26,i*7,-32)
   })
   const zoom=beat(.35,.66)
   const base=(m?.79:1.17)*.83
-  spot((m?260:792)+zoom*(m?4:-30),(m?172:244)+zoom*(m?103:59),
+  spot((m?260+pan:792)+zoom*(m?4:-30),(m?172:244)+zoom*(m?103:59),
     base+(1.46*(m?.83:1.59)-base)*zoom,()=>{
       c.scale(1,.68+.32*zoom)
       ledger(c,zoom===1?0:-1)
@@ -102,31 +127,31 @@ function drinks(s:Stage){
 }
 function shortcutPath(s:Stage){
   const {w,m,beat,person,put,corn,straw}=s
-  const k=m?1.16:1.64,bend=m?35:115
-  const entry=w*.49
+  const k=m?1.624:1.64,bend=m?48:115
+  const entry=w*.49,edge=m?310:248
   const pass=beat(.025,.30),sneak=beat(.5,.88)
   const d=beat(.02,.32)
   const gap=beat(0,.18)
   for(let i=0;i<27;i++)straw(entry+Math.sin(i*1.18)*53+15,85+367*(i/27),.38,i)
-  for(let i=0;i<41*gap;i++)straw(entry+Math.sin(i*1.18)*72,241+37*Math.sin(i*17.5),.86,i)
-  const x=entry+(m?83:214)*(d-1)+sneak*bend
-  const y=(m?193:248)+sneak*(m?239:177)
+  for(let i=0;i<41*gap;i++)straw(entry+Math.sin(i*1.18)*72,edge-7+37*Math.sin(i*17.5),.86,i)
+  const x=entry+(m?20:0)+(m?83:214)*(d-1)+sneak*bend
+  const y=(m?278:248)+sneak*(m?195:177)
   const yaw=1-2*(beat(.28,.375)-beat(.41,.52))
   const walk=d<1||sneak>0?d*155+sneak*232:undefined
   const couple=()=>{
     person('friend',x-46*k,y-12*k,k,{walk,yaw})
     person('elder',x,y,k,{walk,map:shortcut.flag,yaw,lean:.18*sneak})
   }
-  if(y<256)couple()
-  const pitch=m?5.5:6
+  if(y<edge+8)couple()
+  const pitch=m?6.5:6
   for(let i=Math.floor(s.left/pitch);i<=s.right/pitch;i++){
     const a=i*pitch
-    if(Math.abs(a-entry)<gap*(m?92:135))continue
-    corn(a,248+14*Math.cos(i*7),k*.91,i)
+    if(Math.abs(a-entry)<gap*(m?110:135))continue
+    corn(a,edge+14*Math.cos(i*7),k*.91,i)
   }
-  if(y>=256)couple()
-  if(pass<1)person('dad',entry+pass*w*.79,245+187*pass,k,{walk:pass*340,map:draw.Family,leaves:true})
-  put('crow'+Number(s.t>.55),m?80:269,398,1.4)
+  if(y>=edge+8)couple()
+  if(pass<1)person('dad',entry+pass*w*.79,edge-3+187*pass,k,{walk:pass*340,map:draw.Family,leaves:true})
+  put('crow'+Number(s.t>.55),m?59:269,m?436:398,1.4)
 }
 export function assignment(s:Stage,i:number){
   s.field('morning',s.m?186:203,true)

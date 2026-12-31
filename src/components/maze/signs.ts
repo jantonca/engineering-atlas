@@ -23,8 +23,8 @@ export function signs(kind:Lesson,i:number,t:number,m:boolean){
   if(state.shot==='hat')add(String(state.clicks),m?358:911,m?225:100,m?16:26,'tally')
   if(state.shot==='restart')add('The next weekend',m?105:184,m?28:49,m?16:23)
   if(state.showTotals&&t<.89){
-    add('Whole test, old map: '+numbers.old+' groups',m?156:454,m?20:44,m?15:22,'old')
-    add('New map: '+numbers.fresh+' groups',m?122:454,m?54:89,m?15:22,'new')
+    add('Whole test, old map: '+numbers.old+' groups',m?146:454,m?19:44,m?15:22,'old')
+    add('New map: '+numbers.fresh+' groups',m?103:454,m?49:89,m?14:22,'new')
   }
   return words
 }

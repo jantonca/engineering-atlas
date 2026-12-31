@@ -84,15 +84,23 @@ function bend(j){
     tilt(near,87,-130,-19*(1-j))
 }
 function watching(j){
-  const visor=path('M37 -228Q66 -249 79 -203L102 -170L115 -214L128 -226L132 -276L84 -278L73 -223Z',rust)+
-    path('M40 -222Q67 -239 73 -218L90 -204L85 -240L90 -277L128 -270L118 -210L112 -209L99 -177L64 -193Z',wool)+
-    path('M96 -207L100 -227L92 -219L102 -269L125 -265L114 -232L119 -229Z',rim)+cuff(106,-273,10)+
-    path('M87 -280L53 -293L10 -290L0 -303L64 -315L97 -308L122 -281Z','#af5136')+
-    path('M95 -281L60 -298L6 -299L28 -308L68 -312L93 -303L117 -282Z',skin)+
-    line('M12 -300L60 -304L89 -297M29 -307L65 -310',peach,3,round)
-  return boots+tilt(torso+purse+pocket,0,-105,-6)+
-    g('',keeperFace(.58+.42*j,0,true),at(-14,-262,1,8+6*j))+
-    tilt(visor,64,-202,30*(1-j))
+  const arm=path('M31 -191Q22 -236 63 -229L107 -211L55 -245L77 -278L142 -232Q160 -218 145 -197L129 -178Q119 -169 103 -173L52 -189Z',rust)+
+    path('M36 -201Q35 -238 66 -222L110 -198L62 -247L78 -272L142 -224Q153 -211 139 -194L124 -179L105 -179L57 -195Z',wool)+
+    path('M53 -212L104 -191L97 -205L120 -193L111 -184L67 -193Z','#ac6a48')+
+    path('M81 -269L141 -224L129 -224L109 -232L111 -226L64 -247Z',rim)+
+    path('M80 -266L103 -241L95 -237L113 -218L76 -245Z','#e4b583')+
+    path('M83 -257L66 -237L7 -271L10 -292L33 -286Z',rust)+
+    path('M81 -258L68 -241L8 -274L11 -288L32 -282Z',skin)+
+    path('M20 -287L30 -283L68 -264L59 -262Z',peach)+cuff(71,-257,-55)
+  const hand=path('M29 -281L8 -270L-21 -284L-52 -287L-93 -298Q-101 -301 -97 -306L-89 -307Q-89 -314 -82 -313L-36 -306L-11 -306L10 -296Z','#953a2a')+
+    path('M24 -282L10 -273L-17 -287L-49 -289L-94 -301L-93 -304L-76 -303L-85 -309L-79 -311L-40 -304L-10 -303Z',skin)+
+    path('M-81 -310L-45 -303L-12 -303L18 -284L-12 -295L-47 -298Z',peach)+
+    line('M-91 -303L-52 -296L-23 -295M-72 -308L-46 -301',peach,2,round)+
+    path('M1 -282L-17 -284L-31 -281Q-39 -282 -32 -287L-13 -293L7 -291Z',skin)
+  const face=g('',keeperFace(.64+.36*j,0,true),at(-14,-262,1,12+7*j))
+  const shade=path('M-57 -291L-17 -284L-27 -272L-54 -278Z','#532238','opacity=".32"')
+  return boots+tilt(torso+purse+pocket,0,-105,-6)+face+(j?shade:'')+
+    tilt(arm+hand,54,-207,9*(1-j))
 }
 export const actions={
   write0:writing(0),write1:writing(1),write2:writing(2),written:writing(3),

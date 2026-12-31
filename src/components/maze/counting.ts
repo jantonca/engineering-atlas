@@ -119,7 +119,7 @@ function checkIn(s:Stage){
 function holes(s:Stage){
   const {c,m,t,w,beat,spot}=s
   const [a,b,d]=waiting.map(g=>rows[1].indexOf(g))
-  const index=a+(b-a)*beat(.125,.235)+(d-b)*beat(.282,.398)
+  const index=a+(b-a)*beat(.125,.235)+(d-b)*beat(.275,.362)
   const wide=beat(.52,.635)
   const step=m?61-(61-14.55)*wide:38
   const x=(w-step*places)/2+(m?(places/2-index-.5)*step*(1-wide):0)
@@ -127,12 +127,15 @@ function holes(s:Stage){
   const upper=m?307:319,lower=m?445:447
   const target=x+step*(index+.5)
   const k=m?.76:.84
-  const lean=beat(.305,.405)-beat(.534,.628)
+  const lean=beat(.296,.372)-beat(.531,.614)
   const stride=Math.sin((index-a)*Math.PI*2/3)
   const walking=Math.abs(stride)<.39?'read':stride>0?'stride':'pace'
-  const inspect=t<.321?walking:t<.403?'lean':t<.537?'point':t<.599?'lean':t<.671?'search':'shade'
-  const y=upper-9+(lower-26*k-upper+14)*lean-5*stride**2*(1-lean)
-  const u=target-113*k+(m?39:0)*(1-lean)
+  const inspect=t<.314?walking:t<.372?'lean':t<.531?'point':t<.578?'lean':t<.625?'search':'shade'
+  // The fingertip on the unrotated arm is (113, 26) from the heels.
+  // Keep it centred in one socket for the whole hold, including the pullback.
+  const standingY=upper-9+(m?12*beat(.58,.625):0)-5*stride**2
+  const y=standingY*(1-lean)+(lower-26*k+5)*lean
+  const u=target-113*k+(m?22:0)*(1-lean)*beat(.592,.632)
   flight(s,0)
   const soil=c.createLinearGradient(0,178,0,302)
   soil.addColorStop(0,'#ae603900')

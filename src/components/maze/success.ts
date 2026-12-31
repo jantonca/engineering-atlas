@@ -113,25 +113,43 @@ function alarm(s:Stage){
   if(alert)pose('alarm',mx,my,z)
   else person('mum',mx,my,z,{look:.94})
   person('dog',entry+72*z,my+1,z*.65,{look:alert?1:0})
-  const x=entry-(1-inside)*16*z,y=my+6+126*inside
-  flag(c,draw.Family,x-24*z,my-119*z+inside*54,1.07*z,.034*Math.sin(t*63))
-  // Hide the figure behind the unbroken back row. Only the toe is
-  // visible on the near side of the plants, even after the first stalk falls.
-  if(inside<.86){
-    const emerged=back>0
-    c.save()
-    c.beginPath();c.rect(s.left,0,s.right-s.left,353-34*inside);c.clip()
-    person('dad',x,y,z,{walk:inside>0||emerged?inside*140:undefined,look:.78,leaves:emerged,noShadow:true})
-    c.restore()
-  }
+  const x=entry-(16-4*inside)*z,y=my+6+(m?168:204)*inside
+  dot(c,'#542f376b',x-7*z,my+10,28*z*(1-inside),4*z)
+  const pole=x-21*z,tip=my-128*z+inside*54,sway=.034*Math.sin(t*63)
+  const grip=Math.min(344,y-43*z)
+  // His grip slides down the pole as he disappears into the corn.
+  line(c,'#42212a',3.6*z,pole,tip+76*z,pole,grip)
+  line(c,'#ffce79',1.5*z,pole,tip+76*z,pole,grip)
+  flag(c,draw.Family,pole+98*z*Math.sin(sway),tip,1.07*z,sway)
+  // A low ridge at the back of the breach hides him as he goes into
+  // the crop. His phone stays against his chest on the way back.
+  const bank=338
+  c.save()
+  c.beginPath()
+  c.rect(s.left,s.top,s.right-s.left,bank-s.top);c.clip()
+  if(back>0)pose('retreat'+(back===1?8:Math.round(inside*16)%8),x,y,z)
+  else person('dad',x,y,z,{walk:inside?inside*140:undefined,look:.78,noShadow:true})
+  c.restore()
   const edge=451,spacing=m?5.3:6.4
   const gap=beat(.255,.415)
   for(let i=0;i<25*gap;i++)s.straw(entry+Math.sin(i*27)*z*16,421+29*Math.sin(7*i),z*.54,i)
+  if(gap){
+    spot(entry,bank,z,()=>{
+      path(c,'#995423','M-47 28L-48 -15L-26 -13L-34 -21L-10 -9L5 -4L25 -9L33 -7L51 -14L49 46Z')
+      path(c,'#e8a338','M-48 -15L-13 -6L18 -11L-5 1L28 -4L36 -14L44 -8L-20 11Z')
+      for(let i=0;i<15;i++){
+        const u=4.9*i-37,d=Math.cos(i*23.6),splay=Math.sin(i*8.21)
+        line(c,i%2?'#723923':'#ffc956',1.6,u+12*d,-4+6*splay,u+4*splay,5+5*d,u-9*d,18+splay*7)
+        line(c,'#ffe17c',1,u,-4+8*d,u+14*splay,6*d)
+      }
+    })
+    for(let i=0;i<14;i++)s.straw(entry+(i-7)*4*z,bank+29+13*Math.cos(i*5),.46,i)
+  }
   for(let j=Math.floor(s.left/spacing);j<=s.right/spacing;j++){
     const u=j*spacing,d=Math.abs(u-entry)/z
     const shake=d<55?.28*Math.sin(143*t+j)*inside:0
     if(d<22*gap)continue
-    const tilt=shake+(d<35?Math.sign(u-entry)*gap*.28:0)
+    const tilt=shake+(d<47?Math.sign(u-entry)*gap*.41:0)
     corn(u,edge+11*Math.sin(j*7),z*.94,j,tilt)
   }
   if(boot>0)spot(entry-25*z,edge+12,z,()=>{
@@ -144,33 +162,39 @@ function corrected(s:Stage){
   s.field('noon',144,true)
   windowAt(m?83:238,m?96:139,m?.37:.6,'draw')
   put('tower',m?328:865,m?184:198,m?.98:1.08)
-  const k=m?1.21:1.86,edge=m?278:289
+  const k=m?1.694:1.86,edge=m?301:289
   const touch=beat(.326,.405)-beat(.452,.517)
-  const x=w*(m?.435:.447),y=edge+54*k
-  const spacing=m?5.7:7.4
+  const x=w*(m?.36:.447),y=edge+54*k
+  const spacing=m?6.5:7.4
   for(let i=Math.floor(s.left/spacing);i<=s.right/spacing;i++){
     const u=spacing*i
     const rustle=Math.abs(u-x-54*k)<19?.21*touch:0
     corn(u,edge+7*Math.cos(i*9),k*.84,i,rustle)
   }
+  // This leaf grows out of the wall. Its tip folds away from the
+  // fingertip and springs back when he lets go.
+  const bend=beat(.344,.411)-beat(.456,.529)
+  s.spot(x+56*k,y-58*k,k,()=>{
+    const dx=-7+9*bend,dy=4-6*bend
+    const tip=`${dx} ${dy}`
+    path(c,'#733b2a',`M31 3Q26 -54 4 -29Q-1 -20 ${tip}Q12 -36 20 -20L28 3Z`)
+    path(c,'#bc7025',`M29 -4Q18 -55 3 -26L4 -19L1 -22L${tip}Q10 -23 16 -21L18 -26Z`)
+    path(c,'#ffcd52',`M23 -22Q11 -46 ${tip}Q9 -22 14 -25L12 -27L16 -27Z`)
+  })
   const look=1-beat(.091,.175)+beat(.205,.29)-beat(.306,.38)
-  const turn=beat(.512,.648),go=beat(.635,.938)
-  const dad=x-go*(m?84:188),mum=x+(m?107:156)*k
+  const turn=beat(.512,.648),go=beat(m?.596:.635,.938)
+  const dad=x-go*(m?40:188),mum=x+(m?68:156)*k
   if(turn===0){
     dot(c,'#401e3285',x-11*k,y+1,35*k,4*k)
     flag(c,'new',x-21*k,y-129*k,k)
     pose(touch>0?'touch'+Math.ceil(touch*5):'left'+Math.round(look*5),x,y,k)
-  }else person('dad',dad,y,k,{map:'new',yaw:1-turn*2,walk:go?go*188:undefined})
+  }else person('corrected',dad,y,k,{map:'new',yaw:1-turn*2,walk:go?go*188:undefined})
   const follow=beat(.66,.966)
-  person('mum',mum-(m?73:134)*follow,y+26*k,k*.93,{
+  person('mum',mum+(m?19:0)*turn-(m?18:134)*follow,y+(m?32:26)*k,k*.93,{
     yaw:1-2*beat(.485,.665),walk:follow?follow*141:undefined,look})
   const run=beat(.55,.862)
-  person('dog',x-(m?63:83)-run*(m?51:195),y+49*k,k*.56,{
+  person('dog',x-(m?53:83)-run*(m?27:195),y+(m?55:49)*k,k*.56,{
     yaw:1-2*beat(.415,.55),walk:run?run*225:undefined,look:.73})
-  // A loose leaf hangs just in reach of his index finger.
-  const u=x+55*k+touch*5,v=y-58*k
-  line(c,'#986221',2.4*k,u-6,edge-50,u,v+4)
-  line(c,'#ffd151',1.2*k,u-5,edge-49,u+1,v+4)
 }
 export function success(s:Stage,i:number){
   const {shot}=outcome('success',i,s.t)

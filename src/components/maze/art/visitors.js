@@ -12,6 +12,7 @@ const hair=['#281f2c','#6e3028','#cf612b','#fabd59','#e6d3ad']
 function head(tone,cut,h,tilt,spec,yaw=1){
  const [u,v,w]=complexions[tone],c=hair[h]
  const beard=spec.includes('beard')
+ const clearJaw=yaw<0&&!beard
  const cap='#30415a'
  const locks={
  cap:path('M-11 2Q-15 -9 -5 -12Q8 -17 12 -4L3 -5L-5 1Z',cap)+path('M-6 -11Q7 -15 11 -4L7 -4Q3 -11 -6 -11','#768392')+path('M1 -4Q9 -6 19 -2L17 0L0 -2Z',ink)+line('M2 -4L17 -2','#eea045',1),
@@ -33,11 +34,15 @@ function head(tone,cut,h,tilt,spec,yaw=1){
  }
  return g('',path('M-8 -3Q-3 -14 8 -6L10 -1L13 3L10 4Q9 13 1 11L-8 6Z',v)+
  path('M1 -6L8 -6L10 0L13 3L8 3L10 5L8 10L4 8Z',w)+
- path('M-8 -1L-2 -5L4 6L7 9L2 12L-9 6Z',u)+
+ (clearJaw?
+   path('M-8 -2L2 -5L5 3L10 4Q10 11 5 11Q-3 11 -7 5Z',v)+
+   path('M-1 2Q4 0 6 4L2 6L-1 4Z',w,'opacity=".44"')+
+   path('M10 4Q10 12 3 11L7 9L8 5Z',w):
+   path('M-8 -1L-2 -5L4 6L7 9L2 12L-9 6Z',u))+
  (beard?path('M-4 0L1 5L6 3L11 4L10 10L5 14L-2 10L-6 4Z',c):'')+
- path('M-10 6Q-16 -7 -6 -10Q7 -14 10 -4L3 -6Q-1 -5 -2 2L-7 1L-6 7Z',c)+
+ path(clearJaw?'M-10 5Q-16 -7 -6 -10Q7 -14 10 -4L3 -6Q-3 -6 -4 1L-8 5Z':'M-10 6Q-16 -7 -6 -10Q7 -14 10 -4L3 -6Q-1 -5 -2 2L-7 1L-6 7Z',c)+
  (locks[cut]||'')+oval(-4,2,2.6,3,v)+path('M-6 1L-4 0L-3 2Z',w)+
- path('M3 5Q6 6 10 4Q7 10 3 5Z',beard?cream:'#6b2322')+
+ (clearJaw?line('M4 5Q6 7 9 6','#582331',1.05,round):path('M3 5Q6 6 10 4Q7 10 3 5Z',beard?cream:'#6b2322'))+
  path('M3 -2Q6 -5 8 -2L6 -3Z',ink)+oval(6,0,1,1.35,ink)+
  (spec.includes('glass')?line('M-3 -1H2L9 -2V2Q5 6 3 2L2 -1',ink,1.5):''),at(0,-66,1,tilt)+' scale('+Math.sign(yaw)+' 1)')
 }
@@ -152,7 +157,7 @@ export const wardrobe={
  artist:['blue',3,'sweep',2,'glass'],
  guard:['brick',3,'sweep',3,'']
 }
-export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0,raise=0,alone=false,touch=0,arrow=false,placing}={}){
+export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0,raise=0,alone=false,touch=0,arrow=false,placing,tucked=false}={}){
  const [coat,tone,cut,h,spec]=wardrobe[who]
  const [dark,mid,hi,trim]=coats[coat],[u,v,w]=complexions[tone]
  const father=who==='dad',mum=who==='mum',old=who==='elder',child=who==='kid'
@@ -180,6 +185,7 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
  function arm(far){
    const dir=yaw
    const sx=far?-5:1, [ex,ey,hx,hy]=far&&flag?[-16,-34,-21,-43]:
+    !far&&tucked?[10,-32,12,-42]:
     !far&&placing!==undefined?[12,-40,26,-47+18*placing]:
     !far&&raise?[19,-39-raise*16,28,-45-raise*33]:
     !far&&touch?[23,-50,28+16*touch,-51-4*touch]:
@@ -192,8 +198,8 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
    return line(elbow,dark,12,round)+g('',line(elbow,far?dark:mid,9,round),at(0,-1))+
     line('M'+sx+' -54L'+ex+' '+(ey-5)+'L'+hx+' '+(hy-4),far?mid:hi,2.3,round)+
     g('',box(-5,-4,7,9,trim)+(screen?g('',box(-6,-20,12,22,'#161527')+box(-4.6,-17,9.2,15,cream)+
-      line(arrow?'M3 -3V-11H-4M-1 -14L-4 -11L-1 -8':father?'M0 -4V-15M-3 -12L0 -15L3 -12':'M-2 -4L2 -9H-2L1 -15','#b56336',1.5)+
-      oval(0,0,1,1,cream),at(3*dir,1,father?1.14:1,dir*18)):'')+
+      line(arrow&&father?'M4 -10H-3.8M.1 -14L-3.8 -10L.1 -6':arrow?'M3 -3V-11H-4M-1 -14L-4 -11L-1 -8':father?'M0 -4V-15M-3 -12L0 -15L3 -12':'M-2 -4L2 -9H-2L1 -15',arrow&&father?'#0b5261':'#b56336',arrow&&father?2.2:1.5)+
+      oval(0,0,1,1,cream),at(3*dir,1,arrow&&father?1.36:father?1.14:1,dir*(arrow&&father?6:18))):'')+
       oval(0,0,4.8,4.6,u)+path('M-4 -2Q-4 -6 -1 -5L5 -3L4 3L-3 3Z',v)+
       line('M-3 -3L2 -2M0 0L4 0M0 2L3 2',w,1.45,round)+
       (touch&&!far?line('M1 -2L12 -3',w,3.2,round):'')+
@@ -209,7 +215,7 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
  const husk=leaves&&father?path('M13 -11Q-4 -13 -18 -4L-13 -10L-27 -12L-9 -14L-14 -24L-5 -18L-10 -27L5 -17L3 -24L9 -18Z','#ffbf3e')+
     path('M-10 -25L-2 -15L11 -12L-2 -17ZM-23 -12L-10 -16L-7 -13L-18 -12L-13 -10Z','#fff289')+path('M-9 -15L-17 -3L-22 2L-19 -5L-23 -4Z','#c07b1d'):''
  return leg(-1)+leg(1)+g('',arm(true)+g('',coatBody,'skewX('+(-lean*.65)+')')+
-   path('M-4 -66L8 -66L9 -55L3 -54L-4 -58Z',u)+
+   path(yaw<0?'M-3 -66L6 -66L5 -56L0 -54L-3 -58Z':'M-4 -66L8 -66L9 -55L3 -54L-4 -58Z',u)+
    g('',face+husk,at(lean*yaw,neck+down*1.8,child?1.16:1,looking))+
    (old?g('',line('M19 -43Q23 -49 26 -43L'+(28-7*swing)+' '+(-bob),ink,3,round)+line('M26 -40L'+(29-7*swing)+' '+(-bob),'#f7ac4e',1.5),at((yaw-1)*23,0)):'')+
    arm(false),at(0,bob))+(mum&&!alone?g('',buggy(leaves,yaw,down<0),at(53*yaw,-3+10*(1-Math.abs(yaw)),.74)):'')

@@ -82,6 +82,15 @@ for(const role of ['scout','dad','teen']){
 for(let i=-3;i<=3;i++)add('dogt'+i,spaniel(.6,0,1,i/3),1.72)
 for(let i=0;i<8;i++)add('dogb'+i,spaniel(.6,0,Math.sin(i*Math.PI/4),-1),1.52)
 
+// The corrected map must stay on the same phone throughout the turn.
+const leftMap={flag:true,phone:true,arrow:true,down:.17}
+for(let i=-3;i<=3;i++)add('correctedt'+i,visitor('dad',{...leftMap,yaw:i/3}),2)
+for(let i=0;i<=8;i++){
+  const stride=i===8?0:(i+.2)*Math.PI/4
+  if(i<8)add('correctedb'+i,visitor('dad',{...leftMap,yaw:-1,stride}),2)
+  add('retreat'+i,visitor('dad',{stride,flag:true,phone:true,tucked:true,leaves:true,down:-.28}),1.85)
+}
+
 const png=await render(drawings.join(''),width,height).png().toBuffer()
 await sharp(png).webp({quality:76,alphaQuality:81}).toFile(file('poses.webp'))
 writeFileSync(file('poses.json'),JSON.stringify(boxes)+'\n')
