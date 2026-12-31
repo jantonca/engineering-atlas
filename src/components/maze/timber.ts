@@ -156,18 +156,23 @@ export function board(c:Brush){
   box(c,'#291b2c',76,83,33,6);box(c,cream,77,81,32,5)
   for(const y of [-32,27])line(c,'#fff3bf44',1,-145,y,145,y)
 }
-export function rail(c:Brush,width:number,y:number,kind:Flag,back:boolean[],count:number){
-  const s=width/places
-  plank(c,-7,y,width+14,s*1.1)
+// The same mortised rail, seen first from the end and then in full.
+export function rail(c:Brush,step:number,y:number,row:{flag:Flag;back:boolean}[],size:number,filled?:boolean[]){
+  const h=Math.min(36,step*.94)
+  const width=step*places
+  plank(c,-5,y,width+10,h)
   for(let i=0;i<places;i++){
-    const x=(i+.5)*s
-    const full=i<count&&back[i]
-    if(!full){
-      dot(c,'#fff3bb',x,y+s*.23,s*.47,s*.36)
-      dot(c,'#291225',x,y+s*.18,s*.36,s*.28)
-    }else{
-      dot(c,'#643421',x,y+s*.23,s*.18,s*.09)
-      flag(c,kind,x-s*.1,y-s*1.41,s*.018,-.06+.04*Math.sin(i*9))
+    const x=(i+.5)*step
+    const full=filled?filled[i]:row[i].back
+    const r=full?h*.18:h*.4
+    dot(c,'#ffdf88',x,y+h*.24,r*1.14,.64*r)
+    dot(c,'#271327',x,y+h*.2,r,.56*r)
+    if(full){
+      c.save()
+      c.translate(x,y+h*.2)
+      c.scale(Math.min(1,step/size/52),1)
+      flag(c,row[i].flag,0,-92*size,size)
+      c.restore()
     }
   }
 }

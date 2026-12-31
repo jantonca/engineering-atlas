@@ -33,20 +33,23 @@ export async function mount(track:HTMLElement,fallback:()=>void){
     p=progress
     if(!motion()||!art)return
     const w=width(m),i=Math.min(4,Math.floor(p*5)),t=p*5-i
-    const scale=Math.min(2,canvas.clientWidth*devicePixelRatio/w)
-    if(!scale)return
-    if(canvas.width!==Math.round(scale*w)){
-      canvas.width=Math.round(scale*w);canvas.height=Math.round(scale*height)
-    }
+    const pixel=Math.min(2,devicePixelRatio)
+    const cw=Math.round(canvas.clientWidth*pixel),ch=Math.round(canvas.clientHeight*pixel)
+    if(!cw||!ch)return
+    if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
     caption(p)
-    c.setTransform(canvas.width/w,0,0,canvas.height/height,0,0)
-    module[kind](stage(c,art,m,t),i)
+    // Preserve the composition in the centre and draw extra scenery at
+    // the native resolution wherever the stage extends past the frame.
+    const scale=Math.min(cw/w,ch/height)
+    const extraX=(cw/scale-w)/2,extraY=(ch/scale-height)/2
+    c.setTransform(scale,0,0,scale,extraX*scale,extraY*scale)
+    module[kind](stage(c,art,m,t,extraX,extraY),i)
     // A warm light change separates cuts to another time or place.
     const pan=kind==='counting'&&(i===2&&t>.87||i===3&&t<.23)
     const light=pan?0:(i?1-ramp(0,.083,t):0)+(i<4?ramp(.934,1,t):0)
     if(light){
       c.fillStyle='rgba(255,225,165,'+light*.6+')'
-      c.fillRect(0,0,w,height)
+      c.fillRect(-extraX,-extraY,cw/scale,ch/scale)
     }
     const labels=signs(kind,i,t,m),key=JSON.stringify(labels)
     if(key!==last){

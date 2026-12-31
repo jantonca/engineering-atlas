@@ -1,15 +1,17 @@
-import {reach,type Stage} from './stage.ts'
-import {board,box,dot,line,path} from './timber.ts'
-import {outcome,draw} from './season.ts'
+import type {Stage} from './stage.ts'
+import {board,box,dot,line,path,flag} from './timber.ts'
+import {outcome,draw,visitorsAtExit} from './season.ts'
 import {ramp} from './maze.ts'
 
 function clicks(s:Stage,cost:boolean){
   const {m,c,t,beat,spot,person,put,host,corn,straw}=s
   const back=cost?beat(0,.54):0
-  const x=(m?193:638)+(m?74:177)*back,y=492-30*back
+  const x=(m?(cost?193:205):638)+(m?74:177)*back,y=492-30*back
   const k=(m?.94:1.24)-(m?.29:.41)*back
-  const click=Math.pow(Math.max(0,Math.cos((t-(cost?.79:.68))*Math.PI*2)),4)
-  s.field('noon',274+80*back)
+  const clicks=cost?[.79]:visitorsAtExit
+  const click=Math.max(...clicks.map(time=>1-ramp(0,.056,Math.abs(time-t))))
+  const joy=cost?.72+.23*click:clicks.reduce((v,time)=>v+.31*beat(time-.03,time+.067),0)
+  s.field('noon',cost?274+80*back:122)
   const lane=(m?128:400)+back*(m?-12:24)
   for(let i=0;i<75*back;i++){
     const u=Math.sin(8.21*i),v=i/75
@@ -22,8 +24,24 @@ function clicks(s:Stage,cost:boolean){
   const walk=(cost?t*195:t*160)
   const dx=lane+(m?47:139)*(cost?t-.55:t),dy=cost?238+138*t:200+115*t
   if(!cost){
-    person('runner',dx-(m?59:92),dy+18,m?.96:1.42,{map:draw.Runners,walk})
-    person('mate',dx-(m?95:151),dy+79,m?.94:1.29,{walk:walk+24})
+    const groups=[['runner','mate',draw.Runners],['teen','kid',draw.Teenagers],['elder','friend',draw.Grandparents]] as const
+    groups.forEach(([lead,other,map],i)=>{
+      const p=(t-clicks[i])/.264
+      if(p<-.82||p>1.55)return
+      const z=(m?1.08:1.58)*(1+.25*p)
+      const emerge=ramp(-.82,-.22,p),depart=ramp(.01,1.4,p)
+      const u=(m?102:350)-(1-emerge)*(m?202:373)-depart*(m?60:144)
+      const v=320+p*215+depart*41
+      dot(c,'#4f283575',u,v,26*z,4*z)
+      dot(c,'#4f283575',u-38*z,v-45*z,20*z,3*z)
+      person(other,u-38*z,v-45*z,z*.88,{walk:270*p+41,noShadow:true})
+      person(lead,u,v,z,{map,walk:p*270,noShadow:true})
+    })
+    // A bank across the bend masks the arrivals until they reach the exit.
+    const end=m?33:183
+    for(let i=Math.floor(s.left/6);i<end/6;i++){
+      corn(i*6,261+8*Math.cos(i*41),m?1.08:1.52,i)
+    }
   }else{
     const z=m?1.05:1.58
     spot(dx-32*z,dy-25*z,z,()=>{
@@ -35,7 +53,7 @@ function clicks(s:Stage,cost:boolean){
     put('crow'+Number(click>.3),lane-(m?83:211),421,1.42)
     put('crow'+Number(click<.3),lane-(m?59:157),447,1.09)
   }
-  host(x,y,k,0,.27,click,.72+.23*click)
+  host(x,y,k,0,.18+.25*click,click,joy)
   spot(x-23*k,y-344*k,k,()=>{
     path(c,'#c56b1c','M0 12L-18 -17L5 2L-1 -17L23 6L38 -6L26 17Z')
     path(c,'#ffdd6d','M-16 -15L4 8L2 -9L13 6L38 -9L27 12L9 13Z')
@@ -43,28 +61,13 @@ function clicks(s:Stage,cost:boolean){
   })
 }
 function morning(s:Stage){
-  const {c,m,spot,host,beat,windowAt,t}=s
+  const {c,m,spot,act,windowAt,t}=s
   s.field('morning',250,true)
-  box(c,'#53619a40',0,0,s.w,510)
-  windowAt(m?193:228,m?123:173,m?.49:.77,'book')
-  const bx=m?195:701,by=m?173:232
-  spot(bx,by,m?.95:1.53,()=>board(c))
-  const x=m?71:333,y=m?480:453,k=m?.61:1.02
-  host(x,y,k,0,beat(.51,.75),0,0,true)
-  const n=Math.min(2,Math.floor(t/.16)),lower=beat(.48,.71)
-  const tx=bx+(m?-89:-210)+22*ramp(.015,.124,t-.16*n)
-  const ty=by+(n-1)*(m?54:85)+14+4*Math.cos(t*164)
-  const u=tx+(x+91*k-tx)*lower,v=ty+(y-125*k-ty)*lower
-  const ax=x+48*k,ay=y-203*k
-  const stretch=Math.min(1,104*k/Math.hypot(u-ax,v-ay))
-  const px=ax+(u-ax)*stretch,py=ay+(v-ay)*stretch
-  // The chalk fits in a long wooden holder for the upper lines.
-  if(lower<1){
-    line(c,'#6d3925',6,px,py,u,v)
-    line(c,'#ffca78',2,px+1,py,u+1,v)
-    line(c,'#fff6d8',5,u,v,u+3,v-9)
-  }
-  reach(c,ax,ay,px,py,k)
+  box(c,'#53619a40',s.left,s.top,s.right-s.left,s.bottom-s.top)
+  windowAt(m?167:203,m?79:141,m?.31:.62,'draw')
+  spot(m?227:695,m?177:183,m?.85:1.3,()=>board(c))
+  const n=Math.min(3,Math.floor(t/.18)),stroke=n===3?0:Math.sin(t*130)
+  act(n===3?'written':'write'+n,(m?74:362)+5*stroke,(m?403:467)+3*Math.cos(t*143),m?.83:1.055)
 }
 function horn(s:Stage,x:number,y:number,k:number,n:number){
   const {c,spot,put}=s
@@ -80,56 +83,100 @@ function horn(s:Stage,x:number,y:number,k:number,n:number){
     }
   },-.81*(1-n))
 }
-function wall(s:Stage,correct:boolean){
-  const {c,m,w,beat,t,corn,put,person,windowAt,spot}=s
-  s.field(correct?'noon':'morning',199,true)
-  const warn=correct?0:beat(.31,.39)
-  const tx=m?310:872
-  windowAt(m?92:256,m?113:168,m?.4:.68,outcome('success',3,t).stopped?'old':'draw',.33)
-  if(correct)put('tower',tx,m?183:269,m?.98:1.44)
-  else horn(s,tx,m?183:269,m?.98:1.44,warn)
-  const advance=beat(.07,.29),turn=correct?beat(.47,.63):0
-  const step=correct?beat(.61,.91):0
-  const boot=correct?0:beat(.18,.34)-beat(.53,.68)
-  const k=m?1.18:1.61
-  const x=w*.52+(advance-1)*(m?37:69)-(m?77:176)*step
-  const y=(m?296:308)+99*boot+16*step
-  const look=1-beat(.13,.24)+beat(.29,.39)-beat(.42,.54)
-  const yaw=1-2*turn
-  const walk=step>0?step*214:advance<1?advance*83:undefined
-  const follow=beat(.59,.89)*Number(correct)
-  person('mum',x-93*k+follow*194*k,y-93*boot-33*k-42*Math.sin(follow*Math.PI),k,{walk:follow>0?follow*115:walk,yaw:1-2*follow,look})
-  person('dog',x+75*k-123*k*turn,y+12*k-65*boot,k*.78,{walk,look:1-look,yaw})
-  person('dad',x,y,k,{map:draw.Family,walk,look,yaw,aim:.15})
-  if(correct&&t<.5)spot(x+34*k,y-(41+9*look)*k,k,()=>{
-    box(c,'#232337',-9,-21,19,28);box(c,'#fff4da',-7,-19,15,22)
-    line(c,'#015b5b',2,3,1,3,-10,-4,-10,-1,-14)
+function alarm(s:Stage){
+  const {c,m,w,beat,t,corn,person,windowAt,spot,pose,put}=s
+  s.field('morning',176,true)
+  const warn=beat(.32,.4),start=beat(.07,.255),back=beat(.566,.775)
+  const inside=start-back,z=m?1.19:1.57,entry=w*.52
+  const boot=beat(.245,.34)-beat(.454,.57)
+  const gateX=m?92:256,gateY=m?107:158,k=m?.41:.65
+  windowAt(gateX,gateY,k,'draw',.33)
+  spot(gateX,gateY,k,()=>{
+    for(let i=0;i<3;i++){
+      const f=1-beat(.36+i*.04,.5+i*.04)
+      flag(c,'old',80+i*23,-100+i*4,1,i*.12)
+      if(f)flag(c,'new',-29+18*i,-89*f,f,-.15+i*.15)
+    }
   })
-  const edge=m?446:458
-  const slots=m?80:168
-  for(let j=0;j<slots;j++){
-    const u=w*j/slots,z=u-w*.52,hit=Math.abs(z)<(m?22:34)
-    const tilt=hit&&!correct?1.25*beat(.24,.39)+.27*Math.sin(71*t)*boot:0
-    const v=edge+10*Math.sin(j*7)+14*Math.cos(j*31)
-    corn(u,v,k*.99,j,tilt)
+  horn(s,m?315:882,m?184:268,m?1:1.47,warn)
+  const alert=warn>.5
+  const rear=m?77:458,ry=m?192:213
+  flag(c,'old',rear-19,ry-106,.82)
+  if(alert){
+    pose('watch',rear,ry,.84)
+    pose('alert',rear+40,ry+9,.84)
+  }else{
+    person('elder',rear,ry,.84,{yaw:.37})
+    person('kid',rear+40,ry+9,.84)
   }
-  if(boot>0)spot(x-6*k,edge-23+boot*31,k,()=>{
-    c.beginPath();c.rect(0,-22,68,29);c.clip()
-    put('dad11k5',-49*(1-boot))
+  const mx=m?57:319,my=m?302:303
+  if(alert)pose('alarm',mx,my,z)
+  else person('mum',mx,my,z,{look:.94})
+  person('dog',entry+72*z,my+1,z*.65,{look:alert?1:0})
+  const x=entry-(1-inside)*16*z,y=my+6+126*inside
+  flag(c,draw.Family,x-24*z,my-119*z+inside*54,1.07*z,.034*Math.sin(t*63))
+  // Hide the figure behind the unbroken back row. Only the toe is
+  // visible on the near side of the plants, even after the first stalk falls.
+  if(inside<.86){
+    const emerged=back>0
+    c.save()
+    c.beginPath();c.rect(s.left,0,s.right-s.left,353-34*inside);c.clip()
+    person('dad',x,y,z,{walk:inside>0||emerged?inside*140:undefined,look:.78,leaves:emerged,noShadow:true})
+    c.restore()
+  }
+  const edge=451,spacing=m?5.3:6.4
+  const gap=beat(.255,.415)
+  for(let i=0;i<25*gap;i++)s.straw(entry+Math.sin(i*27)*z*16,421+29*Math.sin(7*i),z*.54,i)
+  for(let j=Math.floor(s.left/spacing);j<=s.right/spacing;j++){
+    const u=j*spacing,d=Math.abs(u-entry)/z
+    const shake=d<55?.28*Math.sin(143*t+j)*inside:0
+    if(d<22*gap)continue
+    const tilt=shake+(d<35?Math.sign(u-entry)*gap*.28:0)
+    corn(u,edge+11*Math.sin(j*7),z*.94,j,tilt)
+  }
+  if(boot>0)spot(entry-25*z,edge+12,z,()=>{
+    c.beginPath();c.rect(0,-21,76,32);c.clip()
+    put('dad11k5',-56*(1-boot))
   })
-  if(correct&&t>.28&&t<.56){
-    const reach=beat(.28,.36)-beat(.48,.56)
-    const u=x+7*k+reach*31*k,v=y-47*k+reach*48*k
-    line(c,'#314769',11*k,x,y-50*k,u,v)
-    line(c,'#eea36b',4*k,u,v,u+14*k,v+5*k)
-    dot(c,'#faaa6c',u,v,6*k)
-    corn(x+49*k,edge-8,k*.91,7,.04+reach*.09)
+}
+function corrected(s:Stage){
+  const {m,beat,c,person,pose,put,corn,windowAt,w}=s
+  s.field('noon',144,true)
+  windowAt(m?83:238,m?96:139,m?.37:.6,'draw')
+  put('tower',m?328:865,m?184:198,m?.98:1.08)
+  const k=m?1.21:1.86,edge=m?278:289
+  const touch=beat(.326,.405)-beat(.452,.517)
+  const x=w*(m?.435:.447),y=edge+54*k
+  const spacing=m?5.7:7.4
+  for(let i=Math.floor(s.left/spacing);i<=s.right/spacing;i++){
+    const u=spacing*i
+    const rustle=Math.abs(u-x-54*k)<19?.21*touch:0
+    corn(u,edge+7*Math.cos(i*9),k*.84,i,rustle)
   }
+  const look=1-beat(.091,.175)+beat(.205,.29)-beat(.306,.38)
+  const turn=beat(.512,.648),go=beat(.635,.938)
+  const dad=x-go*(m?84:188),mum=x+(m?107:156)*k
+  if(turn===0){
+    dot(c,'#401e3285',x-11*k,y+1,35*k,4*k)
+    flag(c,'new',x-21*k,y-129*k,k)
+    pose(touch>0?'touch'+Math.ceil(touch*5):'left'+Math.round(look*5),x,y,k)
+  }else person('dad',dad,y,k,{map:'new',yaw:1-turn*2,walk:go?go*188:undefined})
+  const follow=beat(.66,.966)
+  person('mum',mum-(m?73:134)*follow,y+26*k,k*.93,{
+    yaw:1-2*beat(.485,.665),walk:follow?follow*141:undefined,look})
+  const run=beat(.55,.862)
+  person('dog',x-(m?63:83)-run*(m?51:195),y+49*k,k*.56,{
+    yaw:1-2*beat(.415,.55),walk:run?run*225:undefined,look:.73})
+  // A loose leaf hangs just in reach of his index finger.
+  const u=x+55*k+touch*5,v=y-58*k
+  line(c,'#986221',2.4*k,u-6,edge-50,u,v+4)
+  line(c,'#ffd151',1.2*k,u-5,edge-49,u+1,v+4)
 }
 export function success(s:Stage,i:number){
   const {shot}=outcome('success',i,s.t)
   if(shot==='clicks'||shot==='cost')clicks(s,shot==='cost')
   else if(shot==='plan')morning(s)
-  else wall(s,shot==='turn')
+  else if(shot==='horn')alarm(s)
+  else corrected(s)
   s.foreground()
 }

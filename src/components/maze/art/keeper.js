@@ -1,5 +1,5 @@
 import {seq,g,at,path,oval,line,box,cream,ink,round} from './brush.js'
-export function keeperFace(turn,joy,settled=false){
+export function keeperFace(turn,joy,settled=false,broad=false){
  const warm='#ef985e',light='#ffcb83',dark='#803635'
  const hair=
  path('M-40 34Q-65 18 -54 -8Q-68 -33 -31 -48L27 -40Q44 -36 40 -17L35 11L-7 37Z','#514253')+
@@ -57,7 +57,7 @@ export function keeperFace(turn,joy,settled=false){
    oval(3-7*q,0,3,3.7,ink)+oval(3.6-7*q,-1,1,1,'white')+
    line('M-9 0Q-3 -7 7 -1','#472637',2.2,round),at(x,y,w))
  const eyes=joy===1?smileEyes:eye(-7,-3,1-side)+eye(29-6*side,-9,1)
- const mouth=joy===1?grin:joy>0?line('M-5 17Q10 24 26 13',dark,3,round):
+ const mouth=joy===1?grin:joy>0?line(broad?'M-6 17Q10 29 28 12':'M-5 17Q10 24 26 13',dark,3,round):
    turn>.45?oval(8,19,5,3.7,'#693036')+line('M3 25L10 24',light,2):
    line('M-4 18Q9 19 25 15',dark,3,round)
  const profile=path('M-39 -22Q-27 -39 17 -34L36 -17L27 22Q13 51 -23 47L-36 40L-41 19L-43 11L-51 8L-42 -6Z','#a74c3c')+
@@ -135,7 +135,7 @@ export function keeperBody(step=0){
  path('M-39 -157L-21 -155L-7 -146L-2 -132Q-1 -127 -8 -131L-14 -137L-12 -115Q-11 -108 -18 -110L-23 -122L-23 -107Q-28 -103 -31 -109L-34 -116Q-38 -105 -43 -117L-45 -137Z','#a34b34')+
  path('M-38 -156L-22 -155L-7 -145L-3 -134L-15 -142L-14 -115L-18 -112L-25 -135L-25 -110L-30 -111L-35 -134L-36 -115L-41 -118L-44 -139Z','#ef8b4e')+
  path('M-37 -154L-19 -153L-6 -142L-17 -145L-27 -142L-41 -147Z','#ffc278')
- return {boots,suit:torso+purse+pocketArm,arm:trophyArm}
+ return {boots,torso,purse,suit:torso+purse+pocketArm,arm:trophyArm}
 }
 export function tally(pressed){
  return g('counter',

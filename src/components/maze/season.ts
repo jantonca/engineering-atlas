@@ -2,7 +2,7 @@ import type {maps} from './play.ts'
 
 export type Flag=keyof typeof maps
 export type Lesson='assignment'|'success'|'counting'
-export const clock=45, gain=2
+export const clock=45, oldRate=60, gain=2, targetRate=oldRate+gain
 export const boardLines=[`Out within ${clock} min`,`Worth it from +${gain} points`,'No wall may break']
 export const places=25
 const missing=[4,13,21]
@@ -32,6 +32,14 @@ export const rows=(['old','new'] as const).map(flag=>Array.from({length:places},
 export const waiting=rows[1].filter(place=>!place.back)
 export const nextDraw:Flag[]=['old','new','old']
 export const checkout=rows.flatMap(row=>row.slice(0,4))
+// The camera sees only these six check-ins before the full rail.
+export const leftEnd=[[true,false,false],[true,false,true]]
+export const checkIns=[
+  {role:'elder',other:'friend',row:0,index:1,time:.24},
+  {role:'teacher',other:'junior',row:1,index:1,time:.51},
+  {role:'teen',other:'kid',row:0,index:2,time:.78},
+]
+export const visitorsAtExit=[.18,.445,.71]
 export const clickCount=(t:number)=>Number(t>=.16)+Number(t>=.7)
 export const returned=places-waiting.length
 export const numbers={
@@ -44,9 +52,9 @@ export const beats={
   counting:['hat','list','holes','wait','restart']
 } as const
 export const printAt={
-  assignment:[.54,.83,.38,.83,.705],
-  success:[.68,.8,.86,.47,.855],
-  counting:[.84,.9,.82,.7,.79]
+  assignment:[.54,.83,.36,.83,.705],
+  success:[.71,.8,.49,.445,.85],
+  counting:[.84,.74,.78,.7,.75]
 }
 // Only a new test can change a returning group's flag. The first season's
 // hole and the two clicks do not affect the second season's register.
@@ -59,8 +67,8 @@ export function outcome(kind:Lesson,i:number,t:number){
     stopped:shot==='horn'&&t>=.35,
     broken:shot==='shortcut'||shot==='cost'||shot==='clicks'||(shot==='horn'&&t>=.3),
     clicks:shot==='hat'?clickCount(t):0,
-    showTotals:shot==='holes'&&t>=.59,
-    lateFlags:shot==='restart'&&t>=.2?nextDraw:waiting.map(r=>r.flag)
+    showTotals:shot==='holes'&&t>=.58,
+    lateFlags:shot==='restart'&&t>.1?nextDraw:waiting.map(r=>r.flag)
   }
 }
 // Two-sided binomial tail under independent 50:50 draws. Use the central

@@ -3,8 +3,9 @@
 import {createCanvas,loadImage} from './node.js'
 import {writeFileSync} from 'node:fs'
 import {sharp,render} from './contact.js'
-import {visitor,wardrobe,spaniel} from './visitors.js'
-import {keeperBody} from './keeper.js'
+import {visitor,wardrobe,spaniel,buggy} from './visitors.js'
+import {keeperFace} from './keeper.js'
+import {actions,nap,sitting} from './acting.js'
 import {at,g,line} from './brush.js'
 import {prepare} from '../field.ts'
 import {projection,ring} from '../maze.ts'
@@ -36,13 +37,31 @@ if(!process.argv.includes('--poses'))for(const tall of [false,true]){
 }
 const boxes={},drawings=[],width=2048
 let x=0,y=0,height=0
-function add(key,body,k=1.52){
-  const dx=-90,dy=-104,w=Math.ceil(184*k),h=Math.ceil(120*k)
+function add(key,body,k=1.52,dx=-90,dy=-104,span=184,high=120){
+  const w=Math.ceil(span*k),h=Math.ceil(high*k)
   if(x+w>width){x=0;y=height}
   boxes[key]=[x,y,w,h,dx,dy,k]
   drawings.push(g('',body,at(x-k*dx,y-k*dy,k)))
   x+=w+3;height=Math.max(height,y+h+3)
 }
+for(const [key,body] of Object.entries(actions))add(key,body,1.31,-130,-368,338,410)
+add('pleased',keeperFace(0,.5,false,true),2,-70,-96,160,160)
+add('nap',nap,2.55)
+add('sit',sitting,2.4)
+for(let i=-3;i<=3;i++){
+  add('pull'+i,visitor('mum',{alone:true,phone:true,down:.95,yaw:i/3,flag:true,arrow:true}),2.25)
+  add('pram'+i,buggy(false,i/3),2.25)
+}
+for(let i=0;i<=5;i++){
+  add('left'+i,visitor('dad',{down:i/5,flag:true,phone:true,arrow:true}),2.15)
+  if(i)add('touch'+i,visitor('dad',{down:.13,flag:true,touch:i/5}),1.9)
+}
+add('alarm',visitor('mum',{down:-.35}),2)
+for(const role of ['elder','teacher','teen'])for(let j=0;j<=2;j++){
+  add(role+'rail'+j,visitor(role,{placing:j/2,down:.31+.23*j}),1.74)
+}
+add('alert',visitor('kid',{down:-.35}),1.9)
+add('watch',visitor('elder',{down:-.31,flag:true}),1.9)
 for(const who of ['dad','mum','elder','friend','boy','student','runner','mate','jog','aunt','uncle']){
   let role=who
   if(who==='aunt'){role='mum';wardrobe.mum=['oak',1,'long',2,'bag']}
@@ -62,7 +81,7 @@ for(const role of ['scout','dad','teen']){
 }
 for(let i=-3;i<=3;i++)add('dogt'+i,spaniel(.6,0,1,i/3),1.72)
 for(let i=0;i<8;i++)add('dogb'+i,spaniel(.6,0,Math.sin(i*Math.PI/4),-1),1.52)
-for(let j=-3;j<=3;j++)add('step'+j,g('',keeperBody(j/3).boots,at(0,0,.8)),1.5)
+
 const png=await render(drawings.join(''),width,height).png().toBuffer()
-await sharp(png).webp({quality:78,alphaQuality:70}).toFile(file('poses.webp'))
+await sharp(png).webp({quality:76,alphaQuality:81}).toFile(file('poses.webp'))
 writeFileSync(file('poses.json'),JSON.stringify(boxes)+'\n')

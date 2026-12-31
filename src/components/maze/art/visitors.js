@@ -112,7 +112,7 @@ function buggyTurn(yaw){
    path('M-32 -38Q0 -28 32 -38L30 -30Q0 -20 -30 -31Z','#ff842a')+
    oval(0,-20,5,5,'#f9c864')+oval(0,-20,2,2,ink)
 }
-export function buggy(stolen,yaw=1){
+export function buggy(stolen,yaw=1,alert=false){
  if(Math.abs(yaw)<1)return buggyTurn(yaw)
  if(yaw===-1)return g('',buggy(stolen),'scale(-1 1)')
  const tyre=(x,y)=>g('',oval(0,1,8,9,ink)+oval(2,0,4.7,5.7,'#878ca1')+oval(2,0,2,2,ink),at(x,y))
@@ -121,7 +121,7 @@ export function buggy(stolen,yaw=1){
  path('M-23 -31L-27 -55Q-25 -75 -5 -72Q10 -70 15 -53L13 -26Z','#31243b')+
  path('M-23 -54Q-17 -68 4 -58L10 -27L-5 -33Z','#84463e')+
  path('M-11 -31Q-13 -47 -3 -48Q6 -48 11 -34L20 -30L17 -23Z','#df9f39')+
- g('',head(3,'curls',1,-19,''),at(2,-5,.69))+
+ g('',head(3,'curls',1,alert?-49:-19,''),at(2,-5,.69))+
  path('M-22 -38Q-40 -70 -9 -76Q4 -79 12 -65Q-9 -69 -16 -36Z','#c83820')+
  path('M-30 -57Q-34 -74 -11 -77Q4 -79 12 -65Q-4 -71 -22 -59L-23 -48Z','#ff8537')+
  line('M-28 -65Q-16 -80 9 -68','#fff0ac',2)+
@@ -152,7 +152,7 @@ export const wardrobe={
  artist:['blue',3,'sweep',2,'glass'],
  guard:['brick',3,'sweep',3,'']
 }
-export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0,raise=0}={}){
+export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0,raise=0,alone=false,touch=0,arrow=false,placing}={}){
  const [coat,tone,cut,h,spec]=wardrobe[who]
  const [dark,mid,hi,trim]=coats[coat],[u,v,w]=complexions[tone]
  const father=who==='dad',mum=who==='mum',old=who==='elder',child=who==='kid'
@@ -180,19 +180,23 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
  function arm(far){
    const dir=yaw
    const sx=far?-5:1, [ex,ey,hx,hy]=far&&flag?[-16,-34,-21,-43]:
+    !far&&placing!==undefined?[12,-40,26,-47+18*placing]:
     !far&&raise?[19,-39-raise*16,28,-45-raise*33]:
+    !far&&touch?[23,-50,28+16*touch,-51-4*touch]:
+    !far&&mum&&phone?[7*dir,-40,27*dir,-42]:
     mum?[8*dir,-39,26*dir+(far?-10:10)*(1-Math.abs(dir)),-44]:!far&&phone?[6*dir,-34,26*dir+3,-36-down*9]:
     !far&&wave?[14,-51,20+wave*7,-69]:!far&&old?[8*dir,-41,23*dir,-42]:
     [sx+(far?1:-1)*swing*10,-37,sx+(far?1:-1)*swing*21,-27-6*Math.abs(swing)]
    const elbow='M'+sx+' -49L'+ex+' '+ey+'L'+hx+' '+hy
-   const screen=phone&&!far
+   const screen=phone&&!far&&!touch
    return line(elbow,dark,12,round)+g('',line(elbow,far?dark:mid,9,round),at(0,-1))+
     line('M'+sx+' -54L'+ex+' '+(ey-5)+'L'+hx+' '+(hy-4),far?mid:hi,2.3,round)+
     g('',box(-5,-4,7,9,trim)+(screen?g('',box(-6,-20,12,22,'#161527')+box(-4.6,-17,9.2,15,cream)+
-      line(father?'M0 -4V-15M-3 -12L0 -15L3 -12':'M-2 -4L2 -9H-2L1 -15','#b56336',1.5)+
+      line(arrow?'M3 -3V-11H-4M-1 -14L-4 -11L-1 -8':father?'M0 -4V-15M-3 -12L0 -15L3 -12':'M-2 -4L2 -9H-2L1 -15','#b56336',1.5)+
       oval(0,0,1,1,cream),at(3*dir,1,father?1.14:1,dir*18)):'')+
       oval(0,0,4.8,4.6,u)+path('M-4 -2Q-4 -6 -1 -5L5 -3L4 3L-3 3Z',v)+
       line('M-3 -3L2 -2M0 0L4 0M0 2L3 2',w,1.45,round)+
+      (touch&&!far?line('M1 -2L12 -3',w,3.2,round):'')+
       (wave&&!far?line('M-3 -2L-6 -7M-1 -3L-2 -10M1 -2L2 -9M3 -2L6 -7',w,2,round):''),at(hx,hy))
  }
  const coatBody=path('M-16 -25Q-16 -54 -7 -58L7 -58Q17 -54 16 -38L19 -25Q6 -20 -16 -25Z',dark)+
@@ -208,5 +212,5 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
    path('M-4 -66L8 -66L9 -55L3 -54L-4 -58Z',u)+
    g('',face+husk,at(lean*yaw,neck+down*1.8,child?1.16:1,looking))+
    (old?g('',line('M19 -43Q23 -49 26 -43L'+(28-7*swing)+' '+(-bob),ink,3,round)+line('M26 -40L'+(29-7*swing)+' '+(-bob),'#f7ac4e',1.5),at((yaw-1)*23,0)):'')+
-   arm(false),at(0,bob))+(mum?g('',buggy(leaves,yaw),at(53*yaw,-3+10*(1-Math.abs(yaw)),.74)):'')
+   arm(false),at(0,bob))+(mum&&!alone?g('',buggy(leaves,yaw,down<0),at(53*yaw,-3+10*(1-Math.abs(yaw)),.74)):'')
 }

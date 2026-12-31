@@ -17,13 +17,14 @@ export function signs(kind:Lesson,i:number,t:number,m:boolean){
     }
   }
   if(kind==='success'&&i===2)boardLines.forEach((word,j)=>{
-    if(t>.12+j*.16)add(word,m?201:712,(m?173:232)+(j-1)*(m?55:86),m?20:32,'chalk')
+    if(t>.092+j*.18)add(word,m?239:714,(m?177:183)+(j-1)*(m?49:75),m?17:29,'chalk')
   })
   if(state.shot==='turn')add('Next October',m?209:575,m?33:60,m?17:24)
   if(state.shot==='hat')add(String(state.clicks),m?358:911,m?225:100,m?16:26,'tally')
+  if(state.shot==='restart')add('The next weekend',m?105:184,m?28:49,m?16:23)
   if(state.showTotals&&t<.89){
-    add(numbers.old,m?53:92,m?291:317,m?18:22,'old')
-    add(numbers.fresh,m?53:92,m?400:434,m?18:22,'new')
+    add('Whole test, old map: '+numbers.old+' groups',m?156:454,m?20:44,m?15:22,'old')
+    add('New map: '+numbers.fresh+' groups',m?122:454,m?54:89,m?15:22,'new')
   }
   return words
 }

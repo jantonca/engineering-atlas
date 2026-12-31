@@ -47,7 +47,7 @@ const prints=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
   .harvest .stage {width:100%;padding:0}
   .harvest .beats p {width:min(100% - 2 * var(--gutter),53rem);margin:auto;padding-block:1.15rem;text-align:center}
   .harvest :is(.film,.print){position:relative;aspect-ratio:var(--ratio);container-type:inline-size}
-  .harvest .print {width:min(100%,var(--page-max));margin:auto;content-visibility:auto}
+  .harvest .print {width:min(100%,120rem);margin:auto;content-visibility:auto}
   .harvest .print::before {content:'';position:absolute;inset:0;background:var(--image) center/100% 100%}
   .harvest :is(.view,.small){display:none}
   .harvest :is(.words,.print)>span {
@@ -65,8 +65,9 @@ const prints=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
   :root.motion .harvest .beats>li:not(.is-on) {pointer-events:none}
   :root.motion .harvest .beats p {grid-row:2;align-self:start;margin-block:0}
   :root.motion .harvest .print {display:none}
-  :root.motion .harvest .view {grid-area:1/1;display:grid;place-items:end center;container-type:size}
-  .harvest .film {width:min(100cqw,100cqh * var(--ratio));background:#a05b34}
+  :root.motion .harvest .view {grid-area:1/1;display:block;container-type:size}
+  .harvest .film {width:100%;height:100%;aspect-ratio:auto;container-type:size;background:#a05b34;overflow:hidden}
+  .harvest .words {position:absolute;left:50%;top:50%;translate:-50% -50%;aspect-ratio:var(--ratio);width:min(100cqw,100cqh * var(--ratio));container-type:inline-size}
   .harvest canvas {display:block;width:100%;height:100%}
   @media(max-width:620px),(max-aspect-ratio:4/5){
     .harvest {--ratio:calc(390 / 510)}

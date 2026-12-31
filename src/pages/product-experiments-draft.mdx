@@ -25,7 +25,7 @@ import Reveal from '../components/lesson/Reveal.astro'
 import Figures from '../components/lesson/Figures.astro'
 import Say from '../components/lesson/Say.astro'
 import Scroll from '../components/maze/Scroll.astro'
-import {clock,gain,absent,numbers,places,returned,returnVisit,waiting} from '../components/maze/season.ts'
+import {clock,gain,oldRate,targetRate,absent,numbers,places,returned,returnVisit,waiting} from '../components/maze/season.ts'
 
 <Reveal text="The number can be true. The reason can still be a hole in the corn." length="120vh" />
 
@@ -48,7 +48,7 @@ import {clock,gain,absent,numbers,places,returned,returnVisit,waiting} from '../
 <Scroll kind="assignment" captions={[
   {title:'The runners pick the new map.',text:'The family with the pushchair picks the old map. The runners might get out in time with either map.',detail:'Teenagers join the runners. The grandparents join the family.'},
   {title:'Now the drum decides.',text:'Each group has an equal chance of getting either map. With many groups, random assignment tends to balance even differences nobody thought to check. The two sides can still differ.',detail:'Both sides now have a runner, a pushchair and a walking stick.'},
-  {title:'One group needs one map.',text:'A draw for each phone can send the parents in opposite directions. They walk together, so the group is the randomisation unit. Count groups later too.',detail:'The lead pulls tight. With one flag the family moves together.'},
+  {title:'One group needs one map.',text:'A draw for each phone can send the parents in opposite directions. They walk together, so the draw is for the group. Later the farm counts groups, not people. The group is the randomisation unit.',detail:'The lead pulls tight. With one flag the family moves together.'},
   {title:'They come back after hot chocolate.',text:'The list gives them the same flag. Store the draw or use a stable group number to calculate it again.',detail:`Group ${returnVisit.id} still has the turquoise flag.`},
   {title:'The grandparents take the shortcut.',text:'Another group broke the wall. Now the old map looks better, so the difference looks smaller. When one group changes another’s result, that is interference.',detail:'The grandparents look both ways and carry their plum flag through the hole.'},
 ]} />
@@ -72,7 +72,7 @@ To [keep groups apart](https://www.microsoft.com/en-us/research/articles/pattern
 <Scroll kind="success" captions={[
   {title:'The counter sees one thing.',text:`The farm gives each group ${clock} minutes. For each map, divide the groups out in time by all groups given that map. That share is the main number.`,detail:'The woman smiles at each click. Corn sticks to her cap.'},
   {title:'The counter misses the cost.',text:'The shortcut saves time, but the pushchair drags a whole plant out of the maze. The next group finds a wider hole.',detail:'The camera pulls back to show the damage behind the woman.'},
-  {title:'Go back to the empty gate.',text:`The farm writes its rules before anyone arrives. A gain of ${gain} percentage points, from 70% to ${70+gain}% for example, would just cover the cost of the new map.`,detail:'The board says out within 45 minutes, worth it from two points, no wall may break.'},
+  {title:'Go back to the empty gate.',text:`The farm writes its rules before anyone arrives. A gain of ${gain} percentage points, from ${oldRate}% to ${targetRate}% for example, would just cover the cost of the new map.`,detail:'The board says out within 45 minutes, worth it from two points, no wall may break.'},
   {title:'The first broken wall stops the test.',text:'The farm tracks broken walls as a guardrail metric. Its limit is zero, even if more groups get out in time.',detail:'The helper sounds the horn. The boot goes back in. Only old maps leave the gate.'},
   {title:'Next October, the family turns left.',text:'The stop gave the farm a reason to change the map. From now on, the new map shows the next turn along the path.',detail:'The father checks his phone and touches the standing corn.'},
 ]} />
@@ -96,9 +96,9 @@ Choose a [main number](https://www.microsoft.com/en-us/research/articles/stedii-
 <Scroll kind="counting" captions={[
   {title:'Two clicks for one group.',text:'A child loses a hat. The group goes back for it and comes out again. Both clicks belong to one flag.',detail:'The counter shows two. One plum flag stands in the rail.'},
   {title:'Match each flag to the list.',text:'The farm needs one result per group in the draw, whether it got out in time or not.',detail:'The woman hangs up the counter and checks group numbers instead.'},
-  {title:`${waiting.length} of ${places} new flags are missing.`,text:`The full report has the same gap. A fair draw usually gives close counts. With ${numbers.total} independent draws, a split of ${numbers.old} to ${numbers.fresh} or worse happens in fewer than 1 in 1,000 tests. This warning is a sample ratio mismatch.`,detail:`All ${places} old flags came back. Only ${returned} new flags did.`},
+  {title:`${waiting.length} of ${places} new flags are missing.`,text:`The full report shows the same gap, with ${numbers.old} groups on the old map and ${numbers.fresh} on the new one. A fair draw of ${numbers.total} groups gives a gap this large or larger in fewer than 1 in 1,000 tests. This warning is called a sample ratio mismatch.`,detail:`All ${places} old flags came back. Only ${returned} new flags did.`},
   {title:'They never got in.',text:'The new map failed to load on older phones. Those groups may have different habits too. The list proves the report lost them after the draw.',detail:'At the gate, three groups hold up their phones. A child has fallen asleep.'},
-  {title:'Fix the map and draw again.',text:'The map now loads on older phones. That changes what the farm is testing. The old report cannot tell us how the repaired map works.',detail:'The maps load. The groups walk in with torches.'},
+  {title:'Fix the map and draw again.',text:'The farm repairs the map. That changes what it tests, so it needs a new draw and new results.',detail:'The maps load. The groups walk in with torches.'},
 ]} />
 
 [Check the counts first](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/). Look for redirects in one version, lost events or a filter applied after the draw. If logs preserve all assignments and outcomes, [rebuild the original comparison](https://docs.statsig.com/statsig-warehouse-native/guides/best-practices#use-metric-level-reloads) without another test.

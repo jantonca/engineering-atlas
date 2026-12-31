@@ -48,44 +48,57 @@ function arrivals(s:Stage,mix:boolean){
   }
 }
 function together(s:Stage){
-  const {m,c,w,beat,person,windowAt}=s
-  windowAt(w*.47,160,m?.67:.83,'draw')
-  const k=m?1.4:2.06,separate=beat(.02,.26)-beat(.47,.7),join=beat(.46,.68)
-  const go=beat(.66,.94),x=w*.49+go*w*.125
-  const mother=x-55*k-21*k*separate,y=m?364:318
-  const father=x+(42+31*separate)*k,dog=x+(34-48*separate)*k
-  c.strokeStyle='#46212b';c.lineWidth=3;c.beginPath()
-  c.moveTo(father-20*k,y-39*k)
-  c.quadraticCurveTo((father+dog)/2-15*k,y+(go?47:6)*k,dog-8*k,y+48*k);c.stroke()
-  if(outcome('assignment',2,s.t).splitPhones){
-    flag(c,'old',mother+8*k,y-129*k+join*74*k,k*(1-join),.21)
-    // Each phone has been offered a different route.
-    box(c,'#202032',mother+7*k,y-69*k,k*14,k*24)
-    box(c,'#f8dba3',mother+9*k,y-66*k,k*10,k*17)
-    line(c,'#91144a',2*k,mother+18*k,y-57*k,mother+10*k,y-57*k,mother+14*k,y-62*k)
-  }
-  const walk=go>0&&go<1?go*160:undefined
-  person('mum',mother,y-12,k,{walk,look:.88,lean:-.16*separate})
-  person('dad',father,y+15,k,{map:draw.Family,walk,look:.86,lean:.1*separate})
-  person('dog',dog,y+78*k,k*.9,{walk,look:.87})
+  const {m,c,w,t,beat,person,windowAt,pose,spot}=s
+  windowAt(w*.5,145,m?.62:.8,'draw')
+  const pull=beat(.015,.245)-beat(.49,.68),go=beat(.66,.94)
+  const k=m?1.3:2.04,x=w*.46+go*w*.12,y=m?353:349
+  const mother=x-(55+22*pull)*k,father=x+(42+30*pull)*k
+  const dog=x+(80-94*pull)*k,chair=x-4*k,turn=beat(.02,.19)-beat(.47,.65)
+  const walk=go?go*144:undefined
+  if(turn>0){
+    const yaw=Math.round(3-6*turn)
+    dot(c,'#36233577',mother,y,24*k,4*k)
+    flag(c,'old',mother-19*k,y-(45+87*turn)*k,k*turn,.015)
+    line(c,'#472131',3*k,mother+8*k,y-42*k,chair-21*k,y-40*k)
+    pose('pull'+yaw,mother,y,k)
+    dot(c,'#3623356e',chair,y+2*k,23*k,4*k)
+    pose('pram'+Math.round(3-3*turn),chair,y-5*k,.72*k)
+  }else person('mum',mother,y,k,{walk,look:.68})
+  const lean=.21*pull
+  person('dad',father,y+5*k,k,{walk,map:draw.Family,look:1,lean})
+  const sit=t>.155&&t<.59
+  const dogY=y+54*k
+  c.strokeStyle='#422130';c.lineWidth=2.2*k;c.beginPath()
+  c.moveTo(father-(21-43*lean)*k,y-38*k)
+  c.quadraticCurveTo((father+dog)*.5-9*k,y+(60-67*pull)*k,dog+(sit?0:8*k),dogY-21*k)
+  c.stroke()
+  if(sit)spot(dog,dogY,k*.54,()=>{dot(c,'#38223a85',-7,0,43,6);pose('sit')})
+  else person('dog',dog,dogY,k*.52,{walk:go?go*165:pull*150,look:.6})
 }
 function drinks(s:Stage){
   const {m,c,beat,spot,person,windowAt}=s
   const k=m?1.21:1.86
   windowAt(m?189:687,m?173:245,m?.79:1.17,'book')
   const gone=beat(.02,.25)-beat(.28,.63)
+  const perch=beat(.14,.28)-beat(.51,.66)
+  if(perch)s.put('crow'+Number(Math.sin(s.t*28)>.3),(m?167:635)-130*(1-perch),(m?168:238)-118*(1-perch),m?1.18:1.75)
   const x=(m?97:299)-gone*(m?250:420),y=m?422:364
   const walk=gone>0?gone*310:undefined,yaw=1-2*(beat(0,.085)-beat(.2,.38))
   person('mum',x-60*k,y-32*k,k,{walk,yaw})
   person('dad',x,y,k,{walk,map:returnVisit.flag,yaw,look:.76,raised:s.t>.26?0:undefined})
-  person('dog',x+30*k,y+57*k,k*.83,{walk,yaw})
+  person('dog',x+30*k,y+44*k,k*.56,{walk,yaw})
   if(s.t>.26)spot(x+24*k,y-40*k,k,()=>{
     dot(c,'#923527',10,-5,7);dot(c,'#ffbe69',10,-5,4)
     box(c,'#b33318',-8,-14,18,17);dot(c,'#ffe5ad',1,-14,10,3);dot(c,'#683229',1,-14,8,2)
     for(let i=0;i<2;i++)line(c,'#fff6c7b8',2,i*7,-19,i*7-4,-26,i*7,-32)
   })
   const zoom=beat(.35,.66)
-  spot((m?264:762)+39*(1-zoom),(m?275:303)-99*(1-zoom),(.6+zoom*.86)*(m?.83:1.59),()=>ledger(c,zoom===1?0:-1))
+  const base=(m?.79:1.17)*.83
+  spot((m?260:792)+zoom*(m?4:-30),(m?172:244)+zoom*(m?103:59),
+    base+(1.46*(m?.83:1.59)-base)*zoom,()=>{
+      c.scale(1,.68+.32*zoom)
+      ledger(c,zoom===1?0:-1)
+    })
 }
 function shortcutPath(s:Stage){
   const {w,m,beat,person,put,corn,straw}=s
@@ -105,8 +118,9 @@ function shortcutPath(s:Stage){
     person('elder',x,y,k,{walk,map:shortcut.flag,yaw,lean:.18*sneak})
   }
   if(y<256)couple()
-  for(let i=0;i<(m?74:190);i++){
-    const a=i*(m?5.5:6)
+  const pitch=m?5.5:6
+  for(let i=Math.floor(s.left/pitch);i<=s.right/pitch;i++){
+    const a=i*pitch
     if(Math.abs(a-entry)<gap*(m?92:135))continue
     corn(a,248+14*Math.cos(i*7),k*.91,i)
   }

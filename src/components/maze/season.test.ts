@@ -1,8 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {groups,register,returnVisit,shortcut,choice,draw,rows,checkout,waiting,assigned,reported,absent,
+import {leftEnd,checkIns,oldRate,targetRate,groups,register,returnVisit,shortcut,choice,draw,rows,checkout,waiting,assigned,reported,absent,
   probability,outcome,returned,places,clickCount,beats,printAt,type Lesson} from './season.ts'
 
+test('the old map baseline and the smallest worthwhile gain are in percentage points',()=>{
+  assert.equal(oldRate,60)
+  assert.equal(targetRate,62)
+})
 test('the gate records exactly one flag per group and keeps it for the return visit',()=>{
   assert.equal(new Set(register.map(r=>r.id)).size,groups.length)
   assert.deepEqual(register.map(r=>r.name),groups)
@@ -20,6 +24,17 @@ test('the child returns twice and has one entry on the same rail',()=>{
   assert.deepEqual([.08,.2,.5,.71,1].map(clickCount),[0,1,1,2,2])
   assert.equal(checkout.filter(r=>r===rows[0][0]).length,1)
   assert.equal(new Set(rows.flat().map(r=>r.id)).size,50)
+})
+test('visitors fill the visible end of the rail once, before we see the gaps',()=>{
+  const seen=leftEnd.map(row=>row.slice())
+  for(const {row,index} of checkIns){
+    assert.equal(seen[row][index],false)
+    seen[row][index]=true
+  }
+  for(const [i,slots] of seen.entries()){
+    assert.ok(slots.every(Boolean))
+    assert.deepEqual(slots,rows[i].slice(0,slots.length).map(place=>place.back))
+  }
 })
 test('the rail and the full report have the same loss on the same side',()=>{
   assert.deepEqual(rows.map(row=>row.length),[25,25])
