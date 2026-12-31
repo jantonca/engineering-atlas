@@ -247,7 +247,7 @@ Checked 31 December 2026. **Stable** means the feature is ready for regular use.
     instead:'Use Statsig if you need a separate service to assign versions while you keep events in Amplitude.'}
 ]} />
 
-In May 2026, [Amplitude acquired](https://www.sec.gov/Archives/edgar/data/1866692/000119312526447817/ampl-20260930.htm) assets tied to customer contracts, the Statsig name and a non-exclusive technology licence. The [original team stayed at OpenAI](https://www.statsig.com/blog/openai-acquisition). Teams can [move to Statsig or use both](https://docs.statsig.com/guides/migrate-from-amplitude-experiment). Whether the products will merge remains open. Ask about support and migration before a long contract.
+In May 2026, [Amplitude acquired](https://www.sec.gov/Archives/edgar/data/1866692/000119312526447817/ampl-20260930.htm) assets tied to customer contracts, the Statsig name and a non-exclusive technology licence. The [original team stayed at OpenAI](https://www.statsig.com/blog/openai-acquisition). Teams can [move to Statsig or use both](https://docs.statsig.com/guides/migrate-from-amplitude-experiment). This move is still in early access. Whether the products will merge remains open. Ask about support and migration before a long contract.
 
 </details>
 
@@ -270,7 +270,7 @@ Optimizely [defaults to sequential testing](https://docs.optimizely.com/analytic
 
 <RefSection id="ai" kicker="What AI has changed" title="Who approves the test?">
 
-- An agent can [create, launch and read a PostHog test](https://posthog.com/docs/experiments/surfaces/mcp) through the Model Context Protocol (MCP). We recommend that a person approve the plan and launch. [GrowthBook](https://docs.growthbook.io/integrations/mcp) offers read-only access. [Optimizely](https://support.optimizely.com/hc/en-us/articles/45320607594893) asks for confirmation before changes.
+- An agent can [create, launch and read a PostHog test](https://posthog.com/docs/experiments/surfaces/mcp) through the Model Context Protocol (MCP). We recommend that a person approve the plan and launch. [GrowthBook](https://docs.growthbook.io/integrations/mcp) can limit an agent to reading. By default, its hosted server waits for a person to confirm risky changes. [Optimizely](https://support.optimizely.com/hc/en-us/articles/45320607594893) asks for confirmation before changes.
 - If an assistant drafts ten headlines, testing them all gives you [more chances for a false alarm](https://docs.growthbook.io/statistics/multiple-corrections). Choose one before the draw or allow for multiple comparisons.
 - AI answers vary. [Repeat the same tasks](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) in an [evaluation before launch](/building-ai-features/#release). Then test whether users finish more tasks. Set limits on cost and [the delay users experience](/monitoring-and-reliability/#audience).
 
