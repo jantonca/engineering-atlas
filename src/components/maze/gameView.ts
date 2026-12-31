@@ -36,7 +36,10 @@ export async function start(root:HTMLElement){
       else stations(s,active)
     }
     const labels:{text:string;x:number;y:number;size:number;style:string}[]=[]
-    if(step==='noon'&&t>.66)labels.push(...lateSigns('wait',0,.81,m))
+    if(step==='noon'&&t>.66){
+      const landscape=m&&farm.clientHeight<300
+      labels.push(...lateSigns('wait',0,.81,m,landscape))
+    }
     if(end){
       const rows=[a.report,'Old '+amount(a.old.out)+' of '+amount(a.old.total),'New '+amount(a.fresh.out)+' of '+amount(a.fresh.total)]
       rows.forEach((text,i)=>labels.push({text,x:w/2,y:166+(i-1)*65,size:i?29:37,style:'chalk'}))
@@ -66,6 +69,10 @@ export async function start(root:HTMLElement){
     render()
     if(step&&step!=='end'&&elapsed<duration()&&visible&&!document.hidden)request=requestAnimationFrame(tick)
   }
+  function alignStep(){
+    const offset=parseFloat(getComputedStyle(heading).scrollMarginTop)
+    scrollTo({top:scrollY+heading.getBoundingClientRect().top-offset,behavior:'instant'})
+  }
   function show(focus=true){
     const m=small.matches
     step=index<0?undefined:a.steps[index]
@@ -84,16 +91,14 @@ export async function start(root:HTMLElement){
       reason.textContent=a.why
       const score=document.createElement('span')
       score.className='visually-hidden'
-      score.textContent=a.report+'. '
+      score.textContent=' '+a.report+'. '
       status.replaceChildren(reason,score,a.uncertainty+(a.estimate?'.':'')+(a.missed?' '+a.missed:''))
     }else status.textContent=step?(step==='noon'?signed(noon.value)+' points. ':'')+a.messages[step]:
       'Choose a plan and follow the groups one step at a time. This is a small invented example.'
     resume()
     if(focus){
       heading.focus({preventScroll:true})
-      // The page already has scroll padding for its fixed navigation.
-      const offset=parseFloat(getComputedStyle(heading).scrollMarginTop)
-      scrollTo({top:scrollY+heading.getBoundingClientRect().top-offset,behavior:'instant'})
+      alignStep()
     }
   }
   function go(n:number){index=n;elapsed=0;show()}
@@ -120,9 +125,19 @@ export async function start(root:HTMLElement){
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(root)
   document.addEventListener('visibilitychange',resume)
   reduce.addEventListener('change',resume)
+  // Reflowing five scroll scenes can move the game by several screens.
+  // The observer still describes the previous viewport during resize.
+  window.addEventListener('resize',()=>{
+    if(!visible)return
+    const rect=root.getBoundingClientRect()
+    if(rect.bottom<=0||rect.top>=innerHeight)alignStep()
+  })
   small.addEventListener('change',async()=>{
     const m=small.matches
+    const focused=sets.findIndex(set=>set.contains(document.activeElement))
+    if(focused>=0)active=focused
+    show(false)
     const updated=await loadArt(m,true)
-    if(m===small.matches){art=updated;show(false)}
+    if(m===small.matches){art=updated;render()}
   })
 }

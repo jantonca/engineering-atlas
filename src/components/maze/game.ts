@@ -1,5 +1,5 @@
 import {interval,point,signed,range} from './waiting.ts'
-import type {Flag} from './season.ts'
+import {choice,draw,register,type Flag} from './season.ts'
 
 export const choices=[
   {name:'gate',question:'Who gets which map?',options:['Visitors pick','Draw for each person','Draw for each group']},
@@ -49,6 +49,19 @@ function tally(plan:Plan,map:Flag,noon:boolean){
   if(!plan.exit&&!noon&&map==='old'){total++;out++}
   return {total,out,fast,lost}
 }
+// Carry the gate's tickets through every shot. Only the personal draw
+// gives the parents separate flags. The first phone belongs to the father.
+function tickets(gate:Plan['gate']){
+  const maps=gate===0?choice:draw
+  const breaker=gate===0?'Runners':'Family'
+  return {
+    maps,breaker,mother:gate===1?'old':undefined,
+    parade:[['runner',maps.Runners],['mate',undefined],['teen',maps.Teenagers],['student',maps['Father and child']]],
+    ledger:register.map(({id,name})=>({id,name,flag:maps[name]}))
+  } as const
+}
+export type Tickets=ReturnType<typeof tickets>
+
 export function season(plan:Plan){
   const early=!plan.board,broken=!plan.tower
   const old=tally(plan,'old',early),fresh=tally(plan,'new',early)
@@ -67,11 +80,11 @@ export function season(plan:Plan){
   const missed=early?'Nobody saw the evening count or the later results.':''
   const messages:Record<Step,string>={
     gate:['The faster groups choose the new map.','The parents draw different maps. The report uses the first phone, even if they follow the other one.','The drum mixes fast and slow groups on both sides.'][plan.gate],
-    wall:broken?'The new map cuts a lane. Groups with the old map use it too.':'The horn stops the test. The farm fixes the route and starts four weekends again.',
+    wall:broken?'The new map cuts a lane. Groups with the old map use it too.':'The horn stops the test. The farm fixes the route and starts the four weekends over.',
     noon:early?'The farm opens the bottle and stops at noon.':'The gain looks big. The farm puts the cork back and waits.',
-    count:plan.exit?'The list reveals the missing groups. The farm fixes loading and starts four weekends again.':'The farm counts the share of clicks in time. One group clicks twice. The counter misses everyone waiting at the gate.',
+    count:plan.exit?'The list reveals the missing groups. Once the map loads for everyone, a fresh draw starts a new four-weekend test.':'The farm counts the share of clicks in time. One group clicks twice. The counter misses everyone waiting at the gate.',
     end:missed?why+' '+missed:why
   }
-  return {plan,early,broken,steps,old,fresh,gain,issue,estimate,why,missed,report,uncertainty,messages}
+  return {plan,tickets:tickets(plan.gate),early,broken,steps,old,fresh,gain,issue,estimate,why,missed,report,uncertainty,messages}
 }
 export type Season=ReturnType<typeof season>

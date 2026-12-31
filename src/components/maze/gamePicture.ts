@@ -3,10 +3,12 @@ import {stage} from './stage.ts'
 import {board,box,dot,line,flag} from './timber.ts'
 import {assignment} from './assignment.ts'
 import {success,horn} from './success.ts'
+import {screen} from './evening.ts'
 import {counting} from './counting.ts'
 import {wait} from './wait.ts'
 import {cord,glow,meadow} from './rope.ts'
 import type {Season,Step} from './game.ts'
+import {waiting,lateVisitors} from './season.ts'
 import {ramp} from './maze.ts'
 
 // The four controls hang directly below their stations. On a narrow
@@ -23,7 +25,7 @@ export function stations(s:Stage,active:number){
     if(j===1)horn(s,x+7,y+46*k,1.24*k,0)
     if(j===2){
       act('read',x-36*k,y+56*k,.589*k)
-      s.person('runner',x+55*k,y+67*k,1.31*k,{map:'new'})
+      s.person('student',x+55*k,y+67*k,1.31*k,{map:'old'})
     }
     if(j===3)spot(x,y-34*k,k*.606,()=>{
       board(c)
@@ -65,6 +67,7 @@ function record(s:Stage,a:Season){
 }
 function reality(s:Stage,a:Season){
   const {c,m,w,top,left,right,bottom,person,windowAt}=s
+  const {maps,mother,ledger}=a.tickets
   const width=right-left,h=bottom-top
   const size=Math.max(width/s.art.field.width,h/s.art.field.height)
   const fw=size*s.art.field.width,fh=size*s.art.field.height
@@ -81,17 +84,20 @@ function reality(s:Stage,a:Season){
   const x=w*.5
   if(a.fresh.lost){
     box(c,'#211941ad',left,top,width,h)
-    windowAt(x-34,158,.61,'draw')
+    windowAt(x-34,158,.61,'draw',0,ledger)
     glow(s,x-41,167,163,'#ff982fbd')
-    for(let i=-1;i<=1;i++){
-      const u=x-40+i*112
-      flag(c,'new',u-27,154,.83)
-      if(!i)s.pose('nap',u,272,1.22)
-      else{
-        person(i<0?'scout':'teen',u,264,1.12,{raised:.9})
-        person(i<0?'kid':'boy',u-39,279,.91)
-        glow(s,u+29,176,38,'#ffe588cc')
+    for(const [i,{leader,other}] of lateVisitors.entries()){
+      const u=x-142+i*129,v=i===1?279:259
+      const map=waiting[i].flag
+      if(other==='sleepy'){
+        s.pose('nap',u+66,v+11,1.12)
+        flag(c,map,u+86,v-106,1.02)
+      }else{
+        person(other,u-42,v-7,.95)
+        flag(c,map,u-23,v-142,1.1)
       }
+      person(leader,u,v,1.1,{raised:1})
+      screen(s,u+34,v-88,1.1,false)
     }
   }
   if(!a.issue){
@@ -115,10 +121,10 @@ function reality(s:Stage,a:Season){
   }
   if(!a.plan.gate){
     if(!a.fresh.lost){
-      person('elder',x-167,214,1.22,{map:'old',walk:22})
+      person('elder',x-167,214,1.22,{map:maps.Grandparents,walk:22})
       person('friend',x-98,219,1.08,{walk:10})
       person('mum',x+43,280,1.17,{walk:22})
-      person('dad',x+152,254,1.16,{map:'old',walk:38})
+      person('dad',x+152,254,1.16,{map:maps.Family,walk:38})
       for(let i=0;i<64;i++){
         const v=i<26?x-243+i*8:x-38+(i-26)*8
         s.corn(v,(i<26?280:342)+11*Math.sin(i*7),.65,i)
@@ -127,19 +133,19 @@ function reality(s:Stage,a:Season){
     for(let i=0;i<2;i++){
       const u=x-193+133*i,y=434-i*32
       dot(c,'#5426348f',u-25,y+16,67,10)
-      flag(c,'new',u-44,y-225,1.41,-.1)
+      if(!i)flag(c,maps.Runners,u-44,y-225,1.41,-.1)
       s.prop('win'+i,u,y,1.78)
     }
   }else if(a.plan.gate===1){
     const u=x-(a.early||a.fresh.lost?123:0)
-    person('mum',u-63,425,1.35,{yaw:-1,map:'old'})
-    person('dad',u+76,434,1.34,{map:'new',look:1})
+    person('mum',u-63,425,1.35,{yaw:-1,map:mother})
+    person('dad',u+76,434,1.34,{map:maps.Family,look:1})
     s.pose('sit',u,463,.84)
   }else if(a.broken||a.early){
-    person('elder',x-75,334,1.36,{map:'old',walk:38})
+    person('elder',x-75,334,1.36,{map:maps.Grandparents,walk:38})
     person('friend',x-149,311,1.27,{walk:11})
-    if(a.early)person('runner',x+11,314,1.07,{walk:24,map:'new'})
-    if(a.broken&&!a.early)person('dad',x+58,478,1.63,{map:'new',leaves:true,walk:30})
+    if(a.early)person('runner',x+11,314,1.07,{walk:24,map:maps.Runners})
+    if(a.broken&&!a.early)person('dad',x+58,478,1.63,{map:maps.Family,leaves:true,walk:30})
   }
   if(a.early){
     dot(c,'#51253a82',x+103,465,147,17)
@@ -150,13 +156,13 @@ function reality(s:Stage,a:Season){
 export function picture(s:Stage,a:Season,step:Step,half:number){
   const {t,m,c,art}=s
   const frame=(p:number)=>stage(c,art,m,p,-s.left,-s.top)
-  if(step==='gate')assignment(a.plan.gate===1?frame(t*.35):s,[0,2,1][a.plan.gate],true)
+  if(step==='gate')assignment(a.plan.gate===1?frame(t*.35):s,[0,2,1][a.plan.gate],a.tickets)
   if(step==='wall'){
-    if(a.broken)assignment(s,4,true)
-    else if(t<.63)success(frame(.93*t/.63),3)
-    else success(frame(.85*(t-.63)/.37),4)
+    if(a.broken)assignment(s,4,a.tickets)
+    else if(t<.63)success(frame(.93*t/.63),3,a.tickets)
+    else success(frame(.85*(t-.63)/.37),4,a.tickets)
   }
-  if(step==='noon')wait(s,0,!a.early)
+  if(step==='noon')wait(s,0,!a.early,a.tickets)
   if(step==='count'){
     if(t<.43)counting(frame(.88*t/.43),a.plan.exit?2:0)
     else counting(frame(.2+.58*ramp(.43,1,t)),a.plan.exit&&t>.76?4:3)

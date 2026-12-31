@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {season,sound,first} from './game.ts'
 import {noon,final} from './waiting.ts'
-import {assigned,reported,absent} from './season.ts'
+import {assigned,reported,absent,choice,draw,rows,waiting} from './season.ts'
 
 test('all 24 seasons have a reproducible report, and only one supports a range',()=>{
   const gains=[26.7,26.7,19.8,19.7,4.3,4.3,1.5,1.5,16.3,15.9,5,4]
@@ -33,4 +33,26 @@ test('the opening and the repaired season use different groups and stopping rule
   assert.equal(end.old.fast,end.fresh.fast)
   assert.deepEqual([end.old.out,end.fresh.out],[900,960])
   assert.equal(end.uncertainty,'Range +0.5 to +7.5')
+})
+
+test('returning visitors keep their gate flags at the wall, noon, the rail and the end',()=>{
+  for(const gate of [0,1,2] as const){
+    const expected=gate===0?choice:draw
+    const {tickets}=season({...first,gate})
+    const {maps,breaker,mother,parade,ledger}=tickets
+    assert.equal(breaker,gate===0?'Runners':'Family')
+    assert.equal(maps[breaker],'new')
+    assert.equal(maps.Grandparents,'old')
+    assert.equal(mother,gate===1?'old':undefined)
+    assert.deepEqual(Object.fromEntries(parade),{
+      runner:expected.Runners,mate:undefined,teen:expected.Teenagers,student:expected['Father and child']
+    })
+    assert.equal(rows[0][0].flag,maps['Father and child'])
+    for(const {name,flag} of ledger){
+      assert.equal(flag,expected[name])
+      assert.equal(maps[name],flag)
+    }
+    assert.deepEqual(season({...sound,gate}).tickets,tickets)
+  }
+  assert.ok(waiting.every(group=>group.flag==='new'&&!group.back))
 })

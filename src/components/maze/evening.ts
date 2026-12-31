@@ -1,5 +1,5 @@
 import {projection} from './maze.ts'
-import {checkout,outcome,waiting} from './season.ts'
+import {checkout,outcome,waiting,lateVisitors} from './season.ts'
 import type {Stage} from './stage.ts'
 import {flag,line,box,dot,path} from './timber.ts'
 
@@ -13,7 +13,7 @@ function distantLights(s:Stage,x:number,y:number,k:number){
   const {c}=s
   for(const [i,{flag:map}] of waiting.entries()){
     const u=x+(i-1)*56*k,v=y+(i===1?44:31)*k
-    s.person(['scout','elder','teen'][i],u,v+31*k,k*.66,{noShadow:true})
+    s.person(lateVisitors[i].leader,u,v+31*k,k*.66,{raised:1,noShadow:true})
     flag(c,map,u-14*k,v-59*k,.75*k)
     glow(s,u+11*k,v-20*k,34*k,'#9fefffdd')
     dot(c,'#ffffed',u+11*k,v-20*k,5*k)
@@ -45,7 +45,7 @@ function lamp(s:Stage,x:number,y:number,k:number){
     glow(s,0,41,41,'#fff8999f')
   })
 }
-function screen(s:Stage,x:number,y:number,z:number,on:boolean){
+export function screen(s:Stage,x:number,y:number,z:number,on:boolean){
   const {c,t,spot}=s
   spot(x,y,z,()=>{
     if(on){
@@ -80,8 +80,7 @@ export function phones(s:Stage,restart:boolean){
     const lift=restart?1-beat(.14,.39):beat(.19,.37)
     const walk=move?move*160:undefined
     const z=i===1?1.13*k:k
-    const other=['junior','friend','boy'][i]
-    const leader=['scout','elder','teen'][i]
+    const {leader,other}=lateVisitors[i]
     const sleepy=i===2&&!restart
     const ax=x+(i===2?(restart?-44:66):-43)*z,ay=y+(i===2?7:-14)*z
     const fresh=restart?beat(.11+i*.095,.245+i*.095):1
@@ -98,9 +97,7 @@ export function phones(s:Stage,restart:boolean){
         flag(c,map,(gx-82*gk)*(1-fresh)+u*fresh,(gy-68*gk)*(1-fresh)+v*fresh,z*(.47+.53*fresh),.24*(1-fresh))
       }
     }
-    person(leader,x,y,z,{walk,raised:i===1?undefined:lift,noShadow:true})
-    const u=x+(i===1?35:31)*z,v=y-(i===1?46:47+33*lift)*z
-    if(i===1)line(c,'#ffbd78',6*z,x+24*z,y-43*z,u,v)
-    screen(s,u,v,z,restart)
+    person(leader,x,y,z,{walk,raised:lift,noShadow:true})
+    screen(s,x+31*z,y-(47+33*lift)*z,z,restart)
   }
 }

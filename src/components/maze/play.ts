@@ -2,7 +2,7 @@ import {clamp,open,ramp,ring,length} from './maze.ts'
 
 export const maps={old:'plum triangle',new:'turquoise swallowtail'}
 export const text={
-  claim:'The new map gets more people out in time.', question:'Ship it?',
+  claim:'The new map gets more groups out in time.', question:'Ship it?',
   result:'The number is true. So is the hole in the corn.',
   caption:`Groups with the old map carry a ${maps.old} along winding paths. A family checks the new map twice and walks through the corn. Other groups with a ${maps.new} follow. Facing away from the damage, the woman at the exit smiles at her counter.`
 }

@@ -87,7 +87,7 @@ Choose a [main number](https://www.microsoft.com/en-us/research/articles/stedii-
 
 [Guardrails](https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/) can cover errors, loading time or cancellations. They can reveal only harm you thought to measure.
 
-<Say topic="A win">We ship if checkout completion rises by at least one point and errors do not rise.</Say>
+<Say topic="A win">Before the test, I write down the smallest gain that pays and how many errors we can accept.</Say>
 
 <div class="farm-question" id="counting">
 <Predict id="counting" question={`The draw gave each map to ${numbers.old} groups. The report has ${numbers.old} with the old map and ${numbers.fresh} with the new one. What comes first?`} options={[
@@ -107,7 +107,7 @@ Choose a [main number](https://www.microsoft.com/en-us/research/articles/stedii-
   {title:'Fix the map and draw again.',text:'The farm repairs the map. That changes what it tests, so it needs a new draw and new results.',detail:'The maps load. The groups walk in with torches.'},
 ]} />
 
-[Check the counts first](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/). Look for redirects in one version, lost events or a filter applied after the draw. If logs preserve all assignments and outcomes, [rebuild the original comparison](https://docs.statsig.com/statsig-warehouse-native/guides/best-practices#use-metric-level-reloads) without another test.
+[Check the counts first](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/). Look for redirects in one version, lost events or a filter applied after the draw. If logs preserve all assignments and outcomes, [rebuild the original comparison](https://docs.statsig.com/statsig-warehouse-native/analysis-tools/pipeline-overview#types-of-dags) without another test.
 
 <Say topic="Missing groups">I expected a 50–50 split. I look for the missing users before I read the result.</Say>
 
@@ -264,7 +264,7 @@ In May 2026, [Amplitude acquired](https://www.sec.gov/Archives/edgar/data/186669
     instead:'Use Optimizely if you also need to assign visitors and decide when the evidence is strong enough.'}
 ]} />
 
-Optimizely [defaults to sequential testing](https://docs.optimizely.com/analytics/docs/sample-size-calculator-overview). Its size calculator assumes a fixed end. [Google Optimize ended in September 2023](https://support.google.com/analytics/answer/12979939). [Firebase A/B Testing](https://firebase.google.com/docs/ab-testing) is a separate option for apps.
+Optimizely [defaults to sequential testing](https://docs.optimizely.com/analytics/docs/sample-size-calculator-overview). The sample size calculator in Optimizely Analytics assumes a fixed end. [Google Optimize ended in September 2023](https://support.google.com/analytics/answer/12979939). [Firebase A/B Testing](https://firebase.google.com/docs/ab-testing) is a separate option for apps.
 
 </details>
 </RefSection>
@@ -307,7 +307,7 @@ Wait. The gain is +4.0 points with a range of +0.5 to +7.5. The team chose a fix
 
 The gain is +1.5 points. The range of +0.1 to +2.9 clears zero, so the result is statistically significant. But some gains in that range would lose money. I would keep the decision open.
 
-**I would sign** if a lower fee made even a gain of 0.1 points worthwhile and the service met our speed limit.
+**I would sign** if the service met our speed limit and a gain of 0.05 points covered the lower fee. The whole range is above that.
 
 </Drill>
 

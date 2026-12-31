@@ -1,12 +1,14 @@
 import {box,dot,flag,line,ledger} from './timber.ts'
 import {outcome,draw,shortcut,returnVisit,type Group} from './season.ts'
+import type {Tickets} from './game.ts'
 import type {Stage} from './stage.ts'
 
-function arrivals(s:Stage,mix:boolean,handout:boolean){
+function arrivals(s:Stage,mix:boolean,tickets?:Tickets){
+  const handout=!!tickets
   const {m,c,beat,person,windowAt,w,t}=s
   const k=m?.93:1.34,scale=m?.61:.84
   windowAt(w*.5,m?148:190,scale,mix?'draw':'basket',beat(.01,.56)*19)
-  const log=outcome('assignment',Number(mix),t).maps
+  const log=tickets?.maps??outcome('assignment',Number(mix),t).maps
   // Each party takes a different route away from the two baskets or drum.
   function party(group:Group,role:string,u:number,v:number,i:number){
     const side=log[group]==='old'?-1:1
@@ -48,7 +50,7 @@ function arrivals(s:Stage,mix:boolean,handout:boolean){
     party('Cousins','teacher',m?46:110,m?465:377,5)
   }
 }
-function together(s:Stage){
+function together(s:Stage,tickets?:Tickets){
   const {m,c,w,t,beat,person,windowAt,pose,spot}=s
   windowAt(w*.5,145,m?.62:.8,'draw')
   const pull=beat(.015,.245)-beat(.49,.68),go=beat(.66,.94)
@@ -59,14 +61,14 @@ function together(s:Stage){
   if(turn>0){
     const yaw=Math.round(3-6*turn)
     dot(c,'#36233577',mother,y,24*k,4*k)
-    flag(c,'old',mother-19*k,y-(45+87*turn)*k,k*turn,.015)
+    flag(c,tickets?.mother??'old',mother-19*k,y-(45+87*turn)*k,k*turn,.015)
     line(c,'#472131',3*k,mother+8*k,y-42*k,chair-21*k,y-40*k)
     pose('pull'+yaw,mother,y,k)
     dot(c,'#3623356e',chair,y+2*k,23*k,4*k)
     pose('pram'+Math.round(3-3*turn),chair,y-5*k,.72*k)
   }else person('mum',mother,y,k,{walk,look:.68})
   const lean=.21*pull
-  person('dad',father,y+5*k,k,{walk,map:draw.Family,look:1,lean})
+  person('dad',father,y+5*k,k,{walk,map:tickets?.maps.Family??draw.Family,look:1,lean})
   const sit=t>.155&&t<.59
   const dogY=y+54*k
   c.strokeStyle='#422130';c.lineWidth=2.2*k;c.beginPath()
@@ -126,20 +128,27 @@ function drinks(s:Stage){
       ledger(c,zoom===1?0:-1)
     })
 }
-function shortcutPath(s:Stage,breach:boolean){
+function shortcutPath(s:Stage,tickets?:Tickets){
+  const breach=!!tickets
   const {w,m,beat,person,put,corn,straw}=s
   const k=m?1.624:1.64,bend=m?48:115
   const entry=w*.49,edge=m?310:breach?291:248
   const pass=beat(.025,.30),sneak=breach?beat(.737,.972):beat(.5,.88)
   const d=breach?beat(.365,.626):beat(.02,.32)
   const gap=breach?beat(.142,.357):beat(0,.18)
-  const family=()=>{
+  const breakThrough=(group:Tickets)=>{
     const step=beat(.065,.612)
     const start=entry+(m?20:0)
     const u=start+step**3*(s.right-start+216),v=edge-85+step*(m?218:239)
     const size=k*.88,walk=step*343
-    person('mum',u-79*size,v-31,size*.9,{walk})
-    person('dad',u,v,size,{walk,map:draw.Family,leaves:step>.22})
+    const map=group.maps[group.breaker]
+    if(group.breaker==='Runners'){
+      person('mate',u-48*size,v-24,size*.97,{walk:walk+22,lean:.17})
+      person('runner',u,v,size,{walk,map,lean:.12})
+      return
+    }
+    person('mum',u-79*size,v-31,size*.9,{walk,map:group.mother})
+    person('dad',u,v,size,{walk,map,leaves:step>.22})
     person('dog',u+39*size,v+47,size*.6,{walk,leaves:step>.24})
   }
   for(let i=0;i<27*(breach?beat(.17,.45):1);i++)straw(entry+Math.sin(i*1.18)*53+15,85+367*(i/27),.38,i)
@@ -150,10 +159,10 @@ function shortcutPath(s:Stage,breach:boolean){
   const walk=d<1||sneak>0?d*155+sneak*232:undefined
   const couple=()=>{
     person('friend',x-46*k,y-12*k,k,{walk,yaw})
-    person('elder',x,y,k,{walk,map:shortcut.flag,yaw,lean:.18*sneak})
+    person('elder',x,y,k,{walk,map:tickets?.maps.Grandparents??shortcut.flag,yaw,lean:.18*sneak})
   }
   if(y<edge+8)couple()
-  if(breach&&gap<.77)family()
+  if(tickets&&gap<.77)breakThrough(tickets)
   const pitch=m?6.5:6
   for(let i=Math.floor(s.left/pitch);i<=s.right/pitch;i++){
     const a=i*pitch
@@ -162,16 +171,16 @@ function shortcutPath(s:Stage,breach:boolean){
     corn(a,edge+14*Math.cos(i*7),k*(breach?.8:.91),i,sway)
   }
   if(y>=edge+8)couple()
-  if(breach&&gap>=.77&&s.t<.612)family()
+  if(tickets&&gap>=.77&&s.t<.612)breakThrough(tickets)
   if(!breach&&pass<1)person('dad',entry+pass*w*.79,edge-3+187*pass,k,{walk:pass*340,map:draw.Family,leaves:true})
   put('crow'+Number(s.t>.55),m?59:269,m?436:398,1.4)
 }
-export function assignment(s:Stage,i:number,season=false){
+export function assignment(s:Stage,i:number,tickets?:Tickets){
   s.field('morning',s.m?186:203,true)
   const {shot}=outcome('assignment',i,s.t)
-  if(shot==='together')together(s)
+  if(shot==='together')together(s,tickets)
   else if(shot==='return')drinks(s)
-  else if(shot==='shortcut')shortcutPath(s,season)
-  else arrivals(s,shot==='lottery',season)
+  else if(shot==='shortcut')shortcutPath(s,tickets)
+  else arrivals(s,shot==='lottery',tickets)
   s.foreground()
 }

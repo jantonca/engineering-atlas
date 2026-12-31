@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {leftEnd,checkIns,oldRate,targetRate,groups,register,returnVisit,shortcut,choice,draw,rows,checkout,waiting,assigned,reported,absent,
+import {leftEnd,checkIns,lateVisitors,oldRate,targetRate,groups,register,returnVisit,shortcut,choice,draw,rows,checkout,waiting,assigned,reported,absent,
   probability,outcome,returned,places,clickCount,beats,printAt,type Lesson} from './season.ts'
 
 test('the old map baseline and the smallest worthwhile gain are in percentage points',()=>{
@@ -70,5 +70,17 @@ test('each beat has a still before the final tenth',()=>{
   for(const kind of Object.keys(beats) as Lesson[]){
     assert.equal(printAt[kind].length,beats[kind].length)
     assert.ok(printAt[kind].every(t=>t>0&&t<=.9))
+  }
+})
+
+test('the three pairs waiting for the map never appeared at the draw or the rail',()=>{
+  const seen=new Set(['dad','mum','runner','mate','teen','kid','elder','friend','jog','teacher',
+    'aunt','uncle','student','boy',...checkIns.flatMap(({role,other})=>[role,other])])
+  assert.equal(lateVisitors.length,waiting.length)
+  for(const {leader,other} of lateVisitors){
+    for(const person of [leader,other]){
+      assert.ok(!seen.has(person),person)
+      seen.add(person)
+    }
   }
 })

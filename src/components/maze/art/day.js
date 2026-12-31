@@ -7,6 +7,7 @@ import {visitor,wardrobe,spaniel,buggy} from './visitors.js'
 import {keeperFace} from './keeper.js'
 import {actions,nap,sitting} from './acting.js'
 import {at,g,line} from './brush.js'
+import {lateVisitors} from '../season.ts'
 import {prepare} from '../field.ts'
 import {projection,ring} from '../maze.ts'
 import {sprite} from '../walkers.ts'
@@ -87,12 +88,19 @@ for(const who of ['dad','mum','elder','friend','boy','student','runner','mate','
     // The aunt stops after 51 units, just before the last stride.
     const steps=who==='aunt'?7:8
     for(let i=0;i<steps;i++)add(who+'w'+i,pose(1,(i+.2)*Math.PI/4))
-    if(who!=='mate'&&who!=='jog')add(who+'w8',pose(1))
+    if(!fast)add(who+'w8',pose(1))
   }
 }
-for(const role of ['scout','dad','teen']){
-  for(let j=0;j<=(role==='dad'?0:5);j++)add(role+'up'+j,visitor(role,{flag:true,raise:(j+.01)/5,down:.88-j*.17}),2)
-  for(let i=0;i<8;i++)add(role+'torch'+i,visitor(role,{flag:true,raise:.04,stride:Math.PI*(i+.2)/4}),1.43)
+add('runnerBoot',visitor('runner',{kick:1}),1.9)
+for(const {other} of lateVisitors){
+  for(let i=0;i<=8;i++){
+    const stride=i===8?0:Math.PI*(i+.2)/4
+    add(other+'w'+i,visitor(other,{stride}),i===8?2:1.48,-41,-97,86,108)
+  }
+}
+for(const role of ['dad',...lateVisitors.map(pair=>pair.leader)]){
+  for(let j=0;j<=(role==='dad'?0:5);j++)add(role+'up'+j,visitor(role,{flag:true,raise:(j+.01)/5,down:.88-j*.17}),2,-41,-97,86,108)
+  for(let i=0;i<8;i++)add(role+'torch'+i,visitor(role,{flag:true,raise:.04,stride:Math.PI*(i+.2)/4}),1.43,-41,-97,86,108)
 }
 for(let i=-3;i<=3;i++)add('dogt'+i,spaniel(.6,0,1,i/3),1.72)
 for(let i=0;i<8;i++)add('dogb'+i,spaniel(.6,0,Math.sin(i*Math.PI/4),-1),1.52)

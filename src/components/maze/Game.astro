@@ -81,7 +81,7 @@ const best=season(sound)
   @media(max-width:960px){
     .row {flex-wrap:wrap}
     .actions {margin-left:auto;gap:.4rem}
-    .farm {height:clamp(336px,54svh,520px)}
+    .farm {height:clamp(390px,54svh,520px)}
     .farm.planning {height:clamp(427px,59svh,580px)}
     .stations {display:block}
     .notes {width:min(100cqw,100cqh * 390 / 510);aspect-ratio:390 / 510}
@@ -94,11 +94,11 @@ const best=season(sound)
   }
   @media(max-width:360px){
     .farm.planning {height:404px}
-    .row {font-size:.94rem}
-    .actions {gap:.4rem}
-    button {font-size:.92rem}
+    .row {font-size:.94rem;flex-direction:column;align-items:stretch}
+    .actions {margin:0;flex-wrap:wrap}
+    button {flex:1 1 auto;font-size:.92rem}
   }
-  @media(max-width:960px) and (max-height:500px){
+  @media(min-width:600px) and (max-width:960px) and (max-height:500px){
     .farm,.farm.planning,.farm.split {height:202px}
     .farm.split {flex-direction:row}
     .split .panel + .panel {border:0;border-left:3px solid #4d2225}

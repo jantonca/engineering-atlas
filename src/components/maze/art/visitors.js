@@ -15,6 +15,11 @@ export function head(tone,cut,h,tilt,spec,yaw=1){
  const clearJaw=!beard&&(yaw<0||cut==='bun')
  const cap='#30415a'
  const locks={
+ brim:path('M-12 -5L-10 -16Q-3 -14 5 -16L11 -5Z','#86422f')+path('M-10 -8L9 -10L10 -6L-11 -5Z','#ffcd61')+path('M-19 -4Q-4 -8 19 -6Q17 -2 10 -3L-17 0Z','#df8533'),
+ beret:path('M-11 1Q-22 -7 -8 -14Q6 -20 12 -8Z','#922238')+path('M-14 -8Q-4 -18 9 -12L-4 -11Z','#ff7341')+line('M-11 1L11 -7','#e5392c',4),
+ braid:seq(5,i=>oval(-11-i*1.6,i*4,4,4,c))+path('M-23 11L-12 17L-24 20Z','#ffc15c')+line('M-10 -5Q-6 -12 5 -9','#ffdf8d',2),
+ band:path('M-11 -1Q-8 -21 6 -13L13 -5Z','#972a36')+line('M-12 0L13 -5','#ffbd54',3),
+ wrap:path('M-3 -12Q-22 -10 -12 4L-19 16L-5 9Q-10 -7 11 -4Q8 -13 -3 -12Z','#58305d')+path('M-14 -4Q-5 -15 9 -8L-1 -8Z','#fba5be')+line('M-9 5Q-9 -9 10 -5','#f2ba78',2),
  cap:path('M-11 2Q-15 -9 -5 -12Q8 -17 12 -4L3 -5L-5 1Z',cap)+path('M-6 -11Q7 -15 11 -4L7 -4Q3 -11 -6 -11','#768392')+path('M1 -4Q9 -6 19 -2L17 0L0 -2Z',ink)+line('M2 -4L17 -2','#eea045',1),
  wool:path('M-11 1Q-15 -11 -5 -13Q4 -17 10 -7L12 -4Z',cap)+oval(-6,-14,4,4,'#ffe2af')+path('M-12 -2L10 -9L13 -4L-10 3Z','#b8b3ba')+line('M-7 -3L-6 1M-3 -4L-2 0M1 -5L2 -1M5 -7L6 -3','#ffeabd',1.3),
  bun:oval(-10,-10,7,6,c)+path('M-10 -15Q-5 -17 -3 -9L-7 -11Z','#ffaa51')+path('M-14 -7L-8 -12L-4 -10L-10 -6Z','#c73625'),
@@ -143,6 +148,12 @@ export function buggy(stolen,yaw=1,alert=false){
 // Figure coordinates are relative to the heels. The grip is also the
 // pivot of the flag. Turn through front and three-quarter drawings.
 export const wardrobe={
+ hiker:['oak',1,'brim',1,'beard'],
+ climber:['tan',0,'braid',3,'bag'],
+ painter:['blue',3,'beret',0,'glass'],
+ weaver:['brick',2,'wrap',0,''],
+ guardian:['ivory',2,'curls',1,'glass'],
+ sleepy:['blue',0,'band',0,'bag'],
  dad:['blue',1,'cap',0,'glass beard'],
  mum:['ivory',2,'bun',0,'bag'],
  elder:['oak',3,'sweep',4,'glass beard'],

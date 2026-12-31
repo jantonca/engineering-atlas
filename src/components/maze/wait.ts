@@ -1,3 +1,4 @@
+import type {Tickets} from './game.ts'
 import type {Stage} from './stage.ts'
 import {watch} from './watch.ts'
 import {vines,beds} from './crops.ts'
@@ -32,7 +33,7 @@ function toast(s:Stage,later:boolean,capped:boolean){
     }
   })
 }
-function parade(s:Stage,later:boolean,capped:boolean){
+function parade(s:Stage,later:boolean,capped:boolean,tickets?:Tickets){
   const {m,beat,t,c,left,right,top,bottom}=s
   meadow(s,false)
   const days=later?readingAt(t).position:0
@@ -44,10 +45,12 @@ function parade(s:Stage,later:boolean,capped:boolean){
     glow(s,right,132,245,'#ff7a2d98')
   }
   if(!m)beds(s,860,112,Math.max(230,right-860),84,.7+days*.06,days/5)
+  const visitors=tickets?.parade??[['runner','new'],['mate','old'],['teen','new'],['student','old']] as const
   const go=later?t*.68:beat(.1,.96)*.12
   for(let j=0;j<(m?2:4);j++){
     const x=m?322+go*14+j*29:861+((go+j*.15)%1)*187
-    s.person(['runner','mate','teen','student'][j],x,153+j%2*18,m?.46:.63,{walk:go*270+25*j,map:j%2?'old':'new'})
+    const [role,map]=visitors[j]
+    s.person(role,x,153+j%2*18,m?.46:.63,{walk:go*270+25*j,map})
   }
   toast(s,later,capped)
   measure(s,'wait',Number(later))
@@ -105,8 +108,8 @@ function plan(s:Stage){
   })
   act(beat(.1,.3)>.8?'written':'write2',m?79:378,(m?301:371)-lift,m?.48:.81)
 }
-export function wait(s:Stage,i:number,capped=false){
-  if(i<2)parade(s,i===1,capped)
+export function wait(s:Stage,i:number,capped=false,tickets?:Tickets){
+  if(i<2)parade(s,i===1,capped,tickets)
   else if(i===2)patch(s)
   else if(i===3)plan(s)
   else watch(s)

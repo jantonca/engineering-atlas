@@ -30,6 +30,13 @@ export const rows=(['old','new'] as const).map(flag=>Array.from({length:places},
   id:i+1+(flag==='new'?places:0),flag,back:flag==='old'||!missing.includes(i)
 })))
 export const waiting=rows[1].filter(place=>!place.back)
+// None of these pairs returned a flag at the rail. Keep their faces
+// together from the first distant lights through the next draw.
+export const lateVisitors=[
+  {leader:'hiker',other:'climber'},
+  {leader:'painter',other:'weaver'},
+  {leader:'guardian',other:'sleepy'}
+] as const
 const nextDraw:Flag[]=['old','new','old']
 export const checkout=rows.flatMap(row=>row.slice(0,4))
 // The camera sees only these six check-ins before the full rail.

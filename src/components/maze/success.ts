@@ -1,3 +1,4 @@
+import type {Tickets} from './game.ts'
 import type {Stage} from './stage.ts'
 import {board,box,dot,line,path,flag} from './timber.ts'
 import {outcome,draw,visitorsAtExit} from './season.ts'
@@ -83,7 +84,8 @@ export function horn(s:Stage,x:number,y:number,k:number,n:number){
     }
   },-.81*(1-n))
 }
-function alarm(s:Stage){
+function alarm(s:Stage,tickets?:Tickets){
+  const runners=tickets?.breaker==='Runners'
   const {c,m,w,beat,t,corn,person,windowAt,spot,pose,put}=s
   s.field('morning',176,true)
   const warn=beat(.32,.4),start=beat(.07,.255),peek=beat(.51,.605),leave=beat(.765,.915)
@@ -91,7 +93,7 @@ function alarm(s:Stage){
   const inside=start-back,z=m?1.19:1.57,entry=w*.52
   const boot=beat(.245,.34)-beat(.454,.57)
   const gateX=m?92:256,gateY=m?107:158,k=m?.41:.65
-  windowAt(gateX,gateY,k,'draw',.33)
+  windowAt(gateX,gateY,k,'draw',.33,tickets?.ledger)
   spot(gateX,gateY,k,()=>{
     for(let i=0;i<3;i++){
       const f=1-beat(.36+i*.04,.5+i*.04)
@@ -102,18 +104,20 @@ function alarm(s:Stage){
   horn(s,m?315:882,m?184:268,m?1:1.47,warn)
   const alert=warn>.5
   const rear=m?77:458,ry=m?192:213
-  flag(c,'old',rear-19,ry-106,.82)
-  if(alert){
-    pose('watch',rear,ry,.84)
-    pose('alert',rear+40,ry+9,.84)
-  }else{
-    person('elder',rear,ry,.84,{yaw:.37})
-    person('kid',rear+40,ry+9,.84)
-  }
+  flag(c,tickets?.maps.Grandparents??'old',rear-19,ry-106,.82)
+  if(alert)pose('watch',rear,ry,.84)
+  else person('elder',rear,ry,.84,{yaw:.37})
+  if(tickets)person('friend',rear+40,ry+9,.84)
+  else if(alert)pose('alert',rear+40,ry+9,.84)
+  else person('kid',rear+40,ry+9,.84)
   const mx=m?57:319,my=m?302:303
-  if(alert)pose('alarm',mx,my,z)
-  else person('mum',mx,my,z,{look:.94})
-  person('dog',entry+72*z,my+1,z*.65,{look:alert?1:0})
+  if(runners)person('mate',mx,my,z,{walk:start*60,lean:alert?-.1:.12})
+  else{
+    if(tickets?.mother)flag(c,tickets.mother,mx-21*z,my-129*z,z)
+    if(alert)pose('alarm',mx,my,z)
+    else person('mum',mx,my,z,{look:.94})
+    person('dog',entry+72*z,my+1,z*.65,{look:alert?1:0})
+  }
   const x=entry-(16-4*inside)*z,y=my+6+(m?168:204)*inside
   dot(c,'#542f376b',x-7*z,my+10,28*z*(1-inside),4*z)
   const pole=x-21*z,tip=my-128*z+inside*54,sway=.034*Math.sin(t*63)
@@ -121,14 +125,15 @@ function alarm(s:Stage){
   // His grip slides down the pole as he disappears into the corn.
   line(c,'#42212a',3.6*z,pole,tip+76*z,pole,grip)
   line(c,'#ffce79',1.5*z,pole,tip+76*z,pole,grip)
-  flag(c,draw.Family,pole+98*z*Math.sin(sway),tip,1.07*z,sway)
+  flag(c,tickets?tickets.maps[tickets.breaker]:draw.Family,pole+98*z*Math.sin(sway),tip,1.07*z,sway)
   // A low ridge at the back of the breach hides him as he goes into
   // the crop. His phone stays against his chest on the way back.
   const bank=338
   c.save()
   c.beginPath()
   c.rect(s.left,s.top,s.right-s.left,bank-s.top);c.clip()
-  if(peek===1&&!leave){
+  if(runners)person('runner',x,y,z,{walk:inside*140,noShadow:true})
+  else if(peek===1&&!leave){
     const glance=beat(.60,.657)-beat(.698,.761)
     pose('peek'+Math.round(3-6*glance),x,y,z)
   }else if(back>0)pose('retreat'+(back===1?8:Math.round(inside*16)%8),x,y,z)
@@ -158,13 +163,14 @@ function alarm(s:Stage){
   }
   if(boot>0)spot(entry-25*z,edge+12,z,()=>{
     c.beginPath();c.rect(0,-21,76,32);c.clip()
-    put('dad11k5',-56*(1-boot))
+    if(runners)pose('runnerBoot',-56*(1-boot))
+    else put('dad11k5',-56*(1-boot))
   })
 }
-function corrected(s:Stage){
+function corrected(s:Stage,tickets?:Tickets){
   const {m,beat,c,person,pose,put,corn,windowAt,w}=s
   s.field('noon',144,true)
-  windowAt(m?83:238,m?96:139,m?.37:.6,'draw')
+  windowAt(m?83:238,m?96:139,m?.37:.6,'draw',0,tickets?.ledger)
   put('tower',m?328:865,m?184:198,m?.98:1.08)
   const k=m?1.694:1.86,edge=m?301:289
   const touch=beat(.326,.405)-beat(.452,.517)
@@ -174,6 +180,12 @@ function corrected(s:Stage){
     const u=spacing*i
     const rustle=Math.abs(u-x-54*k)<19?.21*touch:0
     corn(u,edge+7*Math.cos(i*9),k*.84,i,rustle)
+  }
+  if(tickets?.breaker==='Runners'){
+    const run=beat(.09,.97)*(m?174:520)
+    person('mate',w*.19+run-47,y+37,k*.91,{walk:run+21,lean:.14})
+    person('runner',w*.28+run,y,k,{walk:run,map:tickets.maps.Runners,lean:.1})
+    return
   }
   // This leaf grows out of the wall. Its tip folds away from the
   // fingertip and springs back when he lets go.
@@ -188,23 +200,24 @@ function corrected(s:Stage){
   const look=1-beat(.091,.175)+beat(.205,.29)-beat(.306,.38)
   const turn=beat(.512,.648),go=beat(m?.596:.635,.938)
   const dad=x-go*(m?40:188),mum=x+(m?68:156)*k
+  const map=tickets?.maps.Family??draw.Family
   if(turn===0){
     dot(c,'#401e3285',x-11*k,y+1,35*k,4*k)
-    flag(c,'new',x-21*k,y-129*k,k)
+    flag(c,map,x-21*k,y-129*k,k)
     pose(touch>0?'touch'+Math.ceil(touch*5):'left'+Math.round(look*5),x,y,k)
-  }else person('corrected',dad,y,k,{map:'new',yaw:1-turn*2,walk:go?go*188:undefined})
+  }else person('corrected',dad,y,k,{map,yaw:1-turn*2,walk:go?go*188:undefined})
   const follow=beat(.66,.966)
   person('mum',mum+(m?19:0)*turn-(m?18:134)*follow,y+(m?32:26)*k,k*.93,{
-    yaw:1-2*beat(.485,.665),walk:follow?follow*141:undefined,look})
+    map:tickets?.mother,yaw:1-2*beat(.485,.665),walk:follow?follow*141:undefined,look})
   const run=beat(.55,.862)
   person('dog',x-(m?53:83)-run*(m?27:195),y+(m?55:49)*k,k*.56,{
     yaw:1-2*beat(.415,.55),walk:run?run*225:undefined,look:.73})
 }
-export function success(s:Stage,i:number){
+export function success(s:Stage,i:number,tickets?:Tickets){
   const {shot}=outcome('success',i,s.t)
   if(shot==='clicks'||shot==='cost')clicks(s,shot==='cost')
   else if(shot==='plan')morning(s)
-  else if(shot==='horn')alarm(s)
-  else corrected(s)
+  else if(shot==='horn')alarm(s,tickets)
+  else corrected(s,tickets)
   s.foreground()
 }

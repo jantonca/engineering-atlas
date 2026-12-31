@@ -4,29 +4,30 @@ import {planLift,amount,dates,evening,lit,readings,sampleSize,signed} from './wa
 import {examples,decision,exampleAt,release,tiny,teenagers} from './decision.ts'
 import type {Sign} from './signs.ts'
 
-export function lateSigns(kind:'wait'|'decide',i:number,t:number,m:boolean){
+export function lateSigns(kind:'wait'|'decide',i:number,t:number,m:boolean,landscape=false){
   const words:Sign[]=[],w=m?390:1100
   const add=(text:string,x:number,y:number,size=m?16:24,style='tag')=>words.push({text,x,y,size,style})
   const wait=kind==='wait'
   if(i<(wait?2:3)){
     const {a,b,y,zero,pole,mid,result,current}=layout(kind,i,t,m)
-    const x=m?92:165
+    // A short game panel has space beside the rope for the noon tally.
+    const x=landscape?-135:m?92:165
     if(wait){
       const date=current.index
-      add(dates[date],x,33)
+      add(dates[date],x,landscape?76:33)
       if(i?t>.025&&current.still:t>.595){
         const {n,old,fresh}=readings[date]
         if(i)add(amount(n)+' per map',x,76,m?15:20)
         else{
-          add('Old map, '+old+' of '+n,x,74,m?15:20,'old')
-          add('New map, '+fresh+' of '+n,x,111,m?15:20,'new')
+          add('Old map, '+old+' of '+n,x,landscape?153:74,m?15:20,'old')
+          add('New map, '+fresh+' of '+n,x,landscape?230:111,m?15:20,'new')
         }
       }
     }else if(i===1)add(decision(examples[exampleAt(t)]),w*.5,47,m?17:29)
     else add(amount(i===2?tiny.n:assigned)+' per map',x,42)
     const small=m?14:21
-    add('No gain',Math.max(m?43:64,zero-(m?37:51)),y+117,small)
-    add('Pays from +2',Math.max(m?166:221,pole+(m?65:93)),y+117,small)
+    add('No gain',landscape?zero-97:Math.max(m?43:64,zero-(m?37:51)),y+117,small)
+    add('Pays from +2',landscape?pole+135:Math.max(m?166:221,pole+(m?65:93)),y+117,small)
     if(i&&wait&&current.still&&current.index<5&&t>.03){
       const r=readings[current.index]
       add(signed(r.value)+' points',x,116,m?15:22,'new')
