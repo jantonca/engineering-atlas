@@ -1,4 +1,4 @@
-import {interval,point,signed,range} from './waiting.ts'
+import {interval,noon,point,signed,range} from './waiting.ts'
 import {choice,draw,register,type Flag} from './season.ts'
 
 export const choices=[
@@ -51,11 +51,16 @@ function tally(plan:Plan,map:Flag,noon:boolean){
 }
 // Carry the gate's tickets through every shot. Only the personal draw
 // gives the parents separate flags. The first phone belongs to the father.
+const gates=[
+  {shot:'choice',booth:'basket',restart:'Visitors pick from the baskets again.'},
+  {shot:'together',booth:'draw',restart:'Each phone draws a map again.'},
+  {shot:'lottery',booth:'draw',restart:'The drum draws a fresh flag for each group.'}
+] as const
 function tickets(gate:Plan['gate']){
   const maps=gate===0?choice:draw
   const breaker=gate===0?'Runners':'Family'
   return {
-    maps,breaker,mother:gate===1?'old':undefined,
+    gate:gates[gate],maps,breaker,mother:gate===1?'old':undefined,
     parade:[['runner',maps.Runners],['mate',undefined],['teen',maps.Teenagers],['student',maps['Father and child']]],
     ledger:register.map(({id,name})=>({id,name,flag:maps[name]}))
   } as const
@@ -63,28 +68,35 @@ function tickets(gate:Plan['gate']){
 export type Tickets=ReturnType<typeof tickets>
 
 export function season(plan:Plan){
+  const entry=tickets(plan.gate)
   const early=!plan.board,broken=!plan.tower
   const old=tally(plan,'old',early),fresh=tally(plan,'new',early)
   const gain=point(100*(fresh.out/fresh.total-old.out/old.total))
   const issue=plan.gate!==2?'gate':broken?'wall':early?'noon':!plan.exit?'count':null
+  // The first mistake explains the outcome. Separately, a count of clicks
+  // cannot support a group interval, even if the evening count was skipped.
+  const showNoonRange=plan.gate===2&&!broken&&plan.exit===1
   const why=plan.gate===0?'Faster groups picked the new map. A draw for each group would mix them.':
     plan.gate===1?'Two phones split one family. A draw for each group would give them one map.':
     broken?'Both sides used the hole. Stopping at the first broken wall would protect the comparison.':
-    early?'The farm stopped on good news. A fixed reading after four weekends would avoid that choice.':
+    early?'The farm stopped because the gain looked good. It should have waited four weekends.':
     !plan.exit?'Clicks lost groups and counted one twice. The list would have exposed both mistakes.':
     'The range crosses the price of the work. The decision is open, so a person must weigh the risk.'
   const estimate=issue?null:interval(old.total,old.out,fresh.out)
   const report=signed(gain)+' points'
-  const uncertainty=estimate?'Range '+range(estimate):'No range: this comparison is not fair.'
+  const uncertainty=estimate?'Range '+range(estimate)+'.':
+    showNoonRange?'The draw was fair. The noon range of '+range(noon)+' is unreliable because it assumes a fixed end.':
+    issue==='noon'?'No range. A range covers chance, but clicks can count one group twice.':
+    'No range. A range can account for chance, but it cannot fix an unfair comparison.'
   const steps:Step[]=early?['gate','wall','noon','end']:['gate','wall','noon','count','end']
   const missed=early?'Nobody saw the evening count or the later results.':''
   const messages:Record<Step,string>={
     gate:['The faster groups choose the new map.','The parents draw different maps. The report uses the first phone, even if they follow the other one.','The drum mixes fast and slow groups on both sides.'][plan.gate],
     wall:broken?'The new map cuts a lane. Groups with the old map use it too.':'The horn stops the test. The farm fixes the route and starts the four weekends over.',
     noon:early?'The farm opens the bottle and stops at noon.':'The gain looks big. The farm puts the cork back and waits.',
-    count:plan.exit?'The list reveals the missing groups. Once the map loads for everyone, a fresh draw starts a new four-weekend test.':'The farm counts the share of clicks in time. One group clicks twice. The counter misses everyone waiting at the gate.',
+    count:plan.exit?'The list reveals the missing groups. The farm fixes the loading problem and starts a new four-weekend test. '+entry.gate.restart:'The farm counts the share of clicks in time. One group clicks twice. The counter misses everyone waiting at the gate.',
     end:missed?why+' '+missed:why
   }
-  return {plan,tickets:tickets(plan.gate),early,broken,steps,old,fresh,gain,issue,estimate,why,missed,report,uncertainty,messages}
+  return {plan,tickets:entry,early,broken,showNoonRange,steps,old,fresh,gain,issue,estimate,why,missed,report,uncertainty,messages}
 }
 export type Season=ReturnType<typeof season>

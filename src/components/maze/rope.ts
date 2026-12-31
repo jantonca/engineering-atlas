@@ -78,7 +78,7 @@ export function cord(s:Stage,a:number,b:number,y:number,slack:number,k=1){
   c.setLineDash([1*k,5*k]);strand(0,'#fff0a5',6)
   c.restore()
 }
-export function measure(s:Stage,kind:'wait'|'decide',i:number){
+export function measure(s:Stage,kind:'wait'|'decide',i:number,showRange=true){
   const {m,t,c,prop,beat}=s
   const {x:mark,zero,pole,y,mid,a,b,draw,current}=layout(kind,i,t,m)
   const k=m?.89:1.6,wide=kind==='wait'
@@ -109,7 +109,7 @@ export function measure(s:Stage,kind:'wait'|'decide',i:number){
     line(c,'#4d2530',m?5:8,x,from,x,to)
     for(let v=from;v<to;v+=17)line(c,'#ffcd4a',m?4:6,x,v,x,Math.min(v+9,to))
   }
-  stripe(pole,y+8,y+119)
+  stripe(pole,showRange?y+8:y-11,y+119)
   const h=tight?(m?165:204):m?128:156
   const rise=wide&&!i?beat(0,.14):1
   flag(c,'new',mid,y-h-42*(1-rise),h/92,.03*Math.sin(t*18))
@@ -119,6 +119,13 @@ export function measure(s:Stage,kind:'wait'|'decide',i:number){
   const pull=wide&&!i?Math.sin(draw*Math.PI):0
   stripe(pole,y-97,y-11)
   dot(c,'#ffdb55',pole,y-97,m?3:5)
+  if(!showRange){
+    // There is an observed gain but no defensible interval. Leave the rope coiled.
+    const helper=mid+150*k+Math.min(75,-s.left*.15)
+    dot(c,'#34203c5c',helper-33*k,y+3,61*k,9*k)
+    prop('coil0',helper,y-2,k*1.12)
+    return
+  }
   for(const side of [-1,1]){
     const x=side<0?a:b
     const stepX=x+side*36*k,stepY=y-4

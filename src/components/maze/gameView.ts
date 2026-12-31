@@ -11,6 +11,7 @@ export async function start(root:HTMLElement){
   const small=matchMedia('(max-width:960px)'),reduce=matchMedia('(prefers-reduced-motion:reduce)')
   const panels=[...root.querySelectorAll<HTMLElement>('.panel')]
   const heading=get('h3'),farm=get('.farm'),words=get('.notes'),status=get('[role=status]')
+  const instructions=status.textContent
   const sets=[...root.querySelectorAll('fieldset')]
   const next=get('[data-next]'),back=get('[data-back]'),again=get('[data-again]'),change=get('[data-change]')
   let active=0,index=-1,a=season(first),step:Step|undefined
@@ -38,7 +39,7 @@ export async function start(root:HTMLElement){
     const labels:{text:string;x:number;y:number;size:number;style:string}[]=[]
     if(step==='noon'&&t>.66){
       const landscape=m&&farm.clientHeight<300
-      labels.push(...lateSigns('wait',0,.81,m,landscape))
+      labels.push(...lateSigns('wait',0,.81,m,{landscape,showRange:a.showNoonRange}))
     }
     if(end){
       const rows=[a.report,'Old '+amount(a.old.out)+' of '+amount(a.old.total),'New '+amount(a.fresh.out)+' of '+amount(a.fresh.total)]
@@ -92,9 +93,9 @@ export async function start(root:HTMLElement){
       const score=document.createElement('span')
       score.className='visually-hidden'
       score.textContent=' '+a.report+'. '
-      status.replaceChildren(reason,score,a.uncertainty+(a.estimate?'.':'')+(a.missed?' '+a.missed:''))
+      status.replaceChildren(reason,score,a.uncertainty+(a.missed?' '+a.missed:''))
     }else status.textContent=step?(step==='noon'?signed(noon.value)+' points. ':'')+a.messages[step]:
-      'Choose a plan and follow the groups one step at a time. This is a small invented example.'
+      instructions
     resume()
     if(focus){
       heading.focus({preventScroll:true})
@@ -118,9 +119,12 @@ export async function start(root:HTMLElement){
   back.onclick=()=>{active=Math.max(0,active-1);show()}
   again.onclick=()=>go(0)
   change.onclick=()=>{active=0;go(-1)}
-  get('.fallback').hidden=true
+  const fallback=get('.fallback')
+  const focused=fallback.contains(document.activeElement)
+  fallback.hidden=true
   get('.play').hidden=false
   show(false)
+  if(focused)heading.focus({preventScroll:true})
   new ResizeObserver(render).observe(farm)
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resume()}).observe(root)
   document.addEventListener('visibilitychange',resume)

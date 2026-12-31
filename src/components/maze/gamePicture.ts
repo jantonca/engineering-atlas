@@ -8,7 +8,7 @@ import {counting} from './counting.ts'
 import {wait} from './wait.ts'
 import {cord,glow,meadow} from './rope.ts'
 import type {Season,Step} from './game.ts'
-import {waiting,lateVisitors} from './season.ts'
+import {beats,waiting,lateVisitors} from './season.ts'
 import {ramp} from './maze.ts'
 
 // The four controls hang directly below their stations. On a narrow
@@ -84,7 +84,7 @@ function reality(s:Stage,a:Season){
   const x=w*.5
   if(a.fresh.lost){
     box(c,'#211941ad',left,top,width,h)
-    windowAt(x-34,158,.61,'draw',0,ledger)
+    windowAt(x-34,158,.61,a.tickets.gate.booth,0,ledger)
     glow(s,x-41,167,163,'#ff982fbd')
     for(const [i,{leader,other}] of lateVisitors.entries()){
       const u=x-142+i*129,v=i===1?279:259
@@ -156,16 +156,22 @@ function reality(s:Stage,a:Season){
 export function picture(s:Stage,a:Season,step:Step,half:number){
   const {t,m,c,art}=s
   const frame=(p:number)=>stage(c,art,m,p,-s.left,-s.top)
-  if(step==='gate')assignment(a.plan.gate===1?frame(t*.35):s,[0,2,1][a.plan.gate],a.tickets)
+  // A new season repeats the chosen gate rule, including a split family.
+  function gate(progress:number){
+    const {shot}=a.tickets.gate
+    assignment(frame(shot==='together'?progress*.35:progress),beats.assignment.indexOf(shot),a.tickets)
+  }
+  if(step==='gate')gate(t)
   if(step==='wall'){
     if(a.broken)assignment(s,4,a.tickets)
     else if(t<.63)success(frame(.93*t/.63),3,a.tickets)
     else success(frame(.85*(t-.63)/.37),4,a.tickets)
   }
-  if(step==='noon')wait(s,0,!a.early,a.tickets)
+  if(step==='noon')wait(s,0,a)
   if(step==='count'){
     if(t<.43)counting(frame(.88*t/.43),a.plan.exit?2:0)
-    else counting(frame(.2+.58*ramp(.43,1,t)),a.plan.exit&&t>.76?4:3)
+    else if(a.plan.exit&&t>.72)gate((t-.72)/.28)
+    else counting(frame(.2+.58*ramp(.43,1,t)),3,a.tickets.gate.booth)
   }
   if(step==='end'){
     if(half===0)record(s,a)

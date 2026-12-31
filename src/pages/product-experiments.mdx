@@ -127,7 +127,7 @@ import {tiny,slices,atLeastOne} from '../components/maze/decision.ts'
 
 <Scroll kind="wait" captions={[
   {title:'The rope shows which gains fit the data.',text:'It is called a 95% confidence interval. If you read each test only at its planned end, about 95 of 100 such ropes contain the true gain.',detail:`At noon ${noon.old} of ${noon.n} and ${noon.fresh} of ${noon.n} are out in time. The range is ${range(noon)}.`},
-  {title:'The flag moves back.',text:`As groups arrive, the gain falls to ${signed(readings[1].value)} that evening and ${signed(readings[2].value)} on Sunday. After four weekends it settles at ${signed(final.value)} points.`,detail:`The helper coils the rope. The range is now ${range(final)}.`},
+  {title:'The flag moves back. The rope gets shorter.',text:`Each group adds information, so the range narrows. The gain falls to ${signed(readings[1].value)} that evening and ${signed(readings[2].value)} on Sunday. After four weekends it is ${signed(final.value)} points.`,detail:`The helper coils the rope. The range is now ${range(final)}.`},
   {title:'Both maps are identical.',text:`Each pumpkin represents a test. One planned look lights about ${lit[0]} of 100 by chance. Checking eight evenings and stopping at the first clear difference lights about ${lit[7]}. Either map can win.`,detail:'Smiles favour the new map. Frowns favour the old map.'},
   {title:'Plan the size first.',text:`With ${oldRate}% out in time, about 1,470 groups per map give an 80% chance (power) of detecting a real five-point gain (the minimum detectable effect). Two points need about 9,300. The farm plans for ${amount(final.n)} per map over four weekends.`,detail:`The board sets the reading day. The field of flags grows from ${amount(sampleSize(5))} places per map to the horizon.`},
   {title:'Watch for harm throughout.',text:'A broken wall stops the test immediately. To decide early on good news, plan a sequential test that accounts for repeated looks.',detail:'The woman stops a helper from lifting the cloth and points to the corn.'},
@@ -183,12 +183,12 @@ import Drill from '../components/lesson/Drill.astro'
 
 <dl class="terms">
   <div><dt>Control and variant</dt><dd>The control is the version you compare against. The variant is the change you test.</dd></div>
-  <div><dt>Randomisation unit</dt><dd>Each unit gets one independent draw. It might be a shopper or a workspace.</dd></div>
+  <div><dt>Randomisation unit</dt><dd>The unit is the person or group assigned to a version. It might be a shopper or a workspace.</dd></div>
   <div><dt>Exposure event</dt><dd>A record of when a unit encountered its assigned version. Assignment alone does not prove it loaded.</dd></div>
   <div><dt>Primary metric</dt><dd>This is the main measure you choose before the test.</dd></div>
   <div><dt>Percentage points</dt><dd>A rise from 20.0% to 20.2% is a gain of 0.2 percentage points. Relative to the starting rate, that is a 1% increase.</dd></div>
   <div><dt>Guardrail metric</dt><dd>A measure of possible harm with a limit set in advance.</dd></div>
-  <div><dt>Sample size</dt><dd>The number of independent units in the comparison. Say whether you mean per version or in total.</dd></div>
+  <div><dt>Sample size</dt><dd>The number of units in the comparison. Say whether you mean per version or in total.</dd></div>
   <div><dt>Minimum detectable effect</dt><dd>The smallest change the test is designed to detect at the chosen power. It can differ from the gain that pays.</dd></div>
   <div><dt>Power</dt><dd>The chance that the test detects a specified effect if it is real.</dd></div>
   <div><dt>Statistical significance</dt><dd>The result meets the test’s evidence threshold against no effect. A tiny gain can meet it.</dd></div>
@@ -205,7 +205,7 @@ import Drill from '../components/lesson/Drill.astro'
 
 | Choice | Choose it when | The price |
 | --- | --- | --- |
-| Person, account or place | Draw by person for private settings, by account for shared work or by shop for a new queue. | Larger units leave fewer independent draws. |
+| Person, account or place | Draw by person for private settings, by account for shared work or by shop for a new queue. | Grouping people leaves fewer units to compare. |
 | Fixed end or sequential | Fix the end if you can wait. Plan a sequential test if an early decision matters. | Waiting costs time. Repeated decisions usually need stronger evidence early on. |
 | One measure or a combined score | Use one outcome if it captures success. Combine outcomes if you can justify their weights. | A score can hide harm. Keep critical limits separate. |
 | A/B test or release in steps | Test to learn what caused a change. Use a [staged release](/delivery-and-developer-experience/#rollout) to limit risk. | Without a comparison, a busy week can look like a product win. |

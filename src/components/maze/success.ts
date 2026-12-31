@@ -93,8 +93,9 @@ function alarm(s:Stage,tickets?:Tickets){
   const inside=start-back,z=m?1.19:1.57,entry=w*.52
   const boot=beat(.245,.34)-beat(.454,.57)
   const gateX=m?92:256,gateY=m?107:158,k=m?.41:.65
-  windowAt(gateX,gateY,k,'draw',.33,tickets?.ledger)
-  spot(gateX,gateY,k,()=>{
+  const baskets=tickets?.gate.booth==='basket'
+  windowAt(gateX,gateY,k,baskets?(warn>.5?'oldOnly':'basket'):'draw',.33,tickets?.ledger)
+  if(!baskets)spot(gateX,gateY,k,()=>{
     for(let i=0;i<3;i++){
       const f=1-beat(.36+i*.04,.5+i*.04)
       flag(c,'old',80+i*23,-100+i*4,1,i*.12)
@@ -170,7 +171,7 @@ function alarm(s:Stage,tickets?:Tickets){
 function corrected(s:Stage,tickets?:Tickets){
   const {m,beat,c,person,pose,put,corn,windowAt,w}=s
   s.field('noon',144,true)
-  windowAt(m?83:238,m?96:139,m?.37:.6,'draw',0,tickets?.ledger)
+  windowAt(m?83:238,m?96:139,m?.37:.6,tickets?.gate.booth??'draw',tickets?beat(.01,.6)*19:0,tickets?.ledger)
   put('tower',m?328:865,m?184:198,m?.98:1.08)
   const k=m?1.694:1.86,edge=m?301:289
   const touch=beat(.326,.405)-beat(.452,.517)

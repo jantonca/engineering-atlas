@@ -100,13 +100,13 @@ export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0,w=wid
     }
     spot(left,top,1,()=>sunlight(c,full,bottom-top,colors))
   }
-  function windowAt(x:number,y:number,k:number,mode:'basket'|'draw'|'book',angle=0,entries?:Parameters<typeof ledger>[2]){
+  function windowAt(x:number,y:number,k:number,mode:'basket'|'draw'|'book'|'oldOnly',angle=0,entries?:Parameters<typeof ledger>[2]){
     spot(x,y,k,()=>{
       path(c,'#361e394b','M194 90L-43 148L-405 144L-189 58Z')
       booth(c)
-      if(mode==='basket'){
+      if(mode==='basket'||mode==='oldOnly'){
         for(const side of [-1,1])spot(side*109,0,1,()=>{
-          for(let i=-2;i<=2;i++)flag(c,side<0?'old':'new',i*18-5,-90-8*Math.cos(i*3),.87,i*.12)
+          if(mode==='basket'||side<0)for(let i=-2;i<=2;i++)flag(c,side<0?'old':'new',i*18-5,-90-8*Math.cos(i*3),.87,i*.12)
           path(c,'#713226','M-58 -42H58L43 5H-43Z')
           for(let i=0;i<5;i++)line(c,i%2?'#e49030':'#ffcb67',5,-55+i*3,-39+i*9,55-i*3,-39+i*9)
           for(let i=-2;i<=2;i++)line(c,'#a95926',5,20*i,-42,16*i,1)

@@ -158,11 +158,11 @@ function holes(s:Stage){
     line(c,'#ffd594',2,-2,-2,-2,5)
   })
 }
-export function counting(s:Stage,i:number){
+export function counting(s:Stage,i:number,booth:'basket'|'draw'='draw'){
   const {shot}=outcome('counting',i,s.t)
   if(shot==='holes'&&s.t>=.89)return flight(s,(s.t-.89)*3)
   if(shot==='wait'&&s.t<.19)return flight(s,.33+s.t*.67/.19)
-  if(shot==='wait'||shot==='restart')return phones(s,shot==='restart')
+  if(shot==='wait'||shot==='restart')return phones(s,shot==='restart',booth)
   if(i<2)s.field('dusk',i===0?183:160)
   if(shot==='hat')missingHat(s)
   else if(shot==='holes')holes(s)

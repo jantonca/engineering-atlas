@@ -1,3 +1,5 @@
+import {printAt} from './chapters.ts'
+import {lateSigns} from './lateSigns.ts'
 import {layout} from './rope.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -37,5 +39,17 @@ test('the pegs approach each other on a fixed ruler before the close view',()=>{
       if(j>=64)assert.ok(Math.abs((r.b-r.a)/(start.b-start.a)-7/40.2)<1e-8)
     }
     assert.equal(layout('wait',1,1,m).a,layout('decide',0,0,m).a)
+  }
+})
+
+test('the two rope stills show the full change on one scale with both readings',()=>{
+  for(const phone of [true,false]){
+    const [noon,end]=printAt.wait.slice(0,2).map((t,i)=>layout('wait',i,t,phone))
+    assert.equal(end.zero,noon.zero)
+    assert.equal(end.pole,noon.pole)
+    assert.ok(Math.abs((end.b-end.a)/(noon.b-noon.a)-7/40.2)<1e-8)
+    const labels=lateSigns('wait',1,printAt.wait[1],phone,{print:true}).map(l=>l.text)
+    assert.ok(labels.includes('+0.5 to +7.5'))
+    assert.ok(labels.includes('+4.0 points'))
   }
 })

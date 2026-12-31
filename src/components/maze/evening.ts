@@ -61,14 +61,14 @@ export function screen(s:Stage,x:number,y:number,z:number,on:boolean){
     }else line(c,'#0d5349',2,0,-1,0,-13,-5,-10,0,-13,5,-10)
   },.12)
 }
-export function phones(s:Stage,restart:boolean){
+export function phones(s:Stage,restart:boolean,booth:'basket'|'draw'){
   const {m,w,c,beat,person,t,windowAt,pose}=s
   const k=m?1.16:1.83
   const gx=w*.5,gy=m?171:216,gk=m?.77:.98
   s.field('dusk',182,true)
   box(c,'#16114ace',s.left,s.top,s.right-s.left,s.bottom-s.top)
   glow(s,gx,246,m?243:467,'#f3782980')
-  windowAt(gx,gy,gk,'draw',restart?beat(.018,.459)*19:0,checkout)
+  windowAt(gx,gy,gk,booth,restart?beat(.018,.459)*19:0,checkout)
   box(c,'#200d4b5c',s.left,s.top,s.right-s.left,s.bottom-s.top)
   lamp(s,gx,gy-120*gk,gk)
   const {lateFlags}=outcome('counting',restart?4:3,t)
