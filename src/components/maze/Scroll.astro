@@ -1,0 +1,82 @@
+---
+import {signs as early,position} from './signs'
+import {lateSigns} from './lateSigns'
+import {printAt,type Chapter} from './chapters'
+interface Props {kind:Chapter;captions:{title:string;text:string;detail:string}[]}
+const {kind,captions}=Astro.props
+const signs=(i:number,m:boolean)=>kind==='wait'||kind==='decide'?
+  lateSigns(kind,i,printAt[kind][i],m,{print:true}):early(kind,i,printAt[kind][i],m)
+const prints=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?url',import:'default'})
+---
+<div class="track harvest" data-maze-lesson={kind}>
+  <div class="stage">
+    <div class="view" aria-hidden="true">
+      <div class="film"><canvas></canvas><div class="words"></div></div>
+    </div>
+    <ol class="beats">
+      {captions.map(({title,text,detail},i)=>
+        <li class:list={[{'is-on':!i}]}>
+          {[false,true].map(small=>
+            <div aria-hidden="true" data-pagefind-ignore class:list={['print',{small}]} style={`--image:url(${prints['./day/still-'+kind+i+(small?'-m':'')+'.webp']})`}>
+              {signs(i,small).map(word=>
+                <span class={word.style} style={position(word,small)}>{word.text}</span>)}
+            </div>)}
+          <p><b>{title}</b> {text}<span class="visually-hidden" data-pagefind-ignore> {detail}</span></p>
+        </li>)}
+    </ol>
+  </div>
+</div>
+<script>
+  import {onFirstView,rise,motion} from '../../scripts/scenes'
+  const preference=matchMedia('(prefers-reduced-motion:reduce), (max-height:500px)')
+  const root=document.documentElement.classList
+  const fallback=()=>root.remove('motion')
+  if(preference.matches)fallback()
+  preference.onchange=()=>{
+    if(root.toggle('motion',!preference.matches))rise()
+    dispatchEvent(new Event('resize'))
+  }
+  for(const track of document.querySelectorAll<HTMLElement>('[data-maze-lesson]')){
+    const load=()=>{
+      if(!motion())preference.addEventListener('change',load,{once:true})
+      else import('./scroll').then(({mount})=>mount(track,fallback)).catch(fallback)
+    }
+    onFirstView(track,load,'90% 0px')
+  }
+</script>
+<style is:global>
+  .farm-question {scroll-margin-top:calc(var(--localnav-h) + 2rem)}
+  .harvest {--length:320vh;margin-block:clamp(2rem,6vh,5rem);--ratio:calc(1100 / 510)}
+  .harvest:is([data-maze-lesson=wait],[data-maze-lesson=decide]) {--length:285vh}
+  .harvest .stage {width:100%;padding:0}
+  .harvest .beats p {width:min(100% - 2 * var(--gutter),53rem);margin:auto;padding-block:1.15rem;text-align:center}
+  .harvest :is(.film,.print){position:relative;aspect-ratio:var(--ratio);container-type:inline-size}
+  .harvest .print {width:min(100%,120rem);margin:auto;content-visibility:auto}
+  .harvest .print::before {content:'';position:absolute;inset:0;background:var(--image) center/100% 100%}
+  .harvest :is(.view,.small){display:none}
+  .harvest :is(.words,.print)>span {
+    position:absolute;translate:-50% -50%;white-space:nowrap;
+    font:700 1rem/1.1 var(--font-display);color:#fff6d3;font-variant-numeric:tabular-nums
+  }
+  .harvest :is(.words,.print) .tally {background:#25192b;min-width:1.8em;text-align:center;border-radius:.18em}
+  .harvest :is(.words,.print) .ink {color:#402036}
+  .harvest :is(.words,.print) :is(.old,.new,.tag){background:#51152e;padding:.32em .65em;border-radius:.22em}
+  .harvest :is(.words,.print) .new {background:#005357}
+  .harvest :is(.words,.print) .tag {background:#3d2325}
+  :root.motion .harvest .stage {padding:0;grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+  :root.motion .harvest .beats {grid-area:1/1/3;grid-template-rows:subgrid}
+  :root.motion .harvest .beats>li {display:grid;grid-area:1/1/3;grid-template-rows:subgrid;transition:none;translate:none}
+  :root.motion .harvest .beats>li:not(.is-on) {pointer-events:none}
+  :root.motion .harvest .beats p {grid-row:2;align-self:start;margin-block:0}
+  :root.motion .harvest .print {display:none}
+  :root.motion .harvest .view {grid-area:1/1;display:block;container-type:size}
+  .harvest .film {width:100%;height:100%;aspect-ratio:auto;container-type:size;background:#a05b34;overflow:hidden}
+  .harvest .words {position:absolute;left:50%;top:50%;translate:-50% -50%;aspect-ratio:var(--ratio);width:min(100cqw,100cqh * var(--ratio));container-type:inline-size}
+  .harvest canvas {display:block;width:100%;height:100%}
+  @media(max-width:620px),(max-aspect-ratio:4/5){
+    .harvest {--ratio:calc(390 / 510)}
+    .harvest .print {display:none}
+    .harvest .print.small {display:block;max-width:35rem}
+    .harvest .beats p {text-align:left}
+  }
+</style>

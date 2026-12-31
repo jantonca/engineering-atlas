@@ -20,7 +20,7 @@ const symbols: Record<string, [string, string, string]> = {
   '14': ['M12 22C10 19 5 16 5 10C5-1 27-2 27 10Q27 15 20 22Z M12 26h8l-1 5h-6z','M6 9l10 6 10-6','#fa8c83'],
   '15': ['M9 11Q5 11 4 18l-1 6q0 5 5 5h16q5 0 5-5l-1-6q-1-7-5-7Z','M4 22h24M9 12l-1 10m8-11v11m7-10 1 10','#ffb45e'],
   '16': ['M6 20Q0 18 4 13Q1 7 8 7Q11 2 16 6Q21 3 23 9Q28 11 24 16Q26 22 19 22Q16 26 12 23Q6 26 6 20Z','M9 13q0-3 3-2t3-1','#fff0c9'],
-  '17': ['M6 4h20v11l4 9v5H2v-5l4-9z','M9 7h14v5H9zM3 23h26m-18-6h3m3 0h4m-12 3h4m3 0h6m-9 6h6','#f4ad88'],
+  '17': ['M6 21C7 14 15 2 22 2C31 2 25 18 19 24Q9 32 6 21Z','M10 21Q16 7 22 4M16 21Q22 12 24 7M15 6Q20 7 25 12M11 11Q17 12 23 17M8 16Q15 17 20 22','#ffcc57'],
   '18': ['M2 20h6v6H2z M24 6h6v6h-6z M9 3h5v5H9z','M6 20Q8 5 24 9M8 16l3-8m3-2 10 2','#f0bdd5'],
 };
 const symbol = symbols[number];
@@ -36,6 +36,10 @@ const symbol = symbols[number];
     <path d="M21 11q5-3 7 2l2 5q-3 5-7 2l-3-6Z" fill="#635164"/>
     <path d="M23 12q-4 5-7 0 3-4 7 0Z" fill="#efac74"/>
     <circle cx="25.5" cy="14" r="1.15" fill="#fff0c9" stroke="none"/>
+  </g>}
+  {number === '17' && <g stroke-width="1.75">
+    <path d="M7 27Q1 21 4 9Q12 15 13 25L9 30Z" fill="#76b783"/>
+    <path d="M6 27Q10 17 29 17Q23 19 20 24Q16 29 10 28L8 31Z" fill="#afdb89"/>
   </g>}
 </svg>
 

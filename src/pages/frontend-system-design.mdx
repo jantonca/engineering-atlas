@@ -168,7 +168,7 @@ A **canary** sends a small share of real traffic to the new version. Compare it 
 - Measure what the shopper cares about: an order created and its confirmation shown, not a green HTTP status.
 - A rollback does not undo orders. Send new attempts to the old version, then reconcile the ones in flight. Keep the API compatible both ways, because open tabs run the old code for a while.
 
-[Google SRE on canarying](https://sre.google/workbook/canarying-releases/) · [Guide 12 on flags and rollback](/delivery-and-developer-experience/#recovery) · [Guide 17 on trusting results](/product-experiments/)
+[Google SRE on canarying](https://sre.google/workbook/canarying-releases/) · [Guide 12 on flags and rollback](/delivery-and-developer-experience/#recovery) · [Guide 17 on checking the group counts](/product-experiments/#counting)
 
 <Say>“I’d release to 1% behind a flag, compare checkout completion by version over the same window, and pause automatically if the canary fails more than twice as often as the baseline after 1,000 attempts.”</Say>
 

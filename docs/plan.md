@@ -46,7 +46,7 @@ The numbers show the study order.
 | 14 | Backend, API and cloud basics | Done |
 | 15 | How LLMs work | Done |
 | 16 | Building AI features | Done |
-| 17 | Product Experiments | Done |
+| 17 | Product experiments | Done |
 | 18 | Graphics on the Web (optional) | Done |
 
 Status values: `Not started`, `In progress`, `Done`.
@@ -343,7 +343,7 @@ Adding AI to a product so it is useful, safe, testable and affordable. [Guide 16
 
 ### 17. Product experiments
 
-Testing changes with real users, and deciding whether a result can be trusted. How to release the change is in topic 12.
+[Guide 17](../src/pages/product-experiments.mdx) uses two maps of a corn maze to show how to plan an A/B test, check the result and decide whether a gain pays for the work. How to release the change is in topic 12.
 
 **Common questions**
 
@@ -351,7 +351,9 @@ Testing changes with real users, and deciding whether a result can be trusted. H
 - How do you decide whether a feature worked?
 - The experiment looks positive. Could a tracking error, uneven groups or checking the results too often explain it?
 
-**Tools to cover:** PostHog, Statsig, GrowthBook, Optimizely, Amplitude, GA4; key ideas (sample size, statistical significance, sample ratio mismatch, checking results too early).
+**Key ideas:** Random assignment, measuring success and harm, sample ratio mismatch, sample size and power, early decisions, confidence intervals and the difference between statistical significance and a useful gain.
+
+**Tools to cover:** PostHog, Statsig, GrowthBook, Optimizely, Amplitude Experiment and GA4 for reporting.
 
 ### 18. Graphics on the web (optional)
 
