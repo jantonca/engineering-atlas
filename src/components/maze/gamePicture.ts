@@ -1,0 +1,129 @@
+import type {Stage} from './stage.ts'
+import {stage} from './stage.ts'
+import {board,box,dot,line,flag} from './timber.ts'
+import {assignment} from './assignment.ts'
+import {success,horn} from './success.ts'
+import {counting} from './counting.ts'
+import {wait} from './wait.ts'
+import {cord,glow,meadow} from './rope.ts'
+import type {Season,Step} from './game.ts'
+import {ramp} from './maze.ts'
+
+// The four controls hang directly below their stations. On a narrow
+// screen, the selected station fills the frame.
+export function stations(s:Stage,active:number){
+  const {m,c,spot,windowAt,act,top,bottom,left,right}=s
+  s.field('morning',229)
+  const gap=(right-left)/4
+  for(let j=0;j<4;j++){
+    if(m&&j!==active)continue
+    const x=m?195:left+gap*(j+.5),k=m?1.17:Math.min(1.21,gap/269)
+    const y=m?252:211
+    if(j===0)windowAt(x,y,.61*k,'draw',.37)
+    if(j===1)horn(s,x+7,y+46*k,1.24*k,0)
+    if(j===2){
+      act('read',x-36*k,y+56*k,.589*k)
+      s.person('runner',x+55*k,y+67*k,1.31*k,{map:'new'})
+    }
+    if(j===3)spot(x,y-34*k,k*.606,()=>{
+      board(c)
+      for(let i=0;i<4;i++){
+        const u=i*71-137
+        line(c,'#fff1ba',3,u,-43,u+56,-43,u+56,33,u,33,u,-43)
+        line(c,'#fff1ba',4,u,-19,u+56,-19)
+        dot(c,'#fff1ba',u+16,-47,6);dot(c,'#fff1ba',u+41,-47,6)
+        line(c,'#73d4b9',6,u+11,3,u+24,16,u+48,-8)
+      }
+    })
+  }
+  const g=c.createLinearGradient(0,m?293:263,0,m?383:342)
+  g.addColorStop(0,'#31172800');g.addColorStop(1,'#311728ed')
+  c.fillStyle=g;c.fillRect(left,top,right-left,bottom-top)
+}
+
+function record(s:Stage,a:Season){
+  const {c,spot,m,w}=s
+  meadow(s,true)
+  spot(w/2,155,m?1.03:1.18,()=>board(c))
+  const x=w/2
+  flag(c,'new',x,273,1.56)
+  if(a.estimate){
+    const half=m?124:162
+    const zero=x-half*4/3.5,pole=x-half*2/3.5
+    box(c,'#fff5de',zero,341,6,134)
+    box(c,'#542331',pole,342,8,126)
+    for(let i=0;i<6;i++)box(c,'#ffdb45',pole,342+20*i,8,11)
+    for(const u of [x-half,x+half]){
+      box(c,'#6a3428',u-7,374,14,52);dot(c,'#ffc35d',u,374,9,4)
+    }
+    cord(s,x-half,x+half,415,4,1.2)
+  }else{
+    dot(c,'#4923357d',x-38,423,121,16)
+    s.prop('coil0',x-85,435,1.44)
+
+  }
+}
+function reality(s:Stage,a:Season){
+  const {c,m,w,top,left,right,bottom,person,windowAt}=s
+  const width=right-left,h=bottom-top
+  const size=Math.max(width/s.art.field.width,h/s.art.field.height)
+  const fw=size*s.art.field.width,fh=size*s.art.field.height
+  c.drawImage(s.art.field,(w-fw)/2,(510-fh)/2,fw,fh)
+  const earth=c.createLinearGradient(0,251,0,399)
+  earth.addColorStop(0,'#c4814600');earth.addColorStop(1,'#be7641')
+  c.fillStyle=earth;c.fillRect(left,251,width,bottom-251)
+  if(a.broken){
+    const center=w*.455
+    line(c,'#bc7541',m?70:84,center-42,135,center+86,540)
+    line(c,'#e4a94f',m?48:62,center-42,135,center+86,540)
+    for(let i=0;i<100;i++)s.straw(center-47+1.29*i+21*Math.sin(i*5),127+i*4,.47,i)
+  }
+  const asleep=!!a.fresh.lost
+  if(asleep)box(c,'#211941ad',left,top,width,h)
+  const x=w*.5
+  if(asleep||a.plan.gate!==2)windowAt(x,144,.63,a.plan.gate?'draw':'basket')
+  if(asleep){
+    glow(s,x,167,163,'#ff982fbd')
+    for(let i=-1;i<=1;i++){
+      const u=x+i*112
+      flag(c,'new',u-27,154,.83)
+      if(!i)s.pose('nap',u,272,1.22)
+      else{
+        person(i<0?'scout':'teen',u,264,1.12,{raised:.9})
+        person(i<0?'kid':'boy',u-39,279,.91)
+        glow(s,u+29,176,38,'#ffe588cc')
+      }
+    }
+  }
+  if(a.plan.gate===1){
+    person('mum',x-63,425,1.35,{yaw:-1,map:'old'})
+    person('dad',x+76,434,1.34,{map:'new',look:1})
+    s.pose('sit',x,463,.84)
+  }else if(!a.plan.gate){
+    person('elder',x-118,449,1.29,{map:'old'})
+    person('runner',x+91,365,1.4,{map:'new',walk:28,lean:.25})
+  }else if(a.broken){
+    person('elder',x+24,444,1.49,{map:'old'})
+    person('friend',x-45,403,1.37)
+  }else s.act('shade',w*.66,483,m?.65:.85)
+  if(a.early)s.spot(x-28,469,1.1,()=>s.prop('bottle'),1.38)
+}
+export function picture(s:Stage,a:Season,step:Step,half:number){
+  const {t,m,c,art}=s
+  const frame=(p:number)=>stage(c,art,m,p,-s.left,-s.top)
+  if(step==='gate')assignment(frame(t*[.52,.35,.83][a.plan.gate]),[0,2,1][a.plan.gate])
+  if(step==='wall'){
+    if(a.broken)assignment(frame(.78*t),4)
+    else if(t<.63)success(frame(.93*t/.63),3)
+    else success(frame(.85*(t-.63)/.37),4)
+  }
+  if(step==='noon')wait(frame(t*.82),0,!a.early)
+  if(step==='count'){
+    if(t<.43)counting(frame(.88*t/.43),a.plan.exit?2:0)
+    else counting(frame(.2+.58*ramp(.43,1,t)),a.plan.exit&&t>.76?4:3)
+  }
+  if(step==='end'){
+    if(half===0)record(s,a)
+    else reality(s,a)
+  }
+}

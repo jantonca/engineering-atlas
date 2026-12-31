@@ -71,12 +71,22 @@ for(const who of ['dad','mum','elder','friend','boy','student','runner','mate','
   const large=who==='dad'||who==='mum'
   const pose=(yaw,stride=0)=>visitor(role,{yaw,stride,flag:['dad','elder','runner','jog','student','uncle'].includes(who),phone:['dad','friend'].includes(who),down:.17})+
     (fast?line('M-9 -73L11 -76','#ffe3a7',4):'')
-  if(!fast)for(let i=-3;i<=3;i++)add(who+'t'+i,pose(i/3),large?2:1.55)
-  if(large||who==='elder')for(let i=0;i<8;i++)add(who+'b'+i,pose(-1,(i+.2)*Math.PI/4),large?2:1.55)
+  const couple=who==='elder'||who==='friend'
+  if(!fast&&who!=='aunt'&&who!=='uncle')for(let i=-3;i<=3;i++){
+    if(couple)add(who+'t'+i,pose(i/3),3.3,-45,-99,92,110)
+    else add(who+'t'+i,pose(i/3),large?2:1.55)
+  }
+  if(couple||who==='mum')for(let i=0;i<8;i++){
+    const drawing=pose(1,(i+.2)*Math.PI/4)
+    if(couple)add(who+'walk'+i,drawing,3.3,-44,-99,96,110)
+    else add(who+'walk'+i,drawing,2)
+  }
+  if(who==='mum')for(let i=0;i<=6;i++)add('mumlook'+i,visitor('mum',{down:i/6}),2)
+  if(large)for(let i=0;i<8;i++)add(who+'b'+i,pose(-1,(i+.2)*Math.PI/4),large?2:1.55)
   if(fast||who==='aunt'||who==='uncle')for(let i=0;i<9;i++)add(who+'w'+i,pose(1,i===8?0:(i+.2)*Math.PI/4))
 }
 for(const role of ['scout','dad','teen']){
-  for(let j=0;j<=5;j++)add(role+'up'+j,visitor(role,{flag:true,raise:(j+.01)/5,down:.88-j*.17}),2)
+  for(let j=0;j<=(role==='dad'?0:5);j++)add(role+'up'+j,visitor(role,{flag:true,raise:(j+.01)/5,down:.88-j*.17}),2)
   for(let i=0;i<8;i++)add(role+'torch'+i,visitor(role,{flag:true,raise:.04,stride:Math.PI*(i+.2)/4}),1.43)
 }
 for(let i=-3;i<=3;i++)add('dogt'+i,spaniel(.6,0,1,i/3),1.72)
@@ -91,6 +101,9 @@ for(let i=0;i<=8;i++){
   add('retreat'+i,visitor('dad',{stride,flag:true,phone:true,tucked:true,leaves:true,down:-.28}),1.85)
 }
 
+for(let i=-3;i<=3;i++)add('peek'+i,visitor('dad',{
+  gaze:i/3,flag:true,phone:true,tucked:true,leaves:true,down:-.16
+}),2.45,-42,-105,98,115)
 const png=await render(drawings.join(''),width,height).png().toBuffer()
-await sharp(png).webp({quality:76,alphaQuality:81}).toFile(file('poses.webp'))
+await sharp(png).webp({quality:70,effort:6,alphaQuality:76}).toFile(file('poses.webp'))
 writeFileSync(file('poses.json'),JSON.stringify(boxes)+'\n')

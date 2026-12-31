@@ -1,8 +1,11 @@
 ---
-import {signs,position} from './signs'
-import {printAt,type Lesson} from './season'
-interface Props {kind:Lesson;captions:{title:string;text:string;detail:string}[]}
+import {signs as early,position} from './signs'
+import {lateSigns} from './lateSigns'
+import {printAt,type Chapter} from './chapters'
+interface Props {kind:Chapter;captions:{title:string;text:string;detail:string}[]}
 const {kind,captions}=Astro.props
+const signs=(i:number,m:boolean)=>kind==='wait'||kind==='decide'?
+  lateSigns(kind,i,printAt[kind][i],m):early(kind,i,printAt[kind][i],m)
 const prints=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?url',import:'default'})
 ---
 <div class="track harvest" data-maze-lesson={kind}>
@@ -15,7 +18,7 @@ const prints=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
         <li class:list={[{'is-on':!i}]}>
           {[false,true].map(small=>
             <div aria-hidden="true" data-pagefind-ignore class:list={['print',{small}]} style={`--image:url(${prints['./day/still-'+kind+i+(small?'-m':'')+'.webp']})`}>
-              {signs(kind,i,printAt[kind][i],small).map(word=>
+              {signs(i,small).map(word=>
                 <span class={word.style} style={position(word,small)}>{word.text}</span>)}
             </div>)}
           <p><b>{title}</b> {text}<span class="visually-hidden" data-pagefind-ignore> {detail}</span></p>
@@ -44,6 +47,7 @@ const prints=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
 <style is:global>
   .farm-question {scroll-margin-top:calc(var(--localnav-h) + 2rem)}
   .harvest {--length:320vh;margin-block:clamp(2rem,6vh,5rem);--ratio:calc(1100 / 510)}
+  .harvest:is([data-maze-lesson=wait],[data-maze-lesson=decide]) {--length:285vh}
   .harvest .stage {width:100%;padding:0}
   .harvest .beats p {width:min(100% - 2 * var(--gutter),53rem);margin:auto;padding-block:1.15rem;text-align:center}
   .harvest :is(.film,.print){position:relative;aspect-ratio:var(--ratio);container-type:inline-size}

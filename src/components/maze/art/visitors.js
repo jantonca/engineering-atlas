@@ -9,10 +9,10 @@ export const coats={
 }
 export const complexions=[['#aa452b','#f78a48','#ffca81'],['#743025','#ac5131','#e68948'],['#502637','#843829','#ce6b3a'],['#da6b42','#ffac74','#ffe19a']]
 const hair=['#281f2c','#6e3028','#cf612b','#fabd59','#e6d3ad']
-function head(tone,cut,h,tilt,spec,yaw=1){
+export function head(tone,cut,h,tilt,spec,yaw=1){
  const [u,v,w]=complexions[tone],c=hair[h]
  const beard=spec.includes('beard')
- const clearJaw=yaw<0&&!beard
+ const clearJaw=!beard&&(yaw<0||cut==='bun')
  const cap='#30415a'
  const locks={
  cap:path('M-11 2Q-15 -9 -5 -12Q8 -17 12 -4L3 -5L-5 1Z',cap)+path('M-6 -11Q7 -15 11 -4L7 -4Q3 -11 -6 -11','#768392')+path('M1 -4Q9 -6 19 -2L17 0L0 -2Z',ink)+line('M2 -4L17 -2','#eea045',1),
@@ -157,7 +157,7 @@ export const wardrobe={
  artist:['blue',3,'sweep',2,'glass'],
  guard:['brick',3,'sweep',3,'']
 }
-export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0,raise=0,alone=false,touch=0,arrow=false,placing,tucked=false}={}){
+export function visitor(who,{stride=0,yaw=1,gaze=yaw,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0,raise=0,alone=false,touch=0,arrow=false,placing,tucked=false}={}){
  const [coat,tone,cut,h,spec]=wardrobe[who]
  const [dark,mid,hi,trim]=coats[coat],[u,v,w]=complexions[tone]
  const father=who==='dad',mum=who==='mum',old=who==='elder',child=who==='kid'
@@ -211,11 +211,11 @@ export function visitor(who,{stride=0,yaw=1,down=.35,leaves=false,phone=false,fl
  path('M1 -47L4 -36L11 -28L1 -31L-3 -35Z',dark)+
  line('M7 -52L11 -29',trim,1.6)+path('M-14 -55Q-3 -64 10 -59L10 -54L7 -52L-7 -50Z',father?'#bc3623':trim)+
  (spec.includes('bag')?path('M-9 -55Q-23 -58 -25 -41L-22 -30L-13 -29L-8 -50Q0 -51 -1 -42L2 -42Q2 -55 -9 -55Z',ink)+path('M-12 -53Q-23 -52 -23 -42L-15 -42Z','#bc7034')+box(-23,-39,8,6,'#884130'):'')
- const face=g('',head(tone,cut,h,0,spec,yaw),at(0,66))
+ const face=g('',head(tone,cut,h,0,spec,gaze),at(0,66))
  const husk=leaves&&father?path('M13 -11Q-4 -13 -18 -4L-13 -10L-27 -12L-9 -14L-14 -24L-5 -18L-10 -27L5 -17L3 -24L9 -18Z','#ffbf3e')+
     path('M-10 -25L-2 -15L11 -12L-2 -17ZM-23 -12L-10 -16L-7 -13L-18 -12L-13 -10Z','#fff289')+path('M-9 -15L-17 -3L-22 2L-19 -5L-23 -4Z','#c07b1d'):''
  return leg(-1)+leg(1)+g('',arm(true)+g('',coatBody,'skewX('+(-lean*.65)+')')+
-   path(yaw<0?'M-3 -66L6 -66L5 -56L0 -54L-3 -58Z':'M-4 -66L8 -66L9 -55L3 -54L-4 -58Z',u)+
+   path(yaw<0||mum?'M-3 -66L6 -66L5 -56L0 -54L-3 -58Z':'M-4 -66L8 -66L9 -55L3 -54L-4 -58Z',u)+
    g('',face+husk,at(lean*yaw,neck+down*1.8,child?1.16:1,looking))+
    (old?g('',line('M19 -43Q23 -49 26 -43L'+(28-7*swing)+' '+(-bob),ink,3,round)+line('M26 -40L'+(29-7*swing)+' '+(-bob),'#f7ac4e',1.5),at((yaw-1)*23,0)):'')+
    arm(false),at(0,bob))+(mum&&!alone?g('',buggy(leaves,yaw,down<0),at(53*yaw,-3+10*(1-Math.abs(yaw)),.74)):'')

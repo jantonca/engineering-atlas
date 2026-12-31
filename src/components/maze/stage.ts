@@ -4,7 +4,7 @@ import {at,box,dot,flag,path,line,booth,drum,ledger,type Brush} from './timber.t
 import {light,sunlight} from './light.ts'
 import type {Flag} from './season.ts'
 
-export type Art={ears:ImageBitmap;cast:ImageBitmap;extra:ImageBitmap;field:ImageBitmap;tiles:Tiles;poses:Tiles}
+export type Art={props?:{image:ImageBitmap;tiles:Tiles};ears:ImageBitmap;cast:ImageBitmap;extra:ImageBitmap;field:ImageBitmap;tiles:Tiles;poses:Tiles}
 export const height=510
 export const width=(phone:boolean)=>phone?390:1100
 const roles:Record<string,string>={
@@ -13,8 +13,9 @@ const roles:Record<string,string>={
 }
 export type Stage=ReturnType<typeof stage>
 type Action={map?:Flag;walk?:number;yaw?:number;look?:number;leaves?:boolean;lean?:number;wave?:number;aim?:number;raised?:number;noShadow?:boolean}
-export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0){
-  const w=width(m),put=sprite(c,art.cast,art.tiles),pose=sprite(c,art.extra,art.poses)
+export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0,w=width(m)){
+  const put=sprite(c,art.cast,art.tiles),pose=sprite(c,art.extra,art.poses)
+  const prop=art.props?sprite(c,art.props.image,art.props.tiles):pose
   const left=-extraX,right=w+extraX,top=-extraY,bottom=height+extraY
   const beat=(a:number,b:number)=>ramp(a,b,t)
   const spot=(x:number,y:number,k:number,draw:()=>void,r=0)=>at(c,x,y,k,draw,r)
@@ -39,7 +40,9 @@ export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0){
         if(yaw===-1&&f>=0&&art.poses[role+'b0'])pose(role+'b'+Math.round(f*8)%8)
         else if(yaw===-1&&f>=0&&art.tiles[base+'b0'])put(base+'b'+Math.round(f*12)%12)
         else pose(role+'t'+Math.round(yaw*3))
-      }else if(!base)pose(role+'w'+(f<0?8:Math.round(f*8)%8))
+      }else if(f>=0&&!leaves&&art.poses[role+'walk0'])pose(role+'walk'+Math.round(f*8)%8)
+      else if(role==='mum'&&f<0)pose('mumlook'+Math.round(look*6))
+      else if(!base)pose(role+'w'+(f<0?8:Math.round(f*8)%8))
       else if(wave)put(base+'a'+Math.round(wave*3))
       else if(f<0&&art.poses[role+'t3']&&role!=='dad'&&role!=='mum')pose(role+'t3')
       else if(f>=0)put(base+(leaves?'h':'w')+Math.round(f*12)%12)
@@ -125,5 +128,5 @@ export function stage(c:Brush,art:Art,m:boolean,t:number,extraX=0,extraY=0){
       corn(x,bottom+45+i*8,(m?.81:1.16)+.26*Math.sin(i*6),i)
     }
   }
-  return {c,m,w,t,put,pose,beat,spot,person,host,corn,field,windowAt,straw,foreground,act,left,right,top,bottom,art}
+  return {c,m,w,t,put,pose,prop,beat,spot,person,host,corn,field,windowAt,straw,foreground,act,left,right,top,bottom,art}
 }

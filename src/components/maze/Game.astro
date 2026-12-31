@@ -1,0 +1,106 @@
+---
+import {choices,season,sound} from './game'
+import {amount,final,range} from './waiting'
+const best=season(sound)
+---
+<section class="season" aria-label="Plan four weekends">
+  <div class="fallback">
+    <table>
+      <caption>The farm's choices</caption>
+      <tbody>{choices.map(row=><tr><th scope="row">{row.question}</th><td>{row.options.join(' / ')}</td></tr>)}</tbody>
+    </table>
+    <p>Draw for each group. Stop for a broken wall. Match each group to the list and read after four weekends.</p>
+    <p>After repairs, {best.old.out} groups with the old map and {best.fresh.out} with the new map are out in time, each out of {amount(best.old.total)}. The gain is {best.report}. The range runs from {range(final)}. {best.messages.end}</p>
+  </div>
+  <div class="play" hidden>
+    <h3 tabindex="-1"></h3>
+    <div class="farm">
+      <div class="panel"><canvas aria-hidden="true"></canvas><div class="notes"></div></div>
+      <div class="panel" hidden><canvas aria-hidden="true"></canvas></div>
+      <div class="stations">
+        {choices.map(({question,options,name})=>
+          <fieldset>
+            <legend>{question}</legend>
+            {options.map((label,i)=>
+              <label><input type="radio" name={'season-'+name} value={i} checked={i===0}/>{label}</label>)}
+          </fieldset>)}
+      </div>
+    </div>
+    <div class="row">
+      <p role="status" aria-atomic="true"></p>
+      <div class="actions">
+        <button type="button" data-back>Back</button>
+        <button type="button" data-next>Next</button>
+        <button type="button" data-change>Change the plan</button>
+        <button type="button" data-again>Same season again</button>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  import {onFirstView} from '../../scripts/scenes'
+  const root=document.querySelector<HTMLElement>('.season')!
+  onFirstView(root,()=>import('./gameView').then(({start})=>start(root)).catch(()=>{
+    root.querySelector<HTMLElement>('.fallback')!.hidden=false
+    root.querySelector<HTMLElement>('.play')!.hidden=true
+  }),'90% 0px')
+</script>
+<style>
+  .season {margin-block:1.3rem 3rem;min-height:min(80vh,36rem);font:500 1rem/1.4 var(--font-body)}
+  .season [hidden] {display:none!important}
+  .fallback,.row,h3 {width:min(100% - 2 * var(--gutter),68rem);margin-inline:auto}
+  table {width:100%;text-align:left;border-collapse:collapse}
+  th,td {padding:.6rem;border-bottom:1px solid var(--line)}
+  h3 {font:700 clamp(1.25rem,2vw,1.75rem)/1.2 var(--font-display);margin-block:0 .65rem;scroll-margin-top:calc(var(--localnav-h) + 1rem)}
+  .farm,.panel {position:relative;overflow:hidden}
+  .farm {display:flex;background:#513135;height:clamp(375px,63svh,650px)}
+  .panel {flex:1;min-width:0;container-type:size}
+  .panel + .panel {border-left:3px solid #4d2225}
+  canvas {display:block;width:100%;height:100%}
+  .notes {position:absolute;top:50%;left:50%;translate:-50% -50%;width:min(100cqw,100cqh * 1100 / 510);aspect-ratio:1100 / 510;container-type:inline-size}
+  .split .notes {width:min(100cqw,100cqh * 600 / 510);aspect-ratio:600 / 510}
+  .notes :global(span) {position:absolute;translate:-50% -50%;white-space:nowrap;font:700 1rem/1.13 var(--font-display);color:#fff6d3}
+  .notes :global(.tag) {padding:.32em .55em;border-radius:.22em;background:#321f2b}
+  .notes :global(.new) {padding:.32em .55em;border-radius:.22em;background:#005357}
+  .stations {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:absolute;inset:auto 0 0;padding:0 0 .8rem}
+  fieldset {border:0;min-width:0;margin:0;padding:0 clamp(.55rem,1.6vw,2rem);color:#fff8e2}
+  legend {font:700 clamp(1rem,1.4vw,1.3rem)/1.18 var(--font-display);padding:0 0 .4rem;text-shadow:0 1px 3px #341628}
+  label {display:flex;align-items:center;gap:.6rem;cursor:pointer;min-height:44px;line-height:1.18;padding:.2rem .45rem;border-bottom:1px solid #ffd69042}
+  input {width:1.18rem;height:1.18rem;flex-shrink:0;margin:0;accent-color:#10726c}
+  label:has(:checked) {background:#ffe2a2;color:#361b26;font-weight:700;border-radius:.3rem}
+  label:has(:focus-visible) {outline:3px solid #36f5e5;outline-offset:1px}
+  .row,.actions {display:flex;align-items:center;gap:.7rem;justify-content:space-between}
+  .row {margin-top:.8rem}
+  .row p {margin:0;max-width:43rem}
+  button {font:700 1rem/1.15 var(--font-display);border:1px solid var(--ink);min-height:46px;min-width:7rem;padding:.55rem 1rem;border-radius:2rem;cursor:pointer;background:var(--ink);color:var(--paper)}
+  button:is([data-back],[data-again]) {color:var(--ink);background:transparent}
+  button:is(:hover,:focus-visible) {outline:3px solid var(--ink);outline-offset:3px}
+  @media(max-width:960px){
+    .row {flex-wrap:wrap}
+    .actions {margin-left:auto;gap:.4rem}
+    .farm {height:clamp(336px,54svh,520px)}
+    .farm.planning {height:clamp(427px,59svh,580px)}
+    .stations {display:block}
+    .notes,.split .notes {width:min(100cqw,100cqh * 390 / 510);aspect-ratio:390 / 510}
+    .farm.split {height:clamp(235px,65vw,395px)}
+    .row p {min-height:2.8em}
+    fieldset {max-width:24rem;margin:auto;padding:0 1.2rem}
+    button {min-width:5rem;padding:.55rem .72rem}
+  }
+  @media(max-width:360px){
+    .farm.planning {height:404px}
+    .row {font-size:.94rem}
+    .actions {gap:.4rem}
+    button {font-size:.92rem}
+  }
+  @media(max-width:960px) and (max-height:500px){
+    .farm,.farm.planning,.farm.split {height:202px}
+    .row {margin-top:.45rem;flex-wrap:nowrap;font-size:.9rem}
+    .row p {min-width:0}
+    .actions {flex-shrink:0}
+    button {padding:.35rem .6rem;font-size:.94rem}
+    h3 {margin-bottom:.4rem}
+    .planning .panel {flex:0 0 44%}
+    .stations {inset:.85rem 0 0 45%}
+  }
+</style>

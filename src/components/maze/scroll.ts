@@ -2,7 +2,7 @@ import {scrollScene,beats,motion} from '../../scripts/scenes'
 import {visitors} from './opening'
 import {stage,height,width,type Art,type Stage} from './stage'
 import {signs,position} from './signs'
-import type {Lesson} from './season'
+import type {Chapter} from './chapters'
 import {ramp} from './maze'
 import poses from './day/poses.json'
 import tiles from './plates/tiles.json'
@@ -11,7 +11,7 @@ import valley from './day/valley.webp?url'
 import people from './day/poses.webp?url'
 import earsUrl from './day/ears.webp?url'
 
-const scenes=import.meta.glob<Record<string,(s:Stage,i:number)=>void>>(['./assignment.ts','./success.ts','./counting.ts'])
+const scenes=import.meta.glob<Record<string,(s:Stage,i:number)=>void>>(['./assignment.ts','./success.ts','./counting.ts','./wait.ts','./decide.ts'])
 const phone=matchMedia('(max-width:620px),(max-aspect-ratio:4/5)')
 const loaded=new Map<string,Promise<ImageBitmap>>()
 function read(url:string){
@@ -21,13 +21,23 @@ function read(url:string){
   }))
   return loaded.get(url)!
 }
+export async function loadArt(small:boolean,extended:boolean):Promise<Art>{
+  const [cast,extra,ears,field,props]=await Promise.all([
+    visitors(),read(people),read(earsUrl),read(small?portrait:valley),
+    extended?import('./autumn').then(a=>a.autumn(read)):undefined
+  ])
+  return {cast,extra,ears,field,props,poses,tiles}
+}
 export async function mount(track:HTMLElement,fallback:()=>void){
-  const kind=track.dataset.mazeLesson as Lesson
+  const kind=track.dataset.mazeLesson as Chapter
   const canvas=track.querySelector('canvas')!
   const words=track.querySelector<HTMLElement>('.words')!
   const c=canvas.getContext('2d',{alpha:false})!
   const caption=beats(track.querySelector('ol'),[0,.2,.4,.6,.8])
-  const [module,cast,extra,ears]=await Promise.all([scenes['./'+kind+'.ts'](),visitors(),read(people),read(earsUrl)])
+  const extended=kind==='wait'||kind==='decide'
+  const [module,late]=await Promise.all([
+    scenes['./'+kind+'.ts'](),extended?import('./lateSigns'):undefined
+  ])
   let art:Art,m:boolean,last='',p=0
   function paint(progress:number){
     p=progress
@@ -51,7 +61,8 @@ export async function mount(track:HTMLElement,fallback:()=>void){
       c.fillStyle='rgba(255,225,165,'+light*.6+')'
       c.fillRect(-extraX,-extraY,cw/scale,ch/scale)
     }
-    const labels=signs(kind,i,t,m),key=JSON.stringify(labels)
+    const labels=extended?late!.lateSigns(kind,i,t,m):signs(kind,i,t,m)
+    const key=JSON.stringify(labels)
     if(key!==last){
       last=key
       words.replaceChildren(...labels.map(word=>{
@@ -63,9 +74,9 @@ export async function mount(track:HTMLElement,fallback:()=>void){
   }
   async function resize(){
     const small=phone.matches
-    const field=await read(small?portrait:valley)
+    const images=await loadArt(small,extended)
     if(small===phone.matches){
-      m=small;art={cast,extra,ears,field,poses,tiles};paint(p)
+      m=small;art=images;paint(p)
     }
   }
   phone.addEventListener('change',()=>resize().catch(fallback))

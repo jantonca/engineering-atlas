@@ -69,7 +69,7 @@ function morning(s:Stage){
   const n=Math.min(3,Math.floor(t/.18)),stroke=n===3?0:Math.sin(t*130)
   act(n===3?'written':'write'+n,(m?74:362)+5*stroke,(m?403:467)+3*Math.cos(t*143),m?.83:1.055)
 }
-function horn(s:Stage,x:number,y:number,k:number,n:number){
+export function horn(s:Stage,x:number,y:number,k:number,n:number){
   const {c,spot,put}=s
   put('tower',x,y,k)
   spot(x-20*k,y-139*k,k,()=>{
@@ -86,7 +86,8 @@ function horn(s:Stage,x:number,y:number,k:number,n:number){
 function alarm(s:Stage){
   const {c,m,w,beat,t,corn,person,windowAt,spot,pose,put}=s
   s.field('morning',176,true)
-  const warn=beat(.32,.4),start=beat(.07,.255),back=beat(.566,.775)
+  const warn=beat(.32,.4),start=beat(.07,.255),peek=beat(.51,.605),leave=beat(.765,.915)
+  const back=peek*(m?.5:.56)+leave*(m?.5:.44)
   const inside=start-back,z=m?1.19:1.57,entry=w*.52
   const boot=beat(.245,.34)-beat(.454,.57)
   const gateX=m?92:256,gateY=m?107:158,k=m?.41:.65
@@ -127,7 +128,10 @@ function alarm(s:Stage){
   c.save()
   c.beginPath()
   c.rect(s.left,s.top,s.right-s.left,bank-s.top);c.clip()
-  if(back>0)pose('retreat'+(back===1?8:Math.round(inside*16)%8),x,y,z)
+  if(peek===1&&!leave){
+    const glance=beat(.60,.657)-beat(.698,.761)
+    pose('peek'+Math.round(3-6*glance),x,y,z)
+  }else if(back>0)pose('retreat'+(back===1?8:Math.round(inside*16)%8),x,y,z)
   else person('dad',x,y,z,{walk:inside?inside*140:undefined,look:.78,noShadow:true})
   c.restore()
   const edge=451,spacing=m?5.3:6.4

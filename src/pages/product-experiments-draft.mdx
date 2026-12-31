@@ -8,6 +8,9 @@ nav:
   - { id: assignment, n: "1", label: The draw }
   - { id: success, n: "2", label: A win }
   - { id: counting, n: "3", label: Missing groups }
+  - { id: wait, n: "4", label: When to look }
+  - { id: decide, n: "5", label: The decision }
+  - { id: your-test, label: Your test }
 ---
 
 import Hero from '../components/maze/Hero.astro'
@@ -104,3 +107,55 @@ Choose a [main number](https://www.microsoft.com/en-us/research/articles/stedii-
 [Check the counts first](https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/). Look for redirects in one version, lost events or a filter applied after the draw. If logs preserve all assignments and outcomes, [rebuild the original comparison](https://docs.statsig.com/statsig-warehouse-native/guides/best-practices#use-metric-level-reloads) without another test.
 
 <Say topic="Missing groups">I expected a 50–50 split. I look for the missing users before I read the result.</Say>
+
+import Game from '../components/maze/Game.astro'
+import {noon,final,readings,range,signed,amount,lit,sampleSize} from '../components/maze/waiting.ts'
+import {examples,tiny,slices,atLeastOne} from '../components/maze/decision.ts'
+
+<div class="farm-question" id="wait">
+<Predict id="wait" question={`At noon on Saturday the new map is ${noon.value} points ahead. Only ${noon.n} groups had each map. Stop now?`} options={[
+  {label:'Yes, a gain this big will last.',why:'With so few groups, luck can move the result by many points.'},
+  {label:'No, wait for the planned end.',right:true,why:'The number can still move. The farm never planned to decide at noon.'},
+  {label:'Stop when the range is above zero.',why:'It already is. Repeated looks give chance more ways to fool you.'},
+]} />
+</div>
+
+<SceneHead id="reading" n="04" topic="When to look" title="A good noon can fool you." accent="can fool you." />
+
+<Scroll kind="wait" captions={[
+  {title:'The rope spans 40 points.',text:'It shows gains that fit the data. At a fixed reading, a 95% confidence interval made this way catches the true gain in about 95 of 100 similar tests.',detail:`At noon ${noon.old} of ${noon.n} and ${noon.fresh} of ${noon.n} are out in time. The range is ${range(noon)}.`},
+  {title:'The flag moves back.',text:`As groups arrive, the gain falls to ${signed(readings[1].value)} that evening and ${signed(readings[2].value)} on Sunday. After four weekends it settles at ${signed(final.value)} points.`,detail:`The helper coils the rope. The range is now ${range(final)}.`},
+  {title:'Both maps are identical.',text:`Each pumpkin represents a test. One planned look lights about ${lit[0]} of 100 by chance. In this simulation, checking eight evenings and stopping at the first clear difference lights about ${lit[7]}. Either map can win.`,detail:'Smiles favour the new map. Frowns favour the old map.'},
+  {title:'Plan the size first.',text:`With ${oldRate}% out in time, about 1,470 groups per map give an 80% chance (power) of detecting a real five-point gain (the minimum detectable effect). Two points need about 9,300. The farm plans for ${amount(final.n)} per map over four weekends.`,detail:`The board sets the reading day. The field of flags grows from ${amount(sampleSize(5))} places per map to the horizon.`},
+  {title:'Watch for harm throughout.',text:'A broken wall stops the test immediately. To decide early on good news, plan a sequential test that accounts for repeated looks.',detail:'The horn stays ready. The result stays covered.'},
+]} />
+
+[Plan the size](https://stat.ethz.ch/R-manual/R-devel/library/stats/html/power.prop.test.html) and include whole weeks. Saturday and Sunday crowds can differ. [Repeated looks](https://arxiv.org/abs/1512.04922) need different limits.
+
+<Say topic="When to look">I set the size and reading day first. I stop early for harm or with a method designed for early looks.</Say>
+
+<div class="farm-question" id="decide">
+<Predict id="decide" question={`The gain is ${signed(final.value)} points. The range is ${range(final)}. The work pays from +${gain}. What can you say?`} options={[
+  {label:'It works and it pays.',why:'A gain of half a point fits the data too. That would not pay.'},
+  {label:'It probably helps. It may not pay.',right:true,why:'The whole range is above zero, but the price of the work lies inside it.'},
+  {label:'It failed.',why:'The range also includes gains large enough to pay. The question is still open.'},
+]} />
+</div>
+
+<SceneHead id="judgement" n="05" topic="The decision" title="The number helps. You decide." accent="You decide." />
+
+<Scroll kind="decide" captions={[
+  {title:'Two lines answer different questions.',text:`The range from ${range(final)} clears zero. That makes the gain statistically significant. But it crosses +${gain}, where the work starts to pay.`,detail:'One helper kneels between the white line and the striped pole.'},
+  {title:'Where does the whole rope lie?',text:`Beyond the pole (${range(examples[0])}), ship. Below it (${range(examples[1])}), keep the old map. Our answer stays open. Plan a larger test, cut the cost before testing again or accept the risk openly. Keeping this test open until the rope clears the pole would give chance another try.`,detail:'The last rope straddles the pole.'},
+  {title:'A small gain can be clear.',text:`With ${amount(tiny.n)} groups per map, even ${range(tiny)} excludes zero. More groups narrow the range without making the gain larger.`,detail:'The helpers squeeze together well short of the pole.'},
+  {title:'Sunday teenagers look promising.',text:`With ${slices} independent slices and no real difference, the chance that at least one looks clear is about ${Math.round(atLeastOne*100)}%. Test that idea separately.`,detail:'A helper brings one flag. Nineteen remain in the basket.'},
+  {title:'Ship in steps.',text:'The farm accepts the risk because a mistake costs little and it can switch back. It checks again weeks later because early attention may fade. This is the novelty effect.',detail:'She checks the walls first. A few groups get the new map, then half, then everyone.'},
+]} />
+
+[Release in steps](/delivery-and-developer-experience/#rollout) and watch for [early excitement that fades](https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/).
+
+<Say topic="The decision">The gain looks real. I would start small because it may still cost more than it earns.</Say>
+
+<SceneHead id="your-test" n="06" topic="Your test" title="Plan four weekends." accent="four weekends." />
+
+<Game />

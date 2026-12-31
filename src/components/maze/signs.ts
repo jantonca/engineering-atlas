@@ -1,4 +1,5 @@
-import {boardLines,outcome,register,numbers,type Lesson} from './season.ts'
+import {boardLines,outcome,register,numbers} from './season.ts'
+import type {Lesson} from './season.ts'
 import {width} from './stage.ts'
 export type Sign={text:string;x:number;y:number;size:number;style:string}
 export function signs(kind:Lesson,i:number,t:number,m:boolean){
