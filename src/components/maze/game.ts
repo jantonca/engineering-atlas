@@ -85,7 +85,7 @@ export function season(plan:Plan){
   const estimate=issue?null:interval(old.total,old.out,fresh.out)
   const report=signed(gain)+' points'
   const uncertainty=estimate?'Range '+range(estimate)+'.':
-    showNoonRange?'The draw was fair. The noon range of '+range(noon)+' is unreliable because it assumes a fixed end.':
+    showNoonRange?'The draw was fair. The range of '+range(noon)+' assumes the farm chose when to stop before it saw the results.':
     issue==='noon'?'No range. A range covers chance, but clicks can count one group twice.':
     'No range. A range can account for chance, but it cannot fix an unfair comparison.'
   const steps:Step[]=early?['gate','wall','noon','end']:['gate','wall','noon','count','end']

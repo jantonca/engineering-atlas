@@ -13,6 +13,10 @@ test('each group carries one phone and one flag, half get the new map',()=>{
     assert.equal(members.filter(p=>p.phone).length,1)
   }
 })
+test('no visitor appears under both flags',()=>{
+  const cast=groups.flatMap(g=>g.members.map(p=>p.kind))
+  assert.equal(new Set(cast).size,cast.length)
+})
 test('only the first family can be in standing corn',()=>{
   // Include a complete circuit after the title, through both gates.
   for(const tall of [false,true])for(let i=0;i<=60*68;i++){
@@ -68,7 +72,7 @@ test('the first wall continues past both sides of the cut, beside a real cross p
     assert.ok(open(137,u))
     assert.ok(!open(222,u))
   }
-  const pairAt=(t:number)=>frame(t).actors.find(p=>p.map==='old'&&p.kind==='teacher')!
+  const pairAt=(t:number)=>frame(t).actors.find(p=>p.map==='old'&&p.kind==='guide')!
   assert.ok(pairAt(1).u<0)
   assert.ok(pairAt(3).u>0)
 })

@@ -18,7 +18,9 @@ for(const {members,map} of groups){
     if(kind==='dog')continue
     const role=kind+Number(flag)+Number(phone)
     const lead=kind==='dad'||kind==='mum'
-    const scale=lead?2.43:kind==='scout'?1.82:1.02
+    // These visitors stay on the distant paths, outside the close view.
+    const distant=['rambler','son','neighbour','potter','skater'].includes(kind)
+    const scale=lead?2.43:kind==='scout'?1.82:distant?.83:1.02
     const pose=(key,options,s=scale)=>add(role+key,visitor(kind,{flag,phone,...options}),s,-44,-100,kind==='mum'?134:kind==='dad'?120:92,112)
     if(!roles.has(role)){
       roles.add(role)
@@ -31,12 +33,14 @@ for(const {members,map} of groups){
         for(let j=0;j<=6;j++)pose('s'+j,{down:j/6})
       }else if(map==='new'||kind==='junior')pose('s0',{down:.72})
       if(kind==='dad')for(let j=0;j<6;j++)pose('k'+j,{leaves:true,kick:(j+1)/6,down:.84})
-      if(kind==='boy')for(let j=0;j<4;j++)pose('a'+j,{wave:(j+1)/4})
+      if(kind==='boy'||kind==='son')for(let j=0;j<4;j++)pose('a'+j,{wave:(j+1)/4})
     }
-    if(map==='old'&&kind!=='scout'){
+    const patrol=map==='old'&&kind!=='scout'
+    // The father and child also walk back to find the hat in lesson 3.
+    if(patrol||kind==='student'||kind==='boy'){
       for(let j=0;j<12;j++)pose('b'+j,{stride:(j+.1)*Math.PI/6,yaw:-1,down:.72})
-      for(let j=-3;j<=3;j++)pose('t'+j,{yaw:j/3,down:.34})
     }
+    if(patrol)for(let j=-3;j<=3;j++)pose('t'+j,{yaw:j/3,down:.34})
   }
 }
 for(let i=0;i<12;i++){
@@ -72,4 +76,4 @@ const drawing=tiles.sort((a,b)=>b.height-a.height).map(tile=>{
 }).join('')
 writeFileSync(file('tiles.json'),JSON.stringify(boxes)+'\n')
 const png=await render(drawing,width,height).png().toBuffer()
-console.log(await sharp(png).webp({quality:72,alphaQuality:52,effort:5}).toFile(file('cast.webp')))
+console.log(await sharp(png).webp({quality:72,alphaQuality:52,effort:6}).toFile(file('cast.webp')))

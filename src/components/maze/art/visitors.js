@@ -166,6 +166,12 @@ export const wardrobe={
  boy:['blue',1,'curls',0,'bag'],
  friend:['tan',0,'bun',2,''],
  artist:['blue',3,'sweep',2,'glass'],
+ guide:['tan',3,'braid',3,''],
+ rambler:['oak',0,'brim',1,'beard'],
+ son:['brick',3,'band',3,''],
+ neighbour:['blue',1,'wrap',0,'glass'],
+ potter:['ivory',2,'beret',0,''],
+ skater:['smoke',3,'curls',3,'bag'],
  guard:['brick',3,'sweep',3,'']
 }
 export function visitor(who,{stride=0,yaw=1,gaze=yaw,down=.35,leaves=false,phone=false,flag=false,wave=0,kick=0,raise=0,alone=false,touch=0,arrow=false,placing,tucked=false}={}){

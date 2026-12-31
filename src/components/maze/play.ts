@@ -34,7 +34,7 @@ const families=[
   ['dad','mum','dog'],['teen','kid'],['elder','friend'],['artist'],['student','boy'],['teacher'],
 ] as const
 const visitors=[
-  ['scout'],['teacher','junior'],['student','boy'],['friend'],['artist','teen'],['guard']
+  ['scout'],['guide','junior'],['rambler','son'],['neighbour'],['potter','skater'],['guard']
 ] as const
 export const groups=[...families,...visitors].map((cast,id)=>({
   id,map:id<families.length?'new' as const:'old' as const,
@@ -141,7 +141,7 @@ export function frame(t:number,turn=0,tall=false,clock=t,waiting=false){
         look:dog?ramp(2.22,2.8,t)-ramp(3.92,4.3,t):0,
         leaves:!id&&d>(dog?211:kind==='mum'?156:207),
         kick:kind==='dad'?ramp(4.91,cue.boot,t)-ramp(5.68,6.08,t):0,
-        wave:kind==='boy'&&t>cue.end?Math.max(0,Math.sin(t*2.4)):0})
+        wave:(kind==='boy'||kind==='son')&&t>cue.end?Math.max(0,Math.sin(t*2.4)):0})
     }
   }
   const look=ramp(.44,.96,turn)-ramp(1.2,1.59,turn)+ramp(1.91,2.38,turn)

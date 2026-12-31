@@ -1,6 +1,6 @@
 import {layout} from './rope.ts'
 import {boardLines,assigned} from './season.ts'
-import {planLift,amount,dates,evening,lit,readings,sampleSize,signed} from './waiting.ts'
+import {planLift,amount,dates,evening,lit,range,readings,sampleSize,signed} from './waiting.ts'
 import {examples,decision,exampleAt,release,tiny,teenagers} from './decision.ts'
 import type {Sign} from './signs.ts'
 
@@ -15,7 +15,7 @@ export function lateSigns(kind:'wait'|'decide',i:number,t:number,m:boolean,{land
     if(wait){
       const date=current.index
       add(dates[date],x,landscape?76:33)
-      if(i?t>.025&&current.still:t>.595){
+      if(i||t>.595){
         const {n,old,fresh}=readings[date]
         if(i)add(amount(n)+' per map',x,76,m?15:20)
         else{
@@ -28,12 +28,15 @@ export function lateSigns(kind:'wait'|'decide',i:number,t:number,m:boolean,{land
     const small=m?14:21
     add('No gain',landscape?zero-97:Math.max(m?43:64,zero-(m?37:51)),y+117,small)
     add('Pays from +2',landscape?pole+135:Math.max(m?166:221,pole+(m?65:93)),y+117,small)
-    if(i&&wait&&current.still&&(current.index<5||print)&&t>.03){
+    // Keep the last completed reading together while the rope moves.
+    // In the close view the flag and pegs take over the same figures.
+    const atPegs=!wait||(i?t>.89:t>.59)
+    if(wait&&i&&!atPegs){
       const r=readings[current.index]
       add(signed(r.value)+' points',x,print&&!m?122:116,m?15:22,'new')
-      add(signed(r.low)+' to '+signed(r.high),x,print&&!m?168:154,m?15:21)
+      add(range(r),x,m?154:print?168:158,m?15:21)
     }
-    if(!wait||(i?t>.89:t>.59)){
+    if(atPegs){
       const narrow=!wait&&(i===2||i===1&&exampleAt(t)===1)
       const amountY=narrow?y-(i===2?(m?196:242):(m?158:193)):y-(m?72:86)
       add(signed(result.value),mid+(narrow?0:m?36:57),amountY,m?17:28,'new')

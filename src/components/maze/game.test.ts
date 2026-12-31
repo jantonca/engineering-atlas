@@ -75,7 +75,7 @@ test('stopping on good news alone spoils the noon range, even with a fair draw',
   assert.equal(early.showNoonRange,true)
   assert.equal(early.estimate,null)
   assert.match(early.why,/stopped because the gain looked good/)
-  assert.match(early.uncertainty,/fair.*\+2\.4 to \+42\.6 is unreliable/)
+  assert.match(early.uncertainty,/fair.*\+2\.4 to \+42\.6.*chose when to stop before it saw the results/)
   assert.doesNotMatch(early.uncertainty,/unfair|No range/)
 })
 

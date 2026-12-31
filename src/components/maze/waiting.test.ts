@@ -3,7 +3,7 @@ import {lateSigns} from './lateSigns.ts'
 import {layout} from './rope.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {critical,lit,readings,sampleSize,readingAt} from './waiting.ts'
+import {amount,critical,dates,lit,range,readings,sampleSize,readingAt,signed} from './waiting.ts'
 
 test('a fixed scale for cumulative readings and the two planned sizes',()=>{
   assert.deepEqual(readings.map(r=>[r.low,r.value,r.high]),[
@@ -39,6 +39,24 @@ test('the pegs approach each other on a fixed ruler before the close view',()=>{
       if(j>=64)assert.ok(Math.abs((r.b-r.a)/(start.b-start.a)-7/40.2)<1e-8)
     }
     assert.equal(layout('wait',1,1,m).a,layout('decide',0,0,m).a)
+  }
+})
+
+test('each date keeps its whole reading until the next stop, in either direction',()=>{
+  for(const phone of [true,false]){
+    const seen:string[]=[]
+    for(let step=0;step<=2000;step++){
+      const t=1-Math.abs(1000-step)/1000
+      const labels=lateSigns('wait',1,t,phone).map(l=>l.text)
+      if(seen.at(-1)!==labels[0])seen.push(labels[0])
+      const index=dates.indexOf(labels[0])
+      assert.equal(index,readingAt(t).index)
+      const r=readings[index]
+      assert.ok(labels.includes(amount(r.n)+' per map'))
+      const figures=t<=.89?[signed(r.value)+' points',range(r)]:[signed(r.value),signed(r.low),signed(r.high)]
+      for(const figure of figures)assert.ok(labels.includes(figure))
+    }
+    assert.deepEqual(seen,[...dates,...dates.slice(0,-1).reverse()])
   }
 })
 
