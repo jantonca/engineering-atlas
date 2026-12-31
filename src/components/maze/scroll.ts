@@ -21,10 +21,10 @@ function read(url:string){
   }))
   return loaded.get(url)!
 }
-export async function loadArt(small:boolean,extended:boolean):Promise<Art>{
+export async function loadArt(small:boolean,extended:boolean,foreground=false):Promise<Art>{
   const [cast,extra,ears,field,props]=await Promise.all([
     visitors(),read(people),read(earsUrl),read(small?portrait:valley),
-    extended?import('./autumn').then(a=>a.autumn(read)):undefined
+    extended?import('./autumn').then(a=>a.autumn(read,foreground)):undefined
   ])
   return {cast,extra,ears,field,props,poses,tiles}
 }
@@ -74,7 +74,7 @@ export async function mount(track:HTMLElement,fallback:()=>void){
   }
   async function resize(){
     const small=phone.matches
-    const images=await loadArt(small,extended)
+    const images=await loadArt(small,extended,kind==='decide')
     if(small===phone.matches){
       m=small;art=images;paint(p)
     }

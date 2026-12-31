@@ -140,7 +140,7 @@ export function ledger(c:Brush,selected=-1,entries:readonly {id:number;flag:Flag
     }
   }
 }
-export function board(c:Brush){
+export function board(c:Brush,rows=3){
   for(const x of [-137,113])box(c,dark,x,-42,23,208)
   box(c,'#30202a',-178,-107,356,218)
   box(c,'#193331',-166,-97,332,193)
@@ -154,7 +154,7 @@ export function board(c:Brush){
     for(const y of [-93,99])dot(c,honey,x+6,y,3)
   }
   box(c,'#291b2c',76,83,33,6);box(c,cream,77,81,32,5)
-  for(const y of [-32,27])line(c,'#fff3bf44',1,-145,y,145,y)
+  for(const y of rows===4?[-39,0,39]:[-32,27])line(c,'#fff3bf44',1,-145,y,145,y)
 }
 // The same mortised rail, seen first from the end and then in full.
 export function rail(c:Brush,step:number,y:number,row:{flag:Flag;back:boolean}[],size:number,filled?:boolean[]){

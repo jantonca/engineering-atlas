@@ -8,20 +8,20 @@ const wool='#dfaa77',rim='#ffe5ab',rust='#99553b',skin='#f49b54',peach='#ffd282'
 const {boots,torso,purse}=keeperBody()
 const bent=keeperBody(-.27).boots
 const tilt=(art,x,y,r)=>g('',art,'rotate('+r+' '+x+' '+y+')')
-function cuff(x,y,r){
+export function cuff(x,y,r){
   return g('',path('M-19 -11Q0 -15 18 -10L16 10L-17 13Z',rust)+
     path('M-18 -10Q0 -13 17 -10L14 7L-17 10Z',wool)+
     path('M4 -10L17 -10L15 6L8 8Z',rim)+
     seq(6,i=>line('M'+(i*5-14)+' -9l1 17',rust,1.4))+
     line('M-18 3L15 1','#b33525',2.4),at(x,y,1,r))
 }
-function fingers(x,y,r){
+export function fingers(x,y,r){
   return g('',box(-9,-2,18,18,skin)+path('M-13 7L-16 -5L-12 -17L-9 -19L3 -20Q11 -23 12 -11L16 -4L10 10Z','#a73e2a')+
     path('M-12 6L-14 -4L-8 -17Q6 -23 9 -16L11 -8L4 -5L10 6Z',skin)+
     line('M-8 -15Q3 -20 10 -16M-4 -10L9 -12M-3 -5L6 -6',peach,3,round)+
     path('M-3 6Q4 -14 15 -11L17 -7L10 -4L10 6Z','#ffb465'),at(x,y,1,r))
 }
-const pocket=path('M-37 -214Q-59 -236 -74 -214L-101 -143L-86 -121L-37 -102L-26 -137L-57 -155L-37 -186Z',rust)+
+export const pocket=path('M-37 -214Q-59 -236 -74 -214L-101 -143L-86 -121L-37 -102L-26 -137L-57 -155L-37 -186Z',rust)+
   path('M-41 -215Q-60 -236 -73 -207L-88 -173L-83 -169L-94 -147L-82 -130L-44 -116L-33 -140L-68 -157L-47 -176Z',wool)+
   path('M-46 -212Q-68 -232 -75 -197L-64 -202L-68 -192Z',rim)+
   path('M-81 -167L-68 -162L-87 -154L-65 -132L-92 -148Z','#af6b4e')+

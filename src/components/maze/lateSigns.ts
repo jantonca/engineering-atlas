@@ -26,8 +26,13 @@ export function lateSigns(kind:'wait'|'decide',i:number,t:number,m:boolean){
     else add(amount(i===2?tiny.n:assigned)+' per map',x,42)
     const small=m?14:21
     add('No gain',Math.max(m?43:64,zero-(m?37:51)),y+117,small)
-    add('Pays from +2',Math.max(m?166:221,pole+(m?58:78)),y+117,small)
-    if(!wait||(i?current.still:t>.59)){
+    add('Pays from +2',Math.max(m?166:221,pole+(m?65:93)),y+117,small)
+    if(i&&wait&&current.still&&current.index<5&&t>.03){
+      const r=readings[current.index]
+      add(signed(r.value)+' points',x,116,m?15:22,'new')
+      add(signed(r.low)+' to '+signed(r.high),x,154,m?15:21)
+    }
+    if(!wait||(i?t>.89:t>.59)){
       const narrow=!wait&&(i===2||i===1&&exampleAt(t)===1)
       const amountY=narrow?y-(i===2?(m?196:242):(m?158:193)):y-(m?72:86)
       add(signed(result.value),mid+(narrow?0:m?36:57),amountY,m?17:28,'new')
@@ -40,14 +45,14 @@ export function lateSigns(kind:'wait'|'decide',i:number,t:number,m:boolean){
       add('Same map twice',m?101:201,25)
       const night=evening(t)
       add('Evening '+(night+1),m?106:924,m?61:25)
-      add(lit[night]+' of 100',m?295:753,25,m?16:24,'old')
+      add(lit[night]+' of 100 lit',m?295:715,25,m?16:24,'old')
     }else if(i===3){
       ;[...boardLines,'Read after four weekends'].forEach((line,j)=>{
         if(j<3||t>.17)add(line,m?252:705,(m?151:171)-planLift(t,m)+(j-1.5)*(m?29:51),m?14:26,'chalk')
       })
       const small=t<.64
       add((small?'+5':'+2')+' points need about '+amount(small?sampleSize(5):Math.round(sampleSize(2)/100)*100)+' per map',w*.5,477,m?16:23)
-    }else add('Result covered',m?283:818,m?326:268,m?14:25)
+    }
   }else if(i===3){
     add('Teenagers on Sundays',w*.5,36)
     if(t>.38){
@@ -57,8 +62,8 @@ export function lateSigns(kind:'wait'|'decide',i:number,t:number,m:boolean){
     }
   }else{
     const n=release(t)
-    if(n)add(n===1?'A few groups':n===4?'Half the groups':'Every group',m?100:219,27,m?16:23,'new')
-    if(t>.78)add('We can switch back',m?286:820,m?31:61,m?14:21,'chalk')
+    if(n)add(n===1?'One group in ten':n===5?'Half the groups':'Every group',m?285:892,36,m?16:23,'new')
+    add('We can switch back',m?95:659,m?451:440,m?14:21,'chalk')
   }
   return words
 }

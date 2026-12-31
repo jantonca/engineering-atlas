@@ -4,7 +4,7 @@ import {at,box,dot,flag,path,line,booth,drum,ledger,type Brush} from './timber.t
 import {light,sunlight} from './light.ts'
 import type {Flag} from './season.ts'
 
-export type Art={props?:{image:ImageBitmap;tiles:Tiles};ears:ImageBitmap;cast:ImageBitmap;extra:ImageBitmap;field:ImageBitmap;tiles:Tiles;poses:Tiles}
+export type Art={props?:{image:ImageBitmap;banks?:ImageBitmap;tiles:Tiles};ears:ImageBitmap;cast:ImageBitmap;extra:ImageBitmap;field:ImageBitmap;tiles:Tiles;poses:Tiles}
 export const height=510
 export const width=(phone:boolean)=>phone?390:1100
 const roles:Record<string,string>={

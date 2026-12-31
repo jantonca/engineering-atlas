@@ -10,7 +10,7 @@ import poses from '../day/poses.json' with {type:'json'}
 import tiles from '../plates/tiles.json' with {type:'json'}
 const file=name=>new URL('../day/'+name,import.meta.url)
 const load=name=>loadImage(file(name+'.webp').pathname)
-const art={props:{image:await load('autumn'),tiles:autumn},cast:await load('../plates/cast'),extra:await load('poses'),ears:await load('ears'),poses,tiles}
+const art={props:{image:await load('autumn'),banks:await load('banks'),tiles:autumn},cast:await load('../plates/cast'),extra:await load('poses'),ears:await load('ears'),poses,tiles}
 for(const kind of process.argv.length>2?process.argv.slice(2):Object.keys(printAt)){
   const show=(await import('../'+kind+'.ts'))[kind]
   for(const small of [false,true]){

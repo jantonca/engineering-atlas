@@ -64,13 +64,14 @@ export function season(plan:Plan){
   const report=signed(gain)+' points'
   const uncertainty=estimate?'Range '+range(estimate):'No range: this comparison is not fair.'
   const steps:Step[]=early?['gate','wall','noon','end']:['gate','wall','noon','count','end']
+  const missed=early?'Nobody saw the evening count or the later results.':''
   const messages:Record<Step,string>={
     gate:['The faster groups choose the new map.','The parents draw different maps. The report uses the first phone, even if they follow the other one.','The drum mixes fast and slow groups on both sides.'][plan.gate],
     wall:broken?'The new map cuts a lane. Groups with the old map use it too.':'The horn stops the test. The farm fixes the route and starts four weekends again.',
     noon:early?'The farm opens the bottle and stops at noon.':'The gain looks big. The farm puts the cork back and waits.',
     count:plan.exit?'The list reveals the missing groups. The farm fixes loading and starts four weekends again.':'The farm counts the share of clicks in time. One group clicks twice. The counter misses everyone waiting at the gate.',
-    end:why+(early?' Nobody saw the evening count or the later results.':'')
+    end:missed?why+' '+missed:why
   }
-  return {plan,early,broken,steps,old,fresh,gain,issue,estimate,report,uncertainty,messages}
+  return {plan,early,broken,steps,old,fresh,gain,issue,estimate,why,missed,report,uncertainty,messages}
 }
 export type Season=ReturnType<typeof season>

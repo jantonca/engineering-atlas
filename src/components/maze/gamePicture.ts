@@ -42,13 +42,13 @@ export function stations(s:Stage,active:number){
 }
 
 function record(s:Stage,a:Season){
-  const {c,spot,m,w}=s
+  const {c,spot,w}=s
   meadow(s,true)
-  spot(w/2,155,m?1.03:1.18,()=>board(c))
+  spot(w/2,169,1.24,()=>board(c))
   const x=w/2
   flag(c,'new',x,273,1.56)
   if(a.estimate){
-    const half=m?124:162
+    const half=162
     const zero=x-half*4/3.5,pole=x-half*2/3.5
     box(c,'#fff5de',zero,341,6,134)
     box(c,'#542331',pole,342,8,126)
@@ -78,14 +78,13 @@ function reality(s:Stage,a:Season){
     line(c,'#e4a94f',m?48:62,center-42,135,center+86,540)
     for(let i=0;i<100;i++)s.straw(center-47+1.29*i+21*Math.sin(i*5),127+i*4,.47,i)
   }
-  const asleep=!!a.fresh.lost
-  if(asleep)box(c,'#211941ad',left,top,width,h)
   const x=w*.5
-  if(asleep||a.plan.gate!==2)windowAt(x,144,.63,a.plan.gate?'draw':'basket')
-  if(asleep){
-    glow(s,x,167,163,'#ff982fbd')
+  if(a.fresh.lost){
+    box(c,'#211941ad',left,top,width,h)
+    windowAt(x-34,158,.61,'draw')
+    glow(s,x-41,167,163,'#ff982fbd')
     for(let i=-1;i<=1;i++){
-      const u=x+i*112
+      const u=x-40+i*112
       flag(c,'new',u-27,154,.83)
       if(!i)s.pose('nap',u,272,1.22)
       else{
@@ -95,29 +94,69 @@ function reality(s:Stage,a:Season){
       }
     }
   }
-  if(a.plan.gate===1){
-    person('mum',x-63,425,1.35,{yaw:-1,map:'old'})
-    person('dad',x+76,434,1.34,{map:'new',look:1})
-    s.pose('sit',x,463,.84)
-  }else if(!a.plan.gate){
-    person('elder',x-118,449,1.29,{map:'old'})
-    person('runner',x+91,365,1.4,{map:'new',walk:28,lean:.25})
-  }else if(a.broken){
-    person('elder',x+24,444,1.49,{map:'old'})
-    person('friend',x-45,403,1.37)
-  }else s.act('shade',w*.66,483,m?.65:.85)
-  if(a.early)s.spot(x-28,469,1.1,()=>s.prop('bottle'),1.38)
+  if(!a.issue){
+    // The three of them stay with the pegs, considering both sides.
+    const pole=x-73
+    dot(c,'#64323773',x-67,380,156,13)
+    s.prop('survey4',x+19,377,.756)
+    line(c,'#fff1d0',7,x-155,312,x-155,491)
+    box(c,'#542331',pole,274,9,191)
+    for(let i=0;i<10;i++)box(c,'#ffdb45',pole,274+19*i,9,11)
+    flag(c,'new',x,305,1.39)
+    for(const side of [-1,1]){
+      const u=x+side*132
+      dot(c,'#64323773',u+side*69,431,93,14)
+      s.prop(side<0?'low0':'high0',u,432,1.5)
+      box(c,'#642730',u-7,373,15,64)
+      dot(c,'#ffc35d',u,373,9,4)
+    }
+    cord(s,x-132,x+132,427,5,1.38)
+    return
+  }
+  if(!a.plan.gate){
+    if(!a.fresh.lost){
+      person('elder',x-167,214,1.22,{map:'old',walk:22})
+      person('friend',x-98,219,1.08,{walk:10})
+      person('mum',x+43,280,1.17,{walk:22})
+      person('dad',x+152,254,1.16,{map:'old',walk:38})
+      for(let i=0;i<64;i++){
+        const v=i<26?x-243+i*8:x-38+(i-26)*8
+        s.corn(v,(i<26?280:342)+11*Math.sin(i*7),.65,i)
+      }
+    }
+    for(let i=0;i<2;i++){
+      const u=x-193+133*i,y=434-i*32
+      dot(c,'#5426348f',u-25,y+16,67,10)
+      flag(c,'new',u-44,y-225,1.41,-.1)
+      s.prop('win'+i,u,y,1.78)
+    }
+  }else if(a.plan.gate===1){
+    const u=x-(a.early||a.fresh.lost?123:0)
+    person('mum',u-63,425,1.35,{yaw:-1,map:'old'})
+    person('dad',u+76,434,1.34,{map:'new',look:1})
+    s.pose('sit',u,463,.84)
+  }else if(a.broken||a.early){
+    person('elder',x-75,334,1.36,{map:'old',walk:38})
+    person('friend',x-149,311,1.27,{walk:11})
+    if(a.early)person('runner',x+11,314,1.07,{walk:24,map:'new'})
+    if(a.broken&&!a.early)person('dad',x+58,478,1.63,{map:'new',leaves:true,walk:30})
+  }
+  if(a.early){
+    dot(c,'#51253a82',x+103,465,147,17)
+    s.prop('doze',x+124,465,.88)
+    s.spot(x+33,467,.481,()=>s.prop('bottle'),-1.48)
+  }else if(a.fresh.lost)s.host(x+121,489,.78,0,.41,.85,1)
 }
 export function picture(s:Stage,a:Season,step:Step,half:number){
   const {t,m,c,art}=s
   const frame=(p:number)=>stage(c,art,m,p,-s.left,-s.top)
-  if(step==='gate')assignment(frame(t*[.52,.35,.83][a.plan.gate]),[0,2,1][a.plan.gate])
+  if(step==='gate')assignment(a.plan.gate===1?frame(t*.35):s,[0,2,1][a.plan.gate],true)
   if(step==='wall'){
-    if(a.broken)assignment(frame(.78*t),4)
+    if(a.broken)assignment(s,4,true)
     else if(t<.63)success(frame(.93*t/.63),3)
     else success(frame(.85*(t-.63)/.37),4)
   }
-  if(step==='noon')wait(frame(t*.82),0,!a.early)
+  if(step==='noon')wait(s,0,!a.early)
   if(step==='count'){
     if(t<.43)counting(frame(.88*t/.43),a.plan.exit?2:0)
     else counting(frame(.2+.58*ramp(.43,1,t)),a.plan.exit&&t>.76?4:3)

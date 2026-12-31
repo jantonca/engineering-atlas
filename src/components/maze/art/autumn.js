@@ -1,7 +1,9 @@
 // Run node src/components/maze/art/autumn.js before prints.js.
+import {banks} from "./overlap.js"
 import {seq,g,at,path,oval,line,box,cream,ink,round} from './brush.js'
 import {coats,complexions,head} from './visitors.js'
 import {keeperFace,keeperBody} from './keeper.js'
+import {lateActing} from './lateActing.js'
 import {writeFileSync} from 'node:fs'
 import {sharp,render} from './contact.js'
 const file=name=>new URL('../day/'+name,import.meta.url).pathname
@@ -96,18 +98,18 @@ const lamp=line('M-34 68Q-35 -20 0 0Q36 12 33 65','#542237',8)+
   path('M-38 42H38L31 123H-35Z','#48203a')+path('M-30 49H30L22 114H-26Z','#ff9f27')+
   box(-17,49,32,65,'#fff590')+oval(0,89,13,23,cream)+box(-39,113,78,7,'#cc552b')+
   path('M-43 45L-20 26H17L43 45Z','#773526')+line('M-40 42H38','#ffb657',6)
-function keeper(lantern,step){
+function keeper(step){
  const {boots,arm,suit}=keeperBody(step)
- const turn=lantern?26:4-12*step
+ const turn=26
  const hand=path('M117 -265L120 -283Q132 -301 149 -285L155 -268L148 -249L119 -254Z','#97352b')+
-   g('',lantern?lamp:bottle,at(137,-273,1,lantern?-turn:18))+
+   g('',lamp,at(137,-273,1,-turn))+
    path('M116 -262L119 -288Q122 -294 145 -290L149 -267Q138 -249 116 -262Z','#f79746')+
    line('M122 -288L144 -285M120 -280L144 -277M119 -273L143 -269','#ffd599',5,round)
  return boots+g('',arm+hand,'rotate('+turn+' 61 -207)')+suit+
-  g('',keeperFace(0,lantern?0:step?1:.3),at(0,-260,1,lantern?9:-10*step))
+  g('',keeperFace(0,0),at(0,-260,1,9))
 }
-for(const j of [0,1])add('toast'+j,keeper(false,j),1.25,-120,-400,370,430)
-for(let j=-1;j<=1;j++)add('lamp'+j,keeper(true,j),1,-120,-376,355,410)
+lateActing(add,limbs,bottle)
+for(let j=-1;j<=1;j++)add('lamp'+j,keeper(j),1,-120,-376,355,410)
 add('bottle',bottle,2,-31,-96,65,150)
 function squash(j){
  const lit=j>2,skin=lit?'#ff8521':['#c35622','#c04c20','#d46e29'][j],hi=lit?'#ffde48':'#ef9542'
@@ -125,13 +127,19 @@ function squash(j){
    (lit?eyes+mouth:'')
 }
 for(let j=0;j<5;j++)add('fruit'+j,squash(j),2,-65,-59,131,70)
-// One stand of pennants. Rows are drawn back to front into the same atlas.
-const pennants=seq(8,r=>seq(24,i=>{
- const x=i*13+4*Math.sin(r*14+i),y=5*r+Math.sin(7*i+r)*1.6
- return g('',line('M0 0V-28','#512634',1.5)+path((i+r)%2?'M0 -28L16 -24L0 -19Z':'M0 -28H14L9 -24L15 -19H0Z',
-  (i+r)%2?'#a12446':'#119c91')+line('M0 -28L12 -27','#ffebb4',1),at(x,y,1,4*Math.sin(i*12+r)))
-}))
-add('bed',pennants,2,-10,-39,338,85)
+// Small, irregular stands. Leave the spaces between them as bare soil.
+for(let j=0;j<6;j++){
+ const stand=seq(3+j%3,i=>{
+   const old=(i+j)%3===1,h=66+17*Math.sin(25*i+j*7),x=(i-1.5)*14+4*Math.cos(i*42+j)
+   const shape=old?'M0 0L38 12L0 23Z':'M0 0Q15 -4 35 0L25 12L36 22Q15 20 0 23Z'
+   return g('',line('M-3 1L-27 6','#663128',2)+line('M0 0V-'+h,'#53273a',3)+
+     line('M1 -1V-'+h,'#ffbf67',1.1)+g('',path(shape,old?'#9c174d':'#04807e')+
+       path('M1 0Q11 -5 32 0L2 4Z',old?'#ff8072':'#9dffe1')+
+       path('M1 2L20 3L4 15L1 18Z',old?'#d03350':'#18b8aa')+oval(0,-3,2.6,2.4,cream),at(0,-h)),
+      at(x,-8+6*Math.cos(i+j),.8+.13*Math.cos(i*4+j),8*Math.sin(i*7+j*51)))
+ })
+ add('pennant'+j,stand,1.8,-73,-105,173,124)
+}
 // Broken stalks, pale husks and pairs of frost crystals on the soil.
 for(let j=0;j<2;j++){
   const pale=j?'#fffce5':'#ffe088',shadow=j?'#52456a':'#602e26'
@@ -144,7 +152,15 @@ for(let j=0;j<2;j++){
   }
   add('stubble'+j,seq(74,blade),1.6,-19,-2,254,69)
 }
-const png=await render(drawings.join(''),width,height).png().toBuffer()
-await sharp(png).webp({quality:77,effort:6,alphaQuality:81}).toFile(file('autumn.webp'))
+async function sheet(name){
+  const png=await render(drawings.join(''),width,height).png().toBuffer()
+  await sharp(png).webp({quality:77,effort:6,alphaQuality:81}).toFile(file(name+'.webp'))
+  if(process.argv.includes('--sheet'))await sharp(png).resize(840).flatten({background:'#af805a'}).jpeg().toFile('.astro/'+name+'.jpg')
+}
+// Only the moving finale needs the leaves in front of the walkers.
+await sheet('autumn')
+drawings.length=0
+x=y=height=0
+for(const m of [false,true])banks(m,add)
+await sheet('banks')
 writeFileSync(file('autumn.json'),JSON.stringify(boxes)+'\n')
-if(process.argv.includes('--sheet'))await sharp(png).resize(840).flatten({background:'#af805a'}).jpeg().toFile('.astro/props.jpg')

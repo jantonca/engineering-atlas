@@ -19,7 +19,7 @@ export const readings=[
 export const [noon,,,,,final]=readings
 export const dates=['Saturday noon','Saturday evening','Sunday evening','Weekend two','Weekend three','Four weekends']
 export function readingAt(t:number){
-  const position=Math.min(5,t*5/.84)
+  const position=Math.min(5,t*5/.58)
   const i=Math.floor(position),a=readings[i],b=readings[i+1]||a
   const f=ramp(0,.55,position-i)
   const mix=(key:keyof Reading)=>a[key]+(b[key]-a[key])*f
@@ -32,5 +32,5 @@ export function sampleSize(points:number){
   return Math.ceil((critical+.841621)**2*(p*(1-p)+q*(1-q))/d**2)
 }
 export const planLift=(t:number,m:boolean)=>ramp(.47,.77,t)*(m?52:16)
-export const lit=[5,8,11,13,14,16,17,18]
-export const evening=(t:number)=>Math.min(7,Math.floor(t*9))
+export const lit=[5,8,11,13,14,15,17,18]
+export const evening=(t:number)=>Math.max(0,Math.min(7,1+Math.floor((t-.224)/.102)))

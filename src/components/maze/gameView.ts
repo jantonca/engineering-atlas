@@ -20,7 +20,7 @@ export async function start(root:HTMLElement){
   function render(){
     const m=small.matches,end=step==='end'
     const t=!step||end||reduce.matches?1:Math.min(1,elapsed/duration())
-    const w=m?390:end?600:1100
+    const w=end?(m?740:600):m?390:1100
     for(const [i,panel] of panels.entries()){
       if(panel.hidden)continue
       const canvas=panel.querySelector('canvas')!,d=Math.min(2,devicePixelRatio)
@@ -39,9 +39,9 @@ export async function start(root:HTMLElement){
     if(step==='noon'&&t>.66)labels.push(...lateSigns('wait',0,.81,m))
     if(end){
       const rows=[a.report,'Old '+amount(a.old.out)+' of '+amount(a.old.total),'New '+amount(a.fresh.out)+' of '+amount(a.fresh.total)]
-      rows.forEach((text,i)=>labels.push({text,x:w/2,y:153+(i-1)*55,size:i?m?30:27:35,style:'chalk'}))
+      rows.forEach((text,i)=>labels.push({text,x:w/2,y:166+(i-1)*65,size:i?29:37,style:'chalk'}))
     }
-    const key=JSON.stringify(labels)
+    const key=w+JSON.stringify(labels)
     if(last!==key){
       words.replaceChildren(...labels.map(l=>{
         const el=document.createElement('span')
@@ -79,7 +79,14 @@ export async function start(root:HTMLElement){
     again.hidden=change.hidden=!end
     next.hidden=end
     next.textContent=step||m&&active<3?'Next':'Play the season'
-    status.textContent=step?(end?a.report+'. '+a.uncertainty+(a.estimate?'. ':' '):step==='noon'?signed(noon.value)+' points. ':'')+a.messages[step]:
+    if(end){
+      const reason=document.createElement('strong')
+      reason.textContent=a.why
+      const score=document.createElement('span')
+      score.className='visually-hidden'
+      score.textContent=a.report+'. '
+      status.replaceChildren(reason,score,a.uncertainty+(a.estimate?'.':'')+(a.missed?' '+a.missed:''))
+    }else status.textContent=step?(step==='noon'?signed(noon.value)+' points. ':'')+a.messages[step]:
       'Choose a plan and follow the groups one step at a time. This is a small invented example.'
     resume()
     if(focus){

@@ -1,3 +1,4 @@
+import {layout} from './rope.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {critical,lit,readings,sampleSize,readingAt} from './waiting.ts'
@@ -10,18 +11,31 @@ test('a fixed scale for cumulative readings and the two planned sizes',()=>{
   assert.equal(sampleSize(2),9333)
   assert.equal(readingAt(.95).value,4)
 })
-test('first crossing in either direction, eight equal increments of information',()=>{
-  let seed=17
-  const uniform=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)+.5)/2**32
-  const hits=lit.map(()=>0),runs=100000
-  for(let trial=0;trial<runs;trial++){
-    let sum=0
-    for(let i=0;i<hits.length;i++){
-      // Independent normal increments. Each look includes all previous days.
-      sum+=Math.sqrt(-2*Math.log(uniform()))*Math.cos(2*Math.PI*uniform())
-      if(Math.abs(sum)>critical*Math.sqrt(i+1)){hits[i]++;break}
+test('first crossing in either direction, eight equal normal increments',()=>{
+  // Integrate only paths still between the boundaries. Simpson quadrature
+  // of the surviving density avoids rounding a Monte Carlo estimate.
+  let survivors=[{x:0,mass:1}]
+  const percentages=lit.map((_,i)=>{
+    const bound=critical*Math.sqrt(i+1),dx=2*bound/256
+    survivors=Array.from({length:257},(_,j)=>{
+      const x=j*dx-bound,weight=j===0||j===256?1:j%2?4:2
+      const density=survivors.reduce((s,p)=>s+p.mass*Math.exp(-.5*(x-p.x)**2),0)/Math.sqrt(2*Math.PI)
+      return {x,mass:dx*weight*density/3}
+    })
+    return 100*(1-survivors.reduce((s,p)=>s+p.mass,0))
+  })
+  assert.deepEqual(percentages.map(p=>Number(p.toFixed(2))),[5,8.31,10.73,12.62,14.17,15.48,16.62,17.63])
+  assert.deepEqual(percentages.map(Math.round),lit)
+})
+test('the pegs approach each other on a fixed ruler before the close view',()=>{
+  for(const m of [true,false]){
+    const start=layout('wait',0,1,m)
+    for(let j=0;j<=70;j++){
+      const r=layout('wait',1,j/100,m)
+      assert.equal(r.zero,start.zero)
+      assert.equal(r.pole,start.pole)
+      if(j>=64)assert.ok(Math.abs((r.b-r.a)/(start.b-start.a)-7/40.2)<1e-8)
     }
+    assert.equal(layout('wait',1,1,m).a,layout('decide',0,0,m).a)
   }
-  let total=0
-  assert.deepEqual(hits.map(n=>Math.round(100*(total+=n)/runs)),lit)
 })

@@ -2,7 +2,7 @@ import {box,dot,flag,line,ledger} from './timber.ts'
 import {outcome,draw,shortcut,returnVisit,type Group} from './season.ts'
 import type {Stage} from './stage.ts'
 
-function arrivals(s:Stage,mix:boolean){
+function arrivals(s:Stage,mix:boolean,handout:boolean){
   const {m,c,beat,person,windowAt,w,t}=s
   const k=m?.93:1.34,scale=m?.61:.84
   windowAt(w*.5,m?148:190,scale,mix?'draw':'basket',beat(.01,.56)*19)
@@ -10,19 +10,20 @@ function arrivals(s:Stage,mix:boolean){
   // Each party takes a different route away from the two baskets or drum.
   function party(group:Group,role:string,u:number,v:number,i:number){
     const side=log[group]==='old'?-1:1
-    const pick=mix?beat(.01+i*.083,.126+i*.083):beat(.005+i*.054,.22+i*.04)
+    const order=i*(mix?.135:.21)
+    const pick=handout?beat(.025+order,.293+order):mix?beat(.01+i*.083,.126+i*.083):beat(.005+i*.054,.22+i*.04)
     const start=mix?w*.5-51*scale:w*.5+side*109*scale
     const run=['Runners','Teenagers','Joggers'].includes(group)
-    const go=mix?0:beat(run?.62:.75,run?.99:1.35)
+    const go=mix||handout?0:beat(run?.62:.75,run?.99:1.35)
     const x=w*.5+side*u+(run?(m?222:423):51)*go
     const y=v-22*go
-    const travel=beat(.03+i*.035,.30+i*.029)
-    const xx=x+(mix?-1:-side)*(1-travel)*(m?13:40)
+    const travel=handout?pick:beat(.03+i*.035,.30+i*.029)
+    const xx=x+(handout?-side*(m?29:103):(mix?-1:-side)*(m?13:40))*(1-travel)
     const walk=travel<1||go>0?(m?18:51)*travel+240*go:undefined
     const jump=run?Math.abs(Math.sin(t*20+i))*(m?12:22)*(1-go):0
     if(pick<1&&pick>0){
       const arc=Math.sin(pick*Math.PI)
-      flag(c,log[group],start+(xx-21*k-start)*pick,(m?107:128)*(1-pick)+(y-129*k-jump)*pick-22*arc,k*(.67+.33*pick),-.29*arc)
+      flag(c,log[group],start+(xx-21*k-start)*pick,(m?107:128)*(1-pick)+(y-129*k-jump)*pick-(handout?78:22)*arc,k*(.67+.33*pick+(handout?.68*arc:0)),-.29*arc)
     }
     const map=pick===1?log[group]:undefined
     if(group==='Family'||group==='Cousins'){
@@ -125,40 +126,52 @@ function drinks(s:Stage){
       ledger(c,zoom===1?0:-1)
     })
 }
-function shortcutPath(s:Stage){
+function shortcutPath(s:Stage,breach:boolean){
   const {w,m,beat,person,put,corn,straw}=s
   const k=m?1.624:1.64,bend=m?48:115
-  const entry=w*.49,edge=m?310:248
-  const pass=beat(.025,.30),sneak=beat(.5,.88)
-  const d=beat(.02,.32)
-  const gap=beat(0,.18)
-  for(let i=0;i<27;i++)straw(entry+Math.sin(i*1.18)*53+15,85+367*(i/27),.38,i)
+  const entry=w*.49,edge=m?310:breach?291:248
+  const pass=beat(.025,.30),sneak=breach?beat(.737,.972):beat(.5,.88)
+  const d=breach?beat(.365,.626):beat(.02,.32)
+  const gap=breach?beat(.142,.357):beat(0,.18)
+  const family=()=>{
+    const step=beat(.065,.612)
+    const start=entry+(m?20:0)
+    const u=start+step**3*(s.right-start+216),v=edge-85+step*(m?218:239)
+    const size=k*.88,walk=step*343
+    person('mum',u-79*size,v-31,size*.9,{walk})
+    person('dad',u,v,size,{walk,map:draw.Family,leaves:step>.22})
+    person('dog',u+39*size,v+47,size*.6,{walk,leaves:step>.24})
+  }
+  for(let i=0;i<27*(breach?beat(.17,.45):1);i++)straw(entry+Math.sin(i*1.18)*53+15,85+367*(i/27),.38,i)
   for(let i=0;i<41*gap;i++)straw(entry+Math.sin(i*1.18)*72,edge-7+37*Math.sin(i*17.5),.86,i)
-  const x=entry+(m?20:0)+(m?83:214)*(d-1)+sneak*bend
-  const y=(m?278:248)+sneak*(m?195:177)
-  const yaw=1-2*(beat(.28,.375)-beat(.41,.52))
+  const x=entry+(m?20:0)+(breach?(m?293:325):(m?83:214))*(d-1)+sneak*bend
+  const y=(m?278:edge)+sneak*(m?195:177)
+  const yaw=1-2*(breach?beat(.589,.661)-beat(.689,.749):beat(.28,.375)-beat(.41,.52))
   const walk=d<1||sneak>0?d*155+sneak*232:undefined
   const couple=()=>{
     person('friend',x-46*k,y-12*k,k,{walk,yaw})
     person('elder',x,y,k,{walk,map:shortcut.flag,yaw,lean:.18*sneak})
   }
   if(y<edge+8)couple()
+  if(breach&&gap<.77)family()
   const pitch=m?6.5:6
   for(let i=Math.floor(s.left/pitch);i<=s.right/pitch;i++){
     const a=i*pitch
     if(Math.abs(a-entry)<gap*(m?110:135))continue
-    corn(a,edge+14*Math.cos(i*7),k*.91,i)
+    const sway=breach?Math.sign(a-entry)*.51*Math.sin(Math.PI*gap)*Math.max(0,1-Math.abs(a-entry)/180):0
+    corn(a,edge+14*Math.cos(i*7),k*(breach?.8:.91),i,sway)
   }
   if(y>=edge+8)couple()
-  if(pass<1)person('dad',entry+pass*w*.79,edge-3+187*pass,k,{walk:pass*340,map:draw.Family,leaves:true})
+  if(breach&&gap>=.77&&s.t<.612)family()
+  if(!breach&&pass<1)person('dad',entry+pass*w*.79,edge-3+187*pass,k,{walk:pass*340,map:draw.Family,leaves:true})
   put('crow'+Number(s.t>.55),m?59:269,m?436:398,1.4)
 }
-export function assignment(s:Stage,i:number){
+export function assignment(s:Stage,i:number,season=false){
   s.field('morning',s.m?186:203,true)
   const {shot}=outcome('assignment',i,s.t)
   if(shot==='together')together(s)
   else if(shot==='return')drinks(s)
-  else if(shot==='shortcut')shortcutPath(s)
-  else arrivals(s,shot==='lottery')
+  else if(shot==='shortcut')shortcutPath(s,season)
+  else arrivals(s,shot==='lottery',season)
   s.foreground()
 }

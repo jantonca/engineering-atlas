@@ -1,7 +1,7 @@
 import type {Stage} from './stage.ts'
 import {box,dot,line,flag} from './timber.ts'
 import {gain} from './season.ts'
-import {readingAt,final} from './waiting.ts'
+import {readingAt,readings,final} from './waiting.ts'
 import {tiny,examples,exampleAt} from './decision.ts'
 import {ramp} from './maze.ts'
 
@@ -11,14 +11,16 @@ export function layout(kind:'wait'|'decide',i:number,t:number,m:boolean){
   const example=i===1?examples[exampleAt(t)]:i===2?tiny:final
   const result=wide?current:example
   const draw=wide&&!second?ramp(.105,.58,t):1
-  const zoom=wide?(second?ramp(.15,.79,t):0):1
+  const zoom=wide?(second?ramp(.702,.89,t):0):1
   // The same ruler throughout. Only the camera zoom and pan change.
-  const scale=!wide&&i===2?(m?67:152):(m?5.27:17.6)*(1-zoom)+(m?27:82)*zoom
+  const close=m?27:82
+  const scale=!wide&&i===2?(m?67:152):(m?4.56:16)*(1-zoom)+close*zoom
   const left=m?82:158,right=m?308:942
-  const origin=!wide&&i===2?(m?111:286):Math.min(right-result.high*scale,Math.max(left-result.low*scale,left))
+  const origin=wide?(m?108:234)*(1-zoom)+left*zoom:
+    i===2?(m?111:286):Math.min(right-result.high*scale,Math.max(left-result.low*scale,left))
   const x=(v:number)=>origin+v*scale
   const mid=x(result.value)
-  return {x,mid,a:mid+(x(result.low)-mid)*draw,b:mid+(x(result.high)-mid)*draw,
+  return {x,mid,zoom,a:mid+(x(result.low)-mid)*draw,b:mid+(x(result.high)-mid)*draw,
     pole:x(gain),zero:x(0),y:m?341:332,draw,result,current}
 }
 export function glow(s:Stage,x:number,y:number,r:number,color:string){
@@ -78,10 +80,30 @@ export function cord(s:Stage,a:number,b:number,y:number,slack:number,k=1){
 }
 export function measure(s:Stage,kind:'wait'|'decide',i:number){
   const {m,t,c,prop,beat}=s
-  const {zero,pole,y,mid,a,b,draw}=layout(kind,i,t,m)
+  const {x:mark,zero,pole,y,mid,a,b,draw,current}=layout(kind,i,t,m)
   const k=m?.89:1.6,wide=kind==='wait'
-  const gather=wide&&i===1&&t>.025
+  const gather=wide&&i===1&&t>.012
   const tight=!wide&&i===2
+  if(gather)for(const r of readings.slice(0,Math.ceil(current.position))){
+    for(const old of [r.low,r.high]){
+      const u=mark(old)
+      dot(c,'#ffd581',u,y+4,8*k,4*k)
+      dot(c,'#723b2a',u,y+2,8*k,4*k)
+      dot(c,'#371f2b',u,y+1,6*k,2.7*k)
+      dot(c,'#ffd47a',u+8*k,y+9,2*k,1.2*k)
+    }
+  }
+  if(!wide&&!i){
+    const sweep=beat(.09,.38),after=beat(.46,.8)
+    const lit=(from:number,to:number,strength:number)=>{
+      if(strength<=0)return
+      const light=c.createLinearGradient(0,y-55,0,y+62)
+      light.addColorStop(0,'#fff18400');light.addColorStop(.5,'#fffbb2');light.addColorStop(1,'#ffc23900')
+      c.save();c.globalAlpha=strength;c.fillStyle=light;c.fillRect(from,y-55,to-from,117);c.restore()
+    }
+    lit(a,pole,sweep*(1-.85*after))
+    lit(pole,b,after)
+  }
   line(c,'#fffaed',m?4:7,zero,y-94,zero,y+133)
   const stripe=(x:number,from:number,to:number)=>{
     line(c,'#4d2530',m?5:8,x,from,x,to)
@@ -102,16 +124,28 @@ export function measure(s:Stage,kind:'wait'|'decide',i:number){
     const stepX=x+side*36*k,stepY=y-4
     dot(c,'#34203c5c',stepX-33*k,stepY+7,61*k,9*k)
     if(gather&&side>0){
-      const rolled=beat(.03,.81)
-      const distance=(m?52:114)+(m?72:208)*(1-rolled)
-      const u=Math.min(m?353:1040,b+distance)
-      cord(s,b,u-18*k,y-4,14,.63)
-      prop('coil'+(rolled===1?0:[1,2,4,0][Math.floor(t*23)%4]),u,y,k*1.18)
+      const u=b+38*k
+      const gait=[1,2,4,0][Math.floor((readings[0].high-current.high)*.65)%4]
+      prop('coil'+(current.still?0:gait),u,y-2,k*1.12)
+    }else if(gather&&!current.still){
+      prop('outLow'+Math.floor(t*36)%4,stepX,stepY,k)
     }else if(pull>.22){
       prop(side>0?'outHigh'+Math.floor(t*28)%4:'outLow'+Math.floor(t*28)%4,stepX,stepY,k)
     }else s.spot(x,stepY,k,()=>{
       prop(side<0?'low'+Math.round(3*hand):'high'+Math.round(4*hammer))
     },side<0?0:tight?-.06:0)
+  }
+  if(!wide&&!i){
+    const reach=beat(.07,.435)
+    const end=zero+(pole-zero)*reach
+    const v=y-29*k
+    line(c,'#5c2930',8,zero,v,end,v)
+    line(c,'#ffce5a',5,zero,v-1,end,v-1)
+    for(let i=0;i<=10*reach;i++){
+      const u=zero+(pole-zero)*i/10
+      line(c,'#53253a',1.7,u,v-3,u,v+2)
+    }
+    if(reach===1)dot(c,'#fffdd8',pole,v,5)
   }
   peg(s,a,y,k);peg(s,b,y,k)
   cord(s,a,b,y-6,2+pull*34,m?.73:1.17)
