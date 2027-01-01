@@ -1,0 +1,145 @@
+---
+import {options,initial,result} from './choices.ts'
+import {budget,ms,triangles,count,limit} from './numbers.ts'
+import {calls} from './acts.ts'
+import wide from './plates/game.webp?url'
+import tall from './plates/game-m.webp?url'
+const best=result({...initial,triangles:true,resolution:true,orders:true})
+const changes=[
+  ['worker','The girl', 'The page can answer sooner. Picture time stays the same.'],
+  ['orders','The list', `${calls.separate} calls become ${calls.together}.`],
+  ['triangles','The seams', `${count(triangles.original)} triangles become ${count(triangles.near)}.`],
+  ['veil','The cloth','Three veils come down. The light looks harder.'],
+  ['resolution','The phone',`The ratio drops from 3 to ${limit}. A quarter of the squares remain.`]
+] as const
+---
+<section id="your-parade" aria-labelledby="parade-title">
+  <header>
+    <h2 id="parade-title">Bring the whale <em>to the harbour.</em></h2>
+    <p>Give the caller and the crew {ms(budget)} ms each. Their work overlaps. <span hidden>Try a change, watch the photos and press again to undo it.</span></p>
+  </header>
+  <div class="playground">
+    <div class="bay">
+      <picture aria-hidden="true">
+        <source media="(max-aspect-ratio: 1/1), (max-width: 600px)" srcset={tall}/>
+        <img loading="lazy" decoding="async" src={wide} alt="" />
+      </picture>
+    </div>
+    <div class="play" hidden>
+      <div class="readings">
+        <span>Caller <b data-cpu></b></span>
+        <span>Crew <b data-gpu></b></span>
+        <span data-pace></span>
+        <button type="button" data-clock hidden>Pause</button>
+      </div>
+      <div class="choices" role="group" aria-label="Changes you can undo">
+        {changes.map(([id,thing])=>
+          <button data-option={id} type="button" aria-pressed="false">
+            <small>{thing}</small>{options[id]}
+          </button>)}
+      </div>
+      <div class="outcome">
+        <p role="status" aria-atomic="true"></p>
+        <div class="actions">
+          <button class="sx-btn" type="button" data-sail disabled>To the harbour</button>
+          <button data-start type="button">Start again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="guide">
+    <table>
+      <caption>What can you change?</caption>
+      <tbody>
+        {changes.map(([id,,effect])=><tr><th scope="row">{options[id]}</th><td>{effect}</td></tr>)}
+      </tbody>
+    </table>
+    <p>Use one order for the shoal, lower the resolution and use fewer triangles. The caller takes {ms(best.caller)} ms and the crew {ms(best.crew)} ms. You get a new picture on every beat with all four veils.</p>
+  </div>
+</section>
+<script>
+  const section=document.getElementById('your-parade')!
+  const near=new IntersectionObserver(entries=>{
+    if(!entries.some(e=>e.isIntersecting))return
+    near.disconnect()
+    import('./controller.ts').then(({play})=>play(section))
+  },{rootMargin:'100% 0px'})
+  near.observe(section)
+</script>
+<style>
+  section {color:var(--ink);margin-top:clamp(3rem,9vh,6rem)}
+  section {content-visibility:auto;contain-intrinsic-block-size:auto 100svh}
+  header,.play,.guide {width:min(100% - 2 * var(--gutter),74rem);margin-inline:auto}
+  header {padding-block:1rem;text-align:center}
+  h2 {font:700 clamp(2rem,3.1vw,3.6rem)/1.04 var(--font-display);letter-spacing:-.034em;text-wrap:balance}
+  em {font:italic 400 1.07em/1 var(--font-serif)}
+  header p {margin:.58rem auto 0;line-height:1.35;text-wrap:balance}
+  .guide {max-width:47rem;line-height:1.6}
+  table {margin:1rem auto;text-align:left}
+  th,td {padding:.5rem .6rem;border-bottom:1px solid var(--line)}
+  .bay {overflow:hidden;position:relative;height:clamp(265px,calc(100svh - var(--localnav-h) - 21.5rem),57svh)}
+  .bay :global(canvas),.bay picture {display:block;position:absolute;inset:0;width:100%;height:100%}
+  .bay picture {height:400%;top:calc(-100% * var(--slide,0))}
+  .bay img {width:100%;height:100%;display:block}
+  .bay[data-live] picture,[hidden]{display:none}
+  .readings,.outcome,.actions {display:flex;align-items:center;gap:.85rem}
+  .readings {min-height:52px;justify-content:center;gap:clamp(1rem,5vw,6rem);font-size:1.12rem;font-variant-numeric:tabular-nums}
+  .readings b {padding-left:.25em}
+  .readings button {border:0;font-size:.94rem;padding:.35rem}
+  .readings button,.actions [data-start] {text-decoration:underline;text-underline-offset:.24em}
+  .choices {display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}
+  button {background:transparent;font:650 1rem/1.12 var(--font-display);cursor:pointer;color:inherit;border:0;min-height:44px;min-width:44px}
+  button:focus-visible {outline:3px solid var(--ink);outline-offset:3px}
+  [data-option] {padding:.61rem .4rem;border:1px solid color-mix(in srgb,var(--ink) 44%,transparent);border-radius:.72rem;text-wrap:balance}
+  small {display:block;margin-bottom:.22rem;font:italic 400 1.03rem/1 var(--font-serif)}
+  [aria-pressed=true],.sx-btn {color:var(--paper);background:var(--ink)}
+  /* A drawn tick avoids loading a fallback font on the first press. */
+  [aria-pressed=true]::before,[aria-pressed=true] small::before {
+    display:inline-block;content:"";width:.4em;height:.72em;margin-right:.44em;
+    border:solid currentColor;border-width:0 .13em .13em 0;transform:rotate(43deg);
+  }
+  .sx-btn:disabled {cursor:default;color:var(--ink-2);background:transparent;border:1px dashed currentColor}
+  .actions {flex-shrink:0}
+  .outcome {margin:.65rem 0 1rem;line-height:1.37;justify-content:space-between;min-height:3.7rem}
+  .outcome p {max-width:47rem}
+  @media(min-width:801px){
+    [aria-pressed=true]::before {content:none}
+  }
+  @media(max-width:800px){
+    header {text-align:left;padding-block:.7rem}
+    header p {font-size:.94rem}
+    .play {width:calc(100% - 1.3rem)}
+    .readings {font-size:.91rem;gap:.65rem;justify-content:space-around;line-height:1.2;min-height:50px}
+    .readings b{display:block;padding:0}
+    .readings button {font-size:.86rem}
+    .choices {grid-template-columns:repeat(6,1fr);gap:.36rem}
+    button {font-size:.9rem}
+    .choices button {grid-column:span 2;padding:.31rem}
+    .choices button:nth-child(-n+2){grid-column:span 3}
+    small {display:none}
+    .outcome {display:block;margin:.5rem auto}
+    .outcome p {font-size:.94rem;min-height:4.1em}
+    .actions{justify-content:space-between;margin-top:.4rem}
+    .bay {height:clamp(242px,calc(100svh - var(--localnav-h) - 21.25rem),54svh)}
+  }
+  @media(max-width:480px) and (max-height:680px){
+    .bay {height:clamp(206px,calc(100svh - 22rem),300px)}
+    .readings {min-height:44px}
+    .outcome {margin-top:.3rem}
+    .outcome p {font-size:.87rem;line-height:1.25;min-height:3.75em}
+    .actions {margin-top:.25rem}
+  }
+  @media(max-height:500px) and (min-width:620px){
+    .playground {display:grid;grid-template-columns:1fr 1fr;align-items:center}
+    .play{width:calc(100% - 1rem)}
+    .readings {font-size:.85rem;gap:.6rem}
+    .choices {grid-template-columns:repeat(6,1fr);gap:.26rem}
+    .choices button {grid-column:span 2;padding:.15rem}
+    .choices button:nth-child(-n+2){grid-column:span 3}
+    button {font-size:.85rem}
+    small{display:none}
+    .bay{height:calc(100svh - var(--localnav-h) - 1rem)}
+    .outcome {display:block;font-size:.9rem;margin:.25rem}
+    .actions {margin-top:.35rem}
+  }
+</style>

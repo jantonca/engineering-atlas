@@ -8,6 +8,10 @@ nav:
   - { id: frame, n: '1', label: Who is late? }
   - { id: detail, n: '2', label: Triangles }
   - { id: pixels, n: '3', label: Pixels }
+  - { id: orders, n: '4', label: Orders }
+  - { id: loading, n: '5', label: Loading }
+  - { id: device, n: '6', label: The phone }
+  - { id: your-parade, label: Your parade }
 ---
 
 import Hero from '../components/whale/Hero.astro'
@@ -110,4 +114,78 @@ import { panelCount } from '../components/whale/panels.ts'
 <Say topic="Pixels">I try a lower resolution first. It cuts work on every layer, and the difference may be hard to see.</Say>
 </div>
 
+import {calls,fish,shortList,texture,lights} from '../components/whale/acts.ts'
+import Game from '../components/whale/Game.astro'
+
+<div id="orders" class="whale-chapter later">
+<Predict id="orders" question={`${fish} paper fish look the same. What saves the caller the most work?`} options={[
+  {label:'Fewer triangles per fish.',why:'That helps the crew. The caller still gives an order for each fish.'},
+  {label:`One order with ${fish} places.`,right:true,why:'The fish share a shape. The crew can draw them all from one list.'},
+  {label:'A lower resolution.',why:'The crew paints fewer squares. The caller still reads the whole list.'}
+]} />
+
+<SceneHead id="shoal" n="04" topic="Why is the caller out of breath?" title={`Give one order for ${fish} fish.`} accent="one order" />
+
+<Scroll location="orders" captions={[
+  {title:'One at a time.',text:`Each order to draw is a draw call. Even a tiny fish costs CPU time. With the rest of the town, ${calls.separate} calls take ${ms(caller)} ms. The photo waits for the whole picture.`,picture:'The caller unrolls a list across the street. The fish turn one by one.'},
+  {title:'One breath.',text:`Instancing draws copies of one shape with one material. Give the crew a list of ${fish} places in one call. That leaves ${calls.together} calls and ${ms(shortList)} ms of CPU work.`,picture:'The caller raises one sheet. The whole shoal becomes a whale.'},
+  {title:'Except for the hat.',text:'Each entry can set a different size, place or colour. Our hat adds a new shape, so we draw it separately.',picture:'One fish wears a hat. It waits for an order of its own.'},
+  {title:'A question.',text:'A long task on the main thread delays the answer to a tap. A worker can issue the calls on an OffscreenCanvas while the page answers. The GPU still does the same work.',picture:'A second caller takes over at a window. The first bends down to the girl with the letter.'}
+]} />
+
+<div class="parade-note">
+  <p>You can also <a href="https://gltf-transform.dev/modules/functions/functions/join">join static shapes</a> with one material into a mesh. This is batching. With <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_mesh_gpu_instancing/README.md">instancing</a>, even hidden fish cost work unless you remove them from the list.</p>
+</div>
+
+<Say topic="Orders">I group repeated shapes to save calls. I use a <a href="https://web.dev/articles/offscreen-canvas">worker</a> when drawing delays input.</Say>
+</div>
+
+<div id="loading" class="whale-chapter later">
+<Predict id="loading" question={`A ${texture.download.toFixed(2)} MiB JPEG holds ${texture.side} by ${texture.side} pixels. How much graphics memory does it need as RGBA8 with smaller copies for distant views? A MiB is 1,048,576 bytes.`} options={[
+  {label:`${texture.download.toFixed(2)} MiB, like the file.`,why:'The phone must decode the JPEG before the GPU can draw from it.'},
+  {label:'About 21 MiB.',why:'That allows one byte per pixel. RGBA8 uses one each for red, green, blue and opacity.'},
+  {label:'About 85 MiB.',right:true,why:'Multiply the pixel count by four bytes. The smaller copies, called mipmaps, add about a third.'}
+]} />
+
+<SceneHead id="square" n="05" topic="Why does the small box fill the square?" title="A small file can be a big guest." accent="a big guest." />
+
+<Scroll location="loading" captions={[
+  {title:'Easy to carry.',text:`The JPEG is just ${texture.download.toFixed(2)} MiB. A quick download tells us little about how soon the cloth can appear.`,picture:'One person jumps ashore with a small box.'},
+  {title:'Open it.',text:`The phone decodes the image and uploads it to the GPU. Here the texture and its mipmaps take ${ms(texture.rgba)} MiB. Another texture might no longer fit.`,picture:'Rolls of cloth swallow the crew. The boy tries to push them back into the box.'},
+  {title:'Heavier to carry, smaller to keep.',text:`On this phone we convert a KTX2 texture from UASTC to ASTC 4×4. It stays compressed in graphics memory. One byte per pixel brings us down to ${ms(texture.astc)} MiB. The download can be larger than the JPEG.`,picture:'Two people carry the box. Folded parcels fill a quarter of the space.'},
+  {title:'Show something first.',text:'Meshes can travel compressed too. A smaller file saves transfer time, but decoding takes work. Show a still or a simple whale while the fine one loads.',picture:'A round bag springs open. A whale with a few large panels gives way to the fine whale.'}
+]} />
+
+<div class="parade-note">
+  <p>Time download, decoding and upload separately. Check which <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md#astc-4x4">formats</a> the phone supports. <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md">ETC1S</a> can shrink the file further and lose detail. For meshes, try <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md">Meshopt</a> or <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_draco_mesh_compression/README.md">Draco</a>.</p>
+</div>
+
+<Say topic="Loading">I check both the wait and the memory each texture needs once it arrives.</Say>
+</div>
+
+<div id="device" class="whale-chapter later">
+<Predict id="device" question="The whale runs well with WebGL 2. Will it run faster with WebGPU?" options={[
+  {label:'Yes. It is newer.',why:'The same pixels can still take just as long to paint.'},
+  {label:'It depends. Measure both.',right:true,why:'Sending orders can cost less. A compute shader can also move work from the CPU to the GPU.'},
+  {label:'No. Both use the same GPU.',why:'Even on the same hardware, the two can divide the work differently.'}
+]} />
+
+<SceneHead id="bay" n="06" topic="What can this phone draw?" title="Ask the phone first. Then choose." accent="Then choose." />
+
+<Scroll location="device" captions={[
+  {title:'A sky full of paper.',text:`In the town’s first WebGL 2 version the CPU calculates ${count(lights)} positions for every picture and sends the list to the GPU. Moving the list takes time.`,picture:'The caller disappears under paper. The lights move in jumps.'},
+  {title:'Keep the list there.',text:'A WebGPU compute shader can update the positions on the GPU. The next draw reads them there. Nothing has to travel back to the CPU.',picture:'The caller sits down. The crew passes the list in a circle. Lights flow round the whale.'},
+  {title:'Three phones.',text:'Ask for an adapter first. There may be none. If the adapter cannot meet the limits you request, device creation fails. Try WebGL 2 or a still.',labels:['WebGPU','WebGL 2','Still picture'],picture:'Three families see a full shoal, fewer lights or a still picture.'},
+  {title:'The crew goes to supper.',text:'A device can be lost mid-picture. Keep a still and the HTML controls. Request a fresh adapter and device. If that succeeds, rebuild the GPU resources.',labels:['The harbour','Parade at dusk'],picture:'The boy pegs up his photo until another crew arrives.'}
+]} />
+
+<div class="parade-note">
+  <p>WebGL 2 also has <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGLTransformFeedback">transform feedback</a> to keep results on the GPU. This page draws each shoal in one WebGL 2 call. A vertex shader places the lights. See a real <a href="https://github.com/webgpu/webgpu-samples/blob/main/sample/computeBoids/main.ts">WebGPU example</a>.</p>
+  <p>On 2 January 2027 <a href="https://www.w3.org/TR/webgpu/">WebGPU</a> is a Candidate Recommendation Draft. <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status">Support varies</a> on Android. Stable Firefox leaves it off by default on Linux and Android.</p>
+</div>
+
+<Say topic="The phone">I test what the phone can draw and keep <a href="/accessibility/#controls">controls</a> usable after <a href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost">device loss</a>.</Say>
+</div>
+
+<Game />
 <p class="parade-note"><small>Links checked 2 January 2027.</small></p>

@@ -6,6 +6,17 @@ export type Art = Record<
   string,
   { x: number; y: number; w: number; h: number; u: number; v: number; W: number; H: number }
 >
+export type School = (
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  t: number,
+  p: number,
+  sequential: boolean,
+  night: number,
+  flip: number,
+) => void
 export type Brush = Awaited<ReturnType<typeof batch>>
 const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve))
 export async function batch(gl: WebGL2RenderingContext) {
@@ -63,7 +74,7 @@ export async function batch(gl: WebGL2RenderingContext) {
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
   // Texture coordinates at 4096 or higher select the second sampler.
-  // The street stays resident. The second texture has three shelves,
+  // The street stays resident. The second texture has four shelves,
   // filled independently as the reader approaches each lesson.
   const extra: Art = {}
   let sheet: WebGLTexture | null = null
@@ -130,7 +141,8 @@ export async function batch(gl: WebGL2RenderingContext) {
   }
   const verts = new Float32Array(26000 * 6),
     indices = new Uint16Array(26000 * 6)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  const geometry = gl.createBuffer()
+  gl.bindBuffer(gl.ARRAY_BUFFER, geometry)
   gl.bufferData(gl.ARRAY_BUFFER, verts.byteLength, gl.DYNAMIC_DRAW)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices.byteLength, gl.DYNAMIC_DRAW)
@@ -313,9 +325,30 @@ export async function batch(gl: WebGL2RenderingContext) {
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, verts, 0, v)
     gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, indices, 0, n)
     gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0)
+    n = v = 0
+  }
+  let school: School | undefined
+  let preparing: Promise<void> | undefined
+  function prepareSchool() {
+    return (preparing ??= import('./instances.ts').then(async (m) => {
+      school = await m.school(gl)
+      gl.bindBuffer(gl.ARRAY_BUFFER, geometry)
+    }))
+  }
+  // Suspend the cloth batch only at the shoal's depth in the scene.
+  function fish(t: number, p: number, sequential = false, night = 0, flip = 0) {
+    if (!school) throw Error('Shoal not prepared')
+    flush()
+    const w = 2 / gl.drawingBufferWidth,
+      h = -2 / gl.drawingBufferHeight
+    school(dx * w - 1, 1 + dy * h, sx * w, sy * h, t, p, sequential, night, flip)
+    gl.useProgram(program)
+    gl.bindBuffer(gl.ARRAY_BUFFER, geometry)
   }
   return {
     group,
+    fish,
+    prepareSchool,
     panels,
     crop,
     extend,

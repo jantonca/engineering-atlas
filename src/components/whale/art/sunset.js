@@ -190,11 +190,15 @@ export function sunset(add) {
   )
   add(
     'needle',
-    l('M0 0L0 50', ink, 3) + l('M-1 0V50', milk, 1.5) + e(0, 0, 2.5, 5, gold),
+    l('M0 4V48', ink, 2.2) +
+      p('M-1 3H.55L-.1 51Z', '#ebffff') +
+      e(0, 0, 1.6, 4, 'none', 'stroke="#183656" stroke-width="1.2"') +
+      e(-0.4, 0, 1.4, 4, 'none', 'stroke="#ffffff" stroke-width=".84"'),
+    -4,
     -6,
-    -7,
-    12,
-    60,
+    8,
+    58,
+    2.1,
   )
   add(
     'thimble',

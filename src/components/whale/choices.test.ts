@@ -1,0 +1,71 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { initial, keys, extras, result, verdict } from './choices.ts'
+import { directions, fish, calls, unpack, harbourTime, texture } from './acts.ts'
+import { shelves } from './shelves.ts'
+import daylight from './plates/noon.json' with { type: 'json' }
+import harbour from './plates/harbour.json' with { type: 'json' }
+import paints from './plates/paints.json' with { type: 'json' }
+import sunset from './plates/sunset.json' with { type: 'json' }
+import shoal from './plates/fish.json' with { type: 'json' }
+
+test('all 32 parades, including undoing either of two alternatives', () => {
+  const routes = []
+  for (let mask = 0; mask < 32; mask++) {
+    const c = { ...initial }
+    keys.forEach((k, i) => (c[k] = Boolean(mask & (1 << i))))
+    const { crew, caller, beats, late } = result(c)
+    const g = [40.51, 32.53, 17.18, 9.2, 27.17, 19.19, 13.84, 5.86][mask % 8]
+    assert.ok(Math.abs(crew - g) < 0.01)
+    assert.equal(+caller.toFixed(2), mask & 8 ? 4.44 : 24.4)
+    const win = (n: number) => !!(n & 8) && !!(n & 2) && !!(n & 5)
+    assert.equal(beats, win(mask) ? 1 : g > 100 / 3 ? 3 : 2)
+    assert.equal(late, win(mask) ? 'Neither' : caller > g ? 'Caller' : 'Crew')
+    assert.deepEqual(
+      extras(c),
+      keys.filter((key, i) => c[key] && win(mask ^ (1 << i))),
+    )
+    if (win(mask) && !extras(c).length) routes.push(mask)
+    if (win(mask)) assert.match(verdict(c), /got the whale here/)
+  }
+  assert.deepEqual(routes, [11, 14])
+})
+test('orders reach the photo only after the last fish', () => {
+  assert.equal(calls.together, calls.separate - fish + 1)
+  for (let n = 0; n < 500; n++) {
+    const r = directions(0, (n / 500) * 0.78)
+    assert.ok(r.issued < fish && !r.finished)
+  }
+  assert.equal(directions(0, 0.78).issued, 500)
+  assert.equal(directions(1, 0.7).issued, 1)
+  assert.equal(directions(2, 0.5).hat, 0)
+  assert.equal(directions(3, 0.3).answer, 0)
+})
+test('the upload includes mipmaps and the coarse shape is ready first', () => {
+  assert.deepEqual(
+    [texture.rgba, texture.astc].map((x) => x.toFixed(1)),
+    ['85.3', '21.3'],
+  )
+  assert.deepEqual([unpack(0.5).pop, unpack(0.5).replace], [1, 0])
+})
+test('the list stutters on paper and a photo covers a loss', () => {
+  assert.equal(harbourTime(0, 0.2, 1.4).instant, 1)
+  assert.equal(harbourTime(1, 0.2, 1.4).instant, 1.4)
+  for (const p of [0, 0.5, 1]) assert.equal(harbourTime(3, p, 7).keepsake, p === 0.5 ? 1 : 0)
+})
+
+test('a later arrival never overwrites art that was already on the shared canvas', () => {
+  const seen = new Set<string>()
+  const ends = [shelves.paints, shelves.sunset, shelves.harbour, shelves.height]
+  let top = 0
+  for (const [index, atlas] of [daylight, paints, sunset, harbour].entries()) {
+    for (const [name, rect] of Object.entries(atlas)) {
+      assert.ok(!seen.has(name), name + ' was already in use')
+      seen.add(name)
+      assert.ok(top + rect.v + rect.H + 7 <= ends[index], name + ' needs room on the sheet')
+    }
+    top = ends[index]
+  }
+  assert.equal(shoal.length, fish)
+  assert.ok(shoal.every((row) => row.length === 11 && row.every(Number.isFinite)))
+})

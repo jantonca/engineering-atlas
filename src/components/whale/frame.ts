@@ -6,7 +6,7 @@ import { smooth, clamp, type Point } from './geometry.ts'
 import { budget, caller as orders, crew, small, slow, quick, photo } from './numbers.ts'
 import { boy, caller, drum, soles, street, type View } from './town.ts'
 
-function pose(index: number, every: number, t: number) {
+export function pose(index: number, every: number, t: number) {
   const state = clock({ time: every === 1 ? 1 : 12, paused: false })
   if (every !== 1) state.exits = []
   state.t = t
@@ -27,9 +27,8 @@ function exposure({ b }: View, i: number, every: number) {
   b.sprite('photo', 0, 0)
   b.mesh('fluke', 28, 14, viewfinder(i, every))
 }
-function line(v: View) {
+export function line(v: View, every = [1, slow, slow, quick][v.step]) {
   const { b, w, t, step, phone } = v
-  const every = [1, slow, slow, quick][step]
   const tick = Math.floor(t / beat),
     age = (t / beat) % 1
   const left = phone ? 118 : 170,
@@ -90,7 +89,7 @@ function race(v: View) {
     const length = Math.min(a, (row ? orders : test ? small : crew) / budget)
     for (let j = -7; j < 10; j++) {
       b.shade(j >= 1 && j <= 3 && row >= 0 && row < 2 ? 1 : 0.79)
-      b.mesh('slab', 1, 1, (u, v) => spot(j - u / 240, top + ((depth + 1) * v) / 150))
+      b.mesh('limestone', 1, 1, (u, v) => spot(j - u / 240, top + ((depth + 1) * v) / 150))
     }
     b.shade()
     if (row < 0 || row > 1) continue
@@ -106,8 +105,10 @@ function race(v: View) {
       b.sprite('foot', ...spot((i * 36 + 19) / dx, y), phone ? 0.64 : 0.886, i % 2 ? 0.14 : -0.16)
     }
   }
+  b.sprite('arcade', -6, -4, phone ? 0.44 : 1.38, 0, phone ? 1.16 : 1.49)
+  b.sprite('arcade', w + 6, h + 18, phone ? -0.26 : -1.28, 0, phone ? -0.32 : -1.01)
   const end = Math.min(a, (test ? small : crew) / budget)
-  const k = phone ? Math.min(0.165, (h - 322) / 1600) : Math.min(0.242, (h - 175) / 1810)
+  const k = phone ? Math.min(0.165, (h - 322) / 1600) : Math.min(0.29, (h - 175) / 1470)
   const distance = (end * dx) / k
   const y = far + depth * 0.68
   b.group(x(end, y) - k * frontShoe(distance), y - 922 * k, k, () =>
@@ -120,7 +121,7 @@ function race(v: View) {
     ),
   )
   const d = Math.min(a, orders / budget)
-  const c = phone ? 0.48 : Math.min(0.69, depth / 291)
+  const c = phone ? 0.48 : Math.min(0.84, depth / 246)
   const front = Math.max(...soles((d * dx) / c).map(([x]) => x)) + 35
   b.group(
     x(d, y + depth) + front * c,

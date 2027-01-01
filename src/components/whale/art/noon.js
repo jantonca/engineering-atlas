@@ -155,32 +155,28 @@ export function noon(add) {
     2,
   )
   const stone = grad('stone', 'cfa27d f1c294 fdd999 f6c28a', 0.64, 1)
-  add(
-    'slab',
+  const chalkStone = grad('chalkStone', 'e6c698 fff4da fff7df f9dfa9', 0.64, 1)
+  const paving =
     rect(0, 0, 240, 150, '#986957') +
-      p('M0 2H221L240 6V146L205 150H5L0 144Z', stone) +
-      l('M0 4L205 3L240 6M18 145L175 147', milk, 2, o(0.67)) +
-      p(
-        'M6 2H53L48 5L26 7ZM87 150L119 144L139 149M179 0L189 12L188 18L200 24L186 19L186 12L174 2',
-        leather,
-        o(0.34),
-      ) +
-      many(180, () =>
-        e(
-          r(1, 239),
-          r(2, 148),
-          r(0.6, 3.9),
-          r(0.4, 1.6),
-          r(0, 1) < 0.6 ? leather : milk,
-          o(r(0.04, 0.24)),
-        ),
+    p('M0 2H221L240 6V146L205 150H5L0 144Z', stone) +
+    l('M0 4L205 3L240 6M18 145L175 147', milk, 2, o(0.67)) +
+    p(
+      'M6 2H53L48 5L26 7ZM87 150L119 144L139 149M179 0L189 12L188 18L200 24L186 19L186 12L174 2',
+      leather,
+      o(0.34),
+    ) +
+    many(180, () =>
+      e(
+        r(1, 239),
+        r(2, 148),
+        r(0.6, 3.9),
+        r(0.4, 1.6),
+        r(0, 1) < 0.6 ? leather : milk,
+        o(r(0.04, 0.24)),
       ),
-    0,
-    0,
-    240,
-    150,
-    1.25,
-  )
+    )
+  add('slab', paving, 0, 0, 240, 150, 1.25)
+  add('limestone', paving.replace(stone, chalkStone), 0, 0, 240, 150, 0.8)
   add(
     'strip',
     rect(-6, 0, 12, 150, '#985136') +
@@ -215,5 +211,18 @@ export function noon(add) {
     2,
   )
   add('gold', rect(0, -0.5, 100, 1, '#ffe5a1'), 0, -0.5, 100, 1, 8)
+  add(
+    'arcade',
+    p('M0 0H500L412 29L366 20L300 69L193 67L32 181L0 164Z', '#28549d', o(0.69)) +
+      p('M0 0H87L53 197L0 219Z', chalk) +
+      p('M0 0H65L41 161L0 179Z', '#fffdf3') +
+      p('M0 12H42L22 107L0 111Z', '#215985') +
+      many(10, (j) => l('M0 ' + (17 + 8 * j) + 'h' + (40 - j * 1.9), '#39889f', 4)),
+    0,
+    0,
+    500,
+    220,
+    0.59,
+  )
   add('white', rect(0, 0, 10, 10, milk), 0, 0, 10, 10, 4)
 }

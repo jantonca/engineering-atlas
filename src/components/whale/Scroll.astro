@@ -1,6 +1,6 @@
 ---
 interface Props {
-  location: 'frame'|'detail'|'pixels'
+  location: 'frame'|'detail'|'pixels'|'orders'|'loading'|'device'
   captions: {title:string;text:string;picture:string;labels?:string[]}[]
 }
 const {location,captions}=Astro.props
@@ -29,6 +29,10 @@ const prints=import.meta.glob<string>('./plates/*.webp',{eager:true,import:'defa
 </div>
 <script>import './scroll.ts'</script>
 <style is:global>
+  .whale-chapter.later .scene-head {padding-top:clamp(2.25rem,6vh,5rem);padding-bottom:.25rem}
+  .whale-chapter.later .scene-head h2 {font-size:clamp(2.3rem,4.65vw,4.7rem);max-width:23ch}
+  .whale-chapter.later .say {margin-top:1.55rem;padding-top:1.2rem}
+  .whale-chapter.later .say a {text-decoration:underline;text-underline-offset:.12em}
   .whale-chapter {scroll-margin-top:var(--localnav-h)}
   .parade {--length:270vh;--aspect:calc(900 / 378); margin-block:2rem}
   /* Navigation measures the chapter boxes on load. Keep the links on
@@ -37,6 +41,7 @@ const prints=import.meta.glob<string>('./plates/*.webp',{eager:true,import:'defa
     content-visibility:auto;
     contain-intrinsic-block-size:auto calc(270vh + 80rem);
   }
+  :root.motion .whale-chapter.later {contain-intrinsic-block-size:auto calc(239vh + 54rem)}
   :root.motion .parade {content-visibility:auto}
   /* These are just inside the browser's eager layout margin. The shared
      scene script releases them before measuring the reveal. */
@@ -44,6 +49,7 @@ const prints=import.meta.glob<string>('./plates/*.webp',{eager:true,import:'defa
     content-visibility:hidden;
     contain-intrinsic-block-size:10rem;
   }
+  .parade:is([data-location=orders],[data-location=loading],[data-location=device]) {--length:239vh}
   .parade .stage {width:100%;padding:0}
   .parade .caption {align-self:start;width:min(100% - 2 * var(--gutter),53rem);margin:0 auto;padding-block:1.15rem;text-align:center}
   .parade .print {aspect-ratio:var(--aspect);width:100%;position:relative;overflow:hidden;background:#f5dcaa}

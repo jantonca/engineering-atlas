@@ -45,6 +45,10 @@ function mount(track: HTMLElement) {
         render = module.pixels
         break
       }
+      default: {
+        const { port } = await import('./port.ts')
+        render = await port(b, track.dataset.location!)
+      }
     }
     await base
   }

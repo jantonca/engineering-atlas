@@ -91,6 +91,6 @@ export function caller(done, parts = false){
  many(10,i=>g(l('M0 0h19m3 0h'+(i%3*3+3),ink,1.2)+l('M-8 -2l2 3 4 -6',i<6?'#ca3d2a':navy,1.6),at(60+1.53*i,-135+i*9,1,-7)))+
  p('M43 -118Q40 -130 48 -133Q56 -136 53 -121Q69 -127 62 -115L55 -108Q45 -103 43 -118',peach)+
  l('M50 -132l1 7M61 -120l-1 4M47 -118l2 3','#172547',3,round)+e(54,-112,1.8,1.4,ink)
- if(parts)return {wave,coat:coat+left+list,head}
+ if(parts)return {wave,coat:coat+left+list,head,plain:coat+left}
  return boots+wave+coat+g(head,done?'':'rotate(-8 0 -163)')+left
 }

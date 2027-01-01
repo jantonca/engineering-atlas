@@ -1,7 +1,7 @@
 import { shelves } from '../shelves.ts'
 // After art/workshop.js, run in the pnpm dev console:
 // const {studio}=await import('/src/components/whale/art/prints.js')
-// for(const phone of [false,true]) for(const lesson of ['frame','detail','pixels'])
+// for(const phone of [false,true]) for(const lesson of ['frame','detail','pixels','orders','loading','device','game'])
 //   (await studio(lesson,phone)).save()
 // Put the downloads in plates/. They use the same renderer as the live page.
 import { batch } from '../batch.ts'
@@ -25,8 +25,12 @@ export async function studio(lesson, phone) {
   }
   await sheet(phone ? 'hill' : 'street')
   await sheet('noon', 0)
-  if (lesson === 'detail') await sheet('sunset', shelves.sunset)
-  if (lesson === 'pixels') await sheet('paints', shelves.paints)
+  if (['orders', 'device', 'loading', 'game'].includes(lesson)) {
+    await sheet('harbour', shelves.harbour)
+    if (lesson !== 'loading') await b.prepareSchool()
+  }
+  if (['detail', 'loading'].includes(lesson)) await sheet('sunset', shelves.sunset)
+  if (['pixels', 'game'].includes(lesson)) await sheet('paints', shelves.paints)
   function render(step, p = 0.74, t = 2.54) {
     paint(b, phone, step, p, t, draw)
     return canvas
@@ -45,7 +49,13 @@ export async function studio(lesson, phone) {
             ? [0.39, 0.32, 0.85, 0.85][i]
             : lesson === 'detail'
               ? [0.425, 0.51, 0.78, 0.66][i]
-              : 0.81,
+              : lesson === 'orders'
+                ? [0.36, 0.83, 0.49, 0.81][i]
+                : lesson === 'loading'
+                  ? [0.49, 0.77, 0.78, 0.52][i]
+                  : lesson === 'device'
+                    ? [0.74, 0.8, 0.78, 0.52][i]
+                    : 0.81,
           2.69,
         ),
         0,
@@ -53,7 +63,7 @@ export async function studio(lesson, phone) {
         all.width,
         h,
       )
-    return all.toDataURL('image/webp', 0.68)
+    return all.toDataURL('image/webp', lesson === 'game' ? 0.6 : 0.68)
   }
   function save() {
     const a = document.createElement('a')

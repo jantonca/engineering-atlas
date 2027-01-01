@@ -9,7 +9,14 @@ const { sin, cos, PI } = Math
 
 // Each cut supplies the actual triangles, including its outside edge.
 // A pulled fan has one fixed rim and one shared, moving point.
-function panels(b: Brush, body: Body, simple = false, lift = 0, light = 0, telescope = false) {
+export function panels(
+  b: Brush,
+  body: Body,
+  simple = false,
+  lift = 0,
+  light = 0,
+  telescope = false,
+) {
   for (const part of ['tail', 'body', 'fin'] as const) {
     const { points, positions, faces, glow } = bend(body, part, simple, lift, light)
     const cloth = simple
@@ -318,7 +325,17 @@ function close(v: View) {
   const fall = smooth((p - 0.45) / 0.41)
   const nx = x - k * (41 + 30 * cos(head) + 31 + 70 * Math.sqrt(fall)),
     ny = ground - k * (246 + 30 * sin(head) - 4 - 203 * fall)
-  b.sprite('needle', nx, ny, k * 1.85, 1.44 + fall * 4.42, 1.42 * k, 0, 22)
+  const pitch = 1.44 + fall * 4.42
+  const eyeX = nx + 31 * k * sin(pitch),
+    eyeY = ny - 31 * k * cos(pitch)
+  for (let i = 0; i < 20; i++) {
+    const thread = (f: number): [number, number] => [
+      eyeX + k * (34 * f + 12 * sin(f * 7) * sin(f * 4 + t * 3)),
+      eyeY + k * (33 - 109 * fall) * f,
+    ]
+    b.line('gold', thread(i / 20), thread((i + 1) / 20), 1.6)
+  }
+  b.sprite('needle', nx, ny, k, pitch, 1.42 * k, 0, 22)
   b.sprite('spark', nx, ny, (0.53 + 0.19 * cos(t * 7)) * k)
   if (fall > 0.96) b.sprite('hit', nx, ny, 0.56 * k)
 }

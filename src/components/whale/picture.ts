@@ -47,7 +47,14 @@ export function picture(brush: Brush, state: State, hill: boolean) {
   confetti(brush, state.t, hill)
   brush.flush()
 }
-export function parade(brush: Brush, state: State, hill: boolean, distance?: number, glance = 0) {
+export function parade(
+  brush: Brush,
+  state: State,
+  hill: boolean,
+  distance?: number,
+  glance = 0,
+  game?: { one: boolean; plain: boolean },
+) {
   const { sprite, spar, line, shade } = brush
   const body = whale(state, hill)
   const people = crew(state, body, hill, distance)
@@ -111,7 +118,21 @@ export function parade(brush: Brush, state: State, hill: boolean, distance?: num
         if (tip[1] > y) spar({ top: pole.bottom, bottom: tip, bend: bow * c.s }, 1.1 * c.s)
       }
     }
-  veils(brush, body)
+  if (game?.one) brush.mesh('near', 28, 10, (x, y) => body.fin(x, y))
+  else veils(brush, body)
+  if (game && !game.plain) {
+    // These close stitches are the small detail that disappears when
+    // the designer simplifies the pattern. Keep the outside edge.
+    for (let i = 0; i < 8; i++) {
+      const x = 316 + 73 * i
+      line('gold', body.point(x, 376), body.point(x + 48, 452), 2)
+      line('gold', body.point(x + 48, 452), body.point(x + 73, 376), 2)
+    }
+  }
+  if (game?.plain) {
+    const [x, y] = seam(body, hill)
+    sprite('thread', x - 20, y + 117, 1.42, 0.48)
+  }
   brush.portrait(seam(body, hill)[0])
   designer(brush, state, body, hill)
   brush.portrait()

@@ -1,7 +1,7 @@
 import {p,l,e,r,many,rect,g,at,o,layer,clip,mask,grad,rnd,ink,milk,hair,leather,sun,gold,sky,chalk,peach,skinLit,bronze,plum} from './brush.js'
 // Whitewash, blue timber and wrought iron. x and y are the near jamb.
 const glass=grad('glass','183962 235984 5897ac',.6,1),shutter='#4e9d9c',littoral='#36778c'
-function windowBay(x,y,w,h,span=1,balcony=false,col=shutter){
+export function windowBay(x,y,w,h,span=1,balcony=false,col=shutter){
  let c=span>0?'#f5d9a7':'#fffbde'
  let s=rect(-6,-7,w+12,h+12,c)+rect(0,0,w,h,glass)+
  p('M0 0H'+w+'L0 '+h*.66,'#112b4e',o(.56))+rect(4,5,3,h-9,littoral)+rect(w*.52,2,w*.046,h-3,c)+rect(3,h*.4,w-4,3.8,c)+rect(0,h-7,w,8,littoral)
