@@ -1,0 +1,104 @@
+import type { Brush } from './batch.ts'
+import { drummer, designer } from './cast.ts'
+import { street, confetti } from './street.ts'
+import { crew } from './crew.ts'
+import { actor } from './actors.ts'
+import { park, type State } from './play.ts'
+import { whale, type Body } from './whale.ts'
+import { smooth, poleAt, type Point } from './geometry.ts'
+const { sin, cos } = Math
+export function puppet({ mesh, sprite }: Brush, body: Body, hill: boolean) {
+  mesh('far', 21, 5, body.far)
+  mesh('fluke', 23, 12, body.tail)
+  mesh('body', 64, 32, (_, y, i) => body.column(i, y), sin(body.phase))
+  for (let i = 0; i < body.anchors.length; i++) {
+    sprite('socket', ...body.anchors[i], (i < 5 ? 1.13 : 0.72) * (hill ? 0.77 : 1), hill ? -0.29 : -0.1)
+  }
+  const gleams: Point[] = [
+    [217, 382],
+    [489, 375],
+    [895, 316],
+    [958, 355],
+    [1085, 339],
+    [289, 426],
+  ]
+  for (let j = 0; j < gleams.length; j++) {
+    const k = Math.max(0, cos(body.phase * 2 - 1.11 * j)) ** 19
+    if (k > 0.01) sprite('spark', ...body.point(...gleams[j]), k * 0.79, 0.29)
+  }
+}
+export function veils({ mesh }: Brush, body: Body) {
+  mesh('tulle', 24, 9, (x, y) => body.fin(x, y, 2))
+  mesh('lace', 30, 10, (x, y) => body.fin(x, y, 1))
+  mesh('near', 28, 10, (x, y) => body.fin(x, y), cos(body.phase))
+}
+export function picture(brush: Brush, state: State, hill: boolean) {
+  const { sprite, spar, line, shade, opacity } = brush
+  const { t } = state
+  const body = whale(state, hill)
+  const people = crew(state, body, hill)
+  brush.begin(hill ? 780 : 2000, hill ? 1630 : 1000)
+  street(brush, t, hill)
+  const belly = body.point(667, 760)
+  if (hill) sprite('cast', 380, 1431, 0.61, -0.44, 0.7, 750, 853)
+  else sprite('cast', belly[0], 865, 1.31, -0.02, 1, 750, 853)
+  sprite('shade', belly[0], hill ? 1392 : 899, hill ? 1.8 : 4, hill ? -0.38 : -0.045, 1.28)
+  const f = hill ? 0.52 : 0.86
+  for (let i = 5; i < 40; i += 7) {
+    const first = people[i]
+    if (first.age < park) continue
+    let last = first
+    for (let j = i; j < i + 7 && people[j].age >= park; j++) {
+      last = people[j]
+      const pole = last.poles[0]
+      sprite('shadow', ...pole.bottom, 0.21 * f, 0, 0.59 * f)
+      spar(pole, f)
+    }
+    for (const k of [0.37, 0.78]) {
+      const a = poleAt(first.poles[0], k),
+        b = poleAt(last.poles[0], k)
+      for (let j = 0; j < 4; j++)
+        line('rope', [a[0] - 6 * f, a[1] + j * 3 * f], [b[0] + 6 * f, a[1] + j * 3 * f], 1.55 * f)
+    }
+  }
+  const order = people.filter((c) => c.age < 1).sort((a, b) => a.y - b.y)
+  for (const c of order) {
+    opacity(1 - smooth((c.age - 0.85) / 0.15))
+    for (const foot of c.feet) sprite('shadow', foot[0], c.y, 0.8 * c.s, 0, 0.57 * c.s)
+  }
+  opacity()
+  puppet(brush, body, hill)
+  sprite('socket', ...body.second, hill ? 0.81 : 1)
+  for (const c of order) {
+    if (c.i < 5) continue
+    shade(c.light)
+    opacity(1 - smooth((c.age - 0.85) / 0.15))
+    if (c.age < park) spar(c.poles[0], 0.92 * c.s)
+    actor(sprite, c)
+  }
+  opacity()
+  shade()
+  for (const c of order)
+    if (c.i < 5) {
+      for (const [j, pole] of c.poles.entries()) {
+        spar(pole, 1.12 * c.s)
+        // The visible end below the lower hand carries on down to a ferrule.
+        const [x, y] = pole.bottom
+        const foot = [64, -21, -51, j ? 39 : -38, 71][c.i] * c.s
+        const tip: Point = [x + foot, c.y - (c.i === 0 ? 64 : 8) * c.s]
+        const bow = [-4, 18, 12, j ? -13 : 14, -6][c.i] * (0.19 + state.weight)
+        if (c.i !== 0) sprite('shadow', ...tip, 0.26 * c.s, 0, 0.48 * c.s)
+        if (tip[1] > y) spar({ top: pole.bottom, bottom: tip, bend: bow * c.s }, 1.1 * c.s)
+      }
+    }
+  veils(brush, body)
+  brush.portrait(body.point(hill ? 555 : 577, hill ? 381 : 397)[0])
+  designer(brush, state, body, hill)
+  brush.portrait()
+  for (const c of order) if (c.i < 5) actor(sprite, c)
+  brush.portrait(hill ? 111 : 163)
+  drummer(brush, t, hill)
+  brush.portrait()
+  confetti(brush, t, hill)
+  brush.flush()
+}

@@ -1,0 +1,220 @@
+// Positions, texture coordinates, light, coverage. Sprites and strips of
+// bent cloth share the same indexed batch in painter's order.
+import { poleAt, type Pole, type Point } from './geometry.ts'
+type Art = Record<
+  string,
+  { x: number; y: number; w: number; h: number; u: number; v: number; W: number; H: number }
+>
+export type Brush = ReturnType<typeof batch>
+export function batch(gl: WebGL2RenderingContext) {
+  let art: Art, width: number, height: number
+  const program = gl.createProgram()
+  function shader(type: number, src: string) {
+    const shader = gl.createShader(type)!
+    gl.shaderSource(shader, '#version 300 es\n' + src)
+    gl.compileShader(shader)
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+      throw Error(gl.getShaderInfoLog(shader) ?? 'Could not compile')
+    gl.attachShader(program, shader)
+    gl.deleteShader(shader)
+  }
+  shader(
+    gl.VERTEX_SHADER,
+    `
+    layout(location=0) in vec2 xy;
+    layout(location=1) in vec2 st;
+    layout(location=2) in vec2 light;
+    uniform vec4 scale;
+    out vec2 uv;
+    out vec2 shade;
+    void main() {
+      gl_Position=vec4(xy*scale.xy+vec2(-1.,1.),0.,1.);
+      uv=st*scale.zw;
+      shade=light;
+    }`,
+  )
+  shader(
+    gl.FRAGMENT_SHADER,
+    `
+    precision highp float;
+    uniform sampler2D pigment;
+    in vec2 uv;
+    in vec2 shade;
+    out vec4 color;
+    void main(){
+      vec4 c=texture(pigment,uv,-.4);
+      float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
+      vec3 light=mix(vec3(.16,.27,.44)*c.a,c.rgb,shade.x);
+      color=vec4(light+.042*grain*c.a,c.a)*shade.y;
+    }`,
+  )
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+    throw Error(gl.getProgramInfoLog(program) ?? 'Could not link')
+  gl.useProgram(program)
+  const scale = gl.getUniformLocation(program, 'scale')
+  gl.enable(gl.BLEND)
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+
+  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
+  function upload(image: HTMLImageElement, boxes: Art) {
+    art = boxes
+    width = image.width
+    height = image.height
+    if (Math.max(width, height) > gl.getParameter(gl.MAX_TEXTURE_SIZE))
+      throw Error('The parade texture is too large for this device')
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    if (gl.getError() !== gl.NO_ERROR) throw Error('Could not upload the parade texture')
+  }
+  const verts = new Float32Array(18000 * 6),
+    indices = new Uint16Array(18000 * 6)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ARRAY_BUFFER, verts.byteLength, gl.DYNAMIC_DRAW)
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices.byteLength, gl.DYNAMIC_DRAW)
+  for (let i = 0; i < 3; i++) {
+    gl.enableVertexAttribArray(i)
+    gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 24, 8 * i)
+  }
+  let v = 0,
+    n = 0,
+    light = 1,
+    alpha = 1
+  // Keep faces and round objects in proportion on short screens.
+  let origin = 0,
+    stretch = 1
+  function portrait(x?: number) {
+    origin = x ?? 0
+    stretch =
+      x === undefined
+        ? 1
+        : Math.max(0.71, Math.min(1.29, (aspect * gl.drawingBufferHeight) / gl.drawingBufferWidth))
+  }
+  let aspect = 1,
+    margin = 0
+  function vertex(x: number, y: number, u: number, w: number, l = light) {
+    verts[v++] = margin + origin + (x - origin) * stretch
+    verts[v++] = y
+    verts[v++] = u
+    verts[v++] = w
+    verts[v++] = l
+    verts[v++] = alpha
+  }
+  function quad(a: number, b: number, c: number, d: number) {
+    indices[n++] = a
+    indices[n++] = b
+    indices[n++] = d
+    indices[n++] = a
+    indices[n++] = d
+    indices[n++] = c
+  }
+  function sprite(name: string, x: number, y: number, s = 1, angle = 0, sy = s, cx = 0, cy = 0) {
+    const local = stretch === 1 && /^(face|shoe|shirt|shorts|hand|wave|drop)/.test(name)
+    if (local) portrait(x)
+    const p = art[name],
+      co = Math.cos(angle),
+      si = Math.sin(angle)
+    const a = v / 6,
+      dx = (p.x - cx) * s,
+      dy = (p.y - cy) * sy
+    const X = x + dx * co - dy * si,
+      Y = y + dy * co + dx * si
+    const u = p.u,
+      w = p.v,
+      du = p.W,
+      dv = p.H
+    const ax = p.w * s * co,
+      ay = p.w * s * si,
+      bx = -p.h * sy * si,
+      by = p.h * sy * co
+    vertex(X, Y, u, w)
+    vertex(X + ax, Y + ay, u + du, w)
+    vertex(X + bx, Y + by, u, w + dv)
+    vertex(X + ax + bx, Y + ay + by, u + du, w + dv)
+    quad(a, a + 1, a + 2, a + 3)
+    if (local) portrait()
+  }
+  function mesh(
+    name: string,
+    cols: number,
+    rows: number,
+    f: (x: number, y: number, i: number) => Point,
+    sheen = 0,
+  ) {
+    const p = art[name]
+    for (let i = 0; i <= cols; i++) {
+      const x = p.x + (p.w * i) / cols,
+        u = p.u + (p.W * i) / cols
+      const shine = light + sheen * 0.062 * Math.sin((6 * i) / cols - sheen)
+      for (let j = 0; j <= rows; j++) {
+        const y = p.y + (p.h * j) / rows
+        const [X, Y] = f(x, y, i)
+        const a = v / 6
+        vertex(X, Y, u, p.v + (p.H * j) / rows, shine)
+        if (i && j) quad(a - rows - 2, a - 1, a - rows - 1, a)
+      }
+    }
+  }
+  function line(name: string, a: Point, b: Point, w: number) {
+    const x = b[0] - a[0],
+      y = b[1] - a[1]
+    sprite(name, a[0], a[1], Math.hypot(x, y) / 100, Math.atan2(y, x), w)
+  }
+  function spar(p: Pole, s: number) {
+    const dx = p.bottom[0] - p.top[0],
+      dy = p.bottom[1] - p.top[1]
+    const count = Math.abs(p.bend) > 25 ? 13 : 6
+    const q = art.pole
+    for (let j = 0; j <= count; j++) {
+      const t = j / count,
+        [x, y] = poleAt(p, t)
+      const tx = dx + (4 - 8 * t) * p.bend
+      const k = (8 * s) / Math.max(1, Math.sqrt(tx * tx + dy * dy))
+      const a = v / 6
+      vertex(x - dy * k, y + tx * k, q.u, q.v + q.H * t)
+      vertex(x + dy * k, y - tx * k, q.u + q.W, q.v + q.H * t)
+      if (j) quad(a - 2, a - 1, a, a + 1)
+    }
+  }
+
+  function begin(w: number, h: number) {
+    // Reveal the side streets on a tablet instead of stretching the hill.
+    const span =
+      w < h
+        ? Math.min(1340, Math.max(w, (h * 0.84 * gl.drawingBufferWidth) / gl.drawingBufferHeight))
+        : w
+    margin = (span - w) * 0.5
+    aspect = span / h
+    v = n = 0
+    light = alpha = 1
+    gl.uniform4f(scale, 2 / span, -2 / h, 1 / width, 1 / height)
+    gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight)
+    gl.clearColor(1, 0.94, 0.8, 1)
+    gl.clear(gl.COLOR_BUFFER_BIT)
+  }
+  function flush() {
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, verts, 0, v)
+    gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, 0, indices, 0, n)
+    gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0)
+  }
+  return {
+    portrait,
+    sprite,
+    spar,
+    line,
+    mesh,
+    begin,
+    flush,
+    upload,
+    shade: (level = 1) => {
+      light = level
+    },
+    opacity: (coverage = 1) => {
+      alpha = coverage
+    },
+  }
+}

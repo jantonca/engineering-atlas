@@ -1,0 +1,17 @@
+---
+layout: ../layouts/Lesson.astro
+number: '18'
+title: Graphics on the web
+description: A town's website shows its parade whale in 3D. On a cheap phone, the same whale has far fewer hands to carry it.
+nav:
+  - { id: top, label: The parade }
+---
+
+import Hero from '../components/whale/Hero.astro'
+import { text } from '../components/whale/play.ts'
+
+<Hero>
+  <h1 slot="title"><span class="visually-hidden" data-pagefind-meta="title">{frontmatter.title}</span>{' '}{text.title}{' '}<em>{text.phone}</em></h1>
+  <p>{frontmatter.description}</p>
+  <small>The town is fictional.</small>
+</Hero>
