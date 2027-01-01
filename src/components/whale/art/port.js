@@ -30,6 +30,7 @@ import {
   wood,
   coral,
 } from './brush.js'
+import { eveningProps } from './evening.js'
 import { shoe, grip } from './crew.js'
 import { shoal, fold, caller } from './harbour.js'
 import { spectators, harbour, windowBay } from './street.js'
@@ -210,7 +211,7 @@ export function port(add) {
       i ? -153 : -160,
       i ? 105 : 462,
       i ? 126 : 260,
-      i ? 1.5 : 0.82,
+      i ? 1.28 : 0.68,
     )
     const print = points
       .map((row, j) =>
@@ -269,7 +270,7 @@ export function port(add) {
     122,
     1.15,
   )
-  add('clerk', assistant.head.replaceAll('#341e30', '#7e3f1e'), -96, -277, 195, 145, 1.32)
+  add('clerk', assistant.head.replaceAll('#341e30', '#7e3f1e'), -96, -277, 195, 145, 1.17)
   add(
     'baby',
     p('M-21 -38Q-4 -53 17 -34Q36 -19 23 12Q12 36 -7 25Q-37 12 -21 -38Z', milk) +
@@ -278,9 +279,9 @@ export function port(add) {
       e(-5, -35, 23, 22, peach) +
       e(16, -30, 5, 5, skinLit) +
       l('M-22 -50Q-9 -56 -13 -63Q-19 -68 -21 -62', hair, 3) +
-      e(-22, -36, 3, 4, ink) +
-      e(-9, -39, 3, 4, ink) +
-      e(-17, -25, 4, 6, plum) +
+      l('M-25 -34q4 -7 8 -1M-13 -37q4 -7 9 -1', ink, 2.3) +
+      p('M-23 -29Q-15 -25 -4 -32Q-12 -11 -23 -29Z', plum) +
+      l('M-18 -24L-11 -25', '#ff8166', 3) +
       arm('M-15 -11L-37 -36', 9) +
       e(-38, -38, 6, 6, peach),
     -46,
@@ -309,11 +310,12 @@ export function port(add) {
     -1,
     223,
     664,
-    0.55,
+    0.51,
   )
   add('cat', g(spectators('cat'), at(-1539, -546)), -38, -83, 110, 122, 1.38)
   cargo(add)
   evening(add)
+  eveningProps(add)
   return points
 }
 function cargo(add) {
@@ -331,12 +333,15 @@ function cargo(add) {
           at(i * 100, 0),
         ),
       ) +
+      many(6, (i) =>
+        g(l('M0 23Q32 46 67 6L103 36', milk, 1.1, o(0.68)) + e(37, 32, 2, 2, brass), at(i * 87, 0)),
+      ) +
       l('M0 2H500M0 147H500', sun, 3),
     0,
     0,
     500,
     152,
-    1.25,
+    1.07,
   )
   add(
     'parcel',
@@ -369,7 +374,7 @@ function cargo(add) {
     -46,
     170,
     127,
-    1.35,
+    1.21,
   )
   add(
     'lid',
@@ -414,8 +419,6 @@ function evening(add) {
   let view =
     rect(0, 0, 1200, 346, sky) +
     rect(0, 344, 1200, 170, sea) +
-    e(929, 146, 29, 29, '#fff7cf') +
-    e(919, 135, 27, 27, '#2b3476') +
     many(270, () => e(r(0, 1200), r(0, 263), r(0.45, 1.65), 1.4, milk, o(r(0.26, 0.96)))) +
     p('M0 246L225 302L405 283L652 326L814 272L915 303L1200 196V347H0Z', '#2e3569')
   for (let i = 0; i < 51; i++) {
@@ -432,7 +435,7 @@ function evening(add) {
       )
   }
   view += many(480, () => e(r(0, 1200), r(349, 510), r(3, 32), 1.6, '#65afdf', o(0.39)))
-  add('night', view, 0, 0, 1200, 510, 0.75)
+  add('night', view, 0, 0, 1200, 510, 0.68)
   add(
     'lantern',
     e(0, 0, 60, 60, glow) +
@@ -455,6 +458,6 @@ function evening(add) {
     -64,
     84,
     82,
-    1.25,
+    1.07,
   )
 }

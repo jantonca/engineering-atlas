@@ -17,9 +17,11 @@ const prints=import.meta.glob<string>('./plates/*.webp',{eager:true,import:'defa
               <source media="(max-aspect-ratio: 1/1), (max-width: 600px)" srcset={prints['./plates/'+location+'-m.webp']} />
               <img loading="lazy" decoding="async" src={prints['./plates/'+location+'.webp']} alt="" />
             </picture>
+            {location==='device' && labels &&
+              <div class={i===2?'phone-signs':'harbour-sign'}>{labels.map(label=><span>{label}</span>)}</div>}
           </div>
           <div class="caption">
-            {labels && <div class="labels">{labels.map(label=><span>{label}</span>)}</div>}
+            {labels && location!=='device' && <div class="labels">{labels.map(label=><span>{label}</span>)}</div>}
             <p><b>{title}</b> {text}<span class="visually-hidden" data-pagefind-ignore> {picture}</span></p>
           </div>
         </li>)}
@@ -65,7 +67,28 @@ const prints=import.meta.glob<string>('./plates/*.webp',{eager:true,import:'defa
   :root.motion .parade .print {grid-row:1;aspect-ratio:auto;height:100%;min-height:0}
   :root.motion .parade .view {grid-area:1/1;display:block;position:relative;min-height:0}
   .parade .view canvas {display:block;width:100%;height:100%;position:absolute;inset:0}
-  :root.motion .parade .view[data-live] + ol .print {visibility:hidden}
+  :root.motion .parade .view[data-live] + ol .print {background:transparent}
+  :root.motion .parade .view[data-live] + ol .print picture {visibility:hidden}
+  .parade .phone-signs,.parade .harbour-sign {
+    position:absolute;color:#fff1c0;text-align:center;font:650 clamp(13px,1.15vw,18px)/1.15 var(--font-display)
+  }
+  .parade .phone-signs {bottom:1.2%;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  .parade .phone-signs span {justify-self:center;background:#111737;padding:.16em .44em;border-radius:.25em}
+  :root.motion .parade[data-location=device] .print {container-type:size}
+  @container (aspect-ratio > 1200/466) {
+    .parade .phone-signs {width:257.51cqh;left:50%;transform:translateX(-50%)}
+  }
+  @container (3/4 < aspect-ratio < 1.28) {
+    .parade .phone-signs {width:75cqh;left:50%;transform:translateX(-50%)}
+  }
+  .parade .harbour-sign {
+    right:6rem;top:.75rem;display:grid;padding:.33em 1em;border:2px solid #ffdf84;border-radius:4px;
+    background:#1c2145;box-shadow:0 0 22px #ffb23691,inset 0 0 14px #ffb23a48;text-shadow:0 0 8px #ffc54a
+  }
+  .parade .harbour-sign span + span {font:italic 400 1em/1.12 var(--font-serif)}
+  :root.motion .parade .stage:has(.is-on .harbour-sign) button:not([hidden]) {
+    top:.65rem;bottom:auto;color:#fff2cc;border-color:#ffdf84;box-shadow:0 0 17px #ffb23677
+  }
   :root.motion .parade button:not([hidden]) {
     position:absolute;z-index:2;right:.6rem;top:.6rem;display:block;
     min-width:4.4rem;min-height:44px;padding:.4rem .65rem;

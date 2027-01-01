@@ -53,7 +53,7 @@ export function parade(
   hill: boolean,
   distance?: number,
   glance = 0,
-  game?: { one: boolean; plain: boolean },
+  game?: { one: boolean; pulled: number },
 ) {
   const { sprite, spar, line, shade } = brush
   const body = whale(state, hill)
@@ -120,21 +120,16 @@ export function parade(
     }
   if (game?.one) brush.mesh('near', 28, 10, (x, y) => body.fin(x, y))
   else veils(brush, body)
-  if (game && !game.plain) {
-    // These close stitches are the small detail that disappears when
-    // the designer simplifies the pattern. Keep the outside edge.
-    for (let i = 0; i < 8; i++) {
-      const x = 316 + 73 * i
-      line('gold', body.point(x, 376), body.point(x + 48, 452), 2)
-      line('gold', body.point(x + 48, 452), body.point(x + 73, 376), 2)
+  if (game) {
+    // Unpick the inner stitches. The silhouette never changes.
+    for (let i = 0; i < 12 * (1 - game.pulled); i++) {
+      const x = 224 + 81 * i
+      line('gold', body.point(x, 337), body.point(x + 48, 458), 3.2)
+      line('gold', body.point(x + 48, 458), body.point(x + 81, 337), 3.2)
     }
   }
-  if (game?.plain) {
-    const [x, y] = seam(body, hill)
-    sprite('thread', x - 20, y + 117, 1.42, 0.48)
-  }
   brush.portrait(seam(body, hill)[0])
-  designer(brush, state, body, hill)
+  designer(brush, state, body, hill, game?.pulled)
   brush.portrait()
   for (const c of order)
     if (c.i < 5) {

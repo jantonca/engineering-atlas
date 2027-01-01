@@ -45,6 +45,7 @@ export function designer(
   { t, sewn, stitchAt: button }: State,
   body: Body,
   hill: boolean,
+  pulled = 0,
 ) {
   const { sprite, mesh, opacity, line } = brush
   const pos = seam(body, hill)
@@ -78,8 +79,10 @@ export function designer(
     666,
     370,
   )
+  const pull = sin(PI * pulled)
   const angle =
-    -0.48 * (1 - stitch) -
+    -pull * 0.96 -
+    0.48 * (1 - stitch) -
     0.64 * relax +
     0.105 * sin(2 * tau * t) * stitch * (1 - bite) +
     0.027 * sin(t * tau)
@@ -98,6 +101,24 @@ export function designer(
       line('rope', hand, mouth, (1.08 + 1.02 * bite) * s)
       opacity()
     }
+  }
+  if (pulled > 0 && pulled < 1) {
+    const source = body.point(224 + 972 * (1 - pulled), 337)
+    let prev = source
+    for (let i = 1; i <= 44; i++) {
+      const f = i / 44
+      const point: Point = [
+        source[0] + (hand[0] - source[0]) * f + 183 * sin(f * PI * 2) * pull,
+        source[1] +
+          (hand[1] - source[1]) * f -
+          (253 + 54 * sin(4 * PI * f + 6 * t)) * sin(PI * f) * pull,
+      ]
+      line('rope', prev, point, 3.6)
+      line('gold', prev, point, 7.4)
+      prev = point
+    }
+    sprite('spark', ...source, 1.36 * pull)
+    sprite('thread', ...hand, 2.34 * pull, -0.15)
   }
   sprite('arms', x + 105 * s, y, s, angle, s, 681, 397)
   if (sewn) {

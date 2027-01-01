@@ -3,42 +3,72 @@ import { parade } from './picture.ts'
 import { beat } from './play.ts'
 import { photo } from './numbers.ts'
 import { boy, drum, person, type View } from './town.ts'
-import { shore, luminous } from './device.ts'
+import { shore, luminous, stream, shine } from './device.ts'
 import { child, post, worker, square } from './waterfront.ts'
-import { initial, result, type Choices } from './choices.ts'
+import { detailChange, initial, result, type Choices } from './choices.ts'
+import { limb } from './geometry.ts'
 import { legs } from './actors.ts'
 
 function night(v: View, c: Choices) {
   const { b, w, h, t, phone } = v
   shore(v)
-  b.group(0, 0, w, () => b.fish(t, 1, false, 1.24), h * (phone ? 0.679 : 0.86))
-  const k = phone ? 0.206 : Math.min(0.454, h * 0.000778)
-  const ground = h - (phone ? 96 : 23)
-  luminous(v, w * 0.51, h * (phone ? 0.55 : 0.64), k, t, !c.veil)
-  // The harbour has room for everyone. Faces in the distance are in shade.
-  for (let i = 0; i < 39; i++) {
-    const x = w * ((i * 0.618) % 1)
-    const z = i / 39
-    const u = Math.sin(i + t * 6)
-    b.shade(0.65 + 0.33 * z)
-    person(
-      b,
-      i % 5,
-      x,
-      ground - 65 * (1 - z),
-      (0.24 + 0.21 * z) * (phone ? 0.83 : 1.17),
-      [
-        [-63, -203 - 36 * u],
-        [51, -221 + 33 * u],
-      ],
-      { head: i % 16, face: x > w / 2 ? -1 : 1, nod: 0.24, tilt: 0.084 * u },
-    )
+  stream(v, t, 1)
+  const k = phone ? 0.188 : Math.min(0.54, h * 0.000792)
+  const x = w * (0.5 + 0.021 * Math.cos(t * 0.76)),
+    y = h * (phone ? 0.502 : 0.632)
+  luminous(v, x, y, k, t, !c.veil)
+  shine(v, x, y, k, 1)
+
+  // Leave gaps in the first row so the little faces behind can see.
+  for (let row = 0; row < 2; row++) {
+    const count = phone ? (row ? 6 : 10) : row ? 14 : 23
+    for (let i = 0; i < count; i++) {
+      const x = w * ((i + 0.51 + 0.17 * Math.sin(39 * i + row)) / count)
+      if (row && ((x > w * 0.816 && x < w * 0.94) || x < w * 0.148)) continue
+      const y = h - (row ? 10 : phone ? 60 : 48) + 5 * Math.sin(i)
+      const z = (0.357 + 0.132 * row + 0.046 * Math.sin(i * 3.31)) * (phone ? 0.857 : 1.04)
+      const look = x > w * 0.5 ? -1 : 1,
+        u = Math.sin(t * 4 + i)
+      const parent = row && (phone ? i === 2 : i === 3 || i === 9)
+      const hands: [number, number][] = parent
+        ? [
+            [-43, -123],
+            [42, -128],
+          ]
+        : [
+            [-62, -178 - u * 49],
+            [63, -148 + u * 55],
+          ]
+      b.shade(0.76 + 0.24 * row)
+      person(b, i % 5, x, y, z, hands, {
+        head: 5 + ((i * 7 + row * 4) % 12),
+        face: look,
+        look,
+        nod: -look * 0.44,
+        tilt: 0.045 * u,
+        costume: (i + row) % 5 === 4 ? undefined : (i + row) % 4,
+      })
+      b.shade()
+      if (parent)
+        b.group(x, y, z, () => {
+          b.sprite('coat1', 0, -239, 0.66)
+          b.sprite('face4', 0, -295, -look * 0.836, -look * 0.32, 0.836)
+          for (const d of [-1, 1]) {
+            limb(b.sprite, 'thigh', [23 * d, -241], [46 * d, -187], 0.79)
+            limb(b.sprite, 'calf', [46 * d, -187], [42 * d, -136], 0.75)
+            b.sprite('shoe', 42 * d, -134, -look * 0.62, 0, 0.62)
+            b.sprite('hand', 42 * d, -129, 1)
+            limb(b.sprite, 'arm', [20 * d, -274], [48 * d, -305 + 15 * u], 0.66)
+            b.sprite('hand', 48 * d, -305 + 15 * u, 0.74)
+          }
+        })
+      b.opacity(0.38)
+      b.sprite('glow', x, y - 194 * z, 1.31 * z)
+      b.opacity()
+    }
   }
-  b.shade()
-  post(v, phone ? 104 : 235, h - 7, phone ? 0.53 : 0.74, 1, 0, 1)
-  child(v, phone ? 40 : 137, h - 19, phone ? 0.4 : 0.64, 1)
-  drum(v, phone ? 339 : 1016, h - 4, phone ? 0.43 : 0.76)
-  b.group(w * 0.574, h - 9, phone ? 0.611 : 0.82, () => {
+  drum(v, w * (phone ? 0.148 : 0.111), h - 5, phone ? 0.367 : 0.526)
+  b.group(w * 0.891, h - 6, phone ? 0.5 : 0.64, () => {
     b.sprite('shadow', 14, 0, 1.87)
     legs(
       b.sprite,
@@ -53,18 +83,24 @@ function night(v: View, c: Choices) {
       14,
     )
     b.crop('tailor', 0, 0, 1, 183 / 287, -67, -276, 170, 183)
-    b.sprite('smile', -41, -247, 1, 0.39 + 0.05 * Math.sin(t * 3), 1, 666, 370)
+    b.sprite('smile', -41, -247, 1, 0.54 + 0.05 * Math.sin(t * 3), 1, 666, 370)
     b.sprite('arms', -26, -220, 1, -1.27, 1, 681, 397)
     if (c.veil) b.sprite('bundle', -73, -86, 0.96, -0.23)
   })
 }
 
-export function repair(v: View, c: Choices, arrived: boolean) {
+export function repair(
+  v: View,
+  c: Choices,
+  arrived: boolean,
+  seamAge = Infinity,
+  zoomAge = Infinity,
+) {
   if (arrived) return night(v, c)
   const { b, w, h, t, phone } = v
   const { beats } = result(c)
   square(v, h * (phone ? 0.575 : 0.691))
-  const k = phone ? 0.219 : Math.min((h - 128) / 966, 0.486)
+  const k = phone ? 0.201 : Math.min((h - 128) / 966, 0.486)
   const y = phone ? h - 146 : h - 12
   const state = pose(Math.floor(t / beat), beats, t)
   state.exits = []
@@ -72,7 +108,10 @@ export function repair(v: View, c: Choices, arrived: boolean) {
   state.weight = 1
   state.stitchAt = c.triangles ? t + 0.86 : Infinity
   b.group(w * 0.54 - 970 * k, y - 956 * k, k, () => {
-    parade(b, state, false, undefined, 0, { one: c.veil, plain: c.triangles })
+    parade(b, state, false, undefined, 0, {
+      one: c.veil,
+      pulled: c.triangles ? detailChange(seamAge).pulled : 0,
+    })
   })
   if (c.veil)
     for (let i = 0; i < 3; i++)
@@ -96,13 +135,14 @@ export function repair(v: View, c: Choices, arrived: boolean) {
     c.orders || c.worker ? 0 : 1,
     c.orders || c.worker ? 1 : 0,
   )
-  b.sprite(
-    c.resolution ? 'phone1' : 'phone0',
-    phone ? 242 : 974,
-    h - (phone ? 110 : 126),
-    phone ? 0.39 : 0.574,
-    -0.104,
-  )
+  const zoom = c.resolution ? detailChange(zoomAge).zoom : 0
+  const size = (phone ? 0.365 : 0.746) * (1 + 0.29 * zoom)
+  const [W, H] = b.size()
+  const px = phone ? 235 : Math.min(1108, 908 + Math.max(0, ((W * h) / H - w) * 0.47))
+  b.group(px - size * (phone ? 133 : 93) * zoom, h - (phone ? 109 : 163) - zoom * 41, size, () => {
+    b.sprite(c.resolution ? 'phone1' : 'phone0', 0, 0, 1, -0.104 * (1 - zoom))
+    if (zoom > 0.97) b.crop('sample', 40 / 512, 23 / 486, 334 / 512, 188 / 486, 0, 0, 334, 188)
+  })
   if (!c.worker) boy(v, phone ? 31 : 69, phone ? 82 : 93, phone ? 0.682 : 0.783, 0)
   line({ ...v, step: 0 }, beats)
 }

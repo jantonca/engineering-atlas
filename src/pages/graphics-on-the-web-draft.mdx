@@ -150,14 +150,14 @@ import Game from '../components/whale/Game.astro'
 <SceneHead id="square" n="05" topic="Why does the small box fill the square?" title="A small file can be a big guest." accent="a big guest." />
 
 <Scroll location="loading" captions={[
-  {title:'Easy to carry.',text:`The JPEG is just ${texture.download.toFixed(2)} MiB. A quick download tells us little about how soon the cloth can appear.`,picture:'One person jumps ashore with a small box.'},
-  {title:'Open it.',text:`The phone decodes the image and uploads it to the GPU. Here the texture and its mipmaps take ${ms(texture.rgba)} MiB. Another texture might no longer fit.`,picture:'Rolls of cloth swallow the crew. The boy tries to push them back into the box.'},
-  {title:'Heavier to carry, smaller to keep.',text:`On this phone we convert a KTX2 texture from UASTC to ASTC 4×4. It stays compressed in graphics memory. One byte per pixel brings us down to ${ms(texture.astc)} MiB. The download can be larger than the JPEG.`,picture:'Two people carry the box. Folded parcels fill a quarter of the space.'},
+  {title:'Easy to carry.',text:`The JPEG is just ${texture.download.toFixed(2)} MiB. A quick download tells us little about how soon the cloth can appear.`,picture:'The carrier jumps ashore, tosses the little box and catches it with one hand.'},
+  {title:'Open it.',text:`The phone decodes the image and uploads it to the GPU. Here the texture and its mipmaps take ${ms(texture.rgba)} MiB. Just a few can use up the memory available to a page.`,picture:'Cloth pours out of the box, lifting the crew and reaching the balcony.'},
+  {title:'Heavier to carry, smaller to keep.',text:`A KTX2 texture can stay compressed in graphics memory. On this phone it needs one byte per pixel. That’s ${ms(texture.astc)} MiB, a quarter of the space. The file can be larger than the JPEG.`,picture:'Two people carry the box. Folded parcels fill a quarter of the space.'},
   {title:'Show something first.',text:'Meshes can travel compressed too. A smaller file saves transfer time, but decoding takes work. Show a still or a simple whale while the fine one loads.',picture:'A round bag springs open. A whale with a few large panels gives way to the fine whale.'}
 ]} />
 
 <div class="parade-note">
-  <p>Time download, decoding and upload separately. Check which <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md#astc-4x4">formats</a> the phone supports. <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md">ETC1S</a> can shrink the file further and lose detail. For meshes, try <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md">Meshopt</a> or <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_draco_mesh_compression/README.md">Draco</a>.</p>
+  <p>Time download, decoding and upload separately. Our phone converts UASTC to <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md#astc-4x4">ASTC 4×4</a>. Check which formats yours supports. <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md">ETC1S</a> can shrink the file further and lose detail. For meshes, try <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md">Meshopt</a> or <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_draco_mesh_compression/README.md">Draco</a>.</p>
 </div>
 
 <Say topic="Loading">I check both the wait and the memory each texture needs once it arrives.</Say>
@@ -175,8 +175,8 @@ import Game from '../components/whale/Game.astro'
 <Scroll location="device" captions={[
   {title:'A sky full of paper.',text:`In the town’s first WebGL 2 version the CPU calculates ${count(lights)} positions for every picture and sends the list to the GPU. Moving the list takes time.`,picture:'The caller disappears under paper. The lights move in jumps.'},
   {title:'Keep the list there.',text:'A WebGPU compute shader can update the positions on the GPU. The next draw reads them there. Nothing has to travel back to the CPU.',picture:'The caller sits down. The crew passes the list in a circle. Lights flow round the whale.'},
-  {title:'Three phones.',text:'Ask for an adapter first. There may be none. If the adapter cannot meet the limits you request, device creation fails. Try WebGL 2 or a still.',labels:['WebGPU','WebGL 2','Still picture'],picture:'Three families see a full shoal, fewer lights or a still picture.'},
-  {title:'The crew goes to supper.',text:'A device can be lost mid-picture. Keep a still and the HTML controls. Request a fresh adapter and device. If that succeeds, rebuild the GPU resources.',labels:['The harbour','Parade at dusk'],picture:'The boy pegs up his photo until another crew arrives.'}
+  {title:'Three phones.',text:'Ask for an adapter first. There may be none. If the adapter cannot meet the limits you request, device creation fails. Try WebGL 2 or a still.',labels:['WebGPU','WebGL 2','Still picture'],picture:'Three people show the bay on their phones. WebGPU shows the full shoal, WebGL 2 fewer lights. A baby laughs at the still.'},
+  {title:'The crew goes to supper.',text:'A device can be lost mid-picture. Keep a still and the HTML controls. Request a fresh adapter and device. If that succeeds, rebuild the GPU resources.',labels:['The harbour','Parade at dusk'],picture:'The whale sinks. The boy pegs up a photo. The harbour sign stays lit until a new crew arrives.'}
 ]} />
 
 <div class="parade-note">

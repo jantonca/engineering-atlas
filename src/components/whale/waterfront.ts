@@ -1,4 +1,5 @@
 import type { View } from './town.ts'
+import { smooth } from './geometry.ts'
 import { legs } from './actors.ts'
 import { clock, replay } from './play.ts'
 import { whale } from './whale.ts'
@@ -26,6 +27,24 @@ export function square(v: View, ground: number) {
   const home = phone ? 0.412 : 0.97
   for (const side of [-1, 1]) {
     const x = side < 0 ? 0 : w
+    // Continue the facade to the edge on very wide stages.
+    const extra = Math.max(0, (span - w) / 2 - 77 * home)
+    if (extra) {
+      const start = side < 0 ? x - 77 * home - extra : x + 77 * home
+      b.crop('house', 0.019, 0, 0.018, 0.979, start, -58, extra + 1, ground + 120)
+      if (extra > 212 * home)
+        b.crop(
+          'house',
+          0.045,
+          0.156,
+          0.783,
+          0.429,
+          start + (extra - 175 * home) / 2,
+          -58 + (ground + 110) * 0.163,
+          175 * home,
+          (ground + 110) * 0.45,
+        )
+    }
     b.sprite('house', x, ground + 52, -side * home, 0, (ground + 110) / 633, 78, 636)
   }
 }
@@ -38,6 +57,7 @@ export function post(
   long: number,
   calm: number,
   sit = 0,
+  writing = 0,
 ) {
   const { b, t, phone } = v
   const face = 1 - 2 * answer
@@ -62,11 +82,13 @@ export function post(
       side,
       () => {
         const bob = 2 * Math.sin(t * 7)
-        const pitch = 0.085 * Math.sin(9 * t) - calm * 0.17
+        const hat = v.step === 2 && answer === 0
+        const stare = hat ? smooth((v.p - 0.36) / 0.126) - smooth((v.p - 0.66) / 0.087) : 0
+        const pitch = 0.085 * Math.sin(9 * t) - calm * 0.17 + stare * 1.36
         if (answer < 0.55 && sit < 0.55)
           b.sprite(calm > 0.5 ? 'point' : 'beckon', 12, -132 + bob, 1, pitch, 1, 12, -132)
         b.sprite(answer > 0.55 || sit > 0.55 ? 'reply' : 'coatOnly', 0, bob, 1, 0, 1)
-        b.sprite('listen', 0, -160 + bob, 1, 0.05 + 0.31 * answer, 1, 0, -160)
+        b.sprite('listen', 0, -160 + bob, 1, 0.05 + 0.31 * answer - 0.45 * stare, 1, 0, -160)
         if (calm < 1) {
           b.opacity(1 - calm)
           b.sprite('shout', 0, -160 + bob, 1, 0.05 - 0.07 * Math.sin(t * 9), 1, 0, -160)
@@ -86,8 +108,15 @@ export function post(
           )
           b.sprite('hand', 48, -117 + bob, 1)
         } else if (answer < 0.1 && sit < 0.35) {
-          b.sprite('list1', 52, -130 + bob, 1, 0, 1, 46, -130)
+          if (writing) {
+            b.sprite('places', 44, -137 + bob, 0.95, -0.087)
+            b.sprite('ink', 1, -180, 0.84 * writing)
+            b.sprite('ink', 46, -117, writing)
+            b.sprite('ink', 51, -184, 0.73 * writing)
+          } else if (hat && v.p > 0.6) b.sprite('note', 65, -122 + bob, 0.94, -0.16)
+          else b.sprite('list1', 52, -130 + bob, 1, 0, 1, 46, -130)
           b.sprite('hand', 48, -117 + bob, 1)
+          if (writing) b.sprite('ink', 48, -118 + bob, writing)
         }
       },
       1,

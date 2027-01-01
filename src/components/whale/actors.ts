@@ -16,6 +16,7 @@ export type Stance = {
   look: number
   poles: Pole[]
   hands: Point[]
+  costume?: number
   shoulderRest?: number
   grips: number[]
   effort: number
@@ -152,13 +153,20 @@ export function actor(put: Stamp, c: Stance) {
       elbow[0] = mix(elbow[0], x - 58 * s, c.shoulderRest)
       elbow[1] = mix(elbow[1], y - 75 * s, c.shoulderRest)
     }
-    limb(put, 'sleeve', a, elbow, s * 0.92)
+    limb(put, c.costume === undefined ? 'sleeve' : 'arm', a, elbow, s * 0.92)
     limb(put, 'arm', elbow, hand, s)
   }
   legs(put, c.feet, c.hip, s, face, phase, width * 18, air, false, i === 1)
   arm(0)
   put('shorts', x, y, width * s, tilt * 0.32, s)
-  put('shirt' + (i % 3), x, y, -face * width * s, tilt, s)
+  put(
+    c.costume === undefined ? 'shirt' + (i % 3) : 'coat' + c.costume,
+    x,
+    y,
+    -face * width * s,
+    tilt,
+    s,
+  )
   const hx = x + (88 * tilt + look * 6) * s,
     hy = y - 84 * s
   const size = s * (i === 4 ? 1.27 : 1)

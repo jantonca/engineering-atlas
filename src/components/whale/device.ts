@@ -1,16 +1,21 @@
 import { harbourTime } from './acts.ts'
-import { boy, person, type View } from './town.ts'
+import { person, type View } from './town.ts'
 import { puppetAt, post } from './waterfront.ts'
-import { mix, smooth, tau, type Point } from './geometry.ts'
+import { mix, smooth, tau, limb, joint, type Point } from './geometry.ts'
 const { sin, cos, PI } = Math
 
-export function shore({ b, w, h, phone }: View) {
+export function shore(v: View) {
+  const { b, w, h, phone } = v
   const [W, H] = b.size()
   const span = Math.max(w, (W * h) / H)
   const height = Math.max(h, (w * H) / W)
   const k = Math.max(span / 1197, height / 510)
   const centre = phone ? Math.min(837, 1198 - span / (2 * k)) : 600
   b.sprite('night', w / 2, h * 0.5, k, 0, height / 510, centre, 255)
+  b.sprite('moon', w * (phone ? 0.134 : 0.206), h * (phone ? 0.111 : 0.094), phone ? 0.708 : 1.08)
+  pier(v, height)
+}
+function pier({ b, w, h, phone }: View, height: number) {
   // A pier reaches out behind the farthest pair of shoes.
   const lip = h - (phone ? 166 : 104)
   const left = w * 0.29
@@ -23,7 +28,15 @@ export function shore({ b, w, h, phone }: View) {
     b.sprite('slab', i * 286, Math.min(h * 0.837, h - (phone ? 114 : 71)), 1.2, 0, height / 200)
   b.shade()
 }
-export function luminous(v: View, x: number, y: number, k: number, t: number, soft = true) {
+export function luminous(
+  v: View,
+  x: number,
+  y: number,
+  k: number,
+  t: number,
+  soft = true,
+  lit = 1,
+) {
   const { b } = v
   const body = puppetAt(v, x, y, k, t, soft)
   b.group(x - 971 * k, y - 793 * k, k, () => {
@@ -32,12 +45,13 @@ export function luminous(v: View, x: number, y: number, k: number, t: number, so
       const [u, d] = body.point(144 + 97 * i, 379 + 49 * sin((PI * i) / 3))
       points.push([u, d])
       if (i) b.line('gold', points[i - 1], points[i], 3)
-      b.sprite('lantern', u, d, 1.28 + 0.14 * sin(t * 3 + i))
+      if (12 - i < 13 * lit) b.sprite('lantern', u, d, 1.28 + 0.14 * sin(t * 3 + i))
+      else b.sprite('socket', u, d, 0.82)
     }
   })
 }
-function papers(v: View, sit: number, lost: number) {
-  const { b, phone, w, h, t, p, step } = v
+function papers(v: View, sit: number) {
+  const { b, phone, h, t, p, step } = v
   const k = phone ? 0.554 : 0.857
   const foot = h - (phone ? 30 : 19),
     x = phone ? 55 : 174
@@ -45,20 +59,25 @@ function papers(v: View, sit: number, lost: number) {
     b.sprite('box', x, foot - 68 * k, k)
     b.sprite('lid', x, foot - 68 * k, k)
   }
-  if (step === 0 || step === 1 || lost < 0.96) post(v, x, foot, k, 0, 0, sit > 0.6 ? 1 : 0, sit)
+  post(v, x, foot, k, 0, 0, sit > 0.6 ? 1 : 0, sit, step === 0 ? 0.48 + smooth(p / 0.82) : 0.53)
   const centre = phone ? 239 : 754
   const width = phone ? 106 : 266
   const base = h - (phone ? 82 : 51)
   const height = phone ? 70 : 43
   const ring = step === 1 ? sit : 0
-  const motion = step === 3 ? lost : 0
-  const list = step === 0 ? smooth(p / 0.63) : 0
+  const motion = step === 0 ? smooth(p / 0.82) : 0
+  const list = step === 0 ? smooth(p / 0.84) : 0
   const row = Array.from({ length: 5 }, (_, i) => {
-    const angle = (i * tau) / 5 - PI * 0.5 + 0.54 + sin(t * 1.03) * 0.085
-    const u = mix(centre + width * (i * 0.5 - 1), centre + width * cos(angle), ring)
+    const angle =
+      (i * tau) / 5 - PI * 0.5 + 0.54 + sin(t * 1.03) * 0.085 + 0.58 * smooth((p - 0.24) / 0.59)
+    const u = mix(
+      centre + width * ((step === 1 ? [4, 3, 1, 0, 2][i] : i) * 0.5 - 1),
+      centre + width * cos(angle),
+      ring,
+    )
     const y = mix(base + 7 * sin(i * 8), base + height * sin(angle), ring)
     return {
-      x: u + motion * (w - u + 124 + i * 48),
+      x: u + motion * (phone ? 6 : 32) * sin(i + 1),
       y,
       k: (phone ? 0.396 : 0.527) * (1 + 0.125 * ring * sin(angle)),
       i,
@@ -69,21 +88,28 @@ function papers(v: View, sit: number, lost: number) {
     for (let i = 0; i < (4 + list * 43) * amount; i++) {
       const a = sin(i * 7.91)
       b.sprite(
-        'note',
+        'places',
         x + a * (phone ? 57 : 139),
         foot + cos(i * 4) * 15 - i * 0.65,
-        phone ? 0.42 : 0.6,
+        phone ? 0.32 : 0.45,
         -a,
+        phone ? 0.242 : 0.34,
+        41,
+        70,
       )
     }
     for (let i = 0; i < Math.floor(6 * amount); i++) {
       const u = (t * 0.72 + i / 6) % 1
       b.sprite(
-        'note',
-        mix(x + 56 * k, row[0].x, u),
-        mix(foot - 134 * k, row[0].y - 166 * row[0].k, u) - (42 + list * 65) * sin(u * PI),
-        k * 0.82,
+        'places',
+        mix(x + 56 * k, row[step === 1 ? 3 : 0].x, u),
+        mix(foot - 134 * k, row[step === 1 ? 3 : 0].y - 166 * row[step === 1 ? 3 : 0].k, u) -
+          (42 + list * 65) * sin(u * PI),
+        k * 0.54,
         0.4 * sin(i + 5 * t),
+        k * 0.44,
+        41,
+        70,
       )
     }
   }
@@ -109,104 +135,218 @@ function papers(v: View, sit: number, lost: number) {
         tilt: 0.07 * lift,
         phase: t,
       },
-      motion * 804 + ring * 237,
+      motion * 52 + ring * 237,
     )
-    if (lost < 0.01) {
+    {
       // Hold the paper in a hand for most of a pass. On the near
       // side it travels left, and on the far side it travels right.
       const f = smooth((((t * 0.81 + p * 0.75 + i * 0.092) % 1) - 0.36) / 0.28) * ring
       const u = mix(x + hands[1][0] * k, next.x + (x > next.x ? 55 : -55) * next.k, f),
         d = mix(y + hands[1][1] * k, next.y + next.k * (-145 - 23 * sin(t * 5 + next.i)), f)
-      b.sprite('note', u, d, k * 1.17, lift * 0.22)
+      b.sprite('places', u, d, k * 0.81, lift * 0.22, k * 0.78, 41, 70)
       if (f < 0.04 || f > 0.96) b.sprite('hand', u, d + 14 * k, k)
     }
   }
 }
-function handset(v: View, x: number, y: number, k: number, i: number) {
-  const { b, t } = v
+
+// The foreground passes below the belly. The shaft of light extends
+// down across the water, independent of the number of visible glints.
+export function stream(v: View, t: number, closed: number, ash = 0, strength = 1) {
+  const { b, w, h, phone } = v
+  if (strength <= 0 || ash >= 1) return
+  const [W, H] = b.size()
+  const span = Math.max(w, (h * W) / H)
+  const glow = closed * (1 - ash) * strength
+  b.group(
+    (w - span) / 2,
+    0,
+    span,
+    () => b.fish(t, closed, false, (phone ? 1.27 : 1) * strength, ash),
+    h * (phone ? 0.635 : 0.785),
+  )
+  if (glow) {
+    b.opacity(glow * 0.67)
+    b.sprite('glow', w * 0.381, h * 0.702, phone ? 1.37 : 3.7, 0, 0.68)
+    for (let i = 0; i < 19; i++)
+      b.sprite(
+        'sparkle',
+        w * (0.262 + 0.011 * i),
+        h * 0.701 + 24 * sin(4.75 * i + t),
+        0.7 + 0.4 * sin(5 * t + i),
+      )
+    b.opacity()
+  }
+}
+export function shine(v: View, x: number, y: number, k: number, strength: number) {
+  const { b } = v
+  b.opacity(strength * 0.48)
+  b.sprite('glow', x - 512 * k, y - 159 * k, 6.3 * k, 0, 1.94 * k)
+  b.sprite('glow', x - 102 * k, y - 359 * k, 10.2 * k, 0, 2.12 * k)
+  b.opacity()
+}
+
+function phoneScreen(v: View, x: number, y: number, k: number, i: number) {
+  const { b, t, p } = v
   b.group(x, y, k, () => {
-    b.shade(0.16)
-    b.sprite('white', -100, -60, 20, 0, 12)
-    b.shade()
-    b.sprite('night', -90, -51, 0.15, 0, 0.2)
-    const time = i === 2 ? 1.4 : t
-    for (let j = 0; j < [160, 9, 0][i]; j++) {
-      const a = j * 1.6 + time * 0.27
-      b.sprite('lantern', 78 * cos(a), 36 * sin(a) + 6 * sin(4 * a + j), 0.084)
+    b.sprite('handset', 0, 0)
+    b.sprite('night', -87, -44, 174 / 1200, 0, 88 / 510)
+    const time = i === 2 ? 1.4 : t + 3 * p
+    const count = [214, 13, 0][i]
+    for (let j = 0; j < count; j++) {
+      const a = j * 1.6 + time * 1.97
+      b.sprite('lantern', 76 * cos(a), 30 * sin(a) + 7 * sin(4 * a + j), i === 0 ? 0.159 : 0.213)
     }
-    puppetAt(v, 0, 33, 0.082, time)
-    b.sprite('hand', -85, 47, 1.22)
-    b.sprite('hand', 84, 49, 1.22)
+    puppetAt(v, 0, 31, 0.087, time)
+    b.line('gold', [-22, 40], [22, 40], 1.8)
+    b.sprite('hand', -91, 27, 1.25)
+    b.sprite('hand', 91, 27, 1.25)
   })
 }
+
 function family(v: View, arms: number[]) {
-  const { b, w, h, phone, t } = v
+  const { b, w, h, phone, t, p } = v
   for (let i = 0; i < 3; i++) {
-    const x = w * (phone ? 0.17 + i * 0.33 : 0.205 + i * 0.292)
-    const level = h - (phone && i !== 1 ? 98 : 14)
-    const k = phone ? 0.585 : Math.min(h / 423, 1.13)
-    const lift = arms[i]
-    const u = x + (0.5 - i) * k * 10,
-      y = level - k * (86 + 246 * lift)
-    const hands: Point[] = [-1, 1].map((d) => [(u - x) / k + d * 81, (y - level) / k + 45])
+    // Three equal intervals, as on the HTML label rail.
+    const centre = w / 2 + w * 0.333 * (i - 1)
+    const k = phone ? 0.735 : Math.min(0.909, h / 614)
+    const level = h - (phone ? 43 : 37)
+    const reveal = arms[i]
+    const show = i === 2 ? smooth((p - 0.65) / 0.174) : 0
+    const x = centre - (i === 2 ? 18 : 0) * k
+    const u = x - 19 * k * show
+    const y = level - k * (68 + 61 * reveal - 22 * show)
+    const size = k * (phone ? 0.673 : 0.787) * (0.34 + 0.66 * reveal) * (1 - 0.211 * show)
+    const hands: Point[] = [-1, 1].map((s) => [
+      (u - x + s * 93 * size) / k,
+      (y - level + size * 27) / k,
+    ])
     person(b, [0, 2, 1][i], x, level, k, hands, {
-      tilt: 0.09 * sin(t * 4 + i),
+      head: [9, 6, 13][i],
+      costume: [1, 0, 3][i],
+      tilt: 0.035 * sin(t * 4 + i),
       face: i === 2 ? -1 : 1,
-      nod: 0.16 - lift * 0.15,
+      nod: 0.11 - reveal * 0.13 + 0.41 * show,
+      look: i === 2 ? -1 : 1,
     })
     if (i === 2) {
-      b.line('gold', [x - 29 * k, level - 166 * k], [x + 29 * k, level - 86 * k], 7 * k)
-      b.sprite('baby', x + 29 * k, level - 104 * k, k * 1.19, 0.18 * sin(t * 4))
-      b.line('gold', [x - 18 * k, level - 105 * k], [x + 46 * k, level - 79 * k], 9 * k)
+      b.line('gold', [x - 28 * k, level - 154 * k], [x + 37 * k, level - 86 * k], 6 * k)
+      b.sprite(
+        'baby',
+        x + 58 * k,
+        level - k * (106 + 49 * show + 6 * show * sin(t * 8)),
+        k * 0.977,
+        -0.09 - 0.18 * show,
+      )
     }
-    handset(v, u, y, k, i)
+    if (reveal > 0.01) phoneScreen(v, u, y, size, i)
   }
 }
-function outage(v: View, f: number) {
-  const { b, w, h, phone, t, p } = v
-  const x = phone ? 49 : 121,
-    y = phone ? h * 0.51 : 98
-  b.line('rope', [x, -200], [x, y], 4)
-  b.sprite('bell', x, y, phone ? 0.64 : 1, 0.41 * sin(10 * t) * (1 - smooth((p - 0.18) / 0.2)))
-  if (!f) return
-  const width = phone ? 271 : 572,
-    height = width * 0.51
-  b.group(w * 0.55, h * 0.43 - (1 - f) * h, 0.99, () => {
-    b.sprite('white', -width * 0.535, -height * 0.57, width * 0.107, 0, height * 0.125)
-    b.sprite('night', -width / 2, -height / 2, width / 1200, 0, height / 510)
-    luminous(v, 0, height * 0.39, width / 2030, 1.05)
-    b.line('rope', [-1500, -height * 0.57], [1500, -height * 0.57], 2)
-    b.sprite('peg', 0, -height * 0.57, 1.25)
-  })
-  boy(v, w * 0.23, h * 0.87, phone ? 0.61 : 1, 0)
+
+function ring(v: View, walk: number) {
+  const { b, p, w, h, phone, t } = v
+  const x = phone ? 106 : 92,
+    y = h * (phone ? 0.151 : 0.16)
+  const bell = Math.sin(p * 57 + t * 5) * smooth(p / 0.09) * (1 - smooth((p - 0.24) / 0.17))
+  b.line('rope', [x, -85], [x, y], 3.2)
+  b.sprite('bell', x, y, phone ? 0.62 : 1.02, 0.57 * bell)
+  if (Math.abs(bell) > 0.46) b.sprite('hit', x + 38, y, 0.51)
+  const returning = p > 0.81
+  const set = smooth((p - 0.115) / 0.178) - smooth((p - 0.934) / 0.066)
+  for (let j = 0; j < 5; j++) {
+    const base = w * (0.21 + 0.141 * j),
+      floor = h - (phone ? 54 : 18) - (j % 2) * 15
+    const scale = phone ? 0.43 : 0.568
+    const dir = returning ? -1 : 1
+    const exit = smooth((walk - 0.047 * (returning ? j : 4 - j)) / 0.81)
+    const travel = exit * (returning ? base + 94 : w - base + 94)
+    const x = base + dir * travel
+    const poleX = base - 28 * scale
+    const tip: Point = [poleX + set * (phone ? 122 : 237), floor - (1 - set) * (h * 0.55)]
+    b.line('gold', [poleX, floor], tip, phone ? 2 : 3.5)
+    b.sprite('socket', ...tip, 0.52)
+    const swing = sin(exit * 39 + j)
+    const hands: Point[] = [
+      [mix(-28, -54 - 18 * swing, set), mix(-179, -105, set)],
+      [mix(-28, 53 + 22 * swing, set), mix(-131, -119 + 22 * swing, set)],
+    ]
+    person(
+      b,
+      j,
+      x,
+      floor,
+      scale,
+      hands,
+      { head: returning ? j + 9 : j, face: 1, look: 1, nod: 0.19 * (1 - set), tilt: 0.077 * set },
+      travel,
+    )
+    if (j === 1 && !returning)
+      b.sprite('napkin', x + hands[1][0] * scale, floor + hands[1][1] * scale, scale, exit * 0.51)
+  }
 }
+function memory(v: View, show: number) {
+  const { b, w, h, phone, p, t } = v
+  const width = phone ? 160 : 346,
+    height = width * 0.514
+  const release = p > 0.93 ? 1 - show : 0
+  const x = w * (0.535 + release * 0.88),
+    y = h * (phone ? 0.507 : 0.49) - h * 0.125 * smooth((p - 0.82) / 0.17)
+  if (p < 0.39 || p >= 1) return
+  const reach = smooth((p - 0.39) / 0.24) - smooth((p - 0.76) / 0.16)
+  const k = phone ? 0.723 : 1.1
+  const u = w * 0.535 - width * 0.55 - 36 * k
+  const line = y - height * 0.57
+  const level = h * (phone ? 0.507 : 0.49) - height * 0.57 + (156 - 64 * reach) * k
+  // The boy leans out over the water from a balcony on the quay.
+  const ledge = level + 74 * k
+  const [W, H] = b.size()
+  const edge = Math.min(0, (w - (W * h) / H) / 2)
+  b.shade(0.25)
+  b.sprite('slab', edge, ledge, (u - edge + 45 * k) / 239, 0, (h - ledge) / 149)
+  b.shade()
+  b.line('gold', [edge, ledge], [u + 45 * k, ledge], 3)
+  const grip: Point = [u + k * 84 + w * 0.88 * release, line + 117 * (1 - show - release)]
+  b.group(x, line + height * 0.57 + 117 * (1 - show - release), 1, () => {
+    b.sprite('white', -width * 0.542, -height * 0.57, width * 0.1084, 0, height * 0.125)
+    b.sprite('night', -width / 2, -height / 2, width / 1200, 0, height / 510)
+    luminous(v, 0, height * 0.385, width / 2085, 1.04)
+  })
+  b.line('rope', [-2100, line], [2400, line], 1.34)
+  b.sprite('peg', grip[0], grip[1], 0.86)
+  b.group(u, level, k, () => {
+    const hand: Point = [84, mix((grip[1] - level) / k + 11, -31, smooth((p - 0.8) / 0.06))]
+    const start: Point = [-12, 29]
+    const elbow = joint(start, hand, 63, 1)
+    b.sprite('lemon', 0, 0)
+    b.sprite('boy', 0, 0, 1, -0.29 + 0.07 * sin(4 * t))
+    limb(b.sprite, 'arm', start, elbow, 1)
+    limb(b.sprite, 'arm', elbow, hand, 0.94)
+    b.sprite('hand', ...hand)
+    b.sprite('rail', 0, 58)
+    b.sprite('camera', -8, 42, 0.73)
+  })
+}
+
 export function device(v: View) {
-  const { b, w, h, phone, step, t, p } = v
+  const { w, h, phone, step, t, p } = v
   const a = harbourTime(step, p, t)
   shore(v)
-  if (a.lost < 1)
-    b.group(
-      0,
-      0,
-      w,
-      () =>
-        b.fish(
-          a.instant,
-          step === 0 ? 0 : step === 1 ? smooth(0.18 + p / 0.47) : 1,
-          false,
-          (phone ? 1.15 : 1) * (1 - a.lost),
-        ),
-      h * (phone ? 0.62 : 0.77),
-    )
-  const k = phone ? 0.197 : Math.min(0.41, h * 0.000743)
-  const y = h * (phone ? 0.441 : 0.628)
-  const x = w * (phone ? 0.5 : 0.534)
-  if (step === 3) {
-    for (let j = -1; j <= 1; j++)
-      b.line('gold', [x + j * 480 * k, y - 249 * k], [x + j * 480 * k, h * 0.905], 3)
+  const k = phone ? 0.192 : Math.min(0.438, h * 0.000748)
+  const y = h * (phone ? 0.47 : 0.627)
+  const x = w * (phone ? 0.493 : 0.536)
+  const sink = smooth((a.drop - 0.186) / 0.814) - smooth((a.back - 0.08) / 0.92)
+  const down = sink * h
+  const lit = 1 - smooth((p - 0.212) / 0.314) + smooth((p - 0.877) / 0.121)
+  const fall = step === 3 ? smooth((p - 0.153) / 0.364) : 0
+  const strength = step === 3 && p > 0.82 ? a.back : 1
+  stream(v, a.instant, a.flow, a.back ? 0 : fall, strength)
+  if (sink < 1) {
+    luminous(v, x, y + down, k, a.instant, true, step === 3 ? lit : 1)
+    shine(v, x, y + down, k, step === 3 ? lit : a.flow)
   }
-  if (a.lost < 1) luminous(v, x, y, k, mix(a.instant, 1, a.lost))
   if (step === 2) family(v, a.phones)
-  else papers(v, a.takeSeat, a.lost)
-  if (step === 3) outage(v, a.keepsake)
+  else if (step === 3) {
+    pier(v, h)
+    memory(v, a.keepsake)
+    ring(v, a.walk)
+  } else papers(v, a.takeSeat)
 }

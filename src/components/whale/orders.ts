@@ -5,9 +5,9 @@ import { smooth, mix, type Point } from './geometry.ts'
 import shape from './plates/fish.json' with { type: 'json' }
 import { legs } from './actors.ts'
 
-function stall({ b, phone, w, h, t }: View, turn: number, hat: number) {
+function stall({ b, phone, w, h, t, p }: View, turn: number, hat: number, u: number, d: number) {
   const k = phone ? 0.46 : 0.698
-  const x = w - (phone ? 46 : 115),
+  const x = w - (phone ? 52 : 73),
     y = h - (phone ? 21 : 16)
   b.group(x, y, k, () => {
     b.sprite('shadow', 14, 0, 1.87)
@@ -24,13 +24,22 @@ function stall({ b, phone, w, h, t }: View, turn: number, hat: number) {
       14,
     )
     b.crop('tailor', 0, 0, 1, 183 / 287, -67, -276, 170, 183)
-    b.sprite('smile', -41, -247, 1, 0.17, 1, 666, 370)
-    b.sprite('arms', -26, -220, 1.1, 0.39, 1, 681, 397)
-    const cx = -174,
-      cy = -274 + 6 * Math.sin(t * 4)
-    b.sprite('bonnet', cx, cy, 5.25 * Math.cos(hat * Math.PI), -0.1 * Math.sin(t * 5), 5.25)
-    if (turn > 0.5 && hat < 1) b.sprite('hit', cx - 63, cy - 40, 0.61)
+    const shrug = smooth((p - 0.39) / 0.19) - smooth((p - 0.695) / 0.16)
+    b.sprite('smile', -41, -247 - 7 * shrug, 1, 0.22 + shrug * 0.37, 1, 666, 370)
+    b.sprite('arms', -26, -220 - 10 * shrug, 1, 0.08 + 0.51 * shrug, 1, 681, 397)
+    b.sprite('wave', -129, -220 - 62 * shrug, shrug, -1.35)
   })
+  const size = phone ? 2.54 : 3.82
+  const wobble = Math.sin(t * 4) * 3
+  b.line(
+    'rope',
+    [u, d + 6],
+    [x - 133 * k, y - (220 + 50 * (smooth((p - 0.39) / 0.19) - smooth((p - 0.695) / 0.16))) * k],
+    1.55,
+  )
+  b.sprite('bonnet', u, d + wobble, size * Math.cos(hat * Math.PI), -0.083 * Math.sin(t * 4), size)
+  if (turn > 0.46 && hat < 1) b.sprite('hit', u + size * 14, d - size * 8, phone ? 0.4 : 0.67)
+  if (hat === 1) b.sprite('spark', u + size * 12, d - size * 4, 0.43)
 }
 
 export function orders(v: View) {
@@ -46,7 +55,7 @@ export function orders(v: View) {
   const feet = phone ? road + 74 : h - 88
   const actors = [4, 2, 0, 3, 1].map((id, j) => {
     const s = phone ? 0.33 + j * 0.008 : 0.49 + j * 0.011
-    const X = (phone ? 121 : 457) + j * (phone ? 56 : 112)
+    const X = (phone ? 121 : 457) + j * (phone ? 56 : step === 2 ? 97 : 112)
     const Y = feet + Math.sin(j * 7) * 9
     return { id, x: X, y: Y, s }
   })
@@ -59,7 +68,7 @@ export function orders(v: View) {
     b.line(
       'rope',
       [actor.x - 45 * actor.s, actor.y - 246 * actor.s],
-      [x + wide * mix(f[4], f[0], phase), y + k * mix(f[5], f[1], phase)],
+      [x + wide * mix(f[4], mix(f[0], 802 - f[0], turn), phase), y + k * mix(f[5], f[1], phase)],
       phone ? 0.52 : 0.7,
     )
   }
@@ -109,10 +118,12 @@ export function orders(v: View) {
       : step === 1
         ? smooth((p - 0.09) / 0.17)
         : step === 2
-          ? 1 - hat * (1 - smooth((p - 0.85) / 0.11))
+          ? 1 -
+            (smooth((p - 0.14) / 0.1) - smooth((p - 0.33) / 0.1)) -
+            (smooth((p - 0.655) / 0.08) - smooth((p - 0.8) / 0.11))
           : handoff
   post(v, u, ground, c, answer, step === 0 ? 1 : step === 3 ? 1 - handoff : 0, calm)
-  if (step === 2) stall(v, turn, hat)
+  if (step === 2) stall(v, turn, hat, x + wide * 693, y + k * 303)
   if (!small) {
     const px = phone ? 239 : 950,
       py = h - (phone ? 103 : 142)

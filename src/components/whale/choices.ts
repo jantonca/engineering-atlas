@@ -1,4 +1,5 @@
 import { budget, cpu, gpu, interval, limit, triangles, ms } from './numbers.ts'
+import { smooth } from './geometry.ts'
 import { calls } from './acts.ts'
 
 export const options = {
@@ -37,25 +38,27 @@ export function result(c: Choices) {
 export function extras(c: Choices) {
   return keys.filter((k) => c[k] && result({ ...c, [k]: false }).beats === 1)
 }
+// A paused or reduced-motion scene goes straight to the settled detail.
+export function detailChange(age: number) {
+  return {
+    pulled: smooth(age / 1.52),
+    zoom: smooth(age / 0.24) - smooth((age - 1.32) / 0.39),
+  }
+}
 export function verdict(c: Choices) {
-  // Removing either improvement can work. Do not imply the reader
-  // could remove both together.
-  const spare = extras(c)
+  const extra = extras(c).includes('veil')
   const road = c.triangles ? 'fewer triangles' : 'one veil'
-  const also = spare.includes('veil')
-    ? ' Keeping just one veil also works with the original triangles.'
-    : ''
+  const why = extra
+    ? 'You did more than you had to. With fewer triangles all four veils could stay.'
+    : c.triangles
+      ? 'All four veils could stay.'
+      : 'The crew has just ' + ms(result(c).room) + ' ms to spare.'
   return (
     'Lower resolution, one shoal order and ' +
     road +
     ' got the whale here. ' +
-    (c.triangles
-      ? 'All four veils could stay.'
-      : 'The crew has just ' + ms(result(c).room) + ' ms to spare.') +
-    also +
-    (c.worker
-      ? ' The second caller helped the girl, but the parade was on time without that change.'
-      : ' No second caller was needed for speed.')
+    why +
+    (c.worker ? ' The second caller helped the girl without speeding up the parade.' : '')
   )
 }
 export function feedback(c: Choices, key?: Option) {
