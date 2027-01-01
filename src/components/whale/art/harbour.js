@@ -56,7 +56,7 @@ export function shoal(total=500){
 }
 const sage=grad('sage','caddbc 80a593/.33 486e68/.7 2d4b50',.8,.6)
 const straw=grad('straw','fff3ad fdce68 e8a746 925025',1,.5)
-export function caller(done){
+export function caller(done, parts = false){
  const hat=g(
  p('M-41 1L-34 -37Q-29 -48 -4 -45L21 -41Q31 -39 33 -30L41 1Z',straw)+
  many(9,j=>l('M-34 '+(-34+j*4)+'q26 -7 68 4','#9d5a27',.85,o(.62)))+
@@ -86,5 +86,11 @@ export function caller(done){
   arm('M12 -137L66 -134L52 -182',17)+
   p('M45 -175L37 -193L36 -210Q40 -216 41 -210L45 -202Q47 -217 51 -212L60 -194L59 -175Z',peach)+l('M42 -205L46 -193M51 -206L55 -196',sienna,1.6)
  const left=arm('M-26 -121L-11 -89L56 -122',19)+p('M-51 -117Q-44 -151 -26 -141Q-14 -140 -6 -113L-35 -97Z','#91b3a0')+l('M-39 -103L-8 -118','#dfedc6',4)
+ const list=p('M45 -140Q61 -149 93 -148L113 -41Q104 -31 62 -34L47 -117Z', '#a16a49')+
+ p('M42 -144Q61 -152 92 -149Q111 -65 109 -45Q87 -42 60 -36Z', milk)+
+ many(10,i=>g(l('M0 0h19m3 0h'+(i%3*3+3),ink,1.2)+l('M-8 -2l2 3 4 -6',i<6?'#ca3d2a':navy,1.6),at(60+1.53*i,-135+i*9,1,-7)))+
+ p('M43 -118Q40 -130 48 -133Q56 -136 53 -121Q69 -127 62 -115L55 -108Q45 -103 43 -118',peach)+
+ l('M50 -132l1 7M61 -120l-1 4M47 -118l2 3','#172547',3,round)+e(54,-112,1.8,1.4,ink)
+ if(parts)return {wave,coat:coat+left+list,head}
  return boots+wave+coat+g(head,done?'':'rotate(-8 0 -163)')+left
 }

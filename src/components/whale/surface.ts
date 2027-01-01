@@ -1,4 +1,5 @@
-import { batch, type Brush } from './batch.ts'
+import { limit } from './numbers.ts'
+import { batch, type Brush, type Art } from './batch.ts'
 import wide from './plates/street.webp?url'
 import tall from './plates/hill.webp?url'
 import street from './plates/street.json'
@@ -6,12 +7,13 @@ import hill from './plates/hill.json'
 
 type Scene = {
   stage: HTMLElement
+  prepare?: (brush: Brush) => Promise<void>
   frame: (brush: Brush, portrait: boolean, elapsed: number) => boolean
   show: (live: boolean) => void
 }
 
 // Move a single canvas to the most visible scene. Ties keep the current
-// owner. Every other scene falls back to its own poster.
+// owner. Keep the last picture on the previous stage until its step changes.
 const canvas = document.createElement('canvas')
 canvas.setAttribute('aria-hidden', 'true')
 const gl = canvas.getContext('webgl2', {
@@ -36,10 +38,31 @@ function stop() {
   last = undefined
   serial++
 }
+const stills = new Map<Scene, HTMLCanvasElement>()
+function clear(scene: Scene) {
+  stills.get(scene)?.remove()
+  stills.delete(scene)
+  scene.show(false)
+}
+function leave() {
+  stop()
+  if (active && brush && portrait !== undefined && canvas.isConnected && !gl?.isContextLost()) {
+    // The WebGL drawing buffer is discarded after presentation. Redraw
+    // at dt=0 only at handoff, then copy it before moving the canvas.
+    const still = document.createElement('canvas')
+    still.width = canvas.width
+    still.height = canvas.height
+    still.setAttribute('aria-hidden', 'true')
+    active.frame(brush, portrait, 0)
+    still.getContext('2d')?.drawImage(canvas, 0, 0)
+    stills.set(active, still)
+    canvas.replaceWith(still)
+  } else canvas.remove()
+}
 function fallback() {
   stop()
   canvas.remove()
-  active?.show(false)
+  for (const scene of scenes.keys()) clear(scene)
 }
 function draw(now?: number) {
   if (!active || !brush || portrait === undefined || !gl || gl.isContextLost()) return
@@ -47,6 +70,8 @@ function draw(now?: number) {
   last = now
   const run = active.frame(brush, portrait, elapsed)
   if (canvas.parentNode !== active.stage) {
+    stills.get(active)?.remove()
+    stills.delete(active)
     active.stage.prepend(canvas)
     active.show(true)
   }
@@ -81,9 +106,11 @@ async function prepare() {
       brush = ready
       portrait = next
     }
+    if (active.prepare) await active.prepare(brush)
+    if (id !== serial) return
     const ratio = Math.min(
       devicePixelRatio,
-      1.5,
+      limit,
       2560 / Math.max(w, h),
       Math.sqrt(3000000 / (w * h)),
     )
@@ -104,7 +131,7 @@ function choose() {
     }
   if (!area) best = undefined
   if (best === active) return
-  fallback()
+  leave()
   active = best
   prepare()
 }
@@ -134,12 +161,47 @@ export function register(scene: Scene) {
     scene.show(false)
     return () => {}
   }
+  if (scene.prepare) {
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting) || gl.isContextLost()) return
+        renderer ??= batch(gl)
+        renderer.then(scene.prepare).catch(() => scene.show(false))
+      },
+      { rootMargin: '90% 0px' },
+    )
+    near.observe(scene.stage)
+  }
   scenes.set(scene, 0)
   visibility.observe(scene.stage)
   resize.observe(scene.stage)
-  return () => {
-    if (active !== scene || document.hidden || !canvas.isConnected || !brush) return
+  return (invalidate = true) => {
+    if (active !== scene) {
+      if (invalidate && stills.has(scene)) clear(scene)
+      return
+    }
+    if (document.hidden || !canvas.isConnected || !brush) return
     stop()
     draw()
   }
+}
+
+const shelves = new WeakMap<Brush, Map<number, Promise<void>>>()
+export function props(brush: Brush, url: string, boxes: Art, y: number) {
+  const sheets = shelves.get(brush) ?? new Map<number, Promise<void>>()
+  shelves.set(brush, sheets)
+  async function load() {
+    const response = await fetch(url)
+    if (!response.ok) throw Error('Could not load the lesson')
+    const image = await createImageBitmap(await response.blob(), {
+      premultiplyAlpha: 'premultiply',
+    })
+    try {
+      await brush.extend(image, boxes, y)
+    } finally {
+      image.close()
+    }
+  }
+  if (!sheets.has(y)) sheets.set(y, load())
+  return sheets.get(y)!
 }

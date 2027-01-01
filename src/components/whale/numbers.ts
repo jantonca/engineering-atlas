@@ -1,0 +1,30 @@
+// One pair of overlapping jobs starts on a beat. Both must finish before
+// the next pair starts. These are the town's costs, not browser timings.
+export const hz = 60,
+  budget = 1000 / hz,
+  limit = 1.5
+export const triangles = { original: 1_200_000, near: 60_000, far: 3000 }
+export const squares = (ratio: number) => 390 * 844 * ratio ** 2
+export const coats = (ratio: number, veils: number) => squares(ratio) * (1.5 + 0.5 * veils)
+export const cpu = (calls: number) => 2 + 0.04 * calls
+export const gpu = (faces: number, ratio: number, veils: number) =>
+  1 + (7 * faces + 3 * coats(ratio, veils)) / 1e6
+export const interval = (caller: number, crew: number) =>
+  Math.ceil(Math.max(caller, crew) / budget - 1e-9)
+export const caller = cpu(560),
+  crew = gpu(triangles.original, 3, 4),
+  small = gpu(triangles.original, 1, 4),
+  repaired = gpu(triangles.near, limit, 4)
+export const slow = interval(caller, crew),
+  quick = interval(caller, small)
+export const ms = (n: number) => n.toFixed(1)
+export const million = (n: number) => ms(n / 1e6)
+export const count = (n: number) => n.toLocaleString('en-US')
+
+// Six exposures span one wave. A missed exposure repeats all of the
+// last pose, including the fluke, the laundry and both veils.
+export function photo(index: number, every: number) {
+  const pose = Math.floor(index / every) * every
+  // Start at the crest so the two held poses have distinct silhouettes.
+  return (((((pose % 6) + 6) % 6) + 1.5) * 5) / 6
+}

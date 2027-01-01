@@ -1,7 +1,7 @@
 // Positions, texture coordinates, light, coverage. Sprites and strips of
 // bent cloth share the same indexed batch in painter's order.
 import { poleAt, type Pole, type Point } from './geometry.ts'
-type Art = Record<
+export type Art = Record<
   string,
   { x: number; y: number; w: number; h: number; u: number; v: number; W: number; H: number }
 >
@@ -29,7 +29,7 @@ export async function batch(gl: WebGL2RenderingContext) {
     out vec2 shade;
     void main() {
       gl_Position=vec4(xy*scale.xy+vec2(-1.,1.),0.,1.);
-      uv=st*scale.zw;
+      uv=st.x>=4096. ? vec2((4096.-st.x)/2048.,st.y/3200.) : st*scale.zw;
       shade=light;
     }`,
   )
@@ -37,12 +37,12 @@ export async function batch(gl: WebGL2RenderingContext) {
     gl.FRAGMENT_SHADER,
     `
     precision highp float;
-    uniform sampler2D pigment;
+    uniform sampler2D pigment, props;
     in vec2 uv;
     in vec2 shade;
     out vec4 color;
     void main(){
-      vec4 c=texture(pigment,uv,-.4);
+      vec4 c=uv.x<0. ? texture(props,abs(uv),-.4) : texture(pigment,uv,-.4);
       float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))-.5;
       vec3 light=mix(vec3(.16,.27,.44)*c.a,c.rgb,shade.x);
       color=vec4(light+.042*grain*c.a,c.a)*shade.y;
@@ -61,9 +61,43 @@ export async function batch(gl: WebGL2RenderingContext) {
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
+  // Texture coordinates at 4096 or higher select the second sampler.
+  // The street stays resident. The second texture has three shelves,
+  // filled independently as the reader approaches each lesson.
+  const extra: Art = {}
+  let sheet: WebGLTexture | null = null
+  const props = gl.getUniformLocation(program, 'props')
+  async function extend(image: ImageBitmap, boxes: Art, top: number) {
+    if (image.width !== 2048 || top + image.height > 3200) throw Error('Props exceed the sheet')
+    gl.activeTexture(gl.TEXTURE1)
+    if (!sheet) {
+      sheet = gl.createTexture()
+      gl.bindTexture(gl.TEXTURE_2D, sheet)
+      gl.texStorage2D(gl.TEXTURE_2D, 4, gl.RGBA8, 2048, 3200)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+      gl.uniform1i(props, 1)
+    }
+    gl.activeTexture(gl.TEXTURE0)
+    for (let y = 0; y < image.height; y += 256) {
+      await frame()
+      const strip = await createImageBitmap(image, 0, y, 2048, Math.min(256, image.height - y))
+      gl.activeTexture(gl.TEXTURE1)
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top + y, gl.RGBA, gl.UNSIGNED_BYTE, strip)
+      gl.activeTexture(gl.TEXTURE0)
+      strip.close()
+    }
+    gl.activeTexture(gl.TEXTURE1)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.activeTexture(gl.TEXTURE0)
+    for (const [name, p] of Object.entries(boxes))
+      extra[name] = { ...p, u: p.u + 4096, v: p.v + top }
+    if (art) Object.assign(art, extra)
+  }
+
   let texture: WebGLTexture | null = null
   async function upload(image: ImageBitmap, boxes: Art, current = () => true) {
-    art = boxes
+    art = { ...boxes, ...extra }
     width = image.width
     height = image.height
     if (Math.max(width, height) > gl.getParameter(gl.MAX_TEXTURE_SIZE))
@@ -92,8 +126,8 @@ export async function batch(gl: WebGL2RenderingContext) {
     if (current() && gl.getError() !== gl.NO_ERROR)
       throw Error('Could not upload the parade texture')
   }
-  const verts = new Float32Array(18000 * 6),
-    indices = new Uint16Array(18000 * 6)
+  const verts = new Float32Array(26000 * 6),
+    indices = new Uint16Array(26000 * 6)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ARRAY_BUFFER, verts.byteLength, gl.DYNAMIC_DRAW)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
@@ -118,9 +152,29 @@ export async function batch(gl: WebGL2RenderingContext) {
   }
   let aspect = 1,
     margin = 0
+  let dx = 0,
+    dy = 0,
+    sx = 1,
+    sy = 1,
+    lesson = false
+  function group(x: number, y: number, k: number, paint: () => void, h = k) {
+    const a = dx,
+      b = dy,
+      c = sx,
+      d = sy
+    dx += sx * x
+    dy += sy * y
+    sx *= k
+    sy *= h
+    paint()
+    dx = a
+    dy = b
+    sx = c
+    sy = d
+  }
   function vertex(x: number, y: number, u: number, w: number, l = light) {
-    verts[v++] = margin + origin + (x - origin) * stretch
-    verts[v++] = y
+    verts[v++] = lesson ? dx + sx * x : margin + origin + (x - origin) * stretch
+    verts[v++] = lesson ? dy + sy * y : y
     verts[v++] = u
     verts[v++] = w
     verts[v++] = l
@@ -135,7 +189,7 @@ export async function batch(gl: WebGL2RenderingContext) {
     indices[n++] = c
   }
   function sprite(name: string, x: number, y: number, s = 1, angle = 0, sy = s, cx = 0, cy = 0) {
-    const local = stretch === 1 && /^(face|shoe|shirt|shorts|hand|wave|drop)/.test(name)
+    const local = !lesson && stretch === 1 && /^(face|shoe|shirt|shorts|hand|wave|drop)/.test(name)
     if (local) portrait(x)
     const p = art[name],
       co = Math.cos(angle),
@@ -203,10 +257,45 @@ export async function batch(gl: WebGL2RenderingContext) {
     }
   }
 
-  function begin(w: number, h: number) {
+  // Reuse the index of every shared corner, including those being lifted.
+  function panels(
+    name: string,
+    points: number[][],
+    positions: Point[],
+    faces: number[][],
+    glow: number[],
+  ) {
+    const p = art[name],
+      first = v / 6
+    for (let i = 0; i < positions.length; i++) {
+      const [x, y] = points[i]
+      vertex(...positions[i], p.u + ((x - p.x) * p.W) / p.w, p.v + ((y - p.y) * p.H) / p.h, glow[i])
+    }
+    for (const face of faces) for (const index of face) indices[n++] = first + index
+  }
+  function crop(
+    name: string,
+    left: number,
+    top: number,
+    w: number,
+    h: number,
+    x: number,
+    y: number,
+    W: number,
+    H: number,
+  ) {
+    const p = art[name],
+      a = v / 6
+    for (const j of [0, 1])
+      for (const i of [0, 1])
+        vertex(x + W * i, y + H * j, p.u + (left + w * i) * p.W, p.v + (top + h * j) * p.H)
+    quad(a, a + 1, a + 2, a + 3)
+  }
+  function begin(w: number, h: number, scene = false) {
+    lesson = scene
     // Reveal the side streets on a tablet instead of stretching the hill.
     const span =
-      w < h
+      !lesson && w < h
         ? Math.min(1340, Math.max(w, (h * 0.84 * gl.drawingBufferWidth) / gl.drawingBufferHeight))
         : w
     margin = (span - w) * 0.5
@@ -224,6 +313,11 @@ export async function batch(gl: WebGL2RenderingContext) {
     gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_SHORT, 0)
   }
   return {
+    group,
+    panels,
+    crop,
+    extend,
+    size: () => [gl.drawingBufferWidth, gl.drawingBufferHeight],
     portrait,
     sprite,
     spar,

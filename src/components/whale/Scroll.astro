@@ -1,0 +1,71 @@
+---
+interface Props {
+  location: 'frame'|'detail'|'pixels'
+  captions: {title:string;text:string;picture:string;labels?:string[]}[]
+}
+const {location,captions}=Astro.props
+const prints=import.meta.glob<string>('./plates/*.webp',{eager:true,import:'default',query:'?url'})
+---
+<div class="track parade" data-location={location}>
+  <div class="stage">
+    <div class="view" aria-hidden="true"></div>
+    <ol class="beats">
+      {captions.map(({title,text,picture,labels},i)=>
+        <li class:list={[{'is-on':i===0}]}>
+          <div class="print" aria-hidden="true">
+            <picture style={`--row:${i}`}>
+              <source media="(max-aspect-ratio: 1/1), (max-width: 600px)" srcset={prints['./plates/'+location+'-m.webp']} />
+              <img loading="lazy" decoding="async" src={prints['./plates/'+location+'.webp']} alt="" />
+            </picture>
+          </div>
+          <div class="caption">
+            {labels && <div class="labels">{labels.map(label=><span>{label}</span>)}</div>}
+            <p><b>{title}</b> {text}<span class="visually-hidden" data-pagefind-ignore> {picture}</span></p>
+          </div>
+        </li>)}
+    </ol>
+    {location==='frame' && <button type="button" data-parade-pause hidden>Pause</button>}
+  </div>
+</div>
+<script>import './scroll.ts'</script>
+<style is:global>
+  .whale-question {scroll-margin-top:calc(var(--localnav-h) + 2rem)}
+  .parade {--length:270vh;--aspect:calc(900 / 378); margin-block:2rem}
+  :root.motion .parade {content-visibility:auto}
+  .parade .stage {width:100%;padding:0}
+  .parade .caption {align-self:start;width:min(100% - 2 * var(--gutter),53rem);margin:0 auto;padding-block:1.15rem;text-align:center}
+  .parade .print {aspect-ratio:var(--aspect);width:100%;position:relative;overflow:hidden;background:#f5dcaa}
+  .parade .print picture {position:absolute;width:100%;height:400%;left:0;top:calc(-100% * var(--row))}
+  .parade img {width:100%;height:100%;display:block}
+  .parade .labels {display:flex;justify-content:center;gap:1.25em;font:650 .93rem/1.25 var(--font-display);font-variant-numeric:tabular-nums;margin-bottom:.45em;flex-wrap:wrap}
+  .parade .labels span {border-bottom:2px solid var(--ink);padding-bottom:.15em}
+  .parade :is(.view,button){display:none}
+  :root.motion .parade .stage {padding:0;grid-template-rows:minmax(0,1fr) auto;align-content:stretch}
+  :root.motion .parade .beats {grid-area:1/1/3;grid-template-rows:subgrid;min-height:0}
+  :root.motion .parade .beats>li {display:grid;grid-area:1/1/3;grid-template-rows:subgrid;transition:none;translate:none;pointer-events:none;min-height:0}
+  :root.motion .parade .caption {grid-row:2}
+  :root.motion .parade .print {grid-row:1;aspect-ratio:auto;height:100%;min-height:0}
+  :root.motion .parade .view {grid-area:1/1;display:block;position:relative;min-height:0}
+  .parade .view canvas {display:block;width:100%;height:100%;position:absolute;inset:0}
+  :root.motion .parade .view[data-live] + ol .print {visibility:hidden}
+  :root.motion .parade button:not([hidden]) {
+    position:absolute;z-index:2;right:.6rem;top:.6rem;display:block;
+    min-width:4.4rem;min-height:44px;padding:.4rem .65rem;
+    color:#fff9e8;background:#0d2547;border-radius:2rem;
+    border:1px solid #fff9e8;font:650 .91rem/1 var(--font-display);cursor:pointer
+  }
+  .parade button:focus-visible {outline:3px solid #e24715;outline-offset:3px}
+  @media(max-width:600px),(max-aspect-ratio:1/1){
+    .parade {--aspect:calc(390 / 574)}
+    .parade .caption {text-align:left;padding-block:.8rem}
+    .parade .labels {justify-content:start;gap:.7rem;font-size:.85rem}
+    :root.motion .parade button:not([hidden]) {top:auto;bottom:.35rem;right:.42rem}
+    :root.motion .parade .caption {padding-bottom:3.1rem}
+    .parade .print {max-width:34rem;margin-inline:auto}
+    :root.motion .parade .print {max-width:none}
+  }
+  .parade-note {width:min(100% - 2 * var(--gutter),46rem);margin:2rem auto;font-size:1.1rem;line-height:1.65}
+  .parade-note p+p {margin-top:1em}
+  .parade-note a {text-decoration:underline;text-underline-offset:.15em}
+  .parade-note:first-child {margin-bottom:1rem}
+</style>

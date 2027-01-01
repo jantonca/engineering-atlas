@@ -1,3 +1,4 @@
+import { pause as stop, onPause, isPaused } from './pause.ts'
 import { register } from './surface.ts'
 import { change, clock, finish, replay } from './play.ts'
 import { picture } from './picture.ts'
@@ -44,23 +45,27 @@ export function opening(root: HTMLElement) {
       return !play.paused
     },
   })
+  onPause((value) => {
+    if (!reduced.matches) play.paused = value
+    buttons()
+    redraw(false)
+  })
   call.onclick = () => {
+    if (!reduced.matches) stop(false)
     play = change(play, reduced.matches)
     buttons()
     redraw()
   }
   again.onclick = () => {
     play = replay()
+    stop(false)
     buttons()
     redraw()
   }
-  pause.onclick = () => {
-    play.paused = !play.paused
-    buttons()
-    redraw()
-  }
+  pause.onclick = () => stop(!play.paused)
   reduced.onchange = () => {
     play = play.cue?.to === 0 ? change(finish(), true) : finish()
+    play.paused = reduced.matches || isPaused()
     buttons()
     redraw()
   }

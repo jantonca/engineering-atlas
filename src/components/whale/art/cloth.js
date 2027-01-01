@@ -454,4 +454,8 @@ add('far',far,45,537,522,179,1.2)
 add('lace',lace,804,413,600,300,1.15)
 add('tulle',tulle,804,413,600,300,1.1)
 add('button',button(0,0,2.3,-10),-30,-30,60,60,2.4)
+// Include the pleated bib below the last row of blue panels.
+for(const {part,vertices} of panels) if(part==='body')
+ for(const v of vertices) if(v.uv[1]===1)v.hem=point(v.uv[0],1)
+return panels
 }

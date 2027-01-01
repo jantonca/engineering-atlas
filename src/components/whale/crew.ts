@@ -174,9 +174,11 @@ export function carrier(
   }
 }
 
-export function crew(state: State, body: Body, hill: boolean): Carrier[] {
+export function crew(state: State, body: Body, hill: boolean, distance?: number): Carrier[] {
+  // On the slabs, footfalls follow distance instead of elapsed time.
+  const pace = distance === undefined ? state.t : distance / 109
   const main = (hill ? slope : street).map(([x, y, s], i) => {
-    const phase = state.t + [0.6, 0.04, 0.45, 0.11, 0.32][i]
+    const phase = pace + [0.6, 0.04, 0.45, 0.11, 0.32][i]
     const soles = feet([x, y, s], phase, hill, [42, 21, 17, 46, 46][i])
     const actor = lead(
       i,

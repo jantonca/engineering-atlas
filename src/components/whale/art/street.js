@@ -125,20 +125,12 @@ function pavement(){
 }
 let street=pavement()
 // Side balconies and their two spectators.
-function spectators(part){
+export function spectators(part){
  const child=g(
  p('M-14 549L-3 478Q18 450 45 464L59 506L48 539Z','#ffbc34')+
  p('M5 483L37 462L52 506L20 486L28 525L3 523Z','#f79416')+
  p('M13 460L13 481L34 475L31 457Z',bronze)+
- p('M-1 446Q-2 416 28 414L49 424L52 438Q66 445 54 448Q54 467 38 467L12 458Z',peach)+
- p('M41 422L52 438L59 444L52 446L50 455L31 446Z',skinLit)+
- p('M15 463Q5 468 -3 457Q-18 457 -11 442Q-19 426 0 420Q2 403 20 410Q39 399 47 413Q66 414 56 429L41 425L33 436L28 430L25 450L12 444Z',hair)+
- p('M-11 431Q-4 420 7 424Q9 411 24 414L31 410L47 413L32 420L35 423L11 426L2 438Z','#774134')+
- e(22,448,6,8,peach)+l('M19 449Q20 442 24 449',bronze,1.8)+
- e(43,437,5.1,6.5,milk)+e(45,437,3.1,4.4,hair)+e(46,435,1.3,1.4,'white')+
- l('M36 431Q40 426 46 429',hair,1.9)+
- p('M38 451Q45 454 53 450Q49 467 38 451',plum)+l('M41 452Q47 454 52 451',milk,1.8)+
- e(34,446,5.5,3.6,'#f08042')+e(33,445,1,1,leather)+e(37,446,.9,.9,leather)+e(34,449,.9,.9,leather)+
+ boyFace()+
  p('M14 476Q10 487 21 499L67 481L85 417L76 412L54 466Z',bronze)+
  p('M14 481L62 469L76 413L84 418L66 477L24 494Z',peach)+
  p('M74 423L69 404Q70 400 74 404L77 407L78 390Q81 386 82 391L82 401L86 388Q89 386 89 391L87 401L93 393Q97 392 96 396L91 407L96 402Q101 400 98 406L88 422Z',peach)+
@@ -151,6 +143,7 @@ function spectators(part){
  l('M-15 550L87 566L117 558','#ba8157',4)+
  p('M93 494L128 488L126 550L93 558Z','#22425c',o(.61))+
  g(many(6,i=>g(l('M0 0V61M0 13Q-13 32 0 47Q13 32 0 13',ink,3.2)+e(0,13,4,4,gold),at(i*20,0)))+rect(-8,-4,115,6,ink)+rect(-10,5,116,2,ink)+rect(-6,54,110,4,ink)+rect(-8,-6,113,2,'#ffa958'),'translate(-9 486) skewY(9)')
+ if(part==='rail') return balcony
  const cat=g(
  l('M47 5C54 -30 27 -59 48 -72C57 -77 64 -66 60 -60','#251f36',8,'stroke-linecap="round"')+
  p('M24 -24Q40 -41 51 -21L52 5L59 20H42L44 5L30 2L24 18L15 18L20 -3L8 0L3 20L-7 20L-2 -2L-10 -14L-7 -25Z','#261f32')+
@@ -201,3 +194,14 @@ function steepStreet(crowd){
 export function streetView(hill,crowd=true){
  return hill?steepStreet(crowd):houses+street+(crowd?spectators():'')
 }
+
+export function boyFace(puzzled=false){return (
+ p('M-1 446Q-2 416 28 414L49 424L52 438Q66 445 54 448Q54 467 38 467L12 458Z',peach)+
+ p('M41 422L52 438L59 444L52 446L50 455L31 446Z',skinLit)+
+ p('M15 463Q5 468 -3 457Q-18 457 -11 442Q-19 426 0 420Q2 403 20 410Q39 399 47 413Q66 414 56 429L41 425L33 436L28 430L25 450L12 444Z',hair)+
+ p('M-11 431Q-4 420 7 424Q9 411 24 414L31 410L47 413L32 420L35 423L11 426L2 438Z','#774134')+
+ e(22,448,6,8,peach)+l('M19 449Q20 442 24 449',bronze,1.8)+
+ e(43,437,5.1,6.5,milk)+e(45,437,3.1,4.4,hair)+e(46,435,1.3,1.4,'white')+
+ l(puzzled?'M35 424L46 428':'M36 431Q40 426 46 429',hair,2.2)+
+ (puzzled?e(47,456,4,4.5,hair):p('M38 451Q45 454 53 450Q49 467 38 451',plum)+l('M41 452Q47 454 52 451',milk,1.8))+
+ e(34,446,5.5,3.6,'#f08042')+e(33,445,1,1,leather)+e(37,446,.9,.9,leather)+e(34,449,.9,.9,leather)) }

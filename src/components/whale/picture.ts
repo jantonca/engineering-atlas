@@ -38,18 +38,26 @@ export function veils({ mesh }: Brush, body: Body) {
   mesh('near', 28, 10, (x, y) => body.fin(x, y), cos(body.phase))
 }
 export function picture(brush: Brush, state: State, hill: boolean) {
-  const { sprite, spar, line, shade } = brush
-  const { t } = state
-  const body = whale(state, hill)
-  const people = crew(state, body, hill)
   brush.begin(hill ? 780 : 2000, hill ? 1630 : 1000)
-  street(brush, t, hill)
+  street(brush, state.t, hill)
+  parade(brush, state, hill)
+  brush.portrait(hill ? 111 : 163)
+  drummer(brush, state.t, hill)
+  brush.portrait()
+  confetti(brush, state.t, hill)
+  brush.flush()
+}
+export function parade(brush: Brush, state: State, hill: boolean, distance?: number) {
+  const { sprite, spar, line, shade } = brush
+  const body = whale(state, hill)
+  const people = crew(state, body, hill, distance)
+
   const belly = body.point(667, 760)
   if (hill) sprite('cast', 380, 1431, 0.61, -0.44, 0.7, 750, 853)
   else sprite('cast', belly[0], 865, 1.31, -0.02, 1, 750, 853)
   sprite('shade', belly[0], hill ? 1392 : 899, hill ? 1.8 : 4, hill ? -0.38 : -0.045, 1.28)
   const f = hill ? 0.52 : 0.86
-  for (let i = 5; i < 40; i += 7) {
+  for (let i = 5; i < people.length; i += 7) {
     const first = people[i]
     if (first.age < park) continue
     if (hill && i < 19) {
@@ -105,10 +113,8 @@ export function picture(brush: Brush, state: State, hill: boolean) {
   brush.portrait(seam(body, hill)[0])
   designer(brush, state, body, hill)
   brush.portrait()
-  for (const c of order) if (c.i < 5) actor(sprite, c)
-  brush.portrait(hill ? 111 : 163)
-  drummer(brush, t, hill)
-  brush.portrait()
-  confetti(brush, t, hill)
-  brush.flush()
+  for (const c of order)
+    if (c.i < 5) {
+      actor(sprite, c)
+    }
 }

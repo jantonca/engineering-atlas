@@ -1,0 +1,56 @@
+// After art/workshop.js, run in the pnpm dev console:
+// const {studio}=await import('/src/components/whale/art/prints.js')
+// for(const phone of [false,true]) for(const lesson of ['frame','detail','pixels'])
+//   (await studio(lesson,phone)).save()
+// Put the downloads in plates/. They use the same renderer as the live page.
+import { batch } from '../batch.ts'
+import { paint } from '../town.ts'
+export async function studio(lesson, phone) {
+  const canvas = document.createElement('canvas')
+  canvas.width = phone ? 468 : 1104
+  canvas.height = phone ? 688 : 464
+  const gl = canvas.getContext('webgl2', { alpha: false, depth: false, antialias: false })
+  const b = await batch(gl)
+  const draw = (await import(/* @vite-ignore */ '/src/components/whale/' + lesson + '.ts'))[lesson]
+  async function sheet(name, y) {
+    const path = '/src/components/whale/plates/' + name
+    const image = await createImageBitmap(await (await fetch(path + '.webp')).blob(), {
+      premultiplyAlpha: 'premultiply',
+    })
+    const boxes = await (await fetch(path + '.json?print')).json()
+    if (y === undefined) await b.upload(image, boxes)
+    else await b.extend(image, boxes, y)
+    image.close()
+  }
+  await sheet(phone ? 'hill' : 'street')
+  await sheet('noon', 0)
+  if (lesson === 'detail') await sheet('sunset', 1940)
+  if (lesson === 'pixels') await sheet('paints', 1000)
+  function render(step, p = 0.74, t = 2.54) {
+    paint(b, phone, step, p, t, draw)
+    return canvas
+  }
+  function strip() {
+    const all = document.createElement('canvas')
+    all.width = phone ? 390 : 900
+    const h = phone ? 574 : 378
+    all.height = h * 4
+    const ctx = all.getContext('2d')
+    for (let i = 0; i < 4; i++)
+      ctx.drawImage(
+        render(i, lesson === 'pixels' ? [0.39, 0.32, 0.78, 0.77][i] : 0.74, 2.69),
+        0,
+        i * h,
+        all.width,
+        h,
+      )
+    return all.toDataURL('image/webp', 0.68)
+  }
+  function save() {
+    const a = document.createElement('a')
+    a.download = lesson + (phone ? '-m' : '') + '.webp'
+    a.href = strip()
+    a.click()
+  }
+  return { render, save, strip }
+}

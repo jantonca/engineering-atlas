@@ -26,7 +26,7 @@ const format = new Intl.NumberFormat('en-US');
       const start = performance.now();
       const tick = (now: number) => {
         const t = easeOut(Math.min(1, (now - start) / 1400));
-        counters.forEach((c) => (c.textContent = format.format(Math.round(Number(c.dataset.count) * t))));
+        counters.forEach((c) => (c.textContent = format.format(t === 1 ? Number(c.dataset.count) : Math.round(Number(c.dataset.count) * t))));
         if (t < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

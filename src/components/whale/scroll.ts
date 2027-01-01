@@ -1,0 +1,108 @@
+import { scrollScene, beats as selectCaption, motion, rise } from '../../scripts/scenes'
+import { register, props } from './surface.ts'
+import { onPause, pause } from './pause.ts'
+import { paint, type Paint } from './town.ts'
+import noon from './plates/noon.webp?url'
+import sunset from './plates/sunset.webp?url'
+import quay from './plates/sunset.json'
+import paints from './plates/paints.webp?url'
+import rollers from './plates/paints.json'
+import boxes from './plates/noon.json'
+import type { Brush } from './batch.ts'
+
+const preference = matchMedia(
+  '(prefers-reduced-motion: reduce), (max-height: 500px), (max-width: 360px) and (max-height: 610px)',
+)
+const button = document.querySelector<HTMLButtonElement>('[data-parade-pause]')!
+button.onclick = () => pause()
+const mounts = new Set<HTMLElement>()
+function mount(track: HTMLElement) {
+  if (mounts.has(track)) return
+  mounts.add(track)
+  const stage = track.querySelector<HTMLElement>('.view')!
+  const captions = selectCaption(track.querySelector('.beats'), [0, 0.25, 0.5, 0.75])
+  let step = 0,
+    p = 0,
+    t = 2.69,
+    held = false
+  let render: Paint
+  async function prepare(b: Brush) {
+    const base = props(b, noon, boxes, 0)
+    switch (track.dataset.location) {
+      case 'frame':
+        render = (await import('./frame.ts')).frame
+        break
+      case 'detail': {
+        const module = await import('./detail.ts')
+        await props(b, sunset, quay, 1940)
+        render = module.detail
+        break
+      }
+      case 'pixels': {
+        const module = await import('./pixels.ts')
+        await props(b, paints, rollers, 1000)
+        render = module.pixels
+        break
+      }
+    }
+    await base
+  }
+  const update = register({
+    stage,
+    prepare,
+    frame(b, hill, elapsed) {
+      if (!held) t += elapsed
+      paint(b, hill, step, p, t, render)
+      return !held
+    },
+    show(live) {
+      stage.toggleAttribute('data-live', live)
+      if (live && button.parentNode !== stage.parentNode) {
+        const focused = document.activeElement === button
+        stage.parentElement!.append(button)
+        if (focused) button.focus({ preventScroll: true })
+      }
+      if (button.parentNode === stage.parentNode) button.hidden = !live
+    },
+  })
+  onPause((value) => {
+    held = value
+    button.textContent = held ? 'Play' : 'Pause'
+    button.setAttribute('aria-label', held ? 'Resume all scenes' : 'Pause all scenes')
+    update(false)
+  })
+  scrollScene(track, (progress) => {
+    captions(progress)
+    const next = Math.min(3, Math.floor(progress * 4))
+    const changed = next !== step
+    step = next
+    p = progress * 4 - step
+    if (changed || held) update(changed)
+  })
+}
+// Registration reads sticky offsets. Leave distant stages out of the
+// opening's first layout, including when arriving by a chapter link.
+const near = new IntersectionObserver(
+  (entries) => {
+    if (!motion()) return
+    for (const entry of entries)
+      if (entry.isIntersecting) {
+        near.unobserve(entry.target)
+        mount(entry.target as HTMLElement)
+      }
+  },
+  { rootMargin: '145% 0px' },
+)
+function layout() {
+  if (preference.matches) document.documentElement.classList.remove('motion')
+  else if (motion())
+    for (const track of document.querySelectorAll<HTMLElement>('[data-location]'))
+      if (!mounts.has(track)) near.observe(track)
+}
+preference.onchange = () => {
+  document.documentElement.classList.toggle('motion', !preference.matches)
+  layout()
+  rise()
+  dispatchEvent(new Event('resize'))
+}
+layout()

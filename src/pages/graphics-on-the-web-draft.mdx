@@ -5,6 +5,9 @@ title: Graphics on the web
 description: A town's website shows its parade whale in 3D. On a cheap phone, the same whale has far fewer hands to carry it.
 nav:
   - { id: top, label: The parade }
+  - { id: frame, n: '1', label: Who is late? }
+  - { id: detail, n: '2', label: Triangles }
+  - { id: pixels, n: '3', label: Pixels }
 ---
 
 import Hero from '../components/whale/Hero.astro'
@@ -15,3 +18,96 @@ import { text } from '../components/whale/play.ts'
   <p>{frontmatter.description}</p>
   <small>The town is fictional.</small>
 </Hero>
+
+import Reveal from '../components/lesson/Reveal.astro'
+import Figures from '../components/lesson/Figures.astro'
+import Predict from '../components/lesson/Predict.astro'
+import SceneHead from '../components/lesson/SceneHead.astro'
+import Say from '../components/lesson/Say.astro'
+import Scroll from '../components/whale/Scroll.astro'
+import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,million,count,triangles} from '../components/whale/numbers.ts'
+
+<Reveal text="Nothing came off the whale. There are just fewer hands to carry it." length="120vh" />
+
+<p class="parade-note">The times are an example, not a measurement. We slow the drum down so you can follow each beat.</p>
+
+<Figures items={[
+  {value:+ms(budget),label:'ms for one beat'},
+  {value:+ms(caller),label:'ms the caller needs'},
+  {value:+ms(crew),label:'ms the crew needs'},
+  {value:hz/slow,label:'new pictures a second'}
+]} />
+
+<div id="frame" class="whale-question">
+<Predict id="frame" question={`For each picture the CPU needs ${ms(caller)} ms and the GPU needs ${ms(crew)} ms. You fix only the GPU. It now needs ${ms(repaired)} ms. At ${hz} beats a second, how many new pictures do you get if work always starts on a beat?`} options={[
+  {label:'60. The GPU was the problem.',why:`It took longer, but the CPU still needs ${ms(caller)} ms. That is more than one beat.`},
+  {label:'30. Now the CPU is late.',right:true,why:`${ms(caller)} ms falls between one beat and two. You get a new picture every second beat.`},
+  {label:'20. Nothing changes.',why:'That would happen if you fixed only the CPU. The GPU would still need three beats.'}
+]} />
+</div>
+
+<SceneHead id="late" n="01" topic="Who is late?" title="Find out who is late before you cut anything." accent="who is late" />
+
+<Scroll location="frame" captions={[
+  {title:'One beat, one picture.',text:`Each photo records one frame. A ${hz} Hz screen refreshes every ${ms(budget)} ms. That is the frame budget, including the browser’s own work.`,picture:'Forty people carry the whale. Six photos show six poses.'},
+  {title:'The old picture stays.',text:'The screen cannot wait. If the next picture is late, it shows the last finished one again.',picture:'With five people the boy gets three identical photos. He shakes his camera.'},
+  {title:'Two jobs overlap.',text:`The CPU runs the page’s JavaScript on the main thread. While this caller gives orders, the crew draws the previous picture on the graphics processor (GPU). Each slab is one beat. Both wait for the first beat after the slower job finishes.`,labels:[`Crew · ${ms(crew)} ms`,`Caller · ${ms(caller)} ms`,`${slow} beats`],picture:'The caller finishes in the second slab and looks back. The crew finishes in the third.'},
+  {title:'Try fewer pixels.',text:`Draw one ninth as many pixels. GPU time falls below one beat. Pixels were costly. The caller still needs two beats. If the test saves no time, look elsewhere.`,labels:[`Crew · ${ms(small)} ms`,`Caller · ${ms(caller)} ms`,`${quick} beats`],picture:'The whale on the phone looks blocky. The crew finishes inside one slab. Everyone looks at the caller.'}
+]} />
+
+<div class="parade-note">
+  <p>At 120 Hz you get {ms(1000/120)} ms. Test on a cheap phone, then again when it is warm. It may <a href="https://developer.android.com/games/optimize/adpf/thermal">slow down</a>.</p>
+  <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame">requestAnimationFrame</a> timestamps show gaps between callbacks. To find the cause, inspect the <a href="https://developer.chrome.com/docs/devtools/performance/reference">main thread and GPU tracks</a>. See also <a href="/web-performance/#response">input delay</a>.</p>
+</div>
+
+<Say topic="Frame budget">I check which job is late first. Otherwise I might make the picture worse and save no time.</Say>
+
+import { panelCount } from '../components/whale/panels.ts'
+
+<div id="detail" class="whale-question">
+<Predict id="detail" question="The far whale gets a simpler mesh with fewer triangles. It comes closer. Where do you first see that triangles are missing?" options={[
+  {label:'In the folds of the cloth.',why:'A normal map can still make painted folds catch the light.'},
+  {label:'At the outline of the tail.',right:true,why:'The triangles set the outline. A painted texture cannot round those corners.'},
+  {label:'In the colours.',why:'The colours can come from the same texture on both whales.'}
+]} />
+</div>
+
+<SceneHead id="mesh" n="02" topic="How many triangles does the whale need?" title="Spend triangles where people can see them." accent="where people can see them." />
+
+<Scroll location="detail" captions={[
+  {title:'A whale of triangles.',text:`The surface is a mesh of triangles. Each corner they share is a vertex. The GPU places the vertices for each picture. We drew ${panelCount('fine')} panels so you can see them. The town’s file has ${count(triangles.original)} triangles.`,picture:'One man lifts a corner. All the panels that meet there follow. The designer taps his fingers with her thimble.'},
+  {title:'As big as a thumb.',text:`The whale now covers roughly 10,000 pixels. The GPU still gets all ${count(triangles.original)} triangles. That is over 100 per pixel on average.`,picture:'A thumb hides the distant raft. Through the telescope you can still see the designer sewing.'},
+  {title:'A simpler whale.',text:`Here ${count(triangles.far)} triangles are enough. Choose the level of detail by size on screen. Distance alone misses what happens when you zoom in.`,labels:[`Drawing · ${panelCount('fine')} → ${panelCount('simple')} panels`],picture:'Two people row the simpler whale in and take the fine one away. From the quay they look alike.'},
+  {title:'Too close.',text:`A normal map tells the GPU which way each tiny patch faces. Light catches painted folds, but the outline stays angular. Up close we chose ${count(triangles.near)} triangles. More made no visible difference in this example.`,picture:'The tail has sharp corners against the sky. The designer drops her needle.'}
+]} />
+
+<div class="parade-note">
+  <p>Make simpler meshes with <a href="https://meshoptimizer.org/">meshoptimizer</a>. Check the outline in motion. A change can look abrupt. To reduce <a href="https://threejs.org/docs/pages/LOD.html">repeated switching</a>, change at different sizes on the way in and out.</p>
+</div>
+
+<Say topic="Level of detail">I choose the mesh by its size on screen and check the outline. A <a href="https://threejs.org/docs/pages/MeshStandardMaterial.html">normal map</a> cannot repair it.</Say>
+
+<div id="pixels" class="whale-question">
+<Predict id="pixels" question={`The phone has 3 device pixels per CSS pixel in both directions. You draw the whale at ${limit} instead. How many squares remain to paint?`} options={[
+  {label:'Half of them.',why:'That counts only the width. The height halves too.'},
+  {label:'A quarter of them.',right:true,why:`Half as many in both directions. ${count(squares(3))} squares become ${count(squares(limit))}.`},
+  {label:'The same. The screen does not change.',why:'The screen stays the same size. The browser enlarges a smaller picture to fill it.'}
+]} />
+</div>
+
+<SceneHead id="coats" n="03" topic="What does the crew paint that nobody sees?" title="Paint fewer squares and keep the veils." accent="keep the veils." />
+
+<Scroll location="pixels" captions={[
+  {title:'Every new picture.',text:`The GPU colours the squares again when it redraws the scene. This phone fills 390 by 844 CSS pixels. At full resolution that means ${count(squares(3))} squares.`,picture:'The crew paints an eye, then steps back. At the drum the sheet goes white. They turn to the drummer.'},
+  {title:'One square, five coats.',text:'Above the street, the eye and four transparent veils each add colour to the same square. Painting a square more than once is overdraw.',picture:'One person paints the eye. Four others roll blue-green paint onto separate veils. From the front the glints line up.'},
+  {title:'Take three veils down.',text:`The street fills the screen. The whale and each veil cover half. Keeping one veil cuts the coats per picture from ${million(coats(3,4))} million to ${million(coats(3,1))} million. The water looks less soft.`,picture:'Two people fold three veils. The designer holds on to the last one.'},
+  {title:'Or make the squares larger.',text:`Device pixel ratio counts device pixels per CSS pixel along one edge. Draw at ${limit} instead of 3. Halving both dimensions leaves a quarter of the squares and ${million(coats(limit,4))} million coats with all four veils. HTML text and buttons stay sharp.`,picture:'The larger squares still make an eye on the phone. One painter sits on a bucket.'}
+]} />
+
+<div class="parade-note">
+  <p>Drawing near, opaque objects first can save work behind them. Keep <a href="https://developer.android.com/topic/performance/rendering/overdraw">transparent areas</a> small. Try <a href="https://threejs.org/docs/pages/WebGLRenderer.html">Three.js’s ratio setting</a> on a real phone. The whale at the top of this page is drawn at {limit} at most.</p>
+</div>
+
+<Say topic="Pixels">I try a lower resolution first. It cuts work on every layer, and the difference may be hard to see.</Say>
+
+<p class="parade-note"><small>Links checked 2 January 2027.</small></p>
