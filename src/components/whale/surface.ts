@@ -14,23 +14,22 @@ type Scene = {
 // owner. Every other scene falls back to its own poster.
 const canvas = document.createElement('canvas')
 canvas.setAttribute('aria-hidden', 'true')
-const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false })
+const gl = canvas.getContext('webgl2', {
+  alpha: false,
+  antialias: false,
+  depth: false,
+  stencil: false,
+})
 const scenes = new Map<Scene, number>()
 let active: Scene | undefined, brush: Brush | undefined, portrait: boolean | undefined
 let raf = 0,
   last: number | undefined,
   serial = 0
-const images = new Map<boolean, Promise<HTMLImageElement>>()
-function load(tallView: boolean) {
-  if (!images.has(tallView)) {
-    const image = new Image()
-    image.src = tallView ? tall : wide
-    images.set(
-      tallView,
-      image.decode().then(() => image),
-    )
-  }
-  return images.get(tallView)!
+let renderer: Promise<Brush> | undefined
+async function load(tallView: boolean) {
+  const response = await fetch(tallView ? tall : wide)
+  if (!response.ok) throw Error('Could not load the parade')
+  return response.blob()
 }
 function stop() {
   cancelAnimationFrame(raf)
@@ -62,16 +61,32 @@ async function prepare() {
   const w = stage.clientWidth,
     h = stage.clientHeight
   if (!w || !h) return
-  const next = matchMedia('(max-aspect-ratio: 1/1) and (min-height: 501px), (max-width: 540px)').matches
+  const next = matchMedia(
+    '(max-aspect-ratio: 1/1) and (min-height: 501px), (max-width: 540px)',
+  ).matches
   try {
     if (!brush || next !== portrait) {
-      const image = await load(next)
+      brush = undefined
+      renderer ??= batch(gl)
+      const [ready, blob] = await Promise.all([renderer, load(next)])
       if (id !== serial) return
-      brush ??= batch(gl)
-      brush.upload(image, next ? hill : street)
+      const image = await createImageBitmap(blob, { premultiplyAlpha: 'premultiply' })
+      try {
+        if (id !== serial) return
+        await ready.upload(image, next ? hill : street, () => id === serial)
+      } finally {
+        image.close()
+      }
+      if (id !== serial) return
+      brush = ready
       portrait = next
     }
-    const ratio = Math.min(devicePixelRatio, 1.5, 2560 / Math.max(w, h), Math.sqrt(3000000 / (w * h)))
+    const ratio = Math.min(
+      devicePixelRatio,
+      1.5,
+      2560 / Math.max(w, h),
+      Math.sqrt(3000000 / (w * h)),
+    )
     canvas.width = Math.round(w * ratio)
     canvas.height = Math.round(h * ratio)
     draw()
@@ -109,7 +124,7 @@ const resize = new ResizeObserver((entries) => {
 })
 canvas.addEventListener('webglcontextlost', (event) => {
   event.preventDefault()
-  brush = portrait = undefined
+  renderer = brush = portrait = undefined
   fallback()
 })
 canvas.addEventListener('webglcontextrestored', prepare)
@@ -123,7 +138,7 @@ export function register(scene: Scene) {
   visibility.observe(scene.stage)
   resize.observe(scene.stage)
   return () => {
-    if (active !== scene || document.hidden || !canvas.isConnected) return
+    if (active !== scene || document.hidden || !canvas.isConnected || !brush) return
     stop()
     draw()
   }

@@ -48,8 +48,8 @@ export const sockets: Point[] = [
 ]
 export const steepSockets: Point[] = [
   [112, 457],
-  [361, 599],
-  [840, 580],
+  [432, 597],
+  [888, 604],
   [962, 626],
   [1124, 528],
   ...sockets.slice(5),
@@ -62,6 +62,10 @@ export function whale(state: State, hill: boolean) {
   const power = 1 - 0.65 * quiet
   const pattern = hill ? steepSockets : sockets
   const offset = (hill ? 103 : 88) * weight
+  // The stiff nose pitches about the point where the chin lands. Keep
+  // the barnacles on it rigid while the fabric behind the eye flexes.
+  const pitch = 0.053 * power * sin(phase - 0.76)
+  const chinY = 633 + 55 * weight + 17 * power * (1 - weight) * sin(phase) + (sewn ? buttonDrop : 0)
   const N = 64,
     step = 1310 / N,
     rows: { x: number; y: number; axis: number; lift: number; rise: number; tilt: number }[] = []
@@ -71,7 +75,9 @@ export function whale(state: State, hill: boolean) {
     const x = 76 + i * step,
       u = Math.max(0, (x - 85) / 1255)
     const theta = phase - 6.35 * u ** 1.09
-    const lift = power * (29 + 45 * sin(Math.PI * u) ** 2 + 76 * u ** 4) * sin(theta)
+    const bow = sin(Math.PI * u) ** 2
+    const amplitude = hill ? 29 + 45 * bow + 76 * u ** 4 : 16 + 27 * bow + 42 * u ** 4
+    const lift = power * amplitude * sin(theta)
     if (i) shorten += step * 1.18 - Math.sqrt((step * 1.18) ** 2 - (lift - last) ** 2)
     last = lift
     const axis = 452 - 197 * u ** 4
@@ -80,9 +86,10 @@ export function whale(state: State, hill: boolean) {
     const bx = hill ? 0.456 * x + 0.55 * axis - 172 : 38 + 1.193 * x
     const by = hill
       ? 923 - 0.617 * x + 0.722 * axis + 214 * tail
-      : 0.85 * axis + 36 + (76 - 62 * quiet) * tail
+      : 0.85 * axis + 36 + (39 - 28 * quiet) * tail
     rows.push({
-      x: bx + (hill ? (0.26 - 0.19 * tail) * lift - 0.51 * shorten : 9 * sin(phase - 0.9) - shorten),
+      x:
+        bx + (hill ? (0.26 - 0.19 * tail) * lift - 0.51 * shorten : 9 * sin(phase - 0.9) - shorten),
       y:
         by +
         lift * (hill ? 0.74 : 1) +
@@ -114,28 +121,34 @@ export function whale(state: State, hill: boolean) {
         if (dist < 200) {
           const pull = smooth(1 - dist / 200)
           pocket = Math.max(pocket, pull)
-          push += smooth(1 - dist / 58) * sin((tau * swim) / beat - (5 * pattern[k][0]) / 1340 + 0.78)
+          push +=
+            smooth(1 - dist / 58) * sin((tau * swim) / beat - (5 * pattern[k][0]) / 1340 + 0.78)
         }
       }
     }
     const bag = hill ? 53 : 65 + 12 * smooth(1 - Math.abs(x - 667) / 181)
     const slack = lower * lower * ((weight * bag - 21) * (1 - pocket) - weight * pocket * 28)
     const sag = slack + lower * (row.rise - 18 * push * (1 - weight))
-    // Once the chin rests on hair it can only compress his knees so far.
-    const contact =
-      weight *
-      smooth((y - (hill ? 466 : 540)) / (hill ? 90 : 136)) *
-      smooth(1 - Math.abs(x - (hill ? 137 : 300)) / (hill ? 101 : 163))
-    const underside = row.y + (hill ? 0.722 * d - 0.2 * row.tilt * d : 0.85 * d) + sag
-    const limit = (hill ? 1281 : 688) + (sewn ? buttonDrop : 0) + (y - (hill ? 579 : 687)) * 0.82
-    // Allow the crown to arch above the sagging belly. Keep the
-    // whitewashed corner reserved for the title as the crest passes.
-    const arch = hill ? 0 : smooth((x - 310) / 500) * smooth((1300 - x) / 310) * smooth((571 - y) / 352)
-    const roof = hill ? 0 : smooth((735 - x) / 360) * smooth((355 - y) / 155)
     const turn = row.tilt * d
+    if (hill) {
+      const contact = weight * smooth((y - 466) / 90) * smooth(1 - Math.abs(x - 137) / 101)
+      const limit = 1281 + (sewn ? buttonDrop : 0) + (y - 579) * 0.82
+      return [
+        row.x + 0.55 * d - 0.22 * turn,
+        mix(row.y + 0.722 * d - 0.2 * turn + sag, limit, contact),
+      ]
+    }
+    const flex = smooth((x - 350) / 300)
+    const dx = 1.08 * (x - 300)
+    const dy = y - 687
+    const arch = smooth((x - 340) / 451) * smooth((1300 - x) / 310) * smooth((571 - y) / 352)
     return [
-      row.x + (hill ? 0.55 * d - 0.22 * turn : -0.43 * turn),
-      mix(underside, limit, contact) - arch * weight * (105 + 0.45 * row.lift) + roof * 42,
+      mix(396 + cos(pitch) * dx - sin(pitch) * dy, row.x - 0.43 * turn, flex),
+      mix(
+        chinY + sin(pitch) * dx + cos(pitch) * dy,
+        row.y + 0.85 * d + sag - arch * weight * (84 + 0.35 * row.lift),
+        flex,
+      ),
     ]
   }
   // Sample the exact triangle which carries a socket or an accessory.
@@ -157,13 +170,12 @@ export function whale(state: State, hill: boolean) {
     finAt = point(768, hill ? 479 : 457),
     farAt = point(501, 569)
   const wave = phase - 6.35
+  const angle = (hill ? 0 : -0.095) + power * 0.11 * sin(wave - 0.95)
   function tail(x: number, y: number): Point {
     const u = x - 1322,
       v = y - 256
-    const angle = power * (hill ? 0.11 : 0.16) * sin(wave - 0.95)
-    const curl = sin(wave - 1.25 - Math.abs(u) * 0.004)
-    const dx = u * (hill ? 0.78 : 1.16),
-      dy = v * (hill ? 0.77 : 0.86) + u * u * 0.00049 * curl
+    const dx = u * (hill ? 0.78 : 1.02),
+      dy = v * (hill ? 0.77 : 1.04)
     return [
       tailAt[0] + cos(angle) * dx - sin(angle) * dy,
       tailAt[1] + sin(angle) * dx + cos(angle) * dy,
@@ -189,8 +201,11 @@ export function whale(state: State, hill: boolean) {
             39 * u ** 3 * smooth((-bend + 30) / 80),
         ]
       : [
-          finAt[0] + 1.15 * stretch - 0.18 * dy * sin(a),
-          finAt[1] + 0.92 * dy + bend + ripple - 56 * u - 24 * weight,
+          finAt[0] + 1.08 * stretch - 0.18 * dy * sin(a),
+          // Carry the tip below the tail stock even at the highest upstroke.
+          mix(finAt[1] + bend - 24 * weight, tailAt[1] + 183 + bend * 0.29, smooth(u)) +
+            0.92 * dy +
+            ripple,
         ]
   }
   function far(x: number, y: number): Point {

@@ -34,7 +34,7 @@ function tailor(){
  p('M747 430Q781 406 779 425L757 432Q784 438 779 444L754 437L794 464L785 472Z','#febd25')+
  p('M695 475L720 466L720 489L694 498Z','#ffd950')+l('M695 479L720 470M667 509L721 490','#b75712',1,'stroke-dasharray="2 2"')+
  l('M706 474L700 451M713 473L714 449','#66432f',2)+e(698,449,5,6,'none','stroke="#fde7a8" stroke-width="2.5"')+e(714,444,5,6,'none','stroke="#fde7a8" stroke-width="2.5"')
- const face=g(
+ const face=content=>g(
  p('M644 352L663 335L687 367L666 381L649 364Z',bronze)+
  p('M635 324Q619 336 624 350L616 361L627 362Q630 380 642 378L657 369L672 347L663 319Z',peach)+
  p('M632 325Q618 337 625 349L616 361L629 359L634 365L655 353L645 340L644 328Z',skinLit)+
@@ -48,9 +48,13 @@ function tailor(){
  p('M628 344Q632 338 641 341L635 341L629 345',hair)+
  l('M625 348L619 348M640 350L654 345','#673528',2)+
  e(631,351,9,8,'#fff9d3','fill-opacity=".32" stroke="#49223a" stroke-width="2.6"')+
- l('M628 351Q632 354 636 348',hair,2)+
- p('M630 366Q638 367 644 362Q641 369 631 369Z',plum)+
- l('M633 368L601 375','#fff6d7',1.7)+e(602,374,3,1.4,'none','stroke="white"')+
+ (content?
+  l('M625 350Q631 356 638 349',hair,3)+
+  p('M630 365Q639 368 647 360Q646 370 634 371Z',plum)+
+  l('M633 366Q639 368 645 363',milk,1.8):
+  e(630,352,4,4.5,milk)+e(628,353,2.7,3.3,hair)+
+  p('M630 366Q638 367 644 362Q641 369 631 369Z',plum)+
+  l('M633 368L601 375','#fff6d7',1.7)+e(602,374,3,1.4,'none','stroke="white"'))+
  p('M663 376L680 359L690 365L668 386Z','#418e91'), 'rotate(-10 650 350)')
  let hand=
  p('M655 398L632 424L601 396L592 407L627 445Q644 453 669 417Z',bronze)+
@@ -72,7 +76,8 @@ export function designer(add){
 add('ladder',ladder(),651,451,228,495,1.35)
 const tailorParts=tailor()
 add('tailor',tailorParts.clothes,640,341,170,287)
-add('head',tailorParts.face,585,264,131,133)
+add('head',tailorParts.face(false),585,264,131,133)
+add('smile',tailorParts.face(true),585,264,131,133)
 add('arms',tailorParts.hand,552,354,161,124)
 add('thread',l('M0 0C43 4 -1 96 -34 58S-21 11 -1 3M-1 -2Q-40 -65 10 -35Q36 -18 40 -26','#ffdf84',2),-60,-57,116,144)
 

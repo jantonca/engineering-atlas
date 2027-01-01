@@ -1,18 +1,23 @@
 import type { Brush } from './batch.ts'
-import { drummer, designer } from './cast.ts'
+import { drummer, designer, seam } from './cast.ts'
 import { street, confetti } from './street.ts'
 import { crew } from './crew.ts'
 import { actor } from './actors.ts'
 import { park, type State } from './play.ts'
 import { whale, type Body } from './whale.ts'
-import { smooth, poleAt, type Point } from './geometry.ts'
+import { poleAt, type Point } from './geometry.ts'
 const { sin, cos } = Math
 export function puppet({ mesh, sprite }: Brush, body: Body, hill: boolean) {
   mesh('far', 21, 5, body.far)
   mesh('fluke', 23, 12, body.tail)
   mesh('body', 64, 32, (_, y, i) => body.column(i, y), sin(body.phase))
   for (let i = 0; i < body.anchors.length; i++) {
-    sprite('socket', ...body.anchors[i], (i < 5 ? 1.13 : 0.72) * (hill ? 0.77 : 1), hill ? -0.29 : -0.1)
+    sprite(
+      'socket',
+      ...body.anchors[i],
+      (i < 5 ? 1.13 : 0.72) * (hill ? 0.77 : 1),
+      hill ? -0.29 : -0.1,
+    )
   }
   const gleams: Point[] = [
     [217, 382],
@@ -33,7 +38,7 @@ export function veils({ mesh }: Brush, body: Body) {
   mesh('near', 28, 10, (x, y) => body.fin(x, y), cos(body.phase))
 }
 export function picture(brush: Brush, state: State, hill: boolean) {
-  const { sprite, spar, line, shade, opacity } = brush
+  const { sprite, spar, line, shade } = brush
   const { t } = state
   const body = whale(state, hill)
   const people = crew(state, body, hill)
@@ -47,6 +52,10 @@ export function picture(brush: Brush, state: State, hill: boolean) {
   for (let i = 5; i < 40; i += 7) {
     const first = people[i]
     if (first.age < park) continue
+    if (hill && i < 19) {
+      const [x, y] = first.poles[0].bottom
+      sprite('shade', x + 28, y + 5, 0.47, -0.1, 0.34)
+    }
     let last = first
     for (let j = i; j < i + 7 && people[j].age >= park; j++) {
       last = people[j]
@@ -63,20 +72,21 @@ export function picture(brush: Brush, state: State, hill: boolean) {
   }
   const order = people.filter((c) => c.age < 1).sort((a, b) => a.y - b.y)
   for (const c of order) {
-    opacity(1 - smooth((c.age - 0.85) / 0.15))
     for (const foot of c.feet) sprite('shadow', foot[0], c.y, 0.8 * c.s, 0, 0.57 * c.s)
+    if (c.age >= park) {
+      shade(c.light)
+      actor(sprite, c)
+      shade()
+    }
   }
-  opacity()
   puppet(brush, body, hill)
   sprite('socket', ...body.second, hill ? 0.81 : 1)
   for (const c of order) {
-    if (c.i < 5) continue
+    if (c.i < 5 || c.age >= park) continue
     shade(c.light)
-    opacity(1 - smooth((c.age - 0.85) / 0.15))
-    if (c.age < park) spar(c.poles[0], 0.92 * c.s)
+    spar(c.poles[0], 0.92 * c.s)
     actor(sprite, c)
   }
-  opacity()
   shade()
   for (const c of order)
     if (c.i < 5) {
@@ -84,7 +94,7 @@ export function picture(brush: Brush, state: State, hill: boolean) {
         spar(pole, 1.12 * c.s)
         // The visible end below the lower hand carries on down to a ferrule.
         const [x, y] = pole.bottom
-        const foot = [64, -21, -51, j ? 39 : -38, 71][c.i] * c.s
+        const foot = [64, -21, hill ? -14 : -51, j ? 39 : -38, 71][c.i] * c.s
         const tip: Point = [x + foot, c.y - (c.i === 0 ? 64 : 8) * c.s]
         const bow = [-4, 18, 12, j ? -13 : 14, -6][c.i] * (0.19 + state.weight)
         if (c.i !== 0) sprite('shadow', ...tip, 0.26 * c.s, 0, 0.48 * c.s)
@@ -92,7 +102,7 @@ export function picture(brush: Brush, state: State, hill: boolean) {
       }
     }
   veils(brush, body)
-  brush.portrait(body.point(hill ? 555 : 577, hill ? 381 : 397)[0])
+  brush.portrait(seam(body, hill)[0])
   designer(brush, state, body, hill)
   brush.portrait()
   for (const c of order) if (c.i < 5) actor(sprite, c)

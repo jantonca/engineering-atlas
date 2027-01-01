@@ -11,12 +11,12 @@ export async function poster(hill, start = false, download = true) {
   const canvas = document.createElement('canvas')
   canvas.width = hill ? (start ? 938 : 1340) : start ? 1372 : 1960
   canvas.height = hill ? (start ? 945 : 1350) : start ? 575 : 822
-  const image = new Image()
-  image.src = '/src/components/whale/plates/' + name + '.webp'
-  await image.decode()
+  const file = await fetch('/src/components/whale/plates/' + name + '.webp')
+  const image = await createImageBitmap(await file.blob(), { premultiplyAlpha: 'premultiply' })
   const boxes = await fetch('/src/components/whale/plates/' + name + '.json?print')
-  const brush = batch(canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false }))
-  brush.upload(image, await boxes.json())
+  const brush = await batch(canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false }))
+  await brush.upload(image, await boxes.json())
+  image.close()
   picture(brush, clock(start ? replay() : finish(), hill), hill)
   const href = canvas.toDataURL('image/webp', start ? 0.73 : 0.827)
   if (download) {

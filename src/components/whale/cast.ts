@@ -3,7 +3,7 @@ import { feet, type Mark } from './crew.ts'
 import { legs } from './actors.ts'
 import { tau, clamp, smooth, type Point } from './geometry.ts'
 import type { Body } from './whale.ts'
-import { beat, button, drop, type State } from './play.ts'
+import { beat, drop, type State } from './play.ts'
 const { sin, cos, PI } = Math
 export function drummer(brush: Brush, t: number, hill: boolean) {
   const { sprite, opacity } = brush
@@ -34,19 +34,28 @@ export function drummer(brush: Brush, t: number, hill: boolean) {
   }
 }
 
+export function seam(body: Body, hill: boolean) {
+  return hill ? body.point(669, 405) : body.point(577, 397)
+}
+
 // Hold the upper rungs under her shoes as the bottom of the ladder
 // foreshortens. The button moves from her fingers to a mesh vertex.
-export function designer(brush: Brush, { t, sewn }: State, body: Body, hill: boolean) {
+export function designer(
+  brush: Brush,
+  { t, sewn, stitchAt: button }: State,
+  body: Body,
+  hill: boolean,
+) {
   const { sprite, mesh, opacity, line } = brush
-  const pos = body.point(hill ? 555 : 577, hill ? 381 : 397)
+  const pos = seam(body, hill)
   const s = hill ? 0.96 : 1.15
-  const stitch = smooth((t - button + 1.9) / 0.58)
+  const stitch = smooth((t - button + 2.4) / 0.58)
   const bite = smooth((t - button + 0.7) / 0.39)
   const relax = smooth((t - button) / 0.47)
   const x = pos[0],
     y = pos[1] - (sewn ? drop : 0)
   const ground = hill ? 1481 : 959,
-    skew = hill ? 82 : 0
+    skew = hill ? 49 : 0
   const sway = 0.025 * sin(tau * t * 0.5)
   const wheelY = ground - 14 * s
   const wheels = [758, 845].map((u) => x + (u - 576) * s - skew)
@@ -57,11 +66,12 @@ export function designer(brush: Brush, { t, sewn }: State, body: Body, hill: boo
   ])
   for (const a of wheels) sprite('wheel', a, wheelY, s, -t * (hill ? 4.7 : 7.8))
   sprite('tailor', x, y, s, 0, s, 576, 398)
-  const head = 0.04 + 0.1 * stitch - 0.64 * bite + 0.31 * relax + sway
+  const admire = smooth((t - button - 0.12) / 0.48)
+  const head = 0.04 + 0.1 * stitch - 0.64 * bite + 0.82 * admire + sway
   sprite(
-    'head',
-    x + (90 - 23 * (bite - relax)) * s,
-    y - (28 - 16 * (bite - relax)) * s,
+    sewn ? 'smile' : 'head',
+    x + (90 - 23 * (bite - relax) + 11 * admire) * s,
+    y - (28 - 16 * (bite - relax) + 5 * admire) * s,
     s,
     head,
     s,
@@ -71,7 +81,7 @@ export function designer(brush: Brush, { t, sewn }: State, body: Body, hill: boo
   const angle =
     -0.48 * (1 - stitch) -
     0.64 * relax +
-    0.09 * sin(4 * tau * t) * stitch * (1 - bite) +
+    0.105 * sin(2 * tau * t) * stitch * (1 - bite) +
     0.027 * sin(t * tau)
   const hand: Point = [x + 105 * s * (1 - cos(angle)), y - 105 * s * sin(angle)]
   sprite('button', ...(sewn ? pos : hand), s * 1.08, sewn ? 0 : angle)

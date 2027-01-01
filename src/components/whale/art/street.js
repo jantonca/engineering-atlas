@@ -173,7 +173,11 @@ function steepStreet(crowd){
   p('M-460 444L90 575L161 1428L-460 1760Z',chalk)+
   windowBay(-5,703,77,162,21,true)+windowBay(191,627,55,91,16,true)+
   windowBay(-65,973,118,186,6)+
-  windowBay(-47,1289,119,264,-18,false,'#3b72a0')+
+  // At the turn the wall steps back, leaving a landing for the carriers.
+  p('M-438 1430L121 1235L143 1332L-438 1564Z','#edc890')+
+  p('M121 1235L178 1255L188 1343L143 1332Z','#996948')+
+  p('M-438 1421L122 1225L180 1246L178 1256L121 1237L-438 1433Z',milk)+
+  l('M-342 1432L128 1265L184 1283M-330 1464L136 1298L186 1313M22 1272L27 1301M75 1284L80 1318M3 1309L9 1341','#ba8157',2,o(.78))+
   p('M790 157L1450 -73V1260H790Z','#ffeabb')+
   p('M708 530L1450 -10V1248L728 1134Z','#ffedc7')+
   windowBay(742,712,65,95,-22,true)+windowBay(753,929,76,160,-18)+
@@ -184,9 +188,12 @@ function steepStreet(crowd){
   windowBay(948,483,116,221,-19,true)+windowBay(980,851,123,319,-9,false,'#3b72a0')+
   windowBay(-249,467,112,252,19,true)+windowBay(-292,1165,117,297,10,true)+
   p('M-450 182L433 182L403 189L-430 533Z','#f7dbab',o(.46))
- let grade=p('M-680 1825L578 1146L780 1121L1450 1251V2300H-680Z',grad('hill','fff6d5 fcdcb0 fff7d9'))+
-  many(8,i=>l('M'+(-50+i*118)+' 1820L671 1142','#a57653',1.8,o(.17)))+
-  many(9,i=>l('M-210 '+(1160+i*i*8.3)+'L890 '+(1150+i*i*6),'#906344',1.2,o(.29)))+
+ const stones='M-680 1623L143 1332L188 1343L578 1146L780 1121L1450 1251V2300H-680Z'
+ mask('stones',stones)
+ let grade=p(stones,grad('hill','fff6d5 fcdcb0 fff7d9'))+
+  clip('stones',p('M-540 1490L145 1312L224 1348L-540 1654Z','#7f8ea6',o(.56))+
+  many(12,i=>l('M'+(-522+i*118)+' 1820L671 1142','#a57653',1.8,o(.21)))+
+  many(9,i=>l('M-230 '+(1160+i*i*8.3)+'L890 '+(1150+i*i*6),'#906344',1.2,o(.29))))+
   many(290,i=>rect(r(0,840),r(1380,1760),r(1,8),r(.5,3),i%2?'white':'#9f6a43',o(.34)))
  return town+grade
 }

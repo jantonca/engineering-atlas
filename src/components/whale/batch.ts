@@ -5,16 +5,16 @@ type Art = Record<
   string,
   { x: number; y: number; w: number; h: number; u: number; v: number; W: number; H: number }
 >
-export type Brush = ReturnType<typeof batch>
-export function batch(gl: WebGL2RenderingContext) {
+export type Brush = Awaited<ReturnType<typeof batch>>
+const frame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve))
+export async function batch(gl: WebGL2RenderingContext) {
   let art: Art, width: number, height: number
+  const parallel = gl.getExtension('KHR_parallel_shader_compile')
   const program = gl.createProgram()
   function shader(type: number, src: string) {
     const shader = gl.createShader(type)!
     gl.shaderSource(shader, '#version 300 es\n' + src)
     gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw Error(gl.getShaderInfoLog(shader) ?? 'Could not compile')
     gl.attachShader(program, shader)
     gl.deleteShader(shader)
   }
@@ -49,6 +49,11 @@ export function batch(gl: WebGL2RenderingContext) {
     }`,
   )
   gl.linkProgram(program)
+  // Reading either compile status before linking would serialize the work.
+  while (parallel && gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR) === false) {
+    if (gl.isContextLost()) throw Error('Context lost during shader compilation')
+    await frame()
+  }
   if (!gl.getProgramParameter(program, gl.LINK_STATUS))
     throw Error(gl.getProgramInfoLog(program) ?? 'Could not link')
   gl.useProgram(program)
@@ -56,19 +61,36 @@ export function batch(gl: WebGL2RenderingContext) {
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
 
-  gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-  function upload(image: HTMLImageElement, boxes: Art) {
+  let texture: WebGLTexture | null = null
+  async function upload(image: ImageBitmap, boxes: Art, current = () => true) {
     art = boxes
     width = image.width
     height = image.height
     if (Math.max(width, height) > gl.getParameter(gl.MAX_TEXTURE_SIZE))
       throw Error('The parade texture is too large for this device')
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+    gl.deleteTexture(texture)
+    texture = gl.createTexture()
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+    gl.texStorage2D(gl.TEXTURE_2D, 4, gl.RGBA8, width, height)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3)
+    // Bound each copy to roughly 2 MiB. An atlas can be 40 MiB decoded.
+    const rows = Math.floor(524288 / width)
+    for (let y = 0; y < height; y += rows) {
+      await frame()
+      if (!current()) return
+      const strip = await createImageBitmap(image, 0, y, width, Math.min(height - y, rows))
+      try {
+        if (!current()) return
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, strip)
+      } finally {
+        strip.close()
+      }
+    }
     gl.generateMipmap(gl.TEXTURE_2D)
-    if (gl.getError() !== gl.NO_ERROR) throw Error('Could not upload the parade texture')
+    await frame()
+    if (current() && gl.getError() !== gl.NO_ERROR)
+      throw Error('Could not upload the parade texture')
   }
   const verts = new Float32Array(18000 * 6),
     indices = new Uint16Array(18000 * 6)

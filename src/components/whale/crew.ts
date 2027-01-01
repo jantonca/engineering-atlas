@@ -14,8 +14,8 @@ const street: Mark[] = [
 ]
 const slope: Mark[] = [
   [209, 1503, 0.93],
-  [352, 1521, 1],
-  [556, 1414, 0.79],
+  [321, 1521, 1],
+  [592, 1414, 0.79],
   [673, 1369, 0.78],
   [723, 1198, 0.59],
 ]
@@ -43,7 +43,9 @@ function mark(j: number, hill: boolean): Mark {
 function wall(j: number, hill: boolean): Mark {
   const group = Math.floor(j / 7),
     k = j % 7
-  const x = hill ? [9, 58, 370, 659, 710][group] + k * 6 : [36, 115, 896, 1801, 1883][group] + k * 11
+  const x = hill
+    ? [9, 58, 370, 659, 710][group] + k * 6
+    : [36, 115, 896, 1801, 1883][group] + k * 11
   const y = hill ? [1430, 1407, 1264, 1144, 1131][group] : [862, 830, 790, 794, 823][group]
   return [x, y + (k % 3) * 3, hill ? 0.51 : 0.79]
 }
@@ -82,9 +84,15 @@ export function carrier(
   const side = a < u ? -1 : 1
   const progress = smooth(age / park),
     away = smooth((age - park) / 0.43)
-  const s = mix(size, f, progress) * (1 - 0.33 * away)
-  const x = mix(u, a - side * f * 53, progress) + side * away * f * 164
-  const y = mix(v, b + 14, progress) - away * 62
+  // The middle lane disappears up the street behind the belly. The
+  // others cross the edge of the picture on solid ground.
+  const middle = j >= 14 && j < 21
+  const s = mix(size, f, progress) * (1 - (middle ? 0.59 : 0.15) * away)
+  const edge = hill ? (side < 0 ? -340 : 1120) : side < 0 ? -80 : 2080
+  const x = mix(mix(u, a - side * f * 53, progress), middle ? a : edge, away)
+  const streetY = b + 14
+  const exitY = middle ? b - 250 : streetY + (hill ? Math.abs(edge - a) * 0.31 : 0)
+  const y = mix(mix(v, streetY, progress), exitY, away)
   const face = age > 0.06 ? (returning ? -side : side) : -1
   const phase =
     t + 0.042 * sin(j * 143) + (j % 2 ? 1 : 0.5) + (j === 9 ? 0.31 * (1 - smooth(t - 2)) : 0)
@@ -99,7 +107,9 @@ export function carrier(
   // the pole beside its owner until it reaches the wall.
   hand[1] = Math.max(hand[1], top[1] + 16 * s)
   const bottom: Point =
-    age >= park ? [a, b] : [mix(hand[0], x + side * f * 53, progress), mix(hand[1], y - 14, progress)]
+    age >= park
+      ? [a, b]
+      : [mix(hand[0], x + side * f * 53, progress), mix(hand[1], y - 14, progress)]
   const off = smooth(age / 0.32)
   const pole: Pole = {
     top: [
@@ -127,7 +137,9 @@ export function carrier(
     return [
       mix(
         X,
-        x + s * (lift ? face * (52 + 22 * sin(tau * phase * 2)) : (k ? -1 : 1) * 43 * cos(phase * tau)),
+        x +
+          s *
+            (lift ? face * (52 + 22 * sin(tau * phase * 2)) : (k ? -1 : 1) * 43 * cos(phase * tau)),
         reach,
       ),
       mix(Y, hip[1] + s * (lift ? -153 : 10), reach),
@@ -158,7 +170,7 @@ export function carrier(
     wave,
     air: 0,
     age,
-    light: clamp(0.75 + (v - (hill ? 1485 - u * 0.43 : 790)) * 0.004 + 0.11 * progress),
+    light: clamp(0.82 + (v - (hill ? 1485 - u * 0.43 : 790)) * 0.003 + 0.11 * progress),
   }
 }
 
