@@ -1,0 +1,17 @@
+/* Leave the study text out of the first layout. The section boxes stay
+   available to the contents menu. Keep the real height after a visit. */
+:root.motion .lesson > .ref {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 20rem;
+}
+
+:root.motion #review { contain-intrinsic-block-size: auto 155rem; }
+:root.motion #quiz { contain-intrinsic-block-size: auto 80rem; }
+
+@media (max-width: 56rem) {
+  :root.motion .lesson > .ref { contain-intrinsic-block-size: auto 32rem; }
+  :root.motion .lesson > #review { contain-intrinsic-block-size: auto 325rem; }
+  :root.motion .lesson > #quiz { contain-intrinsic-block-size: auto 115rem; }
+}
+
+#tools .tools { overflow-wrap: anywhere; }

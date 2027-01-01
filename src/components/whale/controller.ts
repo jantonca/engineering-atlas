@@ -23,21 +23,25 @@ export function play(section: HTMLElement) {
   let c = { ...initial }
   let seamAt = -Infinity,
     zoomAt = -Infinity
-  const update = register({
-    stage,
-    prepare: gameProps,
-    frame(b, hill, elapsed) {
-      const run = !held && !reduce.matches
-      if (run) t += elapsed
-      paint(b, hill, 0, 1, t, (v) => repair(v, c, finished, t - seamAt, t - zoomAt))
-      return run
+  const update = register(
+    {
+      stage,
+      prepare: gameProps,
+      frame(b, hill, elapsed) {
+        const run = !held && !reduce.matches
+        if (run) t += elapsed
+        paint(b, hill, 0, 1, t, (v) => repair(v, c, finished, t - seamAt, t - zoomAt))
+        return run
+      },
+      show(visible) {
+        live = visible
+        stage.toggleAttribute('data-live', live)
+        clock.hidden = !live || reduce.matches
+      },
     },
-    show(visible) {
-      live = visible
-      stage.toggleAttribute('data-live', live)
-      clock.hidden = !live || reduce.matches
-    },
-  })
+    // A direct jump can leave the paint sheet unloaded. Wait until the bay scrolls out.
+    '180px 0px',
+  )
   clock.onclick = () => pause()
   onPause((value) => {
     held = value

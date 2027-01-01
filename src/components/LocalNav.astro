@@ -92,19 +92,27 @@ const { title, items, excludeFromSearch } = Astro.props;
     },
     { passive: true },
   );
-  update();
-
-  // Show the full list only when it fits on one line, whatever the number of chapters.
+  // Measure after layout, with the list at its natural width even when
+  // hidden. Expanding it to test the fit used to force a second layout.
   const inner = nav?.querySelector<HTMLElement>('.ln-inner');
-  const fit = () => {
-    if (!nav || !inner) return;
-    nav.classList.remove('is-compact');
-    if (inner.scrollWidth > inner.clientWidth) nav.classList.add('is-compact');
-    // The menu's toggle is gone, so close the menu if it was open.
-    else if (sheet?.matches(':popover-open')) sheet.hidePopover();
-  };
-  if (inner) new ResizeObserver(fit).observe(inner);
-  document.fonts?.ready.then(fit);
+  const titleLink = inner?.querySelector<HTMLElement>('.ln-title');
+  const list = inner?.querySelector<HTMLElement>('.ln-list');
+  if (nav && inner && titleLink && list) {
+    // The full row needs another font. Let the compact title paint first.
+    requestAnimationFrame(() => requestAnimationFrame(() => nav.classList.add('can-measure')));
+    let available = 0;
+    const sizes = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.target === inner) available = entry.contentRect.width;
+      }
+      const gap = parseFloat(getComputedStyle(inner).columnGap);
+      const compact = !list.offsetWidth || titleLink.scrollWidth + gap + list.offsetWidth > available;
+      update();
+      nav.classList.toggle('is-compact', compact);
+      if (!compact && sheet?.matches(':popover-open')) sheet.hidePopover();
+    });
+    for (const el of [inner, titleLink, list]) sizes.observe(el);
+  }
 
   sheet?.addEventListener('click', (e) => {
     if ((e.target as HTMLElement).closest('a')) sheet.hidePopover();
@@ -123,6 +131,8 @@ const { title, items, excludeFromSearch } = Astro.props;
   }
 
   .ln-inner {
+    position: relative;
+    overflow: clip;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -228,8 +238,12 @@ const { title, items, excludeFromSearch } = Astro.props;
     font-size: var(--text);
   }
 
+  .localnav.is-compact:not(.can-measure) .ln-list { display: none; }
+
   .localnav.is-compact .ln-list {
-    display: none;
+    position: absolute;
+    visibility: hidden;
+    width: max-content;
   }
 
   .localnav.is-compact .ln-toggle {

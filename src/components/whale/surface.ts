@@ -166,7 +166,7 @@ canvas.addEventListener('webglcontextlost', (event) => {
 })
 canvas.addEventListener('webglcontextrestored', prepare)
 document.addEventListener('visibilitychange', prepare)
-export function register(scene: Scene) {
+export function register(scene: Scene, preload = '90% 0px') {
   if (scene.prepare) {
     const near = new IntersectionObserver(
       (entries) => {
@@ -176,7 +176,7 @@ export function register(scene: Scene) {
         renderer ??= batch(gl)
         renderer.then(scene.prepare).catch(() => scene.show(false))
       },
-      { rootMargin: '90% 0px' },
+      { rootMargin: preload },
     )
     near.observe(scene.stage)
   }

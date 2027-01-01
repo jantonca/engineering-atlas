@@ -18,7 +18,7 @@ function land(v: View, road: number) {
   const boat = mix(w * 0.19, w * 0.504, land),
     deck = road - 36 + sin(t * 3) * 4
   b.sprite('boat', boat, deck + 25, phone ? 0.61 : 1.04, 0.04 * sin(3 * t))
-  const k = phone ? 0.73 : Math.min((road - 45) / 271, 1.1)
+  const k = phone ? 0.73 : Math.min((road - 52) / 271, 1.1)
   const x = mix(boat, w * 0.46, leap) - w * 0.064 * approach
   const floor = mix(deck - 10, h * 0.77, leap) + h * 0.14 * approach
   const y = floor - sin(PI * leap) * k * 43
@@ -68,18 +68,18 @@ function land(v: View, road: number) {
   }
 }
 
-// Use the same paving in both pictures. The long and short edges of
+// Use the same paving from the moment the boat arrives. The long and short edges of
 // the parcel stack are each half of the wet outline.
 function stones({ w, h, phone }: View) {
   const width = w * (phone ? 0.9 : 0.79)
   return { left: (w - width) / 2, width, top: h * 0.53, height: h * 0.421 }
 }
-function chalk(v: View) {
+function paving(v: View) {
   const { b } = v
   const { left, width, top, height } = stones(v)
-  b.shade(0.64)
   for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 2; j++)
+    for (let j = 0; j < 2; j++) {
+      b.shade(0.79 + 0.047 * sin(i * 27 + j * 8))
       b.sprite(
         'limestone',
         left + (i * width) / 4,
@@ -88,6 +88,7 @@ function chalk(v: View) {
         0,
         height / 299,
       )
+    }
   b.shade()
   for (let j = 0; j < 3; j++) {
     const x = left + (width * j) / 2,
@@ -124,7 +125,6 @@ function cloth(v: View) {
     )
     return [X, Y - (1 - spill) * sin(d * PI) * size * 99 * open]
   }
-  chalk(v)
   const heads = [0.19, 0.75, 0.5, 0.852]
   // Draw strips of the same surface either side of each swimmer.
   for (let r = 0; r < 5; r++) {
@@ -227,7 +227,6 @@ function cargo(v: View) {
   for (let i = -1; i <= 1; i++)
     b.line('rope', [cx + i * 517 * s, foot - 251 * s], [cx + 517 * i * s, top], 4)
   b.group(cx - 971 * s, foot - 771 * s, s, () => panels(b, body))
-  chalk(v)
   const walk = smooth((p - 0.505) / 0.352)
   const u = mix(left + width * 0.934, left + width * 0.111, walk)
   const k = phone ? 0.393 : 0.546
@@ -382,8 +381,9 @@ function tent(v: View) {
   }
 }
 export function loading(v: View) {
-  const road = v.h * (v.step === 0 ? 0.573 : 0.456)
+  const road = v.h * 0.48
   square(v, road)
+  if (v.step < 3) paving(v)
   if (!v.step) land(v, road)
   else if (v.step === 1) cloth(v)
   else if (v.step === 2) cargo(v)

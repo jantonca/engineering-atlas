@@ -58,7 +58,7 @@ export function unpack(p: number) {
 
 export const lights = 20000
 export function harbourTime(step: number, p: number, t: number) {
-  const drop = step === 3 ? smooth((p - 0.22) / 0.393) : 0
+  const drop = step === 3 ? smooth((p - 0.162) / 0.308) : 0
   const back = step === 3 ? smooth((p - 0.827) / 0.171) : 0
   const flow = step === 0 ? 0 : step === 1 ? smooth((p - 0.06) / 0.76) : 1
   const clock = t + 2.8 * p
@@ -69,9 +69,9 @@ export function harbourTime(step: number, p: number, t: number) {
     back,
     drop,
     flow,
-    walk: step === 3 ? smooth((p - 0.188) / 0.417) - smooth((p - 0.818) / 0.165) : 0,
+    walk: step === 3 ? smooth((p - 0.174) / 0.296) - smooth((p - 0.818) / 0.165) : 0,
     takeSeat: step === 1 ? smooth((p - 0.14) / 0.546) : 0,
     phones: [0.03, 0.239, 0.482].map((a) => smooth((p - a) / 0.32)),
-    keepsake: step === 3 ? smooth((p - 0.417) / 0.347) - smooth((p - 0.93) / 0.07) : 0,
+    keepsake: step === 3 ? smooth((p - 0.48) / 0.315) - smooth((p - 0.93) / 0.07) : 0,
   }
 }

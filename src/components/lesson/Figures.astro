@@ -17,12 +17,13 @@ const format = new Intl.NumberFormat('en-US');
 <script>
   import { motion, onFirstView, easeOut } from '../../scripts/scenes';
 
-  const format = new Intl.NumberFormat('en-US');
   for (const list of document.querySelectorAll<HTMLElement>('[data-figures]')) {
     if (!motion()) continue;
     const counters = [...list.querySelectorAll<HTMLElement>('[data-count]')];
     counters.forEach((c) => (c.textContent = '0'));
     onFirstView(list, () => {
+      // Initialising the locale can cost a frame on a cold page.
+      const format = new Intl.NumberFormat('en-US');
       const start = performance.now();
       const tick = (now: number) => {
         const t = easeOut(Math.min(1, (now - start) / 1400));

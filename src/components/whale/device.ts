@@ -1,5 +1,6 @@
 import { harbourTime } from './acts.ts'
-import { person, type View } from './town.ts'
+import { legs } from './actors.ts'
+import { person, soles, type View } from './town.ts'
 import { puppetAt, post } from './waterfront.ts'
 import { mix, smooth, tau, limb, joint, type Point } from './geometry.ts'
 const { sin, cos, PI } = Math
@@ -285,44 +286,51 @@ function ring(v: View, walk: number) {
 }
 function memory(v: View, show: number) {
   const { b, w, h, phone, p, t } = v
-  const width = phone ? 160 : 346,
+  const width = phone ? 161 : 321,
     height = width * 0.514
-  const release = p > 0.93 ? 1 - show : 0
-  const x = w * (0.535 + release * 0.88),
-    y = h * (phone ? 0.507 : 0.49) - h * 0.125 * smooth((p - 0.82) / 0.17)
-  if (p < 0.39 || p >= 1) return
-  const reach = smooth((p - 0.39) / 0.24) - smooth((p - 0.76) / 0.16)
-  const k = phone ? 0.723 : 1.1
-  const u = w * 0.535 - width * 0.55 - 36 * k
-  const line = y - height * 0.57
-  const level = h * (phone ? 0.507 : 0.49) - height * 0.57 + (156 - 64 * reach) * k
-  // The boy leans out over the water from a balcony on the quay.
-  const ledge = level + 74 * k
-  const [W, H] = b.size()
-  const edge = Math.min(0, (w - (W * h) / H) / 2)
-  b.shade(0.25)
-  b.sprite('slab', edge, ledge, (u - edge + 45 * k) / 239, 0, (h - ledge) / 149)
-  b.shade()
-  b.line('gold', [edge, ledge], [u + 45 * k, ledge], 3)
-  const grip: Point = [u + k * 84 + w * 0.88 * release, line + 117 * (1 - show - release)]
-  b.group(x, line + height * 0.57 + 117 * (1 - show - release), 1, () => {
+  const k = phone ? 0.79 : Math.min(1, h / 604)
+  const floor = h - (phone ? 78 : 49)
+  const box = w * 0.535 - width * 0.55 - 36 * k
+  const rise = smooth((p - 0.589) / 0.086)
+  const reach = smooth((p - 0.664) / 0.128)
+  const release = smooth((p - 0.913) / 0.087)
+  const arrival = smooth((p - 0.48) / 0.151)
+  const u = mix(-width - 147, box, arrival)
+  const step = 119
+  const level = floor - (step * rise + 167 + 9 * reach) * k - 17 * k * sin(PI * rise)
+  const line = floor - (step + 240) * k
+  const left = u + k * 84 + release * w * 0.91
+  const grip: Point = [left, mix(level + 18 * k, line, reach)]
+  // The rope and box have a fixed place on the quay. He carries the
+  // print in from the left, climbs up, then reaches to fasten it.
+  b.line('rope', [-2100, line], [2400, line], 1.34)
+  b.sprite('shadow', box, floor, 1.61 * k)
+  b.sprite('box', box, floor - 77 * k, k)
+  b.sprite('lid', box, floor - 77 * k, k)
+  if (!show) return
+  b.group(left + width * 0.457, grip[1] + height * (0.57 - 0.61 * (1 - reach)), 1, () => {
     b.sprite('white', -width * 0.542, -height * 0.57, width * 0.1084, 0, height * 0.125)
     b.sprite('night', -width / 2, -height / 2, width / 1200, 0, height / 510)
     luminous(v, 0, height * 0.385, width / 2085, 1.04)
   })
-  b.line('rope', [-2100, line], [2400, line], 1.34)
-  b.sprite('peg', grip[0], grip[1], 0.86)
+  if (reach > 0.92) b.sprite('peg', ...grip, 0.86)
   b.group(u, level, k, () => {
-    const hand: Point = [84, mix((grip[1] - level) / k + 11, -31, smooth((p - 0.8) / 0.06))]
-    const start: Point = [-12, 29]
-    const elbow = joint(start, hand, 63, 1)
+    const feet = soles((u - box) / k).map(([x, y], i): Point => [
+      mix(x, i ? 25 : -23, rise),
+      (floor - level) / k + y * (1 - rise) - step * smooth((p - (i ? 0.565 : 0.606)) / 0.074),
+    ])
+    legs(b.sprite, feet, [0, 79], 0.86, 1, 0, 13, 0)
+    b.sprite('shorts', 0, 78, 0.84)
     b.sprite('lemon', 0, 0)
-    b.sprite('boy', 0, 0, 1, -0.29 + 0.07 * sin(4 * t))
+    b.sprite('boy', 0, 0, 1, -0.07 - 0.25 * reach + 0.07 * sin(4 * t))
+    const hand: Point = [84, mix((grip[1] - level) / k + 9, -14, smooth((p - 0.803) / 0.06))]
+    const start: Point = [-12, 29]
+    const elbow = joint(start, hand, 67, 1)
     limb(b.sprite, 'arm', start, elbow, 1)
     limb(b.sprite, 'arm', elbow, hand, 0.94)
+    b.sprite('cuff', -10, 31, 0.86, 0.14)
     b.sprite('hand', ...hand)
-    b.sprite('rail', 0, 58)
-    b.sprite('camera', -8, 42, 0.73)
+    b.sprite('camera', -8, 61, 0.63)
   })
 }
 
@@ -335,8 +343,8 @@ export function device(v: View) {
   const x = w * (phone ? 0.493 : 0.536)
   const sink = smooth((a.drop - 0.186) / 0.814) - smooth((a.back - 0.08) / 0.92)
   const down = sink * h
-  const lit = 1 - smooth((p - 0.212) / 0.314) + smooth((p - 0.877) / 0.121)
-  const fall = step === 3 ? smooth((p - 0.153) / 0.364) : 0
+  const lit = 1 - smooth((p - 0.175) / 0.27) + smooth((p - 0.877) / 0.121)
+  const fall = step === 3 ? smooth((p - 0.153) / 0.303) : 0
   const strength = step === 3 && p > 0.82 ? a.back : 1
   stream(v, a.instant, a.flow, a.back ? 0 : fall, strength)
   if (sink < 1) {

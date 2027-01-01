@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { detailChange, initial, keys, extras, result, verdict } from './choices.ts'
-import { directions, fish, calls, unpack, harbourTime, texture } from './acts.ts'
+import { directions, fish, calls, unpack, harbourTime, memory, texture } from './acts.ts'
 import { shelves } from './shelves.ts'
 import daylight from './plates/noon.json' with { type: 'json' }
 import harbour from './plates/harbour.json' with { type: 'json' }
@@ -69,10 +69,18 @@ test('the upload includes mipmaps and the coarse shape is ready first', () => {
   )
   assert.deepEqual([unpack(0.5).pop, unpack(0.5).replace], [1, 0])
 })
+test('museum totals include the mipmaps before rounding the twelve images', () => {
+  const totals = [memory(4096), memory(4096, 4), memory(2048, 4)]
+  assert.deepEqual(totals.map((mib) => Math.round(mib * 12)), [1024, 256, 64])
+})
 test('the list stutters on paper and a photo covers a loss', () => {
   assert.equal(harbourTime(0, 0, 1.4).instant, 1)
   assert.equal(harbourTime(1, 0, 1.4).instant, 1.4)
   assert.equal(harbourTime(3, 0.5, 7).instant, harbourTime(3, 0.5, 2).instant)
+  for (let i = 0; i < 82; i++) {
+    const a = harbourTime(3, i / 100, 1)
+    if (a.keepsake > 0) assert.deepEqual([a.walk, a.drop], [1, 1])
+  }
   assert.ok(harbourTime(3, 0.5, 7).keepsake > 0)
   assert.equal(harbourTime(3, 0.92, 1).keepsake, 1)
   for (const p of [0, 0.8, 1]) assert.equal(harbourTime(3, p, 7).keepsake, p === 0.8 ? 1 : 0)
