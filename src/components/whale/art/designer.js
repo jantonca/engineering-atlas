@@ -34,7 +34,7 @@ function tailor(){
  p('M747 430Q781 406 779 425L757 432Q784 438 779 444L754 437L794 464L785 472Z','#febd25')+
  p('M695 475L720 466L720 489L694 498Z','#ffd950')+l('M695 479L720 470M667 509L721 490','#b75712',1,'stroke-dasharray="2 2"')+
  l('M706 474L700 451M713 473L714 449','#66432f',2)+e(698,449,5,6,'none','stroke="#fde7a8" stroke-width="2.5"')+e(714,444,5,6,'none','stroke="#fde7a8" stroke-width="2.5"')
- const face=content=>g(
+ const face=(content,open=false)=>g(
  p('M644 352L663 335L687 367L666 381L649 364Z',bronze)+
  p('M635 324Q619 336 624 350L616 361L627 362Q630 380 642 378L657 369L672 347L663 319Z',peach)+
  p('M632 325Q618 337 625 349L616 361L629 359L634 365L655 353L645 340L644 328Z',skinLit)+
@@ -48,7 +48,10 @@ function tailor(){
  p('M628 344Q632 338 641 341L635 341L629 345',hair)+
  l('M625 348L619 348M640 350L654 345','#673528',2)+
  e(631,351,9,8,'#fff9d3','fill-opacity=".32" stroke="#49223a" stroke-width="2.6"')+
- (content?
+ (open?
+  e(631,351,6.5,6.4,milk)+e(628,350,3.1,3.6,hair)+
+  e(636,369,5.7,6.6,plum)+e(636,372,3.7,2.4,'#f5503e'):
+  content?
   l('M625 350Q631 356 638 349',hair,3)+
   p('M630 365Q639 368 647 360Q646 370 634 371Z',plum)+
   l('M633 366Q639 368 645 363',milk,1.8):
@@ -71,6 +74,9 @@ function tailor(){
  l('M594 391L601 402M590 394L594 400',bronze,1.25)
  return {clothes,face,hand}
 }
+
+// The close view drops a separate needle, so the mouth must be empty.
+export const surprised = () => tailor().face(false,true)
 
 export function designer(add){
 add('ladder',ladder(),651,451,228,495,1.35)

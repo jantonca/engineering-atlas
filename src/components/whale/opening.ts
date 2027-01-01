@@ -36,6 +36,8 @@ export function opening(root: HTMLElement) {
       const state = clock(play, portrait)
       picture(brush, state, portrait)
       const view = state.showPhone ? 'phone' : 'laptop'
+      if (!root.dataset.view && !root.hasAttribute('data-italic'))
+        requestAnimationFrame(() => root.setAttribute('data-italic', ''))
       if (root.dataset.view !== view) root.dataset.view = view
       if (call.textContent !== state.label) call.textContent = state.label
       if (status.textContent !== state.status) {

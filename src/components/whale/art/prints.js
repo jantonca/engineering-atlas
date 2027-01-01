@@ -1,3 +1,4 @@
+import { shelves } from '../shelves.ts'
 // After art/workshop.js, run in the pnpm dev console:
 // const {studio}=await import('/src/components/whale/art/prints.js')
 // for(const phone of [false,true]) for(const lesson of ['frame','detail','pixels'])
@@ -24,8 +25,8 @@ export async function studio(lesson, phone) {
   }
   await sheet(phone ? 'hill' : 'street')
   await sheet('noon', 0)
-  if (lesson === 'detail') await sheet('sunset', 1940)
-  if (lesson === 'pixels') await sheet('paints', 1000)
+  if (lesson === 'detail') await sheet('sunset', shelves.sunset)
+  if (lesson === 'pixels') await sheet('paints', shelves.paints)
   function render(step, p = 0.74, t = 2.54) {
     paint(b, phone, step, p, t, draw)
     return canvas
@@ -38,7 +39,15 @@ export async function studio(lesson, phone) {
     const ctx = all.getContext('2d')
     for (let i = 0; i < 4; i++)
       ctx.drawImage(
-        render(i, lesson === 'pixels' ? [0.39, 0.32, 0.78, 0.77][i] : 0.74, 2.69),
+        render(
+          i,
+          lesson === 'pixels'
+            ? [0.39, 0.32, 0.85, 0.85][i]
+            : lesson === 'detail'
+              ? [0.425, 0.51, 0.78, 0.66][i]
+              : 0.81,
+          2.69,
+        ),
         0,
         i * h,
         all.width,

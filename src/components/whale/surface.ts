@@ -16,12 +16,19 @@ type Scene = {
 // owner. Keep the last picture on the previous stage until its step changes.
 const canvas = document.createElement('canvas')
 canvas.setAttribute('aria-hidden', 'true')
-const gl = canvas.getContext('webgl2', {
-  alpha: false,
-  antialias: false,
-  depth: false,
-  stencil: false,
-})
+// Let the browser paint and finish initial layout before requesting a
+// device. A reader who jumps to a chapter pays for only that scene.
+let gl: WebGL2RenderingContext | null | undefined
+function context() {
+  if (gl === undefined)
+    gl = canvas.getContext('webgl2', {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      stencil: false,
+    })
+  return gl
+}
 const scenes = new Map<Scene, number>()
 let active: Scene | undefined, brush: Brush | undefined, portrait: boolean | undefined
 let raf = 0,
@@ -80,7 +87,10 @@ function draw(now?: number) {
 
 async function prepare() {
   stop()
-  if (!gl || gl.isContextLost() || !active || document.hidden) return
+  if (!active || document.hidden) return
+  const gl = context()
+  if (!gl) return fallback()
+  if (gl.isContextLost()) return
   const id = serial,
     { stage } = active
   const w = stage.clientWidth,
@@ -157,14 +167,12 @@ canvas.addEventListener('webglcontextlost', (event) => {
 canvas.addEventListener('webglcontextrestored', prepare)
 document.addEventListener('visibilitychange', prepare)
 export function register(scene: Scene) {
-  if (!gl) {
-    scene.show(false)
-    return () => {}
-  }
   if (scene.prepare) {
     const near = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((e) => e.isIntersecting) || gl.isContextLost()) return
+        if (!entries.some((e) => e.isIntersecting) || document.hidden) return
+        const gl = context()
+        if (!gl || gl.isContextLost()) return
         renderer ??= batch(gl)
         renderer.then(scene.prepare).catch(() => scene.show(false))
       },

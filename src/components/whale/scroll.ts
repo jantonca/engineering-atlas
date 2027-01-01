@@ -1,3 +1,4 @@
+import { shelves } from './shelves.ts'
 import { scrollScene, beats as selectCaption, motion, rise } from '../../scripts/scenes'
 import { register, props } from './surface.ts'
 import { onPause, pause } from './pause.ts'
@@ -34,13 +35,13 @@ function mount(track: HTMLElement) {
         break
       case 'detail': {
         const module = await import('./detail.ts')
-        await props(b, sunset, quay, 1940)
+        await props(b, sunset, quay, shelves.sunset)
         render = module.detail
         break
       }
       case 'pixels': {
         const module = await import('./pixels.ts')
-        await props(b, paints, rollers, 1000)
+        await props(b, paints, rollers, shelves.paints)
         render = module.pixels
         break
       }

@@ -174,6 +174,11 @@ export function carrier(
   }
 }
 
+export function frontShoe(distance: number) {
+  const mark = street[0]
+  return feet(mark, distance / 109 + 0.6, false, 42)[0][0] - 35 * mark[2]
+}
+
 export function crew(state: State, body: Body, hill: boolean, distance?: number): Carrier[] {
   // On the slabs, footfalls follow distance instead of elapsed time.
   const pace = distance === undefined ? state.t : distance / 109

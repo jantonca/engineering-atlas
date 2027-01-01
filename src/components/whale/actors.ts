@@ -16,6 +16,7 @@ export type Stance = {
   look: number
   poles: Pole[]
   hands: Point[]
+  shoulderRest?: number
   grips: number[]
   effort: number
   wave: boolean
@@ -55,7 +56,10 @@ export function lead(
     hip[1] = mix(hip[1], chin[1] + 130 * s, effort)
   }
   if (i === 2)
-    feet = feet.map(([u, v], k) => [mix(u, x + (k ? 21 : -21) * s, air), mix(v, hip[1] + 93 * s, air)])
+    feet = feet.map(([u, v], k) => [
+      mix(u, x + (k ? 21 : -21) * s, air),
+      mix(v, hip[1] + 93 * s, air),
+    ])
   const [u, v] = hip
   const hand: Point = [
     u + [-77, 81, -51, -76, -92][i] * s,
@@ -144,6 +148,10 @@ export function actor(put: Stamp, c: Stance) {
     const a: Point = [shoulder[0] + (k ? side : -side) * 17 * s, shoulder[1] + k * 4 * s]
     const hand = hands[k]
     const elbow = joint(a, hand, (i === 2 ? 38 : 43) * s, i === 1 || (!k && i === 3) ? 1 : face)
+    if (!k && c.shoulderRest) {
+      elbow[0] = mix(elbow[0], x - 58 * s, c.shoulderRest)
+      elbow[1] = mix(elbow[1], y - 75 * s, c.shoulderRest)
+    }
     limb(put, 'sleeve', a, elbow, s * 0.92)
     limb(put, 'arm', elbow, hand, s)
   }
@@ -162,6 +170,12 @@ export function actor(put: Stamp, c: Stance) {
   })
   if (c.effort > 0.4 && i < 5) {
     const k = (phase * 2 + i * 0.17) % 1
-    put('drop', hx + (33 + 37 * k) * s, hy + (-38 - 32 * k + 33 * k * k) * s, s * sin(Math.PI * k), -1)
+    put(
+      'drop',
+      hx + (33 + 37 * k) * s,
+      hy + (-38 - 32 * k + 33 * k * k) * s,
+      s * sin(Math.PI * k),
+      -1,
+    )
   }
 }

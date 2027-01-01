@@ -38,13 +38,12 @@ import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,m
   {value:hz/slow,label:'new pictures a second'}
 ]} />
 
-<div id="frame" class="whale-question">
+<div id="frame" class="whale-chapter">
 <Predict id="frame" question={`For each picture the CPU needs ${ms(caller)} ms and the GPU needs ${ms(crew)} ms. You fix only the GPU. It now needs ${ms(repaired)} ms. At ${hz} beats a second, how many new pictures do you get if work always starts on a beat?`} options={[
   {label:'60. The GPU was the problem.',why:`It took longer, but the CPU still needs ${ms(caller)} ms. That is more than one beat.`},
   {label:'30. Now the CPU is late.',right:true,why:`${ms(caller)} ms falls between one beat and two. You get a new picture every second beat.`},
   {label:'20. Nothing changes.',why:'That would happen if you fixed only the CPU. The GPU would still need three beats.'}
 ]} />
-</div>
 
 <SceneHead id="late" n="01" topic="Who is late?" title="Find out who is late before you cut anything." accent="who is late" />
 
@@ -61,16 +60,16 @@ import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,m
 </div>
 
 <Say topic="Frame budget">I check which job is late first. Otherwise I might make the picture worse and save no time.</Say>
+</div>
 
 import { panelCount } from '../components/whale/panels.ts'
 
-<div id="detail" class="whale-question">
+<div id="detail" class="whale-chapter">
 <Predict id="detail" question="The far whale gets a simpler mesh with fewer triangles. It comes closer. Where do you first see that triangles are missing?" options={[
   {label:'In the folds of the cloth.',why:'A normal map can still make painted folds catch the light.'},
   {label:'At the outline of the tail.',right:true,why:'The triangles set the outline. A painted texture cannot round those corners.'},
   {label:'In the colours.',why:'The colours can come from the same texture on both whales.'}
 ]} />
-</div>
 
 <SceneHead id="mesh" n="02" topic="How many triangles does the whale need?" title="Spend triangles where people can see them." accent="where people can see them." />
 
@@ -86,14 +85,14 @@ import { panelCount } from '../components/whale/panels.ts'
 </div>
 
 <Say topic="Level of detail">I choose the mesh by its size on screen and check the outline. A <a href="https://threejs.org/docs/pages/MeshStandardMaterial.html">normal map</a> cannot repair it.</Say>
+</div>
 
-<div id="pixels" class="whale-question">
+<div id="pixels" class="whale-chapter">
 <Predict id="pixels" question={`The phone has 3 device pixels per CSS pixel in both directions. You draw the whale at ${limit} instead. How many squares remain to paint?`} options={[
   {label:'Half of them.',why:'That counts only the width. The height halves too.'},
   {label:'A quarter of them.',right:true,why:`Half as many in both directions. ${count(squares(3))} squares become ${count(squares(limit))}.`},
   {label:'The same. The screen does not change.',why:'The screen stays the same size. The browser enlarges a smaller picture to fill it.'}
 ]} />
-</div>
 
 <SceneHead id="coats" n="03" topic="What does the crew paint that nobody sees?" title="Paint fewer squares and keep the veils." accent="keep the veils." />
 
@@ -109,5 +108,6 @@ import { panelCount } from '../components/whale/panels.ts'
 </div>
 
 <Say topic="Pixels">I try a lower resolution first. It cuts work on every layer, and the difference may be hard to see.</Say>
+</div>
 
 <p class="parade-note"><small>Links checked 2 January 2027.</small></p>

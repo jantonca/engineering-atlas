@@ -1,3 +1,4 @@
+import { shelves } from './shelves.ts'
 // Positions, texture coordinates, light, coverage. Sprites and strips of
 // bent cloth share the same indexed batch in painter's order.
 import { poleAt, type Pole, type Point } from './geometry.ts'
@@ -29,7 +30,7 @@ export async function batch(gl: WebGL2RenderingContext) {
     out vec2 shade;
     void main() {
       gl_Position=vec4(xy*scale.xy+vec2(-1.,1.),0.,1.);
-      uv=st.x>=4096. ? vec2((4096.-st.x)/2048.,st.y/3200.) : st*scale.zw;
+      uv=st.x>=4096. ? vec2((4096.-st.x)/2048.,st.y/${shelves.height}.) : st*scale.zw;
       shade=light;
     }`,
   )
@@ -68,12 +69,13 @@ export async function batch(gl: WebGL2RenderingContext) {
   let sheet: WebGLTexture | null = null
   const props = gl.getUniformLocation(program, 'props')
   async function extend(image: ImageBitmap, boxes: Art, top: number) {
-    if (image.width !== 2048 || top + image.height > 3200) throw Error('Props exceed the sheet')
+    if (image.width !== 2048 || top + image.height > shelves.height)
+      throw Error('Props exceed the sheet')
     gl.activeTexture(gl.TEXTURE1)
     if (!sheet) {
       sheet = gl.createTexture()
       gl.bindTexture(gl.TEXTURE_2D, sheet)
-      gl.texStorage2D(gl.TEXTURE_2D, 4, gl.RGBA8, 2048, 3200)
+      gl.texStorage2D(gl.TEXTURE_2D, 4, gl.RGBA8, 2048, shelves.height)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3)
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
       gl.uniform1i(props, 1)

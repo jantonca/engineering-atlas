@@ -47,7 +47,7 @@ export function drum({ b, t }: View, x: number, y: number, k: number) {
 }
 
 // Move the planted foot backwards relative to the hips for half a stride.
-function soles(distance: number): Point[] {
+export function soles(distance: number): Point[] {
   return [0, 1].map((i) => {
     const a = (10 + distance / 132 + 0.5 * i) % 1
     return [

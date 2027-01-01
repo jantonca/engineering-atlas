@@ -124,40 +124,121 @@ const screens = [
   [32, 18],
   [16, 9],
 ]
+// At sixteen columns give the eyelids, iris and one reflected window
+// a deliberate silhouette. The finer sheet picks out the curved rims.
+const pixels = [
+  'bbbbbbbbbbbbbbbb',
+  'bbbbttttttttbbbb',
+  'bbttnnnnnnnnttbb',
+  'btnnwwiiXiiwnntb',
+  'tnwwwwiccciwwwnt',
+  'btnnwwiicciwnntb',
+  'bbttnnnnnnnnttbb',
+  'ggbbttttttttbbgg',
+  'gggggggggggggggg',
+]
+const palette = {
+  b: '#143c69',
+  t: '#39aac1',
+  n: '#09172d',
+  w: '#ffe6ae',
+  c: '#020d26',
+  X: '#fffefa',
+  i: '#21859d',
+  g: '#ebaf74',
+}
 function eyeMosaic(cols, rows) {
   const step = 336 / cols
-  let s = ''
-  for (let j = 0; j < rows; j++)
-    for (let i = 0; i < cols; i++) {
-      const x = ((i + 0.5) / cols) * 2 - 1,
-        y = ((j + 0.5) / rows) * 2 - 1
-      const v = y + 0.16 * x - 0.15 * x * x,
-        u = Math.hypot(x * 1.69, v)
-      let col = ['#1b4379', '#1a4070', '#153664', '#123768', '#15305d'][(i + 3 * j) % 5]
-      const edge = 0.52 - x * x * 0.84
-      if (v < -0.57 - 0.22 * Math.cos(4 * x)) col = '#255787'
-      if (Math.abs(v) < edge + 0.12) col = v < 0 ? '#6fcad3' : '#328b9e'
-      if (Math.abs(v) < edge) col = '#081836'
-      if (u < 0.55) col = '#2388ba'
-      if (u < 0.46) col = v > 0.15 ? '#15518b' : '#103f82'
-      if (u < 0.36) col = '#040e26'
-      // The window reflection occupies exactly the same patch of glass.
-      if (Math.floor((16 * i) / cols) === 8 && Math.floor((9 * j) / rows) === 3) col = '#fffdf1'
-      if (v > 0.58 + 0.18 * Math.cos(x * 3)) col = '#efcd8b'
-      s += rect(
+  return many(rows, (j) =>
+    many(cols, (i) => {
+      let glyph = pixels[Math.floor((j * 9) / rows)][Math.floor((i * 16) / cols)]
+      if (cols === 32) {
+        const x = i - 15.5,
+          y = j - 8.5
+        const edge = 5.08 - 0.035 * x * x
+        const r = Math.hypot(x - 0.67, y)
+        glyph = y > 7.5 - 0.019 * x * x ? 'g' : Math.abs(y) < edge + 1 ? 't' : 'b'
+        if (Math.abs(y) < edge) glyph = 'n'
+        if (Math.abs(y) < edge - 1.35) glyph = 'w'
+        if (r < 4.1) glyph = 'i'
+        if (r < 2.96) glyph = 'c'
+        if ((i === 16 || i === 17) && (j === 6 || j === 7)) glyph = 'X'
+      }
+      return rect(
         i * step,
         j * step,
-        step,
-        step,
-        col,
-        'stroke="#b7edee" stroke-width=".6" stroke-opacity=".16"',
+        step + 0.18,
+        step + 0.18,
+        palette[glyph],
+        'stroke="#97d0dc" stroke-width=".67" stroke-opacity=".32"',
       )
-    }
-  return g(s, '', 'class="pixels"')
+    }),
+  )
 }
-export function handset(x, y, k, angle, coarse, image) {
+function phonePicture(parts) {
+  return (
+    rect(0, 0, 336, 189, sky) +
+    rect(0, 158, 336, 32, '#3f9fab') +
+    g(
+      parts.far + parts.fluke + parts.body + parts.tulle + parts.lace + parts.near,
+      at(2, 10, 0.198),
+    ) +
+    rect(76, 97, 38, 22, 'none', 'stroke="#fff5c0" stroke-width="2"')
+  )
+}
+function laundry(add) {
+  const silk = grad('foldedSilk', 'ddffed 7bdeda 1b97aa 336483')
+  const depth = radial('underwater', '144161 14668c/.47 18a6b6/.79 48c8c6')
+  const shine = radial('window', 'e7fff6 84dace/.44/0')
+  const iris = radial('iris', '08254d 0a4260/.51 128399/.77 2ac0b6/1/0')
+  add(
+    'water',
+    rect(0, 0, 336, 189, depth) +
+      p('M36 93Q169 -3 302 91Q169 179 36 93', '#78d3ce', o(0.57)) +
+      e(171, 93, 57, 56, iris) +
+      e(175, 76, 24, 23, shine) +
+      many(44, (i) =>
+        e(
+          14 + 137 * (1 + Math.cos(i * 13)),
+          6 + ((i * 47) % 174),
+          1 + (i % 3),
+          1 + (i % 3),
+          milk,
+          o(0.31),
+        ),
+      ),
+    0,
+    0,
+    336,
+    189,
+    0.75,
+  )
+  add(
+    'bundle',
+    p('M-58 -5L-63 -16L-47 -26L50 -24L65 -12L61 -3Q-3 4 -58 -5', silk) +
+      p('M-63 -16L-47 -32L42 -29L65 -12L-56 -13Z', '#9bf3e0') +
+      l('M-55 -4Q-67 -16 -52 -16L51 -14Q65 -13 60 -5M-46 -9L30 -7', milk, 2.3) +
+      l('M-31 -28L-39 -16L-36 -4M23 -28L33 -15L31 -6', '#348897', 3),
+    -67,
+    -34,
+    135,
+    38,
+    2,
+  )
+  add(
+    'pleat',
+    rect(0, 0, 200, 134, silk, o(0.76)) +
+      many(8, (i) => p('M' + 25 * i + ' 0q-9 62 9 134q-6 -78 14 -134', gauzeFold)) +
+      l('M1 133V2H199V133H0', milk, 3),
+    0,
+    0,
+    200,
+    134,
+    1.4,
+  )
+}
+export function handset(x, y, k, angle, coarse, image, name = 'sample') {
   const [cols, rows] = screens[+coarse]
-  const name = image ? 'sample' : 'phone' + cols
   mask(name, 'M23 0H313Q336 0 336 23V166Q336 189 313 189H23Q0 189 0 166V23Q0 0 23 0Z')
   const hand =
     p(
@@ -201,7 +282,8 @@ export function handset(x, y, k, angle, coarse, image) {
     'data-columns="' + cols + '" data-rows="' + rows + '"',
   )
 }
-export function paints(add) {
+export function paints(add, parts) {
+  laundry(add)
   add(
     'stone',
     rect(0, 0, 200, 305, grad('stones', '703e42 a25443/.09 b3694f ecaa65')) +
@@ -247,7 +329,15 @@ export function paints(add) {
   for (let i = 0; i < 2; i++) {
     const [cols, rows] = screens[i]
     add('sheet' + i, eyeMosaic(cols, rows), 0, 0, 336, 189, 1.8)
-    add('phone' + i, handset(0, 0, 1, 0, !!i), -140, -23, 616, 492, 0.82)
+    add(
+      'phone' + i,
+      handset(0, 0, 1, 0, false, phonePicture(parts), 'glass' + i),
+      -140,
+      -23,
+      616,
+      492,
+      i ? 0.47 : 0.94,
+    )
   }
   add(
     'linen',

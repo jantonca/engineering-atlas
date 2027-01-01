@@ -25,6 +25,8 @@ export const count = (n: number) => n.toLocaleString('en-US')
 // last pose, including the fluke, the laundry and both veils.
 export function photo(index: number, every: number) {
   const pose = Math.floor(index / every) * every
-  // Start at the crest so the two held poses have distinct silhouettes.
-  return (((((pose % 6) + 6) % 6) + 1.5) * 5) / 6
+  // Sample the two held poses at opposite extremes. For three poses
+  // shift half an exposure so the middle one sits halfway up the window.
+  const start = every === quick ? 1 : 1.5
+  return (((((pose % 6) + 6) % 6) + start) * 5) / 6
 }

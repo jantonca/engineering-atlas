@@ -16,6 +16,7 @@ import {
   quick,
   photo,
 } from './numbers.ts'
+import { viewfinder } from './frame.ts'
 import { whale } from './whale.ts'
 import { clock, finish } from './play.ts'
 
@@ -56,6 +57,20 @@ test('three equal photos then a jump, including everything attached', () => {
   assert.notDeepEqual(exposure(2), exposure(3))
   assert.equal(new Set(Array.from({ length: 6 }, (_, i) => photo(i, 1))).size, 6)
   assert.equal(photo(-1, quick), photo(5, quick))
+})
+
+test('the tail stays in shot and travels most of the way across the print', () => {
+  const row = (every: number) =>
+    Array.from({ length: 6 }, (_, i) => viewfinder(i, every)(1543, 126))
+  for (const every of [1, slow, quick]) {
+    const pictures = row(every)
+    assert.equal(new Set(pictures.map((p) => p.join())).size, 6 / every)
+    const heights = pictures.map(([, y]) => y)
+    assert.ok(Math.max(...heights) - Math.min(...heights) > 38)
+    if (every === quick) assert.ok(Math.abs(heights[2] - (heights[0] + heights[4]) / 2) < 3)
+    assert.ok(pictures.every(([x, y]) => x > -54 && x < 54 && y > 6 && y < 69))
+    for (const [i, point] of pictures.entries()) assert.deepEqual(point, pictures[i - (i % every)])
+  }
 })
 
 import { panelCount, bend, corner } from './panels.ts'

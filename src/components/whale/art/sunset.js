@@ -25,9 +25,12 @@ import {
   wood,
   coral,
 } from './brush.js'
+import { surprised } from './designer.js'
 import { grip } from './crew.js'
 
 export function sunset(add) {
+  fabric(add)
+  add('surprise', surprised(), 585, 264, 131, 133, 1.58)
   const sky = grad('dusk', '4087bb a7c7cf/.34 ffc984/.73 fff4c6')
   const water = grad('bay', 'ffda93 82b9be/.17 228ba4/.52 125579')
   const path = grad('path', 'fffad9/0/.91 ffae36/1/.1')
@@ -203,5 +206,93 @@ export function sunset(add) {
     28,
     32,
     2.1,
+  )
+}
+
+// The cloth for the simplified cut has folds and pigments, but no stitches.
+// Only an edge in the exported mesh can become a seam.
+function fabric(add) {
+  const blue = grad('indigo', '155182 172350/.36 216488/.61 52a6ae/.79 ffe8b2/.8 9c6864')
+  const under = grad('whalebone', 'b16b59 ffe4a0 f3c387 fff4cf b37e65')
+  const back = grad('blueback', '5598af 21295a/.23 0b3665/.42 148b98/.65 9c645a')
+  const ripple = grad('shine', 'ffeeaa/0/0 dffbf3/.37/.33 00062e/.53/.4 46609a/1/0', 1, 0.14)
+  const folds = (x, y, n, len) =>
+    many(n, (i) =>
+      g(
+        p('M-31 -15Q-68 75 -6 ' + len + 'Q14 82 56 -3Z', ripple, o(0.48 + 0.29 * Math.cos(i))),
+        at(x + 71 * i, y, 1, -18 + 26 * Math.sin(i * 0.59)),
+      ),
+    )
+  const stars = (x, y, n) =>
+    many(n, (i) => {
+      const u = x + i * 32,
+        v = y + Math.sin(i * 0.73) * 25
+      return e(u, v, 4, 5, gold) + e(u, v - 2, 2, 2, milk)
+    })
+  add(
+    'clothbody',
+    rect(70, 139, 1316, 650, back) +
+      folds(110, 140, 19, 600) +
+      p('M72 457Q637 645 1400 378V800H72Z', under) +
+      folds(131, 535, 18, 334) +
+      l('M72 457Q637 645 1400 378', gold, 10) +
+      stars(121, 392, 36) +
+      e(456, 467, 42, 23, navy) +
+      e(456, 465, 28, 19, brass) +
+      e(450, 464, 21, 19, deep) +
+      e(442, 458, 9, 8, milk),
+    70,
+    139,
+    1316,
+    650,
+    0.42,
+  )
+  add(
+    'clothtail',
+    rect(990, 20, 590, 288, blue) +
+      folds(1043, 18, 8, 285) +
+      p('M1063 0L1090 46Q1192 76 1328 160L1406 104L1344 4Z', under) +
+      p('M1082 94L1152 192L1300 263L1306 315H1043Z', under) +
+      stars(1120, 120, 5) +
+      stars(1384, 136, 4),
+    990,
+    20,
+    590,
+    288,
+    0.83,
+  )
+  add(
+    'clothfin',
+    rect(750, 390, 670, 220, blue) +
+      folds(763, 387, 10, 260) +
+      p('M751 477Q984 600 1410 399V611H750Z', under),
+    750,
+    390,
+    670,
+    220,
+    0.48,
+  )
+  add(
+    'squint',
+    e(-12, -20, 6, 5, peach) +
+      l('M-18 -21L-9 -19L-17 -17', hair, 1.9) +
+      p('M-20 -7Q-19 4 -13 0L-12 -7Z', '#cf2939') +
+      l('M-22 -8H-11', hair, 1.7),
+    -24,
+    -27,
+    20,
+    32,
+    3,
+  )
+  add(
+    'measure',
+    grip(0, 0, 1.22) +
+      p('M1 2Q-3 -30 -10 -29Q-15 -28 -9 -14L-8 2Z', peach) +
+      l('M-9 -26L-7 -19', skinLit, 3),
+    -19,
+    -31,
+    38,
+    46,
+    2,
   )
 }

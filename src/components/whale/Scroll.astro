@@ -29,9 +29,21 @@ const prints=import.meta.glob<string>('./plates/*.webp',{eager:true,import:'defa
 </div>
 <script>import './scroll.ts'</script>
 <style is:global>
-  .whale-question {scroll-margin-top:calc(var(--localnav-h) + 2rem)}
+  .whale-chapter {scroll-margin-top:var(--localnav-h)}
   .parade {--length:270vh;--aspect:calc(900 / 378); margin-block:2rem}
+  /* Navigation measures the chapter boxes on load. Keep the links on
+     the outside so measuring them never opens the off-screen chapters. */
+  :root.motion .whale-chapter {
+    content-visibility:auto;
+    contain-intrinsic-block-size:auto calc(270vh + 80rem);
+  }
   :root.motion .parade {content-visibility:auto}
+  /* These are just inside the browser's eager layout margin. The shared
+     scene script releases them before measuring the reveal. */
+  :root.motion:not([data-scenes]) .lesson > [data-whale] ~ :is(.reveal,.figures,p) {
+    content-visibility:hidden;
+    contain-intrinsic-block-size:10rem;
+  }
   .parade .stage {width:100%;padding:0}
   .parade .caption {align-self:start;width:min(100% - 2 * var(--gutter),53rem);margin:0 auto;padding-block:1.15rem;text-align:center}
   .parade .print {aspect-ratio:var(--aspect);width:100%;position:relative;overflow:hidden;background:#f5dcaa}

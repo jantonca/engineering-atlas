@@ -47,10 +47,12 @@ export function picture(brush: Brush, state: State, hill: boolean) {
   confetti(brush, state.t, hill)
   brush.flush()
 }
-export function parade(brush: Brush, state: State, hill: boolean, distance?: number) {
+export function parade(brush: Brush, state: State, hill: boolean, distance?: number, glance = 0) {
   const { sprite, spar, line, shade } = brush
   const body = whale(state, hill)
   const people = crew(state, body, hill, distance)
+  // From the balcony, the caller is below and ahead of the crew.
+  if (glance) for (const c of people) c.nod -= 0.48 * glance
 
   const belly = body.point(667, 760)
   if (hill) sprite('cast', 380, 1431, 0.61, -0.44, 0.7, 750, 853)

@@ -1,9 +1,10 @@
 import { whale } from './whale.ts'
 import { parade } from './picture.ts'
 import { clock, beat } from './play.ts'
-import { smooth } from './geometry.ts'
+import { frontShoe } from './crew.ts'
+import { smooth, clamp, type Point } from './geometry.ts'
 import { budget, caller as orders, crew, small, slow, quick, photo } from './numbers.ts'
-import { boy, caller, drum, street, type View } from './town.ts'
+import { boy, caller, drum, soles, street, type View } from './town.ts'
 
 function pose(index: number, every: number, t: number) {
   const state = clock({ time: every === 1 ? 1 : 12, paused: false })
@@ -14,118 +15,150 @@ function pose(index: number, every: number, t: number) {
   state.stitchAt = Infinity
   return state
 }
-function exposure({ b, t }: View, i: number, every: number, fresh: number) {
-  b.sprite('photo', 0, 0, 1, 0.034 * Math.sin(2 * t + i) + fresh * 0.06)
-  const body = whale(pose(i, every, t), false)
-  b.group(-60, 10, 0.061, () => {
-    b.mesh('fluke', 6, 3, body.tail)
-    b.mesh('body', 16, 6, (_, v, n) => body.column(n * 4, v))
-    b.mesh('tulle', 6, 3, (u, v) => body.fin(u, v, 2))
-    b.mesh('lace', 6, 3, (u, v) => body.fin(u, v, 1))
-    b.mesh('near', 6, 3, (u, v) => body.fin(u, v))
-  })
+// The balcony does not move. Project the same fluke into a fixed viewfinder.
+export function viewfinder(i: number, every: number) {
+  const body = whale(pose(i, every, i * beat), false)
+  return (x: number, y: number): Point => {
+    const [u, v] = body.tail(x, y)
+    return [-54 + 108 * clamp(0.5 + (u - 1712) / 350), 6 + 63 * clamp(0.5 + (v - 134) / 203)]
+  }
+}
+function exposure({ b }: View, i: number, every: number) {
+  b.sprite('photo', 0, 0)
+  b.mesh('fluke', 28, 14, viewfinder(i, every))
 }
 function line(v: View) {
   const { b, w, t, step, phone } = v
   const every = [1, slow, slow, quick][step]
   const tick = Math.floor(t / beat),
     age = (t / beat) % 1
-  const left = phone ? (step < 2 ? 126 : 22) : 183,
+  const left = phone ? 118 : 170,
     right = w - (phone ? 7 : 126)
   const dx = (right - left) / (phone ? 3 : 6)
   const y = (x: number) =>
-    (phone ? 22 : 18) + (phone ? 12 : 18) * Math.sin((Math.PI * (x - left)) / (right - left))
+    (phone ? 18 : 14) +
+    (phone ? 12 : step >= 2 ? 6 : 18) * Math.sin((Math.PI * (x - left)) / (right - left))
   const row = phone ? dx * 0.81 : 0
+  const slab = step >= 2 ? crossing(v) : 0
+  const edge = Math.round(slab)
+  const click = flash(v)
   for (let j = -5; j < 10; j++) {
     const x = left + j * dx
     for (const z of phone ? [0, row] : [0])
-      if (!phone || step >= 2 || !z || j >= 0)
+      if (!phone || !z || j >= 0)
         b.line('rope', [x, y(x) + z], [x + dx, y(x + dx) + z], phone ? 1.5 : 2.6)
   }
   // Keep six physical pegs. Replace the oldest print at each click.
   for (let j = 0; j < 6; j++) {
     const i = tick - (((tick % 6) - j + 6) % 6)
     const x = left + ((phone ? j % 3 : j) + 0.5) * dx
-    const fresh = i === tick ? 1 - smooth(age / 0.67) : 0
-    const k = dx / 129
+    const fresh = Math.max(i === tick ? 1 - smooth(age / 0.67) : 0, j === edge ? click : 0)
+    const k = dx / (step >= 2 && !phone ? 173 : 129)
     b.group(x, y(x) + (j >= 3 ? row : 0), k * (1 - 0.34 * fresh), () => {
-      exposure(v, i, every, fresh)
+      exposure(v, i, every)
       b.sprite('peg', 0, 2, 1, 0.1 * Math.sin(j))
       if (fresh) b.sprite('spark', 38, 16, fresh * 0.86)
     })
   }
 }
+function crossing({ step, p }: View) {
+  return smooth(p / 0.64) * (step === 3 ? quick : slow)
+}
+
+function flash(v: View) {
+  if (v.step < 2) return 0
+  const slab = crossing(v)
+  return (1 - smooth(Math.abs(slab - Math.round(slab)) * 7)) * (1 - smooth((v.p - 0.64) / 0.07))
+}
+
 function race(v: View) {
-  const { b, phone, h, p, t, step } = v
+  const { b, w, phone, h, t, step } = v
   const test = step === 3
-  const x = phone ? 304 : 897,
-    dx = (x - (phone ? 53 : 119)) / 3
-  const base = h - (phone ? 126 : 107),
-    height = phone ? 54 : 39
-  const a = smooth(p / 0.55) * (test ? quick : slow)
-  for (let row = 0; row < 2; row++) {
-    const y = base + row * height
+  const duration = test ? quick : slow
+  const a = crossing(v)
+  const depth = (h - (phone ? 205 : 151)) * 0.48
+  const far = h - 2.21 * depth
+  const start = phone ? 284 : 844,
+    dx = phone ? 82 : 214
+  // Both lanes have the same scale. The cross-street joints recede
+  // towards the balcony, so ground contacts use the same projection.
+  const incline = phone ? 0.12 : 0.31
+  const x = (length: number, y: number) => start - length * dx + incline * (y - far - depth * 0.68)
+  const spot = (length: number, y: number): Point => [x(length, y), y]
+  for (let row = -3; row < 4; row++) {
+    const top = far + row * depth
     const length = Math.min(a, (row ? orders : test ? small : crew) / budget)
-    for (let j = -8; j < 11; j++) {
-      b.shade(j >= 0 || j < -3 ? 0.68 : 1)
-      b.sprite('slab', x + j * dx, y, dx / 250, 0, height / 85)
+    for (let j = -7; j < 10; j++) {
+      b.shade(j >= 1 && j <= 3 && row >= 0 && row < 2 ? 1 : 0.79)
+      b.mesh('slab', 1, 1, (u, v) => spot(j - u / 240, top + ((depth + 1) * v) / 150))
     }
     b.shade()
-    b.line('gold', [x, y], [x, y + height], 4)
-    for (let i = 0; i < length * 7 - 1; i++)
-      b.sprite(
-        'foot',
-        x - (dx * (i + 0.5)) / 7,
-        y + height * (i % 2 ? 0.39 : 0.64),
-        phone ? 0.6 : 0.71,
-        -1.53,
-      )
+    if (row < 0 || row > 1) continue
+    for (let j = 0; j <= 3; j++) {
+      b.shade(0.79 + 0.38 * smooth((a - j + 0.18) / 0.18))
+      b.mesh('strip', 1, 1, (u, v) => spot(j - u / 240, top + (depth * v) / 150))
+      b.shade()
+    }
+    for (let j = 0; j < 3; j++)
+      b.sprite('mark' + j, ...spot(j + 0.22, top + depth * 0.882), phone ? 0.68 : 0.87, -0.08)
+    for (let i = 0; i * 36 + 20 < length * dx; i++) {
+      const y = top + depth * 0.68 + (i % 2 ? 1 : -1) * (phone ? 7 : 12)
+      b.sprite('foot', ...spot((i * 36 + 19) / dx, y), phone ? 0.64 : 0.886, i % 2 ? 0.14 : -0.16)
+    }
   }
   const end = Math.min(a, (test ? small : crew) / budget)
-  const k = phone ? 0.181 : 0.292
-  const center = x - end * dx
-  const turn = smooth((a - 1.48) / 0.42)
-  // The carrier in front marks the distance. The whale trails behind.
-  const start = center - 527 * k
-  b.group(start, base + height * 0.62 - 943 * k, k, () =>
-    parade(b, pose(Math.floor(t / beat), test ? quick : slow, t), false, (end * dx) / k),
+  const k = phone ? Math.min(0.165, (h - 322) / 1600) : Math.min(0.242, (h - 175) / 1810)
+  const distance = (end * dx) / k
+  const y = far + depth * 0.68
+  b.group(x(end, y) - k * frontShoe(distance), y - 922 * k, k, () =>
+    parade(
+      b,
+      pose(Math.floor(t / beat), duration, t),
+      false,
+      distance,
+      test ? smooth((a - small / budget) / 0.51) : 0,
+    ),
   )
-  const d = dx * Math.min(a, orders / budget)
+  const d = Math.min(a, orders / budget)
+  const c = phone ? 0.48 : Math.min(0.69, depth / 291)
+  const front = Math.max(...soles((d * dx) / c).map(([x]) => x)) + 35
   b.group(
-    x - d,
+    x(d, y + depth) + front * c,
     0,
     -1,
-    () =>
-      caller(v, 0, base + 1.9 * height, phone ? 0.735 : 0.94, d, turn, smooth((a - 1.35) / 0.22)),
+    () => caller(v, 0, y + depth, c, d * dx, smooth((a - 1.49) / 0.37), smooth((a - 1.31) / 0.22)),
     1,
   )
-  if (test) {
-    const m = phone ? 0.261 : 0.56
-    b.sprite('sample', phone ? 26 : 189, h - (phone ? 95 : 166), m, 0.13)
-  }
-  drum(v, phone ? 34 : 96, base + height * 0.41, phone ? 0.33 : 0.63)
+  if (test)
+    b.sprite('sample', w - (phone ? 75 : 166), h - (phone ? 91 : 121), phone ? 0.221 : 0.432, 0.11)
+  drum(v, phone ? 33 : 105, h - 14, phone ? 0.36 : 0.62)
 }
-export function frame(v: View) {
+export function frame(view: View) {
+  // Scroll through one wave even with the clock stopped. All exposures,
+  // the boy, the drum and the whale still use the very same instant.
+  const v = view.step < 2 ? { ...view, t: view.t + view.p * beat * 6 } : view
   const { b, phone, p, h, w, t, step } = v
-  street(v)
   if (step < 2) {
+    street(v)
     const k = phone ? 0.215 : Math.min((h - 116) / 936, 0.54)
     const ground = h - (phone ? 66 : 9)
     b.group((w - 1960 * k) * 0.5 + (phone ? 0 : 34), ground - k * 951, k, () => {
       parade(b, pose(Math.floor(t / beat), step ? slow : 1, t), false)
     })
     drum(v, phone ? 60 : 171, h - 5, phone ? 0.43 : 0.8)
-    const shake = step ? smooth(p / 0.36) : 0
-    const x = phone ? 32 : 46,
-      y = phone ? 97 : 119,
-      size = phone ? 0.87 : 1.1
-    boy(v, x, y, size, shake)
-    const age = (t / beat) % 1
-    const paper = 0.4 * Math.sin(Math.PI * smooth(age / 0.73))
-    if (paper > 0.01 && shake < 0.2)
-      b.group(x + 66 * size, y - 4 * size, size * paper, () =>
-        exposure(v, Math.floor(t / beat), step ? slow : 1, 0),
-      )
   } else race(v)
+  const shake = step === 1 ? smooth(p / 0.36) : 0
+  const x = phone ? 32 : 46,
+    y = phone ? 97 : 119,
+    size = phone ? 0.87 : 1.1
+  boy(v, x, y, size, shake)
+  const light = flash(v)
+  if (light > 0) b.sprite('spark', x + 43 * size, y - 41 * size, light * 2 * size)
+  const age = (t / beat) % 1
+  const paper = 0.4 * Math.sin(Math.PI * smooth(age / 0.73))
+  if (paper > 0.01 && shake < 0.2)
+    b.group(x + 66 * size, y - 4 * size, size * paper, () =>
+      exposure(v, Math.floor(t / beat), [1, slow, slow, quick][step]),
+    )
   line(v)
 }

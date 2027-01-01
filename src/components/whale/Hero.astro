@@ -63,6 +63,11 @@ import { text } from './play.ts'
   :global(.motion) header:not([data-view], [data-still]) :global(em) {
     opacity: 0;
   }
+  /* The invisible second line is still in the accessible title.
+     Its italic font gets a separate frame from layout and first draw. */
+  :global(.motion) header:not([data-view='phone'], [data-still], [data-italic]) :global(em) {
+    font: inherit;
+  }
   .picture :global(canvas) {
     width: 100%;
     height: 100%;
