@@ -72,6 +72,37 @@ export async function batch(gl: WebGL2RenderingContext) {
   const scale = gl.getUniformLocation(program, 'scale')
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true)
+
+  // Firefox checks a cropped ImageBitmap against the original image size.
+  // Give WebGL an exact-size canvas and copy at most 2 MiB per frame.
+  async function strips(image: ImageBitmap, unit: number, top: number, current = () => true) {
+    const { width, height } = image
+    const rows = Math.floor(524288 / width)
+    const strip = document.createElement('canvas')
+    strip.width = width
+    strip.height = rows
+    const ctx = strip.getContext('2d')
+    if (!ctx) throw Error('Could not prepare the parade texture')
+    try {
+      for (let y = 0; y < height; y += rows) {
+        await frame()
+        if (!current() || gl.isContextLost()) return
+        if (height - y < rows) strip.height = height - y
+        // Replace transparent pixels too, including after a canvas resize.
+        ctx.globalCompositeOperation = 'copy'
+        ctx.drawImage(image, 0, y, width, strip.height, 0, 0, width, strip.height)
+        gl.activeTexture(unit)
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top + y, gl.RGBA, gl.UNSIGNED_BYTE, strip)
+        gl.activeTexture(gl.TEXTURE0)
+      }
+      gl.activeTexture(unit)
+      gl.generateMipmap(gl.TEXTURE_2D)
+    } finally {
+      gl.activeTexture(gl.TEXTURE0)
+      strip.width = 0
+    }
+  }
 
   // Texture coordinates at 4096 or higher select the second sampler.
   // The street stays resident. The second texture has four shelves,
@@ -92,17 +123,7 @@ export async function batch(gl: WebGL2RenderingContext) {
       gl.uniform1i(props, 1)
     }
     gl.activeTexture(gl.TEXTURE0)
-    for (let y = 0; y < image.height; y += 256) {
-      await frame()
-      const strip = await createImageBitmap(image, 0, y, 2048, Math.min(256, image.height - y))
-      gl.activeTexture(gl.TEXTURE1)
-      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, top + y, gl.RGBA, gl.UNSIGNED_BYTE, strip)
-      gl.activeTexture(gl.TEXTURE0)
-      strip.close()
-    }
-    gl.activeTexture(gl.TEXTURE1)
-    gl.generateMipmap(gl.TEXTURE_2D)
-    gl.activeTexture(gl.TEXTURE0)
+    await strips(image, gl.TEXTURE1, top)
     for (const [name, p] of Object.entries(boxes))
       extra[name] = { ...p, u: p.u + 4096, v: p.v + top }
     if (art) Object.assign(art, extra)
@@ -121,20 +142,8 @@ export async function batch(gl: WebGL2RenderingContext) {
     gl.texStorage2D(gl.TEXTURE_2D, 4, gl.RGBA8, width, height)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 3)
-    // Bound each copy to roughly 2 MiB. An atlas can be 40 MiB decoded.
-    const rows = Math.floor(524288 / width)
-    for (let y = 0; y < height; y += rows) {
-      await frame()
-      if (!current()) return
-      const strip = await createImageBitmap(image, 0, y, width, Math.min(height - y, rows))
-      try {
-        if (!current()) return
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, strip)
-      } finally {
-        strip.close()
-      }
-    }
-    gl.generateMipmap(gl.TEXTURE_2D)
+    await strips(image, gl.TEXTURE0, 0, current)
+    if (!current()) return
     await frame()
     if (current() && gl.getError() !== gl.NO_ERROR)
       throw Error('Could not upload the parade texture')
