@@ -1,5 +1,7 @@
 import { beats, motion, rise, scrollScene } from '../../scripts/scenes';
 import { gather, time } from './gather';
+import { sceneLayout } from '../../scripts/reading-position';
+import { incidentStarts, traceStarts } from './trace';
 import { starts } from './routes';
 import { promiseScene, type Paint } from './target';
 import { onCall } from './oncall';
@@ -21,8 +23,16 @@ function layer(url: string) {
 }
 
 const phone = matchMedia('(max-width: 760px), (max-aspect-ratio: 6/5)');
-// Leave room for a picture above the caption, including at high browser zoom.
-const reduced = matchMedia('(prefers-reduced-motion: reduce), (max-height: 500px)');
+const timingFor = (track: HTMLElement) => {
+  switch (track.dataset.squareScene) {
+    case 'budget': return budgetStarts;
+    case 'alert': return alertStarts;
+    case 'trace': return traceStarts;
+    case 'incident': return incidentStarts;
+    default: return starts;
+  }
+};
+const reduced = sceneLayout(rise, timingFor);
 
 const detailKeys = new Map(Object.keys(plan.bounds)
   .filter(key => key.startsWith('detail-')).map(key => [key.slice(7),key]));
@@ -30,7 +40,7 @@ const detailKeys = new Map(Object.keys(plan.bounds)
 function stage(track: HTMLElement) {
   const kind = track.dataset.squareScene;
   const budget = kind === 'budget', alert = kind === 'alert';
-  const timing = budget ? budgetStarts : alert ? alertStarts : starts;
+  const timing = timingFor(track);
   const compose = budget ? promiseScene : alert ? onCall : gather;
   const canvas = track.querySelector('canvas')!;
   // Plan the walks once while the opening decodes.
@@ -140,12 +150,6 @@ function stage(track: HTMLElement) {
 }
 
 export function scenes() {
-  if (reduced.matches) document.documentElement.classList.remove('motion');
-  reduced.addEventListener('change',()=>{
-    document.documentElement.classList.toggle('motion',!reduced.matches);
-    if (!reduced.matches) rise();
-    dispatchEvent(new Event('resize'));
-  });
   // Keep the last two scenes and their artwork off the opening's request path.
   document.querySelectorAll<HTMLElement>('[data-square-scene]').forEach(track=>{
     const prepare = track.hasAttribute('data-story')

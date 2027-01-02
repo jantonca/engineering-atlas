@@ -1,4 +1,5 @@
 import {beats,scrollScene,motion,onFirstView,rise} from '../../scripts/scenes';
+import {sceneLayout} from '../../scripts/reading-position';
 import {starts,type Decision} from './morning';
 import {view,type Label} from './views';
 import {picture} from './decisions';
@@ -17,7 +18,7 @@ import places from './plates/routes.webp?url';
 import sea from './plates/sea.webp?url';
 import cove from './plates/cove.webp?url';
 
-const reduced=matchMedia('(prefers-reduced-motion: reduce), (max-height:500px)');
+const reduced=sceneLayout(rise,track=>starts[track.dataset.fieldScene as Decision]);
 function annotate(layer:HTMLElement,labels:Label[]){
   while(layer.children.length>labels.length)layer.lastElementChild!.remove();
   for(const [i,label] of labels.entries()){
@@ -85,18 +86,14 @@ async function mount(track:HTMLElement){
     camera=view(small,small?Math.max(795,Math.min(1580,780/ratio)):Math.max(720,Math.min(1210,1800/ratio)));
     if(previous>=0)render(previous);
   }
+  // Loading the plates can outlast a switch to stills.
+  if(motion())scrollScene(track,render);
+  else reduced.addEventListener('change',()=>scrollScene(track,render),{once:true});
   new ResizeObserver(()=>resize().catch(fallback)).observe(layer);
-  scrollScene(track,render);
   await resize();
 }
 function fallback(){document.documentElement.classList.remove('motion')}
 export function scenes(){
-  if(reduced.matches)fallback();
-  reduced.onchange=()=>{
-    document.documentElement.classList.toggle('motion',!reduced.matches);
-    if(!reduced.matches)rise();
-    dispatchEvent(new Event('resize'));
-  };
   for(const track of document.querySelectorAll<HTMLElement>('[data-field-scene]')){
     const load=()=>{
       if(!motion())reduced.addEventListener('change',load,{once:true});

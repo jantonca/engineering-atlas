@@ -28,17 +28,12 @@ const prints=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
 </div>
 <script>
   import {onFirstView,rise,motion} from '../../scripts/scenes'
-  const preference=matchMedia('(prefers-reduced-motion:reduce), (max-height:500px)')
-  const root=document.documentElement.classList
-  const fallback=()=>root.remove('motion')
-  if(preference.matches)fallback()
-  preference.onchange=()=>{
-    if(root.toggle('motion',!preference.matches))rise()
-    dispatchEvent(new Event('resize'))
-  }
+  import {sceneLayout} from '../../scripts/reading-position'
+  const reduced=sceneLayout(rise)
+  function fallback(){document.documentElement.classList.remove('motion')}
   for(const track of document.querySelectorAll<HTMLElement>('[data-maze-lesson]')){
     const load=()=>{
-      if(!motion())preference.addEventListener('change',load,{once:true})
+      if(!motion())reduced.addEventListener('change',load,{once:true})
       else import('./scroll').then(({mount})=>mount(track,fallback)).catch(fallback)
     }
     onFirstView(track,load,'90% 0px')

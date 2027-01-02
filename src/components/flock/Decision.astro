@@ -36,14 +36,9 @@ const assets=import.meta.glob<string>('./pasture/*[0-4]*.webp',{eager:true,query
 </div>
 <script>
   import {motion,onFirstView,rise} from '../../scripts/scenes'
-  const root=document.documentElement.classList
-  const reduced=matchMedia('(prefers-reduced-motion:reduce),(max-height:500px)')
-  function fallback(){root.remove('motion')}
-  if(reduced.matches)fallback()
-  reduced.onchange=()=>{
-    if(root.toggle('motion',!reduced.matches))rise()
-    dispatchEvent(new Event('resize'))
-  }
+  import {sceneLayout} from '../../scripts/reading-position'
+  const reduced=sceneLayout(rise)
+  function fallback(){document.documentElement.classList.remove('motion')}
   for(const track of document.querySelectorAll<HTMLElement>('[data-farm]')){
     function load(){
       if(!motion())reduced.addEventListener('change',load,{once:true})

@@ -74,6 +74,14 @@ const interactive = Astro.slots.has('trial');
     gap: 2rem;
     align-items: baseline;
   }
+  .caption .frame {
+    grid-column: 1 / -1;
+    order: -1;
+    width: 100vw;
+    /* Bleed out of the caption without widening its grid column. */
+    margin-inline: calc(50% - 50vw);
+  }
+  .caption .frame :global(b) { color: inherit; }
   .beats .caption b {
     font: 680 clamp(1.25rem, 2vw, 2rem)/1.14 var(--font-display);
     letter-spacing: -.035em;

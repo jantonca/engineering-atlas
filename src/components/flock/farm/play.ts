@@ -64,7 +64,10 @@ export async function mount(track:HTMLElement){
   }
   let progress=0,painted=false
   function render(p:number){
-    if(!motion()||!canvas.width||painted&&progress===p)return
+    if(!motion()||painted&&progress===p)return
+    // The scroll position can arrive before ResizeObserver sizes the canvas
+    // again. The reader may have moved to another still in the meantime.
+    if(!canvas.width){progress=p;return}
     const n=Math.min(4,Math.floor(5*p))
     const scene=paint(n,5*p-n,phone.matches)
     if(!painted&&kind==='limits')track.dataset.painted=''

@@ -28,25 +28,24 @@ const stills=import.meta.glob<string>('./day/still-*.webp',{eager:true,query:'?u
 <script>
   import {onFirstView,motion,rise} from '../../scripts/scenes';
   import {keepGameInView} from './game-view';
-  const reduced=matchMedia('(prefers-reduced-motion:reduce),(max-height:500px)');
-  const root=document.documentElement.classList;
-  function fallback(){root.remove('motion')}
-  if(reduced.matches)fallback();
-  reduced.onchange=()=>{
-    if(root.toggle('motion',!reduced.matches))rise();
-    dispatchEvent(new Event('resize'));
-  };
+  import {sceneLayout} from '../../scripts/reading-position';
+  import {starts,type Scene} from './view';
+  const reduced=sceneLayout(rise,track=>starts[track.dataset.story as Scene]);
+  function fallback(){document.documentElement.classList.remove('motion')}
   for(const track of document.querySelectorAll<HTMLElement>('[data-story]')){
     const load=()=>{
       if(!motion())reduced.addEventListener('change',load,{once:true});
-      else import('./player').then(player=>player.mount(track,fallback)).catch(fallback);
+      else import('./player').then(player=>{
+        if(motion())player.mount(track,fallback);
+        else load();
+      }).catch(fallback);
     };
     onFirstView(track,load,'80% 0px');
   }
   const game=document.querySelector<HTMLElement>('[data-game]');
   if(game){
     onFirstView(game,()=>{
-      keepGameInView(game);
+      keepGameInView(game,reduced);
       import('./play').then(({start})=>start(game)).then(()=>{
         game.dataset.game='ready';
       }).catch(()=>{game.dataset.game=''});
