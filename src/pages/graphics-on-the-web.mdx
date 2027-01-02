@@ -160,7 +160,7 @@ import Game from '../components/whale/Game.astro'
 ]} />
 
 <div class="parade-note">
-  <p>Measure how long it takes to download, decode and upload each texture. Our phone converts UASTC to <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md#astc-4x4">ASTC 4×4</a>. Your phone may need a different format. <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md">ETC1S</a> can shrink the file further and lose detail. For meshes, try <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md">Meshopt</a> or <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_draco_mesh_compression/README.md">Draco</a>.</p>
+  <p>A few textures this large can use up the memory available to a page. Measure how long it takes to download, decode and upload each texture. Our phone converts UASTC to <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md#astc-4x4">ASTC 4×4</a>. Your phone may need a different format. <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md">ETC1S</a> can shrink the file further and lose detail. For meshes, try <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md">Meshopt</a> or <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_draco_mesh_compression/README.md">Draco</a>.</p>
 </div>
 
 <Say topic="Loading">I check both the wait and the memory each texture needs once it arrives.</Say>

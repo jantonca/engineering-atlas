@@ -146,6 +146,9 @@ function readingPosition() {
       caption.onfocus = () => showPrint(li)
     }
     item.querySelector<HTMLElement>('.caption')!.focus({ preventScroll: true })
+    // A browser in the background sends no focus event. That is the usual case:
+    // people switch this preference in the system settings.
+    showPrint(item)
   }
 }
 function changeLayout() {
