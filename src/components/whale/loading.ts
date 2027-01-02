@@ -21,13 +21,13 @@ function land(v: View, road: number) {
   const k = phone ? 0.73 : Math.min((road - 52) / 271, 1.1)
   const x = mix(boat, w * 0.46, leap) - w * 0.064 * approach
   const floor = mix(deck - 10, h * 0.77, leap) + h * 0.14 * approach
-  const y = floor - sin(PI * leap) * k * 43
+  const jump = sin(PI * leap) * 43
   const up = sin(PI * toss),
     lift = smooth((p - 0.47) / 0.18)
   const reach = 67 + 32 * lift
   const hand = -114 - 46 * lift - 18 * up
   const flight = hand - 27 - up * (phone ? 197 : 154)
-  b.group(x, y, k, () => {
+  b.group(x, floor - jump * k, k, () => {
     person(
       b,
       4,
@@ -38,7 +38,7 @@ function land(v: View, road: number) {
         [mix(33, -61, lift), -125 - 18 * lift],
         [reach, hand],
       ],
-      { nod: -0.51 * up, tilt: 0.18 - 0.33 * up, hip: [0, -100 + 15 * sin(PI * leap)] },
+      { ground: jump, nod: -0.51 * up, tilt: 0.18 - 0.33 * up, hip: [0, -100 + 15 * sin(PI * leap)] },
       leap * 200 + approach * 175,
     )
     b.group(reach + up * 14, flight, 1, () => {
@@ -331,25 +331,36 @@ function cargo(v: View) {
 function tent(v: View) {
   const { b, w, h, p, t, phone } = v
   const a = unpack(p)
-  const ground = h - (phone ? 192 : 126)
+  const floor = h - 16
+  const height = h - (phone ? 192 : 126)
   const k = phone ? 0.191 : Math.min(0.45, (h - 145) / 847)
   const x = w * 0.49
   const fly = sin(a.throwBag * PI)
   const X = mix(w * 0.092 + (phone ? 31 : 44), x, a.throwBag)
-  const y = mix(h - (phone ? 59 : 77), ground, a.throwBag) - fly * (phone ? 155 : 191)
   const spring = a.pop,
     settle = smooth((p - 0.393) / 0.091)
   const wide = smooth((p - 0.265) / 0.101) * (1 + 0.045 * (1 - settle))
   const tall = 0.036 * wide + spring * 1.113 - 0.149 * settle
   const clap = sin(t * 12 + p * 28)
   const cheer = smooth((p - 0.325) / 0.21)
-  b.sprite('shadow', X, ground, 1 + wide * (phone ? 1 : 2))
-  b.sprite('bag', X, y, phone ? 0.51 : 0.716, fly * 2.98, (phone ? 0.42 : 0.56) * (1 - 0.74 * wide))
+  // The bag lands at the crew’s feet. Its shadow stays on the stones
+  // while the cloth springs up above their hands.
+  const base = mix(floor, height, spring)
+  const y = mix(h - (phone ? 59 : 77), floor, a.throwBag) - fly * (phone ? 155 : 191)
+  b.sprite('shadow', X, floor, (phone ? 0.58 : 0.8) + wide * (phone ? 1.77 : 3.6), 0, 0.66)
+  b.sprite(
+    'bag',
+    X + wide * (phone ? 36 : 85),
+    y,
+    phone ? 0.51 : 0.716,
+    fly * 2.98,
+    (phone ? 0.42 : 0.56) * (1 - 0.74 * wide),
+  )
   if (wide > 0.001) {
     const body = whale({ ...clock(replay()), swim: 0.68 + p * 2 + 0.187 * sin(t) }, false)
     b.group(
       x - 971 * k * wide,
-      ground - 767 * k * tall,
+      base - 767 * k * tall,
       k * wide,
       () => unfold(b, body, a.replace),
       k * tall,
@@ -370,7 +381,8 @@ function tent(v: View) {
       [mix(-46, raised - z, cheer), high],
       [mix(55, raised + z, cheer), high - 69 * start * (1 - cheer)],
     ]
-    person(b, [0, 3, 4, 1, 2][i], x, h - 16 - jump, scale, hands, {
+    person(b, [0, 3, 4, 1, 2][i], x, floor - jump, scale, hands, {
+      ground: floor,
       nod: i < 3 ? -0.27 : 0.27,
       look: i < 3 ? 1 : -1,
       face: i < 3 ? 1 : -1,

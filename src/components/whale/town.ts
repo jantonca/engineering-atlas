@@ -118,7 +118,7 @@ export function person(
   y: number,
   k: number,
   hands: Point[],
-  options: Partial<Stance> = {},
+  options: Partial<Stance> & { ground?: number } = {},
   walk = 0,
 ) {
   b.group(x, y, k, () => {
@@ -128,7 +128,8 @@ export function person(
           [-27, 0],
           [31, 0],
         ] as Point[])
-    for (const foot of feet) b.sprite('shadow', foot[0], 0, 0.87, 0, 0.6)
+    const ground = options.ground === undefined ? 0 : (options.ground - y) / k
+    for (const foot of feet) b.sprite('shadow', foot[0], ground, 0.87, 0, 0.6)
     actor(b.sprite, {
       i: id,
       x: 0,

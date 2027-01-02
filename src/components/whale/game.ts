@@ -4,19 +4,19 @@ import { beat } from './play.ts'
 import { photo } from './numbers.ts'
 import { boy, drum, person, type View } from './town.ts'
 import { shore, luminous, stream, shine } from './device.ts'
-import { child, post, worker, square } from './waterfront.ts'
-import { detailChange, initial, result, type Choices } from './choices.ts'
+import { child, post, worker, square, puppetAt } from './waterfront.ts'
+import { detailChange, result, type Choices } from './choices.ts'
 import { limb } from './geometry.ts'
 import { legs } from './actors.ts'
 
-function night(v: View, c: Choices) {
+function night(v: View, layers: 1 | 4) {
   const { b, w, h, t, phone } = v
   shore(v)
   stream(v, t, 1)
   const k = phone ? 0.188 : Math.min(0.54, h * 0.000792)
   const x = w * (0.5 + 0.021 * Math.cos(t * 0.76)),
     y = h * (phone ? 0.502 : 0.632)
-  luminous(v, x, y, k, t, !c.veil)
+  luminous(v, x, y, k, t, layers)
   shine(v, x, y, k, 1)
 
   // Leave gaps in the first row so the little faces behind can see.
@@ -24,7 +24,7 @@ function night(v: View, c: Choices) {
     const count = phone ? (row ? 6 : 10) : row ? 14 : 23
     for (let i = 0; i < count; i++) {
       const x = w * ((i + 0.51 + 0.17 * Math.sin(39 * i + row)) / count)
-      if (row && ((x > w * 0.816 && x < w * 0.94) || x < w * 0.148)) continue
+      if (row && ((x > w * 0.806 && x < w * (phone ? 0.99 : 0.94)) || x < w * 0.148)) continue
       const y = h - (row ? 10 : phone ? 60 : 48) + 5 * Math.sin(i)
       const z = (0.357 + 0.132 * row + 0.046 * Math.sin(i * 3.31)) * (phone ? 0.857 : 1.04)
       const look = x > w * 0.5 ? -1 : 1,
@@ -84,8 +84,12 @@ function night(v: View, c: Choices) {
     )
     b.crop('tailor', 0, 0, 1, 183 / 287, -67, -276, 170, 183)
     b.sprite('smile', -41, -247, 1, 0.54 + 0.05 * Math.sin(t * 3), 1, 666, 370)
-    b.sprite('arms', -26, -220, 1, -1.27, 1, 681, 397)
-    if (c.veil) b.sprite('bundle', -73, -86, 0.96, -0.23)
+    if (layers === 1) {
+      for (let i = 0; i < 3; i++) b.sprite('bundle', -79 + i * 3, -97 - 22 * i, 0.8, -0.12)
+      limb(b.sprite, 'arm', [-17, -183], [-18, -98], 1.15)
+      limb(b.sprite, 'arm', [-18, -98], [-87, -103], 1)
+      b.sprite('hand', -87, -103, 1)
+    } else b.sprite('arms', -26, -220, 1, -1.27, 1, 681, 397)
   })
 }
 
@@ -96,9 +100,9 @@ export function repair(
   seamAge = Infinity,
   zoomAge = Infinity,
 ) {
-  if (arrived) return night(v, c)
+  const { beats, layers } = result(c)
+  if (arrived) return night(v, layers)
   const { b, w, h, t, phone } = v
-  const { beats } = result(c)
   square(v, h * (phone ? 0.575 : 0.691))
   const k = phone ? 0.201 : Math.min((h - 128) / 966, 0.486)
   const y = phone ? h - 146 : h - 12
@@ -109,11 +113,11 @@ export function repair(
   state.stitchAt = c.triangles ? t + 0.86 : Infinity
   b.group(w * 0.54 - 970 * k, y - 956 * k, k, () => {
     parade(b, state, false, undefined, 0, {
-      one: c.veil,
+      layers,
       pulled: c.triangles ? detailChange(seamAge).pulled : 0,
     })
   })
-  if (c.veil)
+  if (layers === 1)
     for (let i = 0; i < 3; i++)
       b.sprite('bundle', w * 0.714, y + 7 - i * (phone ? 7 : 14), phone ? 0.34 : 0.59)
   const left = phone ? 88 : 225
@@ -146,17 +150,31 @@ export function repair(
   if (!c.worker) boy(v, phone ? 31 : 69, phone ? 82 : 93, phone ? 0.682 : 0.783, 0)
   line({ ...v, step: 0 }, beats)
 }
+
+// The two printed views share no choices with the live drawing. Frame the
+// head, so even the fin and its veils are outside the picture.
 export function game(v: View) {
-  const { step } = v
-  repair(
-    v,
-    {
-      ...initial,
-      triangles: step !== 0,
-      resolution: step !== 0,
-      orders: step !== 0,
-      veil: step === 3,
-    },
-    step > 1,
-  )
+  const { b, w, h, t, phone, step } = v
+  const k = phone ? 0.53 : 1.18
+  const x = w * (phone ? 0.145 : 0.31) + 843 * k
+  const y = h * (step ? 0.41 : 0.51) + 343 * k
+  if (step) {
+    shore(v)
+    stream(v, t, 1)
+    luminous(v, x, y, k, t)
+    shine(v, x, y, k, 1)
+  } else {
+    square(v, h * 0.76)
+    puppetAt(v, x, y, k, t)
+    boy(v, phone ? 35 : 102, h * (phone ? 0.355 : 0.48), phone ? 0.78 : 1.57, 0)
+    return
+  }
+  drum(v, w * (phone ? 0.214 : 0.16), h - 8, phone ? 0.56 : 0.84)
+  for (let i = 0; i < 5; i++) {
+    const size = (phone ? 0.37 : 0.48) + 0.052 * Math.sin(i * 5)
+    const sign = i < 2 ? 1 : -1
+    person(b, i, w * (0.365 + i * 0.131), h - 9, size, [[-73, -214], [72, -233]], {
+      look: sign, face: sign, nod: -0.28 * sign, costume: i % 4,
+    })
+  }
 }

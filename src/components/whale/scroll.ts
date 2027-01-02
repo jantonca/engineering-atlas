@@ -1,7 +1,7 @@
 import { shelves } from './shelves.ts'
 import { scrollScene, beats as selectCaption, motion, rise } from '../../scripts/scenes'
 import { register, props } from './surface.ts'
-import { onPause, pause } from './pause.ts'
+import { onPause, pause, reduced } from './pause.ts'
 import { paint, type Paint } from './town.ts'
 import noon from './plates/noon.webp?url'
 import sunset from './plates/sunset.webp?url'
@@ -11,8 +11,8 @@ import rollers from './plates/paints.json'
 import boxes from './plates/noon.json'
 import type { Brush } from './batch.ts'
 
-const preference = matchMedia(
-  '(prefers-reduced-motion: reduce), (max-height: 500px), (max-width: 360px) and (max-height: 610px)',
+const compact = matchMedia(
+  '(max-height: 500px), (max-width: 360px) and (max-height: 610px)',
 )
 const button = document.querySelector<HTMLButtonElement>('[data-parade-pause]')!
 button.onclick = () => pause()
@@ -99,15 +99,17 @@ const near = new IntersectionObserver(
   { rootMargin: '145% 0px' },
 )
 function layout() {
-  if (preference.matches) document.documentElement.classList.remove('motion')
+  if (reduced.matches || compact.matches) document.documentElement.classList.remove('motion')
   else if (motion())
     for (const track of document.querySelectorAll<HTMLElement>('[data-location]'))
       if (!mounts.has(track)) near.observe(track)
 }
-preference.onchange = () => {
-  document.documentElement.classList.toggle('motion', !preference.matches)
+function changeLayout() {
+  document.documentElement.classList.toggle('motion', !reduced.matches && !compact.matches)
   layout()
   rise()
   dispatchEvent(new Event('resize'))
 }
+reduced.addEventListener('change', changeLayout)
+compact.addEventListener('change', changeLayout)
 layout()

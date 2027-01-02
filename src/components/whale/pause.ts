@@ -1,4 +1,6 @@
-// The opening and the three locations use the same choice.
+// Read the preference once and let change events settle each scene.
+export const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+
 const key = 'parade-paused'
 let stopped = false
 try {

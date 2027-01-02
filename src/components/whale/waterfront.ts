@@ -137,13 +137,12 @@ export function worker({ b, t }: View, x: number, y: number, k: number, walk: nu
     b.sprite('rail', 0, -154)
   })
 }
-export function puppetAt(v: View, x: number, feet: number, k: number, t: number, soft = true) {
+export function puppetAt(v: View, x: number, feet: number, k: number, t: number, layers?: 1 | 4) {
   const { b } = v
   const body = whale({ ...clock(replay()), t, swim: t }, false)
   b.group(x - 971 * k, feet - 793 * k, k, () => {
     puppet(b, body, false)
-    if (soft) veils(b, body)
-    else b.mesh('near', 28, 10, (x, y) => body.fin(x, y))
+    veils(b, body, layers)
   })
   return body
 }

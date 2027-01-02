@@ -9,7 +9,8 @@ import { paint } from '../town.ts'
 export async function studio(lesson, phone) {
   const canvas = document.createElement('canvas')
   canvas.width = phone ? 468 : 1104
-  canvas.height = phone ? 688 : 464
+  const portraitHeight = lesson === 'game' ? 670 : 574
+  canvas.height = phone ? Math.floor(portraitHeight * 1.2) : 464
   const gl = canvas.getContext('webgl2', { alpha: false, depth: false, antialias: false })
   const b = await batch(gl)
   const draw = (await import(/* @vite-ignore */ '/src/components/whale/' + lesson + '.ts'))[lesson]
@@ -30,7 +31,7 @@ export async function studio(lesson, phone) {
     if (lesson !== 'loading') await b.prepareSchool()
   }
   if (['detail', 'loading'].includes(lesson)) await sheet('sunset', shelves.sunset)
-  if (['pixels', 'game'].includes(lesson)) await sheet('paints', shelves.paints)
+  if (lesson === 'pixels') await sheet('paints', shelves.paints)
   function render(step, p = 0.74, t = 2.54) {
     paint(b, phone, step, p, t, draw)
     return canvas
@@ -38,10 +39,11 @@ export async function studio(lesson, phone) {
   function strip() {
     const all = document.createElement('canvas')
     all.width = phone ? 390 : 900
-    const h = phone ? 574 : 378
-    all.height = h * 4
+    const h = phone ? portraitHeight : 378
+    const rows = lesson === 'game' ? 2 : 4
+    all.height = h * rows
     const ctx = all.getContext('2d')
-    for (let i = 0; i < 4; i++)
+    for (let i = 0; i < rows; i++)
       ctx.drawImage(
         render(
           i,

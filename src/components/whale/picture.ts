@@ -32,9 +32,44 @@ export function puppet({ mesh, sprite }: Brush, body: Body, hill: boolean) {
     if (k > 0.01) sprite('spark', ...body.point(...gleams[j]), k * 0.79, 0.29)
   }
 }
-export function veils({ mesh }: Brush, body: Body) {
-  mesh('tulle', 24, 9, (x, y) => body.fin(x, y, 2))
-  mesh('lace', 30, 10, (x, y) => body.fin(x, y, 1))
+export function veils(
+  { mesh, opacity, line }: Pick<Brush, 'mesh' | 'opacity' | 'line'>,
+  body: Body,
+  layers?: 1 | 4,
+) {
+  if (layers) {
+    // Each game layer is the fabric from the washing line. Pin its top
+    // edge under the fin and let the hems trail at different heights.
+    opacity(0.96)
+    for (let i = layers - 1; i >= 0; i--) {
+      // A light stitched hem keeps a single veil visible against the lights.
+      // The 333-unit print includes 11 units of margin before the fabric.
+      const pins: Point[] = []
+      const hem: Point[] = []
+      for (let j = 0; j <= 20; j++) {
+        const u = (-11 + (333 * j) / 20) / 283
+        const seam = 493 + 52 * sin(u * Math.PI) - 56 * u ** 3
+        const length = 198 + i * 24 + 16 * sin(u * 3 * Math.PI)
+        const root = 813 + 518 * u
+        const pin = body.fin(root, seam)
+        const end = body.fin(root + 45 + 16 * i, seam + length, 1 + i / 3)
+        // Cloth hangs from the fin even on its downstroke.
+        pins.push(pin)
+        hem.push([end[0], Math.max(pin[1] + length * 0.86, end[1])])
+      }
+      mesh('veil', 20, 8, (_, y, j) => {
+        const drop = (y + 207) / 370
+        const [x, top] = pins[j]
+        return [x + (hem[j][0] - x) * drop, top + (hem[j][1] - top) * drop]
+      })
+      for (let j = 2; j < hem.length - 1; j++) line('gold', hem[j - 1], hem[j], 4)
+    }
+    opacity()
+  } else {
+    // The opening has two pairs of veils painted into its own sheet.
+    mesh('tulle', 24, 9, (x, y) => body.fin(x, y, 2))
+    mesh('lace', 30, 10, (x, y) => body.fin(x, y, 1))
+  }
   mesh('near', 28, 10, (x, y) => body.fin(x, y), cos(body.phase))
 }
 export function picture(brush: Brush, state: State, hill: boolean) {
@@ -53,7 +88,7 @@ export function parade(
   hill: boolean,
   distance?: number,
   glance = 0,
-  game?: { one: boolean; pulled: number },
+  game?: { layers: 1 | 4; pulled: number },
 ) {
   const { sprite, spar, line, shade } = brush
   const body = whale(state, hill)
@@ -118,8 +153,7 @@ export function parade(
         if (tip[1] > y) spar({ top: pole.bottom, bottom: tip, bend: bow * c.s }, 1.1 * c.s)
       }
     }
-  if (game?.one) brush.mesh('near', 28, 10, (x, y) => body.fin(x, y))
-  else veils(brush, body)
+  veils(brush, body, game?.layers)
   if (game) {
     // Unpick the inner stitches. The silhouette never changes.
     for (let i = 0; i < 12 * (1 - game.pulled); i++) {

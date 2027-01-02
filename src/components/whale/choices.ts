@@ -21,15 +21,13 @@ export const initial: Choices = {
 }
 export function result(c: Choices) {
   const caller = cpu(c.orders ? calls.together : calls.separate)
-  const crew = gpu(
-    c.triangles ? triangles.near : triangles.original,
-    c.resolution ? limit : 3,
-    c.veil ? 1 : 4,
-  )
+  const layers: 1 | 4 = c.veil ? 1 : 4
+  const crew = gpu(c.triangles ? triangles.near : triangles.original, c.resolution ? limit : 3, layers)
   const beats = interval(caller, crew)
   return {
     caller,
     crew,
+    layers,
     beats,
     late: beats === 1 ? 'Neither' : caller > crew ? 'Caller' : 'Crew',
     room: budget - crew,

@@ -46,7 +46,7 @@ import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,m
 ]} />
 
 <div id="frame" class="whale-chapter">
-<Predict id="frame" question={`For each picture the CPU needs ${ms(caller)} ms and the GPU needs ${ms(crew)} ms. You fix only the GPU. It now needs ${ms(repaired)} ms. At ${hz} beats a second, how many new pictures do you get if work always starts on a beat?`} options={[
+<Predict id="frame" question={`The CPU needs ${ms(caller)} ms per picture. You cut GPU time from ${ms(crew)} to ${ms(repaired)} ms. In this model both jobs start on the same beat. The next pair starts on the first beat when both are done. The screen refreshes ${hz} times a second. How many of those beats show a new picture?`} options={[
   {label:'60. The GPU was the problem.',why:`It took longer, but the CPU still needs ${ms(caller)} ms. That is more than one beat.`},
   {label:'30. Now the CPU is late.',right:true,why:`${ms(caller)} ms falls between one beat and two. You get a new picture every second beat.`},
   {label:'20. Nothing changes.',why:'That would happen if you fixed only the CPU. The GPU would still need three beats.'}
@@ -63,7 +63,7 @@ import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,m
 
 <div class="parade-note">
   <p>At 120 Hz you get {ms(1000/120)} ms. Test on a cheap phone, then again when it is warm. It may <a href="https://developer.android.com/games/optimize/adpf/thermal">slow down</a>.</p>
-  <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame">requestAnimationFrame</a> timestamps show gaps between callbacks. To find the cause, inspect the <a href="https://developer.chrome.com/docs/devtools/performance/reference">main thread and GPU tracks</a>. See also <a href="/web-performance/#response">input delay</a>.</p>
+  <p>Compare <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame">requestAnimationFrame</a> timestamps across frames to spot gaps in the animation. To find the cause, inspect the <a href="https://developer.chrome.com/docs/devtools/performance/reference">main thread and GPU tracks</a>. See also <a href="/web-performance/#response">input delay</a>.</p>
 </div>
 
 <Say topic="Frame budget">I check which job is late first. Otherwise I might make the picture worse and save no time.</Say>
@@ -72,10 +72,10 @@ import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,m
 import { panelCount } from '../components/whale/panels.ts'
 
 <div id="detail" class="whale-chapter">
-<Predict id="detail" question="The far whale gets a simpler mesh with fewer triangles. It comes closer. Where do you first see that triangles are missing?" options={[
-  {label:'In the folds of the cloth.',why:'A normal map can still make painted folds catch the light.'},
-  {label:'At the outline of the tail.',right:true,why:'The triangles set the outline. A painted texture cannot round those corners.'},
-  {label:'In the colours.',why:'The colours can come from the same texture on both whales.'}
+<Predict id="detail" question="The distant whale gets a simpler mesh. Its colour texture still fits, and a normal map makes the folds catch the light again. When the whale comes closer, what can still look jagged?" options={[
+  {label:'The shading of the folds.',why:'The folds may have lost their shape, but the normal map restores their shading here.'},
+  {label:'The outline of the tail.',right:true,why:'The simpler mesh gives the tail sharp corners. A normal map changes the lighting but cannot round the outline.'},
+  {label:'The colours of the panels.',why:'A poor fit can distort colours. Here the colour texture still lines up with the panels.'}
 ]} />
 
 <SceneHead id="mesh" n="02" topic="How many triangles does the whale need?" title="Spend triangles where people can see them." accent="where people can see them." />
@@ -127,7 +127,7 @@ import Game from '../components/whale/Game.astro'
   {label:'A lower resolution.',why:'The crew paints fewer squares. The caller still reads the whole list.'}
 ]} />
 
-<SceneHead id="shoal" n="04" topic="Why is the caller out of breath?" title={`Give one order for ${fish} fish.`} accent="one order" />
+<SceneHead id="shoal" n="04" topic="Why is the caller out of breath?" title="How can the caller shorten the list?" accent="shorten the list?" />
 
 <Scroll location="orders" captions={[
   {title:'One at a time.',text:`Each order to draw is a draw call. The CPU spends time on it even for a tiny fish. The town needs ${calls.separate} calls and ${ms(caller)} ms of CPU time. Until the last call, each photo shows the old shoal.`,picture:'The caller unrolls a list across the street. The fish turn one by one.'},
@@ -173,7 +173,7 @@ import Game from '../components/whale/Game.astro'
   {label:'No. Both use the same GPU.',why:'Even on the same hardware, the two can divide the work differently.'}
 ]} />
 
-<SceneHead id="bay" n="06" topic="What can this phone draw?" title="Ask the phone first. Then choose." accent="Then choose." />
+<SceneHead id="bay" n="06" topic="What can this phone draw?" title="Who moves the lights across the bay?" accent="across the bay?" />
 
 <Scroll location="device" captions={[
   {title:'A sky full of paper.',text:`In the town’s first WebGL 2 version the CPU calculates ${count(lights)} positions for every picture and sends the list to the GPU. Moving the list takes time.`,picture:'The caller disappears under paper. The lights move in jumps.'},
@@ -281,8 +281,8 @@ For the rest of the page, see [how to trace a slow response](/web-performance/#r
     role:'Present a scene in a supported headset or in augmented reality.',
     instead:'Offer a regular 3D viewer when people need to use Safari on an iPhone.'},
   {name:'OffscreenCanvas',href:'https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas',maturity:'Stable',
-    role:'Move drawing into a worker. The API has been widely available since March 2023.',
-    instead:'Keep a normal canvas when input is responsive and GPU work sets the pace.'}
+    role:'Major browsers supported basic drawing by March 2023 and WebGL 2 in a worker by September 2023, with Safari 17.',
+    instead:'Test the WebGL 2 context in the worker first. Keep drawing on the page if the worker cannot create it.'}
 ]} />
 
 WebGPU, its shader language [WGSL](https://www.w3.org/TR/WGSL/) and WebXR are W3C Candidate Recommendation Drafts. The [Web Almanac](https://almanac.httparchive.org/en/2025/generative-ai#webgpu) found WebGPU on 0.243% of desktop pages in July 2025, up from 0.035% a year earlier. That is fast growth from a small base. [Safari on iOS](https://caniuse.com/webxr) lacks WebXR.
@@ -396,10 +396,10 @@ Keep the product view in the canvas. Move the name, price and a native Buy butto
 
 <RefSection id="sources" kicker="Sources" title="Check the evidence">
 
-Checked 2 January 2027, including the links under [tools](#tools) and [AI](#ai). The town and its whale are fictional. We used simple models for all the times, sizes and counts in the lessons and drills. We did not measure a real product. We assume that the CPU and GPU start together. The next pair of jobs starts at the first refresh when both are ready.
+Checked 2 January 2027, including the links under [tools](#tools) and [AI](#ai). The town and its whale are fictional. We used simple models for all the times, sizes and counts in the lessons and drills. We did not measure a real product.
 
 - **Frame time.** [Chrome traces](https://developer.chrome.com/docs/devtools/performance/reference) · [WebGL best practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) · [Drawing on demand](https://r3f.docs.pmnd.rs/advanced/scaling-performance)
 - **Files and memory.** [Texture quality](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md) · [GPU formats](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md) · [glTF extensions](https://github.com/KhronosGroup/glTF/blob/main/extensions/README.md)
-- **Browser support.** [WebGPU implementation status](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status) · [CPU costs](https://developer.chrome.com/docs/web-platform/webgpu/overview) · [Restoring WebGL](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/webglcontextrestored_event) · [Replacing a lost device](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost)
+- **Browser support.** [OffscreenCanvas dates](https://github.com/web-platform-dx/web-features/blob/main/features/offscreen-canvas.yml.dist#L118-L128) · [Safari 17](https://webkit.org/blog/14445/) · [WebGPU implementation status](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status) · [CPU costs](https://developer.chrome.com/docs/web-platform/webgpu/overview) · [Restoring WebGL](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/webglcontextrestored_event) · [Replacing a lost device](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost)
 
 </RefSection>

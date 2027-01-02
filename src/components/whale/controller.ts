@@ -1,6 +1,6 @@
 import { feedback, verdict, initial, result, type Option } from './choices.ts'
 import { budget, ms } from './numbers.ts'
-import { onPause, pause } from './pause.ts'
+import { onPause, pause, reduced } from './pause.ts'
 import { register } from './surface.ts'
 import { paint } from './town.ts'
 import { gameProps } from './port.ts'
@@ -14,7 +14,7 @@ export function play(section: HTMLElement) {
   const clock = find('[data-clock]'),
     start = find('[data-start]')
   const sail = section.querySelector<HTMLButtonElement>('[data-sail]')!
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  let still = reduced.matches
   let held = false,
     live = false,
     finished = false,
@@ -28,7 +28,7 @@ export function play(section: HTMLElement) {
       stage,
       prepare: gameProps,
       frame(b, hill, elapsed) {
-        const run = !held && !reduce.matches
+        const run = !held && !still
         if (run) t += elapsed
         paint(b, hill, 0, 1, t, (v) => repair(v, c, finished, t - seamAt, t - zoomAt))
         return run
@@ -36,7 +36,7 @@ export function play(section: HTMLElement) {
       show(visible) {
         live = visible
         stage.toggleAttribute('data-live', live)
-        clock.hidden = !live || reduce.matches
+        clock.hidden = !live || still
       },
     },
     // A direct jump can leave the paint sheet unloaded. Wait until the bay scrolls out.
@@ -49,11 +49,18 @@ export function play(section: HTMLElement) {
     clock.setAttribute('aria-label', held ? 'Resume all scenes' : 'Pause all scenes')
     update(false)
   })
-  reduce.onchange = () => {
-    if (reduce.matches) seamAt = zoomAt = -Infinity
-    clock.hidden = !live || reduce.matches
+  reduced.addEventListener('change', ({ matches }) => {
+    still = matches
+    if (still) {
+      seamAt = zoomAt = -Infinity
+      if (document.activeElement === clock) {
+        const next = finished ? sail : find('[data-option]')
+        next.focus({ preventScroll: true })
+      }
+    }
+    clock.hidden = !live || still
     update()
-  }
+  })
   // Keep the whole picture above the choices when arriving by keyboard
   // or after scrolling down to read the result.
   function centre() {
@@ -62,6 +69,19 @@ export function play(section: HTMLElement) {
     if (box.bottom > innerHeight || box.top < 52)
       panel.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
+  // The preceding sticky tracks change height with the viewport.
+  // Check after layout, and only follow a control that still has focus.
+  window.addEventListener('resize', () => {
+    if (!section.contains(document.activeElement)) return
+    requestAnimationFrame(() => {
+      const focused = document.activeElement
+      if (!(focused instanceof HTMLButtonElement) || !section.contains(focused)) return
+      const rect = focused.getBoundingClientRect()
+      if (rect.top >= 58 && rect.bottom <= innerHeight - 6) return
+      if (find('.playground').offsetHeight <= innerHeight - 54) centre()
+      else focused.scrollIntoView({ block: 'center', behavior: 'instant' })
+    })
+  })
   function report(key?: Option) {
     const r = result(c)
     const win = r.beats === 1
@@ -73,7 +93,6 @@ export function play(section: HTMLElement) {
       : r.beats === 2
         ? 'Every 2nd beat'
         : 'Every 3rd beat'
-    stage.style.setProperty('--slide', String(finished ? (c.veil ? 3 : 2) : win ? 1 : 0))
     sail.disabled = !win
     sail.textContent = finished ? 'Change something' : 'To the harbour'
     toggles.hidden = finished
@@ -87,7 +106,7 @@ export function play(section: HTMLElement) {
     button.onclick = () => {
       attempts++
       c[key] = !c[key]
-      const at = c[key] && !held && !reduce.matches ? t : -Infinity
+      const at = c[key] && !held && !still ? t : -Infinity
       if (key === 'triangles') seamAt = at
       if (key === 'resolution') zoomAt = at
       button.setAttribute('aria-pressed', String(c[key]))

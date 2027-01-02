@@ -35,11 +35,11 @@ export function luminous(
   y: number,
   k: number,
   t: number,
-  soft = true,
+  layers?: 1 | 4,
   lit = 1,
 ) {
   const { b } = v
-  const body = puppetAt(v, x, y, k, t, soft)
+  const body = puppetAt(v, x, y, k, t, layers)
   b.group(x - 971 * k, y - 793 * k, k, () => {
     const points: Point[] = []
     for (let i = 0; i <= 12; i++) {
@@ -348,7 +348,7 @@ export function device(v: View) {
   const strength = step === 3 && p > 0.82 ? a.back : 1
   stream(v, a.instant, a.flow, a.back ? 0 : fall, strength)
   if (sink < 1) {
-    luminous(v, x, y + down, k, a.instant, true, step === 3 ? lit : 1)
+    luminous(v, x, y + down, k, a.instant, undefined, step === 3 ? lit : 1)
     shine(v, x, y + down, k, step === 3 ? lit : a.flow)
   }
   if (step === 2) family(v, a.phones)

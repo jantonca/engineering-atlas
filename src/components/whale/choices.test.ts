@@ -2,6 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { detailChange, initial, keys, extras, result, verdict } from './choices.ts'
 import { directions, fish, calls, unpack, harbourTime, memory, texture } from './acts.ts'
+import { veils } from './picture.ts'
+import { whale } from './whale.ts'
+import { clock, replay } from './play.ts'
 import { shelves } from './shelves.ts'
 import daylight from './plates/noon.json' with { type: 'json' }
 import harbour from './plates/harbour.json' with { type: 'json' }
@@ -30,6 +33,25 @@ test('all 32 parades, including undoing either of two alternatives', () => {
   }
   assert.deepEqual(routes, [11, 14])
 })
+test('the game draws every charged veil under the opaque fin', () => {
+  const body = whale(clock(replay()), false)
+  for (const veil of [true, false]) {
+    const { layers } = result({ ...initial, veil })
+    const fabric: string[] = []
+    let alpha = 1
+    veils({
+      opacity(value = 1) { alpha = value },
+      line(_, start, end) { assert.ok([...start, ...end].every(Number.isFinite)) },
+      mesh(name) {
+        if (name === 'veil') assert.ok(alpha > 0 && alpha < 1)
+        else assert.equal(alpha, 1)
+        fabric.push(name)
+      },
+    }, body, layers)
+    assert.deepEqual(fabric, [...Array(veil ? 1 : 4).fill('veil'), 'near'])
+  }
+})
+
 test('the turn, cloth, panel folds and passing lights finish near the end', () => {
   assert.equal(directions(2, 0.56).turn, 1)
   assert.equal(directions(2, 0.56).hat, 0)

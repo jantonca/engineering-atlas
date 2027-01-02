@@ -1,4 +1,4 @@
-import { pause as stop, onPause, isPaused } from './pause.ts'
+import { pause as stop, onPause, isPaused, reduced } from './pause.ts'
 import { register } from './surface.ts'
 import { change, clock, finish, replay } from './play.ts'
 import { picture } from './picture.ts'
@@ -11,7 +11,6 @@ export function opening(root: HTMLElement) {
   const pause = get<HTMLButtonElement>('.pause'),
     again = get<HTMLButtonElement>('.again'),
     call = get<HTMLButtonElement>('.call')
-  const reduced = matchMedia('(prefers-reduced-motion:reduce)')
   let play = reduced.matches ? finish() : replay()
   function buttons() {
     if (reduced.matches && (document.activeElement === pause || document.activeElement === again))
@@ -65,10 +64,10 @@ export function opening(root: HTMLElement) {
     redraw()
   }
   pause.onclick = () => stop(!play.paused)
-  reduced.onchange = () => {
+  reduced.addEventListener('change', () => {
     play = play.cue?.to === 0 ? change(finish(), true) : finish()
     play.paused = reduced.matches || isPaused()
     buttons()
     redraw()
-  }
+  })
 }
