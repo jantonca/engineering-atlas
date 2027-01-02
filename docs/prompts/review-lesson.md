@@ -1,4 +1,4 @@
-Review guide {{NN}}, "{{TITLE}}". Another Codex session rebuilt it in the design of guide 01. You are the reviewer: do not edit, create or delete files in the repository. Save screenshots only in `{{SHOTS}}`.
+Review guide {{NN}}, "{{TITLE}}". Another Codex session revised it. Check the changes against the brief and the shared lesson pattern. You are the reviewer: do not edit, create or delete files in the repository. Save screenshots only in `{{SHOTS}}`.
 
 Use the `atlas-review` skill, with `docs/lesson-pattern.md` as the standard. The changes are `git diff {{BASE}}...HEAD`. The reference is guide 01 at `/frontend-system-design/`.
 

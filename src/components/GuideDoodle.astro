@@ -2,7 +2,7 @@
 interface Props { number: string }
 const { number } = Astro.props;
 
-// At index size each planned topic uses a silhouette and one ink detail.
+// At index size each guide uses a silhouette and one ink detail.
 const symbols: Record<string, [string, string, string]> = {
   '01': ['M2 4h10v8H2z M20 4h10v8H20z M11 22h10v8H11z','M7 12v5h18v-5m-9 5v5','#c4d5e3'],
   '02': ['M3 4h17v23H3z M17 16h13v14H17z','M7 10h8m-8 5h5m8 8 3 3 5-7','#b3dac1'],
@@ -21,7 +21,7 @@ const symbols: Record<string, [string, string, string]> = {
   '15': ['M9 11Q5 11 4 18l-1 6q0 5 5 5h16q5 0 5-5l-1-6q-1-7-5-7Z','M4 22h24M9 12l-1 10m8-11v11m7-10 1 10','#ffb45e'],
   '16': ['M6 20Q0 18 4 13Q1 7 8 7Q11 2 16 6Q21 3 23 9Q28 11 24 16Q26 22 19 22Q16 26 12 23Q6 26 6 20Z','M9 13q0-3 3-2t3-1','#fff0c9'],
   '17': ['M6 21C7 14 15 2 22 2C31 2 25 18 19 24Q9 32 6 21Z','M10 21Q16 7 22 4M16 21Q22 12 24 7M15 6Q20 7 25 12M11 11Q17 12 23 17M8 16Q15 17 20 22','#ffcc57'],
-  '18': ['M2 20h6v6H2z M24 6h6v6h-6z M9 3h5v5H9z','M6 20Q8 5 24 9M8 16l3-8m3-2 10 2','#f0bdd5'],
+  '18': ['M2 18Q2 10 11 10C18 10 19 18 25 15Q21 13 22 8Q26 8 27 11Q28 8 31 7Q32 13 28 15C27 23 19 26 11 25Q2 25 2 18Z','M2 19Q6 21 10 19M6.5 16h.4','#71c9d6'],
 };
 const symbol = symbols[number];
 ---
@@ -41,9 +41,13 @@ const symbol = symbols[number];
     <path d="M7 27Q1 21 4 9Q12 15 13 25L9 30Z" fill="#76b783"/>
     <path d="M6 27Q10 17 29 17Q23 19 20 24Q16 29 10 28L8 31Z" fill="#afdb89"/>
   </g>}
+  {number === '18' && <g stroke-width="1.6">
+    <path d="M13 18q0 6 7 4l-3-4" fill="#4895b6"/>
+    <path class="spout" d="M11 7Q9 3 6 5m6 2q1-5 5-4"/>
+  </g>}
 </svg>
 
 <style>
-  .handle, .ropes, .cable, .legs { stroke: light-dark(#2b2941, #ffdbb7); }
+  .handle, .ropes, .cable, .legs, .spout { stroke: light-dark(#2b2941, #ffdbb7); }
   .doodle { display: block; width: 4.5rem; height: auto; }
 </style>

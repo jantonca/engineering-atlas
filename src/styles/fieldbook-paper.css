@@ -41,83 +41,14 @@
   border-inline: 1px solid light-dark(#da818a48, #ff94a439);
   pointer-events: none;
 }
-.fieldbook + .guide-end { width: min(94%, var(--page-max)); padding-block: 3rem; }
-.fieldbook .ln-sheet { max-height: 85svh; overflow-y: auto; }
-.fieldbook nav.localnav {
-  background: var(--paper);
-  border-block: 1px solid var(--line);
-  border-top-style: dashed;
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--line) 18%, transparent);
-  backdrop-filter: none;
-}
-.fieldbook .ln-inner { padding-inline: var(--gutter); gap: 1rem; }
-.fieldbook .ln-title { font: 700 1.08rem/1.1 var(--marker); }
-.fieldbook .ln-list { gap: clamp(.35rem, 1.5vw, 1.2rem); }
-.fieldbook .ln-list a {
-  padding: .45rem .6rem .4rem;
-  border: 1px solid color-mix(in srgb, var(--ink) 48%, transparent);
-  border-radius: 3px 5px 2px 3px;
-  font: 600 .9rem/1.25 var(--font-body);
-  background: var(--sheet);
-}
-.fieldbook .ln-list li:nth-child(3n + 1) { --tab: var(--mint); }
-.fieldbook .ln-list li:nth-child(3n + 2) { --tab: var(--lavender); }
-.fieldbook .ln-list li:nth-child(3n) { --tab: var(--amber); }
-.fieldbook .ln-list a { border-block-end: 3px solid var(--tab); }
-.fieldbook .ln-list a:hover { background: var(--tab); }
-
-.fieldbook .ln-inner a[aria-current] { background: var(--yellow); color: #2c2330; box-shadow: inset 0 -2px #5a4955; }
-.fieldbook .ln-n { font: 700 .85em var(--marker); }
-.fieldbook .ln-toggle, .fieldbook .ln-sheet a { font-family: var(--font-body); font-size: 1rem; }
-.fieldbook .ln-sheet { inset: auto 0 0 auto; width: min(100%, 27rem); border: 1px solid var(--line); }
 @media (max-width: 40rem) {
   .fieldbook { width: calc(100% - 1.15rem); margin-top: .25rem; --gutter: clamp(.6rem, 3vw, 1rem); }
   .fieldbook::before { width: calc(var(--binding) + 2px); background-size: 100% 2.5rem; }
 }
 
-.fieldbook .guide-body #stock-service {
-  padding-block: clamp(1.8rem, 3vw, 3rem);
-}
-.fieldbook .guide-body #stock-title {
-  display: inline;
-  padding-inline: .18em;
-  font: 700 clamp(1.8rem, 3.3vw, 2.85rem)/1.36 var(--marker);
-  letter-spacing: -.04em;
-  background: linear-gradient(178deg, transparent 20%, var(--mint) 22% 78%, transparent 81%);
-  box-decoration-break: clone;
-}
-.fieldbook .guide-body #stock-service > p {
-  margin: .65rem 0 1.4rem;
-  font: 400 clamp(1rem, 1.3vw, 1.125rem)/1.6 var(--font-body);
-  max-width: 62ch;
-}
-
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .fieldbook .localnav::after {
-      content: '';
-      position: absolute;
-      inset: auto 0 -2px;
-      height: 3px;
-      background: var(--blue);
-      transform-origin: left;
-      animation: reading-position linear both;
-      animation-timeline: scroll(root block);
-      pointer-events: none;
-    }
-    @keyframes reading-position { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  /* MPA navigation stays native; Base.astro switches it on. Only the chapter marker travels between pages. */
+  /* Base.astro enables native page transitions. Animate named elements only. */
   ::view-transition-group(*) { animation-duration: var(--motion-scene); animation-timing-function: var(--ease-ink); }
   ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
   ::view-transition-old(root) { opacity: 0; }
-  .fieldbook .ln-list a { transition: transform var(--motion-control) var(--ease-ink), background-color var(--motion-control); }
-  .fieldbook .ln-list a:is(:hover, :focus-visible) { transform: translateY(-2px); }
-  .chapter:target .ch-kicker, .review:target .rv-kicker, .quiz:target .qz-kicker {
-    animation: mark-section var(--motion-scene) var(--ease-ink);
-  }
-  @keyframes mark-section { from { transform: translateY(4px) rotate(-2deg); } }
 }

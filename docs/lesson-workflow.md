@@ -1,6 +1,6 @@
 # Lesson workflow
 
-How each guide moves to the design of guide 01, one guide at a time and in study order. Claude Code directs the art and judges each phase. Codex builds, reviews and fixes. You accept the result.
+All 18 guides use the design of guide 01. Use this process for a substantial revision. Claude Code directs the art and judges each phase. Codex builds, reviews and fixes. You accept the result.
 
 | Role | Who | Does |
 |---|---|---|
@@ -13,7 +13,7 @@ The rules for the page are in [lesson-pattern.md](lesson-pattern.md). The prompt
 
 ## 1. Set up
 
-Branch each guide from `origin/main` once the previous guides have merged. While an earlier guide is still open, branch from its branch instead, so the new guide gets the latest script and shared parts.
+Start a worktree from `origin/main` for the guide you are revising.
 
 ```sh
 git fetch origin
@@ -38,6 +38,7 @@ The errors keep coming, one or two per review round. Guide 10: orders called pla
 - **Stay close for the key action.** Give it the most time. As the view widens, keep the detailed drawing until it looks small.
 - **Keep the scale fixed when length carries meaning.** In guide 17 the rope must visibly shorten before the camera moves closer.
 - **Return to the opening view** when the ending answers the first question. The reader can see what changed.
+- **Check who is still on stage.** Let people leave before the next group brings in a prop they would walk through.
 - **Break crowds into uneven groups.** Leave gaps and vary where people look. Equal spacing makes them look like soldiers.
 - **Let the reader advance the game.** Wait for Next after each result. The last picture should show the effects of this reader’s choices.
 - **Test the numbers across scenes.** Calculate shared totals in one module. In guide 15, the brief allowed more reasoning tokens than the cabin could hold.
@@ -68,13 +69,13 @@ cd /private/tmp/atlas-guide-NN && CODEX_BIN=<path to codex> CODEX_MODEL=gpt-6.3-
 |---|---|---|
 | 1 | `build NN` | Build the hero from the approved still and show it to the owner |
 | 2 | `direct NN /abs/path/notes-phase2.md "<commit message>"` | Once the hero works, apply the notes and build decisions 1 to 3 |
-| 3 | `direct NN /abs/path/notes-phase3.md "<commit message>"` | Notes, then decisions 4 and 5 and the game |
-| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Notes, then the reference sections. Guides 14 to 17 kept the old page until the owner accepted the replacement. |
+| 3 | `direct NN /abs/path/notes-phase3.md "<commit message>"` | Apply the notes and build the remaining decisions and the game |
+| 4 | `direct NN /abs/path/notes-phase4.md "<commit message>"` | Finish the study sections. Keep the current page until the owner accepts the revision. |
 | 5 | `direct NN /abs/path/notes-phase5.md "<commit message>"` | Replace the old guide and check incoming links, the index and search. |
 
 `direct` resumes the builder's session with your notes and commits the result. The script changes into the worktree, so give the notes file as an absolute path. If a run is interrupted, for example when the laptop sleeps, `resume` continues the build in the same session. Use `xhigh` from the start: at `high`, Codex skipped parts of the brief.
 
-The script commits each step, because Git is read-only inside the Codex sandbox. It stops any dev server on port 4360, and the `review` step fails if the reviewer changed files. Its settings:
+The script commits the builder’s changes after each step. It stops any dev server on port 4360, and the `review` step fails if the reviewer changed files. Its settings:
 
 - `sandbox_mode=workspace-write` with network access, so the dev server can open its port.
 - `approval_policy=never`, because `codex exec` cannot show approval requests. Only the Chrome tools are approved without asking, and they use a temporary profile with no logins.
@@ -89,7 +90,7 @@ Do not trust the report. Open the page in Chrome DevTools and check it against t
 - Desktop at 1512×749 in the dark theme. Phone with `emulate` at 390×844 with mobile and touch, in the light theme. Also reduced motion, and 320×225 for 400 % zoom.
 - Set `document.documentElement.style.scrollBehavior = 'auto'`. Define a helper that scrolls a scene to progress `p`: the track's top minus the stage's sticky top, plus (track height − stage height) × `p`. Wait 1.5 s before each screenshot. Each emulation change reloads the page and removes the helper. Check the scene attribute Codex used (`data-museum-scene` in guide 08, `data-hotel-scene` in guide 09).
 - Sample each beat at its start, middle and end. The beat's key picture must appear early in its caption and be complete before 90 % of its window.
-- Play the game with `press_key` (Tab, Shift+Tab, Space, Enter, Escape) in both builds. Check `document.activeElement` after each step.
+- Play the game with `press_key` (Tab, Shift+Tab, Space, Enter, Escape). Check `document.activeElement` after each step.
 - Check that the caption carries what the picture shows: with reduced motion or a screen reader, a fact drawn only on an object is lost. The caption's heading must match its text.
 - Check that counters and states come from one source. Guide 11's trolley read 6 while 12 bays showed success. Hold each exact number long enough to read, and make the final value match the caption by the end of the beat.
 - Check what each mark means. Guide 11 showed a green ✓ on a product whose build passed but whose lock was broken.
@@ -102,6 +103,8 @@ Do not trust the report. Open the page in Chrome DevTools and check it against t
 - Turn reduced motion on and off while the page is open, not only before it loads.
 - On the phone, press each game control and check that its result is on screen at the same time.
 - Look for: a picture that runs behind its caption, a mechanism told in the caption but not shown, labels in bars under the stage instead of on objects, labels that overlap, a focal object that is too small, empty halves in phone compositions, stages of different sizes, and text below the contrast or size minimum.
+- Share one WebGL renderer across scenes. Test each step’s still picture with WebGL unavailable and after context loss.
+- Upload large textures in parts before they appear. Trace the handoff to check for a pause during the previous scene.
 - Check a suspicious edge line at pixel ratios 2 and 3 before changing the drawing. A screenshot at 1.5 can repeat a column of pixels.
 - If a background image ends inside the scene, soften its edge and check it at several window widths.
 - Screenshots cannot show the motion between sections. Ask Codex for frame samples of each hand-off (snap, size jump, double animation, longest frame), and say that you did not judge it by eye.
@@ -118,7 +121,7 @@ Write the notes for the next phase in the style of the earlier runs: what works,
 - Clean up after every step. List new folders with `find /private/tmp -maxdepth 1 -newer <a file from the previous step> -type d`. Check when each one was created (`stat -f %SB`) and which folder each server runs from (`lsof -p <pid> -a -d cwd`). Stop a server by its pid, and remove a copy only when this step created it. Leave folders from earlier sessions alone, even when their dates changed.
 - Its frame timings differ between sessions: two sessions reported 9 ms and 17.5 ms for the same guide 10 page. Measure the timing yourself.
 
-Keep words in HTML or SVG so they stay sharp and selectable. Measure the first visit with an empty cache. A second visit can hide the cost of loading a scene.
+Keep words in HTML or SVG so they stay sharp and selectable. Measure the first visit with an empty cache, starting at navigation. If the guide claims a speed improvement, compare the same action before and after the change.
 
 ## 6. Review and fix
 
@@ -144,4 +147,4 @@ Stop the servers you started. The worktree lives in `/private/tmp`, which macOS 
 
 ## 8. Accept
 
-Open the page and study one decision as a learner would. If it is good, ask the owner before you push the branch or open a PR into `main` (or into the previous guide's branch while that is still open). Remove the worktree after the merge.
+Open the page and study one decision as a learner would. If it is good, ask the owner before you push the branch or open a PR into `main`. Remove the worktree after the merge.
