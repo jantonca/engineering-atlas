@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { detailChange, initial, keys, extras, result, verdict } from './choices.ts'
-import { directions, fish, calls, unpack, harbourTime, memory, texture } from './acts.ts'
+import { detailChange, initial, keys, extras, hint, result, verdict } from './choices.ts'
+import { directions, fish, calls, unpack, harbourTime } from './acts.ts'
+import { memory, texture } from './numbers.ts'
 import { veils } from './picture.ts'
 import { whale } from './whale.ts'
 import { clock, replay } from './play.ts'
@@ -17,13 +18,18 @@ test('all 32 parades, including undoing either of two alternatives', () => {
   for (let mask = 0; mask < 32; mask++) {
     const c = { ...initial }
     keys.forEach((k, i) => (c[k] = Boolean(mask & (1 << i))))
-    const { crew, caller, beats, late } = result(c)
+    const plan = result(c)
+    const { crew, caller, beats, late } = plan
     const g = [40.51, 32.53, 17.18, 9.2, 27.17, 19.19, 13.84, 5.86][mask % 8]
     assert.ok(Math.abs(crew - g) < 0.01)
     assert.equal(+caller.toFixed(2), mask & 8 ? 4.44 : 24.4)
     const win = (n: number) => !!(n & 8) && !!(n & 2) && !!(n & 5)
     assert.equal(beats, win(mask) ? 1 : g > 100 / 3 ? 3 : 2)
     assert.equal(late, win(mask) ? 'Neither' : caller > g ? 'Caller' : 'Crew')
+    const slower = caller > g ? 'caller' : 'crew'
+    assert.equal(hint(plan, 3), win(mask) ? '' : ` Which change would help the ${slower}?`)
+    assert.equal(hint(plan, 2), '')
+    assert.equal(hint(plan, 4), '')
     assert.deepEqual(
       extras(c),
       keys.filter((key, i) => c[key] && win(mask ^ (1 << i))),
@@ -85,6 +91,8 @@ test('orders reach the photo only after the last fish', () => {
   assert.equal(directions(3, 0.3).answer, 0)
 })
 test('the upload includes mipmaps and the coarse shape is ready first', () => {
+  assert.equal(texture.base, 64)
+  assert.equal(texture.mipmaps.toFixed(1), '21.3')
   assert.deepEqual(
     [texture.rgba, texture.astc].map((x) => x.toFixed(1)),
     ['85.3', '21.3'],

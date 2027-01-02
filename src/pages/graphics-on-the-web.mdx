@@ -32,7 +32,7 @@ import Predict from '../components/lesson/Predict.astro'
 import SceneHead from '../components/lesson/SceneHead.astro'
 import Say from '../components/lesson/Say.astro'
 import Scroll from '../components/whale/Scroll.astro'
-import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,million,count,triangles} from '../components/whale/numbers.ts'
+import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,million,count,triangles,texture} from '../components/whale/numbers.ts'
 
 <Reveal text="Nothing came off the whale. There are just fewer hands to carry it." length="120vh" />
 
@@ -117,7 +117,7 @@ import { panelCount } from '../components/whale/panels.ts'
 <Say topic="Pixels">I try a lower resolution first. It cuts work on every layer, and the difference may be hard to see.</Say>
 </div>
 
-import {calls,fish,shortList,texture,lights} from '../components/whale/acts.ts'
+import {calls,fish,shortList,lights} from '../components/whale/acts.ts'
 import Game from '../components/whale/Game.astro'
 
 <div id="orders" class="whale-chapter later">
@@ -146,15 +146,15 @@ import Game from '../components/whale/Game.astro'
 <div id="loading" class="whale-chapter later">
 <Predict id="loading" question={`A ${texture.download.toFixed(2)} MiB JPEG holds ${texture.side} by ${texture.side} pixels. How much graphics memory does it need as RGBA8 with smaller copies for distant views? A MiB is 1,048,576 bytes.`} options={[
   {label:`${texture.download.toFixed(2)} MiB, like the file.`,why:'The phone must decode the JPEG before the GPU can draw from it.'},
-  {label:'About 21 MiB.',why:'That allows one byte per pixel. RGBA8 uses one each for red, green, blue and opacity.'},
-  {label:'About 85 MiB.',right:true,why:'Multiply the pixel count by four bytes. The smaller copies, called mipmaps, add about a third.'}
+  {label:`About ${Math.round(texture.astc)} MiB.`,why:'That allows one byte per pixel. RGBA8 uses one each for red, green, blue and opacity.'},
+  {label:`About ${Math.round(texture.rgba)} MiB.`,right:true,why:'The GPU needs room for the full image and all the smaller copies.'}
 ]} />
 
 <SceneHead id="square" n="05" topic="Why does the small box fill the square?" title="A small file can be a big guest." accent="a big guest." />
 
 <Scroll location="loading" captions={[
   {title:'Easy to carry.',text:`The JPEG is just ${texture.download.toFixed(2)} MiB. It arrives quickly, but the phone still has to unpack it.`,picture:'The carrier jumps ashore, tosses the little box and catches it with one hand.'},
-  {title:'Open it.',text:`The phone decodes the image and uploads it to the GPU. Here the texture and its mipmaps take ${ms(texture.rgba)} MiB. Just a few can use up the memory available to a page.`,picture:'Cloth pours out of the box, lifting the crew and reaching the balcony.'},
+  {title:'Open it.',text:`The phone uploads the decoded image to the GPU. At ${texture.bytes} bytes each, ${texture.side}\u00a0×\u00a0${texture.side} pixels take ${texture.base}\u00a0MiB. Smaller copies (mipmaps) add ${ms(texture.mipmaps)}\u00a0MiB, for ${ms(texture.rgba)}\u00a0MiB in all.`,picture:'Cloth pours out of the box, lifting the crew and reaching the balcony.'},
   {title:'Heavier to carry, smaller to keep.',text:`A KTX2 texture can stay compressed in graphics memory. On this phone it needs one byte per pixel. That’s ${ms(texture.astc)} MiB, a quarter of the space. The file can be larger than the JPEG.`,picture:'Two people carry the box. Folded parcels fill a quarter of the space.'},
   {title:'Show something first.',text:'Meshes can travel compressed too. A smaller file saves transfer time, but decoding takes work. Show a still or a simple whale while the fine one loads.',picture:'A round bag springs open. A whale with a few large panels gives way to the fine whale.'}
 ]} />
@@ -173,7 +173,7 @@ import Game from '../components/whale/Game.astro'
   {label:'No. Both use the same GPU.',why:'Even on the same hardware, the two can divide the work differently.'}
 ]} />
 
-<SceneHead id="bay" n="06" topic="What can this phone draw?" title="Who moves the lights across the bay?" accent="across the bay?" />
+<SceneHead id="bay" n="06" topic="WebGL 2 and WebGPU" title="How can each phone show the bay?" accent="show the bay?" />
 
 <Scroll location="device" captions={[
   {title:'A sky full of paper.',text:`In the town’s first WebGL 2 version the CPU calculates ${count(lights)} positions for every picture and sends the list to the GPU. Moving the list takes time.`,picture:'The caller disappears under paper. The lights move in jumps.'},
@@ -399,7 +399,7 @@ Keep the product view in the canvas. Move the name, price and a native Buy butto
 Checked 2 January 2027, including the links under [tools](#tools) and [AI](#ai). The town and its whale are fictional. We used simple models for all the times, sizes and counts in the lessons and drills. We did not measure a real product.
 
 - **Frame time.** [Chrome traces](https://developer.chrome.com/docs/devtools/performance/reference) · [WebGL best practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) · [Drawing on demand](https://r3f.docs.pmnd.rs/advanced/scaling-performance)
-- **Files and memory.** [Texture quality](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md) · [GPU formats](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md) · [glTF extensions](https://github.com/KhronosGroup/glTF/blob/main/extensions/README.md)
+- **Files and memory.** [Texture memory](https://threejs.org/manual/pages/textures.html) · [Texture quality](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md) · [GPU formats](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md) · [glTF extensions](https://github.com/KhronosGroup/glTF/blob/main/extensions/README.md)
 - **Browser support.** [OffscreenCanvas dates](https://github.com/web-platform-dx/web-features/blob/main/features/offscreen-canvas.yml.dist#L118-L128) · [Safari 17](https://webkit.org/blog/14445/) · [WebGPU implementation status](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status) · [CPU costs](https://developer.chrome.com/docs/web-platform/webgpu/overview) · [Restoring WebGL](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/webglcontextrestored_event) · [Replacing a lost device](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost)
 
 </RefSection>

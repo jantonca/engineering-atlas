@@ -36,6 +36,9 @@ export function result(c: Choices) {
 export function extras(c: Choices) {
   return keys.filter((k) => c[k] && result({ ...c, [k]: false }).beats === 1)
 }
+export function hint({ late }: ReturnType<typeof result>, attempts: number) {
+  return attempts === 3 && late !== 'Neither' ? ' Which change would help the ' + late.toLowerCase() + '?' : ''
+}
 // A paused or reduced-motion scene goes straight to the settled detail.
 export function detailChange(age: number) {
   return {

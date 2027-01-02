@@ -54,6 +54,7 @@ const prints=import.meta.glob<string>('./plates/*.webp',{eager:true,import:'defa
   .parade:is([data-location=orders],[data-location=loading],[data-location=device]) {--length:239vh}
   .parade .stage {width:100%;padding:0}
   .parade .caption {align-self:start;width:min(100% - 2 * var(--gutter),53rem);margin:0 auto;padding-block:1.15rem;text-align:center}
+  .parade .caption:focus-visible {outline:2px solid var(--ink);outline-offset:4px}
   .parade .print {aspect-ratio:var(--aspect);width:100%;position:relative;overflow:hidden;background:#f5dcaa}
   .parade .print picture {position:absolute;width:100%;height:400%;left:0;top:calc(-100% * var(--row))}
   .parade img {width:100%;height:100%;display:block}

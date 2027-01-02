@@ -24,20 +24,6 @@ export function directions(step: number, p: number) {
   }
 }
 
-// Include every mip down to 1 x 1. ASTC 4 x 4 has a whole block
-// even at the smallest two levels.
-export function memory(side: number, block = 1) {
-  let bytes = 0
-  for (let n = side; n >= 1; n = Math.floor(n / 2))
-    bytes += Math.ceil(n / block) ** 2 * (block === 1 ? 4 : 16)
-  return bytes / 2 ** 20
-}
-export const texture = {
-  side: 4096,
-  download: 1500000 / 2 ** 20,
-  rgba: memory(4096),
-  astc: memory(4096, 4),
-}
 export function unpack(p: number) {
   return {
     land: smooth(p / 0.35),

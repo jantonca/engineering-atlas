@@ -1,4 +1,4 @@
-import { feedback, verdict, initial, result, type Option } from './choices.ts'
+import { feedback, hint, verdict, initial, result, type Option } from './choices.ts'
 import { budget, ms } from './numbers.ts'
 import { onPause, pause, reduced } from './pause.ts'
 import { register } from './surface.ts'
@@ -97,8 +97,7 @@ export function play(section: HTMLElement) {
     sail.textContent = finished ? 'Change something' : 'To the harbour'
     toggles.hidden = finished
     section.toggleAttribute('data-finish', finished)
-    const hint = attempts === 3 && !win ? ' Who is late?' : ''
-    status.textContent = finished ? verdict(c) : feedback(c, key) + hint
+    status.textContent = finished ? verdict(c) : feedback(c, key) + hint(r, attempts)
     update()
   }
   for (const button of toggles.querySelectorAll('button')) {

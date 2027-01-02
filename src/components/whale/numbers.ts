@@ -21,6 +21,29 @@ export const ms = (n: number) => n.toFixed(1)
 export const million = (n: number) => ms(n / 1e6)
 export const count = (n: number) => n.toLocaleString('en-US')
 
+const rgbaBytes = 4
+const mib = 2 ** 20
+// Include every mip down to 1 x 1. ASTC 4 x 4 has a whole block
+// even at the smallest two levels.
+export function memory(side: number, block = 1) {
+  let bytes = 0
+  for (let n = side; n >= 1; n = Math.floor(n / 2))
+    bytes += Math.ceil(n / block) ** 2 * (block === 1 ? rgbaBytes : 16)
+  return bytes / mib
+}
+const side = 4096
+const base = side ** 2 * rgbaBytes / mib
+const rgba = memory(side)
+export const texture = {
+  side,
+  download: 1500000 / mib,
+  bytes: rgbaBytes,
+  base,
+  mipmaps: rgba - base,
+  rgba,
+  astc: memory(side, 4),
+}
+
 // Six exposures span one wave. A missed exposure repeats all of the
 // last pose, including the fluke, the laundry and both veils.
 export function photo(index: number, every: number) {
