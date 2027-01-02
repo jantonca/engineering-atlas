@@ -73,8 +73,8 @@ import { panelCount } from '../components/whale/panels.ts'
 
 <div id="detail" class="whale-chapter">
 <Predict id="detail" question="The distant whale gets a simpler mesh. Its colour texture still fits, and a normal map makes the folds catch the light again. When the whale comes closer, what can still look jagged?" options={[
-  {label:'The shading of the folds.',why:'The folds may have lost their shape, but the normal map restores their shading here.'},
   {label:'The outline of the tail.',right:true,why:'The simpler mesh gives the tail sharp corners. A normal map changes the lighting but cannot round the outline.'},
+  {label:'The shading of the folds.',why:'The folds may have lost their shape, but the normal map restores their shading here.'},
   {label:'The colours of the panels.',why:'A poor fit can distort colours. Here the colour texture still lines up with the panels.'}
 ]} />
 
@@ -96,9 +96,9 @@ import { panelCount } from '../components/whale/panels.ts'
 
 <div id="pixels" class="whale-chapter">
 <Predict id="pixels" question={`The phone has 3 device pixels per CSS pixel in both directions. You draw the whale at ${limit} instead. How many squares remain to paint?`} options={[
+  {label:'The same. The screen does not change.',why:'The screen stays the same size. The browser enlarges a smaller picture to fill it.'},
   {label:'Half of them.',why:'That counts only the width. The height halves too.'},
-  {label:'A quarter of them.',right:true,why:`Half as many in both directions. ${count(squares(3))} squares become ${count(squares(limit))}.`},
-  {label:'The same. The screen does not change.',why:'The screen stays the same size. The browser enlarges a smaller picture to fill it.'}
+  {label:'A quarter of them.',right:true,why:`Half as many in both directions. ${count(squares(3))} squares become ${count(squares(limit))}.`}
 ]} />
 
 <SceneHead id="coats" n="03" topic="What does the crew paint that nobody sees?" title="Paint fewer squares and keep the veils." accent="keep the veils." />

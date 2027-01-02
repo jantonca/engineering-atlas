@@ -63,10 +63,20 @@ export function play(section: HTMLElement) {
   })
   // Keep the whole picture above the choices when arriving by keyboard
   // or after scrolling down to read the result.
-  function centre() {
+  function centre(button: HTMLElement, previousTop?: number) {
     const panel = section.offsetHeight <= innerHeight - 54 ? section : find('.playground')
     const box = panel.getBoundingClientRect()
-    if (box.bottom > innerHeight || box.top < 52)
+    if (box.height > innerHeight - 54) {
+      // Keep the button in place across a change of scene. Move only as far
+      // as the result needs, giving the focus ring priority if space runs out.
+      const rect = button.getBoundingClientRect()
+      const message = status.getBoundingClientRect()
+      const fit = (shift: number, top: number, bottom: number) =>
+        Math.max(Math.ceil(bottom - innerHeight), Math.min(shift, Math.floor(top - 52)))
+      const shift = fit(rect.top - (previousTop ?? rect.top), message.top, message.bottom)
+      const top = fit(shift, rect.top - 6, rect.bottom + 6)
+      if (top) scrollBy({ top, behavior: 'instant' })
+    } else if (box.bottom > innerHeight || box.top < 52)
       panel.scrollIntoView({ block: 'start', behavior: 'instant' })
   }
   // The preceding sticky tracks change height with the viewport.
@@ -78,8 +88,7 @@ export function play(section: HTMLElement) {
       if (!(focused instanceof HTMLButtonElement) || !section.contains(focused)) return
       const rect = focused.getBoundingClientRect()
       if (rect.top >= 58 && rect.bottom <= innerHeight - 6) return
-      if (find('.playground').offsetHeight <= innerHeight - 54) centre()
-      else focused.scrollIntoView({ block: 'center', behavior: 'instant' })
+      centre(focused)
     })
   })
   function report(key?: Option) {
@@ -110,16 +119,18 @@ export function play(section: HTMLElement) {
       if (key === 'resolution') zoomAt = at
       button.setAttribute('aria-pressed', String(c[key]))
       report(key)
-      centre()
+      centre(button)
     }
   }
   sail.onclick = () => {
+    const top = sail.getBoundingClientRect().top
     finished = !finished
     seamAt = zoomAt = -Infinity
     report(finished ? undefined : 'orders')
-    centre()
+    centre(sail, top)
   }
   start.onclick = () => {
+    const top = start.getBoundingClientRect().top
     c = { ...initial }
     for (const button of toggles.querySelectorAll('button'))
       button.setAttribute('aria-pressed', 'false')
@@ -128,7 +139,7 @@ export function play(section: HTMLElement) {
     seamAt = zoomAt = -Infinity
     t = 2.69
     report()
-    centre()
+    centre(start, top)
   }
   report()
   find('header span').hidden = false
