@@ -1,5 +1,5 @@
-import {p,l,e,r,n,many,rect,g,at,o,layer,url,clip,mask,grad,radial,rnd,ink,milk,navy,deep,leather,brass,ochre,sun,gold,define} from './brush.js'
-export function cloth(add,{coarse=false}={}){
+import {p,l,e,r,n,many,rect,g,at,o,layer,url,clip,mask,grad,radial,rnd,ink,milk,navy,leather,brass,ochre,sun,gold,define} from './brush.js'
+export function cloth(add){
 // Each section runs from the spine to the throat. The last two entries
 // set the bow of its rib, seen obliquely from the street.
 const sections=[
@@ -21,7 +21,7 @@ function section(u){
 }
 // The underside is a separate rail. At a support the two spans pull in
 // different directions. Between supports the weight stretches the cloth.
-const wideHem=[
+const hem=[
  // end rib, two control points, end point
  [1,106,461,108,502,124,536],
  [2.17,134,590,166,632,204,618],
@@ -37,40 +37,20 @@ const wideHem=[
  [12.75,1268,580,1292,413,1293,348],
  [14,1327,326,1346,286,1361,266]
 ]
-// In the steep view the fabric still falls vertically. Trace that hem in
-// street coordinates and return it to the cloth's coordinate system.
-const project=(x,y)=>[n(.48*x+.60*y-216),n(-.61*x+.72*y+973)]
-const unproject=(x,y)=>[(.72*(x+216)-.6*(y-973))/.7116,(.61*(x+216)+.48*(y-973))/.7116]
-const hillHem=[
- [1,110,1241,128,1257,148,1268],
- [2.17,167,1307,200,1328,227,1303],
- [3.06,255,1288,259,1362,290,1356],
- [4.48,343,1346,327,1200,353,1194],
- [5.87,388,1189,388,1420,478,1411],
- [7.16,562,1400,496,1157,540,1112],
- [8.45,606,1151,596,1020,612,949],
- [9.47,679,975,649,823,684,787],
- [10.5,707,751,677,687,667,638],
- [12.75,744,543,641,477,613,435],
- [14,603,413,611,353,...project(1361,266)]
-]
-function under(u,hem=wideHem,origin=[107,439]){
- const i=hem.findIndex(row=>u<=row[0]),[start,,,,,x,y]=hem[i-1]||[0,0,0,0,0,...origin]
+function under(u){
+ const i=hem.findIndex(row=>u<=row[0]),[start,,,,,x,y]=hem[i-1]||[0,0,0,0,0,107,439]
  const [stop,a,b,c,d,X,Y]=hem[i],t=(u-start)/(stop-start),k=1-t
  const cubic=(a,b,c,d)=>k**3*a+3*k*k*t*b+3*k*t*t*c+t**3*d
  return [cubic(x,a,c,X),cubic(y,b,d,Y)]
 }
-function point(u,v,hill=false){
+function point(u,v){
  const [x,y,X,Y,k,h]=section(u),b=4*v*(1-v)
- const [a,z]=hill?unproject(...under(u,hillHem,project(107,439))):under(u)
+ const [a,z]=under(u)
  const sag=Math.max(0,(v-.45)/.55)**2
  return [n(x+(X-x)*v+k*b+(a-X)*sag),n(y+(Y-y)*v+h*b+(z-Y)*sag)]
 }
 const trace=(f,a,b,m=30)=>many(m,i=>'L'+f(a+(b-a)*(i+1)/m))
-const outline=hill=>'M'+point(0,0)+trace(t=>point(t,0),0,end,140)+'L'+point(end,1)+trace(t=>point(t,1,hill),end,0,560)+'Z'
-let body=outline(false),bodyHill=outline(true)
-mask('hillBack',bodyHill)
-
+const body='M'+point(0,0)+trace(t=>point(t,0),0,end,140)+'L'+point(end,1)+trace(t=>point(t,1),end,0,560)+'Z'
 let fluke='M1280 267C1259 228 1216 213 1172 195Q1167 187 1159 189Q1129 177 1113 148Q1106 148 1105 141Q1073 98 1084 39C1125 97 1231 47 1312 135L1323 152Q1329 165 1337 151C1382 93 1496 79 1543 126C1473 117 1460 209 1403 224Q1398 221 1395 229Q1354 246 1344 287Z'
 mask('back',body)
 
@@ -112,10 +92,8 @@ function join(a,b,shape){
  return seams.get(key)
 }
 function cut(part,shape,rows){
- // Thin the interior ribs only. Keep both edges and the outline.
- if(coarse&&part==='body')rows=rows.filter((_,j)=>j!==2).map(([v,row])=>[v,row.filter((_,j)=>j%2===0||j===row.length-1)])
  const nodes=new Map()
- const strips=rows.map(([v,us],j)=>us.map((u,i)=>{
+ const strips=rows.map(([v,us],j)=>us.map(u=>{
   const t=v===0||v===1?v:v+.027*Math.sin(3.6*u+1.9*j)-
     (part==='body'?.107*Math.exp(-((u-6.3)**2)/4)*Math.sin(v*Math.PI):0)
   const xy=shape(u,t),uv=[u,t],id=part+':'+xy
@@ -204,7 +182,7 @@ let throat=lip+'L1144 927H70Z'
 mask('chin',throat)
 // Warp the whole set of throat pleats together. Lift at the sockets
 // compresses the ribs. Between them the ribs follow the loose belly.
-function ribs(hill){
+function ribs(){
  let pleats='',glints=''
  for(let i=0;i<25;i++){
   const t=i/24
@@ -213,8 +191,7 @@ function ribs(hill){
    const x=b*b*(95+632*t**1.27)+2*a*b*(515*t-5)+a*a*(397+775*t)
    const y=b*b*387+2*a*b*620+a*a*(976-122*t)
    const lift=(dx,dy,w,h)=>Math.exp(-((dx/w)**2+(dy/h)**2))
-   const warp=hill?62*lift(x-384,y-796,124,169)-32*lift(x-418,y-570,71,81):
-    38*lift(x-662,y-751,154,176)-46*lift(x-481,y-634,68,90)-
+   const warp=38*lift(x-662,y-751,154,176)-46*lift(x-481,y-634,68,90)-
     36*lift(x-332,y-704,60,117)-29*lift(x-191,y-612,61,85)
    return [n(x+z*6),n(y+warp-z*3)]
   },-.01,1,104).replace('L','M')
@@ -262,34 +239,15 @@ let mouth=shadowLip+l(upperLip,'#fabc74',3,'transform="translate(0 4)"')+l(upper
  l(upperLip,'#4ba4b1',3,'transform="translate(0 -11)"')+l(upperLip,milk,1.1,'transform="translate(0 -8)" stroke-dasharray="3 2"')
 const rim=grad('rim','fffce8/0/1 7ad9fc/.28/.9 4a8cfb/.6/.06 06235b/1/0')
 // Load gathers in little folds around the lower row of rings.
-function support([u,v,width,...curve]){
- const [cx,cy]=curve
- const bend=(curve.length===4?'Q':'C')+curve.join(' ')
- return {u,v,width,cx,cy,bend}
-}
 const poles=[
- [2.17,.95,12,234,732,319,830],
- [4.48,.68,14,669,717,578,924],
- [7.16,.926,11,999,587,860,813,856,876],
- [8.45,.956,11,1072,731,1018,862],
- [9.47,1,9,1174,731,1087,856],
- [10.5,1,10,1146,729,1206,854],
- [12.75,.947,9,1203,623,1384,834]
-].map(support)
-const hillPoles=[
- [1,1,12,103,1351,208,1434],
- [4,.58,14,406,1269,489,1391,405,1514],
- [7.16,1,11,547,1115,577,1157,569,1192,561,1227,537,1317,545,1371],
- [8.45,.964,10,664,1190,622,1359],
- [9.47,.966,8,600,958,736,1175]
-].map(support)
+ [2.17,.95,12],[4.48,.68,14],[7.16,.926,11],[8.45,.956,11],
+ [9.47,1,9],[10.5,1,10],[12.75,.947,9]
+].map(([u,v,width])=>({u,v,width}))
 const emptySockets=[.87,1.2,1.55,1.85,2.41,2.68,3.86,4.07,4.29,4.85,5.06,5.26,5.46,5.66,5.86,6.06,6.26,6.46,6.66,6.86,7.48,7.83,8.13,8.77,9.12,9.89,10.92,11.1,11.24,11.61,11.98,12.31,12.54,13.16,13.49].map(u=>({u,v:.979}))
-// Only the near side of the row is visible in portrait.
-const hillEmpty=[1.48,1.8,2.77,3.18,3.56,4.15,4.95,5.15,5.37,5.62,5.91,6.18,6.37,6.56,6.74,6.92,7.63,7.98,8.27,8.82,9.14,9.87,10.43,10.92,11.46,11.96,12.46,12.94].map(u=>({u,v:.994}))
-function tension(hill){
+function tension(){
  let s=''
- for(const {u,v,width} of hill?[...hillEmpty,...hillPoles]:[...emptySockets,...poles]){
-  const [x,y]=point(u,v,hill),scale=width?width/11:Math.min(.57,1-u*.052)
+ for(const {u,v,width} of [...emptySockets,...poles]){
+  const [x,y]=point(u,v),scale=width?width/11:Math.min(.57,1-u*.052)
   let wrinkles=''
   for(let j=-3;j<=3;j++){
    const length=r(.49,1)*(width?110:65),a=18*j+r(-6,6)
@@ -298,7 +256,7 @@ function tension(hill){
   }
   if(width)wrinkles+=p('M-8 0Q-46 1 -53 73Q-34 8 -1 8Q40 15 51 118C50 31 29 -4 -8 0',creaseDark,o(.61))+
    p('M-16 4Q-38 22 -43 83Q-22 14 -8 10Q26 12 47 97Q35 14 -16 4',creaseLight)
-  s+=g(e(0,1,43,41,radialPucker)+wrinkles,at(x,y,scale,hill?-34:0))
+  s+=g(e(0,1,43,41,radialPucker)+wrinkles,at(x,y,scale))
  }
  return s
 }
@@ -319,24 +277,24 @@ function reflectedLight(){
 const blue=grad('blue','407ac1 173479/.19 101f51/.39 175882/.59 167285/.73 092549/.95',.16,.98)
 const depth=grad('undercut','041539/0/0 0e2046/.62/.24 160e2a/1/.77')
 const underside=grad('bounce','ffcb85/0/0 ffbc6b/.8/.2 ffd292/1/.74')
-function load(hill){
- const anchors=hill?[2.17,3.06,4.48,5.87,7.16,8.45,9.47]:[2.17,3.06,4.48,5.87,7.16,8.45,9.47,10.5]
+function load(){
+ const anchors=[2.17,3.06,4.48,5.87,7.16,8.45,9.47,10.5]
  let s=''
  for(let i=1;i<anchors.length;i++){
   const start=anchors[i-1],stop=anchors[i]
-  const d='M'+point(start,1,hill)+trace(u=>point(u,1,hill),start,stop,80)
+  const d='M'+point(start,1)+trace(u=>point(u,1),start,stop,80)
   s+=l(d,depth,i===3||i===4?83:46)+l(d,underside,15)
  }
  return s
 }
-function bodyCloth(body,hill=false){
+function bodyCloth(){
  return p(body,blue)+
- clip(hill?'hillBack':'back',skin+ribs(hill)+folds()+tension(hill)+load(hill)+reflectedLight()+mouth+
- l(body,url('rim'),14,o(.58))+l(body,'#ffdda2',3.2,o(.9))+l(body,sun,9,'stroke-dasharray="1 5" opacity=".36"')+
- p('M75 560Q159 508 191 404Q316 425 360 324L501 276L538 239L638 228L747 203L894 168L846 96L275 197L47 433Z',url('rim'),o(.35))+
+ clip('back',skin+ribs()+folds()+tension()+load()+reflectedLight()+mouth+
+ l(body,rim,14,o(.58))+l(body,'#ffdda2',3.2,o(.9))+l(body,sun,9,'stroke-dasharray="1 5" opacity=".36"')+
+ p('M75 560Q159 508 191 404Q316 425 360 324L501 276L538 239L638 228L747 203L894 168L846 96L275 197L47 433Z',rim,o(.35))+
  p('M1251 365Q1321 336 1413 215L1253 199Z','#153066',o(.25)))+beads+eye
 }
-let main=bodyCloth(body)
+let main=bodyCloth()
 let far=p('M549 556Q318 710 58 590Q109 673 237 681Q240 693 253 688Q367 711 536 654Z',grad('far','1c486b 6d9ba8 e9ba7c'))+
  l('M75 605Q238 707 480 625','#ffdd99',2,'stroke-dasharray="3 4"')
 let finMesh=wing('fin',[
@@ -430,8 +388,8 @@ function embellish(){
  return s
 }
 let details=layer('details',embellish())
-function laundry(hill=false){
- const line=hill?'M839 322L1087 55L1463 148L1597 187':'M1087 55L1463 148'
+function laundry(){
+ const line='M1087 55L1463 148'
  let s=l(line,'#543143',3.5)+l(line,'#ffcc78',1.4,'transform="translate(0 -1)"')+
  l('M1082 50L1091 62M1084 47L1094 61M1457 145L1465 155M1462 144L1469 153',leather,2.6)
  const shirt=(x,y,k,a,col)=>g(

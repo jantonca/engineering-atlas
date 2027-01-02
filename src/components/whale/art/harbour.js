@@ -1,5 +1,5 @@
-import {p,l,e,r,many,rect,g,at,o,grad,rnd,ink,milk,navy,hair,leather,sun,gold,peach,skinLit,bronze,sienna,pants,faceRed} from './brush.js'
-import {shoe,sweat} from './crew.js'
+import {p,l,e,r,many,rect,g,at,o,grad,rnd,ink,milk,navy,hair,leather,sun,gold,peach,skinLit,bronze,sienna,faceRed} from './brush.js'
+import {sweat} from './crew.js'
 const round='stroke-linecap="round" stroke-linejoin="round"'
 function arm(d,width=17,base=bronze,lit=peach){
  return l(d,base,width,round)+l(d,lit,width*.62,round+' transform="translate(-2 -2)"')
@@ -10,7 +10,7 @@ export const fold='<g id="fold">'+
  p('M-12 1L1 1L-3 6Z',ink,o(.37))+p('M0 -2L5 6L-3 2Z','#cbeded',o(.55))+
  e(-7,-1,1.55,1.55,milk)+e(-7.5,-1,1,1,ink)+'</g>'
 // Place the shoal in curved streams. Reserve a clear ring around its eye.
-export function shoal(total=500){
+export function shoal(total){
  const bands=[],profile=x=>{
   let t=(x-67)/520
   let center=328-43*Math.sin(t*4.7)
@@ -49,14 +49,14 @@ export function shoal(total=500){
    const [x,y,a,v,d]=band[Math.floor((i+r(.32,.68))*band.length/count)]
    const palette=v<-.25?['#091e55','#0e326f','#152765']:v>.36?['#158b9b','#1365a1','#3994ae']:['#0b488d','#0c3378','#04689e']
    const color=d<=24?'#06102b':d<58||rnd()<.054?'#ffae23':palette[Math.floor(r(0,3))]
-   fish.push({x,y:y+r(-1.6,1.6),a:a+r(-2,2),color,k:r(.83,1.04),id:fish.length})
+   fish.push({x,y:y+r(-1.6,1.6),a:a+r(-2,2),color,k:r(.83,1.04)})
   }
  }
  return fish.sort((a,b)=>a.x-b.x)
 }
 const sage=grad('sage','caddbc 80a593/.33 486e68/.7 2d4b50',.8,.6)
 const straw=grad('straw','fff3ad fdce68 e8a746 925025',1,.5)
-export function caller(done, parts = false){
+export function caller(done){
  const hat=g(
  p('M-41 1L-34 -37Q-29 -48 -4 -45L21 -41Q31 -39 33 -30L41 1Z',straw)+
  many(9,j=>l('M-34 '+(-34+j*4)+'q26 -7 68 4','#9d5a27',.85,o(.62)))+
@@ -79,7 +79,6 @@ export function caller(done, parts = false){
  p('M-42 -92L-12 -87L13 -113Q4 -84 -28 -77L24 -73L-45 -65Z','#436961')+
  l('M3 -142L12 -72','#365e57',2)+many(4,i=>e(6+i*1.4,-127+i*15,1.8,1.8,sun))+
  p('M-49 -73L27 -80L30 -67L-49 -60Z',leather)+rect(-8,-78,17,13,gold)+rect(-5,-75,11,7,leather)
- const boots=p('M-41 -76L20 -75L24 -13L3 -9L-8 -53L-27 -12L-52 -13Z',pants)+p('M-51 -14L-30 -10L-24 -3H-55ZM3 -13H23L26 0H4Z',milk)+shoe(-43,-3,1.09,2)+shoe(15,-2,1,0,-1)
  const wave=done?
   arm('M16 -131L61 -151L77 -211',17)+
   g(p('M90 -183L95 -200L106 -221Q109 -224 110 -219L104 -200Q124 -209 119 -193Q114 -184 102 -177Z',peach)+l('M115 -201L109 -194L99 -195',bronze,1.7),'translate(-20 -29)'):
@@ -91,6 +90,5 @@ export function caller(done, parts = false){
  many(10,i=>g(l('M0 0h19m3 0h'+(i%3*3+3),ink,1.2)+l('M-8 -2l2 3 4 -6',i<6?'#ca3d2a':navy,1.6),at(60+1.53*i,-135+i*9,1,-7)))+
  p('M43 -118Q40 -130 48 -133Q56 -136 53 -121Q69 -127 62 -115L55 -108Q45 -103 43 -118',peach)+
  l('M50 -132l1 7M61 -120l-1 4M47 -118l2 3','#172547',3,round)+e(54,-112,1.8,1.4,ink)
- if(parts)return {wave,coat:coat+left+list,head,plain:coat+left}
- return boots+wave+coat+g(head,done?'':'rotate(-8 0 -163)')+left
+ return {wave,coat:coat+left+list,head,plain:coat+left}
 }

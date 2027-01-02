@@ -25,7 +25,6 @@ export function windowBay(x,y,w,h,span=1,balcony=false,col=shutter){
  return g(s,'translate('+x+' '+y+') skewY('+span+')')
 }
 function facade(x,w,top,bottom,col,slant,k){
- let y=top+w*slant
  let d='M'+x+' '+top+'l'+w+' '+(w*slant)+'V'+(bottom+w*.07)+'l-'+w+' -'+(w*.07)+'Z'
  let s=p(d,col)
  mask('facade'+k,d)

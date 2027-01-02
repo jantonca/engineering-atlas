@@ -18,7 +18,7 @@ export const text = {
 }
 type Cue = { at: number; from: number; to: number; rate: number }
 type Switch = Cue & { previous?: Cue }
-export type Play = { time: number; paused: boolean; cue?: Switch; skipped?: number }
+type Play = { time: number; paused: boolean; cue?: Switch; skipped?: number }
 export const replay = (): Play => ({ time: 0, paused: false })
 export const finish = (): Play => ({ time: end, paused: true })
 
@@ -52,7 +52,7 @@ export function change(play: Play, instant = false): Play {
 
 // Seven small waves, starting in different lanes. On the hill, allow a
 // little less time per crossing so that the previous group clears first.
-export function release(j: number) {
+function release(j: number) {
   const slot = [2, 0, 3, 1, 4][Math.floor(j / 7)]
   return (j % 7) * 0.61 + slot * 0.085
 }
@@ -100,7 +100,6 @@ export function clock({ time: t, cue, skipped = 0 }: Play, hill = false) {
   const busy = !!cue && (cue.to === 0 ? !returned : !held)
   return {
     t,
-    tick,
     pose,
     swim,
     returning,

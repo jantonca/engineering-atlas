@@ -6,7 +6,6 @@ import {
   many,
   rect,
   g,
-  at,
   o,
   grad,
   radial,
@@ -19,10 +18,8 @@ import {
   brass,
   sun,
   gold,
-  sky,
   chalk,
   peach,
-  skinLit,
   bronze,
   wood,
   coral,
@@ -64,15 +61,15 @@ export function noon(add) {
     .join('')
   add(
     'sample',
-    handset(0, 0, 1, 0, true, rect(0, 0, 336, 189, '#94deee') + blocks),
+    handset(true, rect(0, 0, 336, 189, '#94deee') + blocks),
     -40,
     -23,
     512,
     486,
     1,
   )
-  const { wave, coat, head } = caller(false, true)
-  const done = caller(true, true)
+  const { wave, coat, head } = caller(false)
+  const done = caller(true)
   add('reading', coat, -64, -171, 186, 147, 2)
   add('shout', head, -96, -277, 195, 145, 2.4)
   add('listen', done.head, -96, -277, 195, 145, 2.4)

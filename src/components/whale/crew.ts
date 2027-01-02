@@ -4,7 +4,7 @@ import { park, type State } from './play.ts'
 import type { Body } from './whale.ts'
 const { sin, cos } = Math
 export type Mark = [number, number, number]
-export type Carrier = Stance & { age: number; light: number }
+type Carrier = Stance & { age: number; light: number }
 const street: Mark[] = [
   [401, 922, 1.12],
   [674, 944, 1.18],
@@ -67,7 +67,7 @@ export function feet(
 }
 // A carrier needs a spot on the road, a place to leave the pole and
 // a point on the cloth. The opening's lanes are only one arrangement.
-export function carrier(
+function carrier(
   j: number,
   start: Mark,
   rack: Mark,

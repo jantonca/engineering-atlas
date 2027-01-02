@@ -26,7 +26,7 @@ A study plan to keep senior and staff-level engineering knowledge up to date. Da
 
 ## Topics
 
-The numbers show the study order.
+All 18 guides use the [lesson pattern](lesson-pattern.md). The numbers show the study order.
 
 | # | Guide | Status |
 |---|---|---|
@@ -47,9 +47,7 @@ The numbers show the study order.
 | 15 | How LLMs work | Done |
 | 16 | Building AI features | Done |
 | 17 | Product experiments | Done |
-| 18 | Graphics on the Web (optional) | Done |
-
-Status values: `Not started`, `In progress`, `Done`.
+| 18 | Graphics on the web (optional) | Done |
 
 ## Study order
 
@@ -116,11 +114,10 @@ Check each guide’s sources for the date of its last review.
 - Read a question, answer it out loud, then read the answer.
 - Ask an AI assistant to act as an interviewer on that topic only.
 - Mark the questions you found hard. Test them again a week later.
-- Update the status in the Topics table.
 
 ## Topic details
 
-Each guide explains the terms and tools listed below. You do not need to know them before you start.
+Use these topics to plan a study session. Check each guide for the tools it covers and the date of its sources.
 
 ### 1. Frontend system design
 
@@ -364,5 +361,5 @@ Adding AI to a product so it is useful, safe, testable and affordable. [Guide 16
 - How do you keep a 3D scene fast on a cheap phone?
 - What does WebGPU change compared with WebGL?
 
-**Tools to cover:** WebGL 2, WebGPU; Three.js (WebGPU renderer, TSL shading language); React Three Fiber, Babylon.js, PlayCanvas; 3D models and compression (glTF, Draco, Meshopt, KTX2); Gaussian splatting; WebXR; OffscreenCanvas.
+**Tools to cover:** WebGL 2, WebGPU; Three.js (WebGPU renderer, TSL shading language); React Three Fiber, Babylon.js, PlayCanvas; 3D models and compression (glTF, Draco, Meshopt, KTX2); Gaussian splatting; WebXR; OffscreenCanvas; Chrome Performance panel and Spector.js.
 

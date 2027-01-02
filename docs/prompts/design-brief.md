@@ -6,7 +6,7 @@ Open with two short paragraphs: who does what, and the rule that a fact check ov
 
 ## The world
 
-- A new world that no other guide uses. List the worlds already used, and the objects not to reuse.
+- Describe the world of this guide. If it changes, check that it stays distinct from the other guides.
 - One sentence on the product the reader follows, for example a booking page or a guest app.
 - A table of **idea → object**. Each object must map cleanly to one idea, and the mapping must survive the whole guide.
 
@@ -20,19 +20,19 @@ The title (a takeaway with an italic second half), the lede, the drawing and its
 
 ## Decisions
 
-Five decisions, each with:
+Give each of the five to seven decisions the following parts.
 
 - its anchor, and a note when other guides link to it
 - the prediction: the question and three answers, each with its reason. Never mark wrong an answer that can happen. Give a constraint when an answer is reasonable in some cases (for example a time limit or a large tree).
-- the scene: its focal object, then five beats. Each beat states what moves, what the reader should see and whether it shows ✓, ✕ or ⚠.
+- the scene: its focal object and the beats that show the decision. Say what moves and what a reader should see at each beat.
 - the notes: only what the scene cannot show, with the links to other guides
 - the `Say` line
 
-Decision 1 also opens with `Reveal` and `Figures`.
+Use `Reveal` for the opening thought and `Figures` where the numbers first matter.
 
 ## Game
 
-What the reader does, the two builds, what each action records in the found list, what must never happen (for example, the reader's input must never run), and the keyboard rules.
+What the reader can change, how each choice affects the result, what must never happen and how to play with the keyboard.
 
 ## Art direction
 
@@ -48,7 +48,7 @@ The claims you checked, with their date and source, and the ones you could not c
 
 ## Performance, limits and files
 
-The frame budget (p95 ≤ 20 ms at 4× CPU throttling), the SVG budget, the page limits (35 screens at 1512×749, about 1,100 words), the anchors to keep, and the old files to remove in phase 4.
+The frame budget (p95 ≤ 20 ms at 4× CPU throttling), the drawing and image budgets, the page limits (35 screens at 1512×749, about 1,100 words), the anchors to keep, and the files to check for removal in phase 5 after acceptance.
 
 ## Report additions
 

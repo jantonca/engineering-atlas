@@ -256,7 +256,7 @@ export function port(add) {
     64,
     1.4,
   )
-  const assistant = caller(true, true)
+  const assistant = caller(true)
   add('coatOnly', assistant.plain, -62, -170, 133, 122, 0.99)
   add(
     'reply',

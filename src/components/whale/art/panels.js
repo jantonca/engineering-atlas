@@ -56,11 +56,7 @@ export function pattern(panels) {
           }),
         )
     const points = nodes.map((v) => v.hem ?? v.xy)
-    const hem = nodes
-      .map((v, i) => (v.uv[1] === 1 ? i : -1))
-      .filter((i) => i >= 0)
-      .sort((a, b) => points[a][0] - points[b][0])
-    data[part] = { points, hem, fine, simple: simplify(points, fine, target) }
+    data[part] = { points, fine, simple: simplify(points, fine, target) }
   }
   return data
 }

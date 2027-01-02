@@ -1,87 +1,405 @@
 ---
-layout: ../layouts/Guide.astro
-title: Graphics on the web
-description: Take apart a 3D fossil viewer. Trace the mesh, find a phone’s frame budget and choose a rendering path the device can run.
-lede: A museum’s ammonite looks sharp on a phone. Turn the shell and it stutters. Which detail can you keep, and which work can you cut?
+layout: ../layouts/Lesson.astro
 number: '18'
-cover: { art: fossil, highlight: the web }
+title: Graphics on the web
+description: A town's website shows its parade whale in 3D. On a cheap phone, the same whale has far fewer hands to carry it.
 nav:
-  - { id: map, label: Map }
-  - { id: asset, n: '1', label: Asset }
-  - { id: frame, n: '2', label: Frame }
-  - { id: device, n: '3', label: Device }
+  - { id: top, label: The parade }
+  - { id: frame, n: '1', label: Who is late? }
+  - { id: detail, n: '2', label: Triangles }
+  - { id: pixels, n: '3', label: Pixels }
+  - { id: orders, n: '4', label: Orders }
+  - { id: loading, n: '5', label: Loading }
+  - { id: device, n: '6', label: The phone }
+  - { id: your-parade, label: Your parade }
   - { id: review, label: Quick review }
+  - { id: tools, label: Tools }
   - { id: quiz, label: Test yourself }
 ---
 
-import Chapter from '../components/Chapter.astro';
-import Review from '../components/Review.astro';
-import Quiz from '../components/Quiz.astro';
-import QuizItem from '../components/QuizItem.astro';
-import DetailStudy from '../components/graphics/DetailStudy.astro';
-import FrameBudget from '../components/graphics/FrameBudget.astro';
-import DevicePath from '../components/graphics/DevicePath.astro';
-import { Content as Tools } from '../lessons/graphics/tools.md';
-import questions from '../lessons/graphics/quiz.json';
-import '../styles/sim.css';
-import '../lessons/graphics/exhibit.css';
-import SceneIndex from '../components/SceneIndex.astro';
+import Hero from '../components/whale/Hero.astro'
+import { text } from '../components/whale/play.ts'
 
-<section id="map" class="map-section" aria-labelledby="map-title">
-  <h2 id="map-title">Inside the fossil viewer</h2>
-  <SceneIndex label="Explore the viewer" stops={[
-    ['asset', 'Unpack the fossil', 'What gives the shell its shape?'],
-    ['frame', 'Catch a late frame', 'Where did the extra time go?'],
-    ['device', 'Choose a render path', 'What can this device draw?'],
-  ]} />
-</section>
+<Hero>
+  <h1 slot="title"><span class="visually-hidden" data-pagefind-meta="title">{frontmatter.title}</span>{' '}{text.title}{' '}<em>{text.phone}</em></h1>
+  <p>{frontmatter.description}</p>
+  <small>The town is fictional.</small>
+</Hero>
 
-<Chapter id="asset" n="1" topic="The asset" question="Where can you remove detail without losing the fossil?" title="Watch the rim of the shell.">
-  <Fragment slot="answer">A mesh joins vertices into triangles. The outer triangles give the shell its outline. Switch meshes and look at the opening in each view.</Fragment>
-  <DetailStudy />
-  <Fragment slot="after">
-    **Level of detail (LOD)** means choosing a mesh for the size it occupies on screen. Use the coarse shell in the gallery. Load the fine one when the visitor opens the exhibit. A normal map can make small grooves catch the light, but the mesh still sets the outline.
+import Reveal from '../components/lesson/Reveal.astro'
+import Figures from '../components/lesson/Figures.astro'
+import Predict from '../components/lesson/Predict.astro'
+import SceneHead from '../components/lesson/SceneHead.astro'
+import Say from '../components/lesson/Say.astro'
+import Scroll from '../components/whale/Scroll.astro'
+import {hz,budget,caller,crew,slow,quick,repaired,small,ms,coats,squares,limit,million,count,triangles} from '../components/whale/numbers.ts'
 
-    **What if the first turn takes seconds to start?** Time the download, decode and upload separately. A compressed mesh can arrive sooner and still take time to unpack. A small JPEG can expand into a large GPU texture. Measure the first usable frame on the museum phone. [Khronos on mesh and texture delivery](https://www.khronos.org/news/press/khronos-ktx-2-0-textures-enable-compact-visually-rich-gltf-3d-assets)
+<Reveal text="Nothing came off the whale. There are just fewer hands to carry it." length="120vh" />
 
-    **Could AI build the exhibit from a photo?** A model can infer a textured mesh from one image. It has to guess the hidden side. Use it for a layout mock-up. For an exhibit that visitors can inspect, check the ridges and opening against photos from other angles. [Stable Fast 3D](https://github.com/Stability-AI/stable-fast-3d)
-  </Fragment>
-</Chapter>
+<p class="parade-note">The times are an example, not a measurement. We slow the drum down so you can follow each beat.</p>
 
-<Chapter id="frame" n="2" topic="The frame" question="How do you keep the scene smooth on a cheap phone?" title="Change one cost at a time.">
-  <Fragment slot="answer">The CPU prepares the draw calls. The GPU turns triangles into fragments and shades them. Keep the mesh and camera fixed. Lower the render resolution and watch which timing moves.</Fragment>
-  <FrameBudget />
-  <Fragment slot="after">
-    **Why does resolution help here?** A higher render scale adds pixels on both axes. The GPU shades more fragments. Overlapping transparent surfaces can shade the same pixel several times. This is **overdraw**. In this trace the CPU time stays flat.
+<Figures items={[
+  {value:+ms(budget),label:'ms for one beat'},
+  {value:+ms(caller),label:'ms the caller needs'},
+  {value:+ms(crew),label:'ms the crew needs'},
+  {value:hz/slow,label:'new pictures a second'}
+]} />
 
-    **What if GPU time barely changes?** Try a coarser mesh to test vertex cost. If CPU submission dominates, batch objects that share a material or draw repeated meshes as instances. Moving rendering into a worker can free the main thread for input. The GPU still has the same drawing to do. [WebGL performance practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) · [OffscreenCanvas in a worker](https://web.dev/articles/offscreen-canvas)
+<div id="frame" class="whale-chapter">
+<Predict id="frame" question={`For each picture the CPU needs ${ms(caller)} ms and the GPU needs ${ms(crew)} ms. You fix only the GPU. It now needs ${ms(repaired)} ms. At ${hz} beats a second, how many new pictures do you get if work always starts on a beat?`} options={[
+  {label:'60. The GPU was the problem.',why:`It took longer, but the CPU still needs ${ms(caller)} ms. That is more than one beat.`},
+  {label:'30. Now the CPU is late.',right:true,why:`${ms(caller)} ms falls between one beat and two. You get a new picture every second beat.`},
+  {label:'20. Nothing changes.',why:'That would happen if you fixed only the CPU. The GPU would still need three beats.'}
+]} />
 
-    CPU and GPU work can overlap across frames. Time each lane separately, then check actual missed frames on a warmed-up phone. Keep labels in HTML so they stay sharp when the scene resolution drops. [Three.js on display size and drawing buffers](https://threejs.org/manual/pages/responsive.html) · [Guide 6 on recording a trace](/web-performance/)
-  </Fragment>
-</Chapter>
+<SceneHead id="late" n="01" topic="Who is late?" title="Find out who is late before you cut anything." accent="who is late" />
 
-<Chapter id="device" n="3" topic="The device" question="What does WebGPU change compared with WebGL 2?" title="Keep the scan on the GPU.">
-  <Fragment slot="answer">The museum also has a dense point scan. A WebGPU compute pass can discard groups outside the camera’s view. A render pass draws what remains. Try the same exhibit on a device with fewer capabilities.</Fragment>
-  <DevicePath />
-  <Fragment slot="after">
-    **What changes for the renderer?** WebGL 2 draws with GLSL vertex and fragment shaders. WebGPU adds compute shaders, storage buffers and explicit pipelines. It records commands before submitting them to a queue. A compute pass can write results for a later draw. That pays off when enough work stays on the GPU to cover setup costs. [Chrome’s WebGL and WebGPU comparison](https://developer.chrome.com/docs/web-platform/webgpu/from-webgl-to-webgpu)
+<Scroll location="frame" captions={[
+  {title:'One beat, one picture.',text:`Each photo records one frame. A ${hz} Hz screen refreshes every ${ms(budget)} ms. That is the frame budget, including the browser’s own work.`,picture:'Forty people carry the whale. Six photos show six poses.'},
+  {title:'The old picture stays.',text:'The screen cannot wait. If the next picture is late, it shows the last finished one again.',picture:'With five people the boy gets three identical photos. He shakes his camera.'},
+  {title:'Two jobs overlap.',text:`The CPU runs the page’s JavaScript on the main thread. While this caller gives orders, the crew draws the previous picture on the graphics processor (GPU). Each slab is one beat. Both wait for the first beat after the slower job finishes.`,labels:[`Crew · ${ms(crew)} ms`,`Caller · ${ms(caller)} ms`,`${slow} beats`],picture:'The caller finishes in the second slab and looks back. The crew finishes in the third.'},
+  {title:'Try fewer pixels.',text:`Draw one ninth as many pixels. GPU time falls below one beat. Pixels were costly. The caller still needs two beats. If the test saves no time, look elsewhere.`,labels:[`Crew · ${ms(small)} ms`,`Caller · ${ms(caller)} ms`,`${quick} beats`],picture:'The whale on the phone looks blocky. The crew finishes inside one slab. Everyone looks at the caller.'}
+]} />
 
-    **Which path can this phone run?** Check for an adapter, then request a device with the features and limits the scene needs. Either step can fail. Handle device loss by releasing resources and trying a fresh device, or return to the mesh or still image. Keep the description, zoom controls and keyboard actions in HTML. [WebGPU device setup](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/data-parallel-computation) · [Guide 8 on accessible controls](/accessibility/)
-  </Fragment>
-</Chapter>
+<div class="parade-note">
+  <p>At 120 Hz you get {ms(1000/120)} ms. Test on a cheap phone, then again when it is warm. It may <a href="https://developer.android.com/games/optimize/adpf/thermal">slow down</a>.</p>
+  <p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame">requestAnimationFrame</a> timestamps show gaps between callbacks. To find the cause, inspect the <a href="https://developer.chrome.com/docs/devtools/performance/reference">main thread and GPU tracks</a>. See also <a href="/web-performance/#response">input delay</a>.</p>
+</div>
 
-<Review id="review" title="Three decisions for a graphics review">
-  <ol class="rv-summary">
-    <li>Choose geometry for the closest view the visitor needs. Check the silhouette there.</li>
-    <li>Measure loading and steady motion separately. Change one cost and repeat the same camera move.</li>
-    <li>Choose a path the device can run. Keep the exhibit readable while it loads or recovers.</li>
-  </ol>
-  <Tools />
-</Review>
+<Say topic="Frame budget">I check which job is late first. Otherwise I might make the picture worse and save no time.</Say>
+</div>
 
-<Quiz id="quiz" storageKey="graphics-on-the-web">
-  <Fragment slot="title">Defend the museum viewer</Fragment>
-  <Fragment slot="intro">Answer out loud. Which measurement or device constraint would change your choice?</Fragment>
-  {questions.map(({answer, ...question}) => <QuizItem {...question}><p>{answer}</p></QuizItem>)}
-  <Fragment slot="sources">Sources checked 5 December 2026. The shell is a teaching model. Frame times are examples, and the device selector illustrates three rendering paths.</Fragment>
-</Quiz>
+import { panelCount } from '../components/whale/panels.ts'
+
+<div id="detail" class="whale-chapter">
+<Predict id="detail" question="The far whale gets a simpler mesh with fewer triangles. It comes closer. Where do you first see that triangles are missing?" options={[
+  {label:'In the folds of the cloth.',why:'A normal map can still make painted folds catch the light.'},
+  {label:'At the outline of the tail.',right:true,why:'The triangles set the outline. A painted texture cannot round those corners.'},
+  {label:'In the colours.',why:'The colours can come from the same texture on both whales.'}
+]} />
+
+<SceneHead id="mesh" n="02" topic="How many triangles does the whale need?" title="Spend triangles where people can see them." accent="where people can see them." />
+
+<Scroll location="detail" captions={[
+  {title:'A whale of triangles.',text:`The surface is a mesh of triangles. Each corner they share is a vertex. The GPU places the vertices for each picture. We drew ${panelCount('fine')} panels so you can see them. The town’s file has ${count(triangles.original)} triangles.`,picture:'One man lifts a corner. All the panels that meet there follow. The designer taps his fingers with her thimble.'},
+  {title:'As big as a thumb.',text:`The whale now covers roughly 10,000 pixels. The GPU still gets all ${count(triangles.original)} triangles. That is over 100 per pixel on average.`,picture:'A thumb hides the distant raft. Through the telescope you can still see the designer sewing.'},
+  {title:'A simpler whale.',text:`Here ${count(triangles.far)} triangles are enough. Choose the level of detail by size on screen. Distance alone misses what happens when you zoom in.`,labels:[`Drawing · ${panelCount('fine')} → ${panelCount('simple')} panels`],picture:'Two people row the simpler whale in and take the fine one away. From the quay they look alike.'},
+  {title:'Too close.',text:`A normal map tells the GPU which way each tiny patch faces. Light catches painted folds, but the outline stays angular. Up close we chose ${count(triangles.near)} triangles. More made no visible difference in this example.`,picture:'The tail has sharp corners against the sky. The designer drops her needle.'}
+]} />
+
+<div class="parade-note">
+  <p>Make simpler meshes with <a href="https://meshoptimizer.org/">meshoptimizer</a>. Check the outline in motion. Keep the features that make the object recognisable even in a thumbnail. To reduce <a href="https://threejs.org/docs/pages/LOD.html">repeated switching</a>, change at different sizes on the way in and out.</p>
+</div>
+
+<Say topic="Level of detail">I choose the mesh by its size on screen and check the outline. A <a href="https://threejs.org/docs/pages/MeshStandardMaterial.html">normal map</a> cannot repair it.</Say>
+</div>
+
+<div id="pixels" class="whale-chapter">
+<Predict id="pixels" question={`The phone has 3 device pixels per CSS pixel in both directions. You draw the whale at ${limit} instead. How many squares remain to paint?`} options={[
+  {label:'Half of them.',why:'That counts only the width. The height halves too.'},
+  {label:'A quarter of them.',right:true,why:`Half as many in both directions. ${count(squares(3))} squares become ${count(squares(limit))}.`},
+  {label:'The same. The screen does not change.',why:'The screen stays the same size. The browser enlarges a smaller picture to fill it.'}
+]} />
+
+<SceneHead id="coats" n="03" topic="What does the crew paint that nobody sees?" title="Paint fewer squares and keep the veils." accent="keep the veils." />
+
+<Scroll location="pixels" captions={[
+  {title:'Every new picture.',text:`The GPU colours the squares again when it redraws the scene. This phone fills 390 by 844 CSS pixels. At full resolution that means ${count(squares(3))} squares.`,picture:'The crew paints an eye, then steps back. At the drum the sheet goes white. They turn to the drummer.'},
+  {title:'One square, five coats.',text:'Above the street, the eye and four transparent veils each add colour to the same square. Painting a square more than once is overdraw.',picture:'One person paints the eye. Four others roll blue-green paint onto separate veils. From the front the glints line up.'},
+  {title:'Take three veils down.',text:`The street fills the screen. The whale and each veil cover half. Keeping one veil cuts the coats per picture from ${million(coats(3,4))} million to ${million(coats(3,1))} million. The water looks less soft.`,picture:'Two people fold three veils. The designer holds on to the last one.'},
+  {title:'Or make the squares larger.',text:`Device pixel ratio counts device pixels per CSS pixel along one edge. Draw at ${limit} instead of 3. Halving both dimensions leaves a quarter of the squares and ${million(coats(limit,4))} million coats with all four veils. HTML text and buttons stay sharp.`,picture:'The larger squares still make an eye on the phone. One painter sits on a bucket.'}
+]} />
+
+<div class="parade-note">
+  <p>Drawing near, opaque objects first can save work behind them. Keep <a href="https://developer.android.com/topic/performance/rendering/overdraw">transparent areas</a> small. Try <a href="https://threejs.org/docs/pages/WebGLRenderer.html">Three.js’s ratio setting</a> on a real phone. The whale at the top of this page is drawn at {limit} at most.</p>
+</div>
+
+<Say topic="Pixels">I try a lower resolution first. It cuts work on every layer, and the difference may be hard to see.</Say>
+</div>
+
+import {calls,fish,shortList,texture,lights} from '../components/whale/acts.ts'
+import Game from '../components/whale/Game.astro'
+
+<div id="orders" class="whale-chapter later">
+<Predict id="orders" question={`${fish} paper fish look the same. What saves the caller the most work?`} options={[
+  {label:'Fewer triangles per fish.',why:'That helps the crew. The caller still gives an order for each fish.'},
+  {label:`One order with ${fish} places.`,right:true,why:'The fish share a shape. The crew can draw them all from one list.'},
+  {label:'A lower resolution.',why:'The crew paints fewer squares. The caller still reads the whole list.'}
+]} />
+
+<SceneHead id="shoal" n="04" topic="Why is the caller out of breath?" title={`Give one order for ${fish} fish.`} accent="one order" />
+
+<Scroll location="orders" captions={[
+  {title:'One at a time.',text:`Each order to draw is a draw call. The CPU spends time on it even for a tiny fish. The town needs ${calls.separate} calls and ${ms(caller)} ms of CPU time. Until the last call, each photo shows the old shoal.`,picture:'The caller unrolls a list across the street. The fish turn one by one.'},
+  {title:'One breath.',text:`All ${fish} fish share a shape and a material. With instancing, one call gives the crew the whole list of places. The town now needs ${calls.together} calls and ${ms(shortList)} ms of CPU time.`,picture:'The caller raises one sheet. The whole shoal becomes a whale.'},
+  {title:'Except for the hat.',text:'Each entry can set a different size, place or colour. Our hat adds a new shape, so we draw it separately.',picture:'One fish wears a hat. It waits for an order of its own.'},
+  {title:'A question.',text:'The main thread cannot answer a tap while it reads the list. A worker can draw on an OffscreenCanvas while the page answers. The GPU still does the same work.',picture:'A second caller takes over at a window. The first bends down to the girl with the letter.'}
+]} />
+
+<div class="parade-note">
+  <p>You can also <a href="https://gltf-transform.dev/modules/functions/functions/join">join static shapes</a> with one material into a mesh. This is batching. With <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_mesh_gpu_instancing/README.md">instancing</a>, even hidden fish cost work unless you remove them from the list.</p>
+</div>
+
+<Say topic="Orders">I group repeated shapes to save calls. I use a <a href="https://web.dev/articles/offscreen-canvas">worker</a> when drawing delays input.</Say>
+</div>
+
+<div id="loading" class="whale-chapter later">
+<Predict id="loading" question={`A ${texture.download.toFixed(2)} MiB JPEG holds ${texture.side} by ${texture.side} pixels. How much graphics memory does it need as RGBA8 with smaller copies for distant views? A MiB is 1,048,576 bytes.`} options={[
+  {label:`${texture.download.toFixed(2)} MiB, like the file.`,why:'The phone must decode the JPEG before the GPU can draw from it.'},
+  {label:'About 21 MiB.',why:'That allows one byte per pixel. RGBA8 uses one each for red, green, blue and opacity.'},
+  {label:'About 85 MiB.',right:true,why:'Multiply the pixel count by four bytes. The smaller copies, called mipmaps, add about a third.'}
+]} />
+
+<SceneHead id="square" n="05" topic="Why does the small box fill the square?" title="A small file can be a big guest." accent="a big guest." />
+
+<Scroll location="loading" captions={[
+  {title:'Easy to carry.',text:`The JPEG is just ${texture.download.toFixed(2)} MiB. It arrives quickly, but the phone still has to unpack it.`,picture:'The carrier jumps ashore, tosses the little box and catches it with one hand.'},
+  {title:'Open it.',text:`The phone decodes the image and uploads it to the GPU. Here the texture and its mipmaps take ${ms(texture.rgba)} MiB. Just a few can use up the memory available to a page.`,picture:'Cloth pours out of the box, lifting the crew and reaching the balcony.'},
+  {title:'Heavier to carry, smaller to keep.',text:`A KTX2 texture can stay compressed in graphics memory. On this phone it needs one byte per pixel. That’s ${ms(texture.astc)} MiB, a quarter of the space. The file can be larger than the JPEG.`,picture:'Two people carry the box. Folded parcels fill a quarter of the space.'},
+  {title:'Show something first.',text:'Meshes can travel compressed too. A smaller file saves transfer time, but decoding takes work. Show a still or a simple whale while the fine one loads.',picture:'A round bag springs open. A whale with a few large panels gives way to the fine whale.'}
+]} />
+
+<div class="parade-note">
+  <p>Measure how long it takes to download, decode and upload each texture. Our phone converts UASTC to <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md#astc-4x4">ASTC 4×4</a>. Your phone may need a different format. <a href="https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md">ETC1S</a> can shrink the file further and lose detail. For meshes, try <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md">Meshopt</a> or <a href="https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_draco_mesh_compression/README.md">Draco</a>.</p>
+</div>
+
+<Say topic="Loading">I check both the wait and the memory each texture needs once it arrives.</Say>
+</div>
+
+<div id="device" class="whale-chapter later">
+<Predict id="device" question="The whale runs well with WebGL 2. Will it run faster with WebGPU?" options={[
+  {label:'Yes. It is newer.',why:'The same pixels can still take just as long to paint.'},
+  {label:'It depends. Measure both.',right:true,why:'Sending orders can cost less. A compute shader can also move work from the CPU to the GPU.'},
+  {label:'No. Both use the same GPU.',why:'Even on the same hardware, the two can divide the work differently.'}
+]} />
+
+<SceneHead id="bay" n="06" topic="What can this phone draw?" title="Ask the phone first. Then choose." accent="Then choose." />
+
+<Scroll location="device" captions={[
+  {title:'A sky full of paper.',text:`In the town’s first WebGL 2 version the CPU calculates ${count(lights)} positions for every picture and sends the list to the GPU. Moving the list takes time.`,picture:'The caller disappears under paper. The lights move in jumps.'},
+  {title:'Keep the list there.',text:'A WebGPU compute shader can update the positions on the GPU. The GPU can then draw the lights without sending the list back to the CPU.',picture:'The caller sits down. The crew passes the list in a circle. Lights flow round the whale.'},
+  {title:'Three phones.',text:'The browser may offer no WebGPU adapter, or its limits may be too low for the scene. In either case, try WebGL 2 or show a still.',labels:['WebGPU','WebGL 2','Still picture'],picture:'Three people show the bay on their phones. WebGPU shows the full shoal, WebGL 2 fewer lights. A baby laughs at the still.'},
+  {title:'The crew goes to supper.',text:'If the page loses its GPU device, show a still and keep the HTML controls working. Ask for a new adapter and device. Once you have both, set up the shaders again and reload the shapes and textures.',labels:['The harbour','Parade at dusk'],picture:'The crew leaves and the whale sinks. The boy climbs onto a box to hang his photo. The harbour sign stays lit until a new crew arrives.'}
+]} />
+
+<div class="parade-note">
+  <p>WebGL 2 also has <a href="https://developer.mozilla.org/en-US/docs/Web/API/WebGLTransformFeedback">transform feedback</a> to keep results on the GPU. This page draws each shoal in one WebGL 2 call. A vertex shader places the lights. See a real <a href="https://github.com/webgpu/webgpu-samples/blob/main/sample/computeBoids/main.ts">WebGPU example</a>.</p>
+  <p>As of 2 January 2027, <a href="https://github.com/gpuweb/gpuweb/wiki/Implementation-Status">WebGPU support</a> varies across Android phones. Stable Firefox leaves it off by default on Linux and Android.</p>
+</div>
+
+<Say topic="The phone">I test what the phone can draw and keep <a href="/accessibility/#controls">controls</a> usable after <a href="https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost">device loss</a>.</Say>
+</div>
+
+<Game />
+
+import '../styles/lesson-reference.css'
+import '../components/whale/study.css'
+import RefSection from '../components/lesson/RefSection.astro'
+import Tools from '../components/lesson/Tools.astro'
+import Drill from '../components/lesson/Drill.astro'
+
+<RefSection id="review" kicker="Quick review" title="Six decisions to remember">
+
+<ol class="decisions">
+  <li><a href="#frame">How do you keep a 3D scene fast on a cheap phone?</a><p>Time both jobs on that phone. If the GPU is late, try fewer pixels, layers or <a href="#detail">triangles</a>. If commands slow the CPU, cut draw calls. Test one change at a time. Repeat when warm because phones can slow down. Skip unchanged frames.</p></li>
+  <li><a href="#pixels">How do you find out if the pixels are the problem?</a><p>Halve both dimensions to draw a quarter of the pixels. Time the same view. A big drop in GPU time points to pixel work. If little changes, check the geometry and the CPU.</p></li>
+  <li><a href="#orders">The scene has 500 identical objects and the CPU is late. What would you try?</a><p>Count the draw calls. If each copy needs a call, use instancing and compare CPU time again.</p></li>
+  <li><a href="#loading">The download is small, but the phone closes the page. Why?</a><p>Check how much memory the textures need after decoding. Include smaller copies and count how many textures stay loaded together.</p></li>
+  <li><a href="#device">What does WebGPU change compared with WebGL?</a><p>It can reduce CPU work per draw. Compute shaders can leave results on the GPU for drawing. The same pixels can still cost as much. Plan for a missing or lost device.</p></li>
+  <li><a href="#device">What must still work when nothing can be drawn?</a><p>Keep a still image, the name, the description and the controls in HTML. Can someone finish the task with the canvas hidden?</p></li>
+</ol>
+
+### Key terms
+
+<dl class="terms">
+  <div><dt>Frame budget</dt><dd>The time available to finish a frame. At 60 Hz the browser and your code share about 16.7 ms.</dd></div>
+  <div><dt>CPU-bound or GPU-bound</dt><dd>A scene is CPU-bound if CPU work limits the frame rate. If the GPU sets that limit, the scene is GPU-bound.</dd></div>
+  <div><dt>Draw call</dt><dd>A command to draw a set of points, lines or triangles. One call can cover many objects.</dd></div>
+  <div><dt>Instancing</dt><dd>One draw repeats a shape. Each copy can have its own position, size and colour.</dd></div>
+  <div><dt>Batching</dt><dd>Group work into fewer calls, for example by joining fixed parts of a building.</dd></div>
+  <div><dt>Mesh</dt><dd>A surface described by vertices and the triangles that connect them.</dd></div>
+  <div><dt>Level of detail</dt><dd>A version of a model chosen for how large it appears on screen.</dd></div>
+  <div><dt>Normal map</dt><dd>A texture that stores surface directions for lighting. It can make a flat surface look rough.</dd></div>
+  <div><dt>Shader</dt><dd>A shader runs on the GPU. Vertex shaders position vertices, fragment shaders calculate colour and compute shaders process data without drawing.</dd></div>
+  <div><dt>Overdraw</dt><dd>The GPU shades the same pixel several times in one frame, for example through layers of glass.</dd></div>
+  <div><dt>Device pixel ratio</dt><dd>The number of device pixels along one CSS pixel. A canvas can use a lower drawing ratio.</dd></div>
+  <div><dt>Mipmap</dt><dd>One of a series of smaller texture copies. Sampling a smaller copy can reduce shimmer in the distance.</dd></div>
+  <div><dt>Texture compression</dt><dd>A texture can use fewer bytes in memory if the GPU can sample it in compressed form.</dd></div>
+  <div><dt>glTF</dt><dd>A format for delivering a 3D scene. A GLB file can pack its shapes, materials and animations together.</dd></div>
+  <div><dt>Adapter and device</dt><dd>A WebGPU adapter describes available features and limits. The device you request from it lets you create resources and submit work.</dd></div>
+  <div><dt>Context loss or device loss</dt><dd>A WebGL context or WebGPU device stops working. Its old textures and buffers cannot be reused after recovery.</dd></div>
+  <div><dt>OffscreenCanvas</dt><dd>A drawing surface that can run in a worker, separate from the page’s main thread.</dd></div>
+  <div><dt>Gaussian splat</dt><dd>A soft, coloured patch with a position, size and orientation in 3D. Many overlapping patches can reproduce a view.</dd></div>
+</dl>
+
+### Trade-offs
+
+| Choice | Choose it when | The price |
+| --- | --- | --- |
+| WebGL 2 or WebGPU | Keep WebGL 2 for broad reach. Try WebGPU when a computation can stay on the GPU. | Supporting both means testing two paths. |
+| Library or your own code | Use a library for cameras, materials and loaders. Write a small renderer for a narrow task that needs precise control. | A library adds code. Your own renderer makes you responsible for recovery and compatibility. |
+| 3D, video or images | Use 3D for free movement, video for a fixed tour or a sequence for a spin. One good image is often enough. | 3D needs a capable device. Video limits control. A sequence can fill memory. |
+| Mesh or splats | Use a mesh for parts you edit or relight. Try splats for a captured room. | A mesh takes modelling work. Splats can leave gaps from unfamiliar angles. |
+| Draco or Meshopt | Try Draco for geometry. Try Meshopt when animation data also takes space. | Both need a decoder. Compare bytes and time to first view on the target phone. |
+| ETC1S or UASTC | Try ETC1S for simple colours and UASTC for detailed surfaces. | ETC1S can show blocks. UASTC usually costs more to download. |
+| Continuous or on demand | Draw continuously during movement. Redraw a still view when input or data changes. | Continuous work uses power. Miss a change and an on-demand view goes stale. |
+| Main thread or worker | Keep simple scenes on the main thread. Try a worker when drawing delays input. | Passing input and size changes between threads takes work. |
+
+</RefSection>
+
+<RefSection id="tools" kicker="Current tools" title="Which part needs a tool?">
+
+Checked 2 January 2027. Maturity describes the feature named here. Only WebGPU has a label for adoption because I found no comparable independent data for the others.
+
+<details class="tool-group">
+<summary>Measure a frame · Performance panel and Spector.js</summary>
+
+<Tools items={[
+  {name:'Chrome Performance panel',href:'https://developer.chrome.com/docs/devtools/performance/reference',maturity:'Stable',
+    role:'Record a slow interaction. Look for long scripts, layout and gaps between frames.',
+    instead:'Use Spector.js when you need the individual WebGL commands.'},
+  {name:'Spector.js',href:'https://github.com/BabylonJS/Spector.js',maturity:'Stable',
+    role:'Capture a WebGL frame and inspect its calls, textures and shaders.',
+    instead:'Use the Performance panel to find a delay outside WebGL. A capture can change the timing.'}
+]} />
+
+For the rest of the page, see [how to trace a slow response](/web-performance/#response).
+
+</details>
+
+<details class="tool-group">
+<summary>Browser APIs · WebGL 2, WebGPU, WebXR and OffscreenCanvas</summary>
+
+<Tools items={[
+  {name:'WebGL 2',href:'https://registry.khronos.org/webgl/specs/latest/2.0/',maturity:'Stable',
+    role:'Draw with a graphics API based on OpenGL ES. Test whether you can create a context.',
+    instead:'Try WebGPU for a simulation that needs compute shaders.'},
+  {name:'WebGPU',href:'https://www.w3.org/TR/webgpu/',maturity:'Draft',use:'Growing',
+    role:'Submit drawing and compute commands together. A compute pass can prepare data for the next draw.',
+    instead:'Keep a WebGL 2 path if important devices cannot run the WebGPU version.'},
+  {name:'WebXR',href:'https://www.w3.org/TR/webxr/',maturity:'Draft',
+    role:'Present a scene in a supported headset or in augmented reality.',
+    instead:'Offer a regular 3D viewer when people need to use Safari on an iPhone.'},
+  {name:'OffscreenCanvas',href:'https://developer.mozilla.org/en-US/docs/Web/API/OffscreenCanvas',maturity:'Stable',
+    role:'Move drawing into a worker. The API has been widely available since March 2023.',
+    instead:'Keep a normal canvas when input is responsive and GPU work sets the pace.'}
+]} />
+
+WebGPU, its shader language [WGSL](https://www.w3.org/TR/WGSL/) and WebXR are W3C Candidate Recommendation Drafts. The [Web Almanac](https://almanac.httparchive.org/en/2025/generative-ai#webgpu) found WebGPU on 0.243% of desktop pages in July 2025, up from 0.035% a year earlier. That is fast growth from a small base. [Safari on iOS](https://caniuse.com/webxr) lacks WebXR.
+
+</details>
+
+<details class="tool-group">
+<summary>Libraries and engines · Three.js, React Three Fiber, Babylon.js and PlayCanvas</summary>
+
+<Tools items={[
+  {name:'Three.js WebGLRenderer',href:'https://threejs.org/manual/pages/webgpurenderer',maturity:'Stable',
+    role:'Three.js maintains this renderer for scenes that target WebGL 2.',
+    instead:'Try WebGPURenderer when you need WebGPU features.'},
+  {name:'Three.js WebGPURenderer and TSL',href:'https://threejs.org/manual/pages/webgpurenderer',maturity:'Experimental',
+    role:'The renderer can fall back to WebGL 2. Three.js Shading Language (TSL) turns JavaScript expressions into WGSL or GLSL.',
+    instead:'Keep WebGLRenderer if you rely on custom ShaderMaterial code that you cannot yet port.'},
+  {name:'React Three Fiber',href:'https://r3f.docs.pmnd.rs/tutorials/v9-migration-guide',maturity:'Stable',
+    role:'Build a Three.js scene from React components. An async gl function can initialise the experimental WebGPU renderer.',
+    instead:'Use Three.js directly if the page does not use React.'},
+  {name:'Babylon.js',href:'https://github.com/BabylonJS/Documentation/blob/master/content/setup/support/webGPU.md',maturity:'Stable',
+    role:'Use one engine for WebGL and WebGPU. Babylon.js has supported WebGPU since May 2022.',
+    instead:'Use Three.js if you only need to add a small model viewer to an existing page.'},
+  {name:'PlayCanvas',href:'https://github.com/playcanvas/engine',maturity:'Stable',
+    role:'Build an interactive scene in JavaScript or with the editor. The engine example tries WebGPU first and falls back to WebGL 2.',
+    instead:'Choose React Three Fiber if React components should own the scene.'}
+]} />
+
+</details>
+
+<details class="tool-group">
+<summary>Models and textures · glTF, Draco, Meshopt, KTX2 and splats</summary>
+
+<Tools items={[
+  {name:'glTF',href:'https://www.khronos.org/gltf/',maturity:'Stable',
+    role:'Deliver a model with materials and animation to compatible viewers.',
+    instead:'Keep the original editor file for authoring. Export glTF for delivery.'},
+  {name:'Draco',href:'https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_draco_mesh_compression/README.md',maturity:'Stable',
+    role:'Compress mesh geometry in glTF with KHR_draco_mesh_compression.',
+    instead:'Try Meshopt if large animation tracks dominate the file.'},
+  {name:'Meshopt',href:'https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Vendor/EXT_meshopt_compression/README.md',maturity:'Stable',
+    role:'EXT_meshopt_compression can compress geometry and animation buffers.',
+    instead:'Keep plain glTF if the extra decoder costs more than it saves.'},
+  {name:'KTX2 with Basis Universal',href:'https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_texture_basisu/README.md',maturity:'Stable',
+    role:'Deliver textures the viewer can convert to a compressed GPU format.',
+    instead:'Compare a JPEG for small images when download time matters more than graphics memory.'},
+  {name:'Gaussian splatting in glTF',href:'https://github.com/KhronosGroup/glTF/blob/main/extensions/2.0/Khronos/KHR_gaussian_splatting/README.md',maturity:'Stable',
+    role:'KHR_gaussian_splatting describes how to store splats in glTF.',
+    instead:'Choose a mesh if people must edit the shape or select individual parts.'}
+]} />
+
+Khronos has ratified the four extensions linked here. Check that your viewer can read them. [Spark](https://sparkjs.dev/) draws splats in Three.js.
+
+</details>
+</RefSection>
+
+<RefSection id="ai" kicker="What AI has changed" title="What still needs a person?">
+
+- [Stable Fast 3D](https://github.com/Stability-AI/stable-fast-3d) builds a mesh from one image. Check the hidden side, scale, triangle count, textures and rights before publishing.
+- A system can [learn a scene from many views](https://github.com/graphdeco-inria/gaussian-splatting) and render it as splats. Walk the intended route and check for holes.
+- An agent can [edit a PlayCanvas scene](https://github.com/playcanvas/editor-mcp-server). Check generated calls against the current API. [Three.js](https://threejs.org/llms.txt) publishes documentation for agents.
+- [ONNX Runtime Web](https://onnxruntime.ai/docs/tutorials/web/ep-webgpu.html) can run a model on WebGPU. If a model and a 3D view share a GPU, measure them together.
+
+</RefSection>
+
+<RefSection id="quiz" kicker="Test yourself" title="What would change your mind?">
+
+<Drill n="01" question="Can the shoe viewer keep up with 120 Hz?" constraint="Each frame has 8.3 ms. The CPU needs 4 ms and the GPU needs 38 ms. Halving the drawing ratio cuts GPU time to 12.5 ms. What evidence would change your answer?">
+
+If cost grows in proportion to pixel count, removing three quarters of the pixels saves three quarters of the pixel work. The saving is 25.5 ms, so pixels account for about 34 ms. The other 4 ms of GPU work stay fixed.
+
+At 12.5 ms the GPU misses 120 Hz but fits 60 Hz. Ask whether 60 is enough. Test fewer transparent layers and simpler lighting before cutting triangles.
+
+**I would reconsider** if another resolution breaks that pattern or the shoe loses detail people need to see.
+
+</Drill>
+
+<Drill n="02" question="Should a map draw fewer pixels?" constraint="At 60 Hz, 3,000 identical pins each have a draw call. The CPU needs 28 ms and the GPU needs 5 ms. What evidence would change your answer?">
+
+Keep the labels sharp. Check how much of the 28 ms goes to issuing calls. Try one instanced draw for the visible pins and measure again.
+
+**I would change course** if the trace showed that placing labels took most of the CPU time. I would cache their positions between map changes.
+
+</Drill>
+
+<Drill n="03" question="Why does a virtual museum close on a phone?" constraint="Twelve JPEGs take 18 MB to download. Each is 4096 × 4096 pixels. The viewer loads every room at once. What evidence would change your answer?">
+
+I would test memory pressure first. With four bytes per pixel and a full set of mipmaps, the twelve textures alone take about 1,024 MiB. If this phone can use a KTX2 texture at one byte per pixel, the total drops to about 256 MiB. At 2048 × 2048 it takes about 64 MiB.
+
+Load the current room first and release textures the visitor has left behind.
+
+**I would investigate another cause** if the page still closed with one small texture and the trace showed a script error.
+
+</Drill>
+
+<Drill n="04" question="Would you rewrite the kitchen planner?" constraint="WebGL 2 takes 5 ms on the CPU and 11 ms on the GPU. The target is 60 Hz. A manager says WebGPU will be faster. What evidence would change your answer?">
+
+Keep WebGL 2 if the planner meets its target on the phones that matter. A rewrite has a cost and no clear benefit here.
+
+**I would prototype WebGPU** if a new simulation made the CPU late. Compare both versions on the same design. Keep the existing planner for phones without WebGPU.
+
+</Drill>
+
+<Drill n="05" question="Where does the Buy button belong?" constraint="A shop draws the product name, price and Buy button inside a canvas. Checkout must work with a keyboard and at high zoom. What evidence would change your answer?">
+
+Keep the product view in the canvas. Move the name, price and a native Buy button into HTML. Painted text is hard to translate and can blur on zoom. A painted button alone gives a screen reader no control to announce and a keyboard no target.
+
+**I would keep a visual copy** only if the HTML version works independently. Test with a screen reader, zoom in and interrupt the graphics context during checkout. See [accessible controls](/accessibility/#controls).
+
+</Drill>
+</RefSection>
+
+<RefSection id="sources" kicker="Sources" title="Check the evidence">
+
+Checked 2 January 2027, including the links under [tools](#tools) and [AI](#ai). The town and its whale are fictional. We used simple models for all the times, sizes and counts in the lessons and drills. We did not measure a real product. We assume that the CPU and GPU start together. The next pair of jobs starts at the first refresh when both are ready.
+
+- **Frame time.** [Chrome traces](https://developer.chrome.com/docs/devtools/performance/reference) · [WebGL best practices](https://developer.mozilla.org/en-US/docs/Web/API/WebGL_API/WebGL_best_practices) · [Drawing on demand](https://r3f.docs.pmnd.rs/advanced/scaling-performance)
+- **Files and memory.** [Texture quality](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXArtistGuide.md) · [GPU formats](https://github.com/KhronosGroup/3D-Formats-Guidelines/blob/main/KTXDeveloperGuide.md) · [glTF extensions](https://github.com/KhronosGroup/glTF/blob/main/extensions/README.md)
+- **Browser support.** [WebGPU implementation status](https://github.com/gpuweb/gpuweb/wiki/Implementation-Status) · [CPU costs](https://developer.chrome.com/docs/web-platform/webgpu/overview) · [Restoring WebGL](https://developer.mozilla.org/en-US/docs/Web/API/HTMLCanvasElement/webglcontextrestored_event) · [Replacing a lost device](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost)
+
+</RefSection>

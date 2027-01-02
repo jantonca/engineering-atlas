@@ -1,8 +1,8 @@
-Rebuild guide {{NN}}, "{{TITLE}}", in the design that guide 01 uses. You are the builder. Another agent will audit your work in a browser afterwards, so report honestly what you checked and what you did not.
+Revise guide {{NN}}, "{{TITLE}}", following the design brief and the shared lesson pattern. You are the builder. Another agent will audit your work in a browser afterwards, so report honestly what you checked and what you did not.
 
 ## Goal
 
-The reader is a senior frontend engineer refreshing for an interview. Studying this guide should feel visual and fun. Pictures carry the explanation. Text adds only what a picture cannot show. The current version of this guide reads like a long text lesson; that is what we are replacing.
+The reader is a senior frontend engineer refreshing for an interview. Studying this guide should feel visual and fun. Pictures carry the explanation. Text adds only what a picture cannot show. Keep the scenes that already explain their decisions well unless the brief calls for a change.
 
 ## Read first
 
@@ -14,20 +14,20 @@ The reader is a senior frontend engineer refreshing for an interview. Studying t
 ## Build
 
 1. Choose five to seven decisions that an interviewer would probe for this topic. Start from the plan's common questions.
-2. Give each decision a sticky scroll scene, like every decision in guide 01: the stage stays on screen while the reader scrolls, and the picture changes step by step with `scrollScene` and `beats`. Open the first decision with `Reveal` and `Figures`, as guide 01 does. Add at least one game where the reader acts; a game follows a scroll scene and never replaces it.
+2. Give each decision a sticky scroll scene, like every decision in guide 01: the stage stays on screen while the reader scrolls, and the picture changes step by step with `scrollScene` and `beats`. Use `Reveal` for the opening thought and `Figures` where the numbers first matter. Add at least one game where the reader acts; a game follows a scroll scene and never replaces it.
 3. The reader should feel they are in the same course as guide 01: the same motion, the same visual style, a different story. Give this guide its own hero and its own pictures. Do not create a separate visual style, and do not reuse guide 01's lamp shop, its scenes or its layout of two side-by-side panels.
-4. Draw each scene, do not diagram it. Give every scene one hand-drawn focal object that the eye finds first: an inline SVG object with depth (an oblique view, a darker side face, a highlight edge, paper or material texture), in the style of guide 02's receipt printer, context tape and scaffold bridge. Use display type for object names and code type only for real code or file names. Cut any label the drawing already says. A row of boxes filled with monospace text is a wireframe, not a scene.
+4. Draw each scene, do not diagram it. Give every scene one hand-drawn focal object that the eye finds first: a drawing with depth (an oblique view, a darker side face, a highlight edge, paper or material texture), in the style of guide 02's receipt printer, context tape and scaffold bridge. Use display type for object names and code type only for real code or file names. Cut any label the drawing already says. A row of boxes filled with monospace text is a wireframe, not a scene.
 5. Check that each scene teaches its own decision. A scene that shows another guide's idea, or the next decision's idea, is the wrong scene even if its captions mention the right one.
 6. Write each prediction from a real misconception that a capable engineer might hold. Give every answer its reason. Do not mark an answer wrong if it can happen.
 7. Build the hero and the first decision first. Compare them with guide 01 in the browser: if they do not feel like the same course, fix that before you go on. Check them in the browser at both sizes before you build the rest.
 8. Use the shared parts in `src/components/lesson/`. Put this guide's scenes in `src/components/{{FOLDER}}/`. Change a shared part only when this guide needs it, keep guide 01 working, and explain the change in your report.
 9. Check every tool, version and status claim against a primary source with web search. Write the date checked. Mark anything you could not verify. The current tool list may be out of date.
-10. Remove the guide's old components and files only after checking that nothing else imports them. Shared components such as `Chapter`, `Quiz` and `Review` may still be used by other guides.
+10. Before removing a file, selector or export, search imports, templates, scripts and generated names. Check which drawings and stills each scene needs at every size.
 11. Keep the study index and the guide's entry in it working.
 
 ## Check
 
-- Run `pnpm check` and `pnpm build`.
+- Run `pnpm check`, the relevant tests and `pnpm build`. Check the built links and search results.
 - Start the dev server with `pnpm exec astro dev --port {{PORT}} --host 127.0.0.1`, and stop it when you finish.
 - Open `/{{SLUG}}/` at 1440×900 and 390×844, in light and dark themes. Scroll every scene, answer every prediction and play every game. Repeat with reduced motion. Use the keyboard on every control.
 - Check for console errors and horizontal overflow.
@@ -39,7 +39,7 @@ The reader is a senior frontend engineer refreshing for an interview. Studying t
 
 - Work only on this guide, plus the shared parts it needs and links from other guides to its anchors.
 - No new dependency without a concrete need. Explain any you add.
-- Leave your changes uncommitted. Git is read-only in your sandbox, so the auditor commits each round. Do not push, open a pull request, merge or deploy.
+- Leave your changes uncommitted. The script commits each round. Do not push, open a pull request, merge or deploy.
 
 ## Report
 

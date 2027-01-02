@@ -1,6 +1,6 @@
 # Lesson pattern
 
-Guide 01, [Frontend system design](../src/pages/frontend-system-design.mdx), is the reference for every guide. Every guide has the same experience: the same scroll scenes, motion and visual style. What changes is the story, the hero and the pictures. Do not copy guide 01's scenes or its lamp shop.
+Guide 01, [Frontend system design](../src/pages/frontend-system-design.mdx), is the reference for every guide. All 18 guides use the same layout and shared controls. Each tells its own story through the opening, scroll scenes and game. Do not copy guide 01's scenes or its lamp shop.
 
 The reader is a senior engineer refreshing for an interview. The guide should be visual and fun to study. Pictures carry the explanation; text adds only what a picture cannot show.
 
@@ -13,7 +13,7 @@ The reader is a senior engineer refreshing for an interview. The guide should be
    - **One scroll scene that answers it.** A sticky stage that changes as the reader scrolls, built with `.track`, `.stage`, `scrollScene` and `beats`, like every decision in guide 01. A game the reader controls can follow it. A game or a static card never replaces the scroll scene.
    - **Notes.** Only what the scene cannot show: a gotcha, a definition, a "Check it" line and links. Short paragraphs or a short list.
    - `Say`: one sentence to say in an interview. It adds a decision or a reason; it does not repeat the scene.
-3. **Reference sections** (`RefSection`): a summary with one line per decision, key terms, a trade-offs table, current tools (`Tools`), what AI has changed, test yourself (`Drill`) and sources.
+3. **Reference sections** (`RefSection`): a quick review of the main decisions, key terms, a trade-offs table, current tools (`Tools`), what AI has changed, test yourself (`Drill`) and sources.
 
 This order covers the eight parts of the guide template in [plan.md](plan.md).
 
@@ -41,7 +41,7 @@ Use these from `src/components/lesson/`:
 
 Use the layout `../layouts/Lesson.astro` with a `nav` list in the frontmatter. Scroll scenes use `scrollScene` and `beats` from `src/scripts/scenes.ts` with the `.track`, `.stage` and `.beats` classes in `src/styles/studio.css`. Controls use `.segmented` and `.pill-button` from the same file, and `src/styles/sim.css` and `src/scripts/sim.ts` for simulator parts.
 
-Put the guide's own scenes in `src/components/<guide-folder>/`. Change a shared part only when the guide needs it, and keep guide 01 working.
+Put the guide's own scenes in `src/components/<guide-folder>/`. Before changing a shared part, find the guides that use it. Check those guides after the change.
 
 ## Scene rules
 
@@ -83,5 +83,5 @@ Found in guide 02:
 - `pnpm check` and `pnpm build` pass.
 - The page works at 1440×900 and 390×844, in light and dark themes, with reduced motion and with the keyboard. No console errors and no horizontal overflow.
 - Every tool, version and status claim is checked against a primary source, with the date. Anything not verified is marked.
-- The guide's old components and files are removed after checking that nothing else uses them.
+- Check templates, scripts and generated names before removing files or selectors. Keep drawing sources that rebuild images.
 - Cross-links from other guides point to anchors that still exist.

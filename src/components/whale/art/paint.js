@@ -2,29 +2,22 @@ import {
   p,
   l,
   e,
-  r,
-  n,
   many,
   rect,
   g,
   at,
   o,
-  layer,
   url,
   clip,
   mask,
   grad,
   radial,
-  rnd,
   ink,
   milk,
-  red,
   navy,
   deep,
-  hair,
   leather,
   brass,
-  ochre,
   sun,
   gold,
   sky,
@@ -32,14 +25,8 @@ import {
   peach,
   skinLit,
   bronze,
-  plum,
   sienna,
-  pants,
   wood,
-  coral,
-  hi,
-  cherry,
-  faceRed,
 } from './brush.js'
 const gauze = grad(
   'gauze',
@@ -49,8 +36,8 @@ const gauze = grad(
 )
 const gauzeFold = grad('gauzeFold', 'fffdf0/0/.72 b7fbfc/.45/.31 136396/1/.02', 1, 0.05)
 const dye = grad('pigment', '2384ef 074ba9/.36 0b2e7a/.77 072258', 0.6, 0.9)
-function curtain(i, tall) {
-  const top = tall ? -143 : -207
+function curtain() {
+  const top = -207
   const hem =
     'M-101 ' +
     top +
@@ -63,7 +50,7 @@ function curtain(i, tall) {
     'Z'
   // The line is drawn between the pegs as the veil folds.
   const edge = 'M-101 ' + top + 'Q-6 ' + (top + 14) + ' 182 ' + top
-  mask('sheet' + i, hem)
+  mask('veil', hem)
   let folds = ''
   for (let x of [-101, -82, -41, 35, 112, 174]) {
     folds +=
@@ -86,7 +73,7 @@ function curtain(i, tall) {
   return g(
     p(hem, gauze) +
       clip(
-        'sheet' + i,
+        'veil',
         folds +
           l(grid, '#147395', 1.25, o(0.49)) +
           l(grid, milk, 1, 'transform="translate(1.25 1)" opacity=".53"') +
@@ -237,8 +224,7 @@ function laundry(add) {
     1.4,
   )
 }
-export function handset(x, y, k, angle, coarse, image, name = 'sample') {
-  const [cols, rows] = screens[+coarse]
+export function handset(mirror, image, name = 'sample') {
   mask(name, 'M23 0H313Q336 0 336 23V166Q336 189 313 189H23Q0 189 0 166V23Q0 0 23 0Z')
   const hand =
     p(
@@ -249,7 +235,7 @@ export function handset(x, y, k, angle, coarse, image, name = 'sample') {
     p('M-40 145L-38 209Q-6 269 82 252Q20 272 6 298L-59 279Z', sienna) +
     p('M-131 334L-63 252Q-12 302 79 290L58 393L-97 466Z', milk) +
     l('M-90 283Q-8 341 72 318', '#1a5974', 17)
-  const side = coarse ? 'translate(336 0) scale(-1 1)' : ''
+  const side = mirror ? 'translate(336 0) scale(-1 1)' : ''
   return g(
     g(hand, side) +
       rect(-17, -11, 369, 223, navy, 'rx="36"') +
@@ -257,7 +243,7 @@ export function handset(x, y, k, angle, coarse, image, name = 'sample') {
       clip(
         name,
         rect(0, 0, 336, 189, phoneGlass) +
-          (image ?? eyeMosaic(cols, rows)) +
+          image +
           p('M-28 -21H119L-9 168ZM131 -19H153L0 193Z', 'white', o(0.11)),
       ) +
       e(9, 94, 5, 5, deep) +
@@ -278,8 +264,6 @@ export function handset(x, y, k, angle, coarse, image, name = 'sample') {
           ),
         side,
       ),
-    at(x, y, k, angle),
-    'data-columns="' + cols + '" data-rows="' + rows + '"',
   )
 }
 export function paints(add, parts) {
@@ -295,7 +279,7 @@ export function paints(add, parts) {
     305,
     0.68,
   )
-  add('veil', curtain(1, false), -112, -229, 333, 412, 1.3)
+  add('veil', curtain(), -112, -229, 333, 412, 1.3)
   add('pot', pail(0, 0), -32, -55, 64, 64, 2)
   const glaze = grad('glaze', 'e4ffff b3fce7 38ced0 05a5ac 157586')
   for (const [name, color] of [
@@ -331,7 +315,7 @@ export function paints(add, parts) {
     add('sheet' + i, eyeMosaic(cols, rows), 0, 0, 336, 189, 1.8)
     add(
       'phone' + i,
-      handset(0, 0, 1, 0, false, phonePicture(parts), 'glass' + i),
+      handset(false, phonePicture(parts), 'glass' + i),
       -140,
       -23,
       616,
