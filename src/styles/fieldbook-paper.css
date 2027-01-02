@@ -30,7 +30,7 @@
   z-index: 3;
   inset: .65rem auto .65rem calc(-.4 * var(--binding));
   width: var(--binding);
-  background: url('../assets/notebook-wire.svg') 0 0 / 100% auto repeat-y;
+  background: url('../assets/notebook-wire.svg') 0 0 / 100% auto no-repeat space;
   pointer-events: none;
 }
 .fieldbook::after {
