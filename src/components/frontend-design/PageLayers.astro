@@ -99,25 +99,28 @@ const shapes = { personal: 'private', live: 'live', market: 'write', public: 're
   .device {
     display: grid;
     place-items: center;
-    perspective: 2200px;
     min-height: 30rem;
   }
 
   .stack {
     --tilt: 1;
     --w: 18.5rem;
+    --lift: 4rem;
+    --gap: 5.5rem;
     position: relative;
     width: var(--w);
     aspect-ratio: 5 / 7;
-    transform-style: preserve-3d;
-    transform: translateY(calc(var(--tilt) * 4rem)) rotateX(calc(var(--tilt) * 56deg)) rotateZ(calc(var(--tilt) * -34deg));
+    perspective: 2200px;
   }
 
   .plane {
     position: absolute;
     inset: 0;
     border-radius: 1.4rem;
-    transform: translateZ(calc(var(--i) * var(--tilt) * 5.5rem));
+    /* WebKit can flatten the depth when the tilt is on a parent. */
+    transform: translateY(calc(var(--tilt) * var(--lift)))
+      rotateX(calc(var(--tilt) * 56deg)) rotateZ(calc(var(--tilt) * -34deg))
+      translateZ(calc(var(--i) * var(--tilt) * var(--gap)));
     transition: opacity .5s var(--ease-out), box-shadow .5s var(--ease-out);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) calc(var(--tilt) * 70%), transparent);
     background: color-mix(in srgb, var(--tone) calc(var(--tilt) * 7%), transparent);
@@ -174,8 +177,7 @@ const shapes = { personal: 'private', live: 'live', market: 'write', public: 're
   @media (max-width: 56rem) {
     .layout { grid-template-columns: minmax(0, 1fr); align-content: center; gap: .75rem; }
     .device { min-height: 0; height: 40svh; }
-    .stack { --w: 12.5rem; transform: translateY(calc(var(--tilt) * 2.4rem)) rotateX(calc(var(--tilt) * 56deg)) rotateZ(calc(var(--tilt) * -34deg)); }
-    .plane { transform: translateZ(calc(var(--i) * var(--tilt) * 3.6rem)); }
+    .stack { --w: 12.5rem; --lift: 2.4rem; --gap: 3.6rem; }
     .side { gap: .75rem; }
     .lg-note { display: none; }
     .legend li { padding: .45rem 0; }
