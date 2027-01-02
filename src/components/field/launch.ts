@@ -115,8 +115,6 @@ export async function run(root:HTMLElement){
   };
   reduced.onchange=()=>{
     if(reduced.matches)finish();
-    // The five earlier tracks change to stills, moving the game on the page.
-    if(visible)requestAnimationFrame(()=>root.scrollIntoView({behavior:'instant'}));
   };
   document.addEventListener('visibilitychange',resume);
   new IntersectionObserver(([entry])=>{

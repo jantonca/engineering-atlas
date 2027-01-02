@@ -10,23 +10,24 @@ export function gameTop(before:View,after:View,nav:number){
   return top>=after.height?nav:Math.max(nav,top);
 }
 
-export function keepGameInView(game:HTMLElement){
+export function keepGameInView(game:HTMLElement,reduced:MediaQueryList){
   const nav=document.querySelector<HTMLElement>('[data-localnav]');
   function measure(){
     const {top,bottom}=game.getBoundingClientRect();
     return {width:innerWidth,height:innerHeight,top,bottom};
   }
-  let before=measure(),pending=0;
+  let before=measure(),pending=0,still=reduced.matches;
   addEventListener('scroll',()=>{
     if(!pending&&innerWidth===before.width&&innerHeight===before.height)before=measure();
   },{passive:true});
   addEventListener('resize',()=>{
-    // Rotation can also switch all the scenes above the game to stills.
     // Keep the pre-rotation position until the last layout change settles.
     clearTimeout(pending);
     pending=window.setTimeout(()=>{
       const after=measure();
-      const top=gameTop(before,after,nav?.offsetHeight??0);
+      // The scene layout already restored the visible control on a switch.
+      const top=still===reduced.matches?gameTop(before,after,nav?.offsetHeight??0):undefined;
+      still=reduced.matches;
       if(top!==undefined&&Math.abs(after.top-top)>=1){
         scrollBy({top:after.top-top,behavior:'instant'});
       }
